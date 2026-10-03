@@ -1,0 +1,80 @@
+# Standard di Sviluppo e Qualità del Codice
+
+Questo documento raccoglie gli standard di programmazione, le regole di analisi statica, le convenzioni di localizzazione e i requisiti di igiene del codice per il progetto **AlNetto**.
+
+---
+
+## 1. Analisi Statica e Formattazione
+
+### 1.1 Configurazione di Riferimento
+- L'analisi statica di tutto il workspace eredita le regole di **`very_good_analysis`**.
+- La modalità strict del compilatore Dart è obbligatoriamente attiva:
+  - `strict-casts`: vieta conversioni implicite e non sicure da tipo dinamico.
+  - `strict-inference`: impedisce l'inferenza implicita di tipi `dynamic` su collezioni o parametri non tipizzati.
+  - `strict-raw-types`: vieta l'uso di tipi generici senza parametri di tipo espliciti.
+
+### 1.2 Regole di Rinforzo
+Oltre al ruleset base, sono attive regole bloccanti fondamentali per l'integrità del software:
+- Controllo obbligatorio di tutti i `Future` non attesi o scartati (`unawaited_futures`, `discarded_futures`).
+- Verifica dell'uso sincrono del contesto grafico (`use_build_context_synchronously`).
+- Chiusura obbligatoria di stream subscription e controller (`cancel_subscriptions`, `close_sinks`).
+- Uso esclusivo di import di package (`always_use_package_imports`).
+- Uso sistematico di costruttori costanti (`prefer_const_constructors`).
+- Divieto di chiamate dinamiche a runtime (`avoid_dynamic_calls`).
+
+### 1.3 Politica di Override dei Lint
+- **Ogni regola disattivata deve avere una motivazione documentata**: Se un lint viene disabilitato in `analysis_options.yaml`, la riga deve essere preceduta da un commento chiaro che ne spiega la ragione tecnica.
+- **Divieto di disattivazione indiscriminata**: È tassativamente vietato disattivare la regola che proibisce parametri posizionali booleani (`avoid_positional_boolean_parameters`), in modo da prevenire firme ambigue o anti-pattern (es. passare flag booleani per variare stili o temi).
+
+### 1.4 Regole di Lint Personalizzate (`alnetto_lints`)
+Il progetto include un plugin dell'analyzer (`alnetto_lints`) per verificare a tempo di compilazione i vincoli del design system:
+- **`no_hardcoded_color`**: Segnala come errore qualsiasi istanziazione diretta di colori al di fuori del modulo dei token.
+- **`no_hardcoded_spacing`**: Vieta l'uso di valori numerici letterali per padding, margini o dimensioni di distanziamento.
+- **`no_hardcoded_radius`**: Vieta l'uso di raggi di curvatura non definiti nella scala dei token.
+- **`no_hardcoded_text`**: Vieta la presenza di stringhe letterali nei widget di testo dell'applicazione di produzione.
+- **`no_font_size_literal`**: Vieta l'impostazione manuale di dimensioni del font nei widget.
+
+---
+
+## 2. Lingua e Convenzioni di Codice
+
+- **Codice e Commenti Esclusivamente in Inglese**: Nomi di classi, metodi, variabili, commenti di documentazione, commit di git e messaggi di log devono essere redatti in lingua inglese.
+- **Testi per l'Utente nelle Risorse di Localizzazione**: Qualsiasi testo destinato all'utente finale deve risiedere nei file di localizzazione (ARB) e non nel codice sorgente Dart.
+- **Costrutti Costanti**: Obbligo di applicare `const` ovunque il compilatore lo consenta.
+- **Composizione contro Metodi Helper**: È vietata la proliferazione di metodi helper privati che restituiscono widget (es. `Widget _buildHeader()`). Si devono invece estrarre piccole classi private immutabili separate (`class _Header extends StatelessWidget`), garantendo rebuild ottimizzati e alberi dei widget leggibili.
+- **Interrogazione delle Dimensioni dello Schermo**: Per layout adattivi, utilizzare sempre metodi mirati a estrarre la sola dimensione del contesto (es. `MediaQuery.sizeOf(context)`), evitando l'estrazione dell'intero oggetto di query che causerebbe ricostruzioni superflue a ogni evento di sistema.
+
+---
+
+## 3. Standard di Localizzazione (`l10n`)
+
+### 3.1 Configurazione del Generatore
+- **Lingua Primaria di Riferimento**: Italiano (`app_it.arb`), in quanto mercato di riferimento primario del prodotto.
+- **Lingua Secondaria**: Inglese (`app_en.arb`).
+- **Attributi Obbligatori**: Configurazione del generatore impostata per **fallire la compilazione** qualora manchino i metadati associati a una chiave (`required-resource-attributes: true`).
+- **Getter Non Nullabili**: I getter generati per i testi localizzati sono non-nullabili, eliminando la necessità di fallback difensivi nel codice di presentazione.
+
+### 3.2 Convenzioni per le Risorse ARB
+- **Descrizione Obbligatoria (`@key.description`)**: Ogni chiave deve spiegare in modo esaustivo dove compare il testo e qual è il suo contesto operativo per guidare traduttori e sviluppatori.
+- **Placeholder Tipizzati**: Tutti i segnaposto devono dichiarare esplicitamente il tipo di dato e includere un esempio concreto (es. tipo intero con esempio "3").
+- **Prefisso per Feature**: Le chiavi seguono la convenzione camelCase con prefisso identificativo della feature o dell'ambito comune (es. `expenseFormAmountLabel`, `budgetSummaryTitle`, `commonConfirm`).
+- **Plurali e Varianti ICU**: I conteggi e le forme plurali devono essere modellati con la sintassi ICU standard (nessuna concatenazione manuale di stringhe o logica di singolare/plurale cablata nel codice).
+- **Importi Pre-formattati**: Gli importi monetari non vengono manipolati o formattati all'interno delle stringhe ARB; il placeholder riceve una stringa già debitamente formattata dallo strato di presentazione.
+
+### 3.3 Strumenti di Validazione (`tool/arb_tool.dart`)
+La manutenzione delle traduzioni è supportata da uno script automatico integrato nei controlli pre-commit e nella CI:
+- **Ordinamento (`sort`)**: Ordina alfabeticamente le chiavi in modo deterministico, mantenendo coerenti i file e puliti i diff di git.
+- **Verifica (`check`)**: Restituisce codice di errore bloccante se un file ARB non risulta ordinato.
+- **Validazione Completa (`validate`)**: Restituisce codice di errore bloccante se:
+  - Manca la descrizione per una chiave.
+  - Un placeholder è privo di tipo o esempio.
+  - Esistono discrepanze tra le chiavi presenti nelle diverse lingue supportate.
+  - Sono presenti metadati orfani.
+
+---
+
+## 4. Standard di Navigazione
+
+- **Rotte Tipizzate**: Tutta la navigazione applicativa è gestita tramite route dichiarative e tipizzate (`go_router` con generazione automatica). Sono vietate conversioni generiche di argomenti non controllate.
+- **Parametri Basati su ID Tipizzati**: Il passaggio di informazioni tra schermate avviene tramite identificatori tipizzati (es. `ExpenseId`), mai passando oggetti di dominio interi o strutture dati complesse nell'URL.
+- **Gestione Schermata di Errore (404)**: La schermata presentata per rotte inesistenti o parametri non validi è interamente localizzata e utilizza i componenti standard del design system.

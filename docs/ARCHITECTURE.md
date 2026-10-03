@@ -1,140 +1,121 @@
 # Architettura di AlNetto
 
-Questo documento definisce l'architettura formale, le convenzioni di design del software e la suddivisione modulare dell'applicazione **AlNetto**.
+Questo documento definisce i principi architetturali, i confini dei moduli, la direzione delle dipendenze e i vincoli strutturali del progetto **AlNetto**.
 
 ---
 
-## 1. Principi Architetturali
+## 1. Principi Guida
 
-1. **Local-First & Offline-Only**: Nessuna dipendenza da API o server remoti. Persistenza locale su SQLite (`drift`).
-2. **Inversione delle Dipendenze**: I dettagli di basso livello (database, framework UI) dipendono dalle astrazioni definite nel dominio. Il dominio è **puro Dart**, isolato da Flutter e da librerie esterne.
-3. **Immutabilità Rigorosa**: Stato applicativo immutabile, modellato tramite classi `sealed` e record di Dart.
-4. **Platform Target**: **Android Mobile-First**, architettato con layout elastici e responsivi per future estensioni.
+L'architettura del software si fonda su cinque principi operativi:
+
+1. **Clean Code**: Nomi espliciti, funzioni circoscritte, un widget pubblico per file, divieto assoluto di numeri e stringhe "magiche".
+2. **SOLID**:
+   - *Single Responsibility*: Un widget presenta, un controller/notifier coordina, un repository persiste.
+   - *Open/Closed*: Estendibilità guidata da composizione e `ThemeExtension`.
+   - *Liskov Substitution & Interface Segregation*: Interfacce ridotte al minimo indispensabile (`abstract interface class`), introdotte solo dove serve un punto di sostituzione per test o implementazioni multiple.
+   - *Dependency Inversion*: Il dominio non conosce né il framework Flutter né il motore di persistenza.
+3. **DRY**: Un solo builder unificato per il tema, un unico Composition Root configurabile, fixture condivise tra test e anteprime visive.
+4. **YAGNI**: Nessuna sincronizzazione cloud, analytics o backend finché non sono espressamente richiesti. Nessuna interfaccia superflua per classi pure prive di I/O.
+5. **KISS**: Privilegiare le soluzioni standard e comprovate della piattaforma rispetto a librerie esterne complesse o esoteriche.
+
+> [!IMPORTANT]
+> **Enforcement strumentale**: Le regole architetturali devono essere verificate e imposte da strumenti automatici (compilatore, analyzer, lint personalizzati, script di verifica, CI), mai affidate esclusivamente alla memoria o alla buona volontà dello sviluppatore.
 
 ---
 
 ## 2. Struttura del Monorepo (Pub Workspace)
 
-La compilazione e la risoluzione delle dipendenze sono centralizzate alla root tramite Dart Pub Workspace:
+Il progetto è organizzato come monorepo gestito tramite **Dart Pub Workspace** centralizzato. Questa struttura garantisce un unico lockfile versionato, una risoluzione deterministica delle dipendenze e la verifica a tempo di compilazione dei confini architetturali.
+
+### 2.1 Mappa dei Moduli
+
+- **`pubspec.yaml` (Root Workspace)**: Definisce la versione minima dell'SDK Dart/Flutter, dichiara i membri del workspace e ospita le dipendenze di sviluppo condivise (analisi statica).
+- **`pubspec.lock`**: Unico file di lock per l'intero repository, obbligatoriamente tracciato in git per garantire build riproducibili.
+- **`apps/alnetto/`**: Applicazione Android Mobile. Contiene lo strato di presentazione, il router, la configurazione dei flavor e l'unico Composition Root dell'app.
+- **`packages/alnetto_domain/`**: Cuore del sistema in **puro Dart**. Contiene entità, value object, logiche di calcolo del budget e interfacce dei repository. Non dichiara alcuna dipendenza da Flutter, motori di database o librerie UI.
+- **`packages/alnetto_data/`**: Implementazione della persistenza tramite SQLite (`drift`) e preferenze di sistema. Gestisce tabelle, migrazioni di schema, DTO e mapper di conversione da/verso il dominio.
+- **`packages/alnetto_design_system/`**: Libreria visiva Material Design 3. Espone token (colori, spaziature, tipografia, raggi, durate), component theme, widget riutilizzabili e wrapper per le preview.
+- **`packages/alnetto_lints/`**: Plugin dell'analyzer Dart per vietare stili hardcoded e violazioni delle convenzioni di progetto.
+- **`tool/`**: Script Dart di manutenzione (validazione e ordinamento ARB, verifiche pre-commit).
+- **`.github/workflows/`**: Pipeline di Continuous Integration per formattazione, analisi statica, validazione localizzazioni e test automatizzati.
+
+### 2.2 Direzione delle Dipendenze
 
 ```text
-alnetto/
-├── pubspec.yaml                  # Root workspace (SDK Dart ^3.13.0, tooling condiviso)
-├── pubspec.lock                  # Unico lockfile tracciato in git
-├── analysis_options.yaml         # Regole di analisi statica condivise
-├── tool/                         # Script di supporto e validazione (arb_tool, git hooks)
-├── apps/
-│   └── alnetto/                  # Applicazione Android (Presentation & Composition Root)
-└── packages/
-    ├── alnetto_domain/           # Entity, Value Object, logiche finanziarie (Puro Dart)
-    ├── alnetto_data/             # Persistenza SQLite (drift), DTO e mapper verso il dominio
-    ├── alnetto_design_system/    # Design System Material 3, token, temi e preview
-    └── alnetto_lints/            # Regole di linting personalizzate
+[ Presentation (apps/alnetto) ] ────► [ Application (Controllers/Notifier) ]
+         │                                         │
+         ▼                                         ▼
+[ Design System (alnetto_design_system) ]   [ Domain (alnetto_domain) ]
+                                                   ▲
+                                                   │
+                                            [ Data (alnetto_data) ]
 ```
 
-### Regole sui Confini dei Moduli
-- `alnetto_domain` **non** importa `flutter`, `drift` o librerie UI.
-- `alnetto_data` implementa le interfacce repository definite in `alnetto_domain`.
-- `alnetto_design_system` espone solo componenti grafici, token e utility di anteprima.
-- `apps/alnetto` è l'unico orchestratore che collega implementazioni concrete e presentazione (Composition Root).
+1. **Il Dominio è indipendente**: `alnetto_domain` non importa nessun altro modulo interno né librerie infrastrutturali esterne.
+2. **Il Data Layer dipende dal Dominio**: `alnetto_data` implementa i contratti di repository definiti nel dominio.
+3. **La Presentazione dipende dalle astrazioni**: I widget e i controller interagiscono con i contratti del dominio e con il design system, mai con le classi concrete del database.
+4. **Composition Root centralizzato**: L'accoppiamento tra implementazioni concrete e contratti astratti avviene esclusivamente all'avvio dell'applicazione (`apps/alnetto`) e può essere sovrascritto in modo selettivo nei test e nelle preview visive.
 
 ---
 
-## 3. Dominio Finanziario (`alnetto_domain`)
+## 3. Organizzazione delle Cartelle (Feature-First)
 
-### 3.1 Gestione Monetaria (`Money`)
-È tassativamente vietato l'uso di `double` per le cifre monetarie, a causa dei rischi di imprecisione virgola mobile IEEE 754.
+All'interno dell'applicazione (`apps/alnetto/lib/`), il codice è organizzato per funzionalità di business:
 
-```dart
-/// Importo monetario memorizzato in centesimi (unità minima).
-extension type const Money._(int cents) implements Comparable<Money> {
-  const Money.cents(int cents) : this._(cents);
-  static const Money zero = Money._(0);
-
-  Money operator +(Money other) => Money._(cents + other.cents);
-  Money operator -(Money other) => Money._(cents - other.cents);
-  bool get isNegative => cents < 0;
-
-  @override
-  int compareTo(Money other) => cents.compareTo(other.cents);
-}
-
-extension type const ExpenseId(String value) {}
-extension type const CategoryId(String value) {}
-```
-
-- Gli importi viaggiano nel dominio come `Money.cents`.
-- La formattazione in stringa localizzata con simbolo valuta avviene esclusivamente nello strato di presentazione.
-
-### 3.2 Ricorrenze (`Recurrence`)
-Le ricorrenze sono modellate come gerarchia chiusa (`sealed class`), garantendo pattern matching esaustivo:
-
-```dart
-sealed class Recurrence {
-  const Recurrence();
-}
-
-final class Weekly extends Recurrence {
-  const Weekly(this.weekday);
-  final int weekday;
-}
-
-final class Monthly extends Recurrence {
-  const Monthly(this.dayOfMonth);
-  final int dayOfMonth;
-}
-
-final class EveryNMonths extends Recurrence {
-  const EveryNMonths({required this.months, required this.dayOfMonth});
-  final int months;
-  final int dayOfMonth;
-}
-
-final class Yearly extends Recurrence {
-  const Yearly({required this.month, required this.day});
-  final int month;
-  final int day;
-}
-```
-
-### 3.3 Stato del Budget (`BudgetStatus`)
-Lo stato del budget è un tipo esplicito, non un valore cromatico hardcoded:
-
-```dart
-sealed class BudgetStatus {
-  const BudgetStatus();
-}
-
-final class UnderBudget extends BudgetStatus {
-  const UnderBudget(this.remaining);
-  final Money remaining;
-}
-
-final class NearLimit extends BudgetStatus {
-  const NearLimit(this.remaining);
-  final Money remaining;
-}
-
-final class OverBudget extends BudgetStatus {
-  const OverBudget(this.exceededBy);
-  final Money exceededBy;
-}
-```
+- **`app/`**: Bootstrap applicativo, configurazione del router tipizzato, inizializzazione globale e Composition Root.
+- **`features/<nome_feature>/`**:
+  - **`application/`**: Notifier, controller di stato, definizioni degli stati immutabili e use case.
+  - **`presentation/screens/`**: Pagine e viste ad alto livello.
+  - **`presentation/widgets/`**: Sotto-componenti e widget specializzati della feature.
+  - **`presentation/previews/`**: Anteprime visive per i componenti e gli screen.
+- **`l10n/`**: Risorse di localizzazione (file ARB primari e codice generato).
 
 ---
 
-## 4. Persistenza Dati (`alnetto_data`)
+## 4. Regole per Classi e Astrazioni
 
-- **Database**: SQLite gestito tramite `drift`.
-- **Query Reattive**: Stream di dati tipizzati per l'osservazione continua delle spese e delle aggregazioni mensili.
-- **Isolamento delle Tabelle**: Le classi generate da drift rimangono interne al package `alnetto_data`. Mapper espliciti convertono DTO in Entity di dominio.
-- **Migrazioni**: Versionate e verificate tramite test automatizzati su schemi SQLite storici.
-- **Backup & Portabilità**: Export/Import manuale cifrabile in formato JSON/CSV aperto.
+- **Nomenclatura delle Interfacce**: Si utilizzano costrutti idiomatici moderni come `abstract interface class ExpenseRepository` e l'implementazione concreta `DriftExpenseRepository`. È bandito l'uso di suffissi non idiomatici come `*Abstract` o `*Interface`.
+- **Class Modifiers**: Applicazione sistematica delle parole chiave di Dart:
+  - `final class` per classi concrete che non devono essere estese.
+  - `sealed class` per gerarchie algebriche chiuse che richiedono pattern matching esaustivo.
+  - `abstract final class` per namespace contenenti costanti o factory method statici.
+- **Adattatori per Servizi di Piattaforma**: Ogni funzionalità dipendente da plugin nativi (condivisione, file picker, notifiche) deve essere isolata dietro un adapter con interfaccia minima, consentendone il testing senza emulatore o device fisico.
+- **Limiti di Dimensione dei File**:
+  - File contenenti widget UI: **massimo 250 righe**. Se superato, estrarre sotto-widget in file dedicati.
+  - Qualsiasi altro file del progetto: **massimo 400 righe**.
 
 ---
 
-## 5. Stato e Dependency Injection (Riverpod 3)
+## 5. Stato e Dependency Injection
 
-- **Riverpod 3 con Code Generation**: Rilevamento degli errori a tempo di compilazione.
-- **AsyncValue**: Gestione unificata e non ambigua degli stati `data`, `loading` ed `error`.
-- **Composition Root Unico**: Override mirati con `ProviderScope(overrides: [...])` per test e preview visive isolate, eliminando duplicazioni di configurazione.
+- **Tecnologia Adottata**: Riverpod con generazione di codice automatica.
+- **Verifica a Tempo di Compilazione**: Le dipendenze sono tipizzate e risolte staticamente, prevenendo eccezioni a runtime dovute a provider mancanti.
+- **Stato Immutabile**: Lo stato esposto dai controller deve essere categoricamente immutabile. Le modifiche avvengono unicamente tramite la generazione di nuove istanze.
+- **Gestione Asincrona Unificata**: L'interfaccia utente consuma flussi asincroni rappresentati da strutture che distinguono in modo esclusivo gli stati di dato disponibile, caricamento ed errore. Non sono ammessi flag booleani disgiunti che permettano stati incoerenti.
+- **Comportamento dei Widget Foglia**: I widget di presentazione puri non leggono né manipolano lo stato globale; ricevono dati immutabili e notificano eventi tramite callback. Solo gli screen e i contenitori di pagina possono osservare i provider.
+- **Ricostruzioni Mirate**: I widget osservano porzioni atomiche dello stato per limitare i cicli di rebuild non necessari.
+- **Collezioni Protette**: Liste e mappe esposte verso l'esterno devono essere non modificabili per impedire mutazioni collaterali fuori dal controller.
+
+---
+
+## 6. Persistenza Locale e Dati
+
+- **Motore di Persistenza**: SQLite tramite `drift`.
+- **Query Reattive**: Tutte le letture di collezioni di dati sono esposte come stream reattivi tipizzati. I calcoli di aggregazione (es. totale mensile delle spese per categoria) sono delegati a query SQL ottimizzate.
+- **Isolamento dei Modelli di Database**: Le tabelle, i record e le classi generate dal generatore di persistenza rimangono strettamente privati a `alnetto_data`. Mapper espliciti convertono i dati da e verso le entità del dominio.
+- **Migrazioni Testate**: Lo schema del database è versionato. Ogni nuova migrazione deve essere validata da test automatizzati che verificano la trasformazione dei dati tra versioni successive dello schema.
+- **Rappresentazione Temporale e Numerica**:
+  - I valori monetari sono persistiti come numeri interi rappresentanti centesimi.
+  - Le date e i timestamp sono memorizzati in formato ISO-8601 o epoch UTC, con fuso orario chiaramente definito.
+- **Preferenze Applicative Semplici**: Gestite tramite archiviazione asincrona delle preferenze di sistema, con chiavi definite come costanti o enum strongly-typed (nessuna stringa letterale dispersa nel codice).
+- **Backup Manuale Privacy-First**: L'app offre funzionalità di esportazione e importazione completa dell'archivio in formati standard aperti (JSON/CSV) senza alcuna trasmissione a server remoti.
+
+---
+
+## 7. Strategia di Gestione degli Errori
+
+- **Tipizzazione Rigorosa dei Fallimenti**: Gli errori applicativi sono modellati come una gerarchia chiusa di tipi (`sealed class AppFailure`). È severamente vietato propagare o mappare errori tramite stringhe arbitrarie.
+- **Traduzione Esaustiva**: La conversione di un fallimento in messaggio utente localizzato avviene tramite pattern matching esaustivo. Il compilatore deve segnalare un errore qualora un nuovo tipo di fallimento non venga tradotto.
+- **Confinamento delle Eccezioni**: Le eccezioni tecniche (es. errori di I/O o del database) vengono intercettate ai confini del data layer e incapsulate nei corrispondenti fallimenti di dominio prima di risalire verso l'applicazione.
+- **Logging Controllato**: I messaggi di diagnostica passano attraverso un'astrazione di logger con adapter configurabile. Le chiamate dirette a metodi di stampa standard a console sono vietate e bloccate dall'analyzer.
+- **Gestione Centralizzata dei Crash**: Cattura centralizzata degli errori non gestiti a livello di piattaforma e framework, mantenendo la telemetria facoltativa e strettamente opt-in.
