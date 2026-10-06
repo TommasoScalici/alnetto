@@ -31,13 +31,13 @@ Il progetto è organizzato come monorepo gestito tramite **Dart Pub Workspace** 
 
 - **`pubspec.yaml` (Root Workspace)**: Definisce la versione minima dell'SDK Dart/Flutter, dichiara i membri del workspace e ospita le dipendenze di sviluppo condivise (analisi statica).
 - **`pubspec.lock`**: Unico file di lock per l'intero repository, obbligatoriamente tracciato in git per garantire build riproducibili.
-- **`apps/alnetto/`**: Applicazione Android Mobile. Contiene lo strato di presentazione, il router, la configurazione dei flavor e l'unico Composition Root dell'app.
+- **`apps/alnetto/`**: Applicazione Android Mobile. Contiene lo strato di presentazione, il router e l'unico Composition Root dell'app. Non si usano product flavor: la build di debug ha un suffisso dell'application ID e un nome visibile diverso, così può essere installata accanto alla versione del Play Store senza condividerne i dati (vedi [RELEASE_PROCESS.md](RELEASE_PROCESS.md)).
 - **`packages/alnetto_domain/`**: Cuore del sistema in **puro Dart**. Contiene entità, value object, logiche di calcolo del budget e interfacce dei repository. Non dichiara alcuna dipendenza da Flutter, motori di database o librerie UI.
 - **`packages/alnetto_data/`**: Implementazione della persistenza tramite SQLite (`drift`) e preferenze di sistema. Gestisce tabelle, migrazioni di schema, DTO e mapper di conversione da/verso il dominio.
 - **`packages/alnetto_design_system/`**: Libreria visiva Material Design 3. Espone token (colori, spaziature, tipografia, raggi, durate), component theme, widget riutilizzabili e wrapper per le preview.
 - **`packages/alnetto_lints/`**: Plugin dell'analyzer Dart per vietare stili hardcoded e violazioni delle convenzioni di progetto.
 - **`tool/`**: Script Dart di manutenzione (validazione e ordinamento ARB, verifiche pre-commit).
-- **`.github/workflows/`**: Pipeline di Continuous Integration per formattazione, analisi statica, validazione localizzazioni e test automatizzati.
+- **`.github/workflows/`**: Pipeline di CI (formattazione, analisi statica, localizzazioni, test) e di rilascio verso il Play Store (vedi [CI_AND_AUTOMATION.md](CI_AND_AUTOMATION.md)).
 
 ### 2.2 Direzione delle Dipendenze
 
@@ -118,4 +118,14 @@ All'interno dell'applicazione (`apps/alnetto/lib/`), il codice è organizzato pe
 - **Traduzione Esaustiva**: La conversione di un fallimento in messaggio utente localizzato avviene tramite pattern matching esaustivo. Il compilatore deve segnalare un errore qualora un nuovo tipo di fallimento non venga tradotto.
 - **Confinamento delle Eccezioni**: Le eccezioni tecniche (es. errori di I/O o del database) vengono intercettate ai confini del data layer e incapsulate nei corrispondenti fallimenti di dominio prima di risalire verso l'applicazione.
 - **Logging Controllato**: I messaggi di diagnostica passano attraverso un'astrazione di logger con adapter configurabile. Le chiamate dirette a metodi di stampa standard a console sono vietate e bloccate dall'analyzer.
-- **Gestione Centralizzata dei Crash**: Cattura centralizzata degli errori non gestiti a livello di piattaforma e framework, mantenendo la telemetria facoltativa e strettamente opt-in.
+- **Gestione Centralizzata dei Crash**: Cattura centralizzata degli errori non gestiti a livello di piattaforma e framework. Il crash reporting, se verrà introdotto, è facoltativo e strettamente opt-in.
+
+---
+
+## 8. Privacy e Funzionamento Offline
+
+- **I dati restano sul dispositivo**: nessuna trasmissione di dati finanziari a server remoti.
+- **Niente analytics di default**. Qualsiasi forma di raccolta dati richiede un consenso esplicito (opt-in).
+- **Backup ed export solo su azione esplicita dell'utente** (vedi §6).
+- **Nessuna richiesta di rete all'avvio**: font e asset sono inclusi nell'app.
+- **Funzionalità di sicurezza aggiuntive** (es. blocco con biometria) si introducono solo quando servono davvero (YAGNI).

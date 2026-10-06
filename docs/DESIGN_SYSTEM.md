@@ -43,11 +43,10 @@ Tutti i distanziamenti, i margini e i padding seguono una scala uniforme a grigl
 - `xxl`: 32dp
 
 ### 2.5 Token di Raggio (`AppRadii`)
-La curvatura degli angoli è vincolata a una scala standard:
-- `sm`: 8dp (bottoni, chip, elementi compatti)
-- `md`: 16dp (card, riquadri delle spese, contenitori)
-- `lg`: 24dp (dialoghi modali, bottom sheet)
-- `pill`: Arrotondamento circolare completo per indicatori di stato e pillole
+La curvatura degli angoli usa una scala fissa con nomi, allineata alla **shape scale di Material 3**: extra-small (4dp), small (8dp), medium (12dp), large (16dp), extra-large (28dp) e full (completamente arrotondato).
+
+> [!NOTE]
+> I valori definitivi e l'associazione tra componenti e livelli della scala si fissano quando si crea il design system, partendo dai default dei component theme M3.
 
 ### 2.6 Token di Movimento e Durate (`AppMotion`)
 Le animazioni di transizione, i feedback e le micro-interazioni utilizzano durate e curve standardizzate (veloce 150ms, media 250ms, con curve standard ed enfatizzate di Material 3).
@@ -55,7 +54,13 @@ Le animazioni di transizione, i feedback e le micro-interazioni utilizzano durat
 ### 2.7 Opacità con Nome (`AppOpacity`)
 È vietato impostare valori di trasparenza arbitrari o calcolati estemporaneamente. Le opacità usano costanti semantiche nominate (es. disabilitato, testo secondario, elemento inattivo).
 
-### 2.8 Tipografia e Cifre Tabulari
+### 2.8 Elevazioni
+In M3 l'elevazione si esprime soprattutto con il colore tonale delle superfici. Le eventuali ombre sono definite in un'estensione del tema che dipende dalla luminosità corrente: nessun componente riceve un parametro booleano per scegliere tra tema chiaro e scuro.
+
+### 2.9 Breakpoint per il Layout Adattivo
+I breakpoint seguono le window size class di M3: **compact** (< 600dp), **medium** (600–839dp), **expanded** (≥ 840dp). Il target iniziale è compact, ma nessun layout deve presumere una larghezza fissa.
+
+### 2.10 Tipografia e Cifre Tabulari
 - **Famiglia Tipografica**: *Plus Jakarta Sans* per tutte le varianti di testo.
 - **Visualizzazione degli Importi**: Per la resa visiva dei valori monetari, è obbligatorio l'uso delle cifre tabulari (`FontFeature.tabularFigures()`). Questo assicura che cifre diverse occupino lo stesso spazio orizzontale, evitando oscillazioni del layout e garantendo l'allineamento perfetto nelle colonne contabili.
 
@@ -63,12 +68,12 @@ Le animazioni di transizione, i feedback e le micro-interazioni utilizzano durat
 
 ## 3. Componenti di Dominio Riutilizzabili
 
-Il modulo `alnetto_design_system` espone componenti predefiniti ad alto livello per evitare duplicazioni nelle feature applicative:
-- **Visualizzatore Importo**: Componente specializzato per la presentazione tipografica corretta degli importi monetari, comprensivo di cifre tabulari e ridimensionamento elastico.
-- **Indicatore dello Stato Budget**: Componente visivo dedicato (barra o gauge progressivo) che riflette la salute economica del periodo corrente.
-- **Tassello Spesa Ricorrente (Tile)**: Elemento di lista unificato che presenta titolo, categoria, periodicità e ammontare con formattazione e accessibilità preconfigurate.
-- **Stato Vuoto (Empty State)**: Componente grafico standard per schermate e sezioni prive di dati, completo di grafica vettoriale, messaggio e azione suggerita.
-- **Intestazione di Sezione**: Raggruppatore visivo con spaziatura e gerarchia tipografica coerenti.
+Il modulo `alnetto_design_system` espone componenti di dominio riutilizzabili, con prefisso `An`. Le feature li compongono invece di reinventarli:
+- **Testo dell'importo**: formattazione dell'importo e cifre tabulari.
+- **Indicatore dello stato del budget**: mostra lo stato del periodo corrente.
+- **Riga della spesa ricorrente**: elemento di lista per una spesa.
+- **Stato vuoto**: per schermate e sezioni senza dati.
+- **Intestazione di sezione**: raggruppa contenuti con spaziatura e gerarchia tipografica coerenti.
 
 ---
 
@@ -77,17 +82,25 @@ Il modulo `alnetto_design_system` espone componenti predefiniti ad alto livello 
 1. **Target Tattili (Touch Target)**: Tutti gli elementi interattivi (pulsanti, icone, chip, selettori) devono rispettare una dimensione minima di tocco di 48×48dp, verificata tramite test di conformità per Android.
 2. **Contrasto Cromatico**: Ogni abbinamento cromatico tra testo e sfondo deve soddisfare i requisiti minimi di contrasto WCAG AA.
 3. **Ingrandimento del Testo**: L'interfaccia deve adattarsi fluidamente a scale di testo ingrandite fino al 200% senza causare troncamenti illeggibili o errori di overflow visivo.
-4. **Semantica e Screen Reader**: Gli elementi interattivi e gli importi economici devono esporre etichette semantiche descrittive per gli screen reader (es. lettura estesa "dodici euro e novanta centesimi al mese").
+4. **Semantica e Screen Reader**: Gli elementi interattivi e gli importi economici devono esporre etichette semantiche descrittive per gli screen reader (es. "12,99 euro al mese").
 5. **Comunicazione Multimodale**: Lo stato del budget non deve essere comunicato unicamente attraverso una variazione di colore; deve essere sempre affiancato da un'icona semantica e da un testo esplicativo.
 
 ---
 
-## 5. Divieto Assoluto di Stili Hardcoded
+## 5. Linee Guida di Interfaccia
+
+- **Input degli importi**: tastiera numerica con decimali e un formatter che rispetta la lingua attiva (virgola decimale in italiano).
+- **Movimento e feedback tattile**: micro-animazioni e feedback aptico usano solo i token `AppMotion`.
+- **Layout adattivo**: le decisioni di layout si basano sui breakpoint del design system (§2.9) e sulla sola dimensione della finestra.
+
+---
+
+## 6. Divieto Assoluto di Stili Hardcoded
 
 È severamente proibito inserire valori letterali nei file dei widget per:
 - Colori (nessun esadecimale o colore generico del framework)
-- Dimensioni di spaziatura o margini
+- Dimensioni di spaziatura o margini (unica eccezione: `0`)
 - Raggi di curvatura
 - Dimensioni dei font
 
-Il rispetto di questo vincolo viene imposto a tempo di compilazione tramite il pacchetto di regole di lint custom `alnetto_lints`.
+I valori letterali sono ammessi solo nei file dei token dentro `alnetto_design_system`. Il vincolo viene imposto a tempo di compilazione dal pacchetto di lint custom `alnetto_lints`.

@@ -24,5 +24,8 @@ Benvenuto nella documentazione ufficiale di **AlNetto**. Questa raccolta di guid
 6. **[Automazione, CI e Workspace](file:///c:/Users/Tommaso/source/repos/alnetto/docs/CI_AND_AUTOMATION.md)**
    Git hook locali in Dart puro, pipeline di Continuous Integration su GitHub Actions, organizzazione visiva dell'IDE (file nesting) e istruzioni per agenti AI.
 
-7. **[Definition of Done](file:///c:/Users/Tommaso/source/repos/alnetto/docs/DEFINITION_OF_DONE.md)**
+7. **[Git Workflow e Rilasci](file:///c:/Users/Tommaso/source/repos/alnetto/docs/GIT_WORKFLOW.md)**
+   Gestione del branch (GitHub Flow), Conventional Commits, generazione automatica del Changelog (Release Please) e pipeline verso il Play Store.
+
+8. **[Definition of Done](file:///c:/Users/Tommaso/source/repos/alnetto/docs/DEFINITION_OF_DONE.md)**
    Checklist operativa di conformità per singoli widget, schermate, nuove feature e pull request.

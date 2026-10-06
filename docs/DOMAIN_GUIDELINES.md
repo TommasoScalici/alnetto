@@ -11,7 +11,7 @@ L'utilizzo dei tipi in virgola mobile per la rappresentazione di importi finanzi
 
 ### 1.2 Rappresentazione in Unità Minori (Centesimi)
 - Gli importi monetari sono modellati come tipi dedicati a costo zero a runtime che incapsulano internamente un valore intero rappresentante i **centesimi**.
-- Operazioni consentite nel dominio: addizione, sottrazione, confronto, negazione e calcolo di differenziali.
+- Operazioni di base nel dominio: addizione, sottrazione, confronto e verifica del segno.
 - Operazioni di moltiplicazione e divisione (es. ripartizioni e conversioni temporali) devono applicare strategie di arrotondamento esplicite, deterministiche e rigorosamente testate.
 
 ### 1.3 Gestione delle Valute e Formattazione
@@ -70,4 +70,7 @@ Le soglie percentuali per il calcolo dello stato (es. rapporto di allerta prefis
 
 - **Zero Dipendenze da Framework**: Le classi del dominio non contengono annotazioni di mapping di database, serializzatori JSON o riferimenti a librerie esterne di persistenza.
 - **Immutabilità Completa**: Tutte le entità sono immutabili e supportano la clonazione controllata (`copyWith`).
-- **Validazione all'Istanziazione**: Le entità e i value object garantiscono la propria validità al momento della costruzione, impedendo la creazione di stati inconsistenti o importi invalidi nel grafo degli oggetti.
+- **Identificatori Tipizzati**: Gli ID delle entità (spesa, categoria) hanno tipi dedicati e non sono stringhe generiche intercambiabili.
+
+> [!NOTE]
+> **Decisione aperta**: dove e come validare gli invarianti delle entità (es. importo non negativo, giorno del mese valido) va deciso prima di scrivere il dominio.

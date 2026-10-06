@@ -22,6 +22,7 @@ Se uno qualsiasi di questi controlli fallisce, il commit viene rifiutato.
 ## 2. Pipeline di Continuous Integration (GitHub Actions)
 
 Ogni push e pull request sul branch principale innesca la pipeline di validazione in ambiente Linux isolato.
+Per le convenzioni su branch, commit e la strategia di rilascio automatizzato tramite *Release Please*, consultare il [Git Workflow & Release Pipeline](GIT_WORKFLOW.md).
 
 ### 2.1 Sequenza dei Passaggi di Verifica
 1. **Verifica Versione Toolchain**: L'ambiente CI utilizza la versione esatta dell'SDK Flutter e Dart dichiarata nel workspace root.
