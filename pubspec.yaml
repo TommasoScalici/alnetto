@@ -1,0 +1,17 @@
+name: alnetto_workspace
+description: AlNetto Dart Pub Workspace
+publish_to: 'none'
+
+environment:
+  sdk: ^3.13.3
+  flutter: ">=3.47.0"
+
+workspace:
+  - apps/alnetto
+  - packages/alnetto_domain
+  - packages/alnetto_data
+  - packages/alnetto_design_system
+  - packages/alnetto_lints
+
+dev_dependencies:
+  very_good_analysis: ^11.0.0

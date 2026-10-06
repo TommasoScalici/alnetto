@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -e
+
+echo "==> [Pre-Commit] Checking Dart format..."
+dart format --set-exit-if-changed .
+
+echo "==> [Pre-Commit] Checking ARB sort..."
+dart run tool/arb_tool.dart check
+
+echo "==> [Pre-Commit] Validating ARB translations..."
+dart run tool/arb_tool.dart validate
+
+echo "==> [Pre-Commit] Running static analysis..."
+flutter analyze --fatal-infos
+
+echo "==> [Pre-Commit] All pre-commit checks passed!"

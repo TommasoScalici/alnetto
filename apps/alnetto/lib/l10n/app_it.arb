@@ -1,0 +1,7 @@
+{
+  "@@locale": "it",
+  "appTitle": "AlNetto",
+  "@appTitle": {
+    "description": "Titolo principale dell'applicazione visualizzato nella schermata iniziale"
+  }
+}

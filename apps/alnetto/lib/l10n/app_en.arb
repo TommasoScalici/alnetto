@@ -1,0 +1,7 @@
+{
+  "@@locale": "en",
+  "appTitle": "AlNetto",
+  "@appTitle": {
+    "description": "Main application title displayed on the home screen"
+  }
+}

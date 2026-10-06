@@ -1,0 +1,21 @@
+name: alnetto_design_system
+description: Material 3 Design System and Tokens for AlNetto
+version: 1.0.0
+publish_to: 'none'
+
+resolution: workspace
+
+environment:
+  sdk: ^3.13.3
+
+dependencies:
+  alnetto_domain:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true

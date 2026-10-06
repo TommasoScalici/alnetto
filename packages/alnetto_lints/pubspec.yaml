@@ -1,0 +1,12 @@
+name: alnetto_lints
+description: Custom static analysis and lint rules for AlNetto
+version: 1.0.0
+publish_to: 'none'
+
+resolution: workspace
+
+environment:
+  sdk: ^3.13.3
+
+dev_dependencies:
+  test: ^1.25.6
