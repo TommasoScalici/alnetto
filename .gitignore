@@ -1,90 +1,51 @@
-# Miscellaneous
-*.class
-*.log
-*.pyc
-*.swp
+# --- OS & editors -----------------------------------------------------------
 .DS_Store
-.atom/
-.buildlog/
-.history
-.svn/
-migrate_working_dir/
-
-# IntelliJ related
+Thumbs.db
+*.swp
+*.log
+.history/
+.idea/
 *.iml
 *.ipr
 *.iws
-.idea/
 
-# Visual Studio Code / Antigravity
+# Antigravity / VS Code: keep shared workspace settings, ignore personal state
 .vscode/*
 !.vscode/settings.json
-!.vscode/tasks.json
-!.vscode/launch.json
 !.vscode/extensions.json
-.history/
+!.vscode/launch.json
+!.vscode/tasks.json
 
-# Flutter/Dart
-**/doc/api/
+# --- Dart / Flutter ---------------------------------------------------------
+# NOTE: pubspec.lock is intentionally tracked (single workspace lockfile).
 .dart_tool/
 .flutter-plugins
 .flutter-plugins-dependencies
-.packages
 .pub-cache/
 .pub/
 build/
-
-# Symbol processing
-app.*.symbols
-
-# Obfuscation related
-app.*.map.json
-
-# Android specific
-**/android/app/build.gradle.kts
-**/android/local.properties
-**/android/key.properties
-**/android/*.keystore
-**/android/*.jks
-**/android/.gradle
-**/android/captures/
-**/android/gradlew
-**/android/gradlew.bat
-
-# iOS/macOS specific
-**/ios/**/*.mode1v3
-**/ios/**/*.mode2v3
-**/ios/**/*.moved-aside
-**/ios/**/*.pbxuser
-**/ios/**/*.perspectivev3
-**/ios/**/*sync/
-**/ios/**/.sconsign.dblite
-**/ios/**/.tags*
-**/ios/**/.vagrant/
-**/ios/**/DerivedData/
-**/ios/**/Icon?
-**/ios/**/Pods/
-**/ios/**/.symlinks/
-**/ios/**/profile
-**/ios/**/xcuserdata
-**/ios/.generated/
-**/ios/Flutter/App.framework
-**/ios/Flutter/Flutter.framework
-**/ios/Flutter/Flutter.podspec
-**/ios/Flutter/Generated.xcconfig
-**/ios/Flutter/app.flx
-**/ios/Flutter/app.zip
-**/ios/Flutter/flutter_assets/
-**/ios/ServiceDefinitions.json
-**/ios/Runner/GeneratedPluginRegistrant.*
-
-# Coverage
 coverage/
+**/doc/api/
 
-# Test artifacts
-test/.test_coverage.dart
+# Obfuscation / split debug info produced by release builds
+app.*.symbols
+app.*.map.json
+debug-info/
 
-# Sensitive configuration
-*.env
-*.env.*
-!*.env.example
+# --- Android ----------------------------------------------------------------
+# NOTE: build.gradle(.kts) and settings.gradle(.kts) MUST be tracked.
+# `flutter create` also generates android/.gitignore with platform specifics.
+**/android/local.properties
+**/android/.gradle/
+**/android/captures/
+**/android/.cxx/
+
+# --- Secrets & signing material (never commit) -----------------------------
+*.jks
+*.keystore
+key.properties
+*service-account*.json
+play-store-credentials*.json
+.env
+.env.*
+!.env.example
