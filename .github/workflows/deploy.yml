@@ -15,6 +15,11 @@ on:
           - alpha
           - beta
           - production
+      build_number:
+        description: 'Override build number / versionCode (defaults to github.run_number)'
+        required: false
+        default: ''
+        type: string
 
 jobs:
   deploy:
@@ -60,7 +65,14 @@ jobs:
           EOF
 
       - name: Build Android App Bundle
-        run: flutter build appbundle --release
+        run: |
+          if [ -n "${{ github.event.inputs.build_number }}" ]; then
+            BUILD_NUM="${{ github.event.inputs.build_number }}"
+          else
+            BUILD_NUM="${{ github.run_number }}"
+          fi
+          echo "Building AAB with build number (versionCode): $BUILD_NUM"
+          flutter build appbundle --release --build-number=$BUILD_NUM
         working-directory: apps/alnetto
 
       - name: Deploy to Google Play
