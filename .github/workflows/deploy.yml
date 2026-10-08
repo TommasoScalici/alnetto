@@ -56,7 +56,7 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          echo "$KEYSTORE_BASE64" | base64 --decode > apps/alnetto/android/upload-keystore.jks
+          echo "$KEYSTORE_BASE64" | base64 --decode > apps/alnetto/android/app/upload-keystore.jks
           cat <<EOF > apps/alnetto/android/key.properties
           storePassword=$KEYSTORE_PASSWORD
           keyPassword=$KEY_PASSWORD
