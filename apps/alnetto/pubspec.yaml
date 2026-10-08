@@ -1,26 +1,21 @@
 name: alnetto
 description: AlNetto Android Mobile Application
-publish_to: 'none'
-version: 1.0.0+1
-
+publish_to: none
+version: 1.1.0
 resolution: workspace
-
 environment:
   sdk: ^3.13.3
-
 dependencies:
-  alnetto_design_system:
-  alnetto_domain:
+  alnetto_design_system: null
+  alnetto_domain: null
   flutter:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
   intl: any
-
 dev_dependencies:
   flutter_test:
     sdk: flutter
-
 flutter:
   generate: true
   uses-material-design: true
