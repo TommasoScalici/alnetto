@@ -3,8 +3,8 @@
   "explorer.fileNesting.expand": false,
   "explorer.fileNesting.patterns": {
     "pubspec.yaml": "pubspec.lock, pubspec_overrides.yaml, analysis_options.yaml, l10n.yaml, .packages",
-    "*.dart": "$(capture).g.dart, $(capture).freezed.dart, $(capture).drift.dart",
-    "*.example.*": "$(capture)",
+    "*.dart": "$(capture).g.dart, $(capture).freezed.dart, $(capture).drift.dart, $(capture).example.dart",
+    "*.json": "$(capture).example.json",
     "app_localizations.dart": "app_localizations_*.dart",
     "*.arb": "$(capture)_*.arb",
     "README.md": "CHANGELOG.md, LICENSE, TRADEMARKS.md, CONTRIBUTING.md",
