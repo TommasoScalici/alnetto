@@ -2,13 +2,13 @@
 
 > **AlNetto** è un'app Android per tenere sotto controllo le spese fisse e ricorrenti (abbonamenti, bollette, affitto, rate) rispetto al proprio budget mensile.
 
-Tutti i dati finanziari vengono inseriti a mano e restano sul dispositivo: niente integrazioni bancarie, niente sincronizzazione cloud del bilancio. **La gestione delle finanze è rigorosamente privata e local-first.** I servizi cloud sono impiegati esclusivamente per telemetria di stabilità (Firebase Crashlytics & Analytics anonimi) e verifica dell'integrità dell'applicazione (Firebase App Check).
+Tutti i dati finanziari vengono inseriti a mano e restano sul dispositivo: nessuna integrazione bancaria. L'app nasce e funziona nativamente in **Guest Mode (offline & privacy-first)**: nessun account richiesto e nessun dato viaggia sul cloud. Per chi desidera la sincronizzazione continua tra più dispositivi (cross-sync), è prevista l'autenticazione opzionale tramite **Google SSO** e archiviazione cloud protetta (es. Cloud Firestore), progettata nel pieno rispetto della privacy e del GDPR. I servizi cloud attivi di base sono limitati a telemetria di stabilità (Firebase Crashlytics & Analytics anonimi) e verifica dell'integrità dell'applicazione (Firebase App Check).
 
 ---
 
 ## 🎯 Principi
 
-1. **Local-first e privacy**: i dati finanziari restano sul dispositivo, in un database SQLite locale. Backup ed export solo manuali, su scelta esplicita dell'utente, in formati aperti (JSON/CSV). Nessun dato sensibile viene inviato al cloud.
+1. **Local-first e Guest Mode di default**: l'app è completamente funzionante senza account, salvando tutto in un database SQLite locale. La sincronizzazione multi-device è opzionale (tramite Google SSO e Cloud Sync). Backup ed export sono sempre disponibili in formati aperti (JSON/CSV).
 2. **Material Design 3**: interfaccia fedele alle linee guida M3, con superfici tonali, componenti standard Android e tipografia *Plus Jakarta Sans* inclusa nell'app.
 3. **Android, mobile**: il primo target è lo smartphone Android. Il layout è comunque adattivo, per sfruttare Flutter su schermi di dimensioni diverse.
 4. **Precisione finanziaria**: gli importi sono gestiti come interi in centesimi, mai in virgola mobile. Arrotondamenti espliciti e testati, valute ISO 4217.

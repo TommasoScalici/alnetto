@@ -122,18 +122,29 @@ All'interno dell'applicazione (`apps/alnetto/lib/`), il codice è organizzato pe
 
 ---
 
-## 8. Privacy e Funzionamento Offline
+## 8. Privacy, Guest Mode e Sincronizzazione Multi-Dispositivo
 
-- **I dati restano sul dispositivo**: nessuna trasmissione di dati finanziari a server remoti.
-- **Backup ed export solo su azione esplicita dell'utente** (vedi §6).
-- **Nessuna richiesta di rete all'avvio per gli asset**: font e asset visivi sono inclusi offline nell'app.
-- **Funzionalità di sicurezza aggiuntive** (es. blocco con biometria) si introducono solo quando servono davvero (YAGNI).
+L'architettura sposa un paradigma **Local-First con Cloud Sync opzionale**:
+
+### 8.1 Guest Mode (Comportamento Predefinito)
+- **Zero Barriere d'Accesso**: L'utente può utilizzare tutte le funzionalità dell'app senza dover creare un account o effettuare il login.
+- **Confidenzialità Totale**: In Guest Mode nessun dato finanziario viaggia o viene memorizzato su server esterni; il database SQLite locale (`drift`) rappresenta la fonte di verità esclusiva.
+- **Backup ed Export Manuali**: L'utente ha sempre il pieno controllo dei propri dati tramite esportazione e importazione in formati standard aperti (JSON/CSV).
+
+### 8.2 Sincronizzazione Multi-Device Opzionale (Google SSO & Cloud Sync)
+- **Attivazione su Scelta Esplicita**: Gli utenti che necessitano di sincronizzazione in tempo reale tra più device (es. smartphone e tablet) o di backup cloud continuativo possono effettuare l'accesso tramite **Google Sign-In (Google SSO)**.
+- **Persistenza Cloud Protetta**: La sincronizzazione remota si appoggia a un database cloud (es. Cloud Firestore), protetto da regole di sicurezza stringenti basate su `request.auth.uid`.
+- **Architettura Offline-First**: Anche con la sincronizzazione abilitata, la UI interagisce sempre primariamente con la replica locale, sincronizzando i delta in background quando la connettività è disponibile.
+- **Conformità GDPR e Trasparenza**: Garantita la funzione di cancellazione immediata di account e dati remoti ("diritto all'oblio") e la portabilità dei dati.
+
+### 8.3 Asset Offline
+Font e risorse grafiche sono sempre incorporati localmente nel pacchetto applicativo, garantendo rendering istantaneo a prescindere dallo stato della connessione.
 
 ---
 
 ## 9. Infrastruttura Cloud e Diagnostica (Firebase)
 
-L'infrastruttura cloud è strettamente confinata al monitoraggio della salute dell'app, prevenzione delle regressioni e sicurezza dell'integrità del binario, senza mai gestire o sincronizzare dati di dominio.
+L'infrastruttura cloud di base è dedicata al monitoraggio della salute dell'app, alla prevenzione delle regressioni e alla verifica crittografica dell'integrità del binario, con predisposizione all'autenticazione (Google SSO) e sincronizzazione remota (Firestore) per gli utenti che attivano il cross-sync:
 
 ### 9.1 Bootstrap Applicativo (`apps/alnetto/lib/app/bootstrap.dart`)
 L'inizializzazione dei servizi avviene prima del montaggio della gerarchia dei widget (`runApp`), garantendo che i gestori globali di errore siano operativi al primo frame:
