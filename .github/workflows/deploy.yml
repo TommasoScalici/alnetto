@@ -64,6 +64,23 @@ jobs:
             fi
           done
 
+      - name: Configure Firebase credentials
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+          FIREBASE_OPTIONS_DART: ${{ secrets.FIREBASE_OPTIONS_DART }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            echo "$GOOGLE_SERVICES_JSON" > apps/alnetto/android/app/google-services.json
+          else
+            cp apps/alnetto/android/app/google-services.example.json apps/alnetto/android/app/google-services.json
+          fi
+
+          if [ -n "$FIREBASE_OPTIONS_DART" ]; then
+            echo "$FIREBASE_OPTIONS_DART" > apps/alnetto/lib/firebase_options.dart
+          else
+            cp apps/alnetto/lib/firebase_options.example.dart apps/alnetto/lib/firebase_options.dart
+          fi
+
       - name: Set up Android Keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}

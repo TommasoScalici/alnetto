@@ -46,6 +46,11 @@ debug-info/
 key.properties
 *service-account*.json
 play-store-credentials*.json
+google-services.json
+!google-services.example.json
+firebase_options.dart
+!firebase_options.example.dart
+firebase.json
 .env
 .env.*
 !.env.example

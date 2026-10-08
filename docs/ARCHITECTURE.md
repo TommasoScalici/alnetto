@@ -125,7 +125,36 @@ All'interno dell'applicazione (`apps/alnetto/lib/`), il codice è organizzato pe
 ## 8. Privacy e Funzionamento Offline
 
 - **I dati restano sul dispositivo**: nessuna trasmissione di dati finanziari a server remoti.
-- **Niente analytics di default**. Qualsiasi forma di raccolta dati richiede un consenso esplicito (opt-in).
 - **Backup ed export solo su azione esplicita dell'utente** (vedi §6).
-- **Nessuna richiesta di rete all'avvio**: font e asset sono inclusi nell'app.
+- **Nessuna richiesta di rete all'avvio per gli asset**: font e asset visivi sono inclusi offline nell'app.
 - **Funzionalità di sicurezza aggiuntive** (es. blocco con biometria) si introducono solo quando servono davvero (YAGNI).
+
+---
+
+## 9. Infrastruttura Cloud e Diagnostica (Firebase)
+
+L'infrastruttura cloud è strettamente confinata al monitoraggio della salute dell'app, prevenzione delle regressioni e sicurezza dell'integrità del binario, senza mai gestire o sincronizzare dati di dominio.
+
+### 9.1 Bootstrap Applicativo (`apps/alnetto/lib/app/bootstrap.dart`)
+L'inizializzazione dei servizi avviene prima del montaggio della gerarchia dei widget (`runApp`), garantendo che i gestori globali di errore siano operativi al primo frame:
+```dart
+Future<void> bootstrap() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await _configureAppCheck();
+  await _configureCrashlytics();
+  await _configureAnalytics();
+}
+```
+
+### 9.2 Comportamento Differenziato (Release vs Debug)
+Per garantire la massima sicurezza e affidabilità in produzione e un'esperienza immediata e priva di attriti o errori bloccanti in fase di sviluppo locale:
+
+| Servizio | In Release (`!kDebugMode`) | In Debug (`kDebugMode`) |
+| :--- | :--- | :--- |
+| **Crashlytics** | **Abilitato**: intercetta errori sincroni (`FlutterError.onError`) e asincroni (`PlatformDispatcher.instance.onError`). | **Disabilitato**: previene l'inquinamento dei log di produzione e stampa gli stack trace in console locale. |
+| **App Check** | **Play Integrity**: verifica crittografica dell'integrità del binario tramite Google Play Integrity API. | **Debug Provider**: utilizza `AndroidDebugProvider()` per consentire esecuzioni locali su emulatore e device fisici di sviluppo senza falsi positivi. |
+| **Analytics** | **Abilitato**: tracciamento anonimo di eventi ad alto livello per monitorare stabilità e retention. | **Disabilitato**: previene la corruzione delle metriche di utilizzo con le sessioni di test dello sviluppatore. |
+
+### 9.3 Garanzie di Privacy nei Log
+È severamente proibito trasmettere informazioni di identificazione personale (PII) o dati finanziari (valori monetari, descrizioni delle spese, bilanci) nei parametri personalizzati di Crashlytics o negli eventi di Analytics.

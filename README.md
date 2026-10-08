@@ -2,13 +2,13 @@
 
 > **AlNetto** è un'app Android per tenere sotto controllo le spese fisse e ricorrenti (abbonamenti, bollette, affitto, rate) rispetto al proprio budget mensile.
 
-Tutto viene inserito a mano e resta sul dispositivo: niente integrazioni bancarie, niente cloud, niente tracciamento. **L'app funziona interamente offline.**
+Tutti i dati finanziari vengono inseriti a mano e restano sul dispositivo: niente integrazioni bancarie, niente sincronizzazione cloud del bilancio. **La gestione delle finanze è rigorosamente privata e local-first.** I servizi cloud sono impiegati esclusivamente per telemetria di stabilità (Firebase Crashlytics & Analytics anonimi) e verifica dell'integrità dell'applicazione (Firebase App Check).
 
 ---
 
 ## 🎯 Principi
 
-1. **Local-first e privacy**: i dati restano sul dispositivo, in un database SQLite locale. Backup ed export solo manuali, su scelta esplicita dell'utente, in formati aperti (JSON/CSV).
+1. **Local-first e privacy**: i dati finanziari restano sul dispositivo, in un database SQLite locale. Backup ed export solo manuali, su scelta esplicita dell'utente, in formati aperti (JSON/CSV). Nessun dato sensibile viene inviato al cloud.
 2. **Material Design 3**: interfaccia fedele alle linee guida M3, con superfici tonali, componenti standard Android e tipografia *Plus Jakarta Sans* inclusa nell'app.
 3. **Android, mobile**: il primo target è lo smartphone Android. Il layout è comunque adattivo, per sfruttare Flutter su schermi di dimensioni diverse.
 4. **Precisione finanziaria**: gli importi sono gestiti come interi in centesimi, mai in virgola mobile. Arrotondamenti espliciti e testati, valute ISO 4217.
@@ -46,6 +46,7 @@ alnetto/
 - **Stato e DI**: [Riverpod 3](https://riverpod.dev) con code generation
 - **Persistenza**: [drift](https://drift.simonbinder.eu) (SQLite tipizzato, migrazioni testate)
 - **Navigazione**: [go_router](https://pub.dev/packages/go_router) con route tipizzate
+- **Infrastruttura e Diagnostica**: [Firebase](https://firebase.google.com) (Crashlytics, Analytics anonimi, App Check)
 - **Analisi statica**: [very_good_analysis](https://pub.dev/packages/very_good_analysis) in strict mode
 
 ---

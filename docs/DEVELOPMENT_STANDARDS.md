@@ -78,3 +78,11 @@ La manutenzione delle traduzioni è supportata da uno script automatico integrat
 - **Rotte Tipizzate**: Tutta la navigazione applicativa è gestita tramite route dichiarative e tipizzate (`go_router` con generazione automatica). Sono vietate conversioni generiche di argomenti non controllate.
 - **Parametri Basati su ID Tipizzati**: Il passaggio di informazioni tra schermate avviene tramite identificatori tipizzati (es. `ExpenseId`), mai passando oggetti di dominio interi o strutture dati complesse nell'URL.
 - **Gestione Schermata di Errore (404)**: La schermata presentata per rotte inesistenti o parametri non validi è interamente localizzata e utilizza i componenti standard del design system.
+
+---
+
+## 5. Standard di Telemetria e Privacy dei Dati
+
+- **Privacy Finanziaria nei Log**: È severamente vietato inviare a Firebase Crashlytics o Firebase Analytics qualsiasi dato riconducibile a importi monetari, categorie create dall'utente, nomi di fornitori, note di spesa o identificatori personali (PII).
+- **Testabilità e Isolamento**: I componenti della UI e le logiche di dominio non devono invocare direttamente i singleton di Firebase (`FirebaseCrashlytics.instance`, ecc.). L'inizializzazione risiede unicamente nel bootstrap applicativo (`apps/alnetto/lib/app/bootstrap.dart`). Nelle suite di test e nelle anteprime visive (`@AlNettoPreview`), l'app deve funzionare senza dipendere da servizi nativi di Google.
+- **Segnalazione di Errori Controllata**: Gli errori previsti di logica di dominio (es. violazione di vincoli di budget o formati non validi) sono modellati come tipi algebrici del dominio (`AppFailure`) e non devono essere registrati come eccezioni fatali su Crashlytics. Crashlytics deve ricevere unicamente crash nativi, eccezioni asincrone impreviste ed errori di framework non intercettati.
