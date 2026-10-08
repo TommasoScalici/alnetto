@@ -122,10 +122,50 @@ All'interno dell'applicazione (`apps/alnetto/lib/`), il codice è organizzato pe
 
 ---
 
-## 8. Privacy e Funzionamento Offline
+## 8. Privacy, Guest Mode e Sincronizzazione Multi-Dispositivo
 
-- **I dati restano sul dispositivo**: nessuna trasmissione di dati finanziari a server remoti.
-- **Niente analytics di default**. Qualsiasi forma di raccolta dati richiede un consenso esplicito (opt-in).
-- **Backup ed export solo su azione esplicita dell'utente** (vedi §6).
-- **Nessuna richiesta di rete all'avvio**: font e asset sono inclusi nell'app.
-- **Funzionalità di sicurezza aggiuntive** (es. blocco con biometria) si introducono solo quando servono davvero (YAGNI).
+L'architettura sposa un paradigma **Local-First con Cloud Sync opzionale**:
+
+### 8.1 Guest Mode (Comportamento Predefinito)
+- **Zero Barriere d'Accesso**: L'utente può utilizzare tutte le funzionalità dell'app senza dover creare un account o effettuare il login.
+- **Confidenzialità Totale**: In Guest Mode nessun dato finanziario viaggia o viene memorizzato su server esterni; il database SQLite locale (`drift`) rappresenta la fonte di verità esclusiva.
+- **Backup ed Export Manuali**: L'utente ha sempre il pieno controllo dei propri dati tramite esportazione e importazione in formati standard aperti (JSON/CSV).
+
+### 8.2 Sincronizzazione Multi-Device Opzionale (Google SSO & Cloud Sync)
+- **Attivazione su Scelta Esplicita**: Gli utenti che necessitano di sincronizzazione in tempo reale tra più device (es. smartphone e tablet) o di backup cloud continuativo possono effettuare l'accesso tramite **Google Sign-In (Google SSO)**.
+- **Persistenza Cloud Protetta**: La sincronizzazione remota si appoggia a un database cloud (es. Cloud Firestore), protetto da regole di sicurezza stringenti basate su `request.auth.uid`.
+- **Architettura Offline-First**: Anche con la sincronizzazione abilitata, la UI interagisce sempre primariamente con la replica locale, sincronizzando i delta in background quando la connettività è disponibile.
+- **Conformità GDPR e Trasparenza**: Garantita la funzione di cancellazione immediata di account e dati remoti ("diritto all'oblio") e la portabilità dei dati.
+
+### 8.3 Asset Offline
+Font e risorse grafiche sono sempre incorporati localmente nel pacchetto applicativo, garantendo rendering istantaneo a prescindere dallo stato della connessione.
+
+---
+
+## 9. Infrastruttura Cloud e Diagnostica (Firebase)
+
+L'infrastruttura cloud di base è dedicata al monitoraggio della salute dell'app, alla prevenzione delle regressioni e alla verifica crittografica dell'integrità del binario, con predisposizione all'autenticazione (Google SSO) e sincronizzazione remota (Firestore) per gli utenti che attivano il cross-sync:
+
+### 9.1 Bootstrap Applicativo (`apps/alnetto/lib/app/bootstrap.dart`)
+L'inizializzazione dei servizi avviene prima del montaggio della gerarchia dei widget (`runApp`), garantendo che i gestori globali di errore siano operativi al primo frame:
+```dart
+Future<void> bootstrap() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await _configureAppCheck();
+  await _configureCrashlytics();
+  await _configureAnalytics();
+}
+```
+
+### 9.2 Comportamento Differenziato (Release vs Debug)
+Per garantire la massima sicurezza e affidabilità in produzione e un'esperienza immediata e priva di attriti o errori bloccanti in fase di sviluppo locale:
+
+| Servizio | In Release (`!kDebugMode`) | In Debug (`kDebugMode`) |
+| :--- | :--- | :--- |
+| **Crashlytics** | **Abilitato**: intercetta errori sincroni (`FlutterError.onError`) e asincroni (`PlatformDispatcher.instance.onError`). | **Disabilitato**: previene l'inquinamento dei log di produzione e stampa gli stack trace in console locale. |
+| **App Check** | **Play Integrity**: verifica crittografica dell'integrità del binario tramite Google Play Integrity API. | **Debug Provider**: utilizza `AndroidDebugProvider()` per consentire esecuzioni locali su emulatore e device fisici di sviluppo senza falsi positivi. |
+| **Analytics** | **Abilitato**: tracciamento anonimo di eventi ad alto livello per monitorare stabilità e retention. | **Disabilitato**: previene la corruzione delle metriche di utilizzo con le sessioni di test dello sviluppatore. |
+
+### 9.3 Garanzie di Privacy nei Log
+È severamente proibito trasmettere informazioni di identificazione personale (PII) o dati finanziari (valori monetari, descrizioni delle spese, bilanci) nei parametri personalizzati di Crashlytics o negli eventi di Analytics.

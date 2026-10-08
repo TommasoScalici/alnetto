@@ -1,8 +1,10 @@
+import 'package:alnetto/app/bootstrap.dart';
 import 'package:alnetto/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
-void main() {
+Future<void> main() async {
+  await bootstrap();
   runApp(const AlNettoApp());
 }
 

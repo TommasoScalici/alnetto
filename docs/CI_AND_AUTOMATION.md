@@ -37,7 +37,27 @@ Per le convenzioni su branch, commit e la strategia di rilascio automatizzato tr
 
 ---
 
-## 3. Igiene del Workspace e Configurazione IDE
+## 3. Pipeline di Continuous Deployment (Google Play)
+
+La pubblicazione verso Google Play avviene tramite la workflow `.github/workflows/deploy.yml`, attivabile sia manualmente (`workflow_dispatch`) sia automaticamente al rilascio di un tag da parte di Release Please.
+
+### 3.1 Sequenza dei Passaggi di Deploy
+1. **Toolchain su Node 24**: GitHub Actions configurate con le versioni più recenti (`actions/checkout@v5`, `actions/setup-java@v5`, `subosito/flutter-action@v2`).
+2. **Validazione Preventiva delle Note di Rilascio (What's New)**:
+   - I file risiedono in `apps/alnetto/distribution/whatsnew/whatsnew-<locale>` (es. `whatsnew-it-IT`).
+   - Prima della compilazione, uno script in pipeline calcola i caratteri di ogni file e impone il limite rigido di **500 caratteri** imposto da Google Play Console. Se un file supera 500 caratteri, la pipeline fallisce immediatamente evitando il rifiuto dell'API.
+3. **Firma Sicura Android**:
+   - Il keystore (`upload-keystore.jks`) viene decodificato dal secret Base64 e posizionato in `apps/alnetto/android/app/`.
+   - Il file `key.properties` viene generato a runtime con le credenziali sicure dei secret di GitHub.
+4. **Compilazione Android App Bundle (AAB)**:
+   - Supporta override del `build_number` (`versionCode`) oppure fallback deterministico su `github.run_number`.
+5. **Caricamento Tramite Service Account**:
+   - Caricamento automatizzato tramite `r0adkll/upload-google-play@v1` con parametro `tracks: internal` (o alpha/beta/production selezionabile).
+   - Autenticazione diretta tramite Service Account GCP (`alnetto-ci-deployer`) associato ai permessi applicativi in Google Play Console.
+
+---
+
+## 4. Igiene del Workspace e Configurazione IDE
 
 Al fine di ridurre il carico cognitivo dello sviluppatore e prevenire modifiche accidentali ai file generati:
 
