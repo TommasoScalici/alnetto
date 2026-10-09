@@ -290,5 +290,34 @@ void main() {
         expect(state1, isNot(equals(Object())));
       });
     });
+
+    group('boundary matrix evaluation', () {
+      test('tabular evaluation across exact percentage boundary thresholds', () {
+        const limit = Money.fromCents(100000); // 1000.00 EUR
+        final cases = <(int expenseCents, Type expectedType)>[
+          (0, UnderBudget),
+          (50000, UnderBudget),
+          (84999, UnderBudget),
+          (85000, NearLimit),
+          (90000, NearLimit),
+          (99999, NearLimit),
+          (100000, NearLimit),
+          (100001, OverBudget),
+          (150000, OverBudget),
+        ];
+
+        for (final (cents, expectedType) in cases) {
+          final status = BudgetStatus.calculate(
+            totalExpenses: Money.fromCents(cents),
+            budgetLimit: limit,
+          );
+          expect(
+            status.runtimeType,
+            equals(expectedType),
+            reason: '$cents cents against $limit should be $expectedType',
+          );
+        }
+      });
+    });
   });
 }

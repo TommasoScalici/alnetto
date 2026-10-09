@@ -94,6 +94,32 @@ void main() {
         expect(a.dividedBy(3, roundingMode: RoundingMode.ceil), equals(const Money.fromCents(334)));
       });
 
+      test('tabular matrix for division with all RoundingMode strategies', () {
+        final cases = <(int cents, int divisor, RoundingMode mode, int expectedCents)>[
+          (1000, 3, RoundingMode.halfUp, 333),
+          (1000, 3, RoundingMode.floor, 333),
+          (1000, 3, RoundingMode.ceil, 334),
+          (1000, 3, RoundingMode.truncate, 333),
+          (-1000, 3, RoundingMode.halfUp, -333),
+          (-1000, 3, RoundingMode.floor, -334),
+          (-1000, 3, RoundingMode.ceil, -333),
+          (-1000, 3, RoundingMode.truncate, -333),
+          (5, 2, RoundingMode.halfUp, 3),
+          (-5, 2, RoundingMode.halfUp, -3),
+          (7, 2, RoundingMode.floor, 3),
+          (7, 2, RoundingMode.ceil, 4),
+        ];
+
+        for (final (cents, divisor, mode, expected) in cases) {
+          final result = Money.fromCents(cents).dividedBy(divisor, roundingMode: mode);
+          expect(
+            result.minorUnits,
+            equals(expected),
+            reason: '$cents / $divisor with $mode should equal $expected',
+          );
+        }
+      });
+
       test('division by zero throws ArgumentError', () {
         const a = Money.fromCents(100);
         expect(() => a / 0, throwsArgumentError);
