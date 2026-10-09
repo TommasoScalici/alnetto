@@ -1,4 +1,10 @@
-/// Pure Dart domain contracts and entities for AlNetto.
+/// Pure Dart domain contracts, value objects, and entities for AlNetto.
 library;
 
-export 'src/domain.dart';
+export 'package:alnetto_domain/src/exceptions/domain_exception.dart';
+export 'package:alnetto_domain/src/ids/budget_id.dart';
+export 'package:alnetto_domain/src/ids/category_id.dart';
+export 'package:alnetto_domain/src/ids/expense_id.dart';
+export 'package:alnetto_domain/src/money/currency.dart';
+export 'package:alnetto_domain/src/money/money.dart';
+export 'package:alnetto_domain/src/money/rounding_mode.dart';
