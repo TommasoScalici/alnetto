@@ -16,6 +16,8 @@ void main() {
 
       expect(Currency.chf.code, 'CHF');
       expect(Currency.chf.symbol, 'CHF');
+
+      expect(Currency.values, equals([Currency.eur, Currency.usd, Currency.gbp, Currency.chf]));
     });
 
     test('supports value equality and hashCode', () {

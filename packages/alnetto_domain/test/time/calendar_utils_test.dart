@@ -201,6 +201,13 @@ void main() {
         final nextWeek = CalendarUtils.nextWeekday(wednesday, DateTime.wednesday);
         expect(nextWeek, equals(DateTime.utc(2026, 10, 14)));
       });
+
+      test('preserves local DateTime representation when calculating nextWeekday', () {
+        final fridayLocal = DateTime(2026, 10, 9);
+        final mondayLocal = CalendarUtils.nextWeekday(fridayLocal, DateTime.monday);
+        expect(mondayLocal, equals(DateTime(2026, 10, 12)));
+        expect(mondayLocal.isUtc, isFalse);
+      });
     });
   });
 }

@@ -19,6 +19,9 @@ final class Currency {
   /// ISO 4217 Swiss Franc (CHF).
   static const Currency chf = Currency(code: 'CHF', symbol: 'CHF');
 
+  /// List of all standard predefined currencies supported by AlNetto.
+  static const List<Currency> values = [eur, usd, gbp, chf];
+
   /// Returns a predefined [Currency] matching [code], or `null` if not recognized.
   static Currency? tryFromCode(String code) {
     return switch (code.trim().toUpperCase()) {

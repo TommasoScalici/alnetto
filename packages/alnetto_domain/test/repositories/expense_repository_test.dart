@@ -49,7 +49,7 @@ void main() {
       title: 'Rent',
       amount: const Money.fromCents(85000),
       recurrence: Monthly(1),
-      categoryId: const CategoryId.fromTrusted('cat-housing'),
+      categoryIds: const [CategoryId.fromTrusted('cat-housing')],
       startDate: DateTime(2026),
     );
 
@@ -58,7 +58,7 @@ void main() {
       title: 'Netflix',
       amount: const Money.fromCents(1799),
       recurrence: Monthly(15),
-      categoryId: const CategoryId.fromTrusted('cat-subs'),
+      categoryIds: const [CategoryId.fromTrusted('cat-subs')],
       startDate: DateTime(2026),
     );
 

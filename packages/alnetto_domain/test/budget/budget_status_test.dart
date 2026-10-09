@@ -97,9 +97,23 @@ void main() {
           remainingMargin: Money.fromCents(60000),
         );
 
+        const state4 = UnderBudget(
+          totalExpenses: Money.fromCents(30000),
+          budgetLimit: Money.fromCents(120000),
+          remainingMargin: Money.fromCents(70000),
+        );
+        const state5 = UnderBudget(
+          totalExpenses: Money.fromCents(30000),
+          budgetLimit: eurLimit1000,
+          remainingMargin: Money.fromCents(69000),
+        );
+
         expect(state1, equals(state2));
         expect(state1.hashCode, equals(state2.hashCode));
         expect(state1, isNot(equals(state3)));
+        expect(state1, isNot(equals(state4)));
+        expect(state1, isNot(equals(state5)));
+        expect(state1, isNot(equals(Object())));
       });
 
       test('evaluates zero expenses and zero limit as UnderBudget', () {
@@ -173,9 +187,38 @@ void main() {
           remainingMargin: Money.fromCents(15000),
           committedRatio: 0.85,
         );
+        const diffExpenses = NearLimit(
+          totalExpenses: Money.fromCents(90000),
+          budgetLimit: eurLimit1000,
+          remainingMargin: Money.fromCents(15000),
+          committedRatio: 0.85,
+        );
+        const diffLimit = NearLimit(
+          totalExpenses: Money.fromCents(85000),
+          budgetLimit: Money.fromCents(110000),
+          remainingMargin: Money.fromCents(15000),
+          committedRatio: 0.85,
+        );
+        const diffMargin = NearLimit(
+          totalExpenses: Money.fromCents(85000),
+          budgetLimit: eurLimit1000,
+          remainingMargin: Money.fromCents(10000),
+          committedRatio: 0.85,
+        );
+        const diffRatio = NearLimit(
+          totalExpenses: Money.fromCents(85000),
+          budgetLimit: eurLimit1000,
+          remainingMargin: Money.fromCents(15000),
+          committedRatio: 0.90,
+        );
 
         expect(state1, equals(state2));
         expect(state1.hashCode, equals(state2.hashCode));
+        expect(state1, isNot(equals(diffExpenses)));
+        expect(state1, isNot(equals(diffLimit)));
+        expect(state1, isNot(equals(diffMargin)));
+        expect(state1, isNot(equals(diffRatio)));
+        expect(state1, isNot(equals(Object())));
       });
     });
 
@@ -223,9 +266,28 @@ void main() {
           budgetLimit: eurLimit1000,
           excess: Money.fromCents(20000),
         );
+        const diffExpenses = OverBudget(
+          totalExpenses: Money.fromCents(130000),
+          budgetLimit: eurLimit1000,
+          excess: Money.fromCents(20000),
+        );
+        const diffLimit = OverBudget(
+          totalExpenses: Money.fromCents(120000),
+          budgetLimit: Money.fromCents(110000),
+          excess: Money.fromCents(20000),
+        );
+        const diffExcess = OverBudget(
+          totalExpenses: Money.fromCents(120000),
+          budgetLimit: eurLimit1000,
+          excess: Money.fromCents(10000),
+        );
 
         expect(state1, equals(state2));
         expect(state1.hashCode, equals(state2.hashCode));
+        expect(state1, isNot(equals(diffExpenses)));
+        expect(state1, isNot(equals(diffLimit)));
+        expect(state1, isNot(equals(diffExcess)));
+        expect(state1, isNot(equals(Object())));
       });
     });
   });

@@ -26,3 +26,9 @@ final class CurrencyMismatchException extends DomainException {
   @override
   String toString() => 'CurrencyMismatchException: $message';
 }
+
+/// Represents an unspecified or generic domain exception.
+final class GenericDomainException extends DomainException {
+  /// Creates a [GenericDomainException] with [message].
+  const new(super.message);
+}

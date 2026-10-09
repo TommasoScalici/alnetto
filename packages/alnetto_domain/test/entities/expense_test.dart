@@ -18,7 +18,7 @@ void main() {
             title: '',
             amount: rentAmount,
             recurrence: monthlyRecurrence,
-            categoryId: categoryId,
+            categoryIds: const [categoryId],
             startDate: startDate,
           ),
           throwsArgumentError,
@@ -29,7 +29,7 @@ void main() {
             title: '   ',
             amount: rentAmount,
             recurrence: monthlyRecurrence,
-            categoryId: categoryId,
+            categoryIds: const [categoryId],
             startDate: startDate,
           ),
           throwsArgumentError,
@@ -43,7 +43,7 @@ void main() {
             title: 'Rent',
             amount: const Money.zero(),
             recurrence: monthlyRecurrence,
-            categoryId: categoryId,
+            categoryIds: const [categoryId],
             startDate: startDate,
           ),
           throwsArgumentError,
@@ -54,7 +54,35 @@ void main() {
             title: 'Rent',
             amount: const Money.fromCents(-5000),
             recurrence: monthlyRecurrence,
-            categoryId: categoryId,
+            categoryIds: const [categoryId],
+            startDate: startDate,
+          ),
+          throwsArgumentError,
+        );
+      });
+
+      test('throws ArgumentError on empty categoryIds', () {
+        expect(
+          () => Expense(
+            id: expenseId,
+            title: 'Rent',
+            amount: rentAmount,
+            recurrence: monthlyRecurrence,
+            categoryIds: const [],
+            startDate: startDate,
+          ),
+          throwsArgumentError,
+        );
+      });
+
+      test('throws ArgumentError on duplicate categoryIds', () {
+        expect(
+          () => Expense(
+            id: expenseId,
+            title: 'Rent',
+            amount: rentAmount,
+            recurrence: monthlyRecurrence,
+            categoryIds: const [categoryId, categoryId],
             startDate: startDate,
           ),
           throwsArgumentError,
@@ -68,7 +96,7 @@ void main() {
             title: 'Rent',
             amount: rentAmount,
             recurrence: monthlyRecurrence,
-            categoryId: categoryId,
+            categoryIds: const [categoryId],
             startDate: DateTime(2026, 6),
             endDate: DateTime(2026, 5, 31),
           ),
@@ -85,7 +113,7 @@ void main() {
           title: 'Rent',
           amount: rentAmount,
           recurrence: monthlyRecurrence,
-          categoryId: categoryId,
+          categoryIds: const [categoryId],
           startDate: withTimeStart,
           endDate: withTimeEnd,
         );
@@ -103,7 +131,7 @@ void main() {
           title: 'Rent',
           amount: rentAmount,
           recurrence: monthlyRecurrence,
-          categoryId: categoryId,
+          categoryIds: const [categoryId],
           startDate: localStart,
           endDate: utcEnd,
         );
@@ -114,6 +142,39 @@ void main() {
       });
     });
 
+    group('categories and multi-tagging', () {
+      const mortgageCat = CategoryId.fromTrusted('cat-mortgage');
+      const bankingCat = CategoryId.fromTrusted('cat-banking');
+
+      final multiTagged = Expense(
+        id: expenseId,
+        title: 'Mortgage',
+        amount: rentAmount,
+        recurrence: monthlyRecurrence,
+        categoryIds: const [categoryId, mortgageCat, bankingCat],
+        startDate: startDate,
+      );
+
+      test('exposes primaryCategory and secondaryCategories preserving order', () {
+        expect(multiTagged.primaryCategory, equals(categoryId));
+        expect(multiTagged.secondaryCategories, equals([mortgageCat, bankingCat]));
+      });
+
+      test('hasCategory accurately reports presence of tags', () {
+        expect(multiTagged.hasCategory(categoryId), isTrue);
+        expect(multiTagged.hasCategory(mortgageCat), isTrue);
+        expect(multiTagged.hasCategory(bankingCat), isTrue);
+        expect(multiTagged.hasCategory(const CategoryId.fromTrusted('cat-other')), isFalse);
+      });
+
+      test('categoryIds list is unmodifiable', () {
+        expect(
+          () => multiTagged.categoryIds.add(const CategoryId.fromTrusted('cat-other')),
+          throwsUnsupportedError,
+        );
+      });
+    });
+
     group('monthlyEquivalent', () {
       test('returns normalized monthly equivalent across cadences', () {
         final weeklyExpense = Expense(
@@ -121,10 +182,9 @@ void main() {
           title: 'Weekly cleaner',
           amount: const Money.fromCents(5000), // 50.00 EUR
           recurrence: Weekly(DateTime.friday),
-          categoryId: categoryId,
+          categoryIds: const [categoryId],
           startDate: startDate,
         );
-        // (5000 * 52) / 12 = 260000 / 12 = 21667 (216.67 EUR)
         expect(weeklyExpense.monthlyEquivalent, equals(const Money.fromCents(21667)));
 
         final monthlyExpense = Expense(
@@ -132,7 +192,7 @@ void main() {
           title: 'Rent',
           amount: const Money.fromCents(85000),
           recurrence: Monthly(1),
-          categoryId: categoryId,
+          categoryIds: const [categoryId],
           startDate: startDate,
         );
         expect(monthlyExpense.monthlyEquivalent, equals(const Money.fromCents(85000)));
@@ -142,10 +202,9 @@ void main() {
           title: 'Water utility',
           amount: const Money.fromCents(12000), // 120.00 EUR
           recurrence: EveryNMonths(intervalMonths: 3, dayOfMonth: 15),
-          categoryId: categoryId,
+          categoryIds: const [categoryId],
           startDate: startDate,
         );
-        // 12000 / 3 = 4000 (40.00 EUR)
         expect(quarterlyExpense.monthlyEquivalent, equals(const Money.fromCents(4000)));
 
         final yearlyExpense = Expense(
@@ -153,10 +212,9 @@ void main() {
           title: 'Car insurance',
           amount: const Money.fromCents(60000), // 600.00 EUR
           recurrence: Yearly(month: 5, dayOfMonth: 20),
-          categoryId: categoryId,
+          categoryIds: const [categoryId],
           startDate: startDate,
         );
-        // 60000 / 12 = 5000 (50.00 EUR)
         expect(yearlyExpense.monthlyEquivalent, equals(const Money.fromCents(5000)));
       });
     });
@@ -167,7 +225,7 @@ void main() {
         title: 'Rent',
         amount: rentAmount,
         recurrence: monthlyRecurrence,
-        categoryId: categoryId,
+        categoryIds: const [categoryId],
         startDate: DateTime(2026, 2),
         endDate: DateTime(2026, 8, 31),
       );
@@ -191,7 +249,7 @@ void main() {
           title: 'Rent',
           amount: rentAmount,
           recurrence: monthlyRecurrence,
-          categoryId: categoryId,
+          categoryIds: const [categoryId],
           startDate: DateTime(2026),
         );
         expect(indefinite.isEndedAt(DateTime(2035)), isFalse);
@@ -211,50 +269,10 @@ void main() {
           title: 'Rent',
           amount: rentAmount,
           recurrence: monthlyRecurrence,
-          categoryId: categoryId,
+          categoryIds: const [categoryId],
           startDate: DateTime(2026),
         );
         expect(indefinite.isActiveAt(DateTime(2035)), isTrue);
-      });
-    });
-
-    group('nextDueDate', () {
-      final expense = Expense(
-        id: expenseId,
-        title: 'Rent',
-        amount: rentAmount,
-        recurrence: Monthly(15),
-        categoryId: categoryId,
-        startDate: DateTime(2026, 3),
-        endDate: DateTime(2026, 6, 30),
-      );
-
-      test('returns null when isPaused is true', () {
-        final paused = expense.copyWith(isPaused: true);
-        expect(paused.nextDueDate(from: DateTime(2026, 3, 10)), isNull);
-      });
-
-      test('returns null when from date is after endDate', () {
-        expect(expense.nextDueDate(from: DateTime(2026, 7)), isNull);
-      });
-
-      test('returns first due date when from precedes startDate', () {
-        // Starts on 2026-03-01 with Monthly(15), so first due date is 2026-03-15.
-        final next = expense.nextDueDate(from: DateTime(2026));
-        expect(next, equals(DateTime(2026, 3, 15)));
-      });
-
-      test('respects includeToday when from falls on payment day', () {
-        final withToday = expense.nextDueDate(from: DateTime(2026, 3, 15), includeToday: true);
-        expect(withToday, equals(DateTime(2026, 3, 15)));
-
-        final withoutToday = expense.nextDueDate(from: DateTime(2026, 3, 15));
-        expect(withoutToday, equals(DateTime(2026, 4, 15)));
-      });
-
-      test('returns null when next due date would fall beyond endDate', () {
-        // Last due date is 2026-06-15. From 2026-06-16, next is July 15, which is after 2026-06-30.
-        expect(expense.nextDueDate(from: DateTime(2026, 6, 16)), isNull);
       });
     });
 
@@ -264,7 +282,7 @@ void main() {
         title: 'Rent',
         amount: rentAmount,
         recurrence: monthlyRecurrence,
-        categoryId: categoryId,
+        categoryIds: const [categoryId],
         startDate: startDate,
         endDate: endDate,
       );
@@ -279,7 +297,7 @@ void main() {
           title: 'Mortgage',
           amount: const Money.fromCents(120000),
           recurrence: Monthly(5),
-          categoryId: const CategoryId.fromTrusted('cat-mortgage'),
+          categoryIds: const [CategoryId.fromTrusted('cat-mortgage')],
           startDate: DateTime(2026, 2),
           endDate: DateTime(2027),
           isPaused: true,
@@ -289,7 +307,8 @@ void main() {
         expect(updated.title, equals('Mortgage'));
         expect(updated.amount.minorUnits, equals(120000));
         expect(updated.recurrence, equals(Monthly(5)));
-        expect(updated.categoryId.value, equals('cat-mortgage'));
+        expect(updated.categoryIds, equals([const CategoryId.fromTrusted('cat-mortgage')]));
+        expect(updated.primaryCategory.value, equals('cat-mortgage'));
         expect(updated.startDate, equals(DateTime(2026, 2)));
         expect(updated.endDate, equals(DateTime(2027)));
         expect(updated.isPaused, isTrue);
@@ -307,7 +326,7 @@ void main() {
         title: 'Rent',
         amount: rentAmount,
         recurrence: monthlyRecurrence,
-        categoryId: categoryId,
+        categoryIds: const [categoryId],
         startDate: startDate,
         endDate: endDate,
       );
@@ -316,7 +335,7 @@ void main() {
         title: 'Rent',
         amount: rentAmount,
         recurrence: monthlyRecurrence,
-        categoryId: categoryId,
+        categoryIds: const [categoryId],
         startDate: startDate,
         endDate: endDate,
       );
@@ -325,19 +344,29 @@ void main() {
         title: 'Different',
         amount: rentAmount,
         recurrence: monthlyRecurrence,
-        categoryId: categoryId,
+        categoryIds: const [categoryId],
         startDate: startDate,
         endDate: endDate,
       );
 
-      test('implements structural equality', () {
+      test('implements structural equality across all fields including categoryIds', () {
         expect(a, equals(b));
         expect(a.hashCode, equals(b.hashCode));
         expect(a, isNot(equals(different)));
+
+        const otherCat = CategoryId.fromTrusted('cat-other');
+        final multiA = a.copyWith(categoryIds: const [categoryId, otherCat]);
+        final multiB = b.copyWith(categoryIds: const [categoryId, otherCat]);
+        final multiReversed = a.copyWith(categoryIds: const [otherCat, categoryId]);
+
+        expect(multiA, equals(multiB));
+        expect(multiA.hashCode, equals(multiB.hashCode));
+        expect(multiA, isNot(equals(multiReversed)));
       });
 
       test('toString produces descriptive representation', () {
         expect(a.toString(), contains('Expense(id: ExpenseId(exp-rent), title: Rent'));
+        expect(a.toString(), contains('categoryIds: [CategoryId(cat-housing)]'));
       });
 
       test('supports fromTrusted constructor for fixtures', () {
@@ -346,10 +375,11 @@ void main() {
           title: 'Rent',
           amount: rentAmount,
           recurrence: const Monthly.fromTrusted(1),
-          categoryId: categoryId,
+          categoryIds: const [categoryId],
           startDate: DateTime(2026),
         );
         expect(trusted.id, equals(expenseId));
+        expect(trusted.primaryCategory, equals(categoryId));
       });
     });
   });

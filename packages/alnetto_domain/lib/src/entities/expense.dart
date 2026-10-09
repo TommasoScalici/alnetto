@@ -16,23 +16,39 @@ final class Expense {
   /// Throws [ArgumentError] if:
   /// - [title] is blank
   /// - [amount] is not strictly positive
+  /// - [categoryIds] is empty or contains duplicate categories
   /// - [endDate] is before [startDate].
   new({
     required this.id,
     required this.title,
     required this.amount,
     required this.recurrence,
-    required this.categoryId,
+    required List<CategoryId> categoryIds,
     required DateTime startDate,
     DateTime? endDate,
     this.isPaused = false,
-  }) : startDate = CalendarUtils.dateOnly(startDate),
+  }) : categoryIds = List.unmodifiable(categoryIds),
+       startDate = CalendarUtils.dateOnly(startDate),
        endDate = endDate != null ? CalendarUtils.dateOnly(endDate, asUtc: startDate.isUtc) : null {
     if (title.trim().isEmpty) {
       throw ArgumentError.value(title, 'title', 'Expense title cannot be empty.');
     }
     if (!amount.isPositive) {
       throw ArgumentError.value(amount, 'amount', 'Expense amount must be positive.');
+    }
+    if (this.categoryIds.isEmpty) {
+      throw ArgumentError.value(
+        categoryIds,
+        'categoryIds',
+        'Expense must have at least one category.',
+      );
+    }
+    if (this.categoryIds.toSet().length != this.categoryIds.length) {
+      throw ArgumentError.value(
+        categoryIds,
+        'categoryIds',
+        'Expense categoryIds must not contain duplicate categories.',
+      );
     }
     if (this.endDate != null && this.endDate!.isBefore(this.startDate)) {
       throw ArgumentError.value(
@@ -49,7 +65,7 @@ final class Expense {
     required this.title,
     required this.amount,
     required this.recurrence,
-    required this.categoryId,
+    required this.categoryIds,
     required this.startDate,
     this.endDate,
     this.isPaused = false,
@@ -69,8 +85,21 @@ final class Expense {
   /// Cadence rule defining how frequently the expense recurs.
   final Recurrence recurrence;
 
-  /// Identifier of the category this expense belongs to.
-  final CategoryId categoryId;
+  /// Ordered list of categories this expense belongs to.
+  ///
+  /// The list is guaranteed to be non-empty and unmodifiable.
+  final List<CategoryId> categoryIds;
+
+  /// Primary category used for 100% macro statistical partitioning.
+  ///
+  /// Corresponds to the first element in [categoryIds].
+  CategoryId get primaryCategory => categoryIds.first;
+
+  /// Secondary categories (tags) used for context, analytics gauges, and search filtering.
+  Iterable<CategoryId> get secondaryCategories => categoryIds.skip(1);
+
+  /// Determines whether this expense is tagged with the given [categoryId].
+  bool hasCategory(CategoryId categoryId) => categoryIds.contains(categoryId);
 
   /// Date when the recurrence contract takes effect (normalized to midnight).
   final DateTime startDate;
@@ -142,7 +171,7 @@ final class Expense {
     String? title,
     Money? amount,
     Recurrence? recurrence,
-    CategoryId? categoryId,
+    List<CategoryId>? categoryIds,
     DateTime? startDate,
     Object? endDate = _sentinel,
     bool? isPaused,
@@ -154,11 +183,26 @@ final class Expense {
       title: title ?? this.title,
       amount: amount ?? this.amount,
       recurrence: recurrence ?? this.recurrence,
-      categoryId: categoryId ?? this.categoryId,
+      categoryIds: categoryIds ?? this.categoryIds,
       startDate: startDate ?? this.startDate,
       endDate: effectiveEndDate,
       isPaused: isPaused ?? this.isPaused,
     );
+  }
+
+  static bool _listEquals<T>(List<T> a, List<T> b) {
+    if (identical(a, b)) {
+      return true;
+    }
+    if (a.length != b.length) {
+      return false;
+    }
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) {
+        return false;
+      }
+    }
+    return true;
   }
 
   @override
@@ -170,22 +214,30 @@ final class Expense {
           title == other.title &&
           amount == other.amount &&
           recurrence == other.recurrence &&
-          categoryId == other.categoryId &&
+          _listEquals(categoryIds, other.categoryIds) &&
           startDate == other.startDate &&
           endDate == other.endDate &&
           isPaused == other.isPaused;
 
   @override
-  int get hashCode =>
-      Object.hash(id, title, amount, recurrence, categoryId, startDate, endDate, isPaused);
+  int get hashCode => Object.hash(
+    id,
+    title,
+    amount,
+    recurrence,
+    Object.hashAll(categoryIds),
+    startDate,
+    endDate,
+    isPaused,
+  );
 
   @override
   String toString() =>
       'Expense(id: $id, title: $title, amount: $amount, recurrence: $recurrence, '
-      'categoryId: $categoryId, startDate: $startDate, endDate: $endDate, isPaused: $isPaused)';
+      'categoryIds: $categoryIds, startDate: $startDate, endDate: $endDate, isPaused: $isPaused)';
 }
 
-/// Domain calculation and filter extensions on collections of [Expense].
+/// Domain calculation, filter, and analytics extensions on collections of [Expense].
 extension ExpenseCollectionX on Iterable<Expense> {
   /// Calculates the total monthly financial equivalent for all expenses in this collection.
   ///
@@ -196,4 +248,40 @@ extension ExpenseCollectionX on Iterable<Expense> {
 
   /// Filters expenses that are active and effective at [date].
   Iterable<Expense> activeAt(DateTime date) => where((expense) => expense.isActiveAt(date));
+
+  /// Filters expenses tagged with the given [categoryId] (as primary or secondary category).
+  Iterable<Expense> whereCategory(CategoryId categoryId) =>
+      where((expense) => expense.hasCategory(categoryId));
+
+  /// Filters expenses whose primary category matches [categoryId].
+  Iterable<Expense> wherePrimaryCategory(CategoryId categoryId) =>
+      where((expense) => expense.primaryCategory == categoryId);
+
+  /// Partitions monthly financial costs by [Expense.primaryCategory].
+  ///
+  /// Every expense is accounted for exactly once in its primary category,
+  /// guaranteeing a mathematical 100% partition of total monthly costs.
+  Map<CategoryId, Money> partitionByPrimaryCategory({Currency currency = Currency.eur}) {
+    final result = <CategoryId, Money>{};
+    for (final expense in this) {
+      final current = result[expense.primaryCategory] ?? Money.zero(currency);
+      result[expense.primaryCategory] = current + expense.monthlyEquivalent;
+    }
+    return Map.unmodifiable(result);
+  }
+
+  /// Calculates total monthly financial exposure for every category/tag across all expenses.
+  ///
+  /// Expenses tagged with multiple categories contribute their monthly equivalent
+  /// to each tag, providing full visibility into cross-category commitments.
+  Map<CategoryId, Money> exposureByAllTags({Currency currency = Currency.eur}) {
+    final result = <CategoryId, Money>{};
+    for (final expense in this) {
+      for (final catId in expense.categoryIds) {
+        final current = result[catId] ?? Money.zero(currency);
+        result[catId] = current + expense.monthlyEquivalent;
+      }
+    }
+    return Map.unmodifiable(result);
+  }
 }

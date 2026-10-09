@@ -210,6 +210,24 @@ void main() {
           equals(DateTime.utc(2026, 12, 10)),
         );
       });
+
+      test('preserves local DateTime representation and matches candidate cycle on today', () {
+        final semiAnnual = EveryNMonths(intervalMonths: 6, dayOfMonth: 15);
+        final localAnchor = DateTime(2026, 1, 15);
+        final localFrom = DateTime(2026, 7, 15);
+
+        final sameDay = semiAnnual.nextDueDate(
+          from: localFrom,
+          anchorDate: localAnchor,
+          includeToday: true,
+        );
+        expect(sameDay, equals(DateTime(2026, 7, 15)));
+        expect(sameDay.isUtc, isFalse);
+
+        final nextCycle = semiAnnual.nextDueDate(from: localFrom, anchorDate: localAnchor);
+        expect(nextCycle, equals(DateTime(2027, 1, 15)));
+        expect(nextCycle.isUtc, isFalse);
+      });
     });
 
     group('Yearly', () {
@@ -263,6 +281,19 @@ void main() {
 
         // After date in current year
         expect(yearly.nextDueDate(from: DateTime.utc(2026, 8)), equals(DateTime.utc(2027, 7, 10)));
+      });
+
+      test('preserves local DateTime representation in current and next year', () {
+        final yearly = Yearly(month: 5, dayOfMonth: 20);
+        final localBefore = DateTime(2026, 3);
+        final dueThisYear = yearly.nextDueDate(from: localBefore);
+        expect(dueThisYear, equals(DateTime(2026, 5, 20)));
+        expect(dueThisYear.isUtc, isFalse);
+
+        final localAfter = DateTime(2026, 6);
+        final dueNextYear = yearly.nextDueDate(from: localAfter);
+        expect(dueNextYear, equals(DateTime(2027, 5, 20)));
+        expect(dueNextYear.isUtc, isFalse);
       });
 
       test('handles February 29 across leap and common years', () {
