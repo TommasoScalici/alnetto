@@ -15,5 +15,8 @@ export 'package:alnetto_domain/src/money/currency.dart';
 export 'package:alnetto_domain/src/money/money.dart';
 export 'package:alnetto_domain/src/money/rounding_mode.dart';
 export 'package:alnetto_domain/src/recurrence/recurrence.dart';
+export 'package:alnetto_domain/src/repositories/budget_repository.dart';
+export 'package:alnetto_domain/src/repositories/category_repository.dart';
+export 'package:alnetto_domain/src/repositories/expense_repository.dart';
 export 'package:alnetto_domain/src/time/calendar_utils.dart';
 export 'package:alnetto_domain/src/time/clock.dart';
