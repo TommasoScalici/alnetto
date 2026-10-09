@@ -150,6 +150,20 @@ void main() {
         expect(bgt.monthlyLimit, equals(const Money.fromCents(50000)));
         expect(bgt.effectiveTo, equals(DateTime(2027)));
       });
+
+      test('createFixture repositories initialize pre-seeded instances', () async {
+        final expRepo = createFixtureExpenseRepository();
+        expect((await expRepo.getExpenses()).length, equals(kFixtureActiveExpenses.length));
+        expRepo.dispose();
+
+        final catRepo = createFixtureCategoryRepository();
+        expect((await catRepo.getCategories()).length, equals(kFixtureCategories.length));
+        catRepo.dispose();
+
+        final bgtRepo = createFixtureBudgetRepository();
+        expect(await bgtRepo.getCurrentBudget(), equals(kFixtureBudgetNormal));
+        bgtRepo.dispose();
+      });
     });
   });
 }

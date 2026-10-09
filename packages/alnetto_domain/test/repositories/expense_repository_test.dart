@@ -3,43 +3,6 @@ import 'dart:async';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:test/test.dart';
 
-/// In-memory fake implementation of [ExpenseRepository] for testing and verification.
-final class FakeExpenseRepository implements ExpenseRepository {
-  final Map<ExpenseId, Expense> _storage = {};
-  final StreamController<List<Expense>> _controller = StreamController<List<Expense>>.broadcast();
-
-  @override
-  Stream<List<Expense>> watchExpenses() {
-    return _controller.stream;
-  }
-
-  @override
-  Future<List<Expense>> getExpenses() async {
-    return List.unmodifiable(_storage.values.toList());
-  }
-
-  @override
-  Future<Expense?> getExpenseById(ExpenseId id) async {
-    return _storage[id];
-  }
-
-  @override
-  Future<void> saveExpense(Expense expense) async {
-    _storage[expense.id] = expense;
-    _controller.add(List.unmodifiable(_storage.values.toList()));
-  }
-
-  @override
-  Future<void> deleteExpense(ExpenseId id) async {
-    _storage.remove(id);
-    _controller.add(List.unmodifiable(_storage.values.toList()));
-  }
-
-  void dispose() {
-    unawaited(_controller.close());
-  }
-}
-
 void main() {
   group('ExpenseRepository contract', () {
     late FakeExpenseRepository repository;
@@ -122,6 +85,12 @@ void main() {
       await repository.saveExpense(rentExpense);
       await repository.saveExpense(netflixExpense);
       await repository.deleteExpense(rentExpense.id);
+    });
+
+    test('supports pre-seeding initial expenses', () async {
+      final seededRepo = FakeExpenseRepository(initialExpenses: [rentExpense]);
+      expect(await seededRepo.getExpenses(), equals([rentExpense]));
+      seededRepo.dispose();
     });
   });
 }

@@ -6,6 +6,9 @@ import 'package:alnetto_domain/src/ids/category_id.dart';
 import 'package:alnetto_domain/src/ids/expense_id.dart';
 import 'package:alnetto_domain/src/money/money.dart';
 import 'package:alnetto_domain/src/recurrence/recurrence.dart';
+import 'package:alnetto_domain/src/repositories/fake_budget_repository.dart';
+import 'package:alnetto_domain/src/repositories/fake_category_repository.dart';
+import 'package:alnetto_domain/src/repositories/fake_expense_repository.dart';
 import 'package:alnetto_domain/src/time/clock.dart';
 
 // ============================================================================
@@ -305,4 +308,19 @@ Budget createFixtureBudget({
     effectiveFrom: effectiveFrom ?? DateTime(2026),
     effectiveTo: effectiveTo,
   );
+}
+
+/// Creates a [FakeExpenseRepository] pre-seeded with standard fixtures or custom expenses.
+FakeExpenseRepository createFixtureExpenseRepository({Iterable<Expense>? initialExpenses}) {
+  return FakeExpenseRepository(initialExpenses: initialExpenses ?? kFixtureActiveExpenses);
+}
+
+/// Creates a [FakeCategoryRepository] pre-seeded with standard fixtures or custom categories.
+FakeCategoryRepository createFixtureCategoryRepository({Iterable<Category>? initialCategories}) {
+  return FakeCategoryRepository(initialCategories: initialCategories ?? kFixtureCategories);
+}
+
+/// Creates a [FakeBudgetRepository] pre-seeded with standard budget fixture or custom budget.
+FakeBudgetRepository createFixtureBudgetRepository({Budget? initialBudget}) {
+  return FakeBudgetRepository(initialBudget: initialBudget ?? kFixtureBudgetNormal);
 }

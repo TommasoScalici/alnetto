@@ -3,40 +3,6 @@ import 'dart:async';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:test/test.dart';
 
-/// In-memory fake implementation of [BudgetRepository] for testing and verification.
-final class FakeBudgetRepository implements BudgetRepository {
-  Budget? _budget;
-  final StreamController<Budget?> _controller = StreamController<Budget?>.broadcast();
-
-  @override
-  Stream<Budget?> watchCurrentBudget() {
-    return _controller.stream;
-  }
-
-  @override
-  Future<Budget?> getCurrentBudget() async {
-    return _budget;
-  }
-
-  @override
-  Future<void> setBudget(Budget budget) async {
-    _budget = budget;
-    _controller.add(_budget);
-  }
-
-  @override
-  Future<void> deleteBudget(BudgetId id) async {
-    if (_budget?.id == id) {
-      _budget = null;
-      _controller.add(null);
-    }
-  }
-
-  void dispose() {
-    unawaited(_controller.close());
-  }
-}
-
 void main() {
   group('BudgetRepository contract', () {
     late FakeBudgetRepository repository;
@@ -96,6 +62,12 @@ void main() {
       await repository.setBudget(initialBudget);
       await repository.setBudget(updatedBudget);
       await repository.deleteBudget(initialBudget.id);
+    });
+
+    test('supports pre-seeding initial budget', () async {
+      final seededRepo = FakeBudgetRepository(initialBudget: initialBudget);
+      expect(await seededRepo.getCurrentBudget(), equals(initialBudget));
+      seededRepo.dispose();
     });
   });
 }

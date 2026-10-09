@@ -19,5 +19,8 @@ export 'package:alnetto_domain/src/recurrence/recurrence.dart';
 export 'package:alnetto_domain/src/repositories/budget_repository.dart';
 export 'package:alnetto_domain/src/repositories/category_repository.dart';
 export 'package:alnetto_domain/src/repositories/expense_repository.dart';
+export 'package:alnetto_domain/src/repositories/fake_budget_repository.dart';
+export 'package:alnetto_domain/src/repositories/fake_category_repository.dart';
+export 'package:alnetto_domain/src/repositories/fake_expense_repository.dart';
 export 'package:alnetto_domain/src/time/calendar_utils.dart';
 export 'package:alnetto_domain/src/time/clock.dart';
