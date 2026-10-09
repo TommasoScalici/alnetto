@@ -158,27 +158,28 @@ final class EveryNMonths extends Recurrence {
   DateTime nextDueDate({required DateTime from, DateTime? anchorDate, bool includeToday = false}) {
     final base = CalendarUtils.dateOnly(from);
     final anchor = CalendarUtils.dateOnly(anchorDate ?? from);
+    final clampedAnchorDay = CalendarUtils.clampDayOfMonth(anchor.year, anchor.month, dayOfMonth);
+    final anchorMonthDueDate = anchor.isUtc
+        ? DateTime.utc(anchor.year, anchor.month, clampedAnchorDay)
+        : DateTime(anchor.year, anchor.month, clampedAnchorDay);
 
-    if (anchor.isAfter(base) || (includeToday && anchor.isAtSameMomentAs(base))) {
-      final clampedDay = CalendarUtils.clampDayOfMonth(anchor.year, anchor.month, dayOfMonth);
-      final anchorDueDate = anchor.isUtc
-          ? DateTime.utc(anchor.year, anchor.month, clampedDay)
-          : DateTime(anchor.year, anchor.month, clampedDay);
+    final firstDueDate = anchorMonthDueDate.isBefore(anchor)
+        ? CalendarUtils.addMonths(anchorMonthDueDate, intervalMonths, preferredDay: dayOfMonth)
+        : anchorMonthDueDate;
 
-      final isEligible = includeToday
-          ? anchorDueDate.isAtSameMomentAs(base) || anchorDueDate.isAfter(base)
-          : anchorDueDate.isAfter(base);
+    final isFirstEligible = includeToday
+        ? firstDueDate.isAtSameMomentAs(base) || firstDueDate.isAfter(base)
+        : firstDueDate.isAfter(base);
 
-      if (isEligible) {
-        return anchorDueDate;
-      }
+    if (isFirstEligible) {
+      return firstDueDate;
     }
 
-    final monthsDiff = (base.year - anchor.year) * 12 + (base.month - anchor.month);
+    final monthsDiff = (base.year - firstDueDate.year) * 12 + (base.month - firstDueDate.month);
     final cycles = monthsDiff ~/ intervalMonths;
 
     final candidate = CalendarUtils.addMonths(
-      anchor,
+      firstDueDate,
       cycles * intervalMonths,
       preferredDay: dayOfMonth,
     );
@@ -191,7 +192,11 @@ final class EveryNMonths extends Recurrence {
       return candidate;
     }
 
-    return CalendarUtils.addMonths(anchor, (cycles + 1) * intervalMonths, preferredDay: dayOfMonth);
+    return CalendarUtils.addMonths(
+      firstDueDate,
+      (cycles + 1) * intervalMonths,
+      preferredDay: dayOfMonth,
+    );
   }
 
   @override

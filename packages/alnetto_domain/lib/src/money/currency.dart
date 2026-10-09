@@ -19,6 +19,28 @@ final class Currency {
   /// ISO 4217 Swiss Franc (CHF).
   static const Currency chf = Currency(code: 'CHF', symbol: 'CHF');
 
+  /// Returns a predefined [Currency] matching [code], or `null` if not recognized.
+  static Currency? tryFromCode(String code) {
+    return switch (code.trim().toUpperCase()) {
+      'EUR' => eur,
+      'USD' => usd,
+      'GBP' => gbp,
+      'CHF' => chf,
+      _ => null,
+    };
+  }
+
+  /// Returns a predefined [Currency] matching [code].
+  ///
+  /// Throws an [ArgumentError] if [code] does not match a supported currency.
+  static Currency fromCode(String code) {
+    final match = tryFromCode(code);
+    if (match == null) {
+      throw ArgumentError.value(code, 'code', 'Unsupported currency code: $code');
+    }
+    return match;
+  }
+
   /// The 3-letter ISO 4217 code (e.g., 'EUR').
   final String code;
 

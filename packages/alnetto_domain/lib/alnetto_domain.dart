@@ -1,6 +1,7 @@
 /// Pure Dart domain contracts, value objects, and entities for AlNetto.
 library;
 
+export 'package:alnetto_domain/src/budget/budget_status.dart';
 export 'package:alnetto_domain/src/exceptions/domain_exception.dart';
 export 'package:alnetto_domain/src/ids/budget_id.dart';
 export 'package:alnetto_domain/src/ids/category_id.dart';

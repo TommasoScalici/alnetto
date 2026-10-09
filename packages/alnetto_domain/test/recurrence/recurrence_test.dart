@@ -200,6 +200,16 @@ void main() {
           equals(DateTime.utc(2026, 6, 10)),
         );
       });
+
+      test('handles future anchor date where dayOfMonth is before anchor day', () {
+        final quarterly = EveryNMonths(intervalMonths: 3, dayOfMonth: 10);
+        final futureAnchor = DateTime.utc(2026, 9, 20);
+
+        expect(
+          quarterly.nextDueDate(from: DateTime.utc(2026), anchorDate: futureAnchor),
+          equals(DateTime.utc(2026, 12, 10)),
+        );
+      });
     });
 
     group('Yearly', () {

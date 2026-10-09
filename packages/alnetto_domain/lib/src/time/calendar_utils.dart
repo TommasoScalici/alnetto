@@ -88,6 +88,8 @@ abstract final class CalendarUtils {
     final diff = (targetWeekday - normalized.weekday) % 7;
     final daysToAdd = diff == 0 ? (includeToday ? 0 : 7) : (diff < 0 ? diff + 7 : diff);
 
-    return normalized.add(Duration(days: daysToAdd));
+    return normalized.isUtc
+        ? DateTime.utc(normalized.year, normalized.month, normalized.day + daysToAdd)
+        : DateTime(normalized.year, normalized.month, normalized.day + daysToAdd);
   }
 }

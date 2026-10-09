@@ -37,5 +37,22 @@ void main() {
       expect(() => Currency(code: 'EU', symbol: '€'), throwsA(isA<AssertionError>()));
       expect(() => Currency(code: 'EURO', symbol: '€'), throwsA(isA<AssertionError>()));
     });
+
+    group('fromCode and tryFromCode', () {
+      test('tryFromCode returns matching currency case-insensitively with trimming', () {
+        expect(Currency.tryFromCode('EUR'), equals(Currency.eur));
+        expect(Currency.tryFromCode('  usd '), equals(Currency.usd));
+        expect(Currency.tryFromCode('gbp'), equals(Currency.gbp));
+        expect(Currency.tryFromCode('ChF'), equals(Currency.chf));
+        expect(Currency.tryFromCode('UNKNOWN'), isNull);
+        expect(Currency.tryFromCode(''), isNull);
+      });
+
+      test('fromCode returns matching currency or throws ArgumentError', () {
+        expect(Currency.fromCode('EUR'), equals(Currency.eur));
+        expect(Currency.fromCode('usd'), equals(Currency.usd));
+        expect(() => Currency.fromCode('XYZ'), throwsArgumentError);
+      });
+    });
   });
 }
