@@ -68,12 +68,14 @@ I breakpoint seguono le window size class di M3: **compact** (< 600dp), **medium
 
 ## 3. Componenti di Dominio Riutilizzabili
 
-Il modulo `alnetto_design_system` espone componenti di dominio riutilizzabili, con prefisso `An`. Le feature li compongono invece di reinventarli:
-- **Testo dell'importo**: formattazione dell'importo e cifre tabulari.
-- **Indicatore dello stato del budget**: mostra lo stato del periodo corrente.
-- **Riga della spesa ricorrente**: elemento di lista per una spesa.
-- **Stato vuoto**: per schermate e sezioni senza dati.
-- **Intestazione di sezione**: raggruppa contenuti con spaziatura e gerarchia tipografica coerenti.
+Il modulo `alnetto_design_system` espone componenti di dominio riutilizzabili, con prefisso ufficiale **`An`**. Le schermate applicative li compongono invece di reinventarli:
+- **`AnAmountText`**: visualizzazione dell'importo monetario con formattazione locale e cifre tabulari (`FontFeature.tabularFigures()`).
+- **`AnBudgetGauge`**: indicatore visivo dello stato del budget (circolare o lineare) per il periodo corrente.
+- **`AnExpenseTile`**: riga/card standard per la spesa ricorrente, comprensiva di badge della periodicità e categoria.
+- **`AnEmptyState`**: componente dedicato per schermate e sezioni prive di spese o configurazioni.
+- **`AnSectionHeader`**: intestazione per raggruppare sezioni con spaziatura e tipografia M3 standardizzate.
+
+Inoltre, il design system esporta estensioni ergonomiche su `BuildContext` (`context.colors`, `context.text`, `context.semantic`, `context.isDark`) per eliminare boilerplate ripetitivo nelle classi di presentazione.
 
 ---
 

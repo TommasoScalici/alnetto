@@ -13,14 +13,17 @@ Questo documento raccoglie gli standard di programmazione, le regole di analisi 
   - `strict-inference`: impedisce l'inferenza implicita di tipi `dynamic` su collezioni o parametri non tipizzati.
   - `strict-raw-types`: vieta l'uso di tipi generici senza parametri di tipo espliciti.
 
-### 1.2 Regole di Rinforzo
-Oltre al ruleset base, sono attive regole bloccanti fondamentali per l'integrità del software:
+### 1.2 Regole di Rinforzo e Formatter
+Oltre al ruleset base, sono attive regole bloccanti fondamentali per l'integrità del software e la coerenza del codice:
+- **Larghezza di Pagina Centralizzata**: La formattazione è regolata da `formatter.page_width: 100`. La regola `lines_longer_than_80_chars` è disabilitata a favore di questa impostazione per prevenire spezzature innaturali e preservare la leggibilità degli alberi dei widget e dei commenti.
 - Controllo obbligatorio di tutti i `Future` non attesi o scartati (`unawaited_futures`, `discarded_futures`).
 - Verifica dell'uso sincrono del contesto grafico (`use_build_context_synchronously`).
 - Chiusura obbligatoria di stream subscription e controller (`cancel_subscriptions`, `close_sinks`).
 - Uso esclusivo di import di package (`always_use_package_imports`).
 - Uso sistematico di costruttori costanti (`prefer_const_constructors`).
 - Divieto di chiamate dinamiche a runtime (`avoid_dynamic_calls`).
+- Rimozione di argomenti ridondanti che coincidono con i default (`avoid_redundant_argument_values`).
+- Uso di widget ottimizzati per il rendering (`use_colored_box`, `use_decorated_box`).
 
 ### 1.3 Politica di Override dei Lint
 - **Ogni regola disattivata deve avere una motivazione documentata**: Se un lint viene disabilitato in `analysis_options.yaml`, la riga deve essere preceduta da un commento chiaro che ne spiega la ragione tecnica.
@@ -38,11 +41,17 @@ Il progetto include un plugin dell'analyzer (`alnetto_lints`) per verificare a t
 
 ## 2. Lingua e Convenzioni di Codice
 
-- **Codice e Commenti Esclusivamente in Inglese**: Nomi di classi, metodi, variabili, commenti di documentazione, commit di git e messaggi di log devono essere redatti in lingua inglese.
+- **Codice, Commenti e Configurazioni Esclusivamente in Inglese**: Nomi di classi, metodi, variabili, commenti nel codice (inclusi file di configurazione come YAML, Gradle e script), commenti di documentazione, commit di git e messaggi di log devono essere redatti rigorosamente in lingua inglese.
 - **Testi per l'Utente nelle Risorse di Localizzazione**: Qualsiasi testo destinato all'utente finale deve risiedere nei file di localizzazione (ARB) e non nel codice sorgente Dart.
 - **Costrutti Costanti**: Obbligo di applicare `const` ovunque il compilatore lo consenta.
 - **Composizione contro Metodi Helper**: È vietata la proliferazione di metodi helper privati che restituiscono widget (es. `Widget _buildHeader()`). Si devono invece estrarre piccole classi private immutabili separate (`class _Header extends StatelessWidget`), garantendo rebuild ottimizzati e alberi dei widget leggibili.
 - **Interrogazione delle Dimensioni dello Schermo**: Per layout adattivi, utilizzare sempre metodi mirati a estrarre la sola dimensione del contesto (es. `MediaQuery.sizeOf(context)`), evitando l'estrazione dell'intero oggetto di query che causerebbe ricostruzioni superflue a ogni evento di sistema.
+- **Estensioni Ergonomiche su `BuildContext`**: Per evitare boilerplate ripetitivo di accesso al tema o alle localizzazioni, è incoraggiato l'uso delle estensioni tipizzate:
+  - `context.colors` (`Theme.of(context).colorScheme`)
+  - `context.text` (`Theme.of(context).textTheme`)
+  - `context.semantic` (`Theme.of(context).extension<AppSemanticColors>()!`)
+  - `context.isDark` (`Theme.of(context).brightness == Brightness.dark`)
+  - `context.l10n` (`AppLocalizations.of(context)`)
 
 ---
 

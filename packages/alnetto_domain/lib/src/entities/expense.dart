@@ -1,0 +1,287 @@
+import 'package:alnetto_domain/src/exceptions/domain_exception.dart';
+import 'package:alnetto_domain/src/ids/category_id.dart';
+import 'package:alnetto_domain/src/ids/expense_id.dart';
+import 'package:alnetto_domain/src/money/currency.dart';
+import 'package:alnetto_domain/src/money/money.dart';
+import 'package:alnetto_domain/src/recurrence/recurrence.dart';
+import 'package:alnetto_domain/src/time/calendar_utils.dart';
+import 'package:meta/meta.dart';
+
+/// Immutable domain entity representing a recurring expense.
+@immutable
+final class Expense {
+  /// Creates a validated [Expense].
+  ///
+  /// Normalizes [startDate] and optional [endDate] to date-only at midnight.
+  /// Throws [ArgumentError] if:
+  /// - [title] is blank
+  /// - [amount] is not strictly positive
+  /// - [categoryIds] is empty or contains duplicate categories
+  /// - [endDate] is before [startDate].
+  new({
+    required this.id,
+    required this.title,
+    required this.amount,
+    required this.recurrence,
+    required List<CategoryId> categoryIds,
+    required DateTime startDate,
+    DateTime? endDate,
+    this.isPaused = false,
+  }) : categoryIds = List.unmodifiable(categoryIds),
+       startDate = CalendarUtils.dateOnly(startDate),
+       endDate = endDate != null ? CalendarUtils.dateOnly(endDate, asUtc: startDate.isUtc) : null {
+    if (title.trim().isEmpty) {
+      throw ArgumentError.value(title, 'title', 'Expense title cannot be empty.');
+    }
+    if (!amount.isPositive) {
+      throw ArgumentError.value(amount, 'amount', 'Expense amount must be positive.');
+    }
+    if (this.categoryIds.isEmpty) {
+      throw ArgumentError.value(
+        categoryIds,
+        'categoryIds',
+        'Expense must have at least one category.',
+      );
+    }
+    if (this.categoryIds.toSet().length != this.categoryIds.length) {
+      throw ArgumentError.value(
+        categoryIds,
+        'categoryIds',
+        'Expense categoryIds must not contain duplicate categories.',
+      );
+    }
+    if (this.endDate != null && this.endDate!.isBefore(this.startDate)) {
+      throw ArgumentError.value(
+        endDate,
+        'endDate',
+        'Expense end date cannot be before start date.',
+      );
+    }
+  }
+
+  /// Creates an [Expense] without runtime validation for fixtures and seed data.
+  const new fromTrusted({
+    required this.id,
+    required this.title,
+    required this.amount,
+    required this.recurrence,
+    required this.categoryIds,
+    required this.startDate,
+    this.endDate,
+    this.isPaused = false,
+  }) : assert(title != '', 'Expense title cannot be empty.');
+
+  static const Object _sentinel = Object();
+
+  /// Unique identifier of the expense.
+  final ExpenseId id;
+
+  /// Human-readable title or label of the expense.
+  final String title;
+
+  /// Monetary cost per recurrence cycle.
+  final Money amount;
+
+  /// Cadence rule defining how frequently the expense recurs.
+  final Recurrence recurrence;
+
+  /// Ordered list of categories this expense belongs to.
+  ///
+  /// The list is guaranteed to be non-empty and unmodifiable.
+  final List<CategoryId> categoryIds;
+
+  /// Primary category used for 100% macro statistical partitioning.
+  ///
+  /// Corresponds to the first element in [categoryIds].
+  CategoryId get primaryCategory => categoryIds.first;
+
+  /// Secondary categories (tags) used for context, analytics gauges, and search filtering.
+  Iterable<CategoryId> get secondaryCategories => categoryIds.skip(1);
+
+  /// Determines whether this expense is tagged with the given [categoryId].
+  bool hasCategory(CategoryId categoryId) => categoryIds.contains(categoryId);
+
+  /// Date when the recurrence contract takes effect (normalized to midnight).
+  final DateTime startDate;
+
+  /// Optional date when the recurring expense terminates (normalized to midnight).
+  final DateTime? endDate;
+
+  /// Indicates whether the expense is temporarily suspended.
+  final bool isPaused;
+
+  /// Normalized monthly financial equivalent cost for this expense.
+  Money get monthlyEquivalent => recurrence.toMonthlyEquivalent(amount);
+
+  /// Determines whether the expense has terminated on or prior to [date].
+  bool isEndedAt(DateTime date) {
+    if (endDate == null) {
+      return false;
+    }
+    final normalized = CalendarUtils.dateOnly(date, asUtc: startDate.isUtc);
+    return normalized.isAfter(endDate!);
+  }
+
+  /// Determines whether the expense contract is scheduled in the future relative to [date].
+  bool isUpcomingAt(DateTime date) {
+    final normalized = CalendarUtils.dateOnly(date, asUtc: startDate.isUtc);
+    return normalized.isBefore(startDate);
+  }
+
+  /// Determines whether the expense is active and effective at [date].
+  ///
+  /// Returns `false` if [isPaused] is `true`, if [date] precedes [startDate],
+  /// or if [date] exceeds [endDate].
+  bool isActiveAt(DateTime date) => !isPaused && !isUpcomingAt(date) && !isEndedAt(date);
+
+  /// Calculates the next due payment date strictly relative to [from].
+  ///
+  /// Returns `null` if [isPaused] is `true` or if no due dates exist before or at [endDate].
+  /// When [from] precedes [startDate], the calculation starts from [startDate].
+  DateTime? nextDueDate({required DateTime from, bool includeToday = false}) {
+    if (isPaused) {
+      return null;
+    }
+
+    final normalizedFrom = CalendarUtils.dateOnly(from, asUtc: startDate.isUtc);
+    if (endDate != null && normalizedFrom.isAfter(endDate!)) {
+      return null;
+    }
+
+    final isPriorToStart = normalizedFrom.isBefore(startDate);
+    final effectiveFrom = isPriorToStart ? startDate : normalizedFrom;
+    final effectiveIncludeToday = isPriorToStart || includeToday;
+
+    final next = recurrence.nextDueDate(
+      from: effectiveFrom,
+      anchorDate: startDate,
+      includeToday: effectiveIncludeToday,
+    );
+
+    if (endDate != null && next.isAfter(endDate!)) {
+      return null;
+    }
+
+    return next;
+  }
+
+  /// Creates a modified copy of this [Expense].
+  Expense copyWith({
+    ExpenseId? id,
+    String? title,
+    Money? amount,
+    Recurrence? recurrence,
+    List<CategoryId>? categoryIds,
+    DateTime? startDate,
+    Object? endDate = _sentinel,
+    bool? isPaused,
+  }) {
+    final effectiveEndDate = identical(endDate, _sentinel) ? this.endDate : endDate as DateTime?;
+
+    return Expense(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      amount: amount ?? this.amount,
+      recurrence: recurrence ?? this.recurrence,
+      categoryIds: categoryIds ?? this.categoryIds,
+      startDate: startDate ?? this.startDate,
+      endDate: effectiveEndDate,
+      isPaused: isPaused ?? this.isPaused,
+    );
+  }
+
+  static bool _listEquals<T>(List<T> a, List<T> b) {
+    if (identical(a, b)) {
+      return true;
+    }
+    if (a.length != b.length) {
+      return false;
+    }
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Expense &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          title == other.title &&
+          amount == other.amount &&
+          recurrence == other.recurrence &&
+          _listEquals(categoryIds, other.categoryIds) &&
+          startDate == other.startDate &&
+          endDate == other.endDate &&
+          isPaused == other.isPaused;
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    title,
+    amount,
+    recurrence,
+    Object.hashAll(categoryIds),
+    startDate,
+    endDate,
+    isPaused,
+  );
+
+  @override
+  String toString() =>
+      'Expense(id: $id, title: $title, amount: $amount, recurrence: $recurrence, '
+      'categoryIds: $categoryIds, startDate: $startDate, endDate: $endDate, isPaused: $isPaused)';
+}
+
+/// Domain calculation, filter, and analytics extensions on collections of [Expense].
+extension ExpenseCollectionX on Iterable<Expense> {
+  /// Calculates the total monthly financial equivalent for all expenses in this collection.
+  ///
+  /// Throws [CurrencyMismatchException] if any expense currency differs from [currency].
+  Money totalMonthlyEquivalent({Currency currency = Currency.eur}) {
+    return fold(Money.zero(currency), (total, expense) => total + expense.monthlyEquivalent);
+  }
+
+  /// Filters expenses that are active and effective at [date].
+  Iterable<Expense> activeAt(DateTime date) => where((expense) => expense.isActiveAt(date));
+
+  /// Filters expenses tagged with the given [categoryId] (as primary or secondary category).
+  Iterable<Expense> whereCategory(CategoryId categoryId) =>
+      where((expense) => expense.hasCategory(categoryId));
+
+  /// Filters expenses whose primary category matches [categoryId].
+  Iterable<Expense> wherePrimaryCategory(CategoryId categoryId) =>
+      where((expense) => expense.primaryCategory == categoryId);
+
+  /// Partitions monthly financial costs by [Expense.primaryCategory].
+  ///
+  /// Every expense is accounted for exactly once in its primary category,
+  /// guaranteeing a mathematical 100% partition of total monthly costs.
+  Map<CategoryId, Money> partitionByPrimaryCategory({Currency currency = Currency.eur}) {
+    final result = <CategoryId, Money>{};
+    for (final expense in this) {
+      final current = result[expense.primaryCategory] ?? Money.zero(currency);
+      result[expense.primaryCategory] = current + expense.monthlyEquivalent;
+    }
+    return Map.unmodifiable(result);
+  }
+
+  /// Calculates total monthly financial exposure for every category/tag across all expenses.
+  ///
+  /// Expenses tagged with multiple categories contribute their monthly equivalent
+  /// to each tag, providing full visibility into cross-category commitments.
+  Map<CategoryId, Money> exposureByAllTags({Currency currency = Currency.eur}) {
+    final result = <CategoryId, Money>{};
+    for (final expense in this) {
+      for (final catId in expense.categoryIds) {
+        final current = result[catId] ?? Money.zero(currency);
+        result[catId] = current + expense.monthlyEquivalent;
+      }
+    }
+    return Map.unmodifiable(result);
+  }
+}

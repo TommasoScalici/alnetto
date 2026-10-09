@@ -90,7 +90,7 @@ alnetto/
 
 ## 6. Code Style, File Limits & Static Analysis
 
-1. **Language**: English ONLY for all code, types, method names, comments, documentation, commit messages, and logs.
+1. **Language**: English ONLY for all code, types, method names, comments (including in-source comments and configuration files like YAML, Gradle, scripts), documentation, commit messages, and logs.
 2. **File Size Limits**:
    - Widget files: **maximum 250 lines**. Extract sub-widgets into dedicated private or package files if exceeded.
    - Any file: **maximum 400 lines**.

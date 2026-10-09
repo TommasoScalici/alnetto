@@ -28,6 +28,12 @@ jobs:
           flutter --version
           dart --version
 
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Verify code formatting
+        run: dart format --set-exit-if-changed .
+
       - name: Configure Firebase credentials for CI
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
@@ -41,15 +47,10 @@ jobs:
 
           if [ -n "$FIREBASE_OPTIONS_DART" ]; then
             echo "$FIREBASE_OPTIONS_DART" > apps/alnetto/lib/firebase_options.dart
+            dart format apps/alnetto/lib/firebase_options.dart
           else
             cp apps/alnetto/lib/firebase_options.example.dart apps/alnetto/lib/firebase_options.dart
           fi
-
-      - name: Install dependencies
-        run: flutter pub get
-
-      - name: Verify code formatting
-        run: dart format --set-exit-if-changed .
 
       - name: Audit localization (check sorting)
         run: dart run tool/arb_tool.dart check

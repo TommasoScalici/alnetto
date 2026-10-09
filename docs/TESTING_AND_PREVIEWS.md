@@ -24,9 +24,10 @@ La strategia di collaudo copre tutti i livelli architetturali con obiettivi di a
 
 1. **Divieto Assoluto di Test Vuoti**: È categoricamente vietato inserire file di test privi di asserzioni concrete. Ogni file di test deve verificare attivamente un comportamento; i file segnaposto sono considerati difetti bloccanti.
 2. **Preferire i Fake ai Mock**: Per servizi o repository dotati di stato interno, utilizzare implementazioni fake in memoria. Le librerie di mocking devono essere riservate esclusivamente alla verifica di interazioni esterne puntuali.
-3. **Helper Unico per l'Ambiente di Test**: L'albero dei widget per i test è predisposto da un unico helper centralizzato che riutilizza la struttura del Composition Root applicativo applicando override specifici. È vietato ricreare elenchi di provider duplicati nei singoli file di test.
-4. **Determinismo Temporale**: Tutti i test legati a date, scadenze e scorrimento del tempo utilizzano un'astrazione dell'orologio configurabile e date fisse definite nelle fixture.
-5. **Soglie di Copertura Minima**:
+3. **Helper Unico per l'Ambiente di Test (`pumpAlNetto`)**: L'albero dei widget per i test è predisposto da un unico helper centralizzato (`pumpAlNetto(tester, child, overrides: [...])`) che riutilizza la struttura del Composition Root applicativo applicando override specifici. È vietato ricreare elenchi di provider duplicati nei singoli file di test.
+4. **Verifiche di Accessibilità Automatizzate**: I test UI degli screen verificano obbligatoriamente le linee guida di accessibilità della piattaforma Android tramite `meetsGuideline(androidTapTargetGuideline)`, `textContrastGuideline` e `labeledTapTargetGuideline`.
+5. **Determinismo Temporale**: Tutti i test legati a date, scadenze e scorrimento del tempo utilizzano un'astrazione dell'orologio configurabile e date fisse definite nelle fixture.
+6. **Soglie di Copertura Minima**:
    - Modulo di Dominio: **>= 95%**
    - Copertura Globale dell'App: **>= 80%** (escludendo dal conteggio i file generati automaticamente).
 

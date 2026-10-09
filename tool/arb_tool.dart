@@ -38,8 +38,7 @@ Map<String, dynamic> _sortMap(Map<String, dynamic> source) {
     result['@@locale'] = source['@@locale'];
   }
 
-  final standardKeys = source.keys.where((k) => !k.startsWith('@')).toList()
-    ..sort();
+  final standardKeys = source.keys.where((k) => !k.startsWith('@')).toList()..sort();
 
   for (final key in standardKeys) {
     result[key] = source[key];
@@ -80,8 +79,7 @@ void _check(List<File> files) {
     final jsonMap = jsonDecode(content) as Map<String, dynamic>;
     final sorted = _sortMap(jsonMap);
     final sortedText = '${encoder.convert(sorted)}\n';
-    if (content.replaceAll('\r\n', '\n') !=
-        sortedText.replaceAll('\r\n', '\n')) {
+    if (content.replaceAll('\r\n', '\n') != sortedText.replaceAll('\r\n', '\n')) {
       stderr.writeln('ERROR: File is not sorted: ${file.path}');
       hasErrors = true;
     }
@@ -113,18 +111,13 @@ void _validate(List<File> files) {
 
       final meta = jsonMap[metaKey];
       if (meta is! Map<String, dynamic>) {
-        stderr.writeln(
-          'ERROR in ${file.path}: Metadata "$metaKey" must be a JSON object.',
-        );
+        stderr.writeln('ERROR in ${file.path}: Metadata "$metaKey" must be a JSON object.');
         hasErrors = true;
         continue;
       }
 
-      if (meta['description'] == null ||
-          (meta['description'] as String).trim().isEmpty) {
-        stderr.writeln(
-          'ERROR in ${file.path}: Missing description in "$metaKey".',
-        );
+      if (meta['description'] == null || (meta['description'] as String).trim().isEmpty) {
+        stderr.writeln('ERROR in ${file.path}: Missing description in "$metaKey".');
         hasErrors = true;
       }
 
@@ -134,22 +127,16 @@ void _validate(List<File> files) {
           final pName = pEntry.key;
           final pVal = pEntry.value;
           if (pVal is! Map<String, dynamic>) {
-            stderr.writeln(
-              'ERROR in ${file.path}: Placeholder "$pName" must be an object.',
-            );
+            stderr.writeln('ERROR in ${file.path}: Placeholder "$pName" must be an object.');
             hasErrors = true;
             continue;
           }
           if (pVal['type'] == null) {
-            stderr.writeln(
-              'ERROR in ${file.path}: Missing type for "$pName" in "$metaKey".',
-            );
+            stderr.writeln('ERROR in ${file.path}: Missing type for "$pName" in "$metaKey".');
             hasErrors = true;
           }
           if (pVal['example'] == null) {
-            stderr.writeln(
-              'ERROR in ${file.path}: No example for "$pName" in "$metaKey".',
-            );
+            stderr.writeln('ERROR in ${file.path}: No example for "$pName" in "$metaKey".');
             hasErrors = true;
           }
         }
@@ -173,9 +160,7 @@ void _validate(List<File> files) {
       final missingInSecond = firstEntry.value.difference(entry.value);
       final extraInSecond = entry.value.difference(firstEntry.value);
       if (missingInSecond.isNotEmpty) {
-        stderr.writeln(
-          'ERROR: Keys missing from ${entry.key}: $missingInSecond',
-        );
+        stderr.writeln('ERROR: Keys missing from ${entry.key}: $missingInSecond');
         hasErrors = true;
       }
       if (extraInSecond.isNotEmpty) {

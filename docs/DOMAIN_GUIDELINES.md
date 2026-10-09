@@ -33,8 +33,13 @@ Le tipologie di ricorrenza supportate sono modellate come una gerarchia algebric
 
 ### 2.2 Calcolo Deterministico dell'Equivalente Mensile
 Il motore di calcolo del dominio converte ogni periodicità nel suo corrispondente valore economico mensile (normalizzazione del budget):
-- Le formule di equivalenza devono arrotondare in modo esplicito alle unità intere di centesimo.
+- Le formule di equivalenza devono arrotondare in modo esplicito alle unità intere di centesimo (`RoundingMode.halfUp`).
 - L'algoritmo di conversione deve sfruttare il pattern matching esaustivo: l'aggiunta di una nuova forma di ricorrenza richiede al programmatore di aggiornare tutti i punti di calcolo, pena il fallimento della compilazione.
+- **Specifiche delle conversioni**:
+  - **Settimanale (`Weekly`)**: segue lo standard contabile annuale su 52 settimane: `(amount * 52) / 12` con arrotondamento all'intero di centesimo più vicino (`halfUp`).
+  - **Mensile (`Monthly`)**: l'importo resta invariato (`amount`).
+  - **Intervallo di Mesi (`EveryNMonths`)**: `amount / intervalMonths` con arrotondamento `halfUp`.
+  - **Annuale (`Yearly`)**: `amount / 12` con arrotondamento `halfUp`.
 
 ---
 
@@ -70,7 +75,10 @@ Le soglie percentuali per il calcolo dello stato (es. rapporto di allerta prefis
 
 - **Zero Dipendenze da Framework**: Le classi del dominio non contengono annotazioni di mapping di database, serializzatori JSON o riferimenti a librerie esterne di persistenza.
 - **Immutabilità Completa**: Tutte le entità sono immutabili e supportano la clonazione controllata (`copyWith`).
-- **Identificatori Tipizzati**: Gli ID delle entità (spesa, categoria) hanno tipi dedicati e non sono stringhe generiche intercambiabili.
+- **Identificatori Tipizzati**: Gli ID delle entità (spesa, categoria, budget) hanno tipi dedicati (Value Object IDs) e non sono stringhe generiche intercambiabili.
+- **Rappresentazione Visiva Agnostica**: Gli attributi grafici delle entità (es. icone e colori delle categorie) sono modellati tramite chiavi semantiche di tipo stringa (`iconKey`, `colorKey`). Il dominio resta al 100% agnostico rispetto a Flutter (`IconData`, `Color`), garantendo totale purezza e portabilità.
+- **Validazione degli Invarianti nei Costruttori**: Gli invarianti di entità e value object (es. importi non negativi dove richiesto, giorni del mese validi 1-31, valute coerenti) sono verificati direttamente nei costruttori e nei factory method. Eventuali violazioni generano eccezioni tipizzate di dominio (`DomainException` / `ArgumentError`), garantendo che qualsiasi istanza in memoria sia matematicamente e logicamente valida fin dalla sua creazione.
 
 > [!NOTE]
-> **Decisione aperta**: dove e come validare gli invarianti delle entità (es. importo non negativo, giorno del mese valido) va deciso prima di scrivere il dominio.
+> **Invarianti e Integrità**: La validazione immediata alla costruzione impedisce la circolazione nel sistema di oggetti in stati parziali o inconsistenti.
+

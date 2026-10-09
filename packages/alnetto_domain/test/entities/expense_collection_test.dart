@@ -1,0 +1,181 @@
+import 'package:alnetto_domain/alnetto_domain.dart';
+import 'package:test/test.dart';
+
+void main() {
+  group('ExpenseCollectionX', () {
+    const categoryHousing = CategoryId.fromTrusted('cat-housing');
+    const categoryUtilities = CategoryId.fromTrusted('cat-utilities');
+
+    final rent = Expense(
+      id: const ExpenseId.fromTrusted('exp-rent'),
+      title: 'Rent',
+      amount: const Money.fromCents(85000), // 850.00 EUR
+      recurrence: Monthly(1),
+      categoryIds: const [categoryHousing],
+      startDate: DateTime(2026),
+    );
+
+    final electricity = Expense(
+      id: const ExpenseId.fromTrusted('exp-electricity'),
+      title: 'Electricity',
+      amount: const Money.fromCents(12000), // 120.00 EUR every 2 months = 60.00 EUR / month
+      recurrence: EveryNMonths(intervalMonths: 2, dayOfMonth: 10),
+      categoryIds: const [categoryUtilities],
+      startDate: DateTime(2026),
+    );
+
+    final oldGym = Expense(
+      id: const ExpenseId.fromTrusted('exp-gym'),
+      title: 'Gym',
+      amount: const Money.fromCents(4000), // 40.00 EUR
+      recurrence: Monthly(15),
+      categoryIds: const [categoryUtilities],
+      startDate: DateTime(2026),
+      endDate: DateTime(2026, 3, 31),
+    );
+
+    final pausedMusic = Expense(
+      id: const ExpenseId.fromTrusted('exp-music'),
+      title: 'Music Streaming',
+      amount: const Money.fromCents(1000),
+      recurrence: Monthly(1),
+      categoryIds: const [categoryUtilities],
+      startDate: DateTime(2026),
+      isPaused: true,
+    );
+
+    group('totalMonthlyEquivalent', () {
+      test('returns zero for empty expense collection', () {
+        final expenses = <Expense>[];
+        expect(expenses.totalMonthlyEquivalent(), equals(const Money.zero()));
+        expect(
+          expenses.totalMonthlyEquivalent(currency: Currency.usd),
+          equals(const Money.zero(Currency.usd)),
+        );
+      });
+
+      test('calculates accurate aggregate monthly cost across multiple expenses', () {
+        final expenses = [rent, electricity];
+        // 85000 + 6000 = 91000 minor units EUR (910.00 EUR)
+        expect(expenses.totalMonthlyEquivalent(), equals(const Money.fromCents(91000)));
+      });
+
+      test('throws CurrencyMismatchException if an expense has different currency', () {
+        final usdExpense = Expense(
+          id: const ExpenseId.fromTrusted('exp-usd'),
+          title: 'Cloud VPS',
+          amount: const Money.fromCents(2000, Currency.usd),
+          recurrence: Monthly(1),
+          categoryIds: const [categoryUtilities],
+          startDate: DateTime(2026),
+        );
+
+        expect(
+          () => [rent, usdExpense].totalMonthlyEquivalent(),
+          throwsA(isA<CurrencyMismatchException>()),
+        );
+      });
+    });
+
+    group('activeAt', () {
+      test('filters active expenses at given date, excluding paused, expired and future', () {
+        final futureInsurance = Expense(
+          id: const ExpenseId.fromTrusted('exp-ins'),
+          title: 'Home Insurance',
+          amount: const Money.fromCents(24000),
+          recurrence: Yearly(month: 6, dayOfMonth: 1),
+          categoryIds: const [categoryHousing],
+          startDate: DateTime(2026, 6),
+        );
+
+        final all = [rent, electricity, oldGym, pausedMusic, futureInsurance];
+
+        final activeInMay = all.activeAt(DateTime(2026, 5)).toList();
+
+        expect(activeInMay, containsAll([rent, electricity]));
+        expect(activeInMay, isNot(contains(oldGym))); // ended in March
+        expect(activeInMay, isNot(contains(pausedMusic))); // paused
+        expect(activeInMay, isNot(contains(futureInsurance))); // starts in June
+      });
+    });
+
+    group('category filters and analytics', () {
+      const categoryMortgage = CategoryId.fromTrusted('cat-mortgage');
+
+      final mortgageExpense = Expense(
+        id: const ExpenseId.fromTrusted('exp-mortgage'),
+        title: 'Mortgage Payment',
+        amount: const Money.fromCents(65000), // 650.00 EUR
+        recurrence: Monthly(5),
+        // Multi-tagged: primary is Housing, secondary is Mortgage
+        categoryIds: const [categoryHousing, categoryMortgage],
+        startDate: DateTime(2026),
+      );
+
+      final bankFeeExpense = Expense(
+        id: const ExpenseId.fromTrusted('exp-bank-fee'),
+        title: 'Mortgage Account Fee',
+        amount: const Money.fromCents(500), // 5.00 EUR
+        recurrence: Monthly(1),
+        // Multi-tagged: primary is Mortgage, secondary is Utilities
+        categoryIds: const [categoryMortgage, categoryUtilities],
+        startDate: DateTime(2026),
+      );
+
+      final mixed = [rent, electricity, mortgageExpense, bankFeeExpense];
+
+      test('whereCategory matches expenses tagged with category as primary or secondary', () {
+        final housingMatches = mixed.whereCategory(categoryHousing).toList();
+        expect(housingMatches, containsAll([rent, mortgageExpense]));
+        expect(housingMatches, isNot(contains(electricity)));
+        expect(housingMatches, isNot(contains(bankFeeExpense)));
+
+        final mortgageMatches = mixed.whereCategory(categoryMortgage).toList();
+        expect(mortgageMatches, containsAll([mortgageExpense, bankFeeExpense]));
+      });
+
+      test('wherePrimaryCategory matches only expenses where category is primary', () {
+        final primaryHousing = mixed.wherePrimaryCategory(categoryHousing).toList();
+        expect(primaryHousing, containsAll([rent, mortgageExpense]));
+        expect(primaryHousing, isNot(contains(bankFeeExpense)));
+
+        final primaryMortgage = mixed.wherePrimaryCategory(categoryMortgage).toList();
+        expect(primaryMortgage, contains(bankFeeExpense));
+        expect(primaryMortgage, isNot(contains(mortgageExpense)));
+      });
+
+      test('partitionByPrimaryCategory provides exact 100% macro partition', () {
+        final partition = mixed.partitionByPrimaryCategory();
+
+        // Housing primary: rent (850) + mortgage (650) = 1500.00 EUR (150000 cents)
+        expect(partition[categoryHousing], equals(const Money.fromCents(150000)));
+
+        // Utilities primary: electricity (60.00 EUR = 6000 cents)
+        expect(partition[categoryUtilities], equals(const Money.fromCents(6000)));
+
+        // Mortgage primary: bank fee (5.00 EUR = 500 cents)
+        expect(partition[categoryMortgage], equals(const Money.fromCents(500)));
+
+        // Sum of partition equals totalMonthlyEquivalent exactly
+        final partitionSum = partition.values.fold(
+          const Money.zero(),
+          (total, amount) => total + amount,
+        );
+        expect(partitionSum, equals(mixed.totalMonthlyEquivalent()));
+      });
+
+      test('exposureByAllTags aggregates across all tags including overlaps', () {
+        final exposure = mixed.exposureByAllTags();
+
+        // Housing tag: rent (850) + mortgage (650) = 1500.00 EUR (150000 cents)
+        expect(exposure[categoryHousing], equals(const Money.fromCents(150000)));
+
+        // Mortgage tag: mortgageExpense (650) + bankFee (5) = 655.00 EUR (65500 cents)
+        expect(exposure[categoryMortgage], equals(const Money.fromCents(65500)));
+
+        // Utilities tag: electricity (60) + bankFee (5) = 65.00 EUR (6500 cents)
+        expect(exposure[categoryUtilities], equals(const Money.fromCents(6500)));
+      });
+    });
+  });
+}
