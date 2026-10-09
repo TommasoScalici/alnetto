@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/TommasoScalici/alnetto/compare/alnetto-v1.2.0...alnetto-v1.3.0) (2026-10-09)
+
+
+### Features
+
+* **domain:** implement Phase 1 financial domain core and quality suite ([#4](https://github.com/TommasoScalici/alnetto/issues/4)) ([9fc1974](https://github.com/TommasoScalici/alnetto/commit/9fc1974ce1f8c5732de6fe1c2f7053e102685847))
+
 ## [1.2.0](https://github.com/TommasoScalici/alnetto/compare/alnetto-v1.1.0...alnetto-v1.2.0) (2026-10-08)
 
 
