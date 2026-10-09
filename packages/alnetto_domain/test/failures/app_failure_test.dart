@@ -7,6 +7,7 @@ void main() {
       const failure1 = NegativeAmountFailure(attemptedCents: -500, currency: Currency.eur);
       const failure2 = NegativeAmountFailure(attemptedCents: -500, currency: Currency.eur);
       const failure3 = NegativeAmountFailure(attemptedCents: -100, currency: Currency.eur);
+      const failureDiffCurr = NegativeAmountFailure(attemptedCents: -500, currency: Currency.usd);
 
       expect(failure1.attemptedCents, equals(-500));
       expect(failure1.currency, equals(Currency.eur));
@@ -15,6 +16,7 @@ void main() {
       expect(failure1, equals(failure2));
       expect(failure1.hashCode, equals(failure2.hashCode));
       expect(failure1, isNot(equals(failure3)));
+      expect(failure1, isNot(equals(failureDiffCurr)));
     });
 
     test('InvalidDayOfMonthFailure holds fields and formats debugMessage', () {
@@ -24,6 +26,7 @@ void main() {
 
       expect(failure1.attemptedDay, equals(32));
       expect(failure1.debugMessage, contains('32'));
+      expect(failure1.toString(), contains('InvalidDayOfMonthFailure'));
       expect(failure1, equals(failure2));
       expect(failure1.hashCode, equals(failure2.hashCode));
       expect(failure1, isNot(equals(failure3)));
@@ -36,6 +39,7 @@ void main() {
 
       expect(failure1.attemptedInterval, equals(1));
       expect(failure1.debugMessage, contains('1'));
+      expect(failure1.toString(), contains('InvalidIntervalFailure'));
       expect(failure1, equals(failure2));
       expect(failure1.hashCode, equals(failure2.hashCode));
       expect(failure1, isNot(equals(failure3)));
