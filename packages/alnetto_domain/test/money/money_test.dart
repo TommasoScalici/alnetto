@@ -28,11 +28,15 @@ void main() {
 
       expect(negative.isPositive, isFalse);
       expect(negative.isNegative, isTrue);
+      expect(negative.isNonNegative, isFalse);
       expect(negative.isZero, isFalse);
 
       expect(zero.isPositive, isFalse);
       expect(zero.isNegative, isFalse);
+      expect(zero.isNonNegative, isTrue);
       expect(zero.isZero, isTrue);
+
+      expect(positive.isNonNegative, isTrue);
     });
 
     test('abs returns absolute money amount', () {

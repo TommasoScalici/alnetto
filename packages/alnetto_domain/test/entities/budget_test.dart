@@ -55,9 +55,25 @@ void main() {
         expect(budget.effectiveFrom, equals(DateTime(2026)));
         expect(budget.effectiveTo, equals(DateTime(2026, 12, 31)));
       });
+
+      test('aligns effectiveTo timezone representation with effectiveFrom', () {
+        final localFrom = DateTime(2026, 3);
+        final utcTo = DateTime.utc(2026, 6, 30);
+
+        final budget = Budget(
+          id: budgetId,
+          monthlyLimit: limit1000,
+          effectiveFrom: localFrom,
+          effectiveTo: utcTo,
+        );
+
+        expect(budget.effectiveFrom.isUtc, isFalse);
+        expect(budget.effectiveTo!.isUtc, isFalse);
+        expect(budget.effectiveTo, equals(DateTime(2026, 6, 30)));
+      });
     });
 
-    group('isActiveAt', () {
+    group('temporal status (isActiveAt, isEndedAt, isUpcomingAt)', () {
       final budget = Budget(
         id: budgetId,
         monthlyLimit: limit1000,
@@ -65,17 +81,28 @@ void main() {
         effectiveTo: DateTime(2026, 6, 30),
       );
 
-      test('returns false prior to effectiveFrom', () {
-        expect(budget.isActiveAt(DateTime(2026, 2, 28)), isFalse);
+      test('isUpcomingAt returns true only before effectiveFrom', () {
+        expect(budget.isUpcomingAt(DateTime(2026, 2, 28)), isTrue);
+        expect(budget.isUpcomingAt(DateTime(2026, 3)), isFalse);
       });
 
-      test('returns true on effectiveFrom and effectiveTo inclusive', () {
+      test('isEndedAt returns true only after effectiveTo', () {
+        expect(budget.isEndedAt(DateTime(2026, 6, 30)), isFalse);
+        expect(budget.isEndedAt(DateTime(2026, 7)), isTrue);
+
+        final openBudget = Budget(
+          id: budgetId,
+          monthlyLimit: limit1000,
+          effectiveFrom: DateTime(2026),
+        );
+        expect(openBudget.isEndedAt(DateTime(2030)), isFalse);
+      });
+
+      test('isActiveAt returns true on effectiveFrom and effectiveTo inclusive', () {
+        expect(budget.isActiveAt(DateTime(2026, 2, 28)), isFalse);
         expect(budget.isActiveAt(DateTime(2026, 3)), isTrue);
         expect(budget.isActiveAt(DateTime(2026, 4, 15)), isTrue);
         expect(budget.isActiveAt(DateTime(2026, 6, 30)), isTrue);
-      });
-
-      test('returns false after effectiveTo', () {
         expect(budget.isActiveAt(DateTime(2026, 7)), isFalse);
       });
 

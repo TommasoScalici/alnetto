@@ -1,5 +1,7 @@
+import 'package:alnetto_domain/src/exceptions/domain_exception.dart';
 import 'package:alnetto_domain/src/ids/category_id.dart';
 import 'package:alnetto_domain/src/ids/expense_id.dart';
+import 'package:alnetto_domain/src/money/currency.dart';
 import 'package:alnetto_domain/src/money/money.dart';
 import 'package:alnetto_domain/src/recurrence/recurrence.dart';
 import 'package:alnetto_domain/src/time/calendar_utils.dart';
@@ -25,7 +27,7 @@ final class Expense {
     DateTime? endDate,
     this.isPaused = false,
   }) : startDate = CalendarUtils.dateOnly(startDate),
-       endDate = endDate != null ? CalendarUtils.dateOnly(endDate) : null {
+       endDate = endDate != null ? CalendarUtils.dateOnly(endDate, asUtc: startDate.isUtc) : null {
     if (title.trim().isEmpty) {
       throw ArgumentError.value(title, 'title', 'Expense title cannot be empty.');
     }
@@ -51,7 +53,7 @@ final class Expense {
     required this.startDate,
     this.endDate,
     this.isPaused = false,
-  });
+  }) : assert(title != '', 'Expense title cannot be empty.');
 
   static const Object _sentinel = Object();
 
@@ -82,17 +84,26 @@ final class Expense {
   /// Normalized monthly financial equivalent cost for this expense.
   Money get monthlyEquivalent => recurrence.toMonthlyEquivalent(amount);
 
+  /// Determines whether the expense has terminated on or prior to [date].
+  bool isEndedAt(DateTime date) {
+    if (endDate == null) {
+      return false;
+    }
+    final normalized = CalendarUtils.dateOnly(date, asUtc: startDate.isUtc);
+    return normalized.isAfter(endDate!);
+  }
+
+  /// Determines whether the expense contract is scheduled in the future relative to [date].
+  bool isUpcomingAt(DateTime date) {
+    final normalized = CalendarUtils.dateOnly(date, asUtc: startDate.isUtc);
+    return normalized.isBefore(startDate);
+  }
+
   /// Determines whether the expense is active and effective at [date].
   ///
   /// Returns `false` if [isPaused] is `true`, if [date] precedes [startDate],
   /// or if [date] exceeds [endDate].
-  bool isActiveAt(DateTime date) {
-    if (isPaused) {
-      return false;
-    }
-    final normalized = CalendarUtils.dateOnly(date);
-    return !normalized.isBefore(startDate) && (endDate == null || !normalized.isAfter(endDate!));
-  }
+  bool isActiveAt(DateTime date) => !isPaused && !isUpcomingAt(date) && !isEndedAt(date);
 
   /// Calculates the next due payment date strictly relative to [from].
   ///
@@ -103,7 +114,7 @@ final class Expense {
       return null;
     }
 
-    final normalizedFrom = CalendarUtils.dateOnly(from);
+    final normalizedFrom = CalendarUtils.dateOnly(from, asUtc: startDate.isUtc);
     if (endDate != null && normalizedFrom.isAfter(endDate!)) {
       return null;
     }
@@ -172,4 +183,17 @@ final class Expense {
   String toString() =>
       'Expense(id: $id, title: $title, amount: $amount, recurrence: $recurrence, '
       'categoryId: $categoryId, startDate: $startDate, endDate: $endDate, isPaused: $isPaused)';
+}
+
+/// Domain calculation and filter extensions on collections of [Expense].
+extension ExpenseCollectionX on Iterable<Expense> {
+  /// Calculates the total monthly financial equivalent for all expenses in this collection.
+  ///
+  /// Throws [CurrencyMismatchException] if any expense currency differs from [currency].
+  Money totalMonthlyEquivalent({Currency currency = Currency.eur}) {
+    return fold(Money.zero(currency), (total, expense) => total + expense.monthlyEquivalent);
+  }
+
+  /// Filters expenses that are active and effective at [date].
+  Iterable<Expense> activeAt(DateTime date) => where((expense) => expense.isActiveAt(date));
 }

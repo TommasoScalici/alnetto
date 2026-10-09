@@ -18,7 +18,9 @@ final class Budget {
     required DateTime effectiveFrom,
     DateTime? effectiveTo,
   }) : effectiveFrom = CalendarUtils.dateOnly(effectiveFrom),
-       effectiveTo = effectiveTo != null ? CalendarUtils.dateOnly(effectiveTo) : null {
+       effectiveTo = effectiveTo != null
+           ? CalendarUtils.dateOnly(effectiveTo, asUtc: effectiveFrom.isUtc)
+           : null {
     if (monthlyLimit.isNegative) {
       throw ArgumentError.value(
         monthlyLimit,
@@ -57,12 +59,23 @@ final class Budget {
   /// Optional expiration or superseded date for this budget rule (normalized to midnight).
   final DateTime? effectiveTo;
 
-  /// Checks whether this budget is in effect on [date].
-  bool isActiveAt(DateTime date) {
-    final normalized = CalendarUtils.dateOnly(date);
-    return !normalized.isBefore(effectiveFrom) &&
-        (effectiveTo == null || !normalized.isAfter(effectiveTo!));
+  /// Checks whether this budget has expired on or before [date].
+  bool isEndedAt(DateTime date) {
+    if (effectiveTo == null) {
+      return false;
+    }
+    final normalized = CalendarUtils.dateOnly(date, asUtc: effectiveFrom.isUtc);
+    return normalized.isAfter(effectiveTo!);
   }
+
+  /// Checks whether this budget has not yet taken effect relative to [date].
+  bool isUpcomingAt(DateTime date) {
+    final normalized = CalendarUtils.dateOnly(date, asUtc: effectiveFrom.isUtc);
+    return normalized.isBefore(effectiveFrom);
+  }
+
+  /// Checks whether this budget is in effect on [date].
+  bool isActiveAt(DateTime date) => !isUpcomingAt(date) && !isEndedAt(date);
 
   /// Creates a modified copy of this [Budget].
   Budget copyWith({

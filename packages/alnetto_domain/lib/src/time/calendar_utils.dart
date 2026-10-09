@@ -35,9 +35,11 @@ abstract final class CalendarUtils {
 
   /// Normalizes [dateTime] to date-only (midnight, with time components set to zero).
   ///
-  /// Preserves the [DateTime.isUtc] property of [dateTime].
-  static DateTime dateOnly(DateTime dateTime) {
-    return dateTime.isUtc
+  /// If [asUtc] is specified, forces the result to UTC (`true`) or local time (`false`).
+  /// Otherwise, preserves the [DateTime.isUtc] property of [dateTime].
+  static DateTime dateOnly(DateTime dateTime, {bool? asUtc}) {
+    final useUtc = asUtc ?? dateTime.isUtc;
+    return useUtc
         ? DateTime.utc(dateTime.year, dateTime.month, dateTime.day)
         : DateTime(dateTime.year, dateTime.month, dateTime.day);
   }

@@ -40,6 +40,15 @@ sealed class Result<T> {
     };
   }
 
+  /// Transforms the successful value with [transform] which returns a new [Result<R>],
+  /// preserving the [Failure] otherwise.
+  Result<R> flatMap<R>(Result<R> Function(T value) transform) {
+    return switch (this) {
+      Success(:final value) => transform(value),
+      Failure(:final failure) => Result.failure(failure),
+    };
+  }
+
   /// Evaluates [onSuccess] when this is [Success], or [onFailure] when [Failure].
   R fold<R>({
     required R Function(T value) onSuccess,

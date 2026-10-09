@@ -85,6 +85,18 @@ void main() {
         expect(normalized, equals(DateTime(2026, 5, 20)));
         expect(normalized.isUtc, isFalse);
       });
+
+      test('forces UTC when asUtc is true and local when asUtc is false', () {
+        final localDate = DateTime(2026, 5, 20, 14, 30);
+        final forcedUtc = CalendarUtils.dateOnly(localDate, asUtc: true);
+        expect(forcedUtc, equals(DateTime.utc(2026, 5, 20)));
+        expect(forcedUtc.isUtc, isTrue);
+
+        final utcDate = DateTime.utc(2026, 5, 20, 14, 30);
+        final forcedLocal = CalendarUtils.dateOnly(utcDate, asUtc: false);
+        expect(forcedLocal, equals(DateTime(2026, 5, 20)));
+        expect(forcedLocal.isUtc, isFalse);
+      });
     });
 
     group('addMonths', () {

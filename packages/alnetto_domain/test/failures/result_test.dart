@@ -53,6 +53,27 @@ void main() {
       expect(mappedFailure.failureOrNull, equals(const InvalidWeekdayFailure(attemptedWeekday: 9)));
     });
 
+    test('flatMap chains computations and propagates failures', () {
+      const success = Result<int>.success(5);
+      const failure = Result<int>.failure(InvalidWeekdayFailure(attemptedWeekday: 9));
+
+      final chainedSuccess = success.flatMap((v) => Result<String>.success('val_$v'));
+      final chainedFailure = success.flatMap(
+        (v) => const Result<String>.failure(EmptyFieldFailure(fieldName: 'chain')),
+      );
+      final propagatedFailure = failure.flatMap((v) => Result<String>.success('val_$v'));
+
+      expect(chainedSuccess, equals(const Result<String>.success('val_5')));
+      expect(
+        chainedFailure,
+        equals(const Result<String>.failure(EmptyFieldFailure(fieldName: 'chain'))),
+      );
+      expect(
+        propagatedFailure,
+        equals(const Result<String>.failure(InvalidWeekdayFailure(attemptedWeekday: 9))),
+      );
+    });
+
     test('supports equality and hashCode', () {
       const s1 = Result<String>.success('hello');
       const s2 = Result<String>.success('hello');

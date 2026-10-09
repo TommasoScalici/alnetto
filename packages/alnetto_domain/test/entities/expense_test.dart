@@ -93,6 +93,25 @@ void main() {
         expect(expense.startDate, equals(DateTime(2026)));
         expect(expense.endDate, equals(DateTime(2026, 12, 31)));
       });
+
+      test('aligns endDate timezone representation with startDate', () {
+        final localStart = DateTime(2026, 2);
+        final utcEnd = DateTime.utc(2026, 8, 31);
+
+        final expense = Expense(
+          id: expenseId,
+          title: 'Rent',
+          amount: rentAmount,
+          recurrence: monthlyRecurrence,
+          categoryId: categoryId,
+          startDate: localStart,
+          endDate: utcEnd,
+        );
+
+        expect(expense.startDate.isUtc, isFalse);
+        expect(expense.endDate!.isUtc, isFalse);
+        expect(expense.endDate, equals(DateTime(2026, 8, 31)));
+      });
     });
 
     group('monthlyEquivalent', () {
@@ -142,7 +161,7 @@ void main() {
       });
     });
 
-    group('isActiveAt', () {
+    group('temporal status (isActiveAt, isEndedAt, isUpcomingAt)', () {
       final activeExpense = Expense(
         id: expenseId,
         title: 'Rent',
@@ -158,17 +177,31 @@ void main() {
         expect(paused.isActiveAt(DateTime(2026, 3)), isFalse);
       });
 
-      test('returns false prior to startDate', () {
-        expect(activeExpense.isActiveAt(DateTime(2026, 1, 31)), isFalse);
+      test('isUpcomingAt returns true only prior to startDate', () {
+        expect(activeExpense.isUpcomingAt(DateTime(2026, 1, 31)), isTrue);
+        expect(activeExpense.isUpcomingAt(DateTime(2026, 2)), isFalse);
       });
 
-      test('returns true during effective window inclusive', () {
+      test('isEndedAt returns true only after endDate', () {
+        expect(activeExpense.isEndedAt(DateTime(2026, 8, 31)), isFalse);
+        expect(activeExpense.isEndedAt(DateTime(2026, 9)), isTrue);
+
+        final indefinite = Expense(
+          id: expenseId,
+          title: 'Rent',
+          amount: rentAmount,
+          recurrence: monthlyRecurrence,
+          categoryId: categoryId,
+          startDate: DateTime(2026),
+        );
+        expect(indefinite.isEndedAt(DateTime(2035)), isFalse);
+      });
+
+      test('isActiveAt returns true during effective window inclusive', () {
+        expect(activeExpense.isActiveAt(DateTime(2026, 1, 31)), isFalse);
         expect(activeExpense.isActiveAt(DateTime(2026, 2)), isTrue);
         expect(activeExpense.isActiveAt(DateTime(2026, 5, 15)), isTrue);
         expect(activeExpense.isActiveAt(DateTime(2026, 8, 31)), isTrue);
-      });
-
-      test('returns false after endDate', () {
         expect(activeExpense.isActiveAt(DateTime(2026, 9)), isFalse);
       });
 

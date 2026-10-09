@@ -30,6 +30,9 @@ final class Money implements Comparable<Money> {
   /// True if the amount is strictly less than zero.
   bool get isNegative => minorUnits < 0;
 
+  /// True if the amount is greater than or equal to zero.
+  bool get isNonNegative => minorUnits >= 0;
+
   /// True if the amount is equal to zero.
   bool get isZero => minorUnits == 0;
 
