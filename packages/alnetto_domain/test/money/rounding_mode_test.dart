@@ -4,10 +4,7 @@ import 'package:test/test.dart';
 void main() {
   group('roundDivision', () {
     test('throws ArgumentError on division by zero', () {
-      expect(
-        () => roundDivision(100, 0, RoundingMode.halfUp),
-        throwsArgumentError,
-      );
+      expect(() => roundDivision(100, 0, RoundingMode.halfUp), throwsArgumentError);
     });
 
     test('returns exact integer when remainder is zero', () {

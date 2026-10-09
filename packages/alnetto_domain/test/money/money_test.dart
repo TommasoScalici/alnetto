@@ -87,10 +87,7 @@ void main() {
           a.dividedBy(3, roundingMode: RoundingMode.floor),
           equals(const Money.fromCents(333)),
         );
-        expect(
-          a.dividedBy(3, roundingMode: RoundingMode.ceil),
-          equals(const Money.fromCents(334)),
-        );
+        expect(a.dividedBy(3, roundingMode: RoundingMode.ceil), equals(const Money.fromCents(334)));
       });
 
       test('division by zero throws ArgumentError', () {
@@ -117,10 +114,7 @@ void main() {
         expect(() => eur > usd, throwsA(isA<CurrencyMismatchException>()));
         expect(() => eur <= usd, throwsA(isA<CurrencyMismatchException>()));
         expect(() => eur >= usd, throwsA(isA<CurrencyMismatchException>()));
-        expect(
-          () => eur.compareTo(usd),
-          throwsA(isA<CurrencyMismatchException>()),
-        );
+        expect(() => eur.compareTo(usd), throwsA(isA<CurrencyMismatchException>()));
       });
     });
 

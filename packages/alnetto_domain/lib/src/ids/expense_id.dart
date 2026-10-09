@@ -14,8 +14,7 @@ final class ExpenseId implements Comparable<ExpenseId> {
 
   /// Creates an [ExpenseId] without runtime validation.
   /// Intended for compile-time constants (e.g. test fixtures).
-  const new fromTrusted(this.value)
-    : assert(value != '', 'ExpenseId cannot be empty.');
+  const new fromTrusted(this.value) : assert(value != '', 'ExpenseId cannot be empty.');
 
   /// The underlying string value of the identifier.
   final String value;
@@ -26,9 +25,7 @@ final class ExpenseId implements Comparable<ExpenseId> {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is ExpenseId &&
-          runtimeType == other.runtimeType &&
-          value == other.value;
+      other is ExpenseId && runtimeType == other.runtimeType && value == other.value;
 
   @override
   int get hashCode => value.hashCode;

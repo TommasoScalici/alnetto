@@ -5,10 +5,7 @@ import 'package:meta/meta.dart';
 final class Currency {
   /// Creates a [Currency] with the given ISO 4217 code and standard symbol.
   const new({required this.code, required this.symbol, this.decimalDigits = 2})
-    : assert(
-        code.length == 3,
-        'Currency code must be an ISO 4217 3-letter code.',
-      );
+    : assert(code.length == 3, 'Currency code must be an ISO 4217 3-letter code.');
 
   /// ISO 4217 Euro (EUR).
   static const Currency eur = Currency(code: 'EUR', symbol: '€');
@@ -34,9 +31,7 @@ final class Currency {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is Currency &&
-          runtimeType == other.runtimeType &&
-          code == other.code;
+      other is Currency && runtimeType == other.runtimeType && code == other.code;
 
   @override
   int get hashCode => code.hashCode;

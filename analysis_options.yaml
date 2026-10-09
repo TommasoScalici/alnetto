@@ -1,5 +1,8 @@
 include: package:very_good_analysis/analysis_options.yaml
 
+formatter:
+  page_width: 100
+
 analyzer:
   language:
     strict-casts: true
@@ -9,10 +12,27 @@ analyzer:
     missing_required_param: error
     missing_return: error
     todo: ignore
+  exclude:
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"
+    - "**/l10n/generated/**"
 
 linter:
   rules:
-    # Reinforcement rules specified in docs/DEVELOPMENT_STANDARDS.md
+    # --- Pragmatic overrides (every disabled rule must be explicitly justified) ---
+    # Line length is uniformly governed by formatter.page_width: 100
+    lines_longer_than_80_chars: false
+
+    # Dependencies in pubspec files are grouped by functional category
+    sort_pub_dependencies: false
+
+    # Disabled for internal monorepo packages and application (not published to pub.dev)
+    public_member_api_docs: false
+
+    # Disabled to permit standard TODO comments without Flutter repository issue URLs
+    flutter_style_todos: false
+
+    # --- Reinforcement rules specified in docs/DEVELOPMENT_STANDARDS.md ---
     unawaited_futures: true
     discarded_futures: true
     use_build_context_synchronously: true
@@ -21,9 +41,6 @@ linter:
     always_use_package_imports: true
     prefer_const_constructors: true
     avoid_dynamic_calls: true
-
-    # Disabled for internal monorepo packages and application (not published to pub.dev)
-    public_member_api_docs: false
-
-    # Disabled to permit standard TODO comments without Flutter repository issue URLs
-    flutter_style_todos: false
+    avoid_redundant_argument_values: true
+    use_colored_box: true
+    use_decorated_box: true

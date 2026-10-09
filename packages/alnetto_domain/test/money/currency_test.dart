@@ -34,14 +34,8 @@ void main() {
     });
 
     test('asserts that currency code must be exactly 3 letters', () {
-      expect(
-        () => Currency(code: 'EU', symbol: '€'),
-        throwsA(isA<AssertionError>()),
-      );
-      expect(
-        () => Currency(code: 'EURO', symbol: '€'),
-        throwsA(isA<AssertionError>()),
-      );
+      expect(() => Currency(code: 'EU', symbol: '€'), throwsA(isA<AssertionError>()));
+      expect(() => Currency(code: 'EURO', symbol: '€'), throwsA(isA<AssertionError>()));
     });
   });
 }

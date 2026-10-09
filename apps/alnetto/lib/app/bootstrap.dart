@@ -39,9 +39,7 @@ Future<void> _configureCrashlytics() async {
 
     // Pass all uncaught asynchronous errors to Crashlytics.
     PlatformDispatcher.instance.onError = (error, stack) {
-      unawaited(
-        FirebaseCrashlytics.instance.recordError(error, stack, fatal: true),
-      );
+      unawaited(FirebaseCrashlytics.instance.recordError(error, stack, fatal: true));
       return true;
     };
   }

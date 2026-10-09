@@ -16,8 +16,7 @@ final class Money implements Comparable<Money> {
 
   /// Creates a zero amount in the specified [currency]
   /// (defaults to [Currency.eur]).
-  const new zero([Currency currency = Currency.eur])
-    : this.fromCents(0, currency);
+  const new zero([Currency currency = Currency.eur]) : this.fromCents(0, currency);
 
   /// The monetary amount in integer minor units (e.g. 1050 cents = 10.50 EUR).
   final int minorUnits;
@@ -57,8 +56,7 @@ final class Money implements Comparable<Money> {
   Money operator -() => Money.fromCents(-minorUnits, currency);
 
   /// Multiplies this monetary amount by an integer [multiplier].
-  Money operator *(int multiplier) =>
-      Money.fromCents(minorUnits * multiplier, currency);
+  Money operator *(int multiplier) => Money.fromCents(minorUnits * multiplier, currency);
 
   /// Divides this monetary amount by an integer [divisor] using standard
   /// financial rounding ([RoundingMode.halfUp]).
@@ -71,10 +69,7 @@ final class Money implements Comparable<Money> {
   ///
   /// Defaults to [RoundingMode.halfUp].
   /// Throws [ArgumentError] if [divisor] is zero.
-  Money dividedBy(
-    int divisor, {
-    RoundingMode roundingMode = RoundingMode.halfUp,
-  }) {
+  Money dividedBy(int divisor, {RoundingMode roundingMode = RoundingMode.halfUp}) {
     final resultUnits = roundDivision(minorUnits, divisor, roundingMode);
     return Money.fromCents(resultUnits, currency);
   }
@@ -113,10 +108,7 @@ final class Money implements Comparable<Money> {
 
   void _ensureSameCurrency(Money other) {
     if (currency != other.currency) {
-      throw CurrencyMismatchException(
-        expectedCode: currency.code,
-        actualCode: other.currency.code,
-      );
+      throw CurrencyMismatchException(expectedCode: currency.code, actualCode: other.currency.code);
     }
   }
 }

@@ -36,16 +36,14 @@ int roundDivision(int numerator, int divisor, RoundingMode roundingMode) {
 
   if (isQuotientNegative) {
     return switch (roundingMode) {
-      RoundingMode.halfUp =>
-        remainder * 2 >= absDivisor ? -(quotient + 1) : -quotient,
+      RoundingMode.halfUp => remainder * 2 >= absDivisor ? -(quotient + 1) : -quotient,
       RoundingMode.ceil => -quotient,
       RoundingMode.floor => -(quotient + 1),
       RoundingMode.truncate => -quotient,
     };
   } else {
     return switch (roundingMode) {
-      RoundingMode.halfUp =>
-        remainder * 2 >= absDivisor ? quotient + 1 : quotient,
+      RoundingMode.halfUp => remainder * 2 >= absDivisor ? quotient + 1 : quotient,
       RoundingMode.ceil => quotient + 1,
       RoundingMode.floor => quotient,
       RoundingMode.truncate => quotient,
