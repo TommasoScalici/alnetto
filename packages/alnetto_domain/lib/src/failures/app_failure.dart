@@ -229,6 +229,33 @@ final class EntityNotFoundFailure extends AppFailure {
   String toString() => 'EntityNotFoundFailure($debugMessage)';
 }
 
+/// Failure occurring when attempting to delete a category that is still referenced by expenses.
+final class CategoryInUseFailure extends AppFailure {
+  const new({required this.categoryId, this.expenseCount});
+
+  final String categoryId;
+  final int? expenseCount;
+
+  @override
+  String get debugMessage => expenseCount != null
+      ? 'Category "$categoryId" cannot be deleted because it is referenced by $expenseCount expense(s).'
+      : 'Category "$categoryId" cannot be deleted because it is referenced by one or more expenses.';
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CategoryInUseFailure &&
+          runtimeType == other.runtimeType &&
+          categoryId == other.categoryId &&
+          expenseCount == other.expenseCount;
+
+  @override
+  int get hashCode => Object.hash(categoryId, expenseCount);
+
+  @override
+  String toString() => 'CategoryInUseFailure($debugMessage)';
+}
+
 /// Failure occurring when a local persistence or SQLite/Drift operation fails.
 final class StorageFailure extends AppFailure {
   const new({required this.operation, required this.reason, this.cause});
