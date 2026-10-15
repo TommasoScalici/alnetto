@@ -102,9 +102,9 @@ All'interno dell'applicazione (`apps/alnetto/lib/`), il codice è organizzato pe
 
 - **Motore di Persistenza**: SQLite tramite `drift`.
 - **Query Reattive**: Tutte le letture di collezioni di dati sono esposte come stream reattivi tipizzati. I calcoli di aggregazione (es. totale mensile delle spese per categoria) sono delegati a query SQL ottimizzate.
-- **Single Source of Truth dello Schema (`schema.dbdiagram`)**:
-  Il file [`packages/alnetto_data/schema.dbdiagram`](file:///c:/Users/Tommaso/source/repos/alnetto/packages/alnetto_data/schema.dbdiagram) (in formato standard DBML) è la **Single Source of Truth (SSOT)** dell'intero schema relazionale di AlNetto (tabelle, colonne, vincoli, indici, chiavi esterne e regole `ON DELETE`).
-  **Regola Tassativa**: Qualsiasi modifica, aggiunta o migrazione dello schema del database DEVE essere prima formalizzata e aggiornata in `schema.dbdiagram` e solo successivamente implementata nelle tabelle Drift o nelle strategie di migrazione.
+- **Single Source of Truth dello Schema (`schema.dbml`)**:
+  Il file [`packages/alnetto_data/schema.dbml`](file:///c:/Users/Tommaso/source/repos/alnetto/packages/alnetto_data/schema.dbml) (in formato standard DBML) è la **Single Source of Truth (SSOT)** dell'intero schema relazionale di AlNetto (tabelle, colonne, vincoli, indici, chiavi esterne e regole `ON DELETE`).
+  **Regola Tassativa**: Qualsiasi modifica, aggiunta o migrazione dello schema del database DEVE essere prima formalizzata e aggiornata in `schema.dbml` e solo successivamente implementata nelle tabelle Drift o nelle strategie di migrazione.
 - **Isolamento dei Modelli di Database**: Le tabelle, i record e le classi generate dal generatore di persistenza rimangono strettamente privati a `alnetto_data`. Mapper espliciti convertono i dati da e verso le entità del dominio.
 - **Migrazioni Testate**: Lo schema del database è versionato. Ogni nuova migrazione deve essere validata da test automatizzati che verificano la trasformazione dei dati tra versioni successive dello schema.
 - **Rappresentazione Temporale e Numerica**:

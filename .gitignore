@@ -9,6 +9,10 @@ Thumbs.db
 *.ipr
 *.iws
 
+# dbdiagram extension visual layout cache
+*.dbml.dbdiagram
+*.dbdiagram.dbdiagram
+
 # Antigravity / VS Code: keep shared workspace settings, ignore personal state
 .vscode/*
 !.vscode/settings.json
