@@ -63,8 +63,8 @@ Table expenses {
 // Expense-Category Bridge (Multi-Category & Ordering Support)
 // ----------------------------------------------------------------------------
 Table expense_categories {
-  expense_id text [not null, ref: > expenses.id, note: 'FK -> expenses.id ON DELETE CASCADE']
-  category_id text [not null, ref: > categories.id, note: 'FK -> categories.id ON DELETE RESTRICT']
+  expense_id text [not null, note: 'FK -> expenses.id ON DELETE CASCADE']
+  category_id text [not null, note: 'FK -> categories.id ON DELETE RESTRICT']
   order_index integer [not null, note: '0 = primaryCategory, 1..N = secondary categories. CHECK(order_index >= 0)']
 
   indexes {
