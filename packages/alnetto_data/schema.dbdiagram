@@ -1,0 +1,98 @@
+// ============================================================================
+// AlNetto Database Schema (SQLite / Drift)
+// Standard DBML (Database Markup Language) for dbdiagram
+// ============================================================================
+
+Project alnetto {
+  database_type: 'SQLite'
+  Note: '''
+    # AlNetto Financial Persistence Schema
+    Offline-first relational database powered by Drift & SQLite 3.45+.
+    - Financial Precision: Integer minor units (cents) via Money VO.
+    - Dates & Times: ISO-8601 strings (YYYY-MM-DD for calendar dates, RFC 3339 for timestamps).
+    - Integrity: Foreign keys enabled with explicit CASCADE and RESTRICT cascades.
+  '''
+}
+
+// ----------------------------------------------------------------------------
+// Categories
+// ----------------------------------------------------------------------------
+Table categories {
+  id text [pk, note: 'UUID v4 identifier']
+  name text [not null, note: 'Unique trimmed category name (CHECK length > 0)']
+  icon_key text [not null, note: 'Identifier mapped to Material 3 icon in presentation']
+  color_key text [not null, note: 'Identifier mapped to semantic color token in design system']
+  created_at text [not null, note: 'ISO-8601 timestamp']
+  updated_at text [not null, note: 'ISO-8601 timestamp']
+
+  indexes {
+    name [name: 'idx_categories_name']
+  }
+}
+
+// ----------------------------------------------------------------------------
+// Expenses
+// ----------------------------------------------------------------------------
+Table expenses {
+  id text [pk, note: 'UUID v4 identifier']
+  title text [not null, note: 'Non-empty expense description / title']
+  amount_minor_units integer [not null, note: 'Amount in minor units (e.g. cents). CHECK(amount_minor_units >= 0)']
+  currency_code text [not null, default: "'EUR'", note: 'ISO 4217 currency code (e.g. EUR, USD)']
+  
+  // Recurrence discriminator & parameters (sealed hierarchy mapping)
+  recurrence_kind text [not null, note: 'weekly | monthly | everyNMonths | yearly']
+  recurrence_weekday integer [null, note: '1-7 (Mon-Sun), populated when kind == weekly']
+  recurrence_day_of_month integer [null, note: '1-31, populated when kind in (monthly, everyNMonths, yearly)']
+  recurrence_interval_months integer [null, note: '>= 2, populated when kind == everyNMonths']
+  recurrence_month integer [null, note: '1-12, populated when kind == yearly']
+  
+  start_date text [not null, note: 'ISO-8601 calendar date YYYY-MM-DD']
+  end_date text [null, note: 'ISO-8601 calendar date YYYY-MM-DD, CHECK(end_date >= start_date)']
+  is_paused integer [not null, default: 0, note: 'Boolean flag: 0 (active) or 1 (paused). CHECK(is_paused IN (0,1))']
+  
+  created_at text [not null, note: 'ISO-8601 timestamp']
+  updated_at text [not null, note: 'ISO-8601 timestamp']
+
+  indexes {
+    start_date [name: 'idx_expenses_start_date']
+    title [name: 'idx_expenses_title', note: 'Fast lookup and Level 1 AI title categorization']
+  }
+}
+
+// ----------------------------------------------------------------------------
+// Expense-Category Bridge (Multi-Category & Ordering Support)
+// ----------------------------------------------------------------------------
+Table expense_categories {
+  expense_id text [not null, ref: > expenses.id, note: 'FK -> expenses.id ON DELETE CASCADE']
+  category_id text [not null, ref: > categories.id, note: 'FK -> categories.id ON DELETE RESTRICT']
+  order_index integer [not null, note: '0 = primaryCategory, 1..N = secondary categories. CHECK(order_index >= 0)']
+
+  indexes {
+    (expense_id, category_id) [pk]
+    (expense_id, order_index) [unique, name: 'uniq_expense_order']
+    category_id [name: 'idx_expense_categories_category_id']
+  }
+}
+
+// ----------------------------------------------------------------------------
+// Budgets
+// ----------------------------------------------------------------------------
+Table budgets {
+  id text [pk, note: 'UUID v4 identifier']
+  monthly_limit_minor_units integer [not null, note: 'Monthly spending cap in minor units. CHECK(monthly_limit_minor_units >= 0)']
+  currency_code text [not null, default: "'EUR'", note: 'ISO 4217 currency code']
+  effective_from text [not null, note: 'ISO-8601 calendar date YYYY-MM-DD from which budget applies']
+  effective_to text [null, note: 'ISO-8601 calendar date YYYY-MM-DD until which budget applies, CHECK(effective_to >= effective_from)']
+  created_at text [not null, note: 'ISO-8601 timestamp']
+  updated_at text [not null, note: 'ISO-8601 timestamp']
+
+  indexes {
+    effective_from [name: 'idx_budgets_effective_from']
+  }
+}
+
+// ----------------------------------------------------------------------------
+// Foreign Key Relationships Documentation
+// ----------------------------------------------------------------------------
+Ref: expense_categories.expense_id > expenses.id [delete: cascade]
+Ref: expense_categories.category_id > categories.id [delete: restrict]
