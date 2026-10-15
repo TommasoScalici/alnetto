@@ -62,6 +62,10 @@ jobs:
         run: flutter gen-l10n
         working-directory: apps/alnetto
 
+      - name: Generate code (alnetto_data)
+        run: dart run build_runner build
+        working-directory: packages/alnetto_data
+
       - name: Run static analysis
         run: flutter analyze --fatal-infos --fatal-warnings
 

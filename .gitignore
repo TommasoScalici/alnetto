@@ -27,6 +27,13 @@ build/
 coverage/
 **/doc/api/
 
+# Generated code files (rebuilt by build_runner in CI and local dev)
+*.g.dart
+*.freezed.dart
+
+# Drift schema snapshots must be tracked in version control for migration tests
+!**/drift_schemas/**
+
 # Obfuscation / split debug info produced by release builds
 app.*.symbols
 app.*.map.json
