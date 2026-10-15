@@ -24,7 +24,16 @@ Questo documento definisce i criteri di accettazione e la checklist di conformit
 
 ---
 
-## 3. Per Ogni Pull Request e Commit sul Main Branch
+## 3. Per Ogni Modifica al Database o alla Persistenza
+
+- [ ] **Allineamento Preventivo dello Schema (`schema.dbdiagram`)**: Lo schema relazionale in [`packages/alnetto_data/schema.dbdiagram`](file:///c:/Users/Tommaso/source/repos/alnetto/packages/alnetto_data/schema.dbdiagram) (SSOT) è stato aggiornato e convalidato PRIMA di modificare tabelle Drift o scrivere migrazioni.
+- [ ] **Regole di Integrità Referenziale**: Le foreign key hanno regole esplicite (`ON DELETE CASCADE` per tabelle ponte spesa-categoria, `ON DELETE RESTRICT` per categorie referenziate) per prevenire stati orfani o cancellazioni accidentali.
+- [ ] **Vincoli e Tipizzazione Finanziaria**: Importi monetari in centesimi non negativi (`CHECK(>= 0)`), date in formato ISO-8601 coerenti (`CHECK(end_date >= start_date)`), discriminatori di ricorrenza con vincoli per-variante.
+- [ ] **Migrazioni Testate e Snapshot Tracciato**: Se `schemaVersion` viene incrementato, il nuovo snapshot in `drift_schemas/` è esportato e versionato in git, e la migrazione è coperta da test di step migration.
+
+---
+
+## 4. Per Ogni Pull Request e Commit sul Main Branch
 
 - [ ] **Formattazione Conforme**: `dart format` non produce alcuna modifica pendente.
 - [ ] **Localizzazioni Valide e Ordinate**: I comandi `arb_tool check` e `arb_tool validate` completano con successo (exit code 0).
