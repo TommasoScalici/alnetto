@@ -2,3 +2,4 @@
 library;
 
 export 'src/data.dart';
+export 'src/database/app_database.dart' show AppDatabase;
