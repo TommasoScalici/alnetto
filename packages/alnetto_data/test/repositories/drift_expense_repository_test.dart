@@ -1,0 +1,166 @@
+import 'package:alnetto_data/src/database/app_database.dart' as db;
+import 'package:alnetto_data/src/repositories/drift_category_repository.dart';
+import 'package:alnetto_data/src/repositories/drift_expense_repository.dart';
+import 'package:alnetto_domain/alnetto_domain.dart';
+import 'package:alnetto_domain/testing.dart';
+import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
+import 'package:test/test.dart';
+
+void main() {
+  setUpAll(() {
+    driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+  });
+
+  group('DriftExpenseRepository', () {
+    late db.AppDatabase database;
+    late DriftExpenseRepository repository;
+    late DriftCategoryRepository categoryRepository;
+
+    final defaultHousing = Category(
+      id: const CategoryId.fromTrusted('cat-housing'),
+      name: 'Housing',
+      iconKey: 'home',
+      colorKey: 'emerald',
+    );
+
+    final defaultSubs = Category(
+      id: const CategoryId.fromTrusted('cat-subs'),
+      name: 'Subscriptions',
+      iconKey: 'subscriptions',
+      colorKey: 'indigo',
+    );
+
+    setUp(() async {
+      database = db.AppDatabase(NativeDatabase.memory());
+      repository = DriftExpenseRepository(database);
+      categoryRepository = DriftCategoryRepository(database);
+
+      await categoryRepository.saveCategory(defaultHousing);
+      await categoryRepository.saveCategory(defaultSubs);
+    });
+
+    tearDown(() async {
+      await database.close();
+    });
+
+    testExpenseRepositoryContract(
+      createRepository: ({initialExpenses, categoriesProvider}) async {
+        final contractDb = db.AppDatabase(NativeDatabase.memory());
+        final catRepo = DriftCategoryRepository(contractDb);
+        final repo = DriftExpenseRepository(contractDb);
+
+        // Seed categories: either from provider or default fixtures
+        final categories = categoriesProvider?.call() ?? [defaultHousing, defaultSubs];
+        for (final cat in categories) {
+          await catRepo.saveCategory(cat);
+        }
+
+        if (initialExpenses != null) {
+          for (final exp in initialExpenses) {
+            await repo.saveExpense(exp);
+          }
+        }
+
+        return repo;
+      },
+      tearDownRepository: (repo) async {
+        // Contract tests tearDown
+      },
+    );
+
+    test('preserves createdAt and updates updatedAt on expense update', () async {
+      final initialClock = FakeClock(DateTime.utc(2026, 1, 1, 10));
+      final updateClock = FakeClock(DateTime.utc(2026, 1, 2, 15));
+
+      final clockRepo = DriftExpenseRepository(database, clock: initialClock);
+      final expense = Expense(
+        id: const ExpenseId.fromTrusted('exp-timestamps'),
+        title: 'Initial Title',
+        amount: const Money.fromCents(5000),
+        recurrence: Monthly(1),
+        categoryIds: [defaultHousing.id],
+        startDate: DateTime(2026),
+      );
+
+      await clockRepo.saveExpense(expense);
+
+      final rowInitial = await (database.select(
+        database.expenses,
+      )..where((tbl) => tbl.id.equals(expense.id.value))).getSingle();
+
+      expect(rowInitial.createdAt, '2026-01-01T10:00:00.000Z');
+      expect(rowInitial.updatedAt, '2026-01-01T10:00:00.000Z');
+
+      // Update with later clock
+      final updatingRepo = DriftExpenseRepository(database, clock: updateClock);
+      final updatedExpense = expense.copyWith(title: 'Updated Title');
+      await updatingRepo.saveExpense(updatedExpense);
+
+      final rowUpdated = await (database.select(
+        database.expenses,
+      )..where((tbl) => tbl.id.equals(expense.id.value))).getSingle();
+
+      expect(rowUpdated.title, 'Updated Title');
+      expect(rowUpdated.createdAt, '2026-01-01T10:00:00.000Z');
+      expect(rowUpdated.updatedAt, '2026-01-02T15:00:00.000Z');
+    });
+
+    test('reordering categories updates bridge table order_index properly', () async {
+      final multiCatExpense = Expense(
+        id: const ExpenseId.fromTrusted('exp-reorder'),
+        title: 'Multi Cat',
+        amount: const Money.fromCents(10000),
+        recurrence: Monthly(1),
+        categoryIds: [defaultHousing.id, defaultSubs.id],
+        startDate: DateTime(2026),
+      );
+
+      await repository.saveExpense(multiCatExpense);
+
+      var fetched = await repository.getExpenseById(multiCatExpense.id);
+      expect(fetched!.primaryCategory, equals(defaultHousing.id));
+      expect(fetched.categoryIds, [defaultHousing.id, defaultSubs.id]);
+
+      // Reorder: make subscriptions primary
+      final reordered = multiCatExpense.copyWith(categoryIds: [defaultSubs.id, defaultHousing.id]);
+      await repository.saveExpense(reordered);
+
+      fetched = await repository.getExpenseById(multiCatExpense.id);
+      expect(fetched!.primaryCategory, equals(defaultSubs.id));
+      expect(fetched.categoryIds, [defaultSubs.id, defaultHousing.id]);
+    });
+
+    test('deleting expense cascades and removes all associated bridge rows', () async {
+      final expense = Expense(
+        id: const ExpenseId.fromTrusted('exp-cascade'),
+        title: 'Cascade Test',
+        amount: const Money.fromCents(2500),
+        recurrence: Monthly(1),
+        categoryIds: [defaultHousing.id, defaultSubs.id],
+        startDate: DateTime(2026),
+      );
+
+      await repository.saveExpense(expense);
+
+      final bridgeRowsBefore = await (database.select(
+        database.expenseCategories,
+      )..where((tbl) => tbl.expenseId.equals(expense.id.value))).get();
+      expect(bridgeRowsBefore.length, 2);
+
+      await repository.deleteExpense(expense.id);
+
+      final bridgeRowsAfter = await (database.select(
+        database.expenseCategories,
+      )..where((tbl) => tbl.expenseId.equals(expense.id.value))).get();
+      expect(bridgeRowsAfter, isEmpty);
+    });
+
+    test('deleteExpense is idempotent when expense does not exist', () async {
+      await expectLater(
+        repository.deleteExpense(const ExpenseId.fromTrusted('non-existent')),
+        completes,
+      );
+    });
+  });
+}

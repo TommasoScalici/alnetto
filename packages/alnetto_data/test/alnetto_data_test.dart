@@ -4,8 +4,11 @@ import 'package:test/test.dart';
 
 void main() {
   group('alnetto_data environment smoke tests', () {
-    test('DataPlaceholder is accessible', () {
-      expect(DataPlaceholder.version, '1.0.0');
+    test('public repository and database types are exported', () {
+      expect(AppDatabase, isNotNull);
+      expect(DriftCategoryRepository, isNotNull);
+      expect(DriftBudgetRepository, isNotNull);
+      expect(DriftExpenseRepository, isNotNull);
     });
 
     test('sqlite3 native bindings load and execute in-memory queries', () {
