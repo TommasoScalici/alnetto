@@ -3,7 +3,7 @@ import 'package:alnetto_data/src/repositories/drift_category_repository.dart';
 import 'package:alnetto_data/src/repositories/drift_expense_repository.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:alnetto_domain/testing.dart';
-import 'package:drift/drift.dart';
+import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
 import 'package:test/test.dart';
 
@@ -161,6 +161,69 @@ void main() {
         repository.deleteExpense(const ExpenseId.fromTrusted('non-existent')),
         completes,
       );
+    });
+
+    test(
+      'saveExpense atomicity: failure rolling back leaves no partial expense or bridge rows',
+      () async {
+        final invalidExpense = Expense(
+          id: const ExpenseId.fromTrusted('exp-rollback-test'),
+          title: 'Rollback Test',
+          amount: const Money.fromCents(5000),
+          recurrence: Monthly(1),
+          categoryIds: [defaultHousing.id, const CategoryId.fromTrusted('non-existent-cat')],
+          startDate: DateTime(2026),
+        );
+
+        await expectLater(
+          () => repository.saveExpense(invalidExpense),
+          throwsA(
+            isA<AppFailureException>().having(
+              (e) => e.failure,
+              'failure',
+              isA<EntityNotFoundFailure>().having((f) => f.id, 'id', 'non-existent-cat'),
+            ),
+          ),
+        );
+
+        // Verify no expense row was written
+        final expenseRow = await (database.select(
+          database.expenses,
+        )..where((tbl) => tbl.id.equals(invalidExpense.id.value))).getSingleOrNull();
+        expect(expenseRow, isNull);
+
+        // Verify no bridge rows were written
+        final bridgeRows = await (database.select(
+          database.expenseCategories,
+        )..where((tbl) => tbl.expenseId.equals(invalidExpense.id.value))).get();
+        expect(bridgeRows, isEmpty);
+      },
+    );
+
+    test('watchExpenses emits updated snapshot when expense is modified', () async {
+      final expense = Expense(
+        id: const ExpenseId.fromTrusted('exp-watch-mod'),
+        title: 'Initial Title',
+        amount: const Money.fromCents(1500),
+        recurrence: Monthly(1),
+        categoryIds: [defaultHousing.id],
+        startDate: DateTime(2026),
+      );
+
+      await repository.saveExpense(expense);
+
+      final expectation = expectLater(
+        repository.watchExpenses(),
+        emitsInOrder([
+          predicate<List<Expense>>((list) => list.any((e) => e.title == 'Initial Title')),
+          predicate<List<Expense>>((list) => list.any((e) => e.title == 'Updated Title')),
+        ]),
+      );
+
+      final updated = expense.copyWith(title: 'Updated Title');
+      await repository.saveExpense(updated);
+
+      await expectation;
     });
   });
 }

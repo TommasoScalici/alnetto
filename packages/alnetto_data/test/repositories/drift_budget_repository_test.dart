@@ -2,7 +2,7 @@ import 'package:alnetto_data/src/database/app_database.dart' as db;
 import 'package:alnetto_data/src/repositories/drift_budget_repository.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:alnetto_domain/testing.dart';
-import 'package:drift/drift.dart';
+import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
 import 'package:test/test.dart';
 
@@ -84,6 +84,106 @@ void main() {
         repository.deleteBudget(const BudgetId.fromTrusted('non-existent')),
         completes,
       );
+    });
+
+    test('returns null when budget effectiveFrom is in the future', () async {
+      final clock = FakeClock(DateTime(2026));
+      final repo = DriftBudgetRepository(database, clock: clock);
+      final futureBudget = Budget(
+        id: const BudgetId.fromTrusted('bgt-future'),
+        monthlyLimit: const Money.fromCents(200000),
+        effectiveFrom: DateTime(2026, 2),
+      );
+
+      await repo.setBudget(futureBudget);
+      expect(await repo.getCurrentBudget(), isNull);
+    });
+
+    test('returns null when budget effectiveTo has already passed', () async {
+      final clock = FakeClock(DateTime(2026, 3));
+      final repo = DriftBudgetRepository(database, clock: clock);
+      final expiredBudget = Budget(
+        id: const BudgetId.fromTrusted('bgt-expired'),
+        monthlyLimit: const Money.fromCents(200000),
+        effectiveFrom: DateTime(2026),
+        effectiveTo: DateTime(2026, 2, 28),
+      );
+
+      await repo.setBudget(expiredBudget);
+      expect(await repo.getCurrentBudget(), isNull);
+    });
+
+    test(
+      'selects active budget with most recent effectiveFrom among overlapping budgets',
+      () async {
+        final clock = FakeClock(DateTime(2026, 6, 15));
+        final repo = DriftBudgetRepository(database, clock: clock);
+
+        final olderBudget = Budget(
+          id: const BudgetId.fromTrusted('bgt-older'),
+          monthlyLimit: const Money.fromCents(200000),
+          effectiveFrom: DateTime(2026),
+        );
+        final newerBudget = Budget(
+          id: const BudgetId.fromTrusted('bgt-newer'),
+          monthlyLimit: const Money.fromCents(250000),
+          effectiveFrom: DateTime(2026, 6),
+        );
+
+        await repo.setBudget(olderBudget);
+        await repo.setBudget(newerBudget);
+
+        final current = await repo.getCurrentBudget();
+        expect(current?.id, equals(newerBudget.id));
+        expect(current?.monthlyLimit, equals(const Money.fromCents(250000)));
+      },
+    );
+
+    test('breaks ties deterministically by id when effectiveFrom is identical', () async {
+      final clock = FakeClock(DateTime(2026, 6, 15));
+      final repo = DriftBudgetRepository(database, clock: clock);
+
+      final budgetA = Budget(
+        id: const BudgetId.fromTrusted('bgt-a'),
+        monthlyLimit: const Money.fromCents(200000),
+        effectiveFrom: DateTime(2026, 6),
+      );
+      final budgetB = Budget(
+        id: const BudgetId.fromTrusted('bgt-b'),
+        monthlyLimit: const Money.fromCents(250000),
+        effectiveFrom: DateTime(2026, 6),
+      );
+
+      await repo.setBudget(budgetA);
+      await repo.setBudget(budgetB);
+
+      final current = await repo.getCurrentBudget();
+      // 'bgt-b'.compareTo('bgt-a') > 0 so bgt-b is chosen
+      expect(current?.id, equals(budgetB.id));
+    });
+
+    test('reacts correctly when time advances across budget boundaries', () async {
+      final clock = FakeClock(DateTime(2026, 1, 15));
+      final repo = DriftBudgetRepository(database, clock: clock);
+
+      final scheduledBudget = Budget(
+        id: const BudgetId.fromTrusted('bgt-scheduled'),
+        monthlyLimit: const Money.fromCents(180000),
+        effectiveFrom: DateTime(2026, 2),
+        effectiveTo: DateTime(2026, 2, 28),
+      );
+      await repo.setBudget(scheduledBudget);
+
+      // Before start date
+      expect(await repo.getCurrentBudget(), isNull);
+
+      // Advance into active period
+      clock.current = DateTime(2026, 2, 15);
+      expect(await repo.getCurrentBudget(), equals(scheduledBudget));
+
+      // Advance past end date
+      clock.current = DateTime(2026, 3);
+      expect(await repo.getCurrentBudget(), isNull);
     });
   });
 }
