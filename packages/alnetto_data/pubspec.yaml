@@ -15,13 +15,13 @@ dependencies:
   drift: ^2.25.0
   # Class and member annotations
   meta: ^1.16.0
+  # SQLite native exceptions and extended error codes for persistence boundary confinement
+  sqlite3: ^2.5.0
 
 dev_dependencies:
   # Code generation runner for Drift tables and database
   build_runner: ^2.4.15
   # Drift schema compiler and code generation tooling
   drift_dev: ^2.25.0
-  # SQLite native bindings for in-memory integration and contract tests
-  sqlite3: ^2.5.0
   # Test runner and assertion framework
   test: ^1.25.6
