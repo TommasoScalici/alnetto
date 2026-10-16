@@ -5,6 +5,7 @@ import 'package:test/test.dart';
 void main() {
   group('alnetto_data environment smoke tests', () {
     test('public repository and database types are exported', () {
+      expect(AlNettoDataStore, isNotNull);
       expect(AppDatabase, isNotNull);
       expect(DriftCategoryRepository, isNotNull);
       expect(DriftBudgetRepository, isNotNull);

@@ -44,6 +44,7 @@ alnetto/
 3. **Presentation Depends on Abstractions**: `apps/alnetto` depends on `alnetto_domain` contracts and `alnetto_design_system`, never on concrete database classes directly.
 4. **Single Composition Root**: Wiring concrete implementations to abstractions occurs ONLY at the app root (`apps/alnetto/lib/app/`) and is overridden in tests and previews via `ProviderScope(overrides: [...])`.
 5. **Database Schema Single Source of Truth (SSOT)**: [`packages/alnetto_data/schema.dbml`](file:///c:/Users/Tommaso/source/repos/alnetto/packages/alnetto_data/schema.dbml) is the authoritative Single Source of Truth for all tables, columns, constraints, foreign keys, and indexes. ANY modification to the database schema MUST first be designed and updated in `schema.dbml` before writing Drift table code or migrations.
+6. **Public Facade Boundary**: `packages/alnetto_data` exposes only `AlNettoDataStore` (and `QueryExecutor`) to external consumers. Applications instantiate it via `fromExecutor` or `inMemory()`. Drift tables and generated DTOs must never be directly referenced from the application layer.
 
 ---
 

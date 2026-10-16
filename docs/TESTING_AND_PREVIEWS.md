@@ -27,8 +27,11 @@ La strategia di collaudo copre tutti i livelli architetturali con obiettivi di a
 3. **Helper Unico per l'Ambiente di Test (`pumpAlNetto`)**: L'albero dei widget per i test è predisposto da un unico helper centralizzato (`pumpAlNetto(tester, child, overrides: [...])`) che riutilizza la struttura del Composition Root applicativo applicando override specifici. È vietato ricreare elenchi di provider duplicati nei singoli file di test.
 4. **Verifiche di Accessibilità Automatizzate**: I test UI degli screen verificano obbligatoriamente le linee guida di accessibilità della piattaforma Android tramite `meetsGuideline(androidTapTargetGuideline)`, `textContrastGuideline` e `labeledTapTargetGuideline`.
 5. **Determinismo Temporale**: Tutti i test legati a date, scadenze e scorrimento del tempo utilizzano un'astrazione dell'orologio configurabile e date fisse definite nelle fixture.
-6. **Soglie di Copertura Minima**:
-   - Modulo di Dominio: **>= 95%**
+6. **Suite di Contract Test Condivisa**: I contratti dei repository (`CategoryRepository`, `BudgetRepository`, `ExpenseRepository`) sono collaudati tramite una suite di contract test riusabile esportata da `alnetto_domain/testing.dart`. La medesima suite viene eseguita in parallelo sia sulle implementazioni in-memory del dominio (`Fake*Repository`) sia sui repository SQLite (`Drift*Repository`), garantendo perfetta parità semantica su ordinamento deterministico, reattività degli stream, transazioni e idempotenza.
+7. **Test di Migrazione e Integrità dello Schema**: Ogni evoluzione dello schema SQLite è vincolata a test di migrazione (`schema_migration_test.dart`) che sfruttano lo `SchemaVerifier` di Drift contro gli snapshot versionati in `drift_schemas/`. Si verifica inoltre che `PRAGMA integrity_check` e `PRAGMA foreign_key_check` siano privi di errori e che `PRAGMA foreign_keys = ON;` sia operativo al bootstrap.
+8. **Soglie di Copertura Minima**:
+   - Modulo di Dominio (`alnetto_domain`): **>= 95%** (effettivo: 99.6%).
+   - Modulo di Persistenza (`alnetto_data`): **>= 95%** sul codice scritto a mano (effettivo: 99.75%). I file generati automaticamente (`*.g.dart`, schemi/step autogenerati da Drift) sono formalmente esclusi dal calcolo.
    - Copertura Globale dell'App: **>= 80%** (escludendo dal conteggio i file generati automaticamente).
 
 ---
