@@ -1,8 +1,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Privacy-first: Disable Android Auto Backup to prevent financial SQLite databases
+         from being uploaded unencrypted to Google Drive cloud backups behind the user's back.
+         Manual JSON/CSV export is provided instead for user-controlled backups. -->
     <application
         android:label="alnetto"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="false">
         <activity
             android:name=".MainActivity"
             android:exported="true"

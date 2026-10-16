@@ -13,7 +13,9 @@ La verifica della qualità del codice inizia sulla macchina dello sviluppatore p
   1. Verifica della formattazione del codice (`dart format --set-exit-if-changed`).
   2. Verifica dell'ordinamento alfabetico delle chiavi ARB (`arb_tool check`).
   3. Validazione semantica delle traduzioni (`arb_tool validate`).
-  4. Analisi statica completa su tutto il workspace con segnalazione fatale di warning e info (`flutter analyze --fatal-infos`).
+  4. Generazione deterministica del codice tramite `build_runner` per `packages/alnetto_data` (Drift DTO/tabelle) e `apps/alnetto` (Riverpod providers).
+  5. Verifica di allineamento dello snapshot dello schema del database (`drift_dev schema dump` con validazione `git diff --exit-code drift_schemas/`).
+  6. Analisi statica completa su tutto il workspace con segnalazione fatale di warning e info (`flutter analyze --fatal-infos`).
 
 Se uno qualsiasi di questi controlli fallisce, il commit viene rifiutato.
 

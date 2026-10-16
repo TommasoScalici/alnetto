@@ -169,6 +169,45 @@ void main() {
       expect(failure1, isNot(equals(failure3)));
     });
 
+    test('CategoryInUseFailure holds fields and formats debugMessage', () {
+      const failureWithCount = CategoryInUseFailure(categoryId: 'cat-1', expenseCount: 3);
+      const failureSame = CategoryInUseFailure(categoryId: 'cat-1', expenseCount: 3);
+      const failureNoCount = CategoryInUseFailure(categoryId: 'cat-1');
+      const failureDiffCat = CategoryInUseFailure(categoryId: 'cat-2', expenseCount: 3);
+      const failureDiffCount = CategoryInUseFailure(categoryId: 'cat-1', expenseCount: 5);
+
+      expect(failureWithCount.categoryId, equals('cat-1'));
+      expect(failureWithCount.expenseCount, equals(3));
+      expect(
+        failureWithCount.debugMessage,
+        contains('cannot be deleted because it is referenced by 3 expense(s)'),
+      );
+      expect(
+        failureNoCount.debugMessage,
+        contains('cannot be deleted because it is referenced by one or more expenses'),
+      );
+      expect(failureWithCount.toString(), contains('CategoryInUseFailure'));
+      expect(failureWithCount, equals(failureSame));
+      expect(failureWithCount.hashCode, equals(failureSame.hashCode));
+      expect(failureWithCount, isNot(equals(failureNoCount)));
+      expect(failureWithCount, isNot(equals(failureDiffCat)));
+      expect(failureWithCount, isNot(equals(failureDiffCount)));
+    });
+
+    test('AppFailureException holds failure and supports value equality and toString', () {
+      const failure = EmptyFieldFailure(fieldName: 'name');
+      const otherFailure = UnexpectedFailure(message: 'oops');
+      const exception1 = AppFailureException(failure);
+      const exception2 = AppFailureException(failure);
+      const exceptionDiff = AppFailureException(otherFailure);
+
+      expect(exception1.failure, equals(failure));
+      expect(exception1, equals(exception2));
+      expect(exception1.hashCode, equals(exception2.hashCode));
+      expect(exception1, isNot(equals(exceptionDiff)));
+      expect(exception1.toString(), equals('AppFailureException($failure)'));
+    });
+
     test('exhaustive pattern matching covers all AppFailure subtypes', () {
       const failures = <AppFailure>[
         NegativeAmountFailure(attemptedCents: -1, currency: Currency.eur),
@@ -179,6 +218,7 @@ void main() {
         CurrencyMismatchFailure(expectedCode: 'EUR', actualCode: 'USD'),
         EmptyFieldFailure(fieldName: 'title'),
         EntityNotFoundFailure(entityType: 'Expense', id: '1'),
+        CategoryInUseFailure(categoryId: 'cat-1', expenseCount: 2),
         StorageFailure(operation: 'query', reason: 'failed'),
         UnexpectedFailure(message: 'error'),
       ];
@@ -194,6 +234,7 @@ void main() {
           EmptyFieldFailure() => 'empty_field',
           InvalidDateRangeFailure() => 'invalid_date_range',
           EntityNotFoundFailure() => 'not_found',
+          CategoryInUseFailure() => 'category_in_use',
           StorageFailure() => 'storage',
           UnexpectedFailure() => 'unexpected',
         };

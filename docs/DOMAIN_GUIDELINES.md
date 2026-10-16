@@ -82,3 +82,19 @@ Le soglie percentuali per il calcolo dello stato (es. rapporto di allerta prefis
 > [!NOTE]
 > **Invarianti e Integrità**: La validazione immediata alla costruzione impedisce la circolazione nel sistema di oggetti in stati parziali o inconsistenti.
 
+---
+
+## 6. Contratti dei Repository di Dominio
+
+Le interfacce di repository (`CategoryRepository`, `BudgetRepository`, `ExpenseRepository`) risiedono nel modulo `alnetto_domain` e definiscono i seguenti vincoli semantici e comportamentali:
+
+- **Reattività via Stream**: Le operazioni di osservazione (`watchCategories`, `watchExpenses`, `watchCurrentBudget`) emettono immediatamente uno snapshot iniziale e ri-emettono nuovi dati immutabili a ogni mutazione sottostante.
+- **Idempotenza delle Cancellazioni**: I metodi `deleteCategory`, `deleteExpense` e `deleteBudget` sono strettamente idempotenti. La cancellazione di un ID inesistente completa con successo senza sollevare eccezioni.
+- **Integrità Referenziale Applicativa**:
+  - Il tentativo di eliminare una categoria attivamente referenziata da una o più spese solleva un `AppFailureException` con `CategoryInUseFailure`.
+  - Il tentativo di salvare una spesa associata a un ID di categoria inesistente solleva un `AppFailureException` con `EntityNotFoundFailure`.
+- **Atomicità delle Transazioni (ACID)**: Il salvataggio di spese composite con tabelle ponte (`ExpenseCategories`) viene eseguito in un'unica transazione atomica; in caso di errore viene eseguito il rollback totale, garantendo zero righe orfane o parziali.
+- **Ordinamento Deterministico**: Tutte le letture di collezioni restituiscono liste ordinate in modo stabile e predicibile (es. per titolo o nome ascendente con spareggio per ID).
+- **Confinamento degli Errori**: Nessuna eccezione tecnica a basso livello (es. `SqliteException`) può attraversare i confini del repository; tutti gli errori sono mappati sistematicamente in tipi della gerarchia algebrica `sealed class AppFailure`.
+
+

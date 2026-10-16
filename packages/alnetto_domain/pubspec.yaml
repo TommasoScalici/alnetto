@@ -10,6 +10,7 @@ environment:
 
 dependencies:
   meta: ^1.16.0
+  # Exposes reusable contract test suites via package:alnetto_domain/testing.dart
+  test: ^1.25.6
 
 dev_dependencies:
-  test: ^1.25.6

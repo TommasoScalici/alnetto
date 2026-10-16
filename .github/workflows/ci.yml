@@ -7,6 +7,8 @@ on:
   pull_request:
     branches:
       - main
+  workflow_dispatch:
+
 
 jobs:
   validate:
@@ -61,6 +63,20 @@ jobs:
       - name: Generate localizations
         run: flutter gen-l10n
         working-directory: apps/alnetto
+
+      - name: Generate code (alnetto_data)
+        run: dart run build_runner build
+        working-directory: packages/alnetto_data
+
+      - name: Generate code (apps/alnetto)
+        run: dart run build_runner build
+        working-directory: apps/alnetto
+
+      - name: Verify Drift schema snapshot
+        run: |
+          dart run drift_dev schema dump lib/src/database/app_database.dart drift_schemas/drift_schema_v1.json
+          git diff --exit-code drift_schemas/
+        working-directory: packages/alnetto_data
 
       - name: Run static analysis
         run: flutter analyze --fatal-infos --fatal-warnings

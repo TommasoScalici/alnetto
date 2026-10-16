@@ -101,9 +101,37 @@ All'interno dell'applicazione (`apps/alnetto/lib/`), il codice è organizzato pe
 ## 6. Persistenza Locale e Dati
 
 - **Motore di Persistenza**: SQLite tramite `drift`.
-- **Query Reattive**: Tutte le letture di collezioni di dati sono esposte come stream reattivi tipizzati. I calcoli di aggregazione (es. totale mensile delle spese per categoria) sono delegati a query SQL ottimizzate.
-- **Isolamento dei Modelli di Database**: Le tabelle, i record e le classi generate dal generatore di persistenza rimangono strettamente privati a `alnetto_data`. Mapper espliciti convertono i dati da e verso le entità del dominio.
-- **Migrazioni Testate**: Lo schema del database è versionato. Ogni nuova migrazione deve essere validata da test automatizzati che verificano la trasformazione dei dati tra versioni successive dello schema.
+- **Query Reattive**: Tutte le collezioni di dati sono esposte come stream reattivi tipizzati. I repository espongono le sole astrazioni del dominio (`CategoryRepository`, `BudgetRepository`, `ExpenseRepository`).
+- **Aggregazioni nel Dominio (Decisione D6)**: La persistenza gestisce la memorizzazione atomica e le query filtrate (start/end date, stati attivi), mentre i calcoli di aggregazione finanziaria (equivalenti mensili, ripartizione per categoria, esposizione per tag) risiedono nelle estensioni pure di `alnetto_domain`. Ciò garantisce che le regole contabili (arrotondamento `halfUp` sui centesimi, gestione spese in pausa, anni bisestili) non vengano duplicate in dialetto SQL, prevenendo divergenze di calcolo.
+- **Facade Pubblica (`AlNettoDataStore`)**: Il pacchetto `alnetto_data` espone una singola facciata pubblica `AlNettoDataStore`, costruibile tramite:
+  - `AlNettoDataStore.fromExecutor(QueryExecutor executor)` per la connessione di produzione al file SQLite su disco.
+  - `AlNettoDataStore.inMemory()` per test d'integrazione, smoke test e widget preview in totale isolamento.
+  La facciata incapsula il database interno `AppDatabase` e ne gestisce il ciclo di vita atomico tramite `close()`.
+- **Composition Root & Privacy dei Dati**: In `apps/alnetto/lib/app/bootstrap.dart`, l'esecutore Drift viene inizializzato tramite `driftDatabase(name: 'alnetto')`, che posiziona il database nella sandbox privata dell'applicazione su Android. Il file manifest disabilita esplicitamente l'Auto Backup di sistema (`android:allowBackup="false"`), garantendo che i dati finanziari in modalità Guest non vengano caricati in chiaro su Google Drive senza il consenso dell'utente. L'iniezione dei repository nell'albero dei widget avviene tramite Riverpod nel `ProviderScope`.
+- **Single Source of Truth dello Schema (`schema.dbml`)**:
+  Il file [`packages/alnetto_data/schema.dbml`](file:///c:/Users/Tommaso/source/repos/alnetto/packages/alnetto_data/schema.dbml) (in formato standard DBML) è la **Single Source of Truth (SSOT)** dell'intero schema relazionale di AlNetto (tabelle, colonne, vincoli, indici, chiavi esterne e regole `ON DELETE`).
+  **Regola Tassativa**: Qualsiasi modifica, aggiunta o migrazione dello schema del database DEVE essere prima formalizzata e aggiornata in `schema.dbml` e solo successivamente implementata nelle tabelle Drift o nelle strategie di migrazione.
+- **Migrazioni Testate e Procedura di Evoluzione dello Schema**:
+  Lo schema del database è versionato e protetto da snapshot storici (`packages/alnetto_data/drift_schemas/`). Ogni nuova migrazione deve essere validata da test automatizzati che verificano la trasformazione dei dati tra versioni successive dello schema (`test/database/schema_migration_test.dart`).
+
+  **Procedura operativa per future migrazioni (vN $\rightarrow$ vN+1)**:
+  1. **SSOT Update**: Aggiornare [`schema.dbml`](file:///c:/Users/Tommaso/source/repos/alnetto/packages/alnetto_data/schema.dbml) con le nuove tabelle, colonne, indici o vincoli.
+  2. **Tabelle Drift**: Aggiornare o creare le classi `Table` corrispondenti in `packages/alnetto_data/lib/src/database/tables/`.
+  3. **Incremento Versione**: Incrementare `schemaVersion` in [`AppDatabase`](file:///c:/Users/Tommaso/source/repos/alnetto/packages/alnetto_data/lib/src/database/app_database.dart).
+  4. **Snapshot dello Schema**: Eseguire il dump della nuova versione:
+     ```bash
+     dart run drift_dev schema dump lib/src/database/app_database.dart drift_schemas/drift_schema_v<N+1>.json
+     ```
+  5. **Passaggi di Migrazione (`stepByStep`)**: Eseguire la generazione dei passi di migrazione:
+     ```bash
+     dart run drift_dev schema steps drift_schemas/ lib/src/database/schema_versions.dart
+     ```
+     e implementare i passaggi operativi di trasformazione dati/colonne richiesti per il passaggio da vN a vN+1.
+  6. **Helper di Test di Migrazione**: Rigenerare gli helper di test:
+     ```bash
+     dart run drift_dev schema generate drift_schemas/ test/generated_migrations/
+     ```
+  7. **Test di Validazione & Integrità Dati**: Aggiungere i test in [`schema_migration_test.dart`](file:///c:/Users/Tommaso/source/repos/alnetto/packages/alnetto_data/test/database/schema_migration_test.dart) verificando sia la corrispondenza dello schema (`verifier.migrateAndValidate(db, N+1)`) sia l'integrità dei dati pre-esistenti (`testWithDataIntegrity`).
 - **Rappresentazione Temporale e Numerica**:
   - I valori monetari sono persistiti come numeri interi rappresentanti centesimi.
   - Le date e i timestamp sono memorizzati in formato ISO-8601 o epoch UTC, con fuso orario chiaramente definito.

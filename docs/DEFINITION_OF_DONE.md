@@ -24,7 +24,19 @@ Questo documento definisce i criteri di accettazione e la checklist di conformit
 
 ---
 
-## 3. Per Ogni Pull Request e Commit sul Main Branch
+## 3. Per Ogni Modifica al Database o alla Persistenza
+
+- [ ] **Allineamento Preventivo dello Schema (`schema.dbml`)**: Lo schema relazionale in [`packages/alnetto_data/schema.dbml`](file:///c:/Users/Tommaso/source/repos/alnetto/packages/alnetto_data/schema.dbml) (SSOT) è stato aggiornato e convalidato PRIMA di modificare tabelle Drift o scrivere migrazioni.
+- [ ] **Regole di Integrità Referenziale**: Le foreign key hanno regole esplicite (`ON DELETE CASCADE` per tabelle ponte spesa-categoria, `ON DELETE RESTRICT` per categorie referenziate) e `PRAGMA foreign_keys = ON;` è obbligatoriamente attivato all'apertura del database.
+- [ ] **Vincoli e Tipizzazione Finanziaria**: Importi monetari in centesimi non negativi (`CHECK(>= 0)`), date in formato ISO-8601 coerenti (`CHECK(end_date >= start_date)`), discriminatori di ricorrenza con vincoli per-variante.
+- [ ] **Migrazioni Testate e Snapshot Tracciato**: Se `schemaVersion` viene incrementato, il nuovo snapshot in `drift_schemas/` è esportato e versionato in git, e la migrazione è coperta da test di step migration con `SchemaVerifier`.
+- [ ] **Parità Semantica via Contract Test**: I nuovi metodi di repository sono integrati nella suite di contract test condivisa (`alnetto_domain/testing.dart`), eseguita sia sui fake sia su Drift SQLite.
+- [ ] **Copertura Minima della Persistenza**: La copertura del codice non generato in `alnetto_data` rispetta la soglia del **>= 95%**.
+- [ ] **Confinamento tramite Facade**: L'applicazione mobile (`apps/alnetto`) interagisce con la persistenza unicamente tramite la facciata `AlNettoDataStore`, senza importare tabelle o DTO Drift interni.
+
+---
+
+## 4. Per Ogni Pull Request e Commit sul Main Branch
 
 - [ ] **Formattazione Conforme**: `dart format` non produce alcuna modifica pendente.
 - [ ] **Localizzazioni Valide e Ordinate**: I comandi `arb_tool check` e `arb_tool validate` completano con successo (exit code 0).

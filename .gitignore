@@ -9,6 +9,10 @@ Thumbs.db
 *.ipr
 *.iws
 
+# dbdiagram extension visual layout cache
+*.dbml.dbdiagram
+*.dbdiagram.dbdiagram
+
 # Antigravity / VS Code: keep shared workspace settings, ignore personal state
 .vscode/*
 !.vscode/settings.json
@@ -26,6 +30,13 @@ Thumbs.db
 build/
 coverage/
 **/doc/api/
+
+# Generated code files (rebuilt by build_runner in CI and local dev)
+*.g.dart
+*.freezed.dart
+
+# Drift schema snapshots must be tracked in version control for migration tests
+!**/drift_schemas/**
 
 # Obfuscation / split debug info produced by release builds
 app.*.symbols

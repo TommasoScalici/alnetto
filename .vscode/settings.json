@@ -1,9 +1,15 @@
 {
   "explorer.fileNesting.enabled": true,
+  "files.associations": {
+    "*.dbdiagram": "dbml",
+    "*.dbml": "dbml"
+  },
   "explorer.fileNesting.expand": false,
   "explorer.fileNesting.patterns": {
     "pubspec.yaml": "pubspec.lock, pubspec_overrides.yaml, analysis_options.yaml, l10n.yaml, .packages",
     "*.dart": "$(capture).g.dart, $(capture).freezed.dart, $(capture).drift.dart, $(capture).example.dart",
+    "*.dbml": "$(capture).dbml.dbdiagram",
+    "*.dbdiagram": "$(capture).dbdiagram.dbdiagram",
     "*.json": "$(capture).example.json",
     "app_localizations.dart": "app_localizations_*.dart",
     "*.arb": "$(capture)_*.arb",

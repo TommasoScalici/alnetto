@@ -1,0 +1,37 @@
+import 'package:alnetto_data/src/database/schema_versions.dart';
+import 'package:alnetto_data/src/database/tables/budgets_table.dart';
+import 'package:alnetto_data/src/database/tables/categories_table.dart';
+import 'package:alnetto_data/src/database/tables/expense_categories_table.dart';
+import 'package:alnetto_data/src/database/tables/expenses_table.dart';
+import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
+
+part 'app_database.g.dart';
+
+/// Drift SQLite database implementation for AlNetto.
+@DriftDatabase(tables: [Categories, Expenses, ExpenseCategories, Budgets])
+class AppDatabase extends _$AppDatabase {
+  /// Creates an in-memory or file-backed database using the injected [e].
+  // Ignored: drift_dev code generator does not yet support Dart 3.13 'new(...)' constructor syntax without experimental flag.
+  // ignore: unnecessary_type_name_in_constructor
+  AppDatabase(super.e);
+
+  /// Creates an in-memory database instance for testing, previews, and isolation.
+  factory inMemory() => AppDatabase(NativeDatabase.memory());
+
+  @override
+  int get schemaVersion => 1;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) async {
+      await m.createAll();
+    },
+    onUpgrade: stepByStep(),
+    beforeOpen: (details) async {
+      // SQLite disables foreign key enforcement by default.
+      // Enforcing foreign keys is mandatory for ON DELETE CASCADE/RESTRICT.
+      await customStatement('PRAGMA foreign_keys = ON;');
+    },
+  );
+}
