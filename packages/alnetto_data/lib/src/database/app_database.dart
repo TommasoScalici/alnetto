@@ -1,3 +1,4 @@
+import 'package:alnetto_data/src/database/schema_versions.dart';
 import 'package:alnetto_data/src/database/tables/budgets_table.dart';
 import 'package:alnetto_data/src/database/tables/categories_table.dart';
 import 'package:alnetto_data/src/database/tables/expense_categories_table.dart';
@@ -22,6 +23,7 @@ class AppDatabase extends _$AppDatabase {
     onCreate: (m) async {
       await m.createAll();
     },
+    onUpgrade: stepByStep(),
     beforeOpen: (details) async {
       // SQLite disables foreign key enforcement by default.
       // Enforcing foreign keys is mandatory for ON DELETE CASCADE/RESTRICT.

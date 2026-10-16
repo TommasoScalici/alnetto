@@ -1,0 +1,54 @@
+import 'package:alnetto_data/src/database/app_database.dart';
+import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
+import 'package:drift_dev/api/migrations_native.dart';
+import 'package:test/test.dart';
+
+import '../generated_migrations/schema.dart';
+
+void main() {
+  setUpAll(() {
+    driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+  });
+
+  group('Schema migration and verification tests', () {
+    late SchemaVerifier verifier;
+
+    setUp(() {
+      verifier = SchemaVerifier(GeneratedHelper());
+    });
+
+    test('schema at version 1 initializes all tables matching snapshot v1', () async {
+      final connection = await verifier.startAt(1);
+      final db = AppDatabase(connection);
+
+      await verifier.migrateAndValidate(db, 1);
+      await db.close();
+    });
+
+    test('AppDatabase matches dumped schema v1 and satisfies PRAGMA integrity_check', () async {
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+
+      // Verify that code-defined AppDatabase creates exact schema matching v1 snapshot
+      await verifier.migrateAndValidate(db, 1);
+
+      // Verify PRAGMA foreign_keys = ON
+      final fkPragma = await db.customSelect('PRAGMA foreign_keys;').getSingle();
+      expect(fkPragma.data['foreign_keys'], equals(1));
+
+      // Verify PRAGMA integrity_check is clean
+      final integrityResult = await db.customSelect('PRAGMA integrity_check;').get();
+      expect(integrityResult.length, equals(1));
+      expect(integrityResult.first.data['integrity_check'], equals('ok'));
+
+      // Verify PRAGMA foreign_key_check has no violations
+      final fkCheckResult = await db.customSelect('PRAGMA foreign_key_check;').get();
+      expect(fkCheckResult, isEmpty);
+    });
+
+    test('GeneratedHelper reports valid schema versions', () {
+      expect(GeneratedHelper.versions, equals([1]));
+    });
+  });
+}

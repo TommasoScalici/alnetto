@@ -105,8 +105,27 @@ All'interno dell'applicazione (`apps/alnetto/lib/`), il codice è organizzato pe
 - **Single Source of Truth dello Schema (`schema.dbml`)**:
   Il file [`packages/alnetto_data/schema.dbml`](file:///c:/Users/Tommaso/source/repos/alnetto/packages/alnetto_data/schema.dbml) (in formato standard DBML) è la **Single Source of Truth (SSOT)** dell'intero schema relazionale di AlNetto (tabelle, colonne, vincoli, indici, chiavi esterne e regole `ON DELETE`).
   **Regola Tassativa**: Qualsiasi modifica, aggiunta o migrazione dello schema del database DEVE essere prima formalizzata e aggiornata in `schema.dbml` e solo successivamente implementata nelle tabelle Drift o nelle strategie di migrazione.
-- **Isolamento dei Modelli di Database**: Le tabelle, i record e le classi generate dal generatore di persistenza rimangono strettamente privati a `alnetto_data`. Mapper espliciti convertono i dati da e verso le entità del dominio.
-- **Migrazioni Testate**: Lo schema del database è versionato. Ogni nuova migrazione deve essere validata da test automatizzati che verificano la trasformazione dei dati tra versioni successive dello schema.
+- **Migrazioni Testate e Procedura di Evoluzione dello Schema**:
+  Lo schema del database è versionato e protetto da snapshot storici (`packages/alnetto_data/drift_schemas/`). Ogni nuova migrazione deve essere validata da test automatizzati che verificano la trasformazione dei dati tra versioni successive dello schema (`test/database/schema_migration_test.dart`).
+
+  **Procedura operativa per future migrazioni (vN $\rightarrow$ vN+1)**:
+  1. **SSOT Update**: Aggiornare [`schema.dbml`](file:///c:/Users/Tommaso/source/repos/alnetto/packages/alnetto_data/schema.dbml) con le nuove tabelle, colonne, indici o vincoli.
+  2. **Tabelle Drift**: Aggiornare o creare le classi `Table` corrispondenti in `packages/alnetto_data/lib/src/database/tables/`.
+  3. **Incremento Versione**: Incrementare `schemaVersion` in [`AppDatabase`](file:///c:/Users/Tommaso/source/repos/alnetto/packages/alnetto_data/lib/src/database/app_database.dart).
+  4. **Snapshot dello Schema**: Eseguire il dump della nuova versione:
+     ```bash
+     dart run drift_dev schema dump lib/src/database/app_database.dart drift_schemas/drift_schema_v<N+1>.json
+     ```
+  5. **Passaggi di Migrazione (`stepByStep`)**: Eseguire la generazione dei passi di migrazione:
+     ```bash
+     dart run drift_dev schema steps drift_schemas/ lib/src/database/schema_versions.dart
+     ```
+     e implementare i passaggi operativi di trasformazione dati/colonne richiesti per il passaggio da vN a vN+1.
+  6. **Helper di Test di Migrazione**: Rigenerare gli helper di test:
+     ```bash
+     dart run drift_dev schema generate drift_schemas/ test/generated_migrations/
+     ```
+  7. **Test di Validazione & Integrità Dati**: Aggiungere i test in [`schema_migration_test.dart`](file:///c:/Users/Tommaso/source/repos/alnetto/packages/alnetto_data/test/database/schema_migration_test.dart) verificando sia la corrispondenza dello schema (`verifier.migrateAndValidate(db, N+1)`) sia l'integrità dei dati pre-esistenti (`testWithDataIntegrity`).
 - **Rappresentazione Temporale e Numerica**:
   - I valori monetari sono persistiti come numeri interi rappresentanti centesimi.
   - Le date e i timestamp sono memorizzati in formato ISO-8601 o epoch UTC, con fuso orario chiaramente definito.

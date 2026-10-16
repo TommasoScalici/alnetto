@@ -13,6 +13,9 @@ dart run tool/arb_tool.dart validate
 echo "==> [Pre-Commit] Generating code (alnetto_data)..."
 (cd packages/alnetto_data && dart run build_runner build)
 
+echo "==> [Pre-Commit] Verifying Drift schema snapshot..."
+(cd packages/alnetto_data && dart run drift_dev schema dump lib/src/database/app_database.dart drift_schemas/drift_schema_v1.json && git diff --exit-code drift_schemas/)
+
 echo "==> [Pre-Commit] Running static analysis..."
 flutter analyze --fatal-infos
 

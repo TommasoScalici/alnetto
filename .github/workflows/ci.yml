@@ -66,6 +66,12 @@ jobs:
         run: dart run build_runner build
         working-directory: packages/alnetto_data
 
+      - name: Verify Drift schema snapshot
+        run: |
+          dart run drift_dev schema dump lib/src/database/app_database.dart drift_schemas/drift_schema_v1.json
+          git diff --exit-code drift_schemas/
+        working-directory: packages/alnetto_data
+
       - name: Run static analysis
         run: flutter analyze --fatal-infos --fatal-warnings
 
