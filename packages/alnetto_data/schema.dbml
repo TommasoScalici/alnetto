@@ -49,6 +49,7 @@ Table expenses {
   start_date text [not null, note: 'ISO-8601 calendar date YYYY-MM-DD']
   end_date text [null, note: 'ISO-8601 calendar date YYYY-MM-DD, CHECK(end_date >= start_date)']
   is_paused integer [not null, default: 0, note: 'Boolean flag: 0 (active) or 1 (paused). CHECK(is_paused IN (0,1))']
+  notes text [null, note: 'Optional free-text user notes or contract details']
   
   created_at text [not null, note: 'ISO-8601 timestamp']
   updated_at text [not null, note: 'ISO-8601 timestamp']

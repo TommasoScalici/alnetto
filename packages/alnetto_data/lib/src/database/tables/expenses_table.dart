@@ -74,6 +74,9 @@ class Expenses extends Table {
       .named('is_paused')
       .customConstraint('NOT NULL DEFAULT 0 CHECK(is_paused IN (0, 1))')();
 
+  /// Optional free-text user notes or contract details.
+  TextColumn get notes => text().nullable()();
+
   /// ISO-8601 creation timestamp.
   TextColumn get createdAt => text().named('created_at')();
 

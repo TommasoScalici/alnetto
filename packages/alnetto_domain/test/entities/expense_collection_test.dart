@@ -177,5 +177,56 @@ void main() {
         expect(exposure[categoryUtilities], equals(const Money.fromCents(6500)));
       });
     });
+
+    group('debitedThisMonthAt and remainingThisMonthAt', () {
+      final monthlyEarly = Expense(
+        id: const ExpenseId.fromTrusted('exp-early'),
+        title: 'Rent',
+        amount: const Money.fromCents(80000), // 800.00 EUR, day 1
+        recurrence: Monthly(1),
+        categoryIds: const [categoryHousing],
+        startDate: DateTime(2026),
+      );
+
+      final monthlyLate = Expense(
+        id: const ExpenseId.fromTrusted('exp-late'),
+        title: 'Gym',
+        amount: const Money.fromCents(5000), // 50.00 EUR, day 20
+        recurrence: Monthly(20),
+        categoryIds: const [categoryUtilities],
+        startDate: DateTime(2026),
+      );
+
+      final paused = Expense(
+        id: const ExpenseId.fromTrusted('exp-paused'),
+        title: 'Streaming',
+        amount: const Money.fromCents(1500), // 15.00 EUR, day 5 (paused)
+        recurrence: Monthly(5),
+        categoryIds: const [categoryUtilities],
+        startDate: DateTime(2026),
+        isPaused: true,
+      );
+
+      final expenses = [monthlyEarly, monthlyLate, paused];
+
+      test('calculates debited and remaining amounts before any mid-month debit', () {
+        final date = DateTime(2026, 5); // May 1st -> day 1 is debited, day 20 is not
+        expect(expenses.debitedThisMonthAt(date), equals(const Money.fromCents(80000)));
+        expect(expenses.remainingThisMonthAt(date), equals(const Money.fromCents(6500)));
+      });
+
+      test('calculates debited and remaining amounts after mid-month debit', () {
+        final date = DateTime(2026, 5, 25); // May 25th -> day 1 and day 20 debited
+        expect(expenses.debitedThisMonthAt(date), equals(const Money.fromCents(85000)));
+        // remaining = total (865.00 EUR including paused in totalMonthlyEquivalent) - 850.00 = 15.00 EUR
+        expect(expenses.remainingThisMonthAt(date), equals(const Money.fromCents(1500)));
+      });
+
+      test('handles empty collections gracefully', () {
+        final empty = <Expense>[];
+        expect(empty.debitedThisMonthAt(DateTime(2026, 5)), equals(const Money.zero()));
+        expect(empty.remainingThisMonthAt(DateTime(2026, 5)), equals(const Money.zero()));
+      });
+    });
   });
 }

@@ -225,5 +225,35 @@ void main() {
 
       await expectation;
     });
+
+    test('persists and updates notes field correctly', () async {
+      final expenseWithNotes = Expense(
+        id: const ExpenseId.fromTrusted('exp-notes-test'),
+        title: 'Loan with Notes',
+        amount: const Money.fromCents(25000),
+        recurrence: Monthly(10),
+        categoryIds: [defaultHousing.id],
+        startDate: DateTime(2026),
+        notes: 'Initial contract details',
+      );
+
+      await repository.saveExpense(expenseWithNotes);
+
+      final retrieved = await repository.getExpenseById(expenseWithNotes.id);
+      expect(retrieved, isA<Expense>());
+      expect(retrieved!.notes, equals('Initial contract details'));
+
+      final updatedWithNewNotes = expenseWithNotes.copyWith(notes: 'Updated contract details');
+      await repository.saveExpense(updatedWithNewNotes);
+
+      final retrievedUpdated = await repository.getExpenseById(expenseWithNotes.id);
+      expect(retrievedUpdated!.notes, equals('Updated contract details'));
+
+      final updatedClearedNotes = expenseWithNotes.copyWith(notes: null);
+      await repository.saveExpense(updatedClearedNotes);
+
+      final retrievedCleared = await repository.getExpenseById(expenseWithNotes.id);
+      expect(retrievedCleared!.notes, isNull);
+    });
   });
 }
