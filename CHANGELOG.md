@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.0](https://github.com/TommasoScalici/alnetto/compare/alnetto-v1.3.0...alnetto-v1.4.0) (2026-10-16)
+
+
+### Features
+
+* **data:** implement SQLite persistence layer with Drift and Riverpod ([#6](https://github.com/TommasoScalici/alnetto/issues/6)) ([fcdf6d4](https://github.com/TommasoScalici/alnetto/commit/fcdf6d4bce6a9e236cb82531bca555a9d38184e6))
+
 ## [1.3.0](https://github.com/TommasoScalici/alnetto/compare/alnetto-v1.2.0...alnetto-v1.3.0) (2026-10-09)
 
 
