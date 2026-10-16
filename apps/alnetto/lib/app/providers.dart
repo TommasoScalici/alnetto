@@ -1,0 +1,37 @@
+import 'package:alnetto_data/alnetto_data.dart';
+import 'package:alnetto_domain/alnetto_domain.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'providers.g.dart';
+
+/// Provider for the global monotonic [Clock], defaulting to [SystemClock].
+/// Can be overridden in tests or previews with a [FakeClock].
+@Riverpod(keepAlive: true)
+Clock clock(Ref ref) => const SystemClock();
+
+/// Provider for the persistent [AlNettoDataStore] composition root.
+/// Must be overridden in ProviderScope at bootstrap time or during tests.
+@Riverpod(keepAlive: true)
+AlNettoDataStore dataStore(Ref ref) {
+  throw UnimplementedError(
+    'dataStoreProvider must be initialized via ProviderScope overrides in bootstrap or tests.',
+  );
+}
+
+/// Provider exposing the domain [CategoryRepository] contract.
+@Riverpod(keepAlive: true)
+CategoryRepository categoryRepository(Ref ref) {
+  return ref.watch(dataStoreProvider).categories;
+}
+
+/// Provider exposing the domain [BudgetRepository] contract.
+@Riverpod(keepAlive: true)
+BudgetRepository budgetRepository(Ref ref) {
+  return ref.watch(dataStoreProvider).budgets;
+}
+
+/// Provider exposing the domain [ExpenseRepository] contract.
+@Riverpod(keepAlive: true)
+ExpenseRepository expenseRepository(Ref ref) {
+  return ref.watch(dataStoreProvider).expenses;
+}

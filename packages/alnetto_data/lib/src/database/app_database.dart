@@ -4,6 +4,7 @@ import 'package:alnetto_data/src/database/tables/categories_table.dart';
 import 'package:alnetto_data/src/database/tables/expense_categories_table.dart';
 import 'package:alnetto_data/src/database/tables/expenses_table.dart';
 import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
 
 part 'app_database.g.dart';
 
@@ -14,6 +15,9 @@ class AppDatabase extends _$AppDatabase {
   // Ignored: drift_dev code generator does not yet support Dart 3.13 'new(...)' constructor syntax without experimental flag.
   // ignore: unnecessary_type_name_in_constructor
   AppDatabase(super.e);
+
+  /// Creates an in-memory database instance for testing, previews, and isolation.
+  factory inMemory() => AppDatabase(NativeDatabase.memory());
 
   @override
   int get schemaVersion => 1;

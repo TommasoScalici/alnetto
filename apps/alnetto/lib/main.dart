@@ -1,15 +1,26 @@
 import 'package:alnetto/app/bootstrap.dart';
+import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 Future<void> main() async {
   await bootstrap();
-  runApp(const AlNettoApp());
+  final dataStore = createProductionDataStore();
+
+  runApp(
+    ProviderScope(
+      overrides: [dataStoreProvider.overrideWithValue(dataStore)],
+      child: const AlNettoApp(),
+    ),
+  );
 }
 
 class AlNettoApp extends StatelessWidget {
-  const new({super.key});
+  // Riverpod generator builder does not yet recognize Dart 3.13 'new(...)' constructor syntax.
+  // ignore: unnecessary_type_name_in_constructor
+  const AlNettoApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +38,9 @@ class AlNettoApp extends StatelessWidget {
 }
 
 class _HomeScreen extends StatelessWidget {
-  const new();
+  // Riverpod generator builder does not yet recognize Dart 3.13 'new(...)' constructor syntax.
+  // ignore: unnecessary_type_name_in_constructor
+  const _HomeScreen();
 
   @override
   Widget build(BuildContext context) {

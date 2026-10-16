@@ -1,6 +1,9 @@
 import 'dart:async';
 
 import 'package:alnetto/firebase_options.dart';
+import 'package:alnetto_data/alnetto_data.dart';
+import 'package:alnetto_domain/alnetto_domain.dart';
+import 'package:drift_flutter/drift_flutter.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -9,14 +12,22 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 /// Initializes core services, telemetry and error handlers before app launch.
-Future<void> bootstrap() async {
+Future<void> bootstrap({bool enableTelemetry = true}) async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  if (enableTelemetry) {
+    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
-  await _configureAppCheck();
-  await _configureCrashlytics();
-  await _configureAnalytics();
+    await _configureAppCheck();
+    await _configureCrashlytics();
+    await _configureAnalytics();
+  }
+}
+
+/// Creates the production [AlNettoDataStore] backed by a private SQLite file via [driftDatabase].
+AlNettoDataStore createProductionDataStore({Clock clock = const SystemClock()}) {
+  final executor = driftDatabase(name: 'alnetto');
+  return AlNettoDataStore.fromExecutor(executor, clock: clock);
 }
 
 Future<void> _configureAppCheck() async {
