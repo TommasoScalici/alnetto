@@ -209,6 +209,18 @@ final Expense kFixtureExpenseExpiredService = Expense.fromTrusted(
   endDate: DateTime(2025, 12, 31),
 );
 
+/// Fixed-term loan installment fixture (24 installments, 250.00 EUR/month, with notes).
+final Expense kFixtureExpenseLoan = Expense.fromTrusted(
+  id: const ExpenseId.fromTrusted('exp-loan'),
+  title: 'Auto Loan',
+  amount: const Money.fromCents(25000),
+  recurrence: const Monthly.fromTrusted(10),
+  categoryIds: const [kFixtureCategoryIdTransport],
+  startDate: DateTime(2026),
+  endDate: DateTime(2027, 12, 10),
+  notes: 'Financing contract #AL-2026-99',
+);
+
 /// Unmodifiable list of active standard expense fixtures.
 final List<Expense> kFixtureActiveExpenses = List.unmodifiable([
   kFixtureExpenseRent,

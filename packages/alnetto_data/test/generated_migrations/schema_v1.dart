@@ -193,6 +193,14 @@ class Expenses extends Table with TableInfo {
     $customConstraints: 'NOT NULL DEFAULT 0 CHECK (is_paused IN (0, 1))',
     defaultValue: const CustomExpression('0'),
   );
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'NULL',
+  );
   late final GeneratedColumn<String> createdAt = GeneratedColumn<String>(
     'created_at',
     aliasedName,
@@ -223,6 +231,7 @@ class Expenses extends Table with TableInfo {
     startDate,
     endDate,
     isPaused,
+    notes,
     createdAt,
     updatedAt,
   ];

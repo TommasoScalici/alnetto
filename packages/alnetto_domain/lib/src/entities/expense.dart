@@ -27,9 +27,11 @@ final class Expense {
     required DateTime startDate,
     DateTime? endDate,
     this.isPaused = false,
+    String? notes,
   }) : categoryIds = List.unmodifiable(categoryIds),
        startDate = CalendarUtils.dateOnly(startDate),
-       endDate = endDate != null ? CalendarUtils.dateOnly(endDate, asUtc: startDate.isUtc) : null {
+       endDate = endDate != null ? CalendarUtils.dateOnly(endDate, asUtc: startDate.isUtc) : null,
+       notes = (notes != null && notes.trim().isNotEmpty) ? notes.trim() : null {
     if (title.trim().isEmpty) {
       throw ArgumentError.value(title, 'title', 'Expense title cannot be empty.');
     }
@@ -69,6 +71,7 @@ final class Expense {
     required this.startDate,
     this.endDate,
     this.isPaused = false,
+    this.notes,
   }) : assert(title != '', 'Expense title cannot be empty.');
 
   static const Object _sentinel = Object();
@@ -110,6 +113,9 @@ final class Expense {
   /// Indicates whether the expense is temporarily suspended.
   final bool isPaused;
 
+  /// Optional free-text notes or contract details.
+  final String? notes;
+
   /// Normalized monthly financial equivalent cost for this expense.
   Money get monthlyEquivalent => recurrence.toMonthlyEquivalent(amount);
 
@@ -133,6 +139,38 @@ final class Expense {
   /// Returns `false` if [isPaused] is `true`, if [date] precedes [startDate],
   /// or if [date] exceeds [endDate].
   bool isActiveAt(DateTime date) => !isPaused && !isUpcomingAt(date) && !isEndedAt(date);
+
+  /// Total scheduled installment occurrences, or `null` if the expense recurs indefinitely.
+  int? get totalInstallments => endDate == null
+      ? null
+      : recurrence.occurrencesBetween(startDate: startDate, endDate: endDate!);
+
+  /// Number of completed installments on or before [date].
+  int completedInstallmentsAt(DateTime date) {
+    final normalized = CalendarUtils.dateOnly(date, asUtc: startDate.isUtc);
+    if (normalized.isBefore(startDate)) return 0;
+    final limit = endDate != null && normalized.isAfter(endDate!) ? endDate! : normalized;
+    return recurrence.occurrencesBetween(startDate: startDate, endDate: limit);
+  }
+
+  /// Completion progress ratio (0.0 to 1.0) of installments at [date], or `null` if indefinite.
+  double? installmentProgressAt(DateTime date) {
+    final total = totalInstallments;
+    if (total == null || total == 0) return null;
+    return (completedInstallmentsAt(date) / total).clamp(0.0, 1.0);
+  }
+
+  /// Total contractual commitment amount across all installments, or `null` if indefinite.
+  Money? get totalContractAmount {
+    final total = totalInstallments;
+    return total == null ? null : amount * total;
+  }
+
+  /// Determines whether the expense is due and debited in the month of [date] on or prior to [date].
+  bool isDebitedAt(DateTime date) {
+    if (isPaused) return false;
+    return recurrence.isDueOrPastInMonth(date, startDate: startDate, endDate: endDate);
+  }
 
   /// Calculates the next due payment date strictly relative to [from].
   ///
@@ -175,8 +213,10 @@ final class Expense {
     DateTime? startDate,
     Object? endDate = _sentinel,
     bool? isPaused,
+    Object? notes = _sentinel,
   }) {
     final effectiveEndDate = identical(endDate, _sentinel) ? this.endDate : endDate as DateTime?;
+    final effectiveNotes = identical(notes, _sentinel) ? this.notes : notes as String?;
 
     return Expense(
       id: id ?? this.id,
@@ -187,6 +227,7 @@ final class Expense {
       startDate: startDate ?? this.startDate,
       endDate: effectiveEndDate,
       isPaused: isPaused ?? this.isPaused,
+      notes: effectiveNotes,
     );
   }
 
@@ -217,7 +258,8 @@ final class Expense {
           _listEquals(categoryIds, other.categoryIds) &&
           startDate == other.startDate &&
           endDate == other.endDate &&
-          isPaused == other.isPaused;
+          isPaused == other.isPaused &&
+          notes == other.notes;
 
   @override
   int get hashCode => Object.hash(
@@ -229,12 +271,14 @@ final class Expense {
     startDate,
     endDate,
     isPaused,
+    notes,
   );
 
   @override
   String toString() =>
       'Expense(id: $id, title: $title, amount: $amount, recurrence: $recurrence, '
-      'categoryIds: $categoryIds, startDate: $startDate, endDate: $endDate, isPaused: $isPaused)';
+      'categoryIds: $categoryIds, startDate: $startDate, endDate: $endDate, '
+      'isPaused: $isPaused, notes: $notes)';
 }
 
 /// Domain calculation, filter, and analytics extensions on collections of [Expense].
@@ -244,6 +288,23 @@ extension ExpenseCollectionX on Iterable<Expense> {
   /// Throws [CurrencyMismatchException] if any expense currency differs from [currency].
   Money totalMonthlyEquivalent({Currency currency = Currency.eur}) {
     return fold(Money.zero(currency), (total, expense) => total + expense.monthlyEquivalent);
+  }
+
+  /// Calculates the portion of monthly recurring expenses already debited in the month of [date]
+  /// on or prior to [date].
+  Money debitedThisMonthAt(DateTime date, {Currency currency = Currency.eur}) {
+    return fold(
+      Money.zero(currency),
+      (total, expense) => expense.isDebitedAt(date) ? total + expense.monthlyEquivalent : total,
+    );
+  }
+
+  /// Calculates the remaining monthly recurring expenses pending debit in the month of [date]
+  /// after [date].
+  Money remainingThisMonthAt(DateTime date, {Currency currency = Currency.eur}) {
+    final total = totalMonthlyEquivalent(currency: currency);
+    final debited = debitedThisMonthAt(date, currency: currency);
+    return total - debited;
   }
 
   /// Filters expenses that are active and effective at [date].

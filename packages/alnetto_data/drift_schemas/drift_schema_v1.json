@@ -213,6 +213,16 @@
             "dsl_features": []
           },
           {
+            "name": "notes",
+            "getter_name": "notes",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
             "name": "created_at",
             "getter_name": "createdAt",
             "moor_type": "string",
@@ -494,7 +504,7 @@
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"expenses\" (\"id\" TEXT NOT NULL, \"title\" TEXT NOT NULL CHECK(length(trim(title)) > 0), \"amount_minor_units\" INTEGER NOT NULL CHECK(amount_minor_units >= 0), \"currency_code\" TEXT NOT NULL DEFAULT 'EUR', \"recurrence_kind\" TEXT NOT NULL CHECK(recurrence_kind IN ('weekly', 'monthly', 'everyNMonths', 'yearly')), \"recurrence_weekday\" INTEGER CHECK(recurrence_weekday IS NULL OR (recurrence_weekday >= 1 AND recurrence_weekday <= 7)), \"recurrence_day_of_month\" INTEGER CHECK(recurrence_day_of_month IS NULL OR (recurrence_day_of_month >= 1 AND recurrence_day_of_month <= 31)), \"recurrence_interval_months\" INTEGER CHECK(recurrence_interval_months IS NULL OR recurrence_interval_months >= 2), \"recurrence_month\" INTEGER CHECK(recurrence_month IS NULL OR (recurrence_month >= 1 AND recurrence_month <= 12)), \"start_date\" TEXT NOT NULL, \"end_date\" TEXT CHECK(end_date IS NULL OR end_date >= start_date), \"is_paused\" INTEGER NOT NULL DEFAULT 0 CHECK(is_paused IN (0, 1)), \"created_at\" TEXT NOT NULL, \"updated_at\" TEXT NOT NULL, PRIMARY KEY (\"id\"));"
+          "sql": "CREATE TABLE IF NOT EXISTS \"expenses\" (\"id\" TEXT NOT NULL, \"title\" TEXT NOT NULL CHECK(length(trim(title)) > 0), \"amount_minor_units\" INTEGER NOT NULL CHECK(amount_minor_units >= 0), \"currency_code\" TEXT NOT NULL DEFAULT 'EUR', \"recurrence_kind\" TEXT NOT NULL CHECK(recurrence_kind IN ('weekly', 'monthly', 'everyNMonths', 'yearly')), \"recurrence_weekday\" INTEGER CHECK(recurrence_weekday IS NULL OR (recurrence_weekday >= 1 AND recurrence_weekday <= 7)), \"recurrence_day_of_month\" INTEGER CHECK(recurrence_day_of_month IS NULL OR (recurrence_day_of_month >= 1 AND recurrence_day_of_month <= 31)), \"recurrence_interval_months\" INTEGER CHECK(recurrence_interval_months IS NULL OR recurrence_interval_months >= 2), \"recurrence_month\" INTEGER CHECK(recurrence_month IS NULL OR (recurrence_month >= 1 AND recurrence_month <= 12)), \"start_date\" TEXT NOT NULL, \"end_date\" TEXT CHECK(end_date IS NULL OR end_date >= start_date), \"is_paused\" INTEGER NOT NULL DEFAULT 0 CHECK(is_paused IN (0, 1)), \"notes\" TEXT NULL, \"created_at\" TEXT NOT NULL, \"updated_at\" TEXT NOT NULL, PRIMARY KEY (\"id\"));"
         }
       ]
     },

@@ -109,6 +109,7 @@ void main() {
           startDate: companion.startDate.value,
           endDate: companion.endDate.value,
           isPaused: companion.isPaused.value,
+          notes: companion.notes.value,
           createdAt: companion.createdAt.value,
           updatedAt: companion.updatedAt.value,
         );
@@ -125,6 +126,37 @@ void main() {
           fixture.endDate != null ? DateMapper.toDateString(fixture.endDate!) : null,
         );
       }
+    });
+
+    test('preserves notes round-trip with kFixtureExpenseLoan', () {
+      final companion = ExpenseMapper.toCompanion(kFixtureExpenseLoan, now: testNow);
+      expect(companion.notes.value, equals('Financing contract #AL-2026-99'));
+
+      final simulatedRow = db.Expense(
+        id: companion.id.value,
+        title: companion.title.value,
+        amountMinorUnits: companion.amountMinorUnits.value,
+        currencyCode: companion.currencyCode.value,
+        recurrenceKind: companion.recurrenceKind.value,
+        recurrenceWeekday: companion.recurrenceWeekday.value,
+        recurrenceDayOfMonth: companion.recurrenceDayOfMonth.value,
+        recurrenceIntervalMonths: companion.recurrenceIntervalMonths.value,
+        recurrenceMonth: companion.recurrenceMonth.value,
+        startDate: companion.startDate.value,
+        endDate: companion.endDate.value,
+        isPaused: companion.isPaused.value,
+        notes: companion.notes.value,
+        createdAt: companion.createdAt.value,
+        updatedAt: companion.updatedAt.value,
+      );
+
+      final restored = ExpenseMapper.toDomain(
+        row: simulatedRow,
+        categoryIds: kFixtureExpenseLoan.categoryIds.map((c) => c.value).toList(),
+      );
+
+      expect(restored.notes, equals('Financing contract #AL-2026-99'));
+      expect(restored, equals(kFixtureExpenseLoan));
     });
 
     test('throws AppFailureException on missing categoryIds (empty list)', () {
