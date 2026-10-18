@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.0](https://github.com/TommasoScalici/alnetto/compare/alnetto-v1.4.0...alnetto-v1.5.0) (2026-10-18)
+
+
+### Features
+
+* **domain,data:** add notes, installment progress calculations, and top 12 currencies ([#8](https://github.com/TommasoScalici/alnetto/issues/8)) ([fc6cfde](https://github.com/TommasoScalici/alnetto/commit/fc6cfde68dbb1c00bf71879a42282811b6c2ec3a))
+
 ## [1.4.0](https://github.com/TommasoScalici/alnetto/compare/alnetto-v1.3.0...alnetto-v1.4.0) (2026-10-16)
 
 
