@@ -8,3 +8,4 @@ export 'src/tokens/app_motion.dart';
 export 'src/tokens/app_opacity.dart';
 export 'src/tokens/app_radii.dart';
 export 'src/tokens/app_spacing.dart';
+export 'src/tokens/app_typography.dart';
