@@ -18,3 +18,4 @@ export 'src/tokens/app_opacity.dart';
 export 'src/tokens/app_radii.dart';
 export 'src/tokens/app_spacing.dart';
 export 'src/tokens/app_typography.dart';
+export 'src/widgets/an_amount_text.dart';
