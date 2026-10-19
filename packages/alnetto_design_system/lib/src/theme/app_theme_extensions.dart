@@ -1,3 +1,4 @@
+import 'package:alnetto_design_system/src/theme/app_category_visuals.dart';
 import 'package:alnetto_design_system/src/theme/app_semantic_colors.dart';
 import 'package:alnetto_design_system/src/tokens/app_breakpoints.dart';
 import 'package:flutter/material.dart';
@@ -30,6 +31,17 @@ extension AppThemeContextExtensions on BuildContext {
 
   /// Whether the screen is in the expanded window size tier (>= 840 dp).
   bool get isExpanded => AppBreakpoints.isExpanded(this);
+
+  /// Resolves the complete visual presentation ([CategoryVisual]) for a category.
+  CategoryVisual categoryVisual({required String? iconKey, required String? colorKey}) =>
+      AppCategoryVisuals.of(this, iconKey: iconKey, colorKey: colorKey);
+
+  /// Resolves the tonal color pair for a category.
+  CategoryColorPair categoryColors(String? colorKey) =>
+      AppCategoryColors.fromContext(this, colorKey);
+
+  /// Resolves the Material 3 icon for a category.
+  IconData categoryIcon(String? iconKey) => AppCategoryIcons.resolve(iconKey);
 }
 
 /// Helper extension on Flutter's [ThemeMode] for resolving effective brightness.
