@@ -56,12 +56,12 @@ void testCategoryRepositoryContract({
       await repository.saveCategory(housingCategory);
       expect(await repository.getCategories(), contains(housingCategory));
 
-      final updatedHousing = housingCategory.copyWith(name: 'House & Home');
+      final updatedHousing = housingCategory.copyWith(name: 'Home');
       await repository.saveCategory(updatedHousing);
 
       final categories = await repository.getCategories();
       expect(categories.length, equals(1));
-      expect(categories.first.name, equals('House & Home'));
+      expect(categories.first.name, equals('Home'));
     });
 
     test('getCategories returns deterministically sorted list by name then id', () async {

@@ -84,15 +84,25 @@ abstract final class AppCategoryIcons {
       'bank' ||
       'mortgage' ||
       'mutuo' ||
-      'banca' => Icons.account_balance_rounded,
+      'banca' ||
+      'loan' ||
+      'prestito' ||
+      'finanziamento' ||
+      'finanziamenti' => Icons.account_balance_rounded,
       'fitness_center' ||
       'fitness' ||
       'gym' ||
       'palestra' ||
       'sport' => Icons.fitness_center_rounded,
-      'health_and_safety' || 'health' || 'medical' || 'salute' => Icons.health_and_safety_rounded,
-      'apartment' || 'building' || 'affitto' || 'rent' => Icons.apartment_rounded,
-      'smartphone' || 'phone' || 'mobile' || 'telefono' => Icons.smartphone_rounded,
+      'health_and_safety' ||
+      'shield' ||
+      'insurance' ||
+      'assicurazione' ||
+      'health' ||
+      'medical' ||
+      'salute' => Icons.health_and_safety_rounded,
+      'apartment' || 'building' || 'condominio' || 'affitto' || 'rent' => Icons.apartment_rounded,
+      'smartphone' || 'phone' || 'mobile' || 'telefono' || 'telefonia' => Icons.smartphone_rounded,
       'tv' || 'streaming' || 'televisione' => Icons.tv_rounded,
       'shopping_bag' || 'cart' || 'shopping' || 'spesa' => Icons.shopping_bag_rounded,
       'restaurant' || 'food' || 'dining' || 'ristorante' => Icons.restaurant_rounded,

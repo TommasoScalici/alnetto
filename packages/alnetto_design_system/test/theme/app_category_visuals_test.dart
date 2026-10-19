@@ -31,6 +31,10 @@ void main() {
       expect(AppCategoryIcons.resolve('utenze'), Icons.bolt_rounded);
       expect(AppCategoryIcons.resolve('mutuo'), Icons.account_balance_rounded);
       expect(AppCategoryIcons.resolve('banca'), Icons.account_balance_rounded);
+      expect(AppCategoryIcons.resolve('finanziamenti'), Icons.account_balance_rounded);
+      expect(AppCategoryIcons.resolve('condominio'), Icons.apartment_rounded);
+      expect(AppCategoryIcons.resolve('assicurazione'), Icons.health_and_safety_rounded);
+      expect(AppCategoryIcons.resolve('telefonia'), Icons.smartphone_rounded);
       expect(AppCategoryIcons.resolve('palestra'), Icons.fitness_center_rounded);
       expect(AppCategoryIcons.resolve('salute'), Icons.health_and_safety_rounded);
       expect(AppCategoryIcons.resolve('spesa'), Icons.shopping_bag_rounded);
