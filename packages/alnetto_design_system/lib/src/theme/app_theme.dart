@@ -1,0 +1,199 @@
+import 'package:alnetto_design_system/src/theme/app_semantic_colors.dart';
+import 'package:alnetto_design_system/src/tokens/app_color_schemes.dart';
+import 'package:alnetto_design_system/src/tokens/app_opacity.dart';
+import 'package:alnetto_design_system/src/tokens/app_radii.dart';
+import 'package:alnetto_design_system/src/tokens/app_spacing.dart';
+import 'package:alnetto_design_system/src/tokens/app_typography.dart';
+import 'package:flutter/material.dart';
+
+/// Central theme builder for AlNetto.
+///
+/// Implements a strictly DRY architecture where Light (*Material Tonal Dynamics*)
+/// and Dark (*Tonal Obsidian*) themes are constructed via a single unified
+/// builder method [_build].
+abstract final class AppTheme {
+  /// AlNetto Light Theme (*Material Tonal Dynamics*).
+  static ThemeData get light =>
+      _build(colorScheme: AppColorSchemes.light, semanticColors: AppSemanticColors.light);
+
+  /// AlNetto Dark Theme (*Tonal Obsidian*).
+  static ThemeData get dark =>
+      _build(colorScheme: AppColorSchemes.dark, semanticColors: AppSemanticColors.dark);
+
+  /// Single unified builder function constructing the complete [ThemeData].
+  static ThemeData _build({
+    required ColorScheme colorScheme,
+    required AppSemanticColors semanticColors,
+  }) {
+    final isLight = colorScheme.brightness == Brightness.light;
+    final cardColor = isLight
+        ? colorScheme.surfaceContainerLowest
+        : colorScheme.surfaceContainerLow;
+
+    final baseTextTheme = AppTypography.textTheme.apply(
+      bodyColor: colorScheme.onSurface,
+      displayColor: colorScheme.onSurface,
+    );
+
+    const buttonMinSize = Size(64, AppSpacing.minTouchTarget);
+
+    return ThemeData(
+      useMaterial3: true,
+      brightness: colorScheme.brightness,
+      colorScheme: colorScheme,
+      scaffoldBackgroundColor: colorScheme.surface,
+      extensions: [semanticColors],
+      textTheme: baseTextTheme,
+
+      // --- AppBar Theme ---
+      appBarTheme: AppBarTheme(
+        backgroundColor: colorScheme.surface,
+        foregroundColor: colorScheme.onSurface,
+        elevation: 0,
+        scrolledUnderElevation: 1,
+        surfaceTintColor: colorScheme.surfaceTint,
+        centerTitle: false,
+        titleTextStyle: AppTypography.titleLarge.copyWith(color: colorScheme.onSurface),
+      ),
+
+      // --- Card Theme ---
+      cardTheme: CardThemeData(
+        color: cardColor,
+        elevation: 0,
+        shape: AppRadii.shapeLg,
+        margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+      ),
+
+      // --- Button Themes (WCAG AA 48dp minimum touch target) ---
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          minimumSize: buttonMinSize,
+          shape: AppRadii.shapeFull,
+          textStyle: AppTypography.labelLarge,
+          elevation: 1,
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          minimumSize: buttonMinSize,
+          shape: AppRadii.shapeFull,
+          textStyle: AppTypography.labelLarge,
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          minimumSize: buttonMinSize,
+          shape: AppRadii.shapeFull,
+          textStyle: AppTypography.labelLarge,
+          side: BorderSide(color: colorScheme.outline),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          minimumSize: buttonMinSize,
+          shape: AppRadii.shapeFull,
+          textStyle: AppTypography.labelLarge,
+        ),
+      ),
+
+      // --- Floating Action Button Theme ---
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: colorScheme.primaryContainer,
+        foregroundColor: colorScheme.onPrimaryContainer,
+        elevation: 2,
+        shape: AppRadii.shapeLg,
+      ),
+
+      // --- Navigation Bar Theme ---
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: colorScheme.surfaceContainer,
+        indicatorColor: colorScheme.secondaryContainer,
+        elevation: 0,
+        height: 80,
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          final isSelected = states.contains(WidgetState.selected);
+          return AppTypography.labelMedium.copyWith(
+            color: isSelected ? colorScheme.onSurface : colorScheme.onSurfaceVariant,
+            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+          );
+        }),
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          final isSelected = states.contains(WidgetState.selected);
+          return IconThemeData(
+            color: isSelected ? colorScheme.onSecondaryContainer : colorScheme.onSurfaceVariant,
+            size: 24,
+          );
+        }),
+      ),
+
+      // --- Dialog Theme ---
+      dialogTheme: DialogThemeData(
+        backgroundColor: colorScheme.surfaceContainerHighest,
+        elevation: 6,
+        shape: AppRadii.shapeXl,
+        titleTextStyle: AppTypography.headlineSmall.copyWith(color: colorScheme.onSurface),
+        contentTextStyle: AppTypography.bodyMedium.copyWith(color: colorScheme.onSurfaceVariant),
+      ),
+
+      // --- Bottom Sheet Theme ---
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: colorScheme.surfaceContainerLow,
+        elevation: 1,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: AppRadii.radiusXl),
+        ),
+        showDragHandle: true,
+        dragHandleColor: colorScheme.onSurfaceVariant.withValues(alpha: AppOpacity.disabled),
+      ),
+
+      // --- Input Decoration Theme ---
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: colorScheme.surfaceContainerHighest,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.md,
+        ),
+        border: const OutlineInputBorder(borderRadius: AppRadii.brMd, borderSide: BorderSide.none),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: AppRadii.brMd,
+          borderSide: BorderSide(color: colorScheme.outlineVariant),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: AppRadii.brMd,
+          borderSide: BorderSide(color: colorScheme.primary, width: 2),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: AppRadii.brMd,
+          borderSide: BorderSide(color: colorScheme.error),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: AppRadii.brMd,
+          borderSide: BorderSide(color: colorScheme.error, width: 2),
+        ),
+        hintStyle: AppTypography.bodyLarge.copyWith(
+          color: colorScheme.onSurfaceVariant.withValues(alpha: AppOpacity.secondary),
+        ),
+      ),
+
+      // --- Divider Theme ---
+      dividerTheme: DividerThemeData(color: colorScheme.outlineVariant, thickness: 1, space: 1),
+
+      // --- Chip Theme ---
+      chipTheme: ChipThemeData(
+        shape: AppRadii.shapeSm,
+        labelStyle: AppTypography.labelMedium,
+        side: BorderSide(color: colorScheme.outlineVariant),
+      ),
+
+      // --- SnackBar Theme ---
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: colorScheme.inverseSurface,
+        contentTextStyle: AppTypography.bodyMedium.copyWith(color: colorScheme.onInverseSurface),
+        shape: AppRadii.shapeSm,
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+}

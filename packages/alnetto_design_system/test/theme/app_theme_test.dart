@@ -1,0 +1,117 @@
+import 'package:alnetto_design_system/alnetto_design_system.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  group('AppTheme', () {
+    group('light theme', () {
+      final theme = AppTheme.light;
+
+      test('configures core Material 3 and color scheme properties', () {
+        expect(theme.useMaterial3, isTrue);
+        expect(theme.brightness, equals(Brightness.light));
+        expect(theme.colorScheme, equals(AppColorSchemes.light));
+        expect(theme.scaffoldBackgroundColor, equals(AppColorSchemes.light.surface));
+      });
+
+      test('installs AppSemanticColors.light extension', () {
+        final semantic = theme.extension<AppSemanticColors>();
+        expect(semantic, isNotNull);
+        expect(semantic, equals(AppSemanticColors.light));
+      });
+
+      test('applies Plus Jakarta Sans typography colored with onSurface', () {
+        expect(theme.textTheme.bodyMedium?.fontFamily, contains('PlusJakartaSans'));
+        expect(theme.textTheme.bodyMedium?.color, equals(AppColorSchemes.light.onSurface));
+        expect(theme.textTheme.headlineLarge?.color, equals(AppColorSchemes.light.onSurface));
+      });
+
+      test('configures card theme with surfaceContainerLowest and zero elevation', () {
+        expect(theme.cardTheme.color, equals(AppColorSchemes.light.surfaceContainerLowest));
+        expect(theme.cardTheme.elevation, equals(0));
+        expect(theme.cardTheme.shape, equals(AppRadii.shapeLg));
+        expect(theme.cardTheme.margin, equals(EdgeInsets.zero));
+      });
+
+      test('enforces 48dp minimum touch target height across all button styles', () {
+        const expectedSize = Size(64, 48);
+
+        expect(
+          theme.elevatedButtonTheme.style?.minimumSize?.resolve(const {}),
+          equals(expectedSize),
+        );
+        expect(theme.filledButtonTheme.style?.minimumSize?.resolve(const {}), equals(expectedSize));
+        expect(
+          theme.outlinedButtonTheme.style?.minimumSize?.resolve(const {}),
+          equals(expectedSize),
+        );
+        expect(theme.textButtonTheme.style?.minimumSize?.resolve(const {}), equals(expectedSize));
+      });
+
+      test('configures navigation bar, dialog, and input themes', () {
+        expect(
+          theme.navigationBarTheme.backgroundColor,
+          equals(AppColorSchemes.light.surfaceContainer),
+        );
+        expect(
+          theme.dialogTheme.backgroundColor,
+          equals(AppColorSchemes.light.surfaceContainerHighest),
+        );
+        expect(theme.dialogTheme.shape, equals(AppRadii.shapeXl));
+
+        expect(theme.inputDecorationTheme.filled, isTrue);
+        expect(
+          theme.inputDecorationTheme.fillColor,
+          equals(AppColorSchemes.light.surfaceContainerHighest),
+        );
+      });
+    });
+
+    group('dark theme', () {
+      final theme = AppTheme.dark;
+
+      test('configures core Material 3 and dark color scheme properties', () {
+        expect(theme.useMaterial3, isTrue);
+        expect(theme.brightness, equals(Brightness.dark));
+        expect(theme.colorScheme, equals(AppColorSchemes.dark));
+        expect(theme.scaffoldBackgroundColor, equals(AppColorSchemes.dark.surface));
+      });
+
+      test('installs AppSemanticColors.dark extension', () {
+        final semantic = theme.extension<AppSemanticColors>();
+        expect(semantic, isNotNull);
+        expect(semantic, equals(AppSemanticColors.dark));
+      });
+
+      test('configures dark card theme with surfaceContainerLow for elevation', () {
+        expect(theme.cardTheme.color, equals(AppColorSchemes.dark.surfaceContainerLow));
+        expect(theme.cardTheme.elevation, equals(0));
+        expect(theme.cardTheme.shape, equals(AppRadii.shapeLg));
+      });
+    });
+
+    testWidgets('renders key M3 components cleanly under AppTheme', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          home: Scaffold(
+            appBar: AppBar(title: const Text('Title')),
+            body: Card(
+              child: Column(
+                children: [
+                  const Text('Card Content'),
+                  FilledButton(onPressed: () {}, child: const Text('Action')),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('Title'), findsOneWidget);
+      expect(find.text('Card Content'), findsOneWidget);
+      expect(find.text('Action'), findsOneWidget);
+    });
+  });
+}
