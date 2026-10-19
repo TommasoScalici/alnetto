@@ -1,6 +1,7 @@
 /// AlNetto Design System package.
 library;
 
+export 'src/showcase/design_system_showcase_screen.dart';
 export 'src/theme/app_semantic_colors.dart';
 export 'src/theme/app_theme.dart';
 export 'src/theme/app_theme_extensions.dart';

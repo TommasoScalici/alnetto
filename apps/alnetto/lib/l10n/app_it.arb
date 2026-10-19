@@ -3,5 +3,9 @@
   "appTitle": "AlNetto",
   "@appTitle": {
     "description": "Titolo principale dell'applicazione visualizzato nella schermata iniziale"
+  },
+  "homeOpenShowcaseButton": "Esplora Design System",
+  "@homeOpenShowcaseButton": {
+    "description": "Etichetta del pulsante nella home screen per aprire la schermata di showcase del design system"
   }
 }

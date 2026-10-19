@@ -98,6 +98,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'AlNetto'**
   String get appTitle;
+
+  /// Etichetta del pulsante nella home screen per aprire la schermata di showcase del design system
+  ///
+  /// In it, this message translates to:
+  /// **'Esplora Design System'**
+  String get homeOpenShowcaseButton;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -11,4 +11,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get appTitle => 'AlNetto';
+
+  @override
+  String get homeOpenShowcaseButton => 'Esplora Design System';
 }
