@@ -1,6 +1,7 @@
 /// AlNetto Design System package.
 library;
 
+export 'src/theme/app_semantic_colors.dart';
 export 'src/tokens.dart';
 export 'src/tokens/app_breakpoints.dart';
 export 'src/tokens/app_color_schemes.dart';
