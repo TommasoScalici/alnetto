@@ -49,6 +49,9 @@ abstract final class AppMotion {
   /// Default transition duration (250 ms).
   static const Duration regular = medium1;
 
+  /// Alias for standard transition duration (250 ms).
+  static const Duration medium = medium1;
+
   /// Deliberate expansion or modal transition duration (400 ms).
   static const Duration slow = medium4;
 
