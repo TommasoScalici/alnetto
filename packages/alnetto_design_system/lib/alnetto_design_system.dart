@@ -3,6 +3,7 @@ library;
 
 export 'src/theme/app_semantic_colors.dart';
 export 'src/theme/app_theme.dart';
+export 'src/theme/app_theme_extensions.dart';
 export 'src/tokens.dart';
 export 'src/tokens/app_breakpoints.dart';
 export 'src/tokens/app_color_schemes.dart';

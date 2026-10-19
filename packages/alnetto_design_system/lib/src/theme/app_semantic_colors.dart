@@ -379,11 +379,3 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
     categoryTealContainer,
   ]);
 }
-
-/// Convenience extension on [BuildContext] to access [AppSemanticColors].
-extension BuildContextSemanticColors on BuildContext {
-  /// Returns the current [AppSemanticColors] registered on the active theme,
-  /// falling back to [AppSemanticColors.light] if none is installed.
-  AppSemanticColors get semantic =>
-      Theme.of(this).extension<AppSemanticColors>() ?? AppSemanticColors.light;
-}
