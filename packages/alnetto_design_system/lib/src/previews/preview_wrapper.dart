@@ -16,7 +16,7 @@ class AlNettoPreviewWrapper extends StatelessWidget {
     super.key,
     this.variant = PreviewVariant.light,
     this.padding,
-    this.maxWidth = 420.0,
+    this.maxWidth = AppSpacing.previewMaxWidth,
     this.backgroundColor,
   });
 
@@ -29,7 +29,7 @@ class AlNettoPreviewWrapper extends StatelessWidget {
   /// Optional padding surrounding the preview content.
   final EdgeInsetsGeometry? padding;
 
-  /// Optional max width constraint (defaults to 420.0 for standard phone viewport).
+  /// Optional max width constraint (defaults to [AppSpacing.previewMaxWidth] for phone viewport).
   final double? maxWidth;
 
   /// Optional background surface color overriding the theme surface default.
@@ -63,7 +63,7 @@ class AlNettoPreviewWrapper extends StatelessWidget {
               backgroundColor: effectiveBg,
               body: Center(
                 child: SingleChildScrollView(
-                  padding: padding ?? const EdgeInsets.all(AppSpacing.lg),
+                  padding: padding ?? AppSpacing.insetsLg,
                   child: effectiveContent,
                 ),
               ),

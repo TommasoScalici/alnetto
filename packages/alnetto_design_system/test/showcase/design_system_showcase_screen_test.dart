@@ -20,6 +20,7 @@ void main() {
       expect(find.text('Typography Scale'), findsOneWidget);
       expect(find.text('Tabular Numeric Alignment'), findsOneWidget);
       expect(find.text('Interactive Components (WCAG AA)'), findsOneWidget);
+      expect(find.text('Domain Components (An*)'), findsOneWidget);
     });
 
     testWidgets('renders all showcase sections under dark theme', (tester) async {

@@ -1,0 +1,229 @@
+import 'dart:math' as math;
+
+import 'package:alnetto_design_system/alnetto_design_system.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// Calculates relative luminance of a [Color] following W3C WCAG 2.1 specifications.
+double relativeLuminance(Color color) {
+  double linearChannel(double c) {
+    return c <= 0.04045 ? c / 12.92 : math.pow((c + 0.055) / 1.055, 2.4).toDouble();
+  }
+
+  final r = linearChannel(color.r);
+  final g = linearChannel(color.g);
+  final b = linearChannel(color.b);
+
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/// Calculates contrast ratio between [foreground] and [background] according to WCAG 2.1.
+double contrastRatio(Color foreground, Color background) {
+  final l1 = relativeLuminance(foreground);
+  final l2 = relativeLuminance(background);
+
+  final lighter = math.max(l1, l2);
+  final darker = math.min(l1, l2);
+
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+void main() {
+  group('WCAG 2.1 AA Contrast Ratio Tests', () {
+    const minNormalText = 4.5; // WCAG AA for normal text (< 18pt or < 14pt bold)
+    const minLargeText = 3.0; // WCAG AA for large text (>= 18pt or >= 14pt bold) / UI components
+
+    group('AppColorSchemes.light contrast compliance', () {
+      const scheme = AppColorSchemes.light;
+
+      test('Primary and container pairs meet minimum contrast', () {
+        expect(
+          contrastRatio(scheme.onPrimary, scheme.primary),
+          greaterThanOrEqualTo(minNormalText),
+        );
+        expect(
+          contrastRatio(scheme.onPrimaryContainer, scheme.primaryContainer),
+          greaterThanOrEqualTo(minNormalText),
+        );
+      });
+
+      test('Secondary and container pairs meet minimum contrast', () {
+        expect(
+          contrastRatio(scheme.onSecondary, scheme.secondary),
+          greaterThanOrEqualTo(minNormalText),
+        );
+        expect(
+          contrastRatio(scheme.onSecondaryContainer, scheme.secondaryContainer),
+          greaterThanOrEqualTo(minNormalText),
+        );
+      });
+
+      test('Tertiary and container pairs meet minimum contrast', () {
+        expect(
+          contrastRatio(scheme.onTertiary, scheme.tertiary),
+          greaterThanOrEqualTo(minNormalText),
+        );
+        expect(
+          contrastRatio(scheme.onTertiaryContainer, scheme.tertiaryContainer),
+          greaterThanOrEqualTo(minNormalText),
+        );
+      });
+
+      test('Surface text pairs meet minimum contrast', () {
+        expect(
+          contrastRatio(scheme.onSurface, scheme.surface),
+          greaterThanOrEqualTo(minNormalText),
+        );
+        expect(
+          contrastRatio(scheme.onSurfaceVariant, scheme.surface),
+          greaterThanOrEqualTo(minNormalText),
+        );
+      });
+
+      test('Error and container pairs meet minimum contrast', () {
+        expect(contrastRatio(scheme.onError, scheme.error), greaterThanOrEqualTo(minNormalText));
+        expect(
+          contrastRatio(scheme.onErrorContainer, scheme.errorContainer),
+          greaterThanOrEqualTo(minNormalText),
+        );
+      });
+    });
+
+    group('AppColorSchemes.dark contrast compliance', () {
+      const scheme = AppColorSchemes.dark;
+
+      test('Primary and container pairs meet minimum contrast', () {
+        expect(
+          contrastRatio(scheme.onPrimary, scheme.primary),
+          greaterThanOrEqualTo(minNormalText),
+        );
+        expect(
+          contrastRatio(scheme.onPrimaryContainer, scheme.primaryContainer),
+          greaterThanOrEqualTo(minNormalText),
+        );
+      });
+
+      test('Secondary and container pairs meet minimum contrast', () {
+        expect(
+          contrastRatio(scheme.onSecondary, scheme.secondary),
+          greaterThanOrEqualTo(minNormalText),
+        );
+        expect(
+          contrastRatio(scheme.onSecondaryContainer, scheme.secondaryContainer),
+          greaterThanOrEqualTo(minNormalText),
+        );
+      });
+
+      test('Tertiary and container pairs meet minimum contrast', () {
+        expect(
+          contrastRatio(scheme.onTertiary, scheme.tertiary),
+          greaterThanOrEqualTo(minNormalText),
+        );
+        expect(
+          contrastRatio(scheme.onTertiaryContainer, scheme.tertiaryContainer),
+          greaterThanOrEqualTo(minNormalText),
+        );
+      });
+
+      test('Surface text pairs meet minimum contrast', () {
+        expect(
+          contrastRatio(scheme.onSurface, scheme.surface),
+          greaterThanOrEqualTo(minNormalText),
+        );
+        expect(
+          contrastRatio(scheme.onSurfaceVariant, scheme.surface),
+          greaterThanOrEqualTo(minNormalText),
+        );
+      });
+
+      test('Error and container pairs meet minimum contrast', () {
+        expect(contrastRatio(scheme.onError, scheme.error), greaterThanOrEqualTo(minNormalText));
+        expect(
+          contrastRatio(scheme.onErrorContainer, scheme.errorContainer),
+          greaterThanOrEqualTo(minNormalText),
+        );
+      });
+    });
+
+    group('AppSemanticColors contrast compliance', () {
+      test('Light semantic container pairs meet minimum contrast', () {
+        const semantic = AppSemanticColors.light;
+
+        expect(
+          contrastRatio(semantic.onBudgetSafeContainer, semantic.budgetSafeContainer),
+          greaterThanOrEqualTo(minNormalText),
+        );
+        expect(
+          contrastRatio(semantic.onBudgetWarningContainer, semantic.budgetWarningContainer),
+          greaterThanOrEqualTo(minNormalText),
+        );
+        expect(
+          contrastRatio(semantic.onBudgetOverContainer, semantic.budgetOverContainer),
+          greaterThanOrEqualTo(minNormalText),
+        );
+        expect(
+          contrastRatio(semantic.onExpenseContainer, semantic.expenseContainer),
+          greaterThanOrEqualTo(minNormalText),
+        );
+        expect(
+          contrastRatio(semantic.onIncomeContainer, semantic.incomeContainer),
+          greaterThanOrEqualTo(minNormalText),
+        );
+      });
+
+      test('Dark semantic container pairs meet minimum contrast', () {
+        const semantic = AppSemanticColors.dark;
+
+        expect(
+          contrastRatio(semantic.onBudgetSafeContainer, semantic.budgetSafeContainer),
+          greaterThanOrEqualTo(minNormalText),
+        );
+        expect(
+          contrastRatio(semantic.onBudgetWarningContainer, semantic.budgetWarningContainer),
+          greaterThanOrEqualTo(minNormalText),
+        );
+        expect(
+          contrastRatio(semantic.onBudgetOverContainer, semantic.budgetOverContainer),
+          greaterThanOrEqualTo(minNormalText),
+        );
+        expect(
+          contrastRatio(semantic.onExpenseContainer, semantic.expenseContainer),
+          greaterThanOrEqualTo(minNormalText),
+        );
+        expect(
+          contrastRatio(semantic.onIncomeContainer, semantic.incomeContainer),
+          greaterThanOrEqualTo(minNormalText),
+        );
+      });
+
+      test('Category tonal color pairs meet UI component contrast', () {
+        const expectedKeys = [
+          'emerald',
+          'indigo',
+          'amber',
+          'cyan',
+          'blue',
+          'rose',
+          'purple',
+          'teal',
+        ];
+
+        for (final key in expectedKeys) {
+          final lightPair = AppCategoryColors.resolve(key, brightness: Brightness.light);
+          expect(
+            contrastRatio(lightPair.foreground, lightPair.container),
+            greaterThanOrEqualTo(minLargeText),
+            reason: 'Light category $key fails minimum UI contrast',
+          );
+
+          final darkPair = AppCategoryColors.resolve(key, brightness: Brightness.dark);
+          expect(
+            contrastRatio(darkPair.foreground, darkPair.container),
+            greaterThanOrEqualTo(minLargeText),
+            reason: 'Dark category $key fails minimum UI contrast',
+          );
+        }
+      });
+    });
+  });
+}

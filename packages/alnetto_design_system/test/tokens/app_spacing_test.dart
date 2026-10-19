@@ -56,5 +56,37 @@ void main() {
       expect(AppSpacing.gapVSm.width, isNull);
       expect(AppSpacing.gapVSm.height, equals(8));
     });
+
+    test('icon and badge dimension tokens are ordered monotonically', () {
+      expect(AppSpacing.iconXs, equals(14));
+      expect(AppSpacing.iconSm, equals(16));
+      expect(AppSpacing.iconMd, equals(20));
+      expect(AppSpacing.iconLg, equals(22));
+      expect(AppSpacing.iconXl, equals(24));
+      expect(AppSpacing.iconHero, equals(36));
+
+      expect(AppSpacing.iconXs, lessThan(AppSpacing.iconSm));
+      expect(AppSpacing.iconSm, lessThan(AppSpacing.iconMd));
+      expect(AppSpacing.iconMd, lessThan(AppSpacing.iconLg));
+      expect(AppSpacing.iconLg, lessThan(AppSpacing.iconXl));
+      expect(AppSpacing.iconXl, lessThan(AppSpacing.iconHero));
+
+      expect(AppSpacing.badgeMd, equals(36));
+      expect(AppSpacing.badgeLg, equals(44));
+      expect(AppSpacing.badgeHero, equals(72));
+      expect(AppSpacing.badgeMd, lessThan(AppSpacing.badgeLg));
+      expect(AppSpacing.badgeLg, lessThan(AppSpacing.badgeHero));
+    });
+
+    test('border, progress, and layout dimension tokens match Material 3 specifications', () {
+      expect(AppSpacing.borderThin, equals(1));
+      expect(AppSpacing.borderThick, equals(2));
+      expect(AppSpacing.progressThin, equals(4));
+      expect(AppSpacing.progressThick, equals(8));
+      expect(AppSpacing.buttonMinWidth, equals(64));
+      expect(AppSpacing.navigationBarHeight, equals(80));
+      expect(AppSpacing.maxReadableWidth, equals(360));
+      expect(AppSpacing.previewMaxWidth, equals(420));
+    });
   });
 }

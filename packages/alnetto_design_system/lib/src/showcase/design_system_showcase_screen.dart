@@ -1,3 +1,4 @@
+import 'package:alnetto_design_system/src/showcase/showcase_domain_widgets_section.dart';
 import 'package:alnetto_design_system/src/showcase/showcase_sections.dart';
 import 'package:alnetto_design_system/src/theme/app_theme.dart';
 import 'package:alnetto_design_system/src/theme/app_theme_extensions.dart';
@@ -68,6 +69,8 @@ class _DesignSystemShowcaseScreenState extends State<DesignSystemShowcaseScreen>
                 ShowcaseTypographySection(),
                 Divider(height: AppSpacing.xxxl),
                 ShowcaseComponentsSection(),
+                Divider(height: AppSpacing.xxxl),
+                ShowcaseDomainWidgetsSection(),
                 AppSpacing.gapVXxl,
               ],
             ),

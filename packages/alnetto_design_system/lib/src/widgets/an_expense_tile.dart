@@ -46,7 +46,7 @@ class AnExpenseTile extends StatelessWidget {
   /// Periodicity suffix for the amount (e.g. '/ mese').
   final String? periodSuffix;
 
-  /// Descriptive installment status (e.g. 'Rata 28 di 240 pagata' or 'Spesa continuativa').
+  /// Descriptive installment status (e.g. 'Rata 28 di 240 pagata').
   final String? installmentStatusText;
 
   /// Short trailing installment metric (e.g. '12%' or 'Mensile').
@@ -55,10 +55,8 @@ class AnExpenseTile extends StatelessWidget {
   /// Installment completion progress fraction (0.0 to 1.0).
   final double? installmentProgress;
 
-  /// Callback when the card is tapped.
+  /// Callback when the card is tapped or long-pressed.
   final VoidCallback? onTap;
-
-  /// Callback when the card is long pressed.
   final VoidCallback? onLongPress;
 
   /// Custom accessibility label for screen readers.
@@ -74,6 +72,8 @@ class AnExpenseTile extends StatelessWidget {
     final colors = context.categoryColors(categoryColorKey);
     final icon = context.categoryIcon(categoryIconKey);
     final c = context.colors;
+    final isLargeText =
+        MediaQuery.textScalerOf(context).scale(1) >= AppTypography.largeTextScaleThreshold;
     final tagsSuffix = secondaryCategoryLabels.isEmpty
         ? ''
         : ', ${secondaryCategoryLabels.join(', ')}';
@@ -85,6 +85,12 @@ class AnExpenseTile extends StatelessWidget {
             '${expense.isPaused ? ', in pausa' : ''}'
             '${installmentStatusText != null ? ', $installmentStatusText' : ''}';
 
+    final amountWidget = AnAmountText(
+      amount: expense.amount,
+      suffixLabel: periodSuffix,
+      style: context.text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+    );
+
     final cardContent = Padding(
       padding: AppSpacing.insetsCard,
       child: Column(
@@ -92,13 +98,14 @@ class AnExpenseTile extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Row(
+            crossAxisAlignment: isLargeText ? CrossAxisAlignment.start : CrossAxisAlignment.center,
             children: [
               Container(
-                width: 44,
-                height: 44,
+                width: AppSpacing.badgeLg,
+                height: AppSpacing.badgeLg,
                 decoration: BoxDecoration(color: colors.container, borderRadius: AppRadii.brMd),
                 alignment: Alignment.center,
-                child: Icon(icon, color: colors.foreground, size: 22),
+                child: Icon(icon, color: colors.foreground, size: AppSpacing.iconLg),
               ),
               AppSpacing.gapHMd,
               Expanded(
@@ -117,7 +124,11 @@ class AnExpenseTile extends StatelessWidget {
                         ),
                         if (expense.notes != null && expense.notes!.isNotEmpty) ...[
                           AppSpacing.gapHXs,
-                          Icon(Icons.notes_rounded, size: 14, color: c.onSurfaceVariant),
+                          Icon(
+                            Icons.notes_rounded,
+                            size: AppSpacing.iconXs,
+                            color: c.onSurfaceVariant,
+                          ),
                         ],
                       ],
                     ),
@@ -153,15 +164,11 @@ class AnExpenseTile extends StatelessWidget {
                         ],
                       ),
                     ],
+                    if (isLargeText) ...[AppSpacing.gapVSm, amountWidget],
                   ],
                 ),
               ),
-              AppSpacing.gapHMd,
-              AnAmountText(
-                amount: expense.amount,
-                suffixLabel: periodSuffix,
-                style: context.text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-              ),
+              if (!isLargeText) ...[AppSpacing.gapHMd, amountWidget],
             ],
           ),
           if (_hasInstallmentSection) ...[
@@ -210,7 +217,7 @@ class _InstallmentSection extends StatelessWidget {
           borderRadius: AppRadii.brFull,
           child: LinearProgressIndicator(
             value: progress!.clamp(0, 1),
-            minHeight: 4,
+            minHeight: AppSpacing.progressThin,
             backgroundColor: context.colors.surfaceContainerHighest,
             valueColor: AlwaysStoppedAnimation<Color>(colors.foreground),
           ),

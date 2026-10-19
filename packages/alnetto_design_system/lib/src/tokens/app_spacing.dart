@@ -150,4 +150,67 @@ abstract final class AppSpacing {
 
   /// Vertical gap of 48.0 dp.
   static const SizedBox gapVXxxl = SizedBox(height: xxxl);
+
+  // ===========================================================================
+  // ICON SIZE TOKENS (dp)
+  // ===========================================================================
+
+  /// Extra small inline indicator icon size: 14.0 dp (e.g. notes indicator).
+  static const double iconXs = 14;
+
+  /// Small compact action icon size: 16.0 dp (e.g. trailing header button icon).
+  static const double iconSm = 16;
+
+  /// Medium status badge icon size: 20.0 dp (e.g. budget status badge icon).
+  static const double iconMd = 20;
+
+  /// Large category tile icon size: 22.0 dp (e.g. expense category icon).
+  static const double iconLg = 22;
+
+  /// Standard Material 3 toolbar and navigation bar icon size: 24.0 dp.
+  static const double iconXl = 24;
+
+  /// Hero illustration / empty state icon size: 36.0 dp.
+  static const double iconHero = 36;
+
+  // ===========================================================================
+  // CONTAINER & BADGE DIMENSION TOKENS (dp)
+  // ===========================================================================
+
+  /// Medium square icon container size: 36.0 dp (e.g. budget gauge status icon).
+  static const double badgeMd = 36;
+
+  /// Large square category container size: 44.0 dp (e.g. expense tile leading badge).
+  static const double badgeLg = 44;
+
+  /// Circular hero badge size: 72.0 dp (e.g. empty state icon container).
+  static const double badgeHero = 72;
+
+  // ===========================================================================
+  // PROGRESS BAR, BORDER & COMPONENT DIMENSIONS (dp)
+  // ===========================================================================
+
+  /// Standard 1.0 dp hairline border and divider thickness.
+  static const double borderThin = 1;
+
+  /// Focused input border thickness: 2.0 dp.
+  static const double borderThick = 2;
+
+  /// Thin inline progress indicator height: 4.0 dp (e.g. installment progress).
+  static const double progressThin = 4;
+
+  /// Prominent gauge progress bar height: 8.0 dp (e.g. budget gauge bar).
+  static const double progressThick = 8;
+
+  /// Material 3 minimum interactive button width: 64.0 dp.
+  static const double buttonMinWidth = 64;
+
+  /// Material 3 standard bottom navigation bar height: 80.0 dp.
+  static const double navigationBarHeight = 80;
+
+  /// Maximum readable text width for centered descriptions and empty states: 360.0 dp.
+  static const double maxReadableWidth = 360;
+
+  /// Default mobile viewport max width for isolated widget previews: 420.0 dp.
+  static const double previewMaxWidth = 420;
 }

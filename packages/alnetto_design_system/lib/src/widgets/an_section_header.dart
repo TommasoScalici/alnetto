@@ -139,7 +139,11 @@ class _ActionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (icon != null) {
-      return TextButton.icon(onPressed: onPressed, icon: Icon(icon, size: 16), label: Text(label));
+      return TextButton.icon(
+        onPressed: onPressed,
+        icon: Icon(icon, size: AppSpacing.iconSm),
+        label: Text(label),
+      );
     }
 
     return TextButton(onPressed: onPressed, child: Text(label));

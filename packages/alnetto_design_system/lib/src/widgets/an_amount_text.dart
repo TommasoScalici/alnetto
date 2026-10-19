@@ -104,33 +104,37 @@ class AnAmountText extends StatelessWidget {
         semanticsLabel ??
         CurrencyFormatter.formatSemantics(amount, locale: locale, unitSuffix: suffixLabel);
 
-    final Widget content;
-    if (emphasizeIntegerPart) {
-      content = _buildEmphasized(context, baseStyle);
-    } else {
-      content = _buildStandard(context, baseStyle);
-    }
+    final content = emphasizeIntegerPart
+        ? _EmphasizedAmountText(parent: this, baseStyle: baseStyle)
+        : _StandardAmountText(parent: this, baseStyle: baseStyle);
 
     return Semantics(label: effectiveSemantics, excludeSemantics: true, child: content);
   }
+}
 
-  Widget _buildStandard(BuildContext context, TextStyle? baseStyle) {
+class _StandardAmountText extends StatelessWidget {
+  const new({required this.parent, required this.baseStyle});
+
+  final AnAmountText parent;
+  final TextStyle? baseStyle;
+
+  @override
+  Widget build(BuildContext context) {
     final formatted = CurrencyFormatter.format(
-      amount,
-      locale: locale,
-      includeSymbol: includeSymbol,
-      compact: compact,
+      parent.amount,
+      locale: parent.locale,
+      includeSymbol: parent.includeSymbol,
+      compact: parent.compact,
     );
-
     final effectiveStyle = baseStyle?.tabular;
 
-    if (suffixLabel == null || suffixLabel!.trim().isEmpty) {
+    if (parent.suffixLabel == null || parent.suffixLabel!.trim().isEmpty) {
       return Text(
         formatted,
         style: effectiveStyle,
-        textAlign: textAlign,
-        overflow: overflow,
-        maxLines: maxLines,
+        textAlign: parent.textAlign,
+        overflow: parent.overflow,
+        maxLines: parent.maxLines,
       );
     }
 
@@ -141,65 +145,63 @@ class AnAmountText extends StatelessWidget {
         style: effectiveStyle,
         children: [
           TextSpan(text: formatted),
-          TextSpan(text: ' $suffixLabel', style: suffixStyle),
+          TextSpan(text: ' ${parent.suffixLabel}', style: suffixStyle),
         ],
       ),
-      textAlign: textAlign,
-      overflow: overflow,
-      maxLines: maxLines,
+      textAlign: parent.textAlign,
+      overflow: parent.overflow,
+      maxLines: parent.maxLines,
     );
   }
+}
 
-  Widget _buildEmphasized(BuildContext context, TextStyle? baseStyle) {
+class _EmphasizedAmountText extends StatelessWidget {
+  const new({required this.parent, required this.baseStyle});
+
+  final AnAmountText parent;
+  final TextStyle? baseStyle;
+
+  @override
+  Widget build(BuildContext context) {
     final parts = CurrencyFormatter.splitParts(
-      amount,
-      locale: locale,
-      includeSymbol: includeSymbol,
+      parent.amount,
+      locale: parent.locale,
+      includeSymbol: parent.includeSymbol,
     );
 
     final integerStyle = baseStyle?.copyWith(fontWeight: FontWeight.w700).tabular;
-
-    final baseFontSize = baseStyle?.fontSize ?? 28;
-    final decimalFontSize = baseFontSize * 0.62;
+    final baseFontSize = baseStyle?.fontSize ?? AppTypography.headlineMedium.fontSize!;
+    final decimalFontSize = baseFontSize * AppTypography.emphasizedDecimalScale;
 
     final decimalStyle = baseStyle
         ?.copyWith(
           fontSize: decimalFontSize,
           fontWeight: FontWeight.w500,
-          color: color ?? context.colors.onSurfaceVariant,
+          color: parent.color ?? context.colors.onSurfaceVariant,
         )
         .tabular;
 
-    final spans = <InlineSpan>[];
-
-    if (parts.prefix.isNotEmpty) {
-      spans.add(TextSpan(text: parts.prefix, style: integerStyle));
-    }
-
-    spans.add(TextSpan(text: parts.integerPart, style: integerStyle));
-
-    if (parts.decimalPart != null) {
-      spans.add(TextSpan(text: parts.decimalPart, style: decimalStyle));
-    }
-
-    if (parts.suffix.isNotEmpty) {
-      spans.add(TextSpan(text: parts.suffix, style: integerStyle));
-    }
-
-    if (suffixLabel != null && suffixLabel!.trim().isNotEmpty) {
-      final labelStyle = baseStyle?.copyWith(
-        fontSize: decimalFontSize,
-        fontWeight: FontWeight.w400,
-        color: context.colors.onSurfaceVariant,
-      );
-      spans.add(TextSpan(text: ' $suffixLabel', style: labelStyle));
-    }
+    final spans = <InlineSpan>[
+      if (parts.prefix.isNotEmpty) TextSpan(text: parts.prefix, style: integerStyle),
+      TextSpan(text: parts.integerPart, style: integerStyle),
+      if (parts.decimalPart != null) TextSpan(text: parts.decimalPart, style: decimalStyle),
+      if (parts.suffix.isNotEmpty) TextSpan(text: parts.suffix, style: integerStyle),
+      if (parent.suffixLabel != null && parent.suffixLabel!.trim().isNotEmpty)
+        TextSpan(
+          text: ' ${parent.suffixLabel}',
+          style: baseStyle?.copyWith(
+            fontSize: decimalFontSize,
+            fontWeight: FontWeight.w400,
+            color: context.colors.onSurfaceVariant,
+          ),
+        ),
+    ];
 
     return Text.rich(
       TextSpan(children: spans),
-      textAlign: textAlign,
-      overflow: overflow,
-      maxLines: maxLines,
+      textAlign: parent.textAlign,
+      overflow: parent.overflow,
+      maxLines: parent.maxLines,
     );
   }
 }

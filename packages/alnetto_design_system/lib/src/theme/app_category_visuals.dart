@@ -157,67 +157,23 @@ abstract final class AppCategoryColors {
   /// Resolves [colorKey] into a tonal [CategoryColorPair] for the given [brightness].
   static CategoryColorPair resolve(String? colorKey, {required Brightness brightness}) {
     final isDark = brightness == Brightness.dark;
-    final normalized = colorKey?.trim().toLowerCase();
-
-    return switch (normalized) {
-      'emerald' || 'green' => CategoryColorPair(
-        foreground: isDark ? AppPalette.categoryEmeraldDark : AppPalette.categoryEmeraldLight,
-        container: isDark
-            ? AppPalette.categoryEmeraldDarkContainer
-            : AppPalette.categoryEmeraldLightContainer,
-      ),
-      'indigo' => CategoryColorPair(
-        foreground: isDark ? AppPalette.categoryIndigoDark : AppPalette.categoryIndigoLight,
-        container: isDark
-            ? AppPalette.categoryIndigoDarkContainer
-            : AppPalette.categoryIndigoLightContainer,
-      ),
-      'amber' || 'orange' || 'gold' => CategoryColorPair(
-        foreground: isDark ? AppPalette.categoryAmberDark : AppPalette.categoryAmberLight,
-        container: isDark
-            ? AppPalette.categoryAmberDarkContainer
-            : AppPalette.categoryAmberLightContainer,
-      ),
-      'cyan' => CategoryColorPair(
-        foreground: isDark ? AppPalette.categoryCyanDark : AppPalette.categoryCyanLight,
-        container: isDark
-            ? AppPalette.categoryCyanDarkContainer
-            : AppPalette.categoryCyanLightContainer,
-      ),
-      'blue' || 'primary' => CategoryColorPair(
-        foreground: isDark ? AppPalette.categoryBlueDark : AppPalette.categoryBlueLight,
-        container: isDark
-            ? AppPalette.categoryBlueDarkContainer
-            : AppPalette.categoryBlueLightContainer,
-      ),
-      'rose' || 'red' => CategoryColorPair(
-        foreground: isDark ? AppPalette.categoryRoseDark : AppPalette.categoryRoseLight,
-        container: isDark
-            ? AppPalette.categoryRoseDarkContainer
-            : AppPalette.categoryRoseLightContainer,
-      ),
-      'purple' => CategoryColorPair(
-        foreground: isDark ? AppPalette.categoryPurpleDark : AppPalette.categoryPurpleLight,
-        container: isDark
-            ? AppPalette.categoryPurpleDarkContainer
-            : AppPalette.categoryPurpleLightContainer,
-      ),
-      'teal' => CategoryColorPair(
-        foreground: isDark ? AppPalette.categoryTealDark : AppPalette.categoryTealLight,
-        container: isDark
-            ? AppPalette.categoryTealDarkContainer
-            : AppPalette.categoryTealLightContainer,
-      ),
-      _ => CategoryColorPair(
-        foreground: isDark ? AppPalette.darkSecondary : AppPalette.lightSecondary,
-        container: isDark ? AppPalette.darkSecondaryContainer : AppPalette.lightSecondaryContainer,
-      ),
-    };
+    return fromSemanticColors(
+      isDark ? AppSemanticColors.dark : AppSemanticColors.light,
+      colorKey,
+      brightness: brightness,
+    );
   }
 
   /// Resolves [colorKey] dynamically from the active [AppSemanticColors] extension.
-  static CategoryColorPair fromSemanticColors(AppSemanticColors semantic, String? colorKey) {
+  static CategoryColorPair fromSemanticColors(
+    AppSemanticColors semantic,
+    String? colorKey, {
+    Brightness? brightness,
+  }) {
     final normalized = colorKey?.trim().toLowerCase();
+    final isDark = (brightness != null)
+        ? brightness == Brightness.dark
+        : identical(semantic, AppSemanticColors.dark);
 
     return switch (normalized) {
       'emerald' || 'green' => CategoryColorPair(
@@ -253,19 +209,20 @@ abstract final class AppCategoryColors {
         container: semantic.categoryTealContainer,
       ),
       _ => CategoryColorPair(
-        foreground: semantic.categoryIndigo,
-        container: semantic.categoryIndigoContainer,
+        foreground: isDark ? AppPalette.darkSecondary : AppPalette.lightSecondary,
+        container: isDark ? AppPalette.darkSecondaryContainer : AppPalette.lightSecondaryContainer,
       ),
     };
   }
 
   /// Resolves [colorKey] from [BuildContext] respecting the active theme.
   static CategoryColorPair fromContext(BuildContext context, String? colorKey) {
-    final semantic = Theme.of(context).extension<AppSemanticColors>();
+    final theme = Theme.of(context);
+    final semantic = theme.extension<AppSemanticColors>();
     if (semantic != null) {
-      return fromSemanticColors(semantic, colorKey);
+      return fromSemanticColors(semantic, colorKey, brightness: theme.brightness);
     }
-    return resolve(colorKey, brightness: Theme.of(context).brightness);
+    return resolve(colorKey, brightness: theme.brightness);
   }
 
   /// All canonical category color keys.

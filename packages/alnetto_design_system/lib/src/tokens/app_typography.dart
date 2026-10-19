@@ -25,6 +25,12 @@ abstract final class AppTypography {
   /// Package containing the bundled font assets.
   static const String fontPackage = 'alnetto_design_system';
 
+  /// Relative font size multiplier for fractional decimals in hero amounts (62%).
+  static const double emphasizedDecimalScale = 0.62;
+
+  /// Text scale factor threshold (1.5x) above which horizontal rows adapt to stacked layouts.
+  static const double largeTextScaleThreshold = 1.5;
+
   // ===========================================================================
   // DISPLAY STYLES (Short, high-emphasis text)
   // ===========================================================================

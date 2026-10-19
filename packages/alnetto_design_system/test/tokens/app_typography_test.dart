@@ -4,9 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('AppTypography', () {
-    test('font family and package constants match design system assets', () {
+    test('font family, package, and scale threshold constants match design system specs', () {
       expect(AppTypography.fontFamily, equals('PlusJakartaSans'));
       expect(AppTypography.fontPackage, equals('alnetto_design_system'));
+      expect(AppTypography.emphasizedDecimalScale, equals(0.62));
+      expect(AppTypography.largeTextScaleThreshold, equals(1.5));
     });
 
     test('display styles are correctly configured', () {

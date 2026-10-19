@@ -35,7 +35,7 @@ abstract final class AppTheme {
       displayColor: colorScheme.onSurface,
     );
 
-    const buttonMinSize = Size(64, AppSpacing.minTouchTarget);
+    const buttonMinSize = Size(AppSpacing.buttonMinWidth, AppSpacing.minTouchTarget);
 
     return ThemeData(
       useMaterial3: true,
@@ -110,7 +110,7 @@ abstract final class AppTheme {
         backgroundColor: colorScheme.surfaceContainer,
         indicatorColor: colorScheme.secondaryContainer,
         elevation: 0,
-        height: 80,
+        height: AppSpacing.navigationBarHeight,
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final isSelected = states.contains(WidgetState.selected);
           return AppTypography.labelMedium.copyWith(
@@ -122,7 +122,7 @@ abstract final class AppTheme {
           final isSelected = states.contains(WidgetState.selected);
           return IconThemeData(
             color: isSelected ? colorScheme.onSecondaryContainer : colorScheme.onSurfaceVariant,
-            size: 24,
+            size: AppSpacing.iconXl,
           );
         }),
       ),
@@ -162,7 +162,7 @@ abstract final class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: AppRadii.brMd,
-          borderSide: BorderSide(color: colorScheme.primary, width: 2),
+          borderSide: BorderSide(color: colorScheme.primary, width: AppSpacing.borderThick),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: AppRadii.brMd,
@@ -170,7 +170,7 @@ abstract final class AppTheme {
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: AppRadii.brMd,
-          borderSide: BorderSide(color: colorScheme.error, width: 2),
+          borderSide: BorderSide(color: colorScheme.error, width: AppSpacing.borderThick),
         ),
         hintStyle: AppTypography.bodyLarge.copyWith(
           color: colorScheme.onSurfaceVariant.withValues(alpha: AppOpacity.secondary),
@@ -178,7 +178,11 @@ abstract final class AppTheme {
       ),
 
       // --- Divider Theme ---
-      dividerTheme: DividerThemeData(color: colorScheme.outlineVariant, thickness: 1, space: 1),
+      dividerTheme: DividerThemeData(
+        color: colorScheme.outlineVariant,
+        thickness: AppSpacing.borderThin,
+        space: AppSpacing.borderThin,
+      ),
 
       // --- Chip Theme ---
       chipTheme: ChipThemeData(

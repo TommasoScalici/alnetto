@@ -63,7 +63,7 @@ class AnEmptyState extends StatelessWidget {
 
     final content = Center(
       child: Padding(
-        padding: padding ?? const EdgeInsets.all(AppSpacing.xl),
+        padding: padding ?? AppSpacing.insetsXl,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
@@ -77,7 +77,7 @@ class AnEmptyState extends StatelessWidget {
             ),
             AppSpacing.gapVSm,
             ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 360),
+              constraints: const BoxConstraints(maxWidth: AppSpacing.maxReadableWidth),
               child: Text(
                 description,
                 style: textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
@@ -114,11 +114,11 @@ class _EmptyStateIconBadge extends StatelessWidget {
     final colors = context.colors;
 
     return Container(
-      width: 72,
-      height: 72,
+      width: AppSpacing.badgeHero,
+      height: AppSpacing.badgeHero,
       decoration: BoxDecoration(color: colors.primaryContainer, borderRadius: AppRadii.brFull),
       alignment: Alignment.center,
-      child: Icon(icon, size: 36, color: colors.onPrimaryContainer),
+      child: Icon(icon, size: AppSpacing.iconHero, color: colors.onPrimaryContainer),
     );
   }
 }

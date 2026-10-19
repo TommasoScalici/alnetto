@@ -71,11 +71,14 @@ class AnBudgetGauge extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        _buildHeaderRow(context, visual),
+        _GaugeHeaderRow(visual: visual, statusTitle: statusTitle, statusSubtitle: statusSubtitle),
         if (showProgress) ...[
           AppSpacing.gapVMd,
-          _buildProgressBar(context, visual, ratio),
-          if (_hasMetrics) ...[AppSpacing.gapVSm, _buildMetricsRow(context)],
+          _GaugeProgressBar(visual: visual, targetRatio: ratio),
+          if (_hasMetrics) ...[
+            AppSpacing.gapVSm,
+            _GaugeMetricsRow(progressLabel: progressLabel, progressValueText: progressValueText),
+          ],
         ],
       ],
     );
@@ -91,15 +94,33 @@ class AnBudgetGauge extends StatelessWidget {
       (progressLabel != null && progressLabel!.trim().isNotEmpty) ||
       (progressValueText != null && progressValueText!.trim().isNotEmpty);
 
-  Widget _buildHeaderRow(BuildContext context, BudgetStatusVisual visual) {
+  static double _calculateRatio(BudgetStatus status) {
+    return switch (status) {
+      UnderBudget(:final totalExpenses, :final budgetLimit) =>
+        budgetLimit.isZero ? 0.0 : totalExpenses.minorUnits / budgetLimit.minorUnits,
+      NearLimit(:final committedRatio) => committedRatio,
+      OverBudget() => 1.0,
+    };
+  }
+}
+
+class _GaugeHeaderRow extends StatelessWidget {
+  const new({required this.visual, required this.statusTitle, required this.statusSubtitle});
+
+  final BudgetStatusVisual visual;
+  final String statusTitle;
+  final String statusSubtitle;
+
+  @override
+  Widget build(BuildContext context) {
     return Row(
       children: [
         Container(
-          width: 36,
-          height: 36,
+          width: AppSpacing.badgeMd,
+          height: AppSpacing.badgeMd,
           decoration: BoxDecoration(color: visual.container, borderRadius: AppRadii.brMd),
           alignment: Alignment.center,
-          child: Icon(visual.icon, color: visual.foreground, size: 20),
+          child: Icon(visual.icon, color: visual.foreground, size: AppSpacing.iconMd),
         ),
         AppSpacing.gapHMd,
         Expanded(
@@ -120,17 +141,23 @@ class AnBudgetGauge extends StatelessWidget {
       ],
     );
   }
+}
 
-  Widget _buildProgressBar(BuildContext context, BudgetStatusVisual visual, double targetRatio) {
+class _GaugeProgressBar extends StatelessWidget {
+  const new({required this.visual, required this.targetRatio});
+
+  final BudgetStatusVisual visual;
+  final double targetRatio;
+
+  @override
+  Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final totalWidth = constraints.maxWidth;
-
         return ClipRRect(
           borderRadius: AppRadii.brFull,
           child: Container(
-            height: 8,
-            width: totalWidth,
+            height: AppSpacing.progressThick,
+            width: constraints.maxWidth,
             color: context.colors.surfaceContainerHighest,
             child: TweenAnimationBuilder<double>(
               tween: Tween<double>(begin: 0, end: targetRatio),
@@ -156,8 +183,16 @@ class AnBudgetGauge extends StatelessWidget {
       },
     );
   }
+}
 
-  Widget _buildMetricsRow(BuildContext context) {
+class _GaugeMetricsRow extends StatelessWidget {
+  const new({this.progressLabel, this.progressValueText});
+
+  final String? progressLabel;
+  final String? progressValueText;
+
+  @override
+  Widget build(BuildContext context) {
     return SizedBox(
       width: double.infinity,
       child: Wrap(
@@ -179,14 +214,5 @@ class AnBudgetGauge extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  double _calculateRatio(BudgetStatus status) {
-    return switch (status) {
-      UnderBudget(:final totalExpenses, :final budgetLimit) =>
-        budgetLimit.isZero ? 0.0 : totalExpenses.minorUnits / budgetLimit.minorUnits,
-      NearLimit(:final committedRatio) => committedRatio,
-      OverBudget() => 1.0,
-    };
   }
 }
