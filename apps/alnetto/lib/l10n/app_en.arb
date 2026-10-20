@@ -4,6 +4,188 @@
   "@appTitle": {
     "description": "Main application title displayed on the home screen"
   },
+  "dashboardAddFirstExpenseAction": "Add first expense",
+  "@dashboardAddFirstExpenseAction": {
+    "description": "Button to create the first expense from the empty state"
+  },
+  "dashboardBudgetGaugeTitle": "Monthly budget",
+  "@dashboardBudgetGaugeTitle": {
+    "description": "Primary title displayed inside AnBudgetGauge"
+  },
+  "dashboardBudgetProgressLabel": "Committed",
+  "@dashboardBudgetProgressLabel": {
+    "description": "Label preceding spent/budget ratio in progress bar"
+  },
+  "dashboardBudgetStatusNear": "Warning: near limit ({remaining} remaining)",
+  "@dashboardBudgetStatusNear": {
+    "description": "Subtitle for budget status in NearLimit state (over 85%)",
+    "placeholders": {
+      "remaining": {
+        "type": "String",
+        "example": "€45.00"
+      }
+    }
+  },
+  "dashboardBudgetStatusOver": "Over budget by {excess}",
+  "@dashboardBudgetStatusOver": {
+    "description": "Subtitle for budget status in OverBudget state with excess",
+    "placeholders": {
+      "excess": {
+        "type": "String",
+        "example": "€120.00"
+      }
+    }
+  },
+  "dashboardBudgetStatusUnder": "On track ({remaining} remaining)",
+  "@dashboardBudgetStatusUnder": {
+    "description": "Subtitle for budget status in UnderBudget state with remaining margin",
+    "placeholders": {
+      "remaining": {
+        "type": "String",
+        "example": "€350.00"
+      }
+    }
+  },
+  "dashboardDebitedThisMonthLabel": "Already debited",
+  "@dashboardDebitedThisMonthLabel": {
+    "description": "Label for amount of expenses already due and debited this month"
+  },
+  "dashboardDueDateFormatted": "Due on {date}",
+  "@dashboardDueDateFormatted": {
+    "description": "Date of next payment for a recurring expense",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Jun 15"
+      }
+    }
+  },
+  "dashboardDueDateToday": "Today",
+  "@dashboardDueDateToday": {
+    "description": "Indicator for an expense due today"
+  },
+  "dashboardDueDateTomorrow": "Tomorrow",
+  "@dashboardDueDateTomorrow": {
+    "description": "Indicator for an expense due tomorrow"
+  },
+  "dashboardEmptyExpensesDescription": "Add your recurring subscriptions, bills, and fixed expenses to track your net income.",
+  "@dashboardEmptyExpensesDescription": {
+    "description": "Description of empty expenses state encouraging user to add one"
+  },
+  "dashboardEmptyExpensesTitle": "No expenses recorded",
+  "@dashboardEmptyExpensesTitle": {
+    "description": "Title of empty state when no expenses exist"
+  },
+  "dashboardErrorRetryAction": "Reload",
+  "@dashboardErrorRetryAction": {
+    "description": "Button to retry loading dashboard data"
+  },
+  "dashboardErrorTitle": "Unable to load dashboard",
+  "@dashboardErrorTitle": {
+    "description": "Title shown when dashboard data fails to load asynchronously"
+  },
+  "dashboardInstallmentProgress": "Installment {completed} of {total}",
+  "@dashboardInstallmentProgress": {
+    "description": "Installment plan progress for expenses with a defined end date",
+    "placeholders": {
+      "completed": {
+        "type": "int",
+        "example": "12"
+      },
+      "total": {
+        "type": "int",
+        "example": "24"
+      }
+    }
+  },
+  "dashboardMonthlyTotalLabel": "Monthly recurring total",
+  "@dashboardMonthlyTotalLabel": {
+    "description": "Label for normalized monthly total recurring costs in summary card"
+  },
+  "dashboardNewExpenseFab": "New expense",
+  "@dashboardNewExpenseFab": {
+    "description": "Floating Action Button label to create a new expense"
+  },
+  "dashboardNoBudgetDescription": "Set a monthly limit to keep your recurring expenses under control.",
+  "@dashboardNoBudgetDescription": {
+    "description": "Description of promotional banner inviting user to set a monthly budget"
+  },
+  "dashboardNoBudgetTitle": "No budget set",
+  "@dashboardNoBudgetTitle": {
+    "description": "Title of promotional banner when no monthly budget is configured"
+  },
+  "dashboardPeriodSuffixEveryNMonths": "/ {months}m",
+  "@dashboardPeriodSuffixEveryNMonths": {
+    "description": "Periodicity suffix for multi-month recurring expense",
+    "placeholders": {
+      "months": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "dashboardPeriodSuffixMonthly": "/ month",
+  "@dashboardPeriodSuffixMonthly": {
+    "description": "Periodicity suffix for monthly expense"
+  },
+  "dashboardPeriodSuffixWeekly": "/ week",
+  "@dashboardPeriodSuffixWeekly": {
+    "description": "Periodicity suffix for weekly expense"
+  },
+  "dashboardPeriodSuffixYearly": "/ year",
+  "@dashboardPeriodSuffixYearly": {
+    "description": "Periodicity suffix for yearly expense"
+  },
+  "dashboardRemainingThisMonthLabel": "Remaining to debit",
+  "@dashboardRemainingThisMonthLabel": {
+    "description": "Label for amount of expenses still pending debit this month"
+  },
+  "dashboardSetBudgetAction": "Set budget",
+  "@dashboardSetBudgetAction": {
+    "description": "Action button to open monthly budget setup modal"
+  },
+  "dashboardSetBudgetAmountLabel": "Monthly budget amount (€)",
+  "@dashboardSetBudgetAmountLabel": {
+    "description": "Text field label for monthly budget amount"
+  },
+  "dashboardSetBudgetCancelAction": "Cancel",
+  "@dashboardSetBudgetCancelAction": {
+    "description": "Button to cancel and close budget dialog without saving"
+  },
+  "dashboardSetBudgetDialogDescription": "Define your preferred monthly limit for recurring expenses.",
+  "@dashboardSetBudgetDialogDescription": {
+    "description": "Guiding description inside the monthly budget dialog"
+  },
+  "dashboardSetBudgetDialogTitle": "Set monthly budget",
+  "@dashboardSetBudgetDialogTitle": {
+    "description": "Modal dialog title for configuring monthly budget limit"
+  },
+  "dashboardSetBudgetInvalidAmount": "Enter a valid amount greater than zero.",
+  "@dashboardSetBudgetInvalidAmount": {
+    "description": "Validation message when entered amount is invalid or non-positive"
+  },
+  "dashboardSetBudgetSaveAction": "Save budget",
+  "@dashboardSetBudgetSaveAction": {
+    "description": "Confirmation button to save configured budget"
+  },
+  "dashboardUpcomingCount": "{count, plural, =0{No expenses} =1{1 expense} other{{count} expenses}}",
+  "@dashboardUpcomingCount": {
+    "description": "Counter badge for number of upcoming recurring expenses",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "dashboardUpcomingTitle": "Upcoming payments",
+  "@dashboardUpcomingTitle": {
+    "description": "Title for upcoming payments section"
+  },
+  "dashboardViewAllExpensesAction": "View all",
+  "@dashboardViewAllExpensesAction": {
+    "description": "Action button to navigate to full expenses list"
+  },
   "failureCategoryInUse": "Cannot delete category: it is associated with one or more expenses.",
   "@failureCategoryInUse": {
     "description": "Error message shown when attempting to delete a category that is still in use"

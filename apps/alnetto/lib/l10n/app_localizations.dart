@@ -99,6 +99,210 @@ abstract class AppLocalizations {
   /// **'AlNetto'**
   String get appTitle;
 
+  /// Pulsante per creare la prima spesa dallo stato vuoto
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi prima spesa'**
+  String get dashboardAddFirstExpenseAction;
+
+  /// Titolo primario visualizzato all'interno del widget AnBudgetGauge
+  ///
+  /// In it, this message translates to:
+  /// **'Budget mensile'**
+  String get dashboardBudgetGaugeTitle;
+
+  /// Etichetta che precede il rapporto speso/budget nella barra di avanzamento
+  ///
+  /// In it, this message translates to:
+  /// **'Impegnato'**
+  String get dashboardBudgetProgressLabel;
+
+  /// Sottotitolo per budget nello stato NearLimit (oltre 85%)
+  ///
+  /// In it, this message translates to:
+  /// **'Attenzione: vicino al limite ({remaining} rimanenti)'**
+  String dashboardBudgetStatusNear(String remaining);
+
+  /// Sottotitolo per budget nello stato OverBudget con eccedenza
+  ///
+  /// In it, this message translates to:
+  /// **'Sforato di {excess}'**
+  String dashboardBudgetStatusOver(String excess);
+
+  /// Sottotitolo per budget nello stato UnderBudget con margine rimanente
+  ///
+  /// In it, this message translates to:
+  /// **'Nei limiti ({remaining} rimanenti)'**
+  String dashboardBudgetStatusUnder(String remaining);
+
+  /// Etichetta per l'importo delle spese già scadute e addebitate nel mese corrente
+  ///
+  /// In it, this message translates to:
+  /// **'Già addebitati'**
+  String get dashboardDebitedThisMonthLabel;
+
+  /// Data del prossimo addebito per una spesa ricorrente
+  ///
+  /// In it, this message translates to:
+  /// **'Addebito il {date}'**
+  String dashboardDueDateFormatted(String date);
+
+  /// Indicatore per una spesa con scadenza oggi
+  ///
+  /// In it, this message translates to:
+  /// **'Oggi'**
+  String get dashboardDueDateToday;
+
+  /// Indicatore per una spesa con scadenza domani
+  ///
+  /// In it, this message translates to:
+  /// **'Domani'**
+  String get dashboardDueDateTomorrow;
+
+  /// Descrizione dello stato vuoto delle spese con invito all'inserimento
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi le tue spese fisse, bollette e abbonamenti per calcolare il tuo netto mensile.'**
+  String get dashboardEmptyExpensesDescription;
+
+  /// Titolo dello stato vuoto quando non vi sono spese memorizzate
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna spesa registrata'**
+  String get dashboardEmptyExpensesTitle;
+
+  /// Pulsante per tentare nuovamente il caricamento dei dati della dashboard
+  ///
+  /// In it, this message translates to:
+  /// **'Ricarica'**
+  String get dashboardErrorRetryAction;
+
+  /// Titolo mostrato in caso di errore asincrono di caricamento della dashboard
+  ///
+  /// In it, this message translates to:
+  /// **'Impossibile caricare la dashboard'**
+  String get dashboardErrorTitle;
+
+  /// Avanzamento del piano rateale per spese con scadenza definita
+  ///
+  /// In it, this message translates to:
+  /// **'Rata {completed} di {total}'**
+  String dashboardInstallmentProgress(int completed, int total);
+
+  /// Etichetta per il totale mensile normalizzato delle uscite fisse nella card di riepilogo
+  ///
+  /// In it, this message translates to:
+  /// **'Totale uscite fisse mensili'**
+  String get dashboardMonthlyTotalLabel;
+
+  /// Etichetta del Floating Action Button per creare una nuova spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Nuova spesa'**
+  String get dashboardNewExpenseFab;
+
+  /// Descrizione del banner che invita l'utente a impostare un budget
+  ///
+  /// In it, this message translates to:
+  /// **'Imposta una soglia mensile per tenere sotto controllo le tue uscite ricorrenti al netto.'**
+  String get dashboardNoBudgetDescription;
+
+  /// Titolo del banner promozionale che invita a configurare un budget mensile
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun budget impostato'**
+  String get dashboardNoBudgetTitle;
+
+  /// Suffisso di periodicità per importo spesa con intervallo plurimensile
+  ///
+  /// In it, this message translates to:
+  /// **'/ {months}m'**
+  String dashboardPeriodSuffixEveryNMonths(int months);
+
+  /// Suffisso di periodicità per importo spesa mensile
+  ///
+  /// In it, this message translates to:
+  /// **'/ mese'**
+  String get dashboardPeriodSuffixMonthly;
+
+  /// Suffisso di periodicità per importo spesa settimanale
+  ///
+  /// In it, this message translates to:
+  /// **'/ sett'**
+  String get dashboardPeriodSuffixWeekly;
+
+  /// Suffisso di periodicità per importo spesa annuale
+  ///
+  /// In it, this message translates to:
+  /// **'/ anno'**
+  String get dashboardPeriodSuffixYearly;
+
+  /// Etichetta per l'importo delle spese ancora pendenti di addebito nel mese corrente
+  ///
+  /// In it, this message translates to:
+  /// **'Ancora da addebitare'**
+  String get dashboardRemainingThisMonthLabel;
+
+  /// Pulsante di azione per aprire la finestra di impostazione del budget
+  ///
+  /// In it, this message translates to:
+  /// **'Imposta budget'**
+  String get dashboardSetBudgetAction;
+
+  /// Etichetta del campo di testo per l'importo del budget
+  ///
+  /// In it, this message translates to:
+  /// **'Importo budget mensile (€)'**
+  String get dashboardSetBudgetAmountLabel;
+
+  /// Pulsante per chiudere il dialogo del budget senza salvare
+  ///
+  /// In it, this message translates to:
+  /// **'Annulla'**
+  String get dashboardSetBudgetCancelAction;
+
+  /// Descrizione guida all'interno del dialogo di impostazione del budget
+  ///
+  /// In it, this message translates to:
+  /// **'Definisci la soglia massima mensile desiderata per le tue spese ricorrenti.'**
+  String get dashboardSetBudgetDialogDescription;
+
+  /// Titolo del dialogo modale per impostare il limite del budget
+  ///
+  /// In it, this message translates to:
+  /// **'Imposta budget mensile'**
+  String get dashboardSetBudgetDialogTitle;
+
+  /// Messaggio di validazione quando l'importo inserito non è valido o minore o uguale a zero
+  ///
+  /// In it, this message translates to:
+  /// **'Inserisci un importo valido maggiore di zero.'**
+  String get dashboardSetBudgetInvalidAmount;
+
+  /// Pulsante di conferma per salvare il budget impostato
+  ///
+  /// In it, this message translates to:
+  /// **'Salva budget'**
+  String get dashboardSetBudgetSaveAction;
+
+  /// Badge contatore del numero di spese ricorrenti in scadenza
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =0{Nessuna spesa} =1{1 spesa} other{{count} spese}}'**
+  String dashboardUpcomingCount(int count);
+
+  /// Titolo della sezione delle prossime spese in scadenza
+  ///
+  /// In it, this message translates to:
+  /// **'Prossime scadenze'**
+  String get dashboardUpcomingTitle;
+
+  /// Pulsante per visualizzare l'elenco completo di tutte le spese
+  ///
+  /// In it, this message translates to:
+  /// **'Vedi tutte'**
+  String get dashboardViewAllExpensesAction;
+
   /// Messaggio di errore mostrato quando si tenta di eliminare una categoria ancora in uso
   ///
   /// In it, this message translates to:

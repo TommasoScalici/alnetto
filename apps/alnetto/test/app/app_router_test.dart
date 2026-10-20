@@ -16,6 +16,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../helpers/pump_alnetto.dart';
+
 void main() {
   group('App Router & Shell Navigation Tests', () {
     late AlNettoDataStore inMemoryStore;
@@ -28,18 +30,14 @@ void main() {
       await inMemoryStore.close();
     });
 
-    Widget createTestApp({List<Override> overrides = const []}) {
-      return ProviderScope(
-        overrides: [dataStoreProvider.overrideWithValue(inMemoryStore), ...overrides],
-        child: const AlNettoApp(locale: Locale('it')),
-      );
+    Future<void> pumpTestApp(WidgetTester tester, {List<Override> overrides = const []}) async {
+      await tester.pumpAlNetto(store: inMemoryStore, overrides: overrides);
     }
 
     testWidgets('initial location defaults to /dashboard and renders DashboardScreen', (
       tester,
     ) async {
-      await tester.pumpWidget(createTestApp());
-      await tester.pumpAndSettle();
+      await pumpTestApp(tester);
 
       expect(find.byType(DashboardScreen), findsOneWidget);
       expect(find.text('Dashboard'), findsWidgets);
@@ -47,8 +45,7 @@ void main() {
     });
 
     testWidgets('switches branches via bottom NavigationBar', (tester) async {
-      await tester.pumpWidget(createTestApp());
-      await tester.pumpAndSettle();
+      await pumpTestApp(tester);
 
       // Tap 'Spese'
       await tester.tap(find.text('Spese'));
@@ -72,8 +69,7 @@ void main() {
     });
 
     testWidgets('navigates to Settings sub-routes: Design System and Categories', (tester) async {
-      await tester.pumpWidget(createTestApp());
-      await tester.pumpAndSettle();
+      await pumpTestApp(tester);
 
       // Go to Settings tab
       await tester.tap(find.text('Impostazioni'));

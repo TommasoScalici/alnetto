@@ -13,6 +13,132 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'AlNetto';
 
   @override
+  String get dashboardAddFirstExpenseAction => 'Add first expense';
+
+  @override
+  String get dashboardBudgetGaugeTitle => 'Monthly budget';
+
+  @override
+  String get dashboardBudgetProgressLabel => 'Committed';
+
+  @override
+  String dashboardBudgetStatusNear(String remaining) {
+    return 'Warning: near limit ($remaining remaining)';
+  }
+
+  @override
+  String dashboardBudgetStatusOver(String excess) {
+    return 'Over budget by $excess';
+  }
+
+  @override
+  String dashboardBudgetStatusUnder(String remaining) {
+    return 'On track ($remaining remaining)';
+  }
+
+  @override
+  String get dashboardDebitedThisMonthLabel => 'Already debited';
+
+  @override
+  String dashboardDueDateFormatted(String date) {
+    return 'Due on $date';
+  }
+
+  @override
+  String get dashboardDueDateToday => 'Today';
+
+  @override
+  String get dashboardDueDateTomorrow => 'Tomorrow';
+
+  @override
+  String get dashboardEmptyExpensesDescription =>
+      'Add your recurring subscriptions, bills, and fixed expenses to track your net income.';
+
+  @override
+  String get dashboardEmptyExpensesTitle => 'No expenses recorded';
+
+  @override
+  String get dashboardErrorRetryAction => 'Reload';
+
+  @override
+  String get dashboardErrorTitle => 'Unable to load dashboard';
+
+  @override
+  String dashboardInstallmentProgress(int completed, int total) {
+    return 'Installment $completed of $total';
+  }
+
+  @override
+  String get dashboardMonthlyTotalLabel => 'Monthly recurring total';
+
+  @override
+  String get dashboardNewExpenseFab => 'New expense';
+
+  @override
+  String get dashboardNoBudgetDescription =>
+      'Set a monthly limit to keep your recurring expenses under control.';
+
+  @override
+  String get dashboardNoBudgetTitle => 'No budget set';
+
+  @override
+  String dashboardPeriodSuffixEveryNMonths(int months) {
+    return '/ ${months}m';
+  }
+
+  @override
+  String get dashboardPeriodSuffixMonthly => '/ month';
+
+  @override
+  String get dashboardPeriodSuffixWeekly => '/ week';
+
+  @override
+  String get dashboardPeriodSuffixYearly => '/ year';
+
+  @override
+  String get dashboardRemainingThisMonthLabel => 'Remaining to debit';
+
+  @override
+  String get dashboardSetBudgetAction => 'Set budget';
+
+  @override
+  String get dashboardSetBudgetAmountLabel => 'Monthly budget amount (€)';
+
+  @override
+  String get dashboardSetBudgetCancelAction => 'Cancel';
+
+  @override
+  String get dashboardSetBudgetDialogDescription =>
+      'Define your preferred monthly limit for recurring expenses.';
+
+  @override
+  String get dashboardSetBudgetDialogTitle => 'Set monthly budget';
+
+  @override
+  String get dashboardSetBudgetInvalidAmount => 'Enter a valid amount greater than zero.';
+
+  @override
+  String get dashboardSetBudgetSaveAction => 'Save budget';
+
+  @override
+  String dashboardUpcomingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count expenses',
+      one: '1 expense',
+      zero: 'No expenses',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dashboardUpcomingTitle => 'Upcoming payments';
+
+  @override
+  String get dashboardViewAllExpensesAction => 'View all';
+
+  @override
   String get failureCategoryInUse =>
       'Cannot delete category: it is associated with one or more expenses.';
 

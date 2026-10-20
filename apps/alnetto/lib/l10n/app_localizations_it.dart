@@ -13,6 +13,132 @@ class AppLocalizationsIt extends AppLocalizations {
   String get appTitle => 'AlNetto';
 
   @override
+  String get dashboardAddFirstExpenseAction => 'Aggiungi prima spesa';
+
+  @override
+  String get dashboardBudgetGaugeTitle => 'Budget mensile';
+
+  @override
+  String get dashboardBudgetProgressLabel => 'Impegnato';
+
+  @override
+  String dashboardBudgetStatusNear(String remaining) {
+    return 'Attenzione: vicino al limite ($remaining rimanenti)';
+  }
+
+  @override
+  String dashboardBudgetStatusOver(String excess) {
+    return 'Sforato di $excess';
+  }
+
+  @override
+  String dashboardBudgetStatusUnder(String remaining) {
+    return 'Nei limiti ($remaining rimanenti)';
+  }
+
+  @override
+  String get dashboardDebitedThisMonthLabel => 'Già addebitati';
+
+  @override
+  String dashboardDueDateFormatted(String date) {
+    return 'Addebito il $date';
+  }
+
+  @override
+  String get dashboardDueDateToday => 'Oggi';
+
+  @override
+  String get dashboardDueDateTomorrow => 'Domani';
+
+  @override
+  String get dashboardEmptyExpensesDescription =>
+      'Aggiungi le tue spese fisse, bollette e abbonamenti per calcolare il tuo netto mensile.';
+
+  @override
+  String get dashboardEmptyExpensesTitle => 'Nessuna spesa registrata';
+
+  @override
+  String get dashboardErrorRetryAction => 'Ricarica';
+
+  @override
+  String get dashboardErrorTitle => 'Impossibile caricare la dashboard';
+
+  @override
+  String dashboardInstallmentProgress(int completed, int total) {
+    return 'Rata $completed di $total';
+  }
+
+  @override
+  String get dashboardMonthlyTotalLabel => 'Totale uscite fisse mensili';
+
+  @override
+  String get dashboardNewExpenseFab => 'Nuova spesa';
+
+  @override
+  String get dashboardNoBudgetDescription =>
+      'Imposta una soglia mensile per tenere sotto controllo le tue uscite ricorrenti al netto.';
+
+  @override
+  String get dashboardNoBudgetTitle => 'Nessun budget impostato';
+
+  @override
+  String dashboardPeriodSuffixEveryNMonths(int months) {
+    return '/ ${months}m';
+  }
+
+  @override
+  String get dashboardPeriodSuffixMonthly => '/ mese';
+
+  @override
+  String get dashboardPeriodSuffixWeekly => '/ sett';
+
+  @override
+  String get dashboardPeriodSuffixYearly => '/ anno';
+
+  @override
+  String get dashboardRemainingThisMonthLabel => 'Ancora da addebitare';
+
+  @override
+  String get dashboardSetBudgetAction => 'Imposta budget';
+
+  @override
+  String get dashboardSetBudgetAmountLabel => 'Importo budget mensile (€)';
+
+  @override
+  String get dashboardSetBudgetCancelAction => 'Annulla';
+
+  @override
+  String get dashboardSetBudgetDialogDescription =>
+      'Definisci la soglia massima mensile desiderata per le tue spese ricorrenti.';
+
+  @override
+  String get dashboardSetBudgetDialogTitle => 'Imposta budget mensile';
+
+  @override
+  String get dashboardSetBudgetInvalidAmount => 'Inserisci un importo valido maggiore di zero.';
+
+  @override
+  String get dashboardSetBudgetSaveAction => 'Salva budget';
+
+  @override
+  String dashboardUpcomingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count spese',
+      one: '1 spesa',
+      zero: 'Nessuna spesa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dashboardUpcomingTitle => 'Prossime scadenze';
+
+  @override
+  String get dashboardViewAllExpensesAction => 'Vedi tutte';
+
+  @override
   String get failureCategoryInUse =>
       'Impossibile eliminare la categoria: è associata a una o più spese.';
 

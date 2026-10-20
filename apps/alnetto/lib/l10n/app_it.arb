@@ -4,6 +4,188 @@
   "@appTitle": {
     "description": "Titolo principale dell'applicazione visualizzato nella schermata iniziale"
   },
+  "dashboardAddFirstExpenseAction": "Aggiungi prima spesa",
+  "@dashboardAddFirstExpenseAction": {
+    "description": "Pulsante per creare la prima spesa dallo stato vuoto"
+  },
+  "dashboardBudgetGaugeTitle": "Budget mensile",
+  "@dashboardBudgetGaugeTitle": {
+    "description": "Titolo primario visualizzato all'interno del widget AnBudgetGauge"
+  },
+  "dashboardBudgetProgressLabel": "Impegnato",
+  "@dashboardBudgetProgressLabel": {
+    "description": "Etichetta che precede il rapporto speso/budget nella barra di avanzamento"
+  },
+  "dashboardBudgetStatusNear": "Attenzione: vicino al limite ({remaining} rimanenti)",
+  "@dashboardBudgetStatusNear": {
+    "description": "Sottotitolo per budget nello stato NearLimit (oltre 85%)",
+    "placeholders": {
+      "remaining": {
+        "type": "String",
+        "example": "45,00 €"
+      }
+    }
+  },
+  "dashboardBudgetStatusOver": "Sforato di {excess}",
+  "@dashboardBudgetStatusOver": {
+    "description": "Sottotitolo per budget nello stato OverBudget con eccedenza",
+    "placeholders": {
+      "excess": {
+        "type": "String",
+        "example": "120,00 €"
+      }
+    }
+  },
+  "dashboardBudgetStatusUnder": "Nei limiti ({remaining} rimanenti)",
+  "@dashboardBudgetStatusUnder": {
+    "description": "Sottotitolo per budget nello stato UnderBudget con margine rimanente",
+    "placeholders": {
+      "remaining": {
+        "type": "String",
+        "example": "350,00 €"
+      }
+    }
+  },
+  "dashboardDebitedThisMonthLabel": "Già addebitati",
+  "@dashboardDebitedThisMonthLabel": {
+    "description": "Etichetta per l'importo delle spese già scadute e addebitate nel mese corrente"
+  },
+  "dashboardDueDateFormatted": "Addebito il {date}",
+  "@dashboardDueDateFormatted": {
+    "description": "Data del prossimo addebito per una spesa ricorrente",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "15 giu"
+      }
+    }
+  },
+  "dashboardDueDateToday": "Oggi",
+  "@dashboardDueDateToday": {
+    "description": "Indicatore per una spesa con scadenza oggi"
+  },
+  "dashboardDueDateTomorrow": "Domani",
+  "@dashboardDueDateTomorrow": {
+    "description": "Indicatore per una spesa con scadenza domani"
+  },
+  "dashboardEmptyExpensesDescription": "Aggiungi le tue spese fisse, bollette e abbonamenti per calcolare il tuo netto mensile.",
+  "@dashboardEmptyExpensesDescription": {
+    "description": "Descrizione dello stato vuoto delle spese con invito all'inserimento"
+  },
+  "dashboardEmptyExpensesTitle": "Nessuna spesa registrata",
+  "@dashboardEmptyExpensesTitle": {
+    "description": "Titolo dello stato vuoto quando non vi sono spese memorizzate"
+  },
+  "dashboardErrorRetryAction": "Ricarica",
+  "@dashboardErrorRetryAction": {
+    "description": "Pulsante per tentare nuovamente il caricamento dei dati della dashboard"
+  },
+  "dashboardErrorTitle": "Impossibile caricare la dashboard",
+  "@dashboardErrorTitle": {
+    "description": "Titolo mostrato in caso di errore asincrono di caricamento della dashboard"
+  },
+  "dashboardInstallmentProgress": "Rata {completed} di {total}",
+  "@dashboardInstallmentProgress": {
+    "description": "Avanzamento del piano rateale per spese con scadenza definita",
+    "placeholders": {
+      "completed": {
+        "type": "int",
+        "example": "12"
+      },
+      "total": {
+        "type": "int",
+        "example": "24"
+      }
+    }
+  },
+  "dashboardMonthlyTotalLabel": "Totale uscite fisse mensili",
+  "@dashboardMonthlyTotalLabel": {
+    "description": "Etichetta per il totale mensile normalizzato delle uscite fisse nella card di riepilogo"
+  },
+  "dashboardNewExpenseFab": "Nuova spesa",
+  "@dashboardNewExpenseFab": {
+    "description": "Etichetta del Floating Action Button per creare una nuova spesa"
+  },
+  "dashboardNoBudgetDescription": "Imposta una soglia mensile per tenere sotto controllo le tue uscite ricorrenti al netto.",
+  "@dashboardNoBudgetDescription": {
+    "description": "Descrizione del banner che invita l'utente a impostare un budget"
+  },
+  "dashboardNoBudgetTitle": "Nessun budget impostato",
+  "@dashboardNoBudgetTitle": {
+    "description": "Titolo del banner promozionale che invita a configurare un budget mensile"
+  },
+  "dashboardPeriodSuffixEveryNMonths": "/ {months}m",
+  "@dashboardPeriodSuffixEveryNMonths": {
+    "description": "Suffisso di periodicità per importo spesa con intervallo plurimensile",
+    "placeholders": {
+      "months": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "dashboardPeriodSuffixMonthly": "/ mese",
+  "@dashboardPeriodSuffixMonthly": {
+    "description": "Suffisso di periodicità per importo spesa mensile"
+  },
+  "dashboardPeriodSuffixWeekly": "/ sett",
+  "@dashboardPeriodSuffixWeekly": {
+    "description": "Suffisso di periodicità per importo spesa settimanale"
+  },
+  "dashboardPeriodSuffixYearly": "/ anno",
+  "@dashboardPeriodSuffixYearly": {
+    "description": "Suffisso di periodicità per importo spesa annuale"
+  },
+  "dashboardRemainingThisMonthLabel": "Ancora da addebitare",
+  "@dashboardRemainingThisMonthLabel": {
+    "description": "Etichetta per l'importo delle spese ancora pendenti di addebito nel mese corrente"
+  },
+  "dashboardSetBudgetAction": "Imposta budget",
+  "@dashboardSetBudgetAction": {
+    "description": "Pulsante di azione per aprire la finestra di impostazione del budget"
+  },
+  "dashboardSetBudgetAmountLabel": "Importo budget mensile (€)",
+  "@dashboardSetBudgetAmountLabel": {
+    "description": "Etichetta del campo di testo per l'importo del budget"
+  },
+  "dashboardSetBudgetCancelAction": "Annulla",
+  "@dashboardSetBudgetCancelAction": {
+    "description": "Pulsante per chiudere il dialogo del budget senza salvare"
+  },
+  "dashboardSetBudgetDialogDescription": "Definisci la soglia massima mensile desiderata per le tue spese ricorrenti.",
+  "@dashboardSetBudgetDialogDescription": {
+    "description": "Descrizione guida all'interno del dialogo di impostazione del budget"
+  },
+  "dashboardSetBudgetDialogTitle": "Imposta budget mensile",
+  "@dashboardSetBudgetDialogTitle": {
+    "description": "Titolo del dialogo modale per impostare il limite del budget"
+  },
+  "dashboardSetBudgetInvalidAmount": "Inserisci un importo valido maggiore di zero.",
+  "@dashboardSetBudgetInvalidAmount": {
+    "description": "Messaggio di validazione quando l'importo inserito non è valido o minore o uguale a zero"
+  },
+  "dashboardSetBudgetSaveAction": "Salva budget",
+  "@dashboardSetBudgetSaveAction": {
+    "description": "Pulsante di conferma per salvare il budget impostato"
+  },
+  "dashboardUpcomingCount": "{count, plural, =0{Nessuna spesa} =1{1 spesa} other{{count} spese}}",
+  "@dashboardUpcomingCount": {
+    "description": "Badge contatore del numero di spese ricorrenti in scadenza",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "dashboardUpcomingTitle": "Prossime scadenze",
+  "@dashboardUpcomingTitle": {
+    "description": "Titolo della sezione delle prossime spese in scadenza"
+  },
+  "dashboardViewAllExpensesAction": "Vedi tutte",
+  "@dashboardViewAllExpensesAction": {
+    "description": "Pulsante per visualizzare l'elenco completo di tutte le spese"
+  },
   "failureCategoryInUse": "Impossibile eliminare la categoria: è associata a una o più spese.",
   "@failureCategoryInUse": {
     "description": "Messaggio di errore mostrato quando si tenta di eliminare una categoria ancora in uso"

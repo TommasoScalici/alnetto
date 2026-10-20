@@ -37,11 +37,14 @@ extension AlNettoWidgetTesterX on WidgetTester {
       addTearDown(effectiveStore.close);
     }
 
-    final effectiveOverrides = <Override>[
-      dataStoreProvider.overrideWithValue(effectiveStore),
-      clockProvider.overrideWithValue(effectiveClock),
-      ...overrides,
-    ];
+    final container = ProviderContainer(
+      overrides: [
+        dataStoreProvider.overrideWithValue(effectiveStore),
+        clockProvider.overrideWithValue(effectiveClock),
+        ...overrides,
+      ],
+    );
+    addTearDown(container.dispose);
 
     final Widget appWidget;
     if (child != null) {
@@ -63,7 +66,7 @@ extension AlNettoWidgetTesterX on WidgetTester {
       appWidget = AlNettoApp(locale: locale);
     }
 
-    await pumpWidget(ProviderScope(overrides: effectiveOverrides, child: appWidget));
+    await pumpWidget(UncontrolledProviderScope(container: container, child: appWidget));
 
     if (settle) {
       await pumpAndSettle();
