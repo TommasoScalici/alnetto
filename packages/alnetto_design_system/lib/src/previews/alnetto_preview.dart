@@ -10,8 +10,9 @@ import 'package:flutter/foundation.dart';
 ///   3. 200% text scale accessibility (2.0x)
 @immutable
 final class AlNettoPreview {
-  /// Creates an [AlNettoPreview] annotation.
-  const new({this.name, this.group, this.variants = PreviewVariant.values});
+  // TODO(tech-debt): Revert to 'const new(...)' once build_runner / go_router_builder
+  // upgrade to analyzer supporting Dart 3.5 new() constructor syntax in annotations.
+  const AlNettoPreview({this.name, this.group, this.variants = PreviewVariant.values});
 
   /// Optional display name for the preview in catalogs and test suites.
   final String? name;
