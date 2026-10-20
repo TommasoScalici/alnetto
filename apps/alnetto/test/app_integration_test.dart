@@ -3,6 +3,7 @@ import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/main.dart';
 import 'package:alnetto_data/alnetto_data.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -47,11 +48,15 @@ void main() {
 
       // Pump application tree with ProviderScope
       await tester.pumpWidget(
-        UncontrolledProviderScope(container: container, child: const AlNettoApp()),
+        UncontrolledProviderScope(
+          container: container,
+          child: const AlNettoApp(locale: Locale('it')),
+        ),
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('AlNetto'), findsOneWidget);
+      expect(find.text('AlNetto'), findsWidgets);
+      expect(find.text('Esplora Design System'), findsOneWidget);
 
       await inMemoryStore.close();
     });

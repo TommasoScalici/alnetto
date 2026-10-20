@@ -1,0 +1,100 @@
+import 'package:alnetto_design_system/src/previews/design_system_previews.dart';
+import 'package:alnetto_design_system/src/previews/preview_entry.dart';
+
+/// Centralized catalog of all official widget and component previews in `alnetto_design_system`.
+///
+/// Guaranteed to be traversed by the automated smoke test suite in CI to verify that
+/// no component crashes, overflows, or violates accessibility in any of the 3 variants:
+/// Light, Dark, and 200% Text Scale.
+final List<PreviewEntry> kDesignSystemPreviewCatalog = List.unmodifiable([
+  // AnAmountText
+  const PreviewEntry(
+    name: 'AnAmountText — Standard',
+    category: 'Amount',
+    builder: previewAmountTextStandard,
+  ),
+  const PreviewEntry(
+    name: 'AnAmountText — Emphasized Hero',
+    category: 'Amount',
+    builder: previewAmountTextEmphasized,
+  ),
+
+  // AnBudgetGauge
+  const PreviewEntry(
+    name: 'AnBudgetGauge — Under Budget (Safe)',
+    category: 'Budget',
+    builder: previewBudgetGaugeSafe,
+  ),
+  const PreviewEntry(
+    name: 'AnBudgetGauge — Near Limit (Warning)',
+    category: 'Budget',
+    builder: previewBudgetGaugeWarning,
+  ),
+  const PreviewEntry(
+    name: 'AnBudgetGauge — Over Budget (Over)',
+    category: 'Budget',
+    builder: previewBudgetGaugeOver,
+  ),
+
+  // AnExpenseTile
+  const PreviewEntry(
+    name: 'AnExpenseTile — Perpetual Rent',
+    category: 'Expenses',
+    builder: previewExpenseTileRent,
+  ),
+  const PreviewEntry(
+    name: 'AnExpenseTile — Multi-Category Mortgage',
+    category: 'Expenses',
+    builder: previewExpenseTileMortgage,
+  ),
+  const PreviewEntry(
+    name: 'AnExpenseTile — Installment Loan',
+    category: 'Expenses',
+    builder: previewExpenseTileLoan,
+  ),
+  const PreviewEntry(
+    name: 'AnExpenseTile — Paused Subscription',
+    category: 'Expenses',
+    builder: previewExpenseTilePaused,
+  ),
+
+  // AnEmptyState
+  const PreviewEntry(
+    name: 'AnEmptyState — Simple',
+    category: 'Empty State',
+    builder: previewEmptyStateSimple,
+  ),
+  const PreviewEntry(
+    name: 'AnEmptyState — With CTA Action',
+    category: 'Empty State',
+    builder: previewEmptyStateWithAction,
+  ),
+
+  // AnSectionHeader
+  const PreviewEntry(
+    name: 'AnSectionHeader — With Badge',
+    category: 'Headers',
+    builder: previewSectionHeaderWithBadge,
+  ),
+  const PreviewEntry(
+    name: 'AnSectionHeader — With Action',
+    category: 'Headers',
+    builder: previewSectionHeaderWithAction,
+  ),
+]);
+
+/// Set of all distinct preview categories registered in [kDesignSystemPreviewCatalog].
+List<String> get kPreviewCategories =>
+    kDesignSystemPreviewCatalog.map((e) => e.category).toSet().toList();
+
+/// Retrieves all previews belonging to [category].
+List<PreviewEntry> previewsForCategory(String category) =>
+    kDesignSystemPreviewCatalog.where((e) => e.category == category).toList();
+
+/// Finds a preview entry matching [name], or returns `null` if not found.
+PreviewEntry? findPreviewByName(String name) {
+  for (final entry in kDesignSystemPreviewCatalog) {
+    if (entry.name == name) return entry;
+  }
+  return null;
+}

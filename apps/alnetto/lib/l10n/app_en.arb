@@ -3,5 +3,9 @@
   "appTitle": "AlNetto",
   "@appTitle": {
     "description": "Main application title displayed on the home screen"
+  },
+  "homeOpenShowcaseButton": "Explore Design System",
+  "@homeOpenShowcaseButton": {
+    "description": "Button label on the home screen to open the design system showcase screen"
   }
 }

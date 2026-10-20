@@ -50,6 +50,14 @@ jobs:
         run: flutter gen-l10n
         working-directory: apps/alnetto
 
+      - name: Generate code (alnetto_data)
+        run: dart run build_runner build
+        working-directory: packages/alnetto_data
+
+      - name: Generate code (apps/alnetto)
+        run: dart run build_runner build
+        working-directory: apps/alnetto
+
       - name: Validate release notes (What's New)
         run: |
           MAX_CHARS=500

@@ -1,0 +1,241 @@
+import 'package:alnetto_design_system/src/previews/alnetto_preview.dart';
+import 'package:alnetto_design_system/src/previews/preview_variant.dart';
+import 'package:alnetto_design_system/src/previews/preview_wrapper.dart';
+import 'package:alnetto_design_system/src/widgets/an_amount_text.dart';
+import 'package:alnetto_design_system/src/widgets/an_budget_gauge.dart';
+import 'package:alnetto_design_system/src/widgets/an_empty_state.dart';
+import 'package:alnetto_design_system/src/widgets/an_expense_tile.dart';
+import 'package:alnetto_design_system/src/widgets/an_section_header.dart';
+import 'package:alnetto_domain/alnetto_domain.dart';
+import 'package:flutter/material.dart';
+
+// ============================================================================
+// AN_AMOUNT_TEXT PREVIEWS
+// ============================================================================
+
+/// Preview of [AnAmountText] in standard inline presentation.
+@AlNettoPreview(name: 'AnAmountText — Standard', group: 'Amount')
+Widget previewAmountTextStandard(BuildContext context, PreviewVariant variant) {
+  return AlNettoPreviewWrapper(
+    variant: variant,
+    child: const AnAmountText(amount: Money.fromCents(148550), suffixLabel: '/ mese'),
+  );
+}
+
+/// Preview of [AnAmountText] with emphasized integer hero style.
+@AlNettoPreview(name: 'AnAmountText — Emphasized Hero', group: 'Amount')
+Widget previewAmountTextEmphasized(BuildContext context, PreviewVariant variant) {
+  return AlNettoPreviewWrapper(
+    variant: variant,
+    child: const AnAmountText(
+      amount: Money.fromCents(285000),
+      emphasizeIntegerPart: true,
+      suffixLabel: 'disponibili',
+    ),
+  );
+}
+
+// ============================================================================
+// AN_BUDGET_GAUGE PREVIEWS
+// ============================================================================
+
+/// Preview of [AnBudgetGauge] under safe budget status.
+@AlNettoPreview(name: 'AnBudgetGauge — Under Budget (Safe)', group: 'Budget')
+Widget previewBudgetGaugeSafe(BuildContext context, PreviewVariant variant) {
+  const status = UnderBudget(
+    totalExpenses: Money.fromCents(85000),
+    budgetLimit: Money.fromCents(200000),
+    remainingMargin: Money.fromCents(115000),
+  );
+
+  return AlNettoPreviewWrapper(
+    variant: variant,
+    child: const AnBudgetGauge(
+      status: status,
+      statusTitle: 'Budget Mensile',
+      statusSubtitle: 'Sotto controllo (43% del budget)',
+      progressLabel: 'Speso finora',
+      progressValueText: '850,00 € / 2.000,00 €',
+    ),
+  );
+}
+
+/// Preview of [AnBudgetGauge] near critical limit.
+@AlNettoPreview(name: 'AnBudgetGauge — Near Limit (Warning)', group: 'Budget')
+Widget previewBudgetGaugeWarning(BuildContext context, PreviewVariant variant) {
+  const status = NearLimit(
+    totalExpenses: Money.fromCents(180000),
+    budgetLimit: Money.fromCents(200000),
+    remainingMargin: Money.fromCents(20000),
+    committedRatio: 0.90,
+  );
+
+  return AlNettoPreviewWrapper(
+    variant: variant,
+    child: const AnBudgetGauge(
+      status: status,
+      statusTitle: 'Budget Mensile',
+      statusSubtitle: 'Attenzione: soglia critica (90% del budget)',
+      progressLabel: 'Speso finora',
+      progressValueText: '1.800,00 € / 2.000,00 €',
+    ),
+  );
+}
+
+/// Preview of [AnBudgetGauge] over budget ceiling.
+@AlNettoPreview(name: 'AnBudgetGauge — Over Budget (Over)', group: 'Budget')
+Widget previewBudgetGaugeOver(BuildContext context, PreviewVariant variant) {
+  const status = OverBudget(
+    totalExpenses: Money.fromCents(225000),
+    budgetLimit: Money.fromCents(200000),
+    excess: Money.fromCents(25000),
+  );
+
+  return AlNettoPreviewWrapper(
+    variant: variant,
+    child: const AnBudgetGauge(
+      status: status,
+      statusTitle: 'Budget Mensile',
+      statusSubtitle: 'Budget superato (+250,00 €)',
+      progressLabel: 'Speso finora',
+      progressValueText: '2.250,00 € / 2.000,00 €',
+    ),
+  );
+}
+
+// ============================================================================
+// AN_EXPENSE_TILE PREVIEWS
+// ============================================================================
+
+/// Preview of [AnExpenseTile] for ongoing monthly rent.
+@AlNettoPreview(name: 'AnExpenseTile — Perpetual Rent', group: 'Expenses')
+Widget previewExpenseTileRent(BuildContext context, PreviewVariant variant) {
+  return AlNettoPreviewWrapper(
+    variant: variant,
+    child: AnExpenseTile(
+      expense: kFixtureExpenseRent,
+      subtitleText: 'Casa • Addebito il 1°',
+      periodSuffix: '/ mese',
+      categoryIconKey: 'home',
+      categoryColorKey: 'emerald',
+      onTap: () {},
+    ),
+  );
+}
+
+/// Preview of [AnExpenseTile] for multi-category mortgage.
+@AlNettoPreview(name: 'AnExpenseTile — Multi-Category Mortgage', group: 'Expenses')
+Widget previewExpenseTileMortgage(BuildContext context, PreviewVariant variant) {
+  return AlNettoPreviewWrapper(
+    variant: variant,
+    child: AnExpenseTile(
+      expense: kFixtureExpenseMortgage,
+      subtitleText: 'Casa • Addebito il 5',
+      secondaryCategoryLabels: const ['Mutuo'],
+      periodSuffix: '/ mese',
+      categoryIconKey: 'home',
+      categoryColorKey: 'emerald',
+      onTap: () {},
+    ),
+  );
+}
+
+/// Preview of [AnExpenseTile] for installment loan with progress bar and notes.
+@AlNettoPreview(name: 'AnExpenseTile — Installment Loan', group: 'Expenses')
+Widget previewExpenseTileLoan(BuildContext context, PreviewVariant variant) {
+  return AlNettoPreviewWrapper(
+    variant: variant,
+    child: AnExpenseTile(
+      expense: kFixtureExpenseLoan,
+      subtitleText: 'Trasporti • Rata mensile',
+      periodSuffix: '/ mese',
+      installmentStatusText: 'Rata 6 di 24 pagata',
+      installmentTrailingText: '25%',
+      installmentProgress: 0.25,
+      categoryIconKey: 'directions_car',
+      categoryColorKey: 'amber',
+      onTap: () {},
+    ),
+  );
+}
+
+/// Preview of [AnExpenseTile] for paused subscription.
+@AlNettoPreview(name: 'AnExpenseTile — Paused Subscription', group: 'Expenses')
+Widget previewExpenseTilePaused(BuildContext context, PreviewVariant variant) {
+  return AlNettoPreviewWrapper(
+    variant: variant,
+    child: AnExpenseTile(
+      expense: kFixtureExpensePausedSpotify,
+      subtitleText: 'Abbonamenti • Spotify',
+      periodSuffix: '/ mese',
+      categoryIconKey: 'subscriptions',
+      categoryColorKey: 'indigo',
+      onTap: () {},
+    ),
+  );
+}
+
+// ============================================================================
+// AN_EMPTY_STATE PREVIEWS
+// ============================================================================
+
+/// Preview of [AnEmptyState] without CTA button.
+@AlNettoPreview(name: 'AnEmptyState — Simple', group: 'Empty State')
+Widget previewEmptyStateSimple(BuildContext context, PreviewVariant variant) {
+  return AlNettoPreviewWrapper(
+    variant: variant,
+    child: const AnEmptyState(
+      icon: Icons.receipt_long_rounded,
+      title: 'Nessuna spesa inserita',
+      description: 'Non hai ancora registrato spese ricorrenti o abbonamenti.',
+    ),
+  );
+}
+
+/// Preview of [AnEmptyState] with CTA button.
+@AlNettoPreview(name: 'AnEmptyState — With CTA Action', group: 'Empty State')
+Widget previewEmptyStateWithAction(BuildContext context, PreviewVariant variant) {
+  return AlNettoPreviewWrapper(
+    variant: variant,
+    child: AnEmptyState(
+      icon: Icons.add_circle_outline_rounded,
+      title: 'Nessuna spesa presente',
+      description: 'Aggiungi la tua prima spesa per monitorare con precisione il budget mensile.',
+      actionLabel: 'Aggiungi prima spesa',
+      actionIcon: Icons.add,
+      onActionPressed: () {},
+    ),
+  );
+}
+
+// ============================================================================
+// AN_SECTION_HEADER PREVIEWS
+// ============================================================================
+
+/// Preview of [AnSectionHeader] with counter badge.
+@AlNettoPreview(name: 'AnSectionHeader — With Badge', group: 'Headers')
+Widget previewSectionHeaderWithBadge(BuildContext context, PreviewVariant variant) {
+  return AlNettoPreviewWrapper(
+    variant: variant,
+    child: const AnSectionHeader(
+      title: 'Rate & Scadenze',
+      badgeText: '5 voci',
+      trailingText: 'Mese corrente',
+    ),
+  );
+}
+
+/// Preview of [AnSectionHeader] with action button.
+@AlNettoPreview(name: 'AnSectionHeader — With Action', group: 'Headers')
+Widget previewSectionHeaderWithAction(BuildContext context, PreviewVariant variant) {
+  return AlNettoPreviewWrapper(
+    variant: variant,
+    child: AnSectionHeader(
+      title: 'Spese Fisse',
+      badgeText: '3 attive',
+      actionLabel: 'Vedi tutte',
+      actionIcon: Icons.arrow_forward_rounded,
+      onActionPressed: () {},
+    ),
+  );
+}

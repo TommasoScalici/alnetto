@@ -1,0 +1,200 @@
+import 'package:alnetto_design_system/alnetto_design_system.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  group('AppCategoryIcons', () {
+    test('resolves standard icon keys to expected Material 3 icons', () {
+      expect(AppCategoryIcons.resolve('home'), Icons.home_rounded);
+      expect(AppCategoryIcons.resolve('subscriptions'), Icons.subscriptions_rounded);
+      expect(AppCategoryIcons.resolve('directions_car'), Icons.directions_car_rounded);
+      expect(AppCategoryIcons.resolve('bolt'), Icons.bolt_rounded);
+      expect(AppCategoryIcons.resolve('account_balance'), Icons.account_balance_rounded);
+      expect(AppCategoryIcons.resolve('fitness_center'), Icons.fitness_center_rounded);
+      expect(AppCategoryIcons.resolve('health_and_safety'), Icons.health_and_safety_rounded);
+      expect(AppCategoryIcons.resolve('apartment'), Icons.apartment_rounded);
+      expect(AppCategoryIcons.resolve('smartphone'), Icons.smartphone_rounded);
+      expect(AppCategoryIcons.resolve('tv'), Icons.tv_rounded);
+      expect(AppCategoryIcons.resolve('shopping_bag'), Icons.shopping_bag_rounded);
+      expect(AppCategoryIcons.resolve('restaurant'), Icons.restaurant_rounded);
+      expect(AppCategoryIcons.resolve('play_circle'), Icons.play_circle_outline_rounded);
+      expect(AppCategoryIcons.resolve('star'), Icons.star_rounded);
+      expect(AppCategoryIcons.resolve('category'), Icons.category_rounded);
+    });
+
+    test('resolves synonyms and Italian aliases safely', () {
+      expect(AppCategoryIcons.resolve('casa'), Icons.home_rounded);
+      expect(AppCategoryIcons.resolve('abbonamenti'), Icons.subscriptions_rounded);
+      expect(AppCategoryIcons.resolve('auto'), Icons.directions_car_rounded);
+      expect(AppCategoryIcons.resolve('trasporti'), Icons.directions_car_rounded);
+      expect(AppCategoryIcons.resolve('car'), Icons.directions_car_rounded);
+      expect(AppCategoryIcons.resolve('utenze'), Icons.bolt_rounded);
+      expect(AppCategoryIcons.resolve('mutuo'), Icons.account_balance_rounded);
+      expect(AppCategoryIcons.resolve('banca'), Icons.account_balance_rounded);
+      expect(AppCategoryIcons.resolve('finanziamenti'), Icons.account_balance_rounded);
+      expect(AppCategoryIcons.resolve('condominio'), Icons.apartment_rounded);
+      expect(AppCategoryIcons.resolve('assicurazione'), Icons.health_and_safety_rounded);
+      expect(AppCategoryIcons.resolve('telefonia'), Icons.smartphone_rounded);
+      expect(AppCategoryIcons.resolve('palestra'), Icons.fitness_center_rounded);
+      expect(AppCategoryIcons.resolve('salute'), Icons.health_and_safety_rounded);
+      expect(AppCategoryIcons.resolve('spesa'), Icons.shopping_bag_rounded);
+      expect(AppCategoryIcons.resolve('cart'), Icons.shopping_bag_rounded);
+      expect(AppCategoryIcons.resolve('ristorante'), Icons.restaurant_rounded);
+      expect(AppCategoryIcons.resolve('food'), Icons.restaurant_rounded);
+    });
+
+    test('handles case differences and leading/trailing whitespace', () {
+      expect(AppCategoryIcons.resolve('  HOME  '), Icons.home_rounded);
+      expect(AppCategoryIcons.resolve('Subscriptions'), Icons.subscriptions_rounded);
+      expect(AppCategoryIcons.resolve('\tbolt\n'), Icons.bolt_rounded);
+    });
+
+    test('falls back safely to defaultIcon on null, empty, or unmapped keys', () {
+      expect(AppCategoryIcons.resolve(null), AppCategoryIcons.defaultIcon);
+      expect(AppCategoryIcons.resolve(''), AppCategoryIcons.defaultIcon);
+      expect(AppCategoryIcons.resolve('   '), AppCategoryIcons.defaultIcon);
+      expect(AppCategoryIcons.resolve('unknown_custom_key'), AppCategoryIcons.defaultIcon);
+    });
+
+    test('isSupported reports correct recognition status', () {
+      expect(AppCategoryIcons.isSupported('home'), isTrue);
+      expect(AppCategoryIcons.isSupported('HOME'), isTrue);
+      expect(AppCategoryIcons.isSupported('unknown'), isFalse);
+      expect(AppCategoryIcons.isSupported(null), isFalse);
+    });
+  });
+
+  group('AppCategoryColors', () {
+    test('resolves all canonical tonal colors under Light mode', () {
+      const brightness = Brightness.light;
+      const expectedKeys = ['emerald', 'indigo', 'amber', 'cyan', 'blue', 'rose', 'purple', 'teal'];
+
+      for (final key in expectedKeys) {
+        final pair = AppCategoryColors.resolve(key, brightness: brightness);
+        expect(pair.foreground, isNotNull);
+        expect(pair.container, isNotNull);
+        expect(pair.foreground, isNot(equals(pair.container)));
+      }
+    });
+
+    test('resolves all canonical tonal colors under Dark mode', () {
+      const brightness = Brightness.dark;
+      const expectedKeys = ['emerald', 'indigo', 'amber', 'cyan', 'blue', 'rose', 'purple', 'teal'];
+
+      for (final key in expectedKeys) {
+        final pair = AppCategoryColors.resolve(key, brightness: brightness);
+        expect(pair.foreground, isNotNull);
+        expect(pair.container, isNotNull);
+        expect(pair.foreground, isNot(equals(pair.container)));
+      }
+    });
+
+    test('resolves color aliases (green, orange, red, primary)', () {
+      const brightness = Brightness.light;
+      expect(
+        AppCategoryColors.resolve('green', brightness: brightness),
+        equals(AppCategoryColors.resolve('emerald', brightness: brightness)),
+      );
+      expect(
+        AppCategoryColors.resolve('orange', brightness: brightness),
+        equals(AppCategoryColors.resolve('amber', brightness: brightness)),
+      );
+      expect(
+        AppCategoryColors.resolve('red', brightness: brightness),
+        equals(AppCategoryColors.resolve('rose', brightness: brightness)),
+      );
+      expect(
+        AppCategoryColors.resolve('primary', brightness: brightness),
+        equals(AppCategoryColors.resolve('blue', brightness: brightness)),
+      );
+    });
+
+    test('falls back safely to secondary neutral tone for unmapped or null keys', () {
+      final pairNull = AppCategoryColors.resolve(null, brightness: Brightness.light);
+      final pairUnknown = AppCategoryColors.resolve('unknown', brightness: Brightness.light);
+
+      expect(pairNull, equals(pairUnknown));
+      expect(pairNull.foreground, isNotNull);
+      expect(pairNull.container, isNotNull);
+    });
+
+    test('resolves directly from AppSemanticColors extension', () {
+      const semantic = AppSemanticColors.light;
+      final pair = AppCategoryColors.fromSemanticColors(semantic, 'emerald');
+
+      expect(pair.foreground, semantic.categoryEmerald);
+      expect(pair.container, semantic.categoryEmeraldContainer);
+    });
+
+    test('CategoryColorPair implements value equality, hashCode, toString, and toRecord', () {
+      const pair1 = CategoryColorPair(foreground: Colors.green, container: Colors.lightGreen);
+      const pair2 = CategoryColorPair(foreground: Colors.green, container: Colors.lightGreen);
+      const pair3 = CategoryColorPair(foreground: Colors.red, container: Colors.pink);
+
+      expect(pair1, equals(pair2));
+      expect(pair1.hashCode, equals(pair2.hashCode));
+      expect(pair1, isNot(equals(pair3)));
+      expect(pair1.toString(), contains('CategoryColorPair'));
+
+      final (:foreground, :container) = pair1.toRecord();
+      expect(foreground, Colors.green);
+      expect(container, Colors.lightGreen);
+    });
+  });
+
+  group('AppCategoryVisuals & BuildContext extensions', () {
+    test('resolves complete CategoryVisual statically', () {
+      final visual = AppCategoryVisuals.resolve(
+        iconKey: 'home',
+        colorKey: 'emerald',
+        brightness: Brightness.light,
+      );
+
+      expect(visual.icon, Icons.home_rounded);
+      expect(visual.colors, AppCategoryColors.resolve('emerald', brightness: Brightness.light));
+      expect(visual.toString(), contains('CategoryVisual'));
+    });
+
+    testWidgets('resolves CategoryVisual via BuildContext and extensions', (tester) async {
+      late BuildContext capturedContext;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: Builder(
+            builder: (context) {
+              capturedContext = context;
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      );
+
+      final visual = capturedContext.categoryVisual(iconKey: 'home', colorKey: 'emerald');
+      final colors = capturedContext.categoryColors('emerald');
+      final icon = capturedContext.categoryIcon('home');
+
+      expect(visual.icon, Icons.home_rounded);
+      expect(visual.colors.foreground, AppSemanticColors.light.categoryEmerald);
+      expect(visual.colors.container, AppSemanticColors.light.categoryEmeraldContainer);
+      expect(colors, visual.colors);
+      expect(icon, visual.icon);
+    });
+
+    test('CategoryVisuals type alias works identically to AppCategoryVisuals', () {
+      final visual1 = AppCategoryVisuals.resolve(
+        iconKey: 'bolt',
+        colorKey: 'cyan',
+        brightness: Brightness.dark,
+      );
+      final visual2 = CategoryVisuals.resolve(
+        iconKey: 'bolt',
+        colorKey: 'cyan',
+        brightness: Brightness.dark,
+      );
+
+      expect(visual1, equals(visual2));
+      expect(visual1.hashCode, equals(visual2.hashCode));
+    });
+  });
+}
