@@ -139,6 +139,70 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardViewAllExpensesAction => 'View all';
 
   @override
+  String expensesCountBadge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count expenses',
+      one: '1 expense',
+      zero: 'No expenses',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get expensesEmptyAction => 'Add expense';
+
+  @override
+  String get expensesEmptySubtitle =>
+      'Add your first recurring expense to start tracking fixed commitments.';
+
+  @override
+  String get expensesEmptyTitle => 'No expenses recorded';
+
+  @override
+  String get expensesErrorTitle => 'Unable to load expenses';
+
+  @override
+  String get expensesFilterActive => 'Active';
+
+  @override
+  String get expensesFilterAll => 'All';
+
+  @override
+  String get expensesFilterAllCategories => 'All categories';
+
+  @override
+  String get expensesFilterEnded => 'Ended';
+
+  @override
+  String get expensesFilterPaused => 'Paused';
+
+  @override
+  String get expensesFilterReset => 'Reset';
+
+  @override
+  String get expensesHeaderMonthlyTotal => 'Monthly total';
+
+  @override
+  String expensesInstallmentProgress(int current, int total) {
+    return 'Installment $current of $total';
+  }
+
+  @override
+  String get expensesNewAction => 'New expense';
+
+  @override
+  String get expensesNoResultsSubtitle =>
+      'No expenses match the current filter or search criteria.';
+
+  @override
+  String get expensesNoResultsTitle => 'No matching expenses';
+
+  @override
+  String get expensesSearchPlaceholder => 'Search by title or notes...';
+
+  @override
   String get failureCategoryInUse =>
       'Cannot delete category: it is associated with one or more expenses.';
 

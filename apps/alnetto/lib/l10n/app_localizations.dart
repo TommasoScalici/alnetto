@@ -303,6 +303,108 @@ abstract class AppLocalizations {
   /// **'Vedi tutte'**
   String get dashboardViewAllExpensesAction;
 
+  /// Badge conteggio spese filtrate con supporto plurale ICU
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =0{Nessuna spesa} =1{1 spesa} other{{count} spese}}'**
+  String expensesCountBadge(int count);
+
+  /// Pulsante d'azione nello stato vuoto per creare la prima spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi spesa'**
+  String get expensesEmptyAction;
+
+  /// Sottotitolo dello stato vuoto quando non vi sono spese nell'archivio
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi la tua prima spesa ricorrente per iniziare a monitorare le uscite fisse.'**
+  String get expensesEmptySubtitle;
+
+  /// Titolo dello stato vuoto quando non vi sono spese nell'archivio
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna spesa registrata'**
+  String get expensesEmptyTitle;
+
+  /// Titolo errore visualizzato in caso di fallimento nel caricamento dell'elenco spese
+  ///
+  /// In it, this message translates to:
+  /// **'Impossibile caricare le spese'**
+  String get expensesErrorTitle;
+
+  /// Filtro chip per mostrare le spese attualmente attive o pianificate
+  ///
+  /// In it, this message translates to:
+  /// **'Attive'**
+  String get expensesFilterActive;
+
+  /// Filtro chip per mostrare tutte le spese senza distinzione di stato
+  ///
+  /// In it, this message translates to:
+  /// **'Tutte'**
+  String get expensesFilterAll;
+
+  /// Chip per selezionare tutte le categorie senza filtro per categoria
+  ///
+  /// In it, this message translates to:
+  /// **'Tutte le categorie'**
+  String get expensesFilterAllCategories;
+
+  /// Filtro chip per mostrare le spese contrattualmente concluse
+  ///
+  /// In it, this message translates to:
+  /// **'Terminate'**
+  String get expensesFilterEnded;
+
+  /// Filtro chip per mostrare le spese temporaneamente sospese
+  ///
+  /// In it, this message translates to:
+  /// **'In pausa'**
+  String get expensesFilterPaused;
+
+  /// Pulsante per azzerare i filtri di ricerca e categoria impostati
+  ///
+  /// In it, this message translates to:
+  /// **'Reimposta'**
+  String get expensesFilterReset;
+
+  /// Etichetta per il totale mensile equivalente delle spese filtrate
+  ///
+  /// In it, this message translates to:
+  /// **'Totale mensile'**
+  String get expensesHeaderMonthlyTotal;
+
+  /// Stato avanzamento rate per spese a piano di ammortamento
+  ///
+  /// In it, this message translates to:
+  /// **'Rata {current} di {total}'**
+  String expensesInstallmentProgress(int current, int total);
+
+  /// Etichetta del pulsante d'azione flottante (FAB) per creare una nuova spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Nuova spesa'**
+  String get expensesNewAction;
+
+  /// Sottotitolo dello stato vuoto quando nessun elemento corrisponde ai filtri
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna spesa corrisponde ai filtri o alla ricerca impostata.'**
+  String get expensesNoResultsSubtitle;
+
+  /// Titolo dello stato vuoto quando nessun elemento corrisponde ai filtri
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun risultato trovato'**
+  String get expensesNoResultsTitle;
+
+  /// Placeholder del campo di ricerca nella schermata archivio spese
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca per titolo o note...'**
+  String get expensesSearchPlaceholder;
+
   /// Messaggio di errore mostrato quando si tenta di eliminare una categoria ancora in uso
   ///
   /// In it, this message translates to:

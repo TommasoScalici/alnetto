@@ -139,6 +139,70 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dashboardViewAllExpensesAction => 'Vedi tutte';
 
   @override
+  String expensesCountBadge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count spese',
+      one: '1 spesa',
+      zero: 'Nessuna spesa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get expensesEmptyAction => 'Aggiungi spesa';
+
+  @override
+  String get expensesEmptySubtitle =>
+      'Aggiungi la tua prima spesa ricorrente per iniziare a monitorare le uscite fisse.';
+
+  @override
+  String get expensesEmptyTitle => 'Nessuna spesa registrata';
+
+  @override
+  String get expensesErrorTitle => 'Impossibile caricare le spese';
+
+  @override
+  String get expensesFilterActive => 'Attive';
+
+  @override
+  String get expensesFilterAll => 'Tutte';
+
+  @override
+  String get expensesFilterAllCategories => 'Tutte le categorie';
+
+  @override
+  String get expensesFilterEnded => 'Terminate';
+
+  @override
+  String get expensesFilterPaused => 'In pausa';
+
+  @override
+  String get expensesFilterReset => 'Reimposta';
+
+  @override
+  String get expensesHeaderMonthlyTotal => 'Totale mensile';
+
+  @override
+  String expensesInstallmentProgress(int current, int total) {
+    return 'Rata $current di $total';
+  }
+
+  @override
+  String get expensesNewAction => 'Nuova spesa';
+
+  @override
+  String get expensesNoResultsSubtitle =>
+      'Nessuna spesa corrisponde ai filtri o alla ricerca impostata.';
+
+  @override
+  String get expensesNoResultsTitle => 'Nessun risultato trovato';
+
+  @override
+  String get expensesSearchPlaceholder => 'Cerca per titolo o note...';
+
+  @override
   String get failureCategoryInUse =>
       'Impossibile eliminare la categoria: è associata a una o più spese.';
 

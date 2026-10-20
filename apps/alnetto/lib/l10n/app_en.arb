@@ -186,6 +186,90 @@
   "@dashboardViewAllExpensesAction": {
     "description": "Action button to navigate to full expenses list"
   },
+  "expensesCountBadge": "{count, plural, =0{No expenses} =1{1 expense} other{{count} expenses}}",
+  "@expensesCountBadge": {
+    "description": "Badge counter for filtered expenses with ICU plural support",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "expensesEmptyAction": "Add expense",
+  "@expensesEmptyAction": {
+    "description": "Empty state action button to add the first expense"
+  },
+  "expensesEmptySubtitle": "Add your first recurring expense to start tracking fixed commitments.",
+  "@expensesEmptySubtitle": {
+    "description": "Empty state subtitle when there are no expenses in the store"
+  },
+  "expensesEmptyTitle": "No expenses recorded",
+  "@expensesEmptyTitle": {
+    "description": "Empty state title when there are no expenses in the store"
+  },
+  "expensesErrorTitle": "Unable to load expenses",
+  "@expensesErrorTitle": {
+    "description": "Error title displayed when loading expenses fails"
+  },
+  "expensesFilterActive": "Active",
+  "@expensesFilterActive": {
+    "description": "Filter chip to display active and scheduled recurring expenses"
+  },
+  "expensesFilterAll": "All",
+  "@expensesFilterAll": {
+    "description": "Filter chip to display all expenses regardless of status"
+  },
+  "expensesFilterAllCategories": "All categories",
+  "@expensesFilterAllCategories": {
+    "description": "Chip to select all categories without category filtering"
+  },
+  "expensesFilterEnded": "Ended",
+  "@expensesFilterEnded": {
+    "description": "Filter chip to display completed expenses with expired contracts"
+  },
+  "expensesFilterPaused": "Paused",
+  "@expensesFilterPaused": {
+    "description": "Filter chip to display temporarily suspended expenses"
+  },
+  "expensesFilterReset": "Reset",
+  "@expensesFilterReset": {
+    "description": "Action button to clear all active search and category filters"
+  },
+  "expensesHeaderMonthlyTotal": "Monthly total",
+  "@expensesHeaderMonthlyTotal": {
+    "description": "Label for the monthly equivalent sum of currently filtered expenses"
+  },
+  "expensesInstallmentProgress": "Installment {current} of {total}",
+  "@expensesInstallmentProgress": {
+    "description": "Installment progress indicator for loan or finite contract expenses",
+    "placeholders": {
+      "current": {
+        "type": "int",
+        "example": "3"
+      },
+      "total": {
+        "type": "int",
+        "example": "24"
+      }
+    }
+  },
+  "expensesNewAction": "New expense",
+  "@expensesNewAction": {
+    "description": "Label for extended floating action button to create a new expense"
+  },
+  "expensesNoResultsSubtitle": "No expenses match the current filter or search criteria.",
+  "@expensesNoResultsSubtitle": {
+    "description": "Empty state subtitle when search or filters return zero matches"
+  },
+  "expensesNoResultsTitle": "No matching expenses",
+  "@expensesNoResultsTitle": {
+    "description": "Empty state title when search or filters return zero matches"
+  },
+  "expensesSearchPlaceholder": "Search by title or notes...",
+  "@expensesSearchPlaceholder": {
+    "description": "Placeholder for search field on expenses list screen"
+  },
   "failureCategoryInUse": "Cannot delete category: it is associated with one or more expenses.",
   "@failureCategoryInUse": {
     "description": "Error message shown when attempting to delete a category that is still in use"

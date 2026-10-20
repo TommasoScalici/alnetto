@@ -1,0 +1,106 @@
+import 'package:alnetto_domain/alnetto_domain.dart';
+import 'package:flutter/foundation.dart';
+
+/// Available lifecycle status filter options for expenses.
+enum ExpenseLifecycleFilter {
+  /// Matches all expenses regardless of lifecycle status.
+  all,
+
+  /// Matches expenses that are currently active or scheduled to start in the future.
+  active,
+
+  /// Matches expenses that have been temporarily paused.
+  paused,
+
+  /// Matches expenses whose contract has ended (exceeded [Expense.endDate]).
+  ended,
+}
+
+/// Immutable state containing the current search and filtering criteria for expenses.
+@immutable
+final class ExpensesFilterState {
+  /// Creates an [ExpensesFilterState].
+  const ExpensesFilterState({
+    this.searchQuery = '',
+    this.lifecycleFilter = ExpenseLifecycleFilter.all,
+    this.selectedCategoryId,
+  });
+
+  /// Free-text search query matching expense title or notes.
+  final String searchQuery;
+
+  /// The active lifecycle filter criterion.
+  final ExpenseLifecycleFilter lifecycleFilter;
+
+  /// Optional category identifier to filter by primary category or secondary tags.
+  final CategoryId? selectedCategoryId;
+
+  /// Determines whether any non-default filter is currently applied.
+  bool get hasActiveFilters =>
+      searchQuery.trim().isNotEmpty ||
+      lifecycleFilter != ExpenseLifecycleFilter.all ||
+      selectedCategoryId != null;
+
+  /// Creates a copy of this state with the given fields replaced.
+  ExpensesFilterState copyWith({
+    String? searchQuery,
+    ExpenseLifecycleFilter? lifecycleFilter,
+    CategoryId? Function()? selectedCategoryId,
+  }) {
+    return ExpensesFilterState(
+      searchQuery: searchQuery ?? this.searchQuery,
+      lifecycleFilter: lifecycleFilter ?? this.lifecycleFilter,
+      selectedCategoryId: selectedCategoryId != null
+          ? selectedCategoryId()
+          : this.selectedCategoryId,
+    );
+  }
+
+  /// Determines whether [expense] satisfies all active filter criteria at [now].
+  bool matches(Expense expense, DateTime now) {
+    // 1. Lifecycle filter
+    final matchesLifecycle = switch (lifecycleFilter) {
+      ExpenseLifecycleFilter.all => true,
+      ExpenseLifecycleFilter.active => !expense.isPaused && !expense.isEndedAt(now),
+      ExpenseLifecycleFilter.paused => expense.isPaused && !expense.isEndedAt(now),
+      ExpenseLifecycleFilter.ended => expense.isEndedAt(now),
+    };
+
+    if (!matchesLifecycle) {
+      return false;
+    }
+
+    // 2. Category filter (checks primary category and secondary tags)
+    if (selectedCategoryId != null && !expense.hasCategory(selectedCategoryId!)) {
+      return false;
+    }
+
+    // 3. Search query filter
+    final trimmedQuery = searchQuery.trim().toLowerCase();
+    if (trimmedQuery.isNotEmpty) {
+      final matchesTitle = expense.title.toLowerCase().contains(trimmedQuery);
+      final matchesNotes = expense.notes?.toLowerCase().contains(trimmedQuery) ?? false;
+      if (!matchesTitle && !matchesNotes) {
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ExpensesFilterState &&
+          runtimeType == other.runtimeType &&
+          searchQuery == other.searchQuery &&
+          lifecycleFilter == other.lifecycleFilter &&
+          selectedCategoryId == other.selectedCategoryId;
+
+  @override
+  int get hashCode => Object.hash(searchQuery, lifecycleFilter, selectedCategoryId);
+
+  @override
+  String toString() =>
+      'ExpensesFilterState(query: "$searchQuery", lifecycle: $lifecycleFilter, category: $selectedCategoryId)';
+}

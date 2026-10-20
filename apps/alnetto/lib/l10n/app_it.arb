@@ -186,6 +186,90 @@
   "@dashboardViewAllExpensesAction": {
     "description": "Pulsante per visualizzare l'elenco completo di tutte le spese"
   },
+  "expensesCountBadge": "{count, plural, =0{Nessuna spesa} =1{1 spesa} other{{count} spese}}",
+  "@expensesCountBadge": {
+    "description": "Badge conteggio spese filtrate con supporto plurale ICU",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "expensesEmptyAction": "Aggiungi spesa",
+  "@expensesEmptyAction": {
+    "description": "Pulsante d'azione nello stato vuoto per creare la prima spesa"
+  },
+  "expensesEmptySubtitle": "Aggiungi la tua prima spesa ricorrente per iniziare a monitorare le uscite fisse.",
+  "@expensesEmptySubtitle": {
+    "description": "Sottotitolo dello stato vuoto quando non vi sono spese nell'archivio"
+  },
+  "expensesEmptyTitle": "Nessuna spesa registrata",
+  "@expensesEmptyTitle": {
+    "description": "Titolo dello stato vuoto quando non vi sono spese nell'archivio"
+  },
+  "expensesErrorTitle": "Impossibile caricare le spese",
+  "@expensesErrorTitle": {
+    "description": "Titolo errore visualizzato in caso di fallimento nel caricamento dell'elenco spese"
+  },
+  "expensesFilterActive": "Attive",
+  "@expensesFilterActive": {
+    "description": "Filtro chip per mostrare le spese attualmente attive o pianificate"
+  },
+  "expensesFilterAll": "Tutte",
+  "@expensesFilterAll": {
+    "description": "Filtro chip per mostrare tutte le spese senza distinzione di stato"
+  },
+  "expensesFilterAllCategories": "Tutte le categorie",
+  "@expensesFilterAllCategories": {
+    "description": "Chip per selezionare tutte le categorie senza filtro per categoria"
+  },
+  "expensesFilterEnded": "Terminate",
+  "@expensesFilterEnded": {
+    "description": "Filtro chip per mostrare le spese contrattualmente concluse"
+  },
+  "expensesFilterPaused": "In pausa",
+  "@expensesFilterPaused": {
+    "description": "Filtro chip per mostrare le spese temporaneamente sospese"
+  },
+  "expensesFilterReset": "Reimposta",
+  "@expensesFilterReset": {
+    "description": "Pulsante per azzerare i filtri di ricerca e categoria impostati"
+  },
+  "expensesHeaderMonthlyTotal": "Totale mensile",
+  "@expensesHeaderMonthlyTotal": {
+    "description": "Etichetta per il totale mensile equivalente delle spese filtrate"
+  },
+  "expensesInstallmentProgress": "Rata {current} di {total}",
+  "@expensesInstallmentProgress": {
+    "description": "Stato avanzamento rate per spese a piano di ammortamento",
+    "placeholders": {
+      "current": {
+        "type": "int",
+        "example": "3"
+      },
+      "total": {
+        "type": "int",
+        "example": "24"
+      }
+    }
+  },
+  "expensesNewAction": "Nuova spesa",
+  "@expensesNewAction": {
+    "description": "Etichetta del pulsante d'azione flottante (FAB) per creare una nuova spesa"
+  },
+  "expensesNoResultsSubtitle": "Nessuna spesa corrisponde ai filtri o alla ricerca impostata.",
+  "@expensesNoResultsSubtitle": {
+    "description": "Sottotitolo dello stato vuoto quando nessun elemento corrisponde ai filtri"
+  },
+  "expensesNoResultsTitle": "Nessun risultato trovato",
+  "@expensesNoResultsTitle": {
+    "description": "Titolo dello stato vuoto quando nessun elemento corrisponde ai filtri"
+  },
+  "expensesSearchPlaceholder": "Cerca per titolo o note...",
+  "@expensesSearchPlaceholder": {
+    "description": "Placeholder del campo di ricerca nella schermata archivio spese"
+  },
   "failureCategoryInUse": "Impossibile eliminare la categoria: è associata a una o più spese.",
   "@failureCategoryInUse": {
     "description": "Messaggio di errore mostrato quando si tenta di eliminare una categoria ancora in uso"
