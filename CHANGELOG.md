@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.0](https://github.com/TommasoScalici/alnetto/compare/alnetto-v1.6.0...alnetto-v1.7.0) (2026-10-20)
+
+
+### Features
+
+* **app:** implement Milestone 4 — Android Mobile App features and UI screens ([#13](https://github.com/TommasoScalici/alnetto/issues/13)) ([b8a7ee8](https://github.com/TommasoScalici/alnetto/commit/b8a7ee8a67f7c4ca7576e13ec5c5d2577d72dd5c))
+
 ## [1.6.0](https://github.com/TommasoScalici/alnetto/compare/alnetto-v1.5.0...alnetto-v1.6.0) (2026-10-20)
 
 
