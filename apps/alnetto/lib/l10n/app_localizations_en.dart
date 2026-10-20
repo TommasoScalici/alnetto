@@ -621,6 +621,72 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsCategoriesTile => 'Manage categories';
 
   @override
+  String get settingsExportCopyAction => 'Copy to clipboard';
+
+  @override
+  String get settingsExportDialogMessage =>
+      'Copy the text below or save it in a safe place to preserve your offline backup.';
+
+  @override
+  String get settingsExportDialogTitle => 'Exported JSON Backup';
+
+  @override
+  String get settingsExportSubtitle => 'Save an offline copy of expenses, budget, and categories';
+
+  @override
+  String get settingsExportSuccess => 'Backup exported and copied to clipboard!';
+
+  @override
+  String get settingsExportTile => 'Export JSON backup';
+
+  @override
+  String get settingsImportCancelAction => 'Cancel';
+
+  @override
+  String get settingsImportConfirmAction => 'Restore';
+
+  @override
+  String get settingsImportConfirmMessage =>
+      'Current data will be overwritten with the data from the backup file. Do you want to proceed?';
+
+  @override
+  String get settingsImportConfirmTitle => 'Restore data?';
+
+  @override
+  String get settingsImportDialogPlaceholder => 'Paste JSON content here...';
+
+  @override
+  String get settingsImportDialogTitle => 'Restore from JSON backup';
+
+  @override
+  String settingsImportError(String message) {
+    return 'Invalid or corrupted backup file: $message';
+  }
+
+  @override
+  String get settingsImportSubtitle => 'Import your data from a previous backup file';
+
+  @override
+  String settingsImportSuccess(int categories, int expenses) {
+    String _temp0 = intl.Intl.pluralLogic(
+      categories,
+      locale: localeName,
+      other: '$categories categories',
+      one: '1 category',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      expenses,
+      locale: localeName,
+      other: '$expenses expenses',
+      one: '1 expense',
+    );
+    return 'Data successfully restored: $_temp0, $_temp1.';
+  }
+
+  @override
+  String get settingsImportTile => 'Restore from JSON backup';
+
+  @override
   String get settingsSectionAbout => 'About';
 
   @override

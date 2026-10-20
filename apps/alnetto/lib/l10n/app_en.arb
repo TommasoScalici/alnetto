@@ -852,6 +852,86 @@
   "@settingsCategoriesTile": {
     "description": "Tile label to open the categories management screen"
   },
+  "settingsExportCopyAction": "Copy to clipboard",
+  "@settingsExportCopyAction": {
+    "description": "Button to copy exported JSON backup to clipboard"
+  },
+  "settingsExportDialogMessage": "Copy the text below or save it in a safe place to preserve your offline backup.",
+  "@settingsExportDialogMessage": {
+    "description": "Dialog description for exported backup JSON"
+  },
+  "settingsExportDialogTitle": "Exported JSON Backup",
+  "@settingsExportDialogTitle": {
+    "description": "Dialog title for exported backup"
+  },
+  "settingsExportSubtitle": "Save an offline copy of expenses, budget, and categories",
+  "@settingsExportSubtitle": {
+    "description": "Subtitle of the tile to export backup"
+  },
+  "settingsExportSuccess": "Backup exported and copied to clipboard!",
+  "@settingsExportSuccess": {
+    "description": "Success message when backup is exported"
+  },
+  "settingsExportTile": "Export JSON backup",
+  "@settingsExportTile": {
+    "description": "Title of the tile to export backup"
+  },
+  "settingsImportCancelAction": "Cancel",
+  "@settingsImportCancelAction": {
+    "description": "Button to cancel backup restoration"
+  },
+  "settingsImportConfirmAction": "Restore",
+  "@settingsImportConfirmAction": {
+    "description": "Button to confirm backup restoration"
+  },
+  "settingsImportConfirmMessage": "Current data will be overwritten with the data from the backup file. Do you want to proceed?",
+  "@settingsImportConfirmMessage": {
+    "description": "Warning message before restoring backup"
+  },
+  "settingsImportConfirmTitle": "Restore data?",
+  "@settingsImportConfirmTitle": {
+    "description": "Title of the restore confirmation dialog"
+  },
+  "settingsImportDialogPlaceholder": "Paste JSON content here...",
+  "@settingsImportDialogPlaceholder": {
+    "description": "Placeholder in the text field for importing JSON backup"
+  },
+  "settingsImportDialogTitle": "Restore from JSON backup",
+  "@settingsImportDialogTitle": {
+    "description": "Dialog title for inserting JSON backup"
+  },
+  "settingsImportError": "Invalid or corrupted backup file: {message}",
+  "@settingsImportError": {
+    "description": "Error message when backup is invalid",
+    "placeholders": {
+      "message": {
+        "type": "String",
+        "example": "unsupported version"
+      }
+    }
+  },
+  "settingsImportSubtitle": "Import your data from a previous backup file",
+  "@settingsImportSubtitle": {
+    "description": "Subtitle of the tile to import backup"
+  },
+  "settingsImportSuccess": "Data successfully restored: {categories, plural, =1{1 category} other{{categories} categories}}, {expenses, plural, =1{1 expense} other{{expenses} expenses}}.",
+  "@settingsImportSuccess": {
+    "description": "Success message when restore completes with entity counts",
+    "placeholders": {
+      "categories": {
+        "type": "int",
+        "example": "6"
+      },
+      "expenses": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
+  "settingsImportTile": "Restore from JSON backup",
+  "@settingsImportTile": {
+    "description": "Title of the tile to import backup"
+  },
   "settingsSectionAbout": "About",
   "@settingsSectionAbout": {
     "description": "Header of the about section in settings"

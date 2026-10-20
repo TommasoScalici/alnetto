@@ -622,6 +622,72 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsCategoriesTile => 'Gestione categorie';
 
   @override
+  String get settingsExportCopyAction => 'Copia negli appunti';
+
+  @override
+  String get settingsExportDialogMessage =>
+      'Copia il testo sottostante o salvalo in un luogo sicuro per conservare il tuo backup offline.';
+
+  @override
+  String get settingsExportDialogTitle => 'Backup JSON esportato';
+
+  @override
+  String get settingsExportSubtitle => 'Salva una copia offline di spese, budget e categorie';
+
+  @override
+  String get settingsExportSuccess => 'Backup esportato e copiato negli appunti!';
+
+  @override
+  String get settingsExportTile => 'Esporta backup JSON';
+
+  @override
+  String get settingsImportCancelAction => 'Annulla';
+
+  @override
+  String get settingsImportConfirmAction => 'Ripristina';
+
+  @override
+  String get settingsImportConfirmMessage =>
+      'I dati correnti verranno sovrascritti con quelli presenti nel file di backup. Vuoi proseguire?';
+
+  @override
+  String get settingsImportConfirmTitle => 'Ripristinare i dati?';
+
+  @override
+  String get settingsImportDialogPlaceholder => 'Incolla il contenuto JSON qui...';
+
+  @override
+  String get settingsImportDialogTitle => 'Ripristina da backup JSON';
+
+  @override
+  String settingsImportError(String message) {
+    return 'File di backup non valido o danneggiato: $message';
+  }
+
+  @override
+  String get settingsImportSubtitle => 'Importa i tuoi dati da un backup precedente';
+
+  @override
+  String settingsImportSuccess(int categories, int expenses) {
+    String _temp0 = intl.Intl.pluralLogic(
+      categories,
+      locale: localeName,
+      other: '$categories categorie',
+      one: '1 categoria',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      expenses,
+      locale: localeName,
+      other: '$expenses spese',
+      one: '1 spesa',
+    );
+    return 'Dati ripristinati con successo: $_temp0, $_temp1.';
+  }
+
+  @override
+  String get settingsImportTile => 'Ripristina da backup JSON';
+
+  @override
   String get settingsSectionAbout => 'Informazioni';
 
   @override

@@ -1,14 +1,17 @@
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/app/router/app_routes.dart';
+import 'package:alnetto/features/settings/application/data_backup_service.dart';
 import 'package:alnetto/features/settings/application/settings_controller.dart';
 import 'package:alnetto/features/settings/application/settings_state.dart';
+import 'package:alnetto/features/settings/presentation/widgets/backup_dialogs.dart';
 import 'package:alnetto/features/settings/presentation/widgets/budget_editor_dialog.dart';
 import 'package:alnetto/features/settings/presentation/widgets/settings_cards.dart';
+import 'package:alnetto/features/settings/presentation/widgets/settings_data_backup_card.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Screen for managing application preferences, budget, categories, and showcase.
+/// Screen for managing application preferences, budget, categories, backup, and showcase.
 class SettingsScreen extends ConsumerWidget {
   /// Creates a [SettingsScreen].
   const SettingsScreen({super.key});
@@ -56,6 +59,53 @@ class SettingsScreen extends ConsumerWidget {
     }
   }
 
+  Future<void> _handleExport(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
+    final json = await ref.read(dataBackupServiceProvider).exportBackupJson();
+    if (context.mounted) {
+      final copied = await ExportBackupDialog.show(context, jsonString: json);
+      if (copied == true && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.settingsExportSuccess), behavior: SnackBarBehavior.floating),
+        );
+      }
+    }
+  }
+
+  Future<void> _handleImport(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+
+    await ImportBackupDialog.show(
+      context,
+      onRestore: (rawJson) async {
+        try {
+          final summary = await ref.read(dataBackupServiceProvider).importBackupJson(rawJson);
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  l10n.settingsImportSuccess(summary.categoriesCount, summary.expensesCount),
+                ),
+                behavior: SnackBarBehavior.floating,
+              ),
+            );
+          }
+        } on FormatException catch (e) {
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(l10n.settingsImportError(e.message)),
+                behavior: SnackBarBehavior.floating,
+                backgroundColor: theme.colorScheme.error,
+              ),
+            );
+          }
+        }
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
@@ -93,6 +143,13 @@ class SettingsScreen extends ConsumerWidget {
               ),
               const SizedBox(height: AppSpacing.sm),
               SettingsCategoriesNavCard(categoryCount: state.categories.length),
+              const SizedBox(height: AppSpacing.lg),
+              AnSectionHeader(title: l10n.settingsSectionData),
+              const SizedBox(height: AppSpacing.sm),
+              SettingsDataBackupCard(
+                onExportPressed: () => _handleExport(context, ref),
+                onImportPressed: () => _handleImport(context, ref),
+              ),
               const SizedBox(height: AppSpacing.lg),
               AnSectionHeader(title: l10n.settingsSectionAbout),
               const SizedBox(height: AppSpacing.sm),

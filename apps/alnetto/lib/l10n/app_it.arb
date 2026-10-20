@@ -852,6 +852,86 @@
   "@settingsCategoriesTile": {
     "description": "Titolo della voce per aprire la schermata categorie"
   },
+  "settingsExportCopyAction": "Copia negli appunti",
+  "@settingsExportCopyAction": {
+    "description": "Pulsante per copiare il JSON di backup negli appunti"
+  },
+  "settingsExportDialogMessage": "Copia il testo sottostante o salvalo in un luogo sicuro per conservare il tuo backup offline.",
+  "@settingsExportDialogMessage": {
+    "description": "Descrizione del dialogo contenente il JSON esportato"
+  },
+  "settingsExportDialogTitle": "Backup JSON esportato",
+  "@settingsExportDialogTitle": {
+    "description": "Titolo del dialogo di esportazione del backup"
+  },
+  "settingsExportSubtitle": "Salva una copia offline di spese, budget e categorie",
+  "@settingsExportSubtitle": {
+    "description": "Sottotitolo della voce per esportare il backup"
+  },
+  "settingsExportSuccess": "Backup esportato e copiato negli appunti!",
+  "@settingsExportSuccess": {
+    "description": "Messaggio di conferma avvenuta esportazione del backup"
+  },
+  "settingsExportTile": "Esporta backup JSON",
+  "@settingsExportTile": {
+    "description": "Titolo della voce per esportare il backup"
+  },
+  "settingsImportCancelAction": "Annulla",
+  "@settingsImportCancelAction": {
+    "description": "Pulsante per annullare il ripristino del backup"
+  },
+  "settingsImportConfirmAction": "Ripristina",
+  "@settingsImportConfirmAction": {
+    "description": "Pulsante di conferma ripristino del backup"
+  },
+  "settingsImportConfirmMessage": "I dati correnti verranno sovrascritti con quelli presenti nel file di backup. Vuoi proseguire?",
+  "@settingsImportConfirmMessage": {
+    "description": "Messaggio di avviso prima del ripristino del backup"
+  },
+  "settingsImportConfirmTitle": "Ripristinare i dati?",
+  "@settingsImportConfirmTitle": {
+    "description": "Titolo del dialogo di conferma ripristino backup"
+  },
+  "settingsImportDialogPlaceholder": "Incolla il contenuto JSON qui...",
+  "@settingsImportDialogPlaceholder": {
+    "description": "Segnaposto nel campo di testo per l'importazione del backup JSON"
+  },
+  "settingsImportDialogTitle": "Ripristina da backup JSON",
+  "@settingsImportDialogTitle": {
+    "description": "Titolo del dialogo di inserimento del backup JSON"
+  },
+  "settingsImportError": "File di backup non valido o danneggiato: {message}",
+  "@settingsImportError": {
+    "description": "Messaggio di errore se il backup non è valido",
+    "placeholders": {
+      "message": {
+        "type": "String",
+        "example": "versione non supportata"
+      }
+    }
+  },
+  "settingsImportSubtitle": "Importa i tuoi dati da un backup precedente",
+  "@settingsImportSubtitle": {
+    "description": "Sottotitolo della voce per importare il backup"
+  },
+  "settingsImportSuccess": "Dati ripristinati con successo: {categories, plural, =1{1 categoria} other{{categories} categorie}}, {expenses, plural, =1{1 spesa} other{{expenses} spese}}.",
+  "@settingsImportSuccess": {
+    "description": "Messaggio di conferma avvenuto ripristino con conteggi",
+    "placeholders": {
+      "categories": {
+        "type": "int",
+        "example": "6"
+      },
+      "expenses": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
+  "settingsImportTile": "Ripristina da backup JSON",
+  "@settingsImportTile": {
+    "description": "Titolo della voce per importare il backup"
+  },
   "settingsSectionAbout": "Informazioni",
   "@settingsSectionAbout": {
     "description": "Intestazione della sezione informazioni nelle impostazioni"

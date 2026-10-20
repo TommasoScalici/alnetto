@@ -1,5 +1,6 @@
 import 'package:alnetto/features/settings/presentation/screens/categories_screen.dart';
 import 'package:alnetto/features/settings/presentation/screens/settings_screen.dart';
+import 'package:alnetto/features/settings/presentation/widgets/backup_dialogs.dart';
 import 'package:alnetto/features/settings/presentation/widgets/budget_editor_dialog.dart';
 import 'package:alnetto/features/settings/presentation/widgets/category_editor_dialog.dart';
 import 'package:alnetto_data/alnetto_data.dart';
@@ -67,6 +68,55 @@ void main() {
       final current = await store.budgets.getCurrentBudget();
       expect(current, isNotNull);
       expect(current!.monthlyLimit, equals(const Money.fromCents(150000)));
+    });
+
+    testWidgets('opens ExportBackupDialog and copies json to clipboard', (tester) async {
+      await tester.pumpAlNetto(store: store, clock: fakeClock, child: const SettingsScreen());
+
+      await tester.ensureVisible(find.text('Esporta backup JSON'));
+      await tester.tap(find.text('Esporta backup JSON'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ExportBackupDialog), findsOneWidget);
+      await tester.tap(find.text('Copia negli appunti'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ExportBackupDialog), findsNothing);
+      expect(find.byType(SnackBar), findsOneWidget);
+      expect(find.text('Backup esportato e copiato negli appunti!'), findsOneWidget);
+    });
+
+    testWidgets('opens ImportBackupDialog and restores JSON snapshot', (tester) async {
+      await tester.pumpAlNetto(store: store, clock: fakeClock, child: const SettingsScreen());
+
+      await tester.ensureVisible(find.text('Ripristina da backup JSON'));
+      await tester.tap(find.text('Ripristina da backup JSON'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ImportBackupDialog), findsOneWidget);
+
+      const validJson = '''
+      {
+        "version": 1,
+        "appVersion": "1.6.0",
+        "categories": [
+          {"id": "cat-nuova", "name": "Streaming", "iconKey": "tv", "colorKey": "purple"}
+        ],
+        "budgets": [],
+        "expenses": []
+      }
+      ''';
+
+      await tester.enterText(find.byType(TextField), validJson);
+      await tester.tap(find.text('Ripristina'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SnackBar), findsOneWidget);
+      expect(find.textContaining('Dati ripristinati con successo'), findsOneWidget);
+
+      final categories = await store.categories.getCategories();
+      expect(categories, hasLength(1));
+      expect(categories.first.name, equals('Streaming'));
     });
 
     testWidgets('supports 200% text scale without overflow', (tester) async {

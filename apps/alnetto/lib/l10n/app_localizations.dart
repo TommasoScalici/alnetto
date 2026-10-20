@@ -1125,6 +1125,102 @@ abstract class AppLocalizations {
   /// **'Gestione categorie'**
   String get settingsCategoriesTile;
 
+  /// Pulsante per copiare il JSON di backup negli appunti
+  ///
+  /// In it, this message translates to:
+  /// **'Copia negli appunti'**
+  String get settingsExportCopyAction;
+
+  /// Descrizione del dialogo contenente il JSON esportato
+  ///
+  /// In it, this message translates to:
+  /// **'Copia il testo sottostante o salvalo in un luogo sicuro per conservare il tuo backup offline.'**
+  String get settingsExportDialogMessage;
+
+  /// Titolo del dialogo di esportazione del backup
+  ///
+  /// In it, this message translates to:
+  /// **'Backup JSON esportato'**
+  String get settingsExportDialogTitle;
+
+  /// Sottotitolo della voce per esportare il backup
+  ///
+  /// In it, this message translates to:
+  /// **'Salva una copia offline di spese, budget e categorie'**
+  String get settingsExportSubtitle;
+
+  /// Messaggio di conferma avvenuta esportazione del backup
+  ///
+  /// In it, this message translates to:
+  /// **'Backup esportato e copiato negli appunti!'**
+  String get settingsExportSuccess;
+
+  /// Titolo della voce per esportare il backup
+  ///
+  /// In it, this message translates to:
+  /// **'Esporta backup JSON'**
+  String get settingsExportTile;
+
+  /// Pulsante per annullare il ripristino del backup
+  ///
+  /// In it, this message translates to:
+  /// **'Annulla'**
+  String get settingsImportCancelAction;
+
+  /// Pulsante di conferma ripristino del backup
+  ///
+  /// In it, this message translates to:
+  /// **'Ripristina'**
+  String get settingsImportConfirmAction;
+
+  /// Messaggio di avviso prima del ripristino del backup
+  ///
+  /// In it, this message translates to:
+  /// **'I dati correnti verranno sovrascritti con quelli presenti nel file di backup. Vuoi proseguire?'**
+  String get settingsImportConfirmMessage;
+
+  /// Titolo del dialogo di conferma ripristino backup
+  ///
+  /// In it, this message translates to:
+  /// **'Ripristinare i dati?'**
+  String get settingsImportConfirmTitle;
+
+  /// Segnaposto nel campo di testo per l'importazione del backup JSON
+  ///
+  /// In it, this message translates to:
+  /// **'Incolla il contenuto JSON qui...'**
+  String get settingsImportDialogPlaceholder;
+
+  /// Titolo del dialogo di inserimento del backup JSON
+  ///
+  /// In it, this message translates to:
+  /// **'Ripristina da backup JSON'**
+  String get settingsImportDialogTitle;
+
+  /// Messaggio di errore se il backup non è valido
+  ///
+  /// In it, this message translates to:
+  /// **'File di backup non valido o danneggiato: {message}'**
+  String settingsImportError(String message);
+
+  /// Sottotitolo della voce per importare il backup
+  ///
+  /// In it, this message translates to:
+  /// **'Importa i tuoi dati da un backup precedente'**
+  String get settingsImportSubtitle;
+
+  /// Messaggio di conferma avvenuto ripristino con conteggi
+  ///
+  /// In it, this message translates to:
+  /// **'Dati ripristinati con successo: {categories, plural, =1{1 categoria} other{{categories} categorie}}, {expenses, plural, =1{1 spesa} other{{expenses} spese}}.'**
+  String settingsImportSuccess(int categories, int expenses);
+
+  /// Titolo della voce per importare il backup
+  ///
+  /// In it, this message translates to:
+  /// **'Ripristina da backup JSON'**
+  String get settingsImportTile;
+
   /// Intestazione della sezione informazioni nelle impostazioni
   ///
   /// In it, this message translates to:

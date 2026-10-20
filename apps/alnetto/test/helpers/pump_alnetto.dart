@@ -5,6 +5,7 @@ import 'package:alnetto_data/alnetto_data.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -36,6 +37,21 @@ extension AlNettoWidgetTesterX on WidgetTester {
     if (store == null) {
       addTearDown(effectiveStore.close);
     }
+
+    binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (
+      methodCall,
+    ) async {
+      if (methodCall.method == 'Clipboard.setData') {
+        return null;
+      }
+      if (methodCall.method == 'Clipboard.getData') {
+        return <String, dynamic>{'text': ''};
+      }
+      return null;
+    });
+    addTearDown(() {
+      binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null);
+    });
 
     final container = ProviderContainer(
       overrides: [
