@@ -4,6 +4,130 @@
   "@appTitle": {
     "description": "Titolo principale dell'applicazione visualizzato nella schermata iniziale"
   },
+  "failureCategoryInUse": "Impossibile eliminare la categoria: è associata a una o più spese.",
+  "@failureCategoryInUse": {
+    "description": "Messaggio di errore mostrato quando si tenta di eliminare una categoria ancora in uso"
+  },
+  "failureCategoryInUseWithCount": "{count, plural, =1{Impossibile eliminare la categoria: è associata a 1 spesa.} other{Impossibile eliminare la categoria: è associata a {count} spese.}}",
+  "@failureCategoryInUseWithCount": {
+    "description": "Messaggio di errore mostrato quando si tenta di eliminare una categoria ancora in uso con conteggio delle spese",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "failureCurrencyMismatch": "Incompatibilità di valuta: attesa {expectedCode}, ma ricevuta {actualCode}.",
+  "@failureCurrencyMismatch": {
+    "description": "Messaggio di errore quando due importi monetari hanno valute differenti",
+    "placeholders": {
+      "expectedCode": {
+        "type": "String",
+        "example": "EUR"
+      },
+      "actualCode": {
+        "type": "String",
+        "example": "USD"
+      }
+    }
+  },
+  "failureEmptyField": "Il campo \"{fieldName}\" non può essere vuoto.",
+  "@failureEmptyField": {
+    "description": "Messaggio di errore quando un campo obbligatorio non è stato compilato",
+    "placeholders": {
+      "fieldName": {
+        "type": "String",
+        "example": "Titolo"
+      }
+    }
+  },
+  "failureEntityNotFound": "{entityType} con ID \"{id}\" non trovato.",
+  "@failureEntityNotFound": {
+    "description": "Messaggio di errore quando un'entità richiesta non esiste nel database",
+    "placeholders": {
+      "entityType": {
+        "type": "String",
+        "example": "Spesa"
+      },
+      "id": {
+        "type": "String",
+        "example": "exp-1"
+      }
+    }
+  },
+  "failureInvalidDateRange": "La data di fine non può essere precedente alla data di inizio.",
+  "@failureInvalidDateRange": {
+    "description": "Messaggio di errore quando l'intervallo temporale specificato non è valido"
+  },
+  "failureInvalidDayOfMonth": "Giorno del mese non valido: {day}. Deve essere compreso tra 1 e 31.",
+  "@failureInvalidDayOfMonth": {
+    "description": "Messaggio di errore quando il giorno del mese specificato per una ricorrenza non è valido",
+    "placeholders": {
+      "day": {
+        "type": "int",
+        "example": "15"
+      }
+    }
+  },
+  "failureInvalidInterval": "Intervallo di ricorrenza non valido: ogni {interval} mesi. L'intervallo deve essere di almeno 2 mesi.",
+  "@failureInvalidInterval": {
+    "description": "Messaggio di errore quando l'intervallo di una spesa plurimensile è inferiore a 2",
+    "placeholders": {
+      "interval": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "failureInvalidMonth": "Mese non valido: {month}. Deve essere compreso tra 1 e 12.",
+  "@failureInvalidMonth": {
+    "description": "Messaggio di errore quando il mese specificato per una ricorrenza annuale non è valido",
+    "placeholders": {
+      "month": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "failureInvalidWeekday": "Giorno della settimana non valido: {weekday}. Deve essere compreso tra 1 e 7.",
+  "@failureInvalidWeekday": {
+    "description": "Messaggio di errore quando il giorno della settimana specificato per una ricorrenza settimanale non è valido",
+    "placeholders": {
+      "weekday": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "failureNegativeAmount": "L'importo non può essere negativo.",
+  "@failureNegativeAmount": {
+    "description": "Messaggio di errore quando viene inserito un importo monetario negativo"
+  },
+  "failureStorage": "Errore di persistenza durante l'operazione \"{operation}\": {reason}.",
+  "@failureStorage": {
+    "description": "Messaggio di errore quando si verifica un problema di I/O o database locale",
+    "placeholders": {
+      "operation": {
+        "type": "String",
+        "example": "saveExpense"
+      },
+      "reason": {
+        "type": "String",
+        "example": "database lock"
+      }
+    }
+  },
+  "failureUnexpected": "Si è verificato un errore imprevisto: {message}.",
+  "@failureUnexpected": {
+    "description": "Messaggio di errore generico per fallimenti non categorizzati",
+    "placeholders": {
+      "message": {
+        "type": "String",
+        "example": "errore sconosciuto"
+      }
+    }
+  },
   "homeOpenShowcaseButton": "Esplora Design System",
   "@homeOpenShowcaseButton": {
     "description": "Etichetta del pulsante nella home screen per aprire la schermata di showcase del design system"

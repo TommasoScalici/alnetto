@@ -4,6 +4,130 @@
   "@appTitle": {
     "description": "Main application title displayed on the home screen"
   },
+  "failureCategoryInUse": "Cannot delete category: it is associated with one or more expenses.",
+  "@failureCategoryInUse": {
+    "description": "Error message shown when attempting to delete a category that is still in use"
+  },
+  "failureCategoryInUseWithCount": "{count, plural, =1{Cannot delete category: it is associated with 1 expense.} other{Cannot delete category: it is associated with {count} expenses.}}",
+  "@failureCategoryInUseWithCount": {
+    "description": "Error message shown when attempting to delete a category that is still in use with expense count",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "failureCurrencyMismatch": "Currency mismatch: expected {expectedCode}, but got {actualCode}.",
+  "@failureCurrencyMismatch": {
+    "description": "Error message when two monetary amounts have different currencies",
+    "placeholders": {
+      "expectedCode": {
+        "type": "String",
+        "example": "EUR"
+      },
+      "actualCode": {
+        "type": "String",
+        "example": "USD"
+      }
+    }
+  },
+  "failureEmptyField": "The field \"{fieldName}\" cannot be empty.",
+  "@failureEmptyField": {
+    "description": "Error message when a required field has not been provided",
+    "placeholders": {
+      "fieldName": {
+        "type": "String",
+        "example": "Title"
+      }
+    }
+  },
+  "failureEntityNotFound": "{entityType} with ID \"{id}\" was not found.",
+  "@failureEntityNotFound": {
+    "description": "Error message when a requested entity does not exist in the database",
+    "placeholders": {
+      "entityType": {
+        "type": "String",
+        "example": "Expense"
+      },
+      "id": {
+        "type": "String",
+        "example": "exp-1"
+      }
+    }
+  },
+  "failureInvalidDateRange": "The end date cannot be earlier than the start date.",
+  "@failureInvalidDateRange": {
+    "description": "Error message when the specified date range is logically invalid"
+  },
+  "failureInvalidDayOfMonth": "Invalid day of month: {day}. It must be between 1 and 31.",
+  "@failureInvalidDayOfMonth": {
+    "description": "Error message when the day of month specified for a recurrence is invalid",
+    "placeholders": {
+      "day": {
+        "type": "int",
+        "example": "15"
+      }
+    }
+  },
+  "failureInvalidInterval": "Invalid recurrence interval: every {interval} months. The interval must be at least 2 months.",
+  "@failureInvalidInterval": {
+    "description": "Error message when the interval for a multi-month recurrence is less than 2",
+    "placeholders": {
+      "interval": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "failureInvalidMonth": "Invalid month: {month}. It must be between 1 and 12.",
+  "@failureInvalidMonth": {
+    "description": "Error message when the month specified for a yearly recurrence is invalid",
+    "placeholders": {
+      "month": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "failureInvalidWeekday": "Invalid weekday: {weekday}. It must be between 1 and 7.",
+  "@failureInvalidWeekday": {
+    "description": "Error message when the weekday specified for a weekly recurrence is invalid",
+    "placeholders": {
+      "weekday": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "failureNegativeAmount": "Amount cannot be negative.",
+  "@failureNegativeAmount": {
+    "description": "Error message when a negative monetary amount is entered"
+  },
+  "failureStorage": "Storage error during \"{operation}\": {reason}.",
+  "@failureStorage": {
+    "description": "Error message when a local storage or database operation fails",
+    "placeholders": {
+      "operation": {
+        "type": "String",
+        "example": "saveExpense"
+      },
+      "reason": {
+        "type": "String",
+        "example": "database lock"
+      }
+    }
+  },
+  "failureUnexpected": "An unexpected error occurred: {message}.",
+  "@failureUnexpected": {
+    "description": "Generic error message for uncategorized failures",
+    "placeholders": {
+      "message": {
+        "type": "String",
+        "example": "unknown error"
+      }
+    }
+  },
   "homeOpenShowcaseButton": "Explore Design System",
   "@homeOpenShowcaseButton": {
     "description": "Button label on the home screen to open the design system showcase screen"

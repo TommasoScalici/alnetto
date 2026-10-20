@@ -99,6 +99,84 @@ abstract class AppLocalizations {
   /// **'AlNetto'**
   String get appTitle;
 
+  /// Messaggio di errore mostrato quando si tenta di eliminare una categoria ancora in uso
+  ///
+  /// In it, this message translates to:
+  /// **'Impossibile eliminare la categoria: è associata a una o più spese.'**
+  String get failureCategoryInUse;
+
+  /// Messaggio di errore mostrato quando si tenta di eliminare una categoria ancora in uso con conteggio delle spese
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{Impossibile eliminare la categoria: è associata a 1 spesa.} other{Impossibile eliminare la categoria: è associata a {count} spese.}}'**
+  String failureCategoryInUseWithCount(int count);
+
+  /// Messaggio di errore quando due importi monetari hanno valute differenti
+  ///
+  /// In it, this message translates to:
+  /// **'Incompatibilità di valuta: attesa {expectedCode}, ma ricevuta {actualCode}.'**
+  String failureCurrencyMismatch(String expectedCode, String actualCode);
+
+  /// Messaggio di errore quando un campo obbligatorio non è stato compilato
+  ///
+  /// In it, this message translates to:
+  /// **'Il campo \"{fieldName}\" non può essere vuoto.'**
+  String failureEmptyField(String fieldName);
+
+  /// Messaggio di errore quando un'entità richiesta non esiste nel database
+  ///
+  /// In it, this message translates to:
+  /// **'{entityType} con ID \"{id}\" non trovato.'**
+  String failureEntityNotFound(String entityType, String id);
+
+  /// Messaggio di errore quando l'intervallo temporale specificato non è valido
+  ///
+  /// In it, this message translates to:
+  /// **'La data di fine non può essere precedente alla data di inizio.'**
+  String get failureInvalidDateRange;
+
+  /// Messaggio di errore quando il giorno del mese specificato per una ricorrenza non è valido
+  ///
+  /// In it, this message translates to:
+  /// **'Giorno del mese non valido: {day}. Deve essere compreso tra 1 e 31.'**
+  String failureInvalidDayOfMonth(int day);
+
+  /// Messaggio di errore quando l'intervallo di una spesa plurimensile è inferiore a 2
+  ///
+  /// In it, this message translates to:
+  /// **'Intervallo di ricorrenza non valido: ogni {interval} mesi. L\'intervallo deve essere di almeno 2 mesi.'**
+  String failureInvalidInterval(int interval);
+
+  /// Messaggio di errore quando il mese specificato per una ricorrenza annuale non è valido
+  ///
+  /// In it, this message translates to:
+  /// **'Mese non valido: {month}. Deve essere compreso tra 1 e 12.'**
+  String failureInvalidMonth(int month);
+
+  /// Messaggio di errore quando il giorno della settimana specificato per una ricorrenza settimanale non è valido
+  ///
+  /// In it, this message translates to:
+  /// **'Giorno della settimana non valido: {weekday}. Deve essere compreso tra 1 e 7.'**
+  String failureInvalidWeekday(int weekday);
+
+  /// Messaggio di errore quando viene inserito un importo monetario negativo
+  ///
+  /// In it, this message translates to:
+  /// **'L\'importo non può essere negativo.'**
+  String get failureNegativeAmount;
+
+  /// Messaggio di errore quando si verifica un problema di I/O o database locale
+  ///
+  /// In it, this message translates to:
+  /// **'Errore di persistenza durante l\'operazione \"{operation}\": {reason}.'**
+  String failureStorage(String operation, String reason);
+
+  /// Messaggio di errore generico per fallimenti non categorizzati
+  ///
+  /// In it, this message translates to:
+  /// **'Si è verificato un errore imprevisto: {message}.'**
+  String failureUnexpected(String message);
+
   /// Etichetta del pulsante nella home screen per aprire la schermata di showcase del design system
   ///
   /// In it, this message translates to:
