@@ -1,0 +1,110 @@
+import 'package:alnetto/features/analytics/presentation/previews/analytics_previews.dart';
+import 'package:alnetto/features/dashboard/presentation/previews/dashboard_previews.dart';
+import 'package:alnetto/features/expenses/presentation/previews/expenses_previews.dart';
+import 'package:alnetto/features/settings/presentation/previews/settings_previews.dart';
+import 'package:alnetto_design_system/alnetto_design_system.dart';
+
+/// Centralized catalog of all official screen and feature previews in `apps/alnetto`.
+///
+/// Guaranteed to be traversed by the automated smoke test suite in CI to verify that
+/// no application screen crashes, overflows, or violates accessibility in any of the 3 variants:
+/// Light, Dark, and 200% Text Scale.
+final List<PreviewEntry> kAppPreviewCatalog = List.unmodifiable([
+  // Dashboard
+  const PreviewEntry(
+    name: 'Dashboard — Empty State',
+    category: 'Dashboard',
+    builder: previewDashboardEmpty,
+  ),
+  const PreviewEntry(
+    name: 'Dashboard — Under Budget',
+    category: 'Dashboard',
+    builder: previewDashboardUnderBudget,
+  ),
+  const PreviewEntry(
+    name: 'Dashboard — Near Limit Warning',
+    category: 'Dashboard',
+    builder: previewDashboardNearLimit,
+  ),
+  const PreviewEntry(
+    name: 'Dashboard — Over Budget',
+    category: 'Dashboard',
+    builder: previewDashboardOverBudget,
+  ),
+  const PreviewEntry(
+    name: 'Dashboard — Error Failure',
+    category: 'Dashboard',
+    builder: previewDashboardError,
+  ),
+
+  // Expenses
+  const PreviewEntry(
+    name: 'Expenses List — Populated',
+    category: 'Expenses',
+    builder: previewExpensesListPopulated,
+  ),
+  const PreviewEntry(
+    name: 'Expenses List — Empty State',
+    category: 'Expenses',
+    builder: previewExpensesListEmpty,
+  ),
+  const PreviewEntry(
+    name: 'Expense Detail — Ongoing Rent',
+    category: 'Expenses',
+    builder: previewExpenseDetailOngoing,
+  ),
+  const PreviewEntry(
+    name: 'Expense Detail — Loan Installments',
+    category: 'Expenses',
+    builder: previewExpenseDetailLoan,
+  ),
+  const PreviewEntry(
+    name: 'Expense Form — New Expense',
+    category: 'Expenses',
+    builder: previewExpenseFormNew,
+  ),
+  const PreviewEntry(
+    name: 'Expense Form — Edit Expense',
+    category: 'Expenses',
+    builder: previewExpenseFormEdit,
+  ),
+
+  // Analytics
+  const PreviewEntry(
+    name: 'Analytics — Primary Partition',
+    category: 'Analytics',
+    builder: previewAnalyticsPopulatedPrimary,
+  ),
+  const PreviewEntry(
+    name: 'Analytics — All Tags Exposure',
+    category: 'Analytics',
+    builder: previewAnalyticsPopulatedAllTags,
+  ),
+  const PreviewEntry(
+    name: 'Analytics — Empty State',
+    category: 'Analytics',
+    builder: previewAnalyticsEmpty,
+  ),
+
+  // Settings
+  const PreviewEntry(
+    name: 'Settings — Populated with Budget',
+    category: 'Settings',
+    builder: previewSettingsPopulated,
+  ),
+  const PreviewEntry(
+    name: 'Settings — No Budget Configured',
+    category: 'Settings',
+    builder: previewSettingsNoBudget,
+  ),
+  const PreviewEntry(
+    name: 'Categories — Populated List',
+    category: 'Settings',
+    builder: previewCategoriesPopulated,
+  ),
+  const PreviewEntry(
+    name: 'Categories — Empty State',
+    category: 'Settings',
+    builder: previewCategoriesEmpty,
+  ),
+]);

@@ -73,20 +73,20 @@ class ExpenseDetailScreen extends ConsumerWidget {
   }
 
   Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(context.l10n.expenseDetailDeleteConfirmTitle),
-        content: Text(context.l10n.expenseDetailDeleteConfirmMessage),
+        title: Text(l10n.expenseDetailDeleteConfirmTitle),
+        content: Text(l10n.expenseDetailDeleteConfirmMessage),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(context.l10n.commonCancel),
-          ),
+          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(l10n.commonCancel)),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
+            style: FilledButton.styleFrom(backgroundColor: theme.colorScheme.error),
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(context.l10n.expenseDetailDeleteConfirmAction),
+            child: Text(l10n.expenseDetailDeleteConfirmAction),
           ),
         ],
       ),
@@ -96,7 +96,7 @@ class ExpenseDetailScreen extends ConsumerWidget {
       await ref.read(expenseDetailControllerProvider(expenseId).notifier).deleteExpense();
       if (context.mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(context.l10n.expenseDetailDeletedToast)));
+            .showSnackBar(SnackBar(content: Text(l10n.expenseDetailDeletedToast)));
         if (Navigator.of(context).canPop()) {
           Navigator.of(context).pop();
         } else if (GoRouter.maybeOf(context) != null) {
