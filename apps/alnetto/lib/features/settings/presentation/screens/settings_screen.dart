@@ -1,31 +1,115 @@
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
+import 'package:alnetto/app/router/app_routes.dart';
+import 'package:alnetto/features/settings/application/settings_controller.dart';
+import 'package:alnetto/features/settings/application/settings_state.dart';
+import 'package:alnetto/features/settings/presentation/widgets/budget_editor_dialog.dart';
+import 'package:alnetto/features/settings/presentation/widgets/settings_cards.dart';
+import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Screen for managing application preferences, budget, categories, and backup.
-class SettingsScreen extends StatelessWidget {
+/// Screen for managing application preferences, budget, categories, and showcase.
+class SettingsScreen extends ConsumerWidget {
   /// Creates a [SettingsScreen].
   const SettingsScreen({super.key});
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.navSettings)),
-      body: ListView(
-        children: [
-          ListTile(
-            leading: const Icon(Icons.category_outlined),
-            title: const Text('Categorie'),
-            trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: () => context.go('/settings/categories'),
+  Future<void> _openBudgetEditor(BuildContext context, WidgetRef ref, SettingsState state) async {
+    await BudgetEditorDialog.show(
+      context,
+      currentBudget: state.currentBudget?.monthlyLimit,
+      onSave: (limit) => ref.read(settingsControllerProvider.notifier).saveBudget(limit),
+      onDelete: state.hasBudget ? () => _confirmDeleteBudget(context, ref) : null,
+    );
+  }
+
+  Future<void> _confirmDeleteBudget(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: const RoundedRectangleBorder(borderRadius: AppRadii.brLg),
+        title: Text(l10n.settingsBudgetRemoveConfirmTitle),
+        content: Text(l10n.settingsBudgetRemoveConfirmMessage),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+            child: Text(l10n.categoryEditorCancelAction),
           ),
-          ListTile(
-            leading: const Icon(Icons.palette_outlined),
-            title: Text(context.l10n.homeOpenShowcaseButton),
-            trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: () => context.go('/settings/design-system'),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            style: FilledButton.styleFrom(
+              backgroundColor: theme.colorScheme.error,
+              foregroundColor: theme.colorScheme.onError,
+              minimumSize: const Size(48, 48),
+            ),
+            child: Text(l10n.settingsBudgetRemoveConfirmAction),
           ),
         ],
+      ),
+    );
+
+    if (confirmed == true) {
+      await ref.read(settingsControllerProvider.notifier).deleteBudget();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final asyncState = ref.watch(settingsControllerProvider);
+
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.settingsTitle)),
+      body: asyncState.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (err, _) => Center(child: Text(err.toString())),
+        data: (state) => SingleChildScrollView(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AnSectionHeader(title: l10n.settingsSectionGeneral),
+              const SizedBox(height: AppSpacing.sm),
+              SettingsThemeSelectorCard(
+                currentMode: state.themeMode,
+                onModeSelected: (mode) =>
+                    ref.read(settingsControllerProvider.notifier).setThemeMode(mode),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              AnSectionHeader(title: l10n.settingsSectionBudget),
+              const SizedBox(height: AppSpacing.sm),
+              SettingsBudgetCard(
+                state: state,
+                onConfigurePressed: () => _openBudgetEditor(context, ref, state),
+                onRemovePressed: () => _confirmDeleteBudget(context, ref),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              AnSectionHeader(
+                title: l10n.settingsSectionCategories,
+                badgeText: '${state.categories.length}',
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              SettingsCategoriesNavCard(categoryCount: state.categories.length),
+              const SizedBox(height: AppSpacing.lg),
+              AnSectionHeader(title: l10n.settingsSectionAbout),
+              const SizedBox(height: AppSpacing.sm),
+              Card(
+                elevation: 0,
+                color: Theme.of(context).colorScheme.surfaceContainerLow,
+                shape: const RoundedRectangleBorder(borderRadius: AppRadii.brMd),
+                child: ListTile(
+                  leading: const Icon(Icons.palette_outlined),
+                  title: Text(l10n.homeOpenShowcaseButton),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => const DesignSystemShowcaseRoute().go(context),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

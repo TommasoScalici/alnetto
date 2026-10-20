@@ -72,6 +72,54 @@ class AppLocalizationsIt extends AppLocalizations {
   String get appTitle => 'AlNetto';
 
   @override
+  String get categoriesDeleteConfirmAction => 'Elimina';
+
+  @override
+  String categoriesDeleteDialogMessage(String name) {
+    return 'Sei sicuro di voler eliminare la categoria \"$name\"?';
+  }
+
+  @override
+  String get categoriesDeleteDialogTitle => 'Eliminare la categoria?';
+
+  @override
+  String get categoriesScreenAddAction => 'Nuova categoria';
+
+  @override
+  String get categoriesScreenEmptyDescription =>
+      'Crea categorie personalizzate per organizzare le tue spese ricorrenti.';
+
+  @override
+  String get categoriesScreenEmptyTitle => 'Nessuna categoria';
+
+  @override
+  String get categoriesScreenTitle => 'Gestione categorie';
+
+  @override
+  String get categoryEditorCancelAction => 'Annulla';
+
+  @override
+  String get categoryEditorColorSection => 'Colore';
+
+  @override
+  String get categoryEditorEditTitle => 'Modifica categoria';
+
+  @override
+  String get categoryEditorIconSection => 'Icona';
+
+  @override
+  String get categoryEditorNameLabel => 'Nome categoria';
+
+  @override
+  String get categoryEditorNameRequired => 'Il nome della categoria è obbligatorio.';
+
+  @override
+  String get categoryEditorNewTitle => 'Nuova categoria';
+
+  @override
+  String get categoryEditorSaveAction => 'Salva';
+
+  @override
   String get commonCancel => 'Annulla';
 
   @override
@@ -534,4 +582,72 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get notFoundTitle => 'Pagina non trovata';
+
+  @override
+  String settingsBudgetConfigured(String amount) {
+    return 'Budget attivo: $amount/mese';
+  }
+
+  @override
+  String get settingsBudgetEditAction => 'Modifica';
+
+  @override
+  String get settingsBudgetNotConfigured => 'Nessun budget impostato';
+
+  @override
+  String get settingsBudgetRemoveAction => 'Rimuovi';
+
+  @override
+  String get settingsBudgetRemoveConfirmAction => 'Rimuovi';
+
+  @override
+  String get settingsBudgetRemoveConfirmMessage =>
+      'Non avrai più una soglia mensile di riferimento nella dashboard.';
+
+  @override
+  String get settingsBudgetRemoveConfirmTitle => 'Rimuovere il budget?';
+
+  @override
+  String settingsCategoriesSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count categorie configurate',
+      one: '1 categoria configurata',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsCategoriesTile => 'Gestione categorie';
+
+  @override
+  String get settingsSectionAbout => 'Informazioni';
+
+  @override
+  String get settingsSectionBudget => 'Budget mensile';
+
+  @override
+  String get settingsSectionCategories => 'Categorie';
+
+  @override
+  String get settingsSectionData => 'Dati e backup';
+
+  @override
+  String get settingsSectionGeneral => 'Aspetto';
+
+  @override
+  String get settingsThemeModeDark => 'Scuro';
+
+  @override
+  String get settingsThemeModeLabel => 'Tema applicazione';
+
+  @override
+  String get settingsThemeModeLight => 'Chiaro';
+
+  @override
+  String get settingsThemeModeSystem => 'Predefinito di sistema';
+
+  @override
+  String get settingsTitle => 'Impostazioni';
 }

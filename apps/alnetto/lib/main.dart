@@ -1,6 +1,7 @@
 import 'package:alnetto/app/bootstrap.dart';
 import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/app/router/app_router.dart';
+import 'package:alnetto/features/settings/application/theme_mode_controller.dart';
 import 'package:alnetto/l10n/app_localizations.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:flutter/material.dart';
@@ -28,10 +29,12 @@ class AlNettoApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouterProvider);
+    final themeMode = ref.watch(appThemeModeControllerProvider);
 
     return MaterialApp.router(
       routerConfig: router,
       locale: locale,
+      themeMode: themeMode,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       localizationsDelegates: const [

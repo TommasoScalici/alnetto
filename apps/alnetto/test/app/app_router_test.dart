@@ -76,6 +76,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Tap Design System showcase
+      await tester.ensureVisible(find.text('Esplora Design System'));
       await tester.tap(find.text('Esplora Design System'));
       await tester.pumpAndSettle();
 

@@ -189,6 +189,96 @@ abstract class AppLocalizations {
   /// **'AlNetto'**
   String get appTitle;
 
+  /// Pulsante di conferma eliminazione categoria
+  ///
+  /// In it, this message translates to:
+  /// **'Elimina'**
+  String get categoriesDeleteConfirmAction;
+
+  /// Messaggio di conferma eliminazione categoria
+  ///
+  /// In it, this message translates to:
+  /// **'Sei sicuro di voler eliminare la categoria \"{name}\"?'**
+  String categoriesDeleteDialogMessage(String name);
+
+  /// Titolo del dialogo di conferma eliminazione categoria
+  ///
+  /// In it, this message translates to:
+  /// **'Eliminare la categoria?'**
+  String get categoriesDeleteDialogTitle;
+
+  /// Pulsante di azione per aggiungere una nuova categoria
+  ///
+  /// In it, this message translates to:
+  /// **'Nuova categoria'**
+  String get categoriesScreenAddAction;
+
+  /// Descrizione quando non ci sono categorie configurate
+  ///
+  /// In it, this message translates to:
+  /// **'Crea categorie personalizzate per organizzare le tue spese ricorrenti.'**
+  String get categoriesScreenEmptyDescription;
+
+  /// Titolo dello stato vuoto nella schermata categorie
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna categoria'**
+  String get categoriesScreenEmptyTitle;
+
+  /// Titolo dell'app bar nella schermata gestione categorie
+  ///
+  /// In it, this message translates to:
+  /// **'Gestione categorie'**
+  String get categoriesScreenTitle;
+
+  /// Pulsante per annullare l'editor della categoria
+  ///
+  /// In it, this message translates to:
+  /// **'Annulla'**
+  String get categoryEditorCancelAction;
+
+  /// Intestazione della selezione del colore nell'editor categoria
+  ///
+  /// In it, this message translates to:
+  /// **'Colore'**
+  String get categoryEditorColorSection;
+
+  /// Titolo del dialogo quando si modifica una categoria esistente
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica categoria'**
+  String get categoryEditorEditTitle;
+
+  /// Intestazione della selezione dell'icona nell'editor categoria
+  ///
+  /// In it, this message translates to:
+  /// **'Icona'**
+  String get categoryEditorIconSection;
+
+  /// Etichetta del campo di testo per il nome della categoria
+  ///
+  /// In it, this message translates to:
+  /// **'Nome categoria'**
+  String get categoryEditorNameLabel;
+
+  /// Messaggio di convalida quando il nome della categoria è vuoto
+  ///
+  /// In it, this message translates to:
+  /// **'Il nome della categoria è obbligatorio.'**
+  String get categoryEditorNameRequired;
+
+  /// Titolo del dialogo quando si crea una nuova categoria
+  ///
+  /// In it, this message translates to:
+  /// **'Nuova categoria'**
+  String get categoryEditorNewTitle;
+
+  /// Pulsante per salvare la categoria creata o modificata
+  ///
+  /// In it, this message translates to:
+  /// **'Salva'**
+  String get categoryEditorSaveAction;
+
   /// Etichetta generica del pulsante per annullare un'operazione o chiudere un dialogo
   ///
   /// In it, this message translates to:
@@ -980,6 +1070,120 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Pagina non trovata'**
   String get notFoundTitle;
+
+  /// Stato del budget impostato nelle impostazioni
+  ///
+  /// In it, this message translates to:
+  /// **'Budget attivo: {amount}/mese'**
+  String settingsBudgetConfigured(String amount);
+
+  /// Etichetta del pulsante per modificare il budget nelle impostazioni
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica'**
+  String get settingsBudgetEditAction;
+
+  /// Stato nelle impostazioni quando nessun budget è configurato
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun budget impostato'**
+  String get settingsBudgetNotConfigured;
+
+  /// Etichetta del pulsante per rimuovere il budget nelle impostazioni
+  ///
+  /// In it, this message translates to:
+  /// **'Rimuovi'**
+  String get settingsBudgetRemoveAction;
+
+  /// Pulsante di conferma rimozione del budget
+  ///
+  /// In it, this message translates to:
+  /// **'Rimuovi'**
+  String get settingsBudgetRemoveConfirmAction;
+
+  /// Messaggio di conferma prima di rimuovere il budget
+  ///
+  /// In it, this message translates to:
+  /// **'Non avrai più una soglia mensile di riferimento nella dashboard.'**
+  String get settingsBudgetRemoveConfirmMessage;
+
+  /// Titolo del dialogo di conferma rimozione del budget
+  ///
+  /// In it, this message translates to:
+  /// **'Rimuovere il budget?'**
+  String get settingsBudgetRemoveConfirmTitle;
+
+  /// Sottotitolo del riquadro categorie con conteggio plurale ICU
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 categoria configurata} other{{count} categorie configurate}}'**
+  String settingsCategoriesSubtitle(int count);
+
+  /// Titolo della voce per aprire la schermata categorie
+  ///
+  /// In it, this message translates to:
+  /// **'Gestione categorie'**
+  String get settingsCategoriesTile;
+
+  /// Intestazione della sezione informazioni nelle impostazioni
+  ///
+  /// In it, this message translates to:
+  /// **'Informazioni'**
+  String get settingsSectionAbout;
+
+  /// Intestazione della sezione budget nelle impostazioni
+  ///
+  /// In it, this message translates to:
+  /// **'Budget mensile'**
+  String get settingsSectionBudget;
+
+  /// Intestazione della sezione categorie nelle impostazioni
+  ///
+  /// In it, this message translates to:
+  /// **'Categorie'**
+  String get settingsSectionCategories;
+
+  /// Intestazione della sezione dati e backup nelle impostazioni
+  ///
+  /// In it, this message translates to:
+  /// **'Dati e backup'**
+  String get settingsSectionData;
+
+  /// Intestazione della sezione aspetto e preferenze grafiche nelle impostazioni
+  ///
+  /// In it, this message translates to:
+  /// **'Aspetto'**
+  String get settingsSectionGeneral;
+
+  /// Opzione tema scuro
+  ///
+  /// In it, this message translates to:
+  /// **'Scuro'**
+  String get settingsThemeModeDark;
+
+  /// Etichetta per la selezione del tema dell'applicazione
+  ///
+  /// In it, this message translates to:
+  /// **'Tema applicazione'**
+  String get settingsThemeModeLabel;
+
+  /// Opzione tema chiaro
+  ///
+  /// In it, this message translates to:
+  /// **'Chiaro'**
+  String get settingsThemeModeLight;
+
+  /// Opzione tema basato sul sistema operativo
+  ///
+  /// In it, this message translates to:
+  /// **'Predefinito di sistema'**
+  String get settingsThemeModeSystem;
+
+  /// Titolo dell'app bar nella schermata impostazioni
+  ///
+  /// In it, this message translates to:
+  /// **'Impostazioni'**
+  String get settingsTitle;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

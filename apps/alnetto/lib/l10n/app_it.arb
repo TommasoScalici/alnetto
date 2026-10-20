@@ -76,6 +76,72 @@
   "@appTitle": {
     "description": "Titolo principale dell'applicazione visualizzato nella schermata iniziale"
   },
+  "categoriesDeleteConfirmAction": "Elimina",
+  "@categoriesDeleteConfirmAction": {
+    "description": "Pulsante di conferma eliminazione categoria"
+  },
+  "categoriesDeleteDialogMessage": "Sei sicuro di voler eliminare la categoria \"{name}\"?",
+  "@categoriesDeleteDialogMessage": {
+    "description": "Messaggio di conferma eliminazione categoria",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Casa"
+      }
+    }
+  },
+  "categoriesDeleteDialogTitle": "Eliminare la categoria?",
+  "@categoriesDeleteDialogTitle": {
+    "description": "Titolo del dialogo di conferma eliminazione categoria"
+  },
+  "categoriesScreenAddAction": "Nuova categoria",
+  "@categoriesScreenAddAction": {
+    "description": "Pulsante di azione per aggiungere una nuova categoria"
+  },
+  "categoriesScreenEmptyDescription": "Crea categorie personalizzate per organizzare le tue spese ricorrenti.",
+  "@categoriesScreenEmptyDescription": {
+    "description": "Descrizione quando non ci sono categorie configurate"
+  },
+  "categoriesScreenEmptyTitle": "Nessuna categoria",
+  "@categoriesScreenEmptyTitle": {
+    "description": "Titolo dello stato vuoto nella schermata categorie"
+  },
+  "categoriesScreenTitle": "Gestione categorie",
+  "@categoriesScreenTitle": {
+    "description": "Titolo dell'app bar nella schermata gestione categorie"
+  },
+  "categoryEditorCancelAction": "Annulla",
+  "@categoryEditorCancelAction": {
+    "description": "Pulsante per annullare l'editor della categoria"
+  },
+  "categoryEditorColorSection": "Colore",
+  "@categoryEditorColorSection": {
+    "description": "Intestazione della selezione del colore nell'editor categoria"
+  },
+  "categoryEditorEditTitle": "Modifica categoria",
+  "@categoryEditorEditTitle": {
+    "description": "Titolo del dialogo quando si modifica una categoria esistente"
+  },
+  "categoryEditorIconSection": "Icona",
+  "@categoryEditorIconSection": {
+    "description": "Intestazione della selezione dell'icona nell'editor categoria"
+  },
+  "categoryEditorNameLabel": "Nome categoria",
+  "@categoryEditorNameLabel": {
+    "description": "Etichetta del campo di testo per il nome della categoria"
+  },
+  "categoryEditorNameRequired": "Il nome della categoria è obbligatorio.",
+  "@categoryEditorNameRequired": {
+    "description": "Messaggio di convalida quando il nome della categoria è vuoto"
+  },
+  "categoryEditorNewTitle": "Nuova categoria",
+  "@categoryEditorNewTitle": {
+    "description": "Titolo del dialogo quando si crea una nuova categoria"
+  },
+  "categoryEditorSaveAction": "Salva",
+  "@categoryEditorSaveAction": {
+    "description": "Pulsante per salvare la categoria creata o modificata"
+  },
   "commonCancel": "Annulla",
   "@commonCancel": {
     "description": "Etichetta generica del pulsante per annullare un'operazione o chiudere un dialogo"
@@ -737,5 +803,93 @@
   "notFoundTitle": "Pagina non trovata",
   "@notFoundTitle": {
     "description": "Titolo visualizzato nella schermata 404 pagina non trovata"
+  },
+  "settingsBudgetConfigured": "Budget attivo: {amount}/mese",
+  "@settingsBudgetConfigured": {
+    "description": "Stato del budget impostato nelle impostazioni",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "€ 1.200,00"
+      }
+    }
+  },
+  "settingsBudgetEditAction": "Modifica",
+  "@settingsBudgetEditAction": {
+    "description": "Etichetta del pulsante per modificare il budget nelle impostazioni"
+  },
+  "settingsBudgetNotConfigured": "Nessun budget impostato",
+  "@settingsBudgetNotConfigured": {
+    "description": "Stato nelle impostazioni quando nessun budget è configurato"
+  },
+  "settingsBudgetRemoveAction": "Rimuovi",
+  "@settingsBudgetRemoveAction": {
+    "description": "Etichetta del pulsante per rimuovere il budget nelle impostazioni"
+  },
+  "settingsBudgetRemoveConfirmAction": "Rimuovi",
+  "@settingsBudgetRemoveConfirmAction": {
+    "description": "Pulsante di conferma rimozione del budget"
+  },
+  "settingsBudgetRemoveConfirmMessage": "Non avrai più una soglia mensile di riferimento nella dashboard.",
+  "@settingsBudgetRemoveConfirmMessage": {
+    "description": "Messaggio di conferma prima di rimuovere il budget"
+  },
+  "settingsBudgetRemoveConfirmTitle": "Rimuovere il budget?",
+  "@settingsBudgetRemoveConfirmTitle": {
+    "description": "Titolo del dialogo di conferma rimozione del budget"
+  },
+  "settingsCategoriesSubtitle": "{count, plural, =1{1 categoria configurata} other{{count} categorie configurate}}",
+  "@settingsCategoriesSubtitle": {
+    "description": "Sottotitolo del riquadro categorie con conteggio plurale ICU",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "6"
+      }
+    }
+  },
+  "settingsCategoriesTile": "Gestione categorie",
+  "@settingsCategoriesTile": {
+    "description": "Titolo della voce per aprire la schermata categorie"
+  },
+  "settingsSectionAbout": "Informazioni",
+  "@settingsSectionAbout": {
+    "description": "Intestazione della sezione informazioni nelle impostazioni"
+  },
+  "settingsSectionBudget": "Budget mensile",
+  "@settingsSectionBudget": {
+    "description": "Intestazione della sezione budget nelle impostazioni"
+  },
+  "settingsSectionCategories": "Categorie",
+  "@settingsSectionCategories": {
+    "description": "Intestazione della sezione categorie nelle impostazioni"
+  },
+  "settingsSectionData": "Dati e backup",
+  "@settingsSectionData": {
+    "description": "Intestazione della sezione dati e backup nelle impostazioni"
+  },
+  "settingsSectionGeneral": "Aspetto",
+  "@settingsSectionGeneral": {
+    "description": "Intestazione della sezione aspetto e preferenze grafiche nelle impostazioni"
+  },
+  "settingsThemeModeDark": "Scuro",
+  "@settingsThemeModeDark": {
+    "description": "Opzione tema scuro"
+  },
+  "settingsThemeModeLabel": "Tema applicazione",
+  "@settingsThemeModeLabel": {
+    "description": "Etichetta per la selezione del tema dell'applicazione"
+  },
+  "settingsThemeModeLight": "Chiaro",
+  "@settingsThemeModeLight": {
+    "description": "Opzione tema chiaro"
+  },
+  "settingsThemeModeSystem": "Predefinito di sistema",
+  "@settingsThemeModeSystem": {
+    "description": "Opzione tema basato sul sistema operativo"
+  },
+  "settingsTitle": "Impostazioni",
+  "@settingsTitle": {
+    "description": "Titolo dell'app bar nella schermata impostazioni"
   }
 }

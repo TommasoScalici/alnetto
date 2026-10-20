@@ -19,6 +19,7 @@ void main() {
     expect(find.byType(SettingsScreen), findsOneWidget);
     expect(find.text('Esplora Design System'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Esplora Design System'));
     await tester.tap(find.text('Esplora Design System'));
     await tester.pumpAndSettle();
 

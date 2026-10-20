@@ -76,6 +76,72 @@
   "@appTitle": {
     "description": "Main application title displayed on the home screen"
   },
+  "categoriesDeleteConfirmAction": "Delete",
+  "@categoriesDeleteConfirmAction": {
+    "description": "Button label to confirm category deletion"
+  },
+  "categoriesDeleteDialogMessage": "Are you sure you want to delete category \"{name}\"?",
+  "@categoriesDeleteDialogMessage": {
+    "description": "Confirmation message before deleting a category",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Housing"
+      }
+    }
+  },
+  "categoriesDeleteDialogTitle": "Delete category?",
+  "@categoriesDeleteDialogTitle": {
+    "description": "Title of the category deletion dialog"
+  },
+  "categoriesScreenAddAction": "New category",
+  "@categoriesScreenAddAction": {
+    "description": "Action button to add a new category"
+  },
+  "categoriesScreenEmptyDescription": "Create custom categories to organize your recurring expenses.",
+  "@categoriesScreenEmptyDescription": {
+    "description": "Empty state description when no categories exist"
+  },
+  "categoriesScreenEmptyTitle": "No categories",
+  "@categoriesScreenEmptyTitle": {
+    "description": "Empty state title when no categories exist"
+  },
+  "categoriesScreenTitle": "Manage categories",
+  "@categoriesScreenTitle": {
+    "description": "App bar title for the categories management screen"
+  },
+  "categoryEditorCancelAction": "Cancel",
+  "@categoryEditorCancelAction": {
+    "description": "Cancel button in category editor dialog"
+  },
+  "categoryEditorColorSection": "Color",
+  "@categoryEditorColorSection": {
+    "description": "Section header for color selection in category editor"
+  },
+  "categoryEditorEditTitle": "Edit category",
+  "@categoryEditorEditTitle": {
+    "description": "Title of the dialog when editing an existing category"
+  },
+  "categoryEditorIconSection": "Icon",
+  "@categoryEditorIconSection": {
+    "description": "Section header for icon selection in category editor"
+  },
+  "categoryEditorNameLabel": "Category name",
+  "@categoryEditorNameLabel": {
+    "description": "Text field label for category name"
+  },
+  "categoryEditorNameRequired": "Category name is required.",
+  "@categoryEditorNameRequired": {
+    "description": "Validation message when category name is empty"
+  },
+  "categoryEditorNewTitle": "New category",
+  "@categoryEditorNewTitle": {
+    "description": "Title of the dialog when creating a new category"
+  },
+  "categoryEditorSaveAction": "Save",
+  "@categoryEditorSaveAction": {
+    "description": "Button label to save category"
+  },
   "commonCancel": "Cancel",
   "@commonCancel": {
     "description": "Generic button label to cancel an action or dismiss a dialog"
@@ -737,5 +803,93 @@
   "notFoundTitle": "Page not found",
   "@notFoundTitle": {
     "description": "Title displayed on 404 page not found screen"
+  },
+  "settingsBudgetConfigured": "Active budget: {amount}/month",
+  "@settingsBudgetConfigured": {
+    "description": "Active budget status shown in settings",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "€ 1,200.00"
+      }
+    }
+  },
+  "settingsBudgetEditAction": "Edit",
+  "@settingsBudgetEditAction": {
+    "description": "Action button label to edit budget in settings"
+  },
+  "settingsBudgetNotConfigured": "No budget set",
+  "@settingsBudgetNotConfigured": {
+    "description": "Status in settings when no budget is configured"
+  },
+  "settingsBudgetRemoveAction": "Remove",
+  "@settingsBudgetRemoveAction": {
+    "description": "Action button label to remove budget in settings"
+  },
+  "settingsBudgetRemoveConfirmAction": "Remove",
+  "@settingsBudgetRemoveConfirmAction": {
+    "description": "Confirm button label for budget removal"
+  },
+  "settingsBudgetRemoveConfirmMessage": "You will no longer have a reference monthly limit on the dashboard.",
+  "@settingsBudgetRemoveConfirmMessage": {
+    "description": "Confirmation message before removing the budget"
+  },
+  "settingsBudgetRemoveConfirmTitle": "Remove budget?",
+  "@settingsBudgetRemoveConfirmTitle": {
+    "description": "Title of the budget removal confirmation dialog"
+  },
+  "settingsCategoriesSubtitle": "{count, plural, =1{1 category configured} other{{count} categories configured}}",
+  "@settingsCategoriesSubtitle": {
+    "description": "Subtitle of the categories tile with ICU plural count",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "6"
+      }
+    }
+  },
+  "settingsCategoriesTile": "Manage categories",
+  "@settingsCategoriesTile": {
+    "description": "Tile label to open the categories management screen"
+  },
+  "settingsSectionAbout": "About",
+  "@settingsSectionAbout": {
+    "description": "Header of the about section in settings"
+  },
+  "settingsSectionBudget": "Monthly budget",
+  "@settingsSectionBudget": {
+    "description": "Header of the budget section in settings"
+  },
+  "settingsSectionCategories": "Categories",
+  "@settingsSectionCategories": {
+    "description": "Header of the categories section in settings"
+  },
+  "settingsSectionData": "Data & backup",
+  "@settingsSectionData": {
+    "description": "Header of the data and backup section in settings"
+  },
+  "settingsSectionGeneral": "Appearance",
+  "@settingsSectionGeneral": {
+    "description": "Header of appearance preferences section in settings"
+  },
+  "settingsThemeModeDark": "Dark",
+  "@settingsThemeModeDark": {
+    "description": "Dark theme option"
+  },
+  "settingsThemeModeLabel": "App theme",
+  "@settingsThemeModeLabel": {
+    "description": "Label for app theme selector"
+  },
+  "settingsThemeModeLight": "Light",
+  "@settingsThemeModeLight": {
+    "description": "Light theme option"
+  },
+  "settingsThemeModeSystem": "System default",
+  "@settingsThemeModeSystem": {
+    "description": "System default theme option"
+  },
+  "settingsTitle": "Settings",
+  "@settingsTitle": {
+    "description": "App bar title in settings screen"
   }
 }
