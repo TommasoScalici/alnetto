@@ -1,66 +1,67 @@
 # AlNetto 🪙
 
-> **AlNetto** è un'app Android per tenere sotto controllo le spese fisse e ricorrenti (abbonamenti, bollette, affitto, rate) rispetto al proprio budget mensile.
+> **AlNetto** is a privacy-first, local-first Android mobile application designed to track recurring fixed expenses (subscriptions, utility bills, rent, installments) against a monthly budget limit.
 
-Tutti i dati finanziari vengono inseriti a mano e restano sul dispositivo: nessuna integrazione bancaria. L'app nasce e funziona nativamente in **Guest Mode (offline & privacy-first)**: nessun account richiesto e nessun dato viaggia sul cloud. Per chi desidera la sincronizzazione continua tra più dispositivi (cross-sync), è prevista l'autenticazione opzionale tramite **Google SSO** e archiviazione cloud protetta (es. Cloud Firestore), progettata nel pieno rispetto della privacy e del GDPR. I servizi cloud attivi di base sono limitati a telemetria di stabilità (Firebase Crashlytics & Analytics anonimi) e verifica dell'integrità dell'applicazione (Firebase App Check).
-
----
-
-## 🎯 Principi
-
-1. **Local-first e Guest Mode di default**: l'app è completamente funzionante senza account, salvando tutto in un database SQLite locale. La sincronizzazione multi-device è opzionale (tramite Google SSO e Cloud Sync). Backup ed export sono sempre disponibili in formati aperti (JSON/CSV).
-2. **Material Design 3**: interfaccia fedele alle linee guida M3, con superfici tonali, componenti standard Android e tipografia *Plus Jakarta Sans* inclusa nell'app.
-3. **Android, mobile**: il primo target è lo smartphone Android. Il layout è comunque adattivo, per sfruttare Flutter su schermi di dimensioni diverse.
-4. **Precisione finanziaria**: gli importi sono gestiti come interi in centesimi, mai in virgola mobile. Arrotondamenti espliciti e testati, valute ISO 4217.
-5. **Qualità verificata dagli strumenti**: architettura modulare, analisi statica rigorosa, test automatici e CI. Le regole sono fatte rispettare da lint, script e pipeline, non dalla memoria.
+All financial data is entered manually and stays on device: no open-banking credentials or third-party financial aggregators are required. The application operates natively in **Guest Mode (offline & privacy-first)**: no account is required, and zero financial data leaves your device. For users who desire continuous cross-device synchronization, optional authentication via **Google SSO** and protected cloud storage (e.g., Cloud Firestore) is architected in full compliance with GDPR and privacy principles. Default active cloud services are strictly limited to stability telemetry (Firebase Crashlytics & anonymous Analytics) and app integrity verification (Firebase App Check).
 
 ---
 
-## 🏗️ Struttura del monorepo
+## 🎯 Core Principles
 
-Il progetto è un **Dart Pub Workspace** con un unico lockfile:
+1. **Local-First & Guest Mode by Default**: Fully functional without requiring an account, storing all data in a local SQLite database. Multi-device sync is strictly optional (via Google SSO and Cloud Sync). Manual backup and export are always available in open formats (JSON/CSV).
+2. **Material Design 3 (M3)**: Faithful adherence to Android Material 3 guidelines, leveraging tonal surface levels (`surfaceContainerLowest` to `surfaceContainerHighest`), standard Android components, and the bundled *Plus Jakarta Sans* typeface.
+3. **Android Mobile First**: Designed specifically for Android smartphones, while retaining responsive adaptive layout principles across diverse form factors.
+4. **Financial Integrity**: Monetary amounts are represented strictly in integer minor units (cents) via dedicated value objects, never as floating-point `double` numbers. Explicit, tested financial half-up rounding and ISO 4217 currencies.
+5. **Tool-Enforced Quality**: Pure Dart workspace modular architecture, strict static analysis, exhaustive automated test pyramid, and CI automation. Project rules are enforced by linters, scripts, and pipelines.
+
+---
+
+## 🏗️ Monorepo Architecture
+
+The repository is organized as a **Dart Pub Workspace** with a single deterministic lockfile:
 
 ```text
 alnetto/
-├── pubspec.yaml                  # Workspace root (SDK, tooling condiviso)
-├── pubspec.lock                  # Unico lockfile, versionato
-├── analysis_options.yaml         # Regole di analisi statica condivise
-├── docs/                         # Documentazione interna
-├── tool/                         # Script di manutenzione (ARB, git hook)
+├── pubspec.yaml                  # Root workspace (SDK, shared dev tooling)
+├── pubspec.lock                  # Single deterministic lockfile (tracked in git)
+├── analysis_options.yaml         # Shared static analysis rules
+├── docs/                         # Formal project engineering documentation
+├── tool/                         # Maintenance scripts (ARB localization, git hooks)
 ├── apps/
-│   └── alnetto/                  # App Android (presentation e composition root)
+│   └── alnetto/                  # Android Mobile App (presentation, routing & composition root)
 └── packages/
-    ├── alnetto_domain/           # Puro Dart: entità, value object, regole di budget
-    ├── alnetto_data/             # Persistenza SQLite (drift), DTO e mapper
-    ├── alnetto_design_system/    # Token M3, temi, componenti, wrapper per le preview
-    └── alnetto_lints/            # Lint custom (niente stili hardcoded)
+    ├── alnetto_domain/           # Pure Dart: entities, value objects, recurrence & budget rules
+    ├── alnetto_data/             # Drift SQLite persistence, DTOs & mappers
+    ├── alnetto_design_system/    # M3 tokens, semantic themes, UI widgets, preview wrappers
+    └── alnetto_lints/            # Custom analyzer plugin enforcing design system rules
 ```
 
 ---
 
-## 🛠️ Stack
+## 🛠️ Tech Stack
 
-- **Target**: Android (smartphone)
-- **Framework**: [Flutter](https://flutter.dev) 3.47.x e [Dart](https://dart.dev) 3.13.x
-- **Design**: Material Design 3, *Plus Jakarta Sans*
-- **Stato e DI**: [Riverpod 3](https://riverpod.dev) con code generation
-- **Persistenza**: [drift](https://drift.simonbinder.eu) (SQLite tipizzato, migrazioni testate)
-- **Navigazione**: [go_router](https://pub.dev/packages/go_router) con route tipizzate
-- **Infrastruttura e Diagnostica**: [Firebase](https://firebase.google.com) (Crashlytics, Analytics anonimi, App Check)
-- **Analisi statica**: [very_good_analysis](https://pub.dev/packages/very_good_analysis) in strict mode
-
----
-
-## 📖 Documentazione
-
-La documentazione interna è in [`docs/`](docs/README.md). Le regole per i coding agent sono in [`AGENTS.md`](AGENTS.md).
+- **Target Platform**: Android (Smartphones)
+- **Framework & Language**: [Flutter](https://flutter.dev) 3.47.x & [Dart](https://dart.dev) 3.13.x
+- **Design System**: Material Design 3, *Plus Jakarta Sans* (locally bundled offline)
+- **State Management & DI**: [Riverpod 3](https://riverpod.dev) with code generation (`@riverpod`)
+- **Persistence**: [Drift](https://drift.simonbinder.eu) (type-safe SQLite with tested migrations)
+- **Navigation & Routing**: [go_router](https://pub.dev/packages/go_router) with typed compile-time routes
+- **Infrastructure & Telemetry**: [Firebase](https://firebase.google.com) (Crashlytics, anonymous Analytics, App Check)
+- **Static Analysis**: [very_good_analysis](https://pub.dev/packages/very_good_analysis) in strict mode (`strict-casts`, `strict-inference`, `strict-raw-types`)
+- **Localization**: Native Flutter ARB localization (`app_it.arb` primary, `app_en.arb` secondary)
 
 ---
 
-## ⚖️ Licenza
+## 📖 Documentation
+
+Internal engineering documentation is located in [`docs/`](docs/README.md). Architecture rules and guidelines for AI coding agents are defined in [`AGENTS.md`](AGENTS.md).
+
+---
+
+## ⚖️ License
 
 Copyright (C) 2026 Tommaso Scalici.
 
-Il codice sorgente è rilasciato sotto **GNU General Public License v3.0**: vedi [LICENSE](LICENSE). Chi distribuisce versioni modificate deve rilasciarle con la stessa licenza e renderne disponibile il sorgente.
+The source code is licensed under the **GNU General Public License v3.0**: see [LICENSE](LICENSE). Anyone distributing modified versions must license them under the same terms and make the source code available.
 
-Il nome *AlNetto*, il logo e gli asset dello store **non** sono coperti dalla GPL e restano riservati: vedi [TRADEMARKS.md](TRADEMARKS.md).
+The *AlNetto* brand name, logo, and app store assets are **not** covered by the GPL and remain proprietary: see [TRADEMARKS.md](TRADEMARKS.md).
