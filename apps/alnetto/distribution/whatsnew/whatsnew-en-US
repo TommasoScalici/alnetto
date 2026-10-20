@@ -1,6 +1,5 @@
-AlNetto v1.6.0 - Milestone 3:
-- New Material 3 Design System (light and dark themes).
-- Monetary amount components with tabular figures.
-- Multimodal monthly budget health gauge.
-- Recurring expense card with atomic multi-category support.
-- Interactive Design System showcase screen.
+AlNetto v1.7.0:
+- Interactive dashboard with real-time monthly budget tracking.
+- Full recurring expense management with search, filters, and loan plans.
+- Financial analytics with category partition and tag exposure.
+- Privacy-first local data backup and restore via JSON.

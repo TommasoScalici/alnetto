@@ -1,6 +1,5 @@
-AlNetto v1.6.0 - Milestone 3:
-- Nuovo Design System Material 3 (temi chiaro e scuro).
-- Componenti di visualizzazione importi con cifre tabulari.
-- Indicatore multimodale dello stato del budget mensile.
-- Scheda per spese ricorrenti con supporto multi-categoria atomico.
-- Vetrina interattiva per esplorare il design system.
+AlNetto v1.7.0:
+- Dashboard interattiva con monitoraggio del budget mensile.
+- Gestione completa spese con ricerca, filtri e piano rate.
+- Analisi finanziaria con ripartizione per categoria ed esposizione tag.
+- Backup e ripristino sicuro dei dati in formato JSON locale.
