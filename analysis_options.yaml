@@ -34,6 +34,10 @@ linter:
     # Disabled to permit standard TODO comments without Flutter repository issue URLs
     flutter_style_todos: false
 
+    # Disabled because current build_runner code generators (riverpod_generator, go_router_builder)
+    # rely on analyzer 9.0 which does not support the 'new()' constructor syntax introduced in Dart 3.5.
+    unnecessary_type_name_in_constructor: false
+
     # --- Reinforcement rules specified in docs/DEVELOPMENT_STANDARDS.md ---
     unawaited_futures: true
     discarded_futures: true

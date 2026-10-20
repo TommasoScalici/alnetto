@@ -131,5 +131,33 @@
   "homeOpenShowcaseButton": "Explore Design System",
   "@homeOpenShowcaseButton": {
     "description": "Button label on the home screen to open the design system showcase screen"
+  },
+  "navAnalytics": "Analytics",
+  "@navAnalytics": {
+    "description": "Navigation bar destination label for Analytics"
+  },
+  "navDashboard": "Dashboard",
+  "@navDashboard": {
+    "description": "Navigation bar destination label for Dashboard"
+  },
+  "navExpenses": "Expenses",
+  "@navExpenses": {
+    "description": "Navigation bar destination label for Expenses"
+  },
+  "navSettings": "Settings",
+  "@navSettings": {
+    "description": "Navigation bar destination label for Settings"
+  },
+  "notFoundActionButton": "Back to Dashboard",
+  "@notFoundActionButton": {
+    "description": "Button label to return to Dashboard from 404 screen"
+  },
+  "notFoundDescription": "The requested screen does not exist or has been moved.",
+  "@notFoundDescription": {
+    "description": "Explanatory description for 404 page not found error"
+  },
+  "notFoundTitle": "Page not found",
+  "@notFoundTitle": {
+    "description": "Title displayed on 404 page not found screen"
   }
 }

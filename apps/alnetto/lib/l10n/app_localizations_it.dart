@@ -81,4 +81,25 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get homeOpenShowcaseButton => 'Esplora Design System';
+
+  @override
+  String get navAnalytics => 'Analisi';
+
+  @override
+  String get navDashboard => 'Dashboard';
+
+  @override
+  String get navExpenses => 'Spese';
+
+  @override
+  String get navSettings => 'Impostazioni';
+
+  @override
+  String get notFoundActionButton => 'Torna alla Dashboard';
+
+  @override
+  String get notFoundDescription => 'La schermata richiesta non esiste o è stata spostata.';
+
+  @override
+  String get notFoundTitle => 'Pagina non trovata';
 }

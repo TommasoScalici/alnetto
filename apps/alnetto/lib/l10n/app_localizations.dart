@@ -182,6 +182,48 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Esplora Design System'**
   String get homeOpenShowcaseButton;
+
+  /// Etichetta della destinazione Analisi nella barra di navigazione
+  ///
+  /// In it, this message translates to:
+  /// **'Analisi'**
+  String get navAnalytics;
+
+  /// Etichetta della destinazione Dashboard nella barra di navigazione
+  ///
+  /// In it, this message translates to:
+  /// **'Dashboard'**
+  String get navDashboard;
+
+  /// Etichetta della destinazione Spese nella barra di navigazione
+  ///
+  /// In it, this message translates to:
+  /// **'Spese'**
+  String get navExpenses;
+
+  /// Etichetta della destinazione Impostazioni nella barra di navigazione
+  ///
+  /// In it, this message translates to:
+  /// **'Impostazioni'**
+  String get navSettings;
+
+  /// Etichetta del pulsante per tornare alla Dashboard dalla schermata 404
+  ///
+  /// In it, this message translates to:
+  /// **'Torna alla Dashboard'**
+  String get notFoundActionButton;
+
+  /// Descrizione esplicativa dell'errore 404 pagina non trovata
+  ///
+  /// In it, this message translates to:
+  /// **'La schermata richiesta non esiste o è stata spostata.'**
+  String get notFoundDescription;
+
+  /// Titolo visualizzato nella schermata 404 pagina non trovata
+  ///
+  /// In it, this message translates to:
+  /// **'Pagina non trovata'**
+  String get notFoundTitle;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

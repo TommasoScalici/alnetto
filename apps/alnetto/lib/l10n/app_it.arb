@@ -131,5 +131,33 @@
   "homeOpenShowcaseButton": "Esplora Design System",
   "@homeOpenShowcaseButton": {
     "description": "Etichetta del pulsante nella home screen per aprire la schermata di showcase del design system"
+  },
+  "navAnalytics": "Analisi",
+  "@navAnalytics": {
+    "description": "Etichetta della destinazione Analisi nella barra di navigazione"
+  },
+  "navDashboard": "Dashboard",
+  "@navDashboard": {
+    "description": "Etichetta della destinazione Dashboard nella barra di navigazione"
+  },
+  "navExpenses": "Spese",
+  "@navExpenses": {
+    "description": "Etichetta della destinazione Spese nella barra di navigazione"
+  },
+  "navSettings": "Impostazioni",
+  "@navSettings": {
+    "description": "Etichetta della destinazione Impostazioni nella barra di navigazione"
+  },
+  "notFoundActionButton": "Torna alla Dashboard",
+  "@notFoundActionButton": {
+    "description": "Etichetta del pulsante per tornare alla Dashboard dalla schermata 404"
+  },
+  "notFoundDescription": "La schermata richiesta non esiste o è stata spostata.",
+  "@notFoundDescription": {
+    "description": "Descrizione esplicativa dell'errore 404 pagina non trovata"
+  },
+  "notFoundTitle": "Pagina non trovata",
+  "@notFoundTitle": {
+    "description": "Titolo visualizzato nella schermata 404 pagina non trovata"
   }
 }
