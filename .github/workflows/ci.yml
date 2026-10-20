@@ -4,16 +4,35 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - '.github/workflows/deploy.yml'
+      - '.github/workflows/release-please.yml'
+      - '.gitignore'
   pull_request:
     branches:
       - main
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - '.github/workflows/deploy.yml'
+      - '.github/workflows/release-please.yml'
+      - '.gitignore'
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   validate:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # Skip CI on Release Please PRs and release commits (they only touch version/changelog)
+    if: >-
+      !startsWith(github.head_ref, 'release-please--') &&
+      !startsWith(github.event.head_commit.message || '', 'chore(main): release')
 
     steps:
       - name: Checkout repository
