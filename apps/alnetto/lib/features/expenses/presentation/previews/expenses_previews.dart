@@ -1,0 +1,227 @@
+import 'package:alnetto/features/expenses/application/expense_detail_controller.dart';
+import 'package:alnetto/features/expenses/application/expense_detail_state.dart';
+import 'package:alnetto/features/expenses/application/expense_form_controller.dart';
+import 'package:alnetto/features/expenses/application/expense_form_state.dart';
+import 'package:alnetto/features/expenses/application/expenses_filter_state.dart';
+import 'package:alnetto/features/expenses/application/expenses_list_controller.dart';
+import 'package:alnetto/features/expenses/application/expenses_list_state.dart';
+import 'package:alnetto/features/expenses/presentation/screens/expense_detail_screen.dart';
+import 'package:alnetto/features/expenses/presentation/screens/expense_form_screen.dart';
+import 'package:alnetto/features/expenses/presentation/screens/expenses_screen.dart';
+import 'package:alnetto/l10n/app_localizations.dart';
+import 'package:alnetto_design_system/alnetto_design_system.dart';
+import 'package:alnetto_domain/alnetto_domain.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+// ============================================================================
+// PREVIEW HOST HELPERS
+// ============================================================================
+
+Widget _buildPreviewApp({
+  required BuildContext context,
+  required PreviewVariant variant,
+  required List<Override> overrides,
+  required Widget child,
+}) {
+  final themeMode = variant.brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light;
+
+  return UncontrolledProviderScope(
+    container: ProviderContainer(overrides: overrides),
+    child: MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: themeMode,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: MediaQuery(
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: variant.textScaler, platformBrightness: variant.brightness),
+        child: child,
+      ),
+    ),
+  );
+}
+
+class _StaticExpensesListController extends ExpensesListController {
+  _StaticExpensesListController(this._stream);
+  final Stream<ExpensesListState> _stream;
+
+  @override
+  Stream<ExpensesListState> build() => _stream;
+}
+
+class _StaticExpenseDetailController extends ExpenseDetailController {
+  _StaticExpenseDetailController(this._stream);
+  final Stream<ExpenseDetailState?> _stream;
+
+  @override
+  Stream<ExpenseDetailState?> build(String expenseId) => _stream;
+}
+
+class _StaticExpenseFormController extends ExpenseFormController {
+  _StaticExpenseFormController(this._state);
+  final ExpenseFormState _state;
+
+  @override
+  Future<ExpenseFormState> build(String? expenseId) async => _state;
+}
+
+// ============================================================================
+// 1. EXPENSES LIST PREVIEWS
+// ============================================================================
+
+/// Populated list of expenses with filters and summary header.
+@AlNettoPreview(name: 'Expenses List — Populated', group: 'Expenses')
+Widget previewExpensesListPopulated(BuildContext context, PreviewVariant variant) {
+  final state = ExpensesListState(
+    allExpenses: kFixtureAllExpenses,
+    filteredExpenses: kFixtureAllExpenses,
+    categoriesById: {for (final c in kFixtureCategories) c.id: c},
+    filter: const ExpensesFilterState(),
+    totalFilteredMonthlyEquivalent: kFixtureAllExpenses.totalMonthlyEquivalent(),
+    now: kFixtureReferenceDate,
+  );
+
+  return _buildPreviewApp(
+    context: context,
+    variant: variant,
+    overrides: [
+      expensesListControllerProvider.overrideWith(
+        () => _StaticExpensesListController(Stream.value(state)),
+      ),
+    ],
+    child: const ExpensesScreen(),
+  );
+}
+
+/// Empty state when no expenses exist.
+@AlNettoPreview(name: 'Expenses List — Empty State', group: 'Expenses')
+Widget previewExpensesListEmpty(BuildContext context, PreviewVariant variant) {
+  final state = ExpensesListState(
+    allExpenses: const [],
+    filteredExpenses: const [],
+    categoriesById: {for (final c in kFixtureCategories) c.id: c},
+    filter: const ExpensesFilterState(),
+    totalFilteredMonthlyEquivalent: const Money.fromCents(0),
+    now: kFixtureReferenceDate,
+  );
+
+  return _buildPreviewApp(
+    context: context,
+    variant: variant,
+    overrides: [
+      expensesListControllerProvider.overrideWith(
+        () => _StaticExpensesListController(Stream.value(state)),
+      ),
+    ],
+    child: const ExpensesScreen(),
+  );
+}
+
+// ============================================================================
+// 2. EXPENSE DETAIL PREVIEWS
+// ============================================================================
+
+/// Detail screen of a standard ongoing monthly expense.
+@AlNettoPreview(name: 'Expense Detail — Ongoing Rent', group: 'Expenses')
+Widget previewExpenseDetailOngoing(BuildContext context, PreviewVariant variant) {
+  final state = ExpenseDetailState(
+    expense: kFixtureExpenseRent,
+    primaryCategory: kFixtureCategoryHousing,
+    secondaryCategories: const [],
+    now: kFixtureReferenceDate,
+  );
+
+  return _buildPreviewApp(
+    context: context,
+    variant: variant,
+    overrides: [
+      expenseDetailControllerProvider(kFixtureExpenseRent.id.value)
+          .overrideWith(() => _StaticExpenseDetailController(Stream.value(state))),
+    ],
+    child: ExpenseDetailScreen(expenseId: kFixtureExpenseRent.id.value),
+  );
+}
+
+/// Detail screen of a fixed-term installment expense with progress metrics.
+@AlNettoPreview(name: 'Expense Detail — Loan Installments', group: 'Expenses')
+Widget previewExpenseDetailLoan(BuildContext context, PreviewVariant variant) {
+  final state = ExpenseDetailState(
+    expense: kFixtureExpenseLoan,
+    primaryCategory: kFixtureCategoryTransport,
+    secondaryCategories: const [],
+    now: kFixtureReferenceDate,
+  );
+
+  return _buildPreviewApp(
+    context: context,
+    variant: variant,
+    overrides: [
+      expenseDetailControllerProvider(kFixtureExpenseLoan.id.value)
+          .overrideWith(() => _StaticExpenseDetailController(Stream.value(state))),
+    ],
+    child: ExpenseDetailScreen(expenseId: kFixtureExpenseLoan.id.value),
+  );
+}
+
+// ============================================================================
+// 3. EXPENSE FORM PREVIEWS
+// ============================================================================
+
+/// Form screen for creating a new expense.
+@AlNettoPreview(name: 'Expense Form — New Expense', group: 'Expenses')
+Widget previewExpenseFormNew(BuildContext context, PreviewVariant variant) {
+  final state = ExpenseFormState(
+    expenseId: null,
+    title: '',
+    amountText: '',
+    recurrence: const Monthly.fromTrusted(1),
+    primaryCategoryId: kFixtureCategoryHousing.id,
+    secondaryCategoryIds: const {},
+    startDate: kFixtureReferenceDate,
+    availableCategories: kFixtureCategories,
+  );
+
+  return _buildPreviewApp(
+    context: context,
+    variant: variant,
+    overrides: [
+      expenseFormControllerProvider(null).overrideWith(() => _StaticExpenseFormController(state)),
+    ],
+    child: const ExpenseFormScreen(),
+  );
+}
+
+/// Form screen for editing an existing expense.
+@AlNettoPreview(name: 'Expense Form — Edit Expense', group: 'Expenses')
+Widget previewExpenseFormEdit(BuildContext context, PreviewVariant variant) {
+  final state = ExpenseFormState(
+    expenseId: kFixtureExpenseNetflix.id.value,
+    title: kFixtureExpenseNetflix.title,
+    amountText: '17,99',
+    recurrence: kFixtureExpenseNetflix.recurrence,
+    primaryCategoryId: kFixtureCategorySubscriptions.id,
+    secondaryCategoryIds: const {},
+    startDate: kFixtureExpenseNetflix.startDate,
+    availableCategories: kFixtureCategories,
+  );
+
+  return _buildPreviewApp(
+    context: context,
+    variant: variant,
+    overrides: [
+      expenseFormControllerProvider(kFixtureExpenseNetflix.id.value)
+          .overrideWith(() => _StaticExpenseFormController(state)),
+    ],
+    child: ExpenseFormScreen(expenseId: kFixtureExpenseNetflix.id.value),
+  );
+}
