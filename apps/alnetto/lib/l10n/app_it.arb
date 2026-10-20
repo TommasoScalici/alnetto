@@ -306,6 +306,126 @@
   "@expenseDetailValidityPeriodLabel": {
     "description": "Etichetta per l'intervallo temporale tra data inizio e data fine della spesa"
   },
+  "expenseFormAmountHint": "0,00 €",
+  "@expenseFormAmountHint": {
+    "description": "Testo di esempio nel campo di input importo della spesa"
+  },
+  "expenseFormAmountInvalid": "Inserisci un importo valido maggiore di zero",
+  "@expenseFormAmountInvalid": {
+    "description": "Messaggio di errore quando l'importo inserito non è valido o è zero"
+  },
+  "expenseFormAmountLabel": "Importo per addebito",
+  "@expenseFormAmountLabel": {
+    "description": "Etichetta del campo di input dell'importo per singolo addebito"
+  },
+  "expenseFormCreatedToast": "Spesa creata con successo",
+  "@expenseFormCreatedToast": {
+    "description": "Messaggio di conferma visualizzato via SnackBar dopo aver creato una spesa"
+  },
+  "expenseFormEditTitle": "Modifica spesa",
+  "@expenseFormEditTitle": {
+    "description": "Titolo dell'app bar nella schermata di modifica spesa esistente"
+  },
+  "expenseFormEndDateClear": "Rimuovi scadenza",
+  "@expenseFormEndDateClear": {
+    "description": "Pulsante per rimuovere la data di fine rendendo la spesa a tempo indeterminato"
+  },
+  "expenseFormEndDateInvalid": "La data di fine non può precedere la data di inizio",
+  "@expenseFormEndDateInvalid": {
+    "description": "Messaggio di errore quando la data di fine precede la data di inizio"
+  },
+  "expenseFormEndDateLabel": "Data fine o ultima rata (opzionale)",
+  "@expenseFormEndDateLabel": {
+    "description": "Etichetta del selettore per la data di termine del contratto"
+  },
+  "expenseFormNewTitle": "Nuova spesa",
+  "@expenseFormNewTitle": {
+    "description": "Titolo dell'app bar nella schermata di creazione nuova spesa"
+  },
+  "expenseFormNoCategorySelected": "Seleziona una categoria principale",
+  "@expenseFormNoCategorySelected": {
+    "description": "Messaggio di errore quando nessuna categoria principale è selezionata"
+  },
+  "expenseFormNotesHint": "Es. Codice cliente, IBAN, condizioni contrattuali...",
+  "@expenseFormNotesHint": {
+    "description": "Placeholder per il campo note e clausole contrattuali"
+  },
+  "expenseFormNotesLabel": "Note e riferimenti contrattuali (opzionale)",
+  "@expenseFormNotesLabel": {
+    "description": "Etichetta per il campo di testo libero delle note contrattuali"
+  },
+  "expenseFormPreviewSectionTitle": "Riepilogo calcolato in tempo reale",
+  "@expenseFormPreviewSectionTitle": {
+    "description": "Titolo del riquadro contenente l'anteprima dell'equivalente mensile e rate"
+  },
+  "expenseFormPrimaryCategorySectionTitle": "Categoria principale (obbligatoria)",
+  "@expenseFormPrimaryCategorySectionTitle": {
+    "description": "Intestazione della sezione di selezione categoria principale"
+  },
+  "expenseFormRecurrenceDayOfMonth": "Giorno del mese",
+  "@expenseFormRecurrenceDayOfMonth": {
+    "description": "Etichetta per il campo del giorno del mese dell'addebito"
+  },
+  "expenseFormRecurrenceDayOfWeek": "Giorno della settimana",
+  "@expenseFormRecurrenceDayOfWeek": {
+    "description": "Etichetta per il campo del giorno della settimana dell'addebito"
+  },
+  "expenseFormRecurrenceEveryNMonths": "Ogni N mesi",
+  "@expenseFormRecurrenceEveryNMonths": {
+    "description": "Opzione cadenza per spese periodiche con intervallo di mesi"
+  },
+  "expenseFormRecurrenceIntervalMonths": "Intervallo (mesi)",
+  "@expenseFormRecurrenceIntervalMonths": {
+    "description": "Etichetta per il numero di mesi di intervallo (es. ogni 2 mesi, ogni 3 mesi)"
+  },
+  "expenseFormRecurrenceMonthOfYear": "Mese dell'anno",
+  "@expenseFormRecurrenceMonthOfYear": {
+    "description": "Etichetta per il mese di addebito per ricorrenze annuali"
+  },
+  "expenseFormRecurrenceMonthly": "Mensile",
+  "@expenseFormRecurrenceMonthly": {
+    "description": "Opzione cadenza per spese con addebito mensile"
+  },
+  "expenseFormRecurrenceSectionTitle": "Cadenza ricorrenza",
+  "@expenseFormRecurrenceSectionTitle": {
+    "description": "Intestazione della sezione per selezionare la periodicità dell'addebito"
+  },
+  "expenseFormRecurrenceWeekly": "Settimanale",
+  "@expenseFormRecurrenceWeekly": {
+    "description": "Opzione cadenza per spese con addebito settimanale"
+  },
+  "expenseFormRecurrenceYearly": "Annuale",
+  "@expenseFormRecurrenceYearly": {
+    "description": "Opzione cadenza per spese con addebito annuale"
+  },
+  "expenseFormSaveAction": "Salva spesa",
+  "@expenseFormSaveAction": {
+    "description": "Pulsante per salvare i dati inseriti nel form spesa"
+  },
+  "expenseFormSecondaryCategoriesSectionTitle": "Tag e categorie secondarie (opzionali)",
+  "@expenseFormSecondaryCategoriesSectionTitle": {
+    "description": "Intestazione della sezione per selezionare tag e categorie secondarie"
+  },
+  "expenseFormStartDateLabel": "Data primo addebito",
+  "@expenseFormStartDateLabel": {
+    "description": "Etichetta del selettore della data di inizio del contratto o spesa"
+  },
+  "expenseFormTitleHint": "Es. Affitto, Netflix, Enel, Mutuo...",
+  "@expenseFormTitleHint": {
+    "description": "Placeholder per il campo di testo del titolo della spesa"
+  },
+  "expenseFormTitleLabel": "Titolo della spesa",
+  "@expenseFormTitleLabel": {
+    "description": "Etichetta del campo del titolo della spesa"
+  },
+  "expenseFormTitleRequired": "Il titolo della spesa è obbligatorio",
+  "@expenseFormTitleRequired": {
+    "description": "Messaggio di errore quando il titolo della spesa è vuoto"
+  },
+  "expenseFormUpdatedToast": "Spesa aggiornata con successo",
+  "@expenseFormUpdatedToast": {
+    "description": "Messaggio di conferma visualizzato via SnackBar dopo aver modificato una spesa"
+  },
   "expensesCountBadge": "{count, plural, =0{Nessuna spesa} =1{1 spesa} other{{count} spese}}",
   "@expensesCountBadge": {
     "description": "Badge conteggio spese filtrate con supporto plurale ICU",

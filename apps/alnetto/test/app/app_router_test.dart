@@ -112,7 +112,7 @@ void main() {
       container.read(appRouterProvider).go('/expenses/exp-test-123/edit');
       await tester.pumpAndSettle();
       expect(find.byType(ExpenseFormScreen), findsOneWidget);
-      expect(find.text('Expense Form: exp-test-123'), findsOneWidget);
+      expect(find.text('Modifica spesa'), findsOneWidget);
 
       // Navigate to categories management
       container.read(appRouterProvider).go('/settings/categories');

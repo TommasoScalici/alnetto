@@ -483,6 +483,186 @@ abstract class AppLocalizations {
   /// **'Periodo di validità contrattuale'**
   String get expenseDetailValidityPeriodLabel;
 
+  /// Testo di esempio nel campo di input importo della spesa
+  ///
+  /// In it, this message translates to:
+  /// **'0,00 €'**
+  String get expenseFormAmountHint;
+
+  /// Messaggio di errore quando l'importo inserito non è valido o è zero
+  ///
+  /// In it, this message translates to:
+  /// **'Inserisci un importo valido maggiore di zero'**
+  String get expenseFormAmountInvalid;
+
+  /// Etichetta del campo di input dell'importo per singolo addebito
+  ///
+  /// In it, this message translates to:
+  /// **'Importo per addebito'**
+  String get expenseFormAmountLabel;
+
+  /// Messaggio di conferma visualizzato via SnackBar dopo aver creato una spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Spesa creata con successo'**
+  String get expenseFormCreatedToast;
+
+  /// Titolo dell'app bar nella schermata di modifica spesa esistente
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica spesa'**
+  String get expenseFormEditTitle;
+
+  /// Pulsante per rimuovere la data di fine rendendo la spesa a tempo indeterminato
+  ///
+  /// In it, this message translates to:
+  /// **'Rimuovi scadenza'**
+  String get expenseFormEndDateClear;
+
+  /// Messaggio di errore quando la data di fine precede la data di inizio
+  ///
+  /// In it, this message translates to:
+  /// **'La data di fine non può precedere la data di inizio'**
+  String get expenseFormEndDateInvalid;
+
+  /// Etichetta del selettore per la data di termine del contratto
+  ///
+  /// In it, this message translates to:
+  /// **'Data fine o ultima rata (opzionale)'**
+  String get expenseFormEndDateLabel;
+
+  /// Titolo dell'app bar nella schermata di creazione nuova spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Nuova spesa'**
+  String get expenseFormNewTitle;
+
+  /// Messaggio di errore quando nessuna categoria principale è selezionata
+  ///
+  /// In it, this message translates to:
+  /// **'Seleziona una categoria principale'**
+  String get expenseFormNoCategorySelected;
+
+  /// Placeholder per il campo note e clausole contrattuali
+  ///
+  /// In it, this message translates to:
+  /// **'Es. Codice cliente, IBAN, condizioni contrattuali...'**
+  String get expenseFormNotesHint;
+
+  /// Etichetta per il campo di testo libero delle note contrattuali
+  ///
+  /// In it, this message translates to:
+  /// **'Note e riferimenti contrattuali (opzionale)'**
+  String get expenseFormNotesLabel;
+
+  /// Titolo del riquadro contenente l'anteprima dell'equivalente mensile e rate
+  ///
+  /// In it, this message translates to:
+  /// **'Riepilogo calcolato in tempo reale'**
+  String get expenseFormPreviewSectionTitle;
+
+  /// Intestazione della sezione di selezione categoria principale
+  ///
+  /// In it, this message translates to:
+  /// **'Categoria principale (obbligatoria)'**
+  String get expenseFormPrimaryCategorySectionTitle;
+
+  /// Etichetta per il campo del giorno del mese dell'addebito
+  ///
+  /// In it, this message translates to:
+  /// **'Giorno del mese'**
+  String get expenseFormRecurrenceDayOfMonth;
+
+  /// Etichetta per il campo del giorno della settimana dell'addebito
+  ///
+  /// In it, this message translates to:
+  /// **'Giorno della settimana'**
+  String get expenseFormRecurrenceDayOfWeek;
+
+  /// Opzione cadenza per spese periodiche con intervallo di mesi
+  ///
+  /// In it, this message translates to:
+  /// **'Ogni N mesi'**
+  String get expenseFormRecurrenceEveryNMonths;
+
+  /// Etichetta per il numero di mesi di intervallo (es. ogni 2 mesi, ogni 3 mesi)
+  ///
+  /// In it, this message translates to:
+  /// **'Intervallo (mesi)'**
+  String get expenseFormRecurrenceIntervalMonths;
+
+  /// Etichetta per il mese di addebito per ricorrenze annuali
+  ///
+  /// In it, this message translates to:
+  /// **'Mese dell\'anno'**
+  String get expenseFormRecurrenceMonthOfYear;
+
+  /// Opzione cadenza per spese con addebito mensile
+  ///
+  /// In it, this message translates to:
+  /// **'Mensile'**
+  String get expenseFormRecurrenceMonthly;
+
+  /// Intestazione della sezione per selezionare la periodicità dell'addebito
+  ///
+  /// In it, this message translates to:
+  /// **'Cadenza ricorrenza'**
+  String get expenseFormRecurrenceSectionTitle;
+
+  /// Opzione cadenza per spese con addebito settimanale
+  ///
+  /// In it, this message translates to:
+  /// **'Settimanale'**
+  String get expenseFormRecurrenceWeekly;
+
+  /// Opzione cadenza per spese con addebito annuale
+  ///
+  /// In it, this message translates to:
+  /// **'Annuale'**
+  String get expenseFormRecurrenceYearly;
+
+  /// Pulsante per salvare i dati inseriti nel form spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Salva spesa'**
+  String get expenseFormSaveAction;
+
+  /// Intestazione della sezione per selezionare tag e categorie secondarie
+  ///
+  /// In it, this message translates to:
+  /// **'Tag e categorie secondarie (opzionali)'**
+  String get expenseFormSecondaryCategoriesSectionTitle;
+
+  /// Etichetta del selettore della data di inizio del contratto o spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Data primo addebito'**
+  String get expenseFormStartDateLabel;
+
+  /// Placeholder per il campo di testo del titolo della spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Es. Affitto, Netflix, Enel, Mutuo...'**
+  String get expenseFormTitleHint;
+
+  /// Etichetta del campo del titolo della spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Titolo della spesa'**
+  String get expenseFormTitleLabel;
+
+  /// Messaggio di errore quando il titolo della spesa è vuoto
+  ///
+  /// In it, this message translates to:
+  /// **'Il titolo della spesa è obbligatorio'**
+  String get expenseFormTitleRequired;
+
+  /// Messaggio di conferma visualizzato via SnackBar dopo aver modificato una spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Spesa aggiornata con successo'**
+  String get expenseFormUpdatedToast;
+
   /// Badge conteggio spese filtrate con supporto plurale ICU
   ///
   /// In it, this message translates to:

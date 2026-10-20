@@ -232,6 +232,96 @@ class AppLocalizationsIt extends AppLocalizations {
   String get expenseDetailValidityPeriodLabel => 'Periodo di validità contrattuale';
 
   @override
+  String get expenseFormAmountHint => '0,00 €';
+
+  @override
+  String get expenseFormAmountInvalid => 'Inserisci un importo valido maggiore di zero';
+
+  @override
+  String get expenseFormAmountLabel => 'Importo per addebito';
+
+  @override
+  String get expenseFormCreatedToast => 'Spesa creata con successo';
+
+  @override
+  String get expenseFormEditTitle => 'Modifica spesa';
+
+  @override
+  String get expenseFormEndDateClear => 'Rimuovi scadenza';
+
+  @override
+  String get expenseFormEndDateInvalid => 'La data di fine non può precedere la data di inizio';
+
+  @override
+  String get expenseFormEndDateLabel => 'Data fine o ultima rata (opzionale)';
+
+  @override
+  String get expenseFormNewTitle => 'Nuova spesa';
+
+  @override
+  String get expenseFormNoCategorySelected => 'Seleziona una categoria principale';
+
+  @override
+  String get expenseFormNotesHint => 'Es. Codice cliente, IBAN, condizioni contrattuali...';
+
+  @override
+  String get expenseFormNotesLabel => 'Note e riferimenti contrattuali (opzionale)';
+
+  @override
+  String get expenseFormPreviewSectionTitle => 'Riepilogo calcolato in tempo reale';
+
+  @override
+  String get expenseFormPrimaryCategorySectionTitle => 'Categoria principale (obbligatoria)';
+
+  @override
+  String get expenseFormRecurrenceDayOfMonth => 'Giorno del mese';
+
+  @override
+  String get expenseFormRecurrenceDayOfWeek => 'Giorno della settimana';
+
+  @override
+  String get expenseFormRecurrenceEveryNMonths => 'Ogni N mesi';
+
+  @override
+  String get expenseFormRecurrenceIntervalMonths => 'Intervallo (mesi)';
+
+  @override
+  String get expenseFormRecurrenceMonthOfYear => 'Mese dell\'anno';
+
+  @override
+  String get expenseFormRecurrenceMonthly => 'Mensile';
+
+  @override
+  String get expenseFormRecurrenceSectionTitle => 'Cadenza ricorrenza';
+
+  @override
+  String get expenseFormRecurrenceWeekly => 'Settimanale';
+
+  @override
+  String get expenseFormRecurrenceYearly => 'Annuale';
+
+  @override
+  String get expenseFormSaveAction => 'Salva spesa';
+
+  @override
+  String get expenseFormSecondaryCategoriesSectionTitle => 'Tag e categorie secondarie (opzionali)';
+
+  @override
+  String get expenseFormStartDateLabel => 'Data primo addebito';
+
+  @override
+  String get expenseFormTitleHint => 'Es. Affitto, Netflix, Enel, Mutuo...';
+
+  @override
+  String get expenseFormTitleLabel => 'Titolo della spesa';
+
+  @override
+  String get expenseFormTitleRequired => 'Il titolo della spesa è obbligatorio';
+
+  @override
+  String get expenseFormUpdatedToast => 'Spesa aggiornata con successo';
+
+  @override
   String expensesCountBadge(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

@@ -8,6 +8,7 @@ import 'package:alnetto/features/expenses/presentation/widgets/expense_detail_in
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 /// Screen displaying complete recurrence breakdown, tags, and lifecycle actions for an expense.
 class ExpenseDetailScreen extends ConsumerWidget {
@@ -98,12 +99,8 @@ class ExpenseDetailScreen extends ConsumerWidget {
             .showSnackBar(SnackBar(content: Text(context.l10n.expenseDetailDeletedToast)));
         if (Navigator.of(context).canPop()) {
           Navigator.of(context).pop();
-        } else {
-          try {
-            const ExpensesRoute().go(context);
-          } on Exception catch (_) {
-            // Handles test environments where GoRouter is omitted.
-          }
+        } else if (GoRouter.maybeOf(context) != null) {
+          const ExpensesRoute().go(context);
         }
       }
     }

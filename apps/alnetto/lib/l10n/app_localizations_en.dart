@@ -232,6 +232,96 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expenseDetailValidityPeriodLabel => 'Contract validity period';
 
   @override
+  String get expenseFormAmountHint => '€0.00';
+
+  @override
+  String get expenseFormAmountInvalid => 'Enter a valid amount greater than zero';
+
+  @override
+  String get expenseFormAmountLabel => 'Amount per charge';
+
+  @override
+  String get expenseFormCreatedToast => 'Expense created successfully';
+
+  @override
+  String get expenseFormEditTitle => 'Edit expense';
+
+  @override
+  String get expenseFormEndDateClear => 'Remove end date';
+
+  @override
+  String get expenseFormEndDateInvalid => 'End date cannot be earlier than start date';
+
+  @override
+  String get expenseFormEndDateLabel => 'End date or final installment (optional)';
+
+  @override
+  String get expenseFormNewTitle => 'New expense';
+
+  @override
+  String get expenseFormNoCategorySelected => 'Select a primary category';
+
+  @override
+  String get expenseFormNotesHint => 'E.g. Customer ID, IBAN, contractual conditions...';
+
+  @override
+  String get expenseFormNotesLabel => 'Notes and contract details (optional)';
+
+  @override
+  String get expenseFormPreviewSectionTitle => 'Real-time calculated summary';
+
+  @override
+  String get expenseFormPrimaryCategorySectionTitle => 'Primary category (mandatory)';
+
+  @override
+  String get expenseFormRecurrenceDayOfMonth => 'Day of month';
+
+  @override
+  String get expenseFormRecurrenceDayOfWeek => 'Day of week';
+
+  @override
+  String get expenseFormRecurrenceEveryNMonths => 'Every N months';
+
+  @override
+  String get expenseFormRecurrenceIntervalMonths => 'Interval (months)';
+
+  @override
+  String get expenseFormRecurrenceMonthOfYear => 'Month of year';
+
+  @override
+  String get expenseFormRecurrenceMonthly => 'Monthly';
+
+  @override
+  String get expenseFormRecurrenceSectionTitle => 'Recurrence schedule';
+
+  @override
+  String get expenseFormRecurrenceWeekly => 'Weekly';
+
+  @override
+  String get expenseFormRecurrenceYearly => 'Yearly';
+
+  @override
+  String get expenseFormSaveAction => 'Save expense';
+
+  @override
+  String get expenseFormSecondaryCategoriesSectionTitle => 'Tags & secondary categories (optional)';
+
+  @override
+  String get expenseFormStartDateLabel => 'First charge date';
+
+  @override
+  String get expenseFormTitleHint => 'E.g. Rent, Netflix, Electricity, Mortgage...';
+
+  @override
+  String get expenseFormTitleLabel => 'Expense title';
+
+  @override
+  String get expenseFormTitleRequired => 'Expense title is mandatory';
+
+  @override
+  String get expenseFormUpdatedToast => 'Expense updated successfully';
+
+  @override
   String expensesCountBadge(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

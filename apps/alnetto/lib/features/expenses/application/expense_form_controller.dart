@@ -1,0 +1,179 @@
+import 'package:alnetto/app/providers.dart';
+import 'package:alnetto/features/expenses/application/expense_form_state.dart';
+import 'package:alnetto_design_system/alnetto_design_system.dart';
+import 'package:alnetto_domain/alnetto_domain.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'expense_form_controller.g.dart';
+
+/// Monotonic ID suffix counter to guarantee unique IDs even within the same microsecond.
+int _newExpenseCounter = 0;
+
+/// Controller managing the state and persistence lifecycle of the expense form.
+@riverpod
+class ExpenseFormController extends _$ExpenseFormController {
+  @override
+  Future<ExpenseFormState> build(String? expenseId) async {
+    final categoryRepo = ref.watch(categoryRepositoryProvider);
+    final expenseRepo = ref.watch(expenseRepositoryProvider);
+    final clock = ref.watch(clockProvider);
+
+    final categories = await categoryRepo.getCategories();
+
+    if (expenseId != null) {
+      final expense = await expenseRepo.getExpenseById(ExpenseId(expenseId));
+      if (expense == null) {
+        throw StateError('Expense not found for identifier: $expenseId');
+      }
+
+      return ExpenseFormState(
+        expenseId: expenseId,
+        title: expense.title,
+        amountText: CurrencyFormatter.format(expense.amount, includeSymbol: false),
+        recurrence: expense.recurrence,
+        primaryCategoryId: expense.primaryCategory,
+        secondaryCategoryIds: expense.secondaryCategories.toSet(),
+        startDate: expense.startDate,
+        endDate: expense.endDate,
+        notes: expense.notes,
+        isPaused: expense.isPaused,
+        availableCategories: categories,
+      );
+    }
+
+    final today = CalendarUtils.dateOnly(clock.now());
+    return ExpenseFormState(
+      expenseId: null,
+      title: '',
+      amountText: '',
+      recurrence: Monthly(today.day),
+      primaryCategoryId: categories.isNotEmpty ? categories.first.id : null,
+      secondaryCategoryIds: const {},
+      startDate: today,
+      availableCategories: categories,
+    );
+  }
+
+  /// Updates the expense title.
+  void setTitle(String value) {
+    final current = state.asData?.value;
+    if (current == null) return;
+    state = AsyncData(current.copyWith(title: value));
+  }
+
+  /// Updates the raw amount text input.
+  void setAmountText(String value) {
+    final current = state.asData?.value;
+    if (current == null) return;
+    state = AsyncData(current.copyWith(amountText: value));
+  }
+
+  /// Updates the recurrence cadence rule.
+  void setRecurrence(Recurrence recurrence) {
+    final current = state.asData?.value;
+    if (current == null) return;
+    state = AsyncData(current.copyWith(recurrence: recurrence));
+  }
+
+  /// Sets the mandatory primary category.
+  ///
+  /// If the selected category was in secondary categories, it is removed from them.
+  void setPrimaryCategory(CategoryId id) {
+    final current = state.asData?.value;
+    if (current == null) return;
+    final updatedSecondary = current.secondaryCategoryIds.where((catId) => catId != id).toSet();
+    state = AsyncData(
+      current.copyWith(primaryCategoryId: id, secondaryCategoryIds: updatedSecondary),
+    );
+  }
+
+  /// Toggles the inclusion of a secondary category (tag).
+  ///
+  /// Ignored if the category is currently selected as primary.
+  void toggleSecondaryCategory(CategoryId id) {
+    final current = state.asData?.value;
+    if (current == null || current.primaryCategoryId == id) return;
+
+    final updated = Set<CategoryId>.from(current.secondaryCategoryIds);
+    if (updated.contains(id)) {
+      updated.remove(id);
+    } else {
+      updated.add(id);
+    }
+
+    state = AsyncData(current.copyWith(secondaryCategoryIds: updated));
+  }
+
+  /// Updates the start date of the recurrence contract.
+  void setStartDate(DateTime date) {
+    final current = state.asData?.value;
+    if (current == null) return;
+    state = AsyncData(current.copyWith(startDate: CalendarUtils.dateOnly(date)));
+  }
+
+  /// Updates the optional end date of the recurrence contract.
+  void setEndDate(DateTime? date) {
+    final current = state.asData?.value;
+    if (current == null) return;
+    state = AsyncData(
+      current.copyWith(endDate: date != null ? CalendarUtils.dateOnly(date) : null),
+    );
+  }
+
+  /// Updates free-text notes and contractual clauses.
+  void setNotes(String? notes) {
+    final current = state.asData?.value;
+    if (current == null) return;
+    state = AsyncData(current.copyWith(notes: notes));
+  }
+
+  /// Validates and commits the expense form to persistence.
+  ///
+  /// Returns `true` if saved successfully, `false` otherwise.
+  Future<bool> saveExpense() async {
+    final current = state.asData?.value;
+    if (current == null || !current.isValid) {
+      return false;
+    }
+
+    state = AsyncData(current.copyWith(isSubmitting: true, errorMessage: null));
+
+    try {
+      final repo = ref.read(expenseRepositoryProvider);
+      final clock = ref.read(clockProvider);
+
+      final primary = current.primaryCategoryId;
+      if (primary == null) return false;
+
+      final categoryIds = [primary, ...current.secondaryCategoryIds.where((id) => id != primary)];
+
+      final ExpenseId id;
+      if (current.expenseId != null) {
+        id = ExpenseId(current.expenseId!);
+      } else {
+        final timestamp = clock.now().microsecondsSinceEpoch;
+        final counter = ++_newExpenseCounter;
+        id = ExpenseId('exp_${timestamp}_$counter');
+      }
+
+      final expense = Expense(
+        id: id,
+        title: current.title.trim(),
+        amount: current.parsedAmount!,
+        recurrence: current.recurrence,
+        categoryIds: categoryIds,
+        startDate: current.startDate,
+        endDate: current.endDate,
+        notes: current.notes,
+        isPaused: current.isPaused,
+      );
+
+      await repo.saveExpense(expense);
+      state = AsyncData(current.copyWith(isSubmitting: false));
+      return true;
+    } on Exception catch (e) {
+      state = AsyncData(current.copyWith(isSubmitting: false, errorMessage: e.toString()));
+      return false;
+    }
+  }
+}

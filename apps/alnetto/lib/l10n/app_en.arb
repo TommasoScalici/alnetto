@@ -306,6 +306,126 @@
   "@expenseDetailValidityPeriodLabel": {
     "description": "Label for the date span between contract start and end"
   },
+  "expenseFormAmountHint": "€0.00",
+  "@expenseFormAmountHint": {
+    "description": "Example placeholder for expense amount input field"
+  },
+  "expenseFormAmountInvalid": "Enter a valid amount greater than zero",
+  "@expenseFormAmountInvalid": {
+    "description": "Error message when the entered amount is invalid or zero"
+  },
+  "expenseFormAmountLabel": "Amount per charge",
+  "@expenseFormAmountLabel": {
+    "description": "Label for amount input field per recurring charge"
+  },
+  "expenseFormCreatedToast": "Expense created successfully",
+  "@expenseFormCreatedToast": {
+    "description": "Confirmation message shown in SnackBar after creating an expense"
+  },
+  "expenseFormEditTitle": "Edit expense",
+  "@expenseFormEditTitle": {
+    "description": "App bar title in edit existing expense screen"
+  },
+  "expenseFormEndDateClear": "Remove end date",
+  "@expenseFormEndDateClear": {
+    "description": "Button to remove end date making the expense ongoing"
+  },
+  "expenseFormEndDateInvalid": "End date cannot be earlier than start date",
+  "@expenseFormEndDateInvalid": {
+    "description": "Error message when end date is earlier than start date"
+  },
+  "expenseFormEndDateLabel": "End date or final installment (optional)",
+  "@expenseFormEndDateLabel": {
+    "description": "Label for the contract end date picker"
+  },
+  "expenseFormNewTitle": "New expense",
+  "@expenseFormNewTitle": {
+    "description": "App bar title in new expense screen"
+  },
+  "expenseFormNoCategorySelected": "Select a primary category",
+  "@expenseFormNoCategorySelected": {
+    "description": "Error message when no primary category is selected"
+  },
+  "expenseFormNotesHint": "E.g. Customer ID, IBAN, contractual conditions...",
+  "@expenseFormNotesHint": {
+    "description": "Placeholder for contract notes and terms field"
+  },
+  "expenseFormNotesLabel": "Notes and contract details (optional)",
+  "@expenseFormNotesLabel": {
+    "description": "Label for the contract notes free-text field"
+  },
+  "expenseFormPreviewSectionTitle": "Real-time calculated summary",
+  "@expenseFormPreviewSectionTitle": {
+    "description": "Title of the card previewing monthly equivalent and installments"
+  },
+  "expenseFormPrimaryCategorySectionTitle": "Primary category (mandatory)",
+  "@expenseFormPrimaryCategorySectionTitle": {
+    "description": "Header for primary category selection section"
+  },
+  "expenseFormRecurrenceDayOfMonth": "Day of month",
+  "@expenseFormRecurrenceDayOfMonth": {
+    "description": "Label for day of month charge input"
+  },
+  "expenseFormRecurrenceDayOfWeek": "Day of week",
+  "@expenseFormRecurrenceDayOfWeek": {
+    "description": "Label for day of week charge input"
+  },
+  "expenseFormRecurrenceEveryNMonths": "Every N months",
+  "@expenseFormRecurrenceEveryNMonths": {
+    "description": "Cadence option for periodic expenses with month interval"
+  },
+  "expenseFormRecurrenceIntervalMonths": "Interval (months)",
+  "@expenseFormRecurrenceIntervalMonths": {
+    "description": "Label for number of interval months (e.g. every 2 months)"
+  },
+  "expenseFormRecurrenceMonthOfYear": "Month of year",
+  "@expenseFormRecurrenceMonthOfYear": {
+    "description": "Label for charge month in yearly recurrence"
+  },
+  "expenseFormRecurrenceMonthly": "Monthly",
+  "@expenseFormRecurrenceMonthly": {
+    "description": "Cadence option for monthly charged expenses"
+  },
+  "expenseFormRecurrenceSectionTitle": "Recurrence schedule",
+  "@expenseFormRecurrenceSectionTitle": {
+    "description": "Header for section selecting charge frequency"
+  },
+  "expenseFormRecurrenceWeekly": "Weekly",
+  "@expenseFormRecurrenceWeekly": {
+    "description": "Cadence option for weekly charged expenses"
+  },
+  "expenseFormRecurrenceYearly": "Yearly",
+  "@expenseFormRecurrenceYearly": {
+    "description": "Cadence option for yearly charged expenses"
+  },
+  "expenseFormSaveAction": "Save expense",
+  "@expenseFormSaveAction": {
+    "description": "Button to save the expense form"
+  },
+  "expenseFormSecondaryCategoriesSectionTitle": "Tags & secondary categories (optional)",
+  "@expenseFormSecondaryCategoriesSectionTitle": {
+    "description": "Header for secondary tags selection section"
+  },
+  "expenseFormStartDateLabel": "First charge date",
+  "@expenseFormStartDateLabel": {
+    "description": "Label for contract or expense start date picker"
+  },
+  "expenseFormTitleHint": "E.g. Rent, Netflix, Electricity, Mortgage...",
+  "@expenseFormTitleHint": {
+    "description": "Placeholder for expense title text field"
+  },
+  "expenseFormTitleLabel": "Expense title",
+  "@expenseFormTitleLabel": {
+    "description": "Label for expense title field"
+  },
+  "expenseFormTitleRequired": "Expense title is mandatory",
+  "@expenseFormTitleRequired": {
+    "description": "Error message when expense title is empty"
+  },
+  "expenseFormUpdatedToast": "Expense updated successfully",
+  "@expenseFormUpdatedToast": {
+    "description": "Confirmation message shown in SnackBar after editing an expense"
+  },
   "expensesCountBadge": "{count, plural, =0{No expenses} =1{1 expense} other{{count} expenses}}",
   "@expensesCountBadge": {
     "description": "Badge counter for filtered expenses with ICU plural support",

@@ -1,0 +1,150 @@
+import 'package:alnetto_design_system/alnetto_design_system.dart';
+import 'package:alnetto_domain/alnetto_domain.dart';
+import 'package:flutter/foundation.dart' hide Category;
+
+/// Form state for creating or editing a recurring expense.
+@immutable
+final class ExpenseFormState {
+  /// Creates an [ExpenseFormState].
+  const ExpenseFormState({
+    required this.expenseId,
+    required this.title,
+    required this.amountText,
+    required this.recurrence,
+    required this.primaryCategoryId,
+    required this.secondaryCategoryIds,
+    required this.startDate,
+    this.endDate,
+    this.notes,
+    this.isPaused = false,
+    this.availableCategories = const [],
+    this.isSubmitting = false,
+    this.errorMessage,
+  });
+
+  static const Object _sentinel = Object();
+
+  /// Identifier of the expense if editing, or null if creating a new expense.
+  final String? expenseId;
+
+  /// User-entered title of the expense.
+  final String title;
+
+  /// Raw text input for the expense monetary amount.
+  final String amountText;
+
+  /// Recurrence rule defining how frequently the expense repeats.
+  final Recurrence recurrence;
+
+  /// Primary category for macro statistical partitioning (mandatory).
+  final CategoryId? primaryCategoryId;
+
+  /// Secondary categories or tags for filtering and visual context.
+  final Set<CategoryId> secondaryCategoryIds;
+
+  /// Effective starting date of the expense recurrence contract.
+  final DateTime startDate;
+
+  /// Optional termination date of the expense contract.
+  final DateTime? endDate;
+
+  /// Optional free-text notes and contractual clauses.
+  final String? notes;
+
+  /// Whether the recurring expense is currently paused.
+  final bool isPaused;
+
+  /// All selectable categories from persistence.
+  final List<Category> availableCategories;
+
+  /// Whether an asynchronous save operation is in progress.
+  final bool isSubmitting;
+
+  /// Error message from validation or failure during submission.
+  final String? errorMessage;
+
+  /// Indicates whether the form operates in edit mode.
+  bool get isEditing => expenseId != null;
+
+  /// Parsed monetary amount from [amountText].
+  Money? get parsedAmount => CurrencyFormatter.tryParse(amountText);
+
+  /// Whether the title is non-empty.
+  bool get isTitleValid => title.trim().isNotEmpty;
+
+  /// Whether the entered amount is parsed and strictly positive.
+  bool get isAmountValid => parsedAmount != null && parsedAmount!.isPositive;
+
+  /// Whether a mandatory primary category is selected.
+  bool get isCategoryValid => primaryCategoryId != null;
+
+  /// Whether the end date is valid (null or not before [startDate]).
+  bool get isEndDateValid => endDate == null || !endDate!.isBefore(startDate);
+
+  /// Whether all form inputs pass domain integrity validation.
+  bool get isValid => isTitleValid && isAmountValid && isCategoryValid && isEndDateValid;
+
+  /// Real-time normalized monthly equivalent cost, or null if amount is invalid.
+  Money? get monthlyEquivalent =>
+      isAmountValid ? recurrence.toMonthlyEquivalent(parsedAmount!) : null;
+
+  /// Total number of scheduled installments, or null if indefinite or invalid.
+  int? get totalInstallments => (endDate == null || !isEndDateValid)
+      ? null
+      : recurrence.occurrencesBetween(startDate: startDate, endDate: endDate!);
+
+  /// Total contract commitment amount across all installments, or null if indefinite.
+  Money? get totalContractAmount {
+    final parsed = parsedAmount;
+    final installments = totalInstallments;
+    if (parsed == null || installments == null) {
+      return null;
+    }
+    return parsed * installments;
+  }
+
+  /// Resolved primary category entity.
+  Category? get selectedPrimaryCategory =>
+      availableCategories.where((c) => c.id == primaryCategoryId).firstOrNull;
+
+  /// Resolved secondary category entities.
+  List<Category> get selectedSecondaryCategories =>
+      availableCategories.where((c) => secondaryCategoryIds.contains(c.id)).toList(growable: false);
+
+  /// Creates a copy with selectively updated fields.
+  ExpenseFormState copyWith({
+    Object? expenseId = _sentinel,
+    String? title,
+    String? amountText,
+    Recurrence? recurrence,
+    Object? primaryCategoryId = _sentinel,
+    Set<CategoryId>? secondaryCategoryIds,
+    DateTime? startDate,
+    Object? endDate = _sentinel,
+    Object? notes = _sentinel,
+    bool? isPaused,
+    List<Category>? availableCategories,
+    bool? isSubmitting,
+    Object? errorMessage = _sentinel,
+  }) {
+    return ExpenseFormState(
+      expenseId: identical(expenseId, _sentinel) ? this.expenseId : expenseId as String?,
+      title: title ?? this.title,
+      amountText: amountText ?? this.amountText,
+      recurrence: recurrence ?? this.recurrence,
+      primaryCategoryId: identical(primaryCategoryId, _sentinel)
+          ? this.primaryCategoryId
+          : primaryCategoryId as CategoryId?,
+      secondaryCategoryIds: secondaryCategoryIds ?? this.secondaryCategoryIds,
+      startDate: startDate ?? this.startDate,
+      endDate: identical(endDate, _sentinel) ? this.endDate : endDate as DateTime?,
+      notes: identical(notes, _sentinel) ? this.notes : notes as String?,
+      isPaused: isPaused ?? this.isPaused,
+      availableCategories: availableCategories ?? this.availableCategories,
+      isSubmitting: isSubmitting ?? this.isSubmitting,
+      errorMessage: identical(errorMessage, _sentinel)
+          ? this.errorMessage
+          : errorMessage as String?,
+    );
+  }
+}
