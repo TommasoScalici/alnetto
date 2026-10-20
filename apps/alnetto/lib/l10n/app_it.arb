@@ -1,5 +1,77 @@
 {
   "@@locale": "it",
+  "analyticsAllTagsDescription": "Include l'esposizione trasversale di tutte le categorie e tag secondari.",
+  "@analyticsAllTagsDescription": {
+    "description": "Descrizione informativa della modalità di visualizzazione esposizione per tutti i tag"
+  },
+  "analyticsBreakdownSectionTitle": "Ripartizione per categoria",
+  "@analyticsBreakdownSectionTitle": {
+    "description": "Intestazione della sezione con l'elenco delle quote per categoria"
+  },
+  "analyticsEmptyAction": "Aggiungi spesa",
+  "@analyticsEmptyAction": {
+    "description": "Pulsante di azione nello stato vuoto di analytics per andare alla creazione di una spesa"
+  },
+  "analyticsEmptyDescription": "Aggiungi le tue spese ricorrenti per visualizzare la ripartizione dei costi e le proiezioni annuali.",
+  "@analyticsEmptyDescription": {
+    "description": "Descrizione nello stato vuoto quando non ci sono spese salvate nel database"
+  },
+  "analyticsEmptyTitle": "Nessun dato analitico",
+  "@analyticsEmptyTitle": {
+    "description": "Titolo dello stato vuoto nella schermata Analytics"
+  },
+  "analyticsExpenseCount": "{count, plural, =1{1 spesa} other{{count} spese}}",
+  "@analyticsExpenseCount": {
+    "description": "Numero di spese associate a una categoria in formato plurale ICU",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "analyticsModeAllTags": "Tutti i tag",
+  "@analyticsModeAllTags": {
+    "description": "Etichetta dell'opzione per visualizzare l'esposizione inclusiva di tutte le categorie e tag"
+  },
+  "analyticsModePrimary": "Solo categorie principali",
+  "@analyticsModePrimary": {
+    "description": "Etichetta dell'opzione per la partizione al 100% basata sulle sole categorie primarie"
+  },
+  "analyticsMonthlyTotalLabel": "Totale mensile ricorrente",
+  "@analyticsMonthlyTotalLabel": {
+    "description": "Etichetta per il totale dei costi mensili ricorrenti nella card panoramica"
+  },
+  "analyticsPercentageLabel": "{percentage}% del totale",
+  "@analyticsPercentageLabel": {
+    "description": "Percentuale della spesa di una categoria rispetto al totale complessivo",
+    "placeholders": {
+      "percentage": {
+        "type": "String",
+        "example": "45.2"
+      }
+    }
+  },
+  "analyticsPrimaryDescription": "Ogni spesa è attribuita al 100% alla propria categoria principale.",
+  "@analyticsPrimaryDescription": {
+    "description": "Descrizione informativa della modalità di partizione matematica al 100%"
+  },
+  "analyticsTitle": "Statistiche e ripartizione",
+  "@analyticsTitle": {
+    "description": "Titolo dell'app bar nella schermata Analytics"
+  },
+  "analyticsTopCategoryLabel": "Categoria di spesa maggiore",
+  "@analyticsTopCategoryLabel": {
+    "description": "Etichetta per evidenziare la categoria con l'importo mensile più elevato"
+  },
+  "analyticsYearlyProjectionHelp": "Stima della spesa annua basata sul totale mensile corrente moltiplicato per 12 mesi",
+  "@analyticsYearlyProjectionHelp": {
+    "description": "Testo descrittivo di aiuto per spiegare il calcolo della proiezione annuale"
+  },
+  "analyticsYearlyProjectionLabel": "Proiezione annuale",
+  "@analyticsYearlyProjectionLabel": {
+    "description": "Etichetta per il costo annuale proiettato nella card panoramica"
+  },
   "appTitle": "AlNetto",
   "@appTitle": {
     "description": "Titolo principale dell'applicazione visualizzato nella schermata iniziale"

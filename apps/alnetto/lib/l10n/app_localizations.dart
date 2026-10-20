@@ -93,6 +93,96 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('en'), Locale('it')];
 
+  /// Descrizione informativa della modalità di visualizzazione esposizione per tutti i tag
+  ///
+  /// In it, this message translates to:
+  /// **'Include l\'esposizione trasversale di tutte le categorie e tag secondari.'**
+  String get analyticsAllTagsDescription;
+
+  /// Intestazione della sezione con l'elenco delle quote per categoria
+  ///
+  /// In it, this message translates to:
+  /// **'Ripartizione per categoria'**
+  String get analyticsBreakdownSectionTitle;
+
+  /// Pulsante di azione nello stato vuoto di analytics per andare alla creazione di una spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi spesa'**
+  String get analyticsEmptyAction;
+
+  /// Descrizione nello stato vuoto quando non ci sono spese salvate nel database
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi le tue spese ricorrenti per visualizzare la ripartizione dei costi e le proiezioni annuali.'**
+  String get analyticsEmptyDescription;
+
+  /// Titolo dello stato vuoto nella schermata Analytics
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun dato analitico'**
+  String get analyticsEmptyTitle;
+
+  /// Numero di spese associate a una categoria in formato plurale ICU
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 spesa} other{{count} spese}}'**
+  String analyticsExpenseCount(int count);
+
+  /// Etichetta dell'opzione per visualizzare l'esposizione inclusiva di tutte le categorie e tag
+  ///
+  /// In it, this message translates to:
+  /// **'Tutti i tag'**
+  String get analyticsModeAllTags;
+
+  /// Etichetta dell'opzione per la partizione al 100% basata sulle sole categorie primarie
+  ///
+  /// In it, this message translates to:
+  /// **'Solo categorie principali'**
+  String get analyticsModePrimary;
+
+  /// Etichetta per il totale dei costi mensili ricorrenti nella card panoramica
+  ///
+  /// In it, this message translates to:
+  /// **'Totale mensile ricorrente'**
+  String get analyticsMonthlyTotalLabel;
+
+  /// Percentuale della spesa di una categoria rispetto al totale complessivo
+  ///
+  /// In it, this message translates to:
+  /// **'{percentage}% del totale'**
+  String analyticsPercentageLabel(String percentage);
+
+  /// Descrizione informativa della modalità di partizione matematica al 100%
+  ///
+  /// In it, this message translates to:
+  /// **'Ogni spesa è attribuita al 100% alla propria categoria principale.'**
+  String get analyticsPrimaryDescription;
+
+  /// Titolo dell'app bar nella schermata Analytics
+  ///
+  /// In it, this message translates to:
+  /// **'Statistiche e ripartizione'**
+  String get analyticsTitle;
+
+  /// Etichetta per evidenziare la categoria con l'importo mensile più elevato
+  ///
+  /// In it, this message translates to:
+  /// **'Categoria di spesa maggiore'**
+  String get analyticsTopCategoryLabel;
+
+  /// Testo descrittivo di aiuto per spiegare il calcolo della proiezione annuale
+  ///
+  /// In it, this message translates to:
+  /// **'Stima della spesa annua basata sul totale mensile corrente moltiplicato per 12 mesi'**
+  String get analyticsYearlyProjectionHelp;
+
+  /// Etichetta per il costo annuale proiettato nella card panoramica
+  ///
+  /// In it, this message translates to:
+  /// **'Proiezione annuale'**
+  String get analyticsYearlyProjectionLabel;
+
   /// Titolo principale dell'applicazione visualizzato nella schermata iniziale
   ///
   /// In it, this message translates to:

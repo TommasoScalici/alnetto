@@ -10,6 +10,65 @@ class AppLocalizationsIt extends AppLocalizations {
   AppLocalizationsIt([String locale = 'it']) : super(locale);
 
   @override
+  String get analyticsAllTagsDescription =>
+      'Include l\'esposizione trasversale di tutte le categorie e tag secondari.';
+
+  @override
+  String get analyticsBreakdownSectionTitle => 'Ripartizione per categoria';
+
+  @override
+  String get analyticsEmptyAction => 'Aggiungi spesa';
+
+  @override
+  String get analyticsEmptyDescription =>
+      'Aggiungi le tue spese ricorrenti per visualizzare la ripartizione dei costi e le proiezioni annuali.';
+
+  @override
+  String get analyticsEmptyTitle => 'Nessun dato analitico';
+
+  @override
+  String analyticsExpenseCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count spese',
+      one: '1 spesa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get analyticsModeAllTags => 'Tutti i tag';
+
+  @override
+  String get analyticsModePrimary => 'Solo categorie principali';
+
+  @override
+  String get analyticsMonthlyTotalLabel => 'Totale mensile ricorrente';
+
+  @override
+  String analyticsPercentageLabel(String percentage) {
+    return '$percentage% del totale';
+  }
+
+  @override
+  String get analyticsPrimaryDescription =>
+      'Ogni spesa è attribuita al 100% alla propria categoria principale.';
+
+  @override
+  String get analyticsTitle => 'Statistiche e ripartizione';
+
+  @override
+  String get analyticsTopCategoryLabel => 'Categoria di spesa maggiore';
+
+  @override
+  String get analyticsYearlyProjectionHelp =>
+      'Stima della spesa annua basata sul totale mensile corrente moltiplicato per 12 mesi';
+
+  @override
+  String get analyticsYearlyProjectionLabel => 'Proiezione annuale';
+
+  @override
   String get appTitle => 'AlNetto';
 
   @override

@@ -10,6 +10,65 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get analyticsAllTagsDescription =>
+      'Includes cross-category exposure across all tags and secondary categories.';
+
+  @override
+  String get analyticsBreakdownSectionTitle => 'Category breakdown';
+
+  @override
+  String get analyticsEmptyAction => 'Add expense';
+
+  @override
+  String get analyticsEmptyDescription =>
+      'Add recurring expenses to view cost breakdowns and annual projections.';
+
+  @override
+  String get analyticsEmptyTitle => 'No analytics data';
+
+  @override
+  String analyticsExpenseCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count expenses',
+      one: '1 expense',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get analyticsModeAllTags => 'All tags';
+
+  @override
+  String get analyticsModePrimary => 'Primary categories only';
+
+  @override
+  String get analyticsMonthlyTotalLabel => 'Recurring monthly total';
+
+  @override
+  String analyticsPercentageLabel(String percentage) {
+    return '$percentage% of total';
+  }
+
+  @override
+  String get analyticsPrimaryDescription =>
+      'Each expense is 100% attributed to its primary category.';
+
+  @override
+  String get analyticsTitle => 'Statistics & breakdown';
+
+  @override
+  String get analyticsTopCategoryLabel => 'Highest spending category';
+
+  @override
+  String get analyticsYearlyProjectionHelp =>
+      'Estimated annual spending based on the current monthly total multiplied by 12 months';
+
+  @override
+  String get analyticsYearlyProjectionLabel => 'Annual projection';
+
+  @override
   String get appTitle => 'AlNetto';
 
   @override

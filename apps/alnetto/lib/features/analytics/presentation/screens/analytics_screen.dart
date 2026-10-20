@@ -1,16 +1,119 @@
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
+import 'package:alnetto/app/router/app_routes.dart';
+import 'package:alnetto/features/analytics/application/analytics_controller.dart';
+import 'package:alnetto/features/analytics/application/analytics_state.dart';
+import 'package:alnetto/features/analytics/presentation/widgets/analytics_overview_card.dart';
+import 'package:alnetto/features/analytics/presentation/widgets/category_breakdown_tile.dart';
+import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Screen displaying category cost breakdown and annual projections.
-class AnalyticsScreen extends StatelessWidget {
+/// Screen displaying expense distribution analytics, category shares, and annual projections.
+class AnalyticsScreen extends ConsumerWidget {
   /// Creates an [AnalyticsScreen].
   const AnalyticsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final asyncState = ref.watch(analyticsControllerProvider);
+
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.navAnalytics)),
-      body: Center(child: Text(context.l10n.navAnalytics)),
+      appBar: AppBar(title: Text(l10n.analyticsTitle)),
+      body: asyncState.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (err, _) => Center(child: Text(err.toString())),
+        data: (state) {
+          if (!state.hasExpenses) {
+            return Center(
+              child: SingleChildScrollView(
+                child: AnEmptyState(
+                  icon: Icons.pie_chart_outline_rounded,
+                  title: l10n.analyticsEmptyTitle,
+                  description: l10n.analyticsEmptyDescription,
+                  actionLabel: l10n.analyticsEmptyAction,
+                  onActionPressed: () => const NewExpenseRoute().go(context),
+                ),
+              ),
+            );
+          }
+
+          return SingleChildScrollView(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AnalyticsOverviewCard(state: state),
+                const SizedBox(height: AppSpacing.lg),
+                _AnalyticsModeSelector(
+                  currentMode: state.mode,
+                  onModeChanged: (mode) =>
+                      ref.read(analyticsControllerProvider.notifier).setMode(mode),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                AnSectionHeader(
+                  title: l10n.analyticsBreakdownSectionTitle,
+                  badgeText: '${state.activeBreakdown.length}',
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                for (final share in state.activeBreakdown) CategoryBreakdownTile(share: share),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _AnalyticsModeSelector extends StatelessWidget {
+  const _AnalyticsModeSelector({required this.currentMode, required this.onModeChanged});
+
+  final AnalyticsBreakdownMode currentMode;
+  final ValueChanged<AnalyticsBreakdownMode> onModeChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+
+    final description = currentMode == AnalyticsBreakdownMode.primaryOnly
+        ? l10n.analyticsPrimaryDescription
+        : l10n.analyticsAllTagsDescription;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.xs,
+          children: [
+            ChoiceChip(
+              label: Text(l10n.analyticsModePrimary),
+              selected: currentMode == AnalyticsBreakdownMode.primaryOnly,
+              onSelected: (selected) {
+                if (selected) {
+                  onModeChanged(AnalyticsBreakdownMode.primaryOnly);
+                }
+              },
+            ),
+            ChoiceChip(
+              label: Text(l10n.analyticsModeAllTags),
+              selected: currentMode == AnalyticsBreakdownMode.allTags,
+              onSelected: (selected) {
+                if (selected) {
+                  onModeChanged(AnalyticsBreakdownMode.allTags);
+                }
+              },
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          description,
+          style: context.text.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+        ),
+      ],
     );
   }
 }

@@ -1,5 +1,77 @@
 {
   "@@locale": "en",
+  "analyticsAllTagsDescription": "Includes cross-category exposure across all tags and secondary categories.",
+  "@analyticsAllTagsDescription": {
+    "description": "Explanatory description for the all tags exposure analytics mode"
+  },
+  "analyticsBreakdownSectionTitle": "Category breakdown",
+  "@analyticsBreakdownSectionTitle": {
+    "description": "Header for the section listing cost shares per category"
+  },
+  "analyticsEmptyAction": "Add expense",
+  "@analyticsEmptyAction": {
+    "description": "Action button in analytics empty state to create an expense"
+  },
+  "analyticsEmptyDescription": "Add recurring expenses to view cost breakdowns and annual projections.",
+  "@analyticsEmptyDescription": {
+    "description": "Description in analytics empty state when no expenses exist"
+  },
+  "analyticsEmptyTitle": "No analytics data",
+  "@analyticsEmptyTitle": {
+    "description": "Title of the empty state in the Analytics screen"
+  },
+  "analyticsExpenseCount": "{count, plural, =1{1 expense} other{{count} expenses}}",
+  "@analyticsExpenseCount": {
+    "description": "Number of expenses associated with a category in ICU plural format",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "analyticsModeAllTags": "All tags",
+  "@analyticsModeAllTags": {
+    "description": "Option label to view comprehensive cross-category exposure"
+  },
+  "analyticsModePrimary": "Primary categories only",
+  "@analyticsModePrimary": {
+    "description": "Option label for 100% mathematical partitioning based on primary categories only"
+  },
+  "analyticsMonthlyTotalLabel": "Recurring monthly total",
+  "@analyticsMonthlyTotalLabel": {
+    "description": "Label for recurring monthly expenses total in the overview card"
+  },
+  "analyticsPercentageLabel": "{percentage}% of total",
+  "@analyticsPercentageLabel": {
+    "description": "Percentage share of a category relative to the overall monthly total",
+    "placeholders": {
+      "percentage": {
+        "type": "String",
+        "example": "45.2"
+      }
+    }
+  },
+  "analyticsPrimaryDescription": "Each expense is 100% attributed to its primary category.",
+  "@analyticsPrimaryDescription": {
+    "description": "Explanatory description for the 100% mathematical partition mode"
+  },
+  "analyticsTitle": "Statistics & breakdown",
+  "@analyticsTitle": {
+    "description": "App bar title in the Analytics screen"
+  },
+  "analyticsTopCategoryLabel": "Highest spending category",
+  "@analyticsTopCategoryLabel": {
+    "description": "Label highlighting the category with the highest monthly share"
+  },
+  "analyticsYearlyProjectionHelp": "Estimated annual spending based on the current monthly total multiplied by 12 months",
+  "@analyticsYearlyProjectionHelp": {
+    "description": "Helpful descriptive text explaining the annual projection calculation"
+  },
+  "analyticsYearlyProjectionLabel": "Annual projection",
+  "@analyticsYearlyProjectionLabel": {
+    "description": "Label for the projected annual cost in the overview card"
+  },
   "appTitle": "AlNetto",
   "@appTitle": {
     "description": "Main application title displayed on the home screen"
