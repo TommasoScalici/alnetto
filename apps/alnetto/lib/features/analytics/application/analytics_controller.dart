@@ -1,0 +1,123 @@
+import 'dart:async';
+
+import 'package:alnetto/app/providers.dart';
+import 'package:alnetto/features/analytics/application/analytics_state.dart';
+import 'package:alnetto_domain/alnetto_domain.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'analytics_controller.g.dart';
+
+/// Controller managing statistical aggregations, category partitions, and tag exposures.
+@riverpod
+class AnalyticsController extends _$AnalyticsController {
+  AnalyticsBreakdownMode _currentMode = AnalyticsBreakdownMode.primaryOnly;
+  List<Expense>? _latestExpenses;
+  List<Category>? _latestCategories;
+
+  @override
+  Stream<AnalyticsState> build() {
+    final expenseRepo = ref.watch(expenseRepositoryProvider);
+    final categoryRepo = ref.watch(categoryRepositoryProvider);
+    final clock = ref.watch(clockProvider);
+
+    final streamController = StreamController<AnalyticsState>();
+
+    void emitIfReady() {
+      if (_latestExpenses != null && _latestCategories != null && !streamController.isClosed) {
+        final now = clock.now();
+        final activeExpenses = _latestExpenses!.activeAt(now).toList(growable: false);
+        final categoriesById = {for (final c in _latestCategories!) c.id: c};
+
+        final totalMonthly = activeExpenses.totalMonthlyEquivalent();
+        final totalYearly = totalMonthly * 12;
+
+        // 1. Primary Category Partition (100% mathematical partitioning)
+        final primaryPartition = activeExpenses.partitionByPrimaryCategory();
+        final primaryShares = <CategoryShare>[];
+        for (final entry in primaryPartition.entries) {
+          if (!entry.value.isPositive) continue;
+          final category = categoriesById[entry.key];
+          if (category == null) continue;
+
+          final count = activeExpenses.wherePrimaryCategory(entry.key).length;
+          final percentage = totalMonthly.isZero
+              ? 0.0
+              : entry.value.minorUnits / totalMonthly.minorUnits;
+
+          primaryShares.add(
+            CategoryShare(
+              category: category,
+              monthlyAmount: entry.value,
+              percentage: percentage,
+              expenseCount: count,
+            ),
+          );
+        }
+        primaryShares.sort((a, b) => b.monthlyAmount.compareTo(a.monthlyAmount));
+
+        // 2. All Tags Exposure (inclusive cross-category commitments)
+        final allTagsExposure = activeExpenses.exposureByAllTags();
+        final tagShares = <CategoryShare>[];
+        for (final entry in allTagsExposure.entries) {
+          if (!entry.value.isPositive) continue;
+          final category = categoriesById[entry.key];
+          if (category == null) continue;
+
+          final count = activeExpenses.whereCategory(entry.key).length;
+          final percentage = totalMonthly.isZero
+              ? 0.0
+              : entry.value.minorUnits / totalMonthly.minorUnits;
+
+          tagShares.add(
+            CategoryShare(
+              category: category,
+              monthlyAmount: entry.value,
+              percentage: percentage,
+              expenseCount: count,
+            ),
+          );
+        }
+        tagShares.sort((a, b) => b.monthlyAmount.compareTo(a.monthlyAmount));
+
+        streamController.add(
+          AnalyticsState(
+            totalMonthly: totalMonthly,
+            totalYearly: totalYearly,
+            primaryCategoryBreakdown: primaryShares,
+            tagExposureBreakdown: tagShares,
+            mode: _currentMode,
+            now: now,
+          ),
+        );
+      }
+    }
+
+    final subExpenses = expenseRepo.watchExpenses().listen((expenses) {
+      _latestExpenses = expenses;
+      emitIfReady();
+    }, onError: streamController.addError);
+
+    final subCategories = categoryRepo.watchCategories().listen((categories) {
+      _latestCategories = categories;
+      emitIfReady();
+    }, onError: streamController.addError);
+
+    ref.onDispose(() {
+      unawaited(subExpenses.cancel());
+      unawaited(subCategories.cancel());
+      unawaited(streamController.close());
+    });
+
+    return streamController.stream;
+  }
+
+  /// Changes the active analytics breakdown viewing mode.
+  void setMode(AnalyticsBreakdownMode mode) {
+    if (_currentMode == mode) return;
+    _currentMode = mode;
+    final current = state.asData?.value;
+    if (current != null) {
+      state = AsyncData(current.copyWith(mode: mode));
+    }
+  }
+}

@@ -35,3 +35,21 @@ BudgetRepository budgetRepository(Ref ref) {
 ExpenseRepository expenseRepository(Ref ref) {
   return ref.watch(dataStoreProvider).expenses;
 }
+
+/// Stream provider emitting updates to the currently active [Budget].
+@Riverpod(keepAlive: true)
+Stream<Budget?> currentBudget(Ref ref) {
+  return ref.watch(budgetRepositoryProvider).watchCurrentBudget();
+}
+
+/// Stream provider emitting updates to the full list of [Expense] entities.
+@Riverpod(keepAlive: true)
+Stream<List<Expense>> expensesStream(Ref ref) {
+  return ref.watch(expenseRepositoryProvider).watchExpenses();
+}
+
+/// Stream provider emitting updates to the full list of [Category] entities.
+@Riverpod(keepAlive: true)
+Stream<List<Category>> categoriesStream(Ref ref) {
+  return ref.watch(categoryRepositoryProvider).watchCategories();
+}

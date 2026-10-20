@@ -55,8 +55,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('AlNetto'), findsWidgets);
-      expect(find.text('Esplora Design System'), findsOneWidget);
+      expect(find.text('Dashboard'), findsWidgets);
+      expect(find.text('Spese'), findsOneWidget);
+      expect(find.text('Analisi'), findsOneWidget);
+      expect(find.text('Impostazioni'), findsOneWidget);
 
       await inMemoryStore.close();
     });

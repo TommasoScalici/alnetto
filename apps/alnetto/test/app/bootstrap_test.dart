@@ -1,0 +1,72 @@
+import 'package:alnetto/app/bootstrap.dart';
+import 'package:alnetto_domain/alnetto_domain.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  group('ensureDefaultCategoriesSeeded', () {
+    test('seeds all default categories when repository is initially empty', () async {
+      final repository = FakeCategoryRepository();
+      expect(await repository.getCategories(), isEmpty);
+
+      await ensureDefaultCategoriesSeeded(repository);
+
+      final seeded = await repository.getCategories();
+      expect(seeded.length, equals(kDefaultInitialCategories.length));
+      final seededIds = {for (final c in seeded) c.id.value};
+      final expectedIds = {for (final c in kDefaultInitialCategories) c.id.value};
+      expect(seededIds, equals(expectedIds));
+      final seededNames = {for (final c in seeded) c.name};
+      expect(
+        seededNames,
+        containsAll({'Casa', 'Abbonamenti', 'Utenze', 'Trasporti', 'Mutuo', 'Fitness'}),
+      );
+    });
+
+    test('is strictly idempotent and does not re-insert or duplicate categories', () async {
+      final repository = FakeCategoryRepository();
+
+      await ensureDefaultCategoriesSeeded(repository);
+      final firstRun = await repository.getCategories();
+      expect(firstRun.length, equals(kDefaultInitialCategories.length));
+
+      // Second invocation
+      await ensureDefaultCategoriesSeeded(repository);
+      final secondRun = await repository.getCategories();
+      expect(secondRun.length, equals(firstRun.length));
+    });
+
+    test('does not seed when repository already contains custom categories', () async {
+      final customCategory = Category(
+        id: const CategoryId.fromTrusted('cat-custom'),
+        name: 'Custom',
+        iconKey: 'star',
+        colorKey: 'primary',
+      );
+      final repository = FakeCategoryRepository(initialCategories: [customCategory]);
+
+      await ensureDefaultCategoriesSeeded(repository);
+
+      final categories = await repository.getCategories();
+      expect(categories.length, equals(1));
+      expect(categories.first.id, equals(customCategory.id));
+    });
+
+    test('honors custom defaultCategories list parameter', () async {
+      final repository = FakeCategoryRepository();
+      final customDefaults = [
+        Category(
+          id: const CategoryId.fromTrusted('cat-one'),
+          name: 'Category One',
+          iconKey: 'home',
+          colorKey: 'emerald',
+        ),
+      ];
+
+      await ensureDefaultCategoriesSeeded(repository, defaultCategories: customDefaults);
+
+      final categories = await repository.getCategories();
+      expect(categories.length, equals(1));
+      expect(categories.first.name, equals('Category One'));
+    });
+  });
+}

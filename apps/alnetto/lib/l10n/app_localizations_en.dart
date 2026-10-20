@@ -10,8 +10,709 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get analyticsAllTagsDescription =>
+      'Includes cross-category exposure across all tags and secondary categories.';
+
+  @override
+  String get analyticsBreakdownSectionTitle => 'Category breakdown';
+
+  @override
+  String get analyticsEmptyAction => 'Add expense';
+
+  @override
+  String get analyticsEmptyDescription =>
+      'Add recurring expenses to view cost breakdowns and annual projections.';
+
+  @override
+  String get analyticsEmptyTitle => 'No analytics data';
+
+  @override
+  String analyticsExpenseCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count expenses',
+      one: '1 expense',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get analyticsModeAllTags => 'All tags';
+
+  @override
+  String get analyticsModePrimary => 'Primary categories only';
+
+  @override
+  String get analyticsMonthlyTotalLabel => 'Recurring monthly total';
+
+  @override
+  String analyticsPercentageLabel(String percentage) {
+    return '$percentage% of total';
+  }
+
+  @override
+  String get analyticsPrimaryDescription =>
+      'Each expense is 100% attributed to its primary category.';
+
+  @override
+  String get analyticsTitle => 'Statistics & breakdown';
+
+  @override
+  String get analyticsTopCategoryLabel => 'Highest spending category';
+
+  @override
+  String get analyticsYearlyProjectionHelp =>
+      'Estimated annual spending based on the current monthly total multiplied by 12 months';
+
+  @override
+  String get analyticsYearlyProjectionLabel => 'Annual projection';
+
+  @override
   String get appTitle => 'AlNetto';
 
   @override
+  String get categoriesDeleteConfirmAction => 'Delete';
+
+  @override
+  String categoriesDeleteDialogMessage(String name) {
+    return 'Are you sure you want to delete category \"$name\"?';
+  }
+
+  @override
+  String get categoriesDeleteDialogTitle => 'Delete category?';
+
+  @override
+  String get categoriesScreenAddAction => 'New category';
+
+  @override
+  String get categoriesScreenEmptyDescription =>
+      'Create custom categories to organize your recurring expenses.';
+
+  @override
+  String get categoriesScreenEmptyTitle => 'No categories';
+
+  @override
+  String get categoriesScreenTitle => 'Manage categories';
+
+  @override
+  String get categoryEditorCancelAction => 'Cancel';
+
+  @override
+  String get categoryEditorColorSection => 'Color';
+
+  @override
+  String get categoryEditorEditTitle => 'Edit category';
+
+  @override
+  String get categoryEditorIconSection => 'Icon';
+
+  @override
+  String get categoryEditorNameLabel => 'Category name';
+
+  @override
+  String get categoryEditorNameRequired => 'Category name is required.';
+
+  @override
+  String get categoryEditorNewTitle => 'New category';
+
+  @override
+  String get categoryEditorSaveAction => 'Save';
+
+  @override
+  String get commonCancel => 'Cancel';
+
+  @override
+  String get dashboardAddFirstExpenseAction => 'Add first expense';
+
+  @override
+  String get dashboardBudgetGaugeTitle => 'Monthly budget';
+
+  @override
+  String get dashboardBudgetProgressLabel => 'Committed';
+
+  @override
+  String dashboardBudgetStatusNear(String remaining) {
+    return 'Warning: near limit ($remaining remaining)';
+  }
+
+  @override
+  String dashboardBudgetStatusOver(String excess) {
+    return 'Over budget by $excess';
+  }
+
+  @override
+  String dashboardBudgetStatusUnder(String remaining) {
+    return 'On track ($remaining remaining)';
+  }
+
+  @override
+  String get dashboardDebitedThisMonthLabel => 'Already debited';
+
+  @override
+  String dashboardDueDateFormatted(String date) {
+    return 'Due on $date';
+  }
+
+  @override
+  String get dashboardDueDateToday => 'Today';
+
+  @override
+  String get dashboardDueDateTomorrow => 'Tomorrow';
+
+  @override
+  String get dashboardEmptyExpensesDescription =>
+      'Add your recurring subscriptions, bills, and fixed expenses to track your net income.';
+
+  @override
+  String get dashboardEmptyExpensesTitle => 'No expenses recorded';
+
+  @override
+  String get dashboardErrorRetryAction => 'Reload';
+
+  @override
+  String get dashboardErrorTitle => 'Unable to load dashboard';
+
+  @override
+  String dashboardInstallmentProgress(int completed, int total) {
+    return 'Installment $completed of $total';
+  }
+
+  @override
+  String get dashboardMonthlyTotalLabel => 'Monthly recurring total';
+
+  @override
+  String get dashboardNewExpenseFab => 'New expense';
+
+  @override
+  String get dashboardNoBudgetDescription =>
+      'Set a monthly limit to keep your recurring expenses under control.';
+
+  @override
+  String get dashboardNoBudgetTitle => 'No budget set';
+
+  @override
+  String dashboardPeriodSuffixEveryNMonths(int months) {
+    return '/ ${months}m';
+  }
+
+  @override
+  String get dashboardPeriodSuffixMonthly => '/ month';
+
+  @override
+  String get dashboardPeriodSuffixWeekly => '/ week';
+
+  @override
+  String get dashboardPeriodSuffixYearly => '/ year';
+
+  @override
+  String get dashboardRemainingThisMonthLabel => 'Remaining to debit';
+
+  @override
+  String get dashboardSetBudgetAction => 'Set budget';
+
+  @override
+  String get dashboardSetBudgetAmountLabel => 'Monthly budget amount (€)';
+
+  @override
+  String get dashboardSetBudgetCancelAction => 'Cancel';
+
+  @override
+  String get dashboardSetBudgetDialogDescription =>
+      'Define your preferred monthly limit for recurring expenses.';
+
+  @override
+  String get dashboardSetBudgetDialogTitle => 'Set monthly budget';
+
+  @override
+  String get dashboardSetBudgetInvalidAmount => 'Enter a valid amount greater than zero.';
+
+  @override
+  String get dashboardSetBudgetSaveAction => 'Save budget';
+
+  @override
+  String dashboardUpcomingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count expenses',
+      one: '1 expense',
+      zero: 'No expenses',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dashboardUpcomingTitle => 'Upcoming payments';
+
+  @override
+  String get dashboardViewAllExpensesAction => 'View all';
+
+  @override
+  String get expenseDetailBackAction => 'Back to expenses';
+
+  @override
+  String get expenseDetailDeleteAction => 'Delete';
+
+  @override
+  String get expenseDetailDeleteConfirmAction => 'Delete expense';
+
+  @override
+  String get expenseDetailDeleteConfirmMessage =>
+      'Are you sure you want to delete this expense? This action cannot be undone and will permanently remove it from your database.';
+
+  @override
+  String get expenseDetailDeleteConfirmTitle => 'Delete expense?';
+
+  @override
+  String get expenseDetailDeletedToast => 'Expense deleted';
+
+  @override
+  String get expenseDetailEditAction => 'Edit';
+
+  @override
+  String get expenseDetailIndefinite => 'Indefinite duration';
+
+  @override
+  String get expenseDetailInstallmentPlanTitle => 'Installment plan';
+
+  @override
+  String get expenseDetailInstallmentsCompletedLabel => 'Paid installments';
+
+  @override
+  String get expenseDetailInstallmentsRemainingLabel => 'Remaining installments';
+
+  @override
+  String get expenseDetailMonthlyEquivalentLabel => 'Monthly equivalent';
+
+  @override
+  String get expenseDetailNextDueDateLabel => 'Next payment due';
+
+  @override
+  String get expenseDetailNoDueDate => 'No upcoming payment scheduled';
+
+  @override
+  String get expenseDetailNotFound => 'Expense not found';
+
+  @override
+  String get expenseDetailNotFoundDesc =>
+      'The requested expense no longer exists or was removed from your records.';
+
+  @override
+  String get expenseDetailNotesLabel => 'Notes & contract details';
+
+  @override
+  String get expenseDetailPauseAction => 'Pause expense';
+
+  @override
+  String get expenseDetailPausedBanner =>
+      'Expense is paused: excluded from upcoming due dates and calculations.';
+
+  @override
+  String get expenseDetailPausedToast => 'Expense paused';
+
+  @override
+  String get expenseDetailPrimaryCategoryLabel => 'Primary category';
+
+  @override
+  String get expenseDetailRecurrenceLabel => 'Recurrence cadence';
+
+  @override
+  String get expenseDetailResumeAction => 'Resume expense';
+
+  @override
+  String get expenseDetailResumedToast => 'Expense resumed';
+
+  @override
+  String get expenseDetailSecondaryTagsLabel => 'Secondary tags';
+
+  @override
+  String get expenseDetailSingleChargeLabel => 'Single charge';
+
+  @override
+  String get expenseDetailTitle => 'Expense details';
+
+  @override
+  String get expenseDetailTotalContractAmountLabel => 'Total contract commitment';
+
+  @override
+  String get expenseDetailValidityPeriodLabel => 'Contract validity period';
+
+  @override
+  String get expenseFormAmountHint => '€0.00';
+
+  @override
+  String get expenseFormAmountInvalid => 'Enter a valid amount greater than zero';
+
+  @override
+  String get expenseFormAmountLabel => 'Amount per charge';
+
+  @override
+  String get expenseFormCreatedToast => 'Expense created successfully';
+
+  @override
+  String get expenseFormEditTitle => 'Edit expense';
+
+  @override
+  String get expenseFormEndDateClear => 'Remove end date';
+
+  @override
+  String get expenseFormEndDateInvalid => 'End date cannot be earlier than start date';
+
+  @override
+  String get expenseFormEndDateLabel => 'End date or final installment (optional)';
+
+  @override
+  String get expenseFormNewTitle => 'New expense';
+
+  @override
+  String get expenseFormNoCategorySelected => 'Select a primary category';
+
+  @override
+  String get expenseFormNotesHint => 'E.g. Customer ID, IBAN, contractual conditions...';
+
+  @override
+  String get expenseFormNotesLabel => 'Notes and contract details (optional)';
+
+  @override
+  String get expenseFormPreviewSectionTitle => 'Real-time calculated summary';
+
+  @override
+  String get expenseFormPrimaryCategorySectionTitle => 'Primary category (mandatory)';
+
+  @override
+  String get expenseFormRecurrenceDayOfMonth => 'Day of month';
+
+  @override
+  String get expenseFormRecurrenceDayOfWeek => 'Day of week';
+
+  @override
+  String get expenseFormRecurrenceEveryNMonths => 'Every N months';
+
+  @override
+  String get expenseFormRecurrenceIntervalMonths => 'Interval (months)';
+
+  @override
+  String get expenseFormRecurrenceMonthOfYear => 'Month of year';
+
+  @override
+  String get expenseFormRecurrenceMonthly => 'Monthly';
+
+  @override
+  String get expenseFormRecurrenceSectionTitle => 'Recurrence schedule';
+
+  @override
+  String get expenseFormRecurrenceWeekly => 'Weekly';
+
+  @override
+  String get expenseFormRecurrenceYearly => 'Yearly';
+
+  @override
+  String get expenseFormSaveAction => 'Save expense';
+
+  @override
+  String get expenseFormSecondaryCategoriesSectionTitle => 'Tags & secondary categories (optional)';
+
+  @override
+  String get expenseFormStartDateLabel => 'First charge date';
+
+  @override
+  String get expenseFormTitleHint => 'E.g. Rent, Netflix, Electricity, Mortgage...';
+
+  @override
+  String get expenseFormTitleLabel => 'Expense title';
+
+  @override
+  String get expenseFormTitleRequired => 'Expense title is mandatory';
+
+  @override
+  String get expenseFormUpdatedToast => 'Expense updated successfully';
+
+  @override
+  String expensesCountBadge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count expenses',
+      one: '1 expense',
+      zero: 'No expenses',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get expensesEmptyAction => 'Add expense';
+
+  @override
+  String get expensesEmptySubtitle =>
+      'Add your first recurring expense to start tracking fixed commitments.';
+
+  @override
+  String get expensesEmptyTitle => 'No expenses recorded';
+
+  @override
+  String get expensesErrorTitle => 'Unable to load expenses';
+
+  @override
+  String get expensesFilterActive => 'Active';
+
+  @override
+  String get expensesFilterAll => 'All';
+
+  @override
+  String get expensesFilterAllCategories => 'All categories';
+
+  @override
+  String get expensesFilterEnded => 'Ended';
+
+  @override
+  String get expensesFilterPaused => 'Paused';
+
+  @override
+  String get expensesFilterReset => 'Reset';
+
+  @override
+  String get expensesHeaderMonthlyTotal => 'Monthly total';
+
+  @override
+  String expensesInstallmentProgress(int current, int total) {
+    return 'Installment $current of $total';
+  }
+
+  @override
+  String get expensesNewAction => 'New expense';
+
+  @override
+  String get expensesNoResultsSubtitle =>
+      'No expenses match the current filter or search criteria.';
+
+  @override
+  String get expensesNoResultsTitle => 'No matching expenses';
+
+  @override
+  String get expensesSearchPlaceholder => 'Search by title or notes...';
+
+  @override
+  String get failureCategoryInUse =>
+      'Cannot delete category: it is associated with one or more expenses.';
+
+  @override
+  String failureCategoryInUseWithCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Cannot delete category: it is associated with $count expenses.',
+      one: 'Cannot delete category: it is associated with 1 expense.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String failureCurrencyMismatch(String expectedCode, String actualCode) {
+    return 'Currency mismatch: expected $expectedCode, but got $actualCode.';
+  }
+
+  @override
+  String failureEmptyField(String fieldName) {
+    return 'The field \"$fieldName\" cannot be empty.';
+  }
+
+  @override
+  String failureEntityNotFound(String entityType, String id) {
+    return '$entityType with ID \"$id\" was not found.';
+  }
+
+  @override
+  String get failureInvalidDateRange => 'The end date cannot be earlier than the start date.';
+
+  @override
+  String failureInvalidDayOfMonth(int day) {
+    return 'Invalid day of month: $day. It must be between 1 and 31.';
+  }
+
+  @override
+  String failureInvalidInterval(int interval) {
+    return 'Invalid recurrence interval: every $interval months. The interval must be at least 2 months.';
+  }
+
+  @override
+  String failureInvalidMonth(int month) {
+    return 'Invalid month: $month. It must be between 1 and 12.';
+  }
+
+  @override
+  String failureInvalidWeekday(int weekday) {
+    return 'Invalid weekday: $weekday. It must be between 1 and 7.';
+  }
+
+  @override
+  String get failureNegativeAmount => 'Amount cannot be negative.';
+
+  @override
+  String failureStorage(String operation, String reason) {
+    return 'Storage error during \"$operation\": $reason.';
+  }
+
+  @override
+  String failureUnexpected(String message) {
+    return 'An unexpected error occurred: $message.';
+  }
+
+  @override
   String get homeOpenShowcaseButton => 'Explore Design System';
+
+  @override
+  String get navAnalytics => 'Analytics';
+
+  @override
+  String get navDashboard => 'Dashboard';
+
+  @override
+  String get navExpenses => 'Expenses';
+
+  @override
+  String get navSettings => 'Settings';
+
+  @override
+  String get notFoundActionButton => 'Back to Dashboard';
+
+  @override
+  String get notFoundDescription => 'The requested screen does not exist or has been moved.';
+
+  @override
+  String get notFoundTitle => 'Page not found';
+
+  @override
+  String settingsBudgetConfigured(String amount) {
+    return 'Active budget: $amount/month';
+  }
+
+  @override
+  String get settingsBudgetEditAction => 'Edit';
+
+  @override
+  String get settingsBudgetNotConfigured => 'No budget set';
+
+  @override
+  String get settingsBudgetRemoveAction => 'Remove';
+
+  @override
+  String get settingsBudgetRemoveConfirmAction => 'Remove';
+
+  @override
+  String get settingsBudgetRemoveConfirmMessage =>
+      'You will no longer have a reference monthly limit on the dashboard.';
+
+  @override
+  String get settingsBudgetRemoveConfirmTitle => 'Remove budget?';
+
+  @override
+  String settingsCategoriesSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count categories configured',
+      one: '1 category configured',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsCategoriesTile => 'Manage categories';
+
+  @override
+  String get settingsExportCopyAction => 'Copy to clipboard';
+
+  @override
+  String get settingsExportDialogMessage =>
+      'Copy the text below or save it in a safe place to preserve your offline backup.';
+
+  @override
+  String get settingsExportDialogTitle => 'Exported JSON Backup';
+
+  @override
+  String get settingsExportSubtitle => 'Save an offline copy of expenses, budget, and categories';
+
+  @override
+  String get settingsExportSuccess => 'Backup exported and copied to clipboard!';
+
+  @override
+  String get settingsExportTile => 'Export JSON backup';
+
+  @override
+  String get settingsImportCancelAction => 'Cancel';
+
+  @override
+  String get settingsImportConfirmAction => 'Restore';
+
+  @override
+  String get settingsImportConfirmMessage =>
+      'Current data will be overwritten with the data from the backup file. Do you want to proceed?';
+
+  @override
+  String get settingsImportConfirmTitle => 'Restore data?';
+
+  @override
+  String get settingsImportDialogPlaceholder => 'Paste JSON content here...';
+
+  @override
+  String get settingsImportDialogTitle => 'Restore from JSON backup';
+
+  @override
+  String settingsImportError(String message) {
+    return 'Invalid or corrupted backup file: $message';
+  }
+
+  @override
+  String get settingsImportSubtitle => 'Import your data from a previous backup file';
+
+  @override
+  String settingsImportSuccess(int categories, int expenses) {
+    String _temp0 = intl.Intl.pluralLogic(
+      categories,
+      locale: localeName,
+      other: '$categories categories',
+      one: '1 category',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      expenses,
+      locale: localeName,
+      other: '$expenses expenses',
+      one: '1 expense',
+    );
+    return 'Data successfully restored: $_temp0, $_temp1.';
+  }
+
+  @override
+  String get settingsImportTile => 'Restore from JSON backup';
+
+  @override
+  String get settingsSectionAbout => 'About';
+
+  @override
+  String get settingsSectionBudget => 'Monthly budget';
+
+  @override
+  String get settingsSectionCategories => 'Categories';
+
+  @override
+  String get settingsSectionData => 'Data & backup';
+
+  @override
+  String get settingsSectionGeneral => 'Appearance';
+
+  @override
+  String get settingsThemeModeDark => 'Dark';
+
+  @override
+  String get settingsThemeModeLabel => 'App theme';
+
+  @override
+  String get settingsThemeModeLight => 'Light';
+
+  @override
+  String get settingsThemeModeSystem => 'System default';
+
+  @override
+  String get settingsTitle => 'Settings';
 }

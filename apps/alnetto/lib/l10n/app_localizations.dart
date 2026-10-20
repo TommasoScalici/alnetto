@@ -93,17 +93,1193 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('en'), Locale('it')];
 
+  /// Descrizione informativa della modalità di visualizzazione esposizione per tutti i tag
+  ///
+  /// In it, this message translates to:
+  /// **'Include l\'esposizione trasversale di tutte le categorie e tag secondari.'**
+  String get analyticsAllTagsDescription;
+
+  /// Intestazione della sezione con l'elenco delle quote per categoria
+  ///
+  /// In it, this message translates to:
+  /// **'Ripartizione per categoria'**
+  String get analyticsBreakdownSectionTitle;
+
+  /// Pulsante di azione nello stato vuoto di analytics per andare alla creazione di una spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi spesa'**
+  String get analyticsEmptyAction;
+
+  /// Descrizione nello stato vuoto quando non ci sono spese salvate nel database
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi le tue spese ricorrenti per visualizzare la ripartizione dei costi e le proiezioni annuali.'**
+  String get analyticsEmptyDescription;
+
+  /// Titolo dello stato vuoto nella schermata Analytics
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun dato analitico'**
+  String get analyticsEmptyTitle;
+
+  /// Numero di spese associate a una categoria in formato plurale ICU
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 spesa} other{{count} spese}}'**
+  String analyticsExpenseCount(int count);
+
+  /// Etichetta dell'opzione per visualizzare l'esposizione inclusiva di tutte le categorie e tag
+  ///
+  /// In it, this message translates to:
+  /// **'Tutti i tag'**
+  String get analyticsModeAllTags;
+
+  /// Etichetta dell'opzione per la partizione al 100% basata sulle sole categorie primarie
+  ///
+  /// In it, this message translates to:
+  /// **'Solo categorie principali'**
+  String get analyticsModePrimary;
+
+  /// Etichetta per il totale dei costi mensili ricorrenti nella card panoramica
+  ///
+  /// In it, this message translates to:
+  /// **'Totale mensile ricorrente'**
+  String get analyticsMonthlyTotalLabel;
+
+  /// Percentuale della spesa di una categoria rispetto al totale complessivo
+  ///
+  /// In it, this message translates to:
+  /// **'{percentage}% del totale'**
+  String analyticsPercentageLabel(String percentage);
+
+  /// Descrizione informativa della modalità di partizione matematica al 100%
+  ///
+  /// In it, this message translates to:
+  /// **'Ogni spesa è attribuita al 100% alla propria categoria principale.'**
+  String get analyticsPrimaryDescription;
+
+  /// Titolo dell'app bar nella schermata Analytics
+  ///
+  /// In it, this message translates to:
+  /// **'Statistiche e ripartizione'**
+  String get analyticsTitle;
+
+  /// Etichetta per evidenziare la categoria con l'importo mensile più elevato
+  ///
+  /// In it, this message translates to:
+  /// **'Categoria di spesa maggiore'**
+  String get analyticsTopCategoryLabel;
+
+  /// Testo descrittivo di aiuto per spiegare il calcolo della proiezione annuale
+  ///
+  /// In it, this message translates to:
+  /// **'Stima della spesa annua basata sul totale mensile corrente moltiplicato per 12 mesi'**
+  String get analyticsYearlyProjectionHelp;
+
+  /// Etichetta per il costo annuale proiettato nella card panoramica
+  ///
+  /// In it, this message translates to:
+  /// **'Proiezione annuale'**
+  String get analyticsYearlyProjectionLabel;
+
   /// Titolo principale dell'applicazione visualizzato nella schermata iniziale
   ///
   /// In it, this message translates to:
   /// **'AlNetto'**
   String get appTitle;
 
+  /// Pulsante di conferma eliminazione categoria
+  ///
+  /// In it, this message translates to:
+  /// **'Elimina'**
+  String get categoriesDeleteConfirmAction;
+
+  /// Messaggio di conferma eliminazione categoria
+  ///
+  /// In it, this message translates to:
+  /// **'Sei sicuro di voler eliminare la categoria \"{name}\"?'**
+  String categoriesDeleteDialogMessage(String name);
+
+  /// Titolo del dialogo di conferma eliminazione categoria
+  ///
+  /// In it, this message translates to:
+  /// **'Eliminare la categoria?'**
+  String get categoriesDeleteDialogTitle;
+
+  /// Pulsante di azione per aggiungere una nuova categoria
+  ///
+  /// In it, this message translates to:
+  /// **'Nuova categoria'**
+  String get categoriesScreenAddAction;
+
+  /// Descrizione quando non ci sono categorie configurate
+  ///
+  /// In it, this message translates to:
+  /// **'Crea categorie personalizzate per organizzare le tue spese ricorrenti.'**
+  String get categoriesScreenEmptyDescription;
+
+  /// Titolo dello stato vuoto nella schermata categorie
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna categoria'**
+  String get categoriesScreenEmptyTitle;
+
+  /// Titolo dell'app bar nella schermata gestione categorie
+  ///
+  /// In it, this message translates to:
+  /// **'Gestione categorie'**
+  String get categoriesScreenTitle;
+
+  /// Pulsante per annullare l'editor della categoria
+  ///
+  /// In it, this message translates to:
+  /// **'Annulla'**
+  String get categoryEditorCancelAction;
+
+  /// Intestazione della selezione del colore nell'editor categoria
+  ///
+  /// In it, this message translates to:
+  /// **'Colore'**
+  String get categoryEditorColorSection;
+
+  /// Titolo del dialogo quando si modifica una categoria esistente
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica categoria'**
+  String get categoryEditorEditTitle;
+
+  /// Intestazione della selezione dell'icona nell'editor categoria
+  ///
+  /// In it, this message translates to:
+  /// **'Icona'**
+  String get categoryEditorIconSection;
+
+  /// Etichetta del campo di testo per il nome della categoria
+  ///
+  /// In it, this message translates to:
+  /// **'Nome categoria'**
+  String get categoryEditorNameLabel;
+
+  /// Messaggio di convalida quando il nome della categoria è vuoto
+  ///
+  /// In it, this message translates to:
+  /// **'Il nome della categoria è obbligatorio.'**
+  String get categoryEditorNameRequired;
+
+  /// Titolo del dialogo quando si crea una nuova categoria
+  ///
+  /// In it, this message translates to:
+  /// **'Nuova categoria'**
+  String get categoryEditorNewTitle;
+
+  /// Pulsante per salvare la categoria creata o modificata
+  ///
+  /// In it, this message translates to:
+  /// **'Salva'**
+  String get categoryEditorSaveAction;
+
+  /// Etichetta generica del pulsante per annullare un'operazione o chiudere un dialogo
+  ///
+  /// In it, this message translates to:
+  /// **'Annulla'**
+  String get commonCancel;
+
+  /// Pulsante per creare la prima spesa dallo stato vuoto
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi prima spesa'**
+  String get dashboardAddFirstExpenseAction;
+
+  /// Titolo primario visualizzato all'interno del widget AnBudgetGauge
+  ///
+  /// In it, this message translates to:
+  /// **'Budget mensile'**
+  String get dashboardBudgetGaugeTitle;
+
+  /// Etichetta che precede il rapporto speso/budget nella barra di avanzamento
+  ///
+  /// In it, this message translates to:
+  /// **'Impegnato'**
+  String get dashboardBudgetProgressLabel;
+
+  /// Sottotitolo per budget nello stato NearLimit (oltre 85%)
+  ///
+  /// In it, this message translates to:
+  /// **'Attenzione: vicino al limite ({remaining} rimanenti)'**
+  String dashboardBudgetStatusNear(String remaining);
+
+  /// Sottotitolo per budget nello stato OverBudget con eccedenza
+  ///
+  /// In it, this message translates to:
+  /// **'Sforato di {excess}'**
+  String dashboardBudgetStatusOver(String excess);
+
+  /// Sottotitolo per budget nello stato UnderBudget con margine rimanente
+  ///
+  /// In it, this message translates to:
+  /// **'Nei limiti ({remaining} rimanenti)'**
+  String dashboardBudgetStatusUnder(String remaining);
+
+  /// Etichetta per l'importo delle spese già scadute e addebitate nel mese corrente
+  ///
+  /// In it, this message translates to:
+  /// **'Già addebitati'**
+  String get dashboardDebitedThisMonthLabel;
+
+  /// Data del prossimo addebito per una spesa ricorrente
+  ///
+  /// In it, this message translates to:
+  /// **'Addebito il {date}'**
+  String dashboardDueDateFormatted(String date);
+
+  /// Indicatore per una spesa con scadenza oggi
+  ///
+  /// In it, this message translates to:
+  /// **'Oggi'**
+  String get dashboardDueDateToday;
+
+  /// Indicatore per una spesa con scadenza domani
+  ///
+  /// In it, this message translates to:
+  /// **'Domani'**
+  String get dashboardDueDateTomorrow;
+
+  /// Descrizione dello stato vuoto delle spese con invito all'inserimento
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi le tue spese fisse, bollette e abbonamenti per calcolare il tuo netto mensile.'**
+  String get dashboardEmptyExpensesDescription;
+
+  /// Titolo dello stato vuoto quando non vi sono spese memorizzate
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna spesa registrata'**
+  String get dashboardEmptyExpensesTitle;
+
+  /// Pulsante per tentare nuovamente il caricamento dei dati della dashboard
+  ///
+  /// In it, this message translates to:
+  /// **'Ricarica'**
+  String get dashboardErrorRetryAction;
+
+  /// Titolo mostrato in caso di errore asincrono di caricamento della dashboard
+  ///
+  /// In it, this message translates to:
+  /// **'Impossibile caricare la dashboard'**
+  String get dashboardErrorTitle;
+
+  /// Avanzamento del piano rateale per spese con scadenza definita
+  ///
+  /// In it, this message translates to:
+  /// **'Rata {completed} di {total}'**
+  String dashboardInstallmentProgress(int completed, int total);
+
+  /// Etichetta per il totale mensile normalizzato delle uscite fisse nella card di riepilogo
+  ///
+  /// In it, this message translates to:
+  /// **'Totale uscite fisse mensili'**
+  String get dashboardMonthlyTotalLabel;
+
+  /// Etichetta del Floating Action Button per creare una nuova spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Nuova spesa'**
+  String get dashboardNewExpenseFab;
+
+  /// Descrizione del banner che invita l'utente a impostare un budget
+  ///
+  /// In it, this message translates to:
+  /// **'Imposta una soglia mensile per tenere sotto controllo le tue uscite ricorrenti al netto.'**
+  String get dashboardNoBudgetDescription;
+
+  /// Titolo del banner promozionale che invita a configurare un budget mensile
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun budget impostato'**
+  String get dashboardNoBudgetTitle;
+
+  /// Suffisso di periodicità per importo spesa con intervallo plurimensile
+  ///
+  /// In it, this message translates to:
+  /// **'/ {months}m'**
+  String dashboardPeriodSuffixEveryNMonths(int months);
+
+  /// Suffisso di periodicità per importo spesa mensile
+  ///
+  /// In it, this message translates to:
+  /// **'/ mese'**
+  String get dashboardPeriodSuffixMonthly;
+
+  /// Suffisso di periodicità per importo spesa settimanale
+  ///
+  /// In it, this message translates to:
+  /// **'/ sett'**
+  String get dashboardPeriodSuffixWeekly;
+
+  /// Suffisso di periodicità per importo spesa annuale
+  ///
+  /// In it, this message translates to:
+  /// **'/ anno'**
+  String get dashboardPeriodSuffixYearly;
+
+  /// Etichetta per l'importo delle spese ancora pendenti di addebito nel mese corrente
+  ///
+  /// In it, this message translates to:
+  /// **'Ancora da addebitare'**
+  String get dashboardRemainingThisMonthLabel;
+
+  /// Pulsante di azione per aprire la finestra di impostazione del budget
+  ///
+  /// In it, this message translates to:
+  /// **'Imposta budget'**
+  String get dashboardSetBudgetAction;
+
+  /// Etichetta del campo di testo per l'importo del budget
+  ///
+  /// In it, this message translates to:
+  /// **'Importo budget mensile (€)'**
+  String get dashboardSetBudgetAmountLabel;
+
+  /// Pulsante per chiudere il dialogo del budget senza salvare
+  ///
+  /// In it, this message translates to:
+  /// **'Annulla'**
+  String get dashboardSetBudgetCancelAction;
+
+  /// Descrizione guida all'interno del dialogo di impostazione del budget
+  ///
+  /// In it, this message translates to:
+  /// **'Definisci la soglia massima mensile desiderata per le tue spese ricorrenti.'**
+  String get dashboardSetBudgetDialogDescription;
+
+  /// Titolo del dialogo modale per impostare il limite del budget
+  ///
+  /// In it, this message translates to:
+  /// **'Imposta budget mensile'**
+  String get dashboardSetBudgetDialogTitle;
+
+  /// Messaggio di validazione quando l'importo inserito non è valido o minore o uguale a zero
+  ///
+  /// In it, this message translates to:
+  /// **'Inserisci un importo valido maggiore di zero.'**
+  String get dashboardSetBudgetInvalidAmount;
+
+  /// Pulsante di conferma per salvare il budget impostato
+  ///
+  /// In it, this message translates to:
+  /// **'Salva budget'**
+  String get dashboardSetBudgetSaveAction;
+
+  /// Badge contatore del numero di spese ricorrenti in scadenza
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =0{Nessuna spesa} =1{1 spesa} other{{count} spese}}'**
+  String dashboardUpcomingCount(int count);
+
+  /// Titolo della sezione delle prossime spese in scadenza
+  ///
+  /// In it, this message translates to:
+  /// **'Prossime scadenze'**
+  String get dashboardUpcomingTitle;
+
+  /// Pulsante per visualizzare l'elenco completo di tutte le spese
+  ///
+  /// In it, this message translates to:
+  /// **'Vedi tutte'**
+  String get dashboardViewAllExpensesAction;
+
+  /// Pulsante per tornare all'elenco delle spese dalla schermata di dettaglio
+  ///
+  /// In it, this message translates to:
+  /// **'Torna alle spese'**
+  String get expenseDetailBackAction;
+
+  /// Etichetta del pulsante per eliminare la spesa visualizzata
+  ///
+  /// In it, this message translates to:
+  /// **'Elimina'**
+  String get expenseDetailDeleteAction;
+
+  /// Pulsante di conferma definitiva eliminazione della spesa nel dialogo
+  ///
+  /// In it, this message translates to:
+  /// **'Elimina spesa'**
+  String get expenseDetailDeleteConfirmAction;
+
+  /// Messaggio di avviso nel dialogo di conferma eliminazione spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Sei sicuro di voler eliminare questa spesa? L\'operazione è irreversibile e rimuoverà definitivamente la voce dal database.'**
+  String get expenseDetailDeleteConfirmMessage;
+
+  /// Titolo del dialogo di conferma eliminazione spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Eliminare spesa?'**
+  String get expenseDetailDeleteConfirmTitle;
+
+  /// Messaggio di conferma visualizzato via SnackBar dopo l'eliminazione della spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Spesa eliminata'**
+  String get expenseDetailDeletedToast;
+
+  /// Pulsante d'azione per accedere alla modifica della spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica'**
+  String get expenseDetailEditAction;
+
+  /// Testo che indica l'assenza di una data di scadenza per la spesa
+  ///
+  /// In it, this message translates to:
+  /// **'A tempo indeterminato'**
+  String get expenseDetailIndefinite;
+
+  /// Titolo della card dedicata al piano di ammortamento e rate
+  ///
+  /// In it, this message translates to:
+  /// **'Piano rateale'**
+  String get expenseDetailInstallmentPlanTitle;
+
+  /// Etichetta per il conteggio delle rate già pagate alla data corrente
+  ///
+  /// In it, this message translates to:
+  /// **'Rate pagate'**
+  String get expenseDetailInstallmentsCompletedLabel;
+
+  /// Etichetta per il conteggio delle rate ancora da pagare
+  ///
+  /// In it, this message translates to:
+  /// **'Rate rimanenti'**
+  String get expenseDetailInstallmentsRemainingLabel;
+
+  /// Etichetta per l'importo normalizzato su base mensile
+  ///
+  /// In it, this message translates to:
+  /// **'Equivalente mensile'**
+  String get expenseDetailMonthlyEquivalentLabel;
+
+  /// Etichetta per la data del prossimo addebito programmato
+  ///
+  /// In it, this message translates to:
+  /// **'Prossima scadenza'**
+  String get expenseDetailNextDueDateLabel;
+
+  /// Testo quando non vi sono addebiti futuri (ad es. per spesa conclusa)
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna scadenza programmata'**
+  String get expenseDetailNoDueDate;
+
+  /// Titolo dello stato visualizzato quando la spesa richiesta non esiste o è stata cancellata
+  ///
+  /// In it, this message translates to:
+  /// **'Spesa non trovata'**
+  String get expenseDetailNotFound;
+
+  /// Descrizione esplicativa dello stato spesa non trovata
+  ///
+  /// In it, this message translates to:
+  /// **'La spesa richiesta non esiste più o è stata rimossa dall\'archivio.'**
+  String get expenseDetailNotFoundDesc;
+
+  /// Intestazione del riquadro contenente le note e clausole contrattuali
+  ///
+  /// In it, this message translates to:
+  /// **'Note e riferimenti contrattuali'**
+  String get expenseDetailNotesLabel;
+
+  /// Pulsante per sospendere temporaneamente una spesa attiva
+  ///
+  /// In it, this message translates to:
+  /// **'Metti in pausa'**
+  String get expenseDetailPauseAction;
+
+  /// Banner informativo visualizzato quando la spesa è in pausa
+  ///
+  /// In it, this message translates to:
+  /// **'Spesa temporaneamente sospesa: non concorre al calcolo delle prossime scadenze.'**
+  String get expenseDetailPausedBanner;
+
+  /// Messaggio di notifica dopo aver sospeso la spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Spesa messa in pausa'**
+  String get expenseDetailPausedToast;
+
+  /// Etichetta sopra il badge della categoria principale della spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Categoria principale'**
+  String get expenseDetailPrimaryCategoryLabel;
+
+  /// Etichetta indicante la periodicità contrattuale dell'addebito
+  ///
+  /// In it, this message translates to:
+  /// **'Cadenza ricorrenza'**
+  String get expenseDetailRecurrenceLabel;
+
+  /// Pulsante per riattivare una spesa precedentemente sospesa
+  ///
+  /// In it, this message translates to:
+  /// **'Riprendi spesa'**
+  String get expenseDetailResumeAction;
+
+  /// Messaggio di notifica dopo aver riattivato la spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Spesa riattivata'**
+  String get expenseDetailResumedToast;
+
+  /// Etichetta sopra l'elenco dei tag e categorie secondarie
+  ///
+  /// In it, this message translates to:
+  /// **'Tag secondari'**
+  String get expenseDetailSecondaryTagsLabel;
+
+  /// Etichetta per l'importo nominale pagato a ciascuna cadenza
+  ///
+  /// In it, this message translates to:
+  /// **'Singolo addebito'**
+  String get expenseDetailSingleChargeLabel;
+
+  /// Titolo dell'app bar nella schermata di dettaglio spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Dettaglio spesa'**
+  String get expenseDetailTitle;
+
+  /// Etichetta per l'ammontare complessivo dell'impegno contrattuale rateale
+  ///
+  /// In it, this message translates to:
+  /// **'Totale impegno contrattuale'**
+  String get expenseDetailTotalContractAmountLabel;
+
+  /// Etichetta per l'intervallo temporale tra data inizio e data fine della spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Periodo di validità contrattuale'**
+  String get expenseDetailValidityPeriodLabel;
+
+  /// Testo di esempio nel campo di input importo della spesa
+  ///
+  /// In it, this message translates to:
+  /// **'0,00 €'**
+  String get expenseFormAmountHint;
+
+  /// Messaggio di errore quando l'importo inserito non è valido o è zero
+  ///
+  /// In it, this message translates to:
+  /// **'Inserisci un importo valido maggiore di zero'**
+  String get expenseFormAmountInvalid;
+
+  /// Etichetta del campo di input dell'importo per singolo addebito
+  ///
+  /// In it, this message translates to:
+  /// **'Importo per addebito'**
+  String get expenseFormAmountLabel;
+
+  /// Messaggio di conferma visualizzato via SnackBar dopo aver creato una spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Spesa creata con successo'**
+  String get expenseFormCreatedToast;
+
+  /// Titolo dell'app bar nella schermata di modifica spesa esistente
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica spesa'**
+  String get expenseFormEditTitle;
+
+  /// Pulsante per rimuovere la data di fine rendendo la spesa a tempo indeterminato
+  ///
+  /// In it, this message translates to:
+  /// **'Rimuovi scadenza'**
+  String get expenseFormEndDateClear;
+
+  /// Messaggio di errore quando la data di fine precede la data di inizio
+  ///
+  /// In it, this message translates to:
+  /// **'La data di fine non può precedere la data di inizio'**
+  String get expenseFormEndDateInvalid;
+
+  /// Etichetta del selettore per la data di termine del contratto
+  ///
+  /// In it, this message translates to:
+  /// **'Data fine o ultima rata (opzionale)'**
+  String get expenseFormEndDateLabel;
+
+  /// Titolo dell'app bar nella schermata di creazione nuova spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Nuova spesa'**
+  String get expenseFormNewTitle;
+
+  /// Messaggio di errore quando nessuna categoria principale è selezionata
+  ///
+  /// In it, this message translates to:
+  /// **'Seleziona una categoria principale'**
+  String get expenseFormNoCategorySelected;
+
+  /// Placeholder per il campo note e clausole contrattuali
+  ///
+  /// In it, this message translates to:
+  /// **'Es. Codice cliente, IBAN, condizioni contrattuali...'**
+  String get expenseFormNotesHint;
+
+  /// Etichetta per il campo di testo libero delle note contrattuali
+  ///
+  /// In it, this message translates to:
+  /// **'Note e riferimenti contrattuali (opzionale)'**
+  String get expenseFormNotesLabel;
+
+  /// Titolo del riquadro contenente l'anteprima dell'equivalente mensile e rate
+  ///
+  /// In it, this message translates to:
+  /// **'Riepilogo calcolato in tempo reale'**
+  String get expenseFormPreviewSectionTitle;
+
+  /// Intestazione della sezione di selezione categoria principale
+  ///
+  /// In it, this message translates to:
+  /// **'Categoria principale (obbligatoria)'**
+  String get expenseFormPrimaryCategorySectionTitle;
+
+  /// Etichetta per il campo del giorno del mese dell'addebito
+  ///
+  /// In it, this message translates to:
+  /// **'Giorno del mese'**
+  String get expenseFormRecurrenceDayOfMonth;
+
+  /// Etichetta per il campo del giorno della settimana dell'addebito
+  ///
+  /// In it, this message translates to:
+  /// **'Giorno della settimana'**
+  String get expenseFormRecurrenceDayOfWeek;
+
+  /// Opzione cadenza per spese periodiche con intervallo di mesi
+  ///
+  /// In it, this message translates to:
+  /// **'Ogni N mesi'**
+  String get expenseFormRecurrenceEveryNMonths;
+
+  /// Etichetta per il numero di mesi di intervallo (es. ogni 2 mesi, ogni 3 mesi)
+  ///
+  /// In it, this message translates to:
+  /// **'Intervallo (mesi)'**
+  String get expenseFormRecurrenceIntervalMonths;
+
+  /// Etichetta per il mese di addebito per ricorrenze annuali
+  ///
+  /// In it, this message translates to:
+  /// **'Mese dell\'anno'**
+  String get expenseFormRecurrenceMonthOfYear;
+
+  /// Opzione cadenza per spese con addebito mensile
+  ///
+  /// In it, this message translates to:
+  /// **'Mensile'**
+  String get expenseFormRecurrenceMonthly;
+
+  /// Intestazione della sezione per selezionare la periodicità dell'addebito
+  ///
+  /// In it, this message translates to:
+  /// **'Cadenza ricorrenza'**
+  String get expenseFormRecurrenceSectionTitle;
+
+  /// Opzione cadenza per spese con addebito settimanale
+  ///
+  /// In it, this message translates to:
+  /// **'Settimanale'**
+  String get expenseFormRecurrenceWeekly;
+
+  /// Opzione cadenza per spese con addebito annuale
+  ///
+  /// In it, this message translates to:
+  /// **'Annuale'**
+  String get expenseFormRecurrenceYearly;
+
+  /// Pulsante per salvare i dati inseriti nel form spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Salva spesa'**
+  String get expenseFormSaveAction;
+
+  /// Intestazione della sezione per selezionare tag e categorie secondarie
+  ///
+  /// In it, this message translates to:
+  /// **'Tag e categorie secondarie (opzionali)'**
+  String get expenseFormSecondaryCategoriesSectionTitle;
+
+  /// Etichetta del selettore della data di inizio del contratto o spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Data primo addebito'**
+  String get expenseFormStartDateLabel;
+
+  /// Placeholder per il campo di testo del titolo della spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Es. Affitto, Netflix, Enel, Mutuo...'**
+  String get expenseFormTitleHint;
+
+  /// Etichetta del campo del titolo della spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Titolo della spesa'**
+  String get expenseFormTitleLabel;
+
+  /// Messaggio di errore quando il titolo della spesa è vuoto
+  ///
+  /// In it, this message translates to:
+  /// **'Il titolo della spesa è obbligatorio'**
+  String get expenseFormTitleRequired;
+
+  /// Messaggio di conferma visualizzato via SnackBar dopo aver modificato una spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Spesa aggiornata con successo'**
+  String get expenseFormUpdatedToast;
+
+  /// Badge conteggio spese filtrate con supporto plurale ICU
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =0{Nessuna spesa} =1{1 spesa} other{{count} spese}}'**
+  String expensesCountBadge(int count);
+
+  /// Pulsante d'azione nello stato vuoto per creare la prima spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi spesa'**
+  String get expensesEmptyAction;
+
+  /// Sottotitolo dello stato vuoto quando non vi sono spese nell'archivio
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi la tua prima spesa ricorrente per iniziare a monitorare le uscite fisse.'**
+  String get expensesEmptySubtitle;
+
+  /// Titolo dello stato vuoto quando non vi sono spese nell'archivio
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna spesa registrata'**
+  String get expensesEmptyTitle;
+
+  /// Titolo errore visualizzato in caso di fallimento nel caricamento dell'elenco spese
+  ///
+  /// In it, this message translates to:
+  /// **'Impossibile caricare le spese'**
+  String get expensesErrorTitle;
+
+  /// Filtro chip per mostrare le spese attualmente attive o pianificate
+  ///
+  /// In it, this message translates to:
+  /// **'Attive'**
+  String get expensesFilterActive;
+
+  /// Filtro chip per mostrare tutte le spese senza distinzione di stato
+  ///
+  /// In it, this message translates to:
+  /// **'Tutte'**
+  String get expensesFilterAll;
+
+  /// Chip per selezionare tutte le categorie senza filtro per categoria
+  ///
+  /// In it, this message translates to:
+  /// **'Tutte le categorie'**
+  String get expensesFilterAllCategories;
+
+  /// Filtro chip per mostrare le spese contrattualmente concluse
+  ///
+  /// In it, this message translates to:
+  /// **'Terminate'**
+  String get expensesFilterEnded;
+
+  /// Filtro chip per mostrare le spese temporaneamente sospese
+  ///
+  /// In it, this message translates to:
+  /// **'In pausa'**
+  String get expensesFilterPaused;
+
+  /// Pulsante per azzerare i filtri di ricerca e categoria impostati
+  ///
+  /// In it, this message translates to:
+  /// **'Reimposta'**
+  String get expensesFilterReset;
+
+  /// Etichetta per il totale mensile equivalente delle spese filtrate
+  ///
+  /// In it, this message translates to:
+  /// **'Totale mensile'**
+  String get expensesHeaderMonthlyTotal;
+
+  /// Stato avanzamento rate per spese a piano di ammortamento
+  ///
+  /// In it, this message translates to:
+  /// **'Rata {current} di {total}'**
+  String expensesInstallmentProgress(int current, int total);
+
+  /// Etichetta del pulsante d'azione flottante (FAB) per creare una nuova spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Nuova spesa'**
+  String get expensesNewAction;
+
+  /// Sottotitolo dello stato vuoto quando nessun elemento corrisponde ai filtri
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna spesa corrisponde ai filtri o alla ricerca impostata.'**
+  String get expensesNoResultsSubtitle;
+
+  /// Titolo dello stato vuoto quando nessun elemento corrisponde ai filtri
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun risultato trovato'**
+  String get expensesNoResultsTitle;
+
+  /// Placeholder del campo di ricerca nella schermata archivio spese
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca per titolo o note...'**
+  String get expensesSearchPlaceholder;
+
+  /// Messaggio di errore mostrato quando si tenta di eliminare una categoria ancora in uso
+  ///
+  /// In it, this message translates to:
+  /// **'Impossibile eliminare la categoria: è associata a una o più spese.'**
+  String get failureCategoryInUse;
+
+  /// Messaggio di errore mostrato quando si tenta di eliminare una categoria ancora in uso con conteggio delle spese
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{Impossibile eliminare la categoria: è associata a 1 spesa.} other{Impossibile eliminare la categoria: è associata a {count} spese.}}'**
+  String failureCategoryInUseWithCount(int count);
+
+  /// Messaggio di errore quando due importi monetari hanno valute differenti
+  ///
+  /// In it, this message translates to:
+  /// **'Incompatibilità di valuta: attesa {expectedCode}, ma ricevuta {actualCode}.'**
+  String failureCurrencyMismatch(String expectedCode, String actualCode);
+
+  /// Messaggio di errore quando un campo obbligatorio non è stato compilato
+  ///
+  /// In it, this message translates to:
+  /// **'Il campo \"{fieldName}\" non può essere vuoto.'**
+  String failureEmptyField(String fieldName);
+
+  /// Messaggio di errore quando un'entità richiesta non esiste nel database
+  ///
+  /// In it, this message translates to:
+  /// **'{entityType} con ID \"{id}\" non trovato.'**
+  String failureEntityNotFound(String entityType, String id);
+
+  /// Messaggio di errore quando l'intervallo temporale specificato non è valido
+  ///
+  /// In it, this message translates to:
+  /// **'La data di fine non può essere precedente alla data di inizio.'**
+  String get failureInvalidDateRange;
+
+  /// Messaggio di errore quando il giorno del mese specificato per una ricorrenza non è valido
+  ///
+  /// In it, this message translates to:
+  /// **'Giorno del mese non valido: {day}. Deve essere compreso tra 1 e 31.'**
+  String failureInvalidDayOfMonth(int day);
+
+  /// Messaggio di errore quando l'intervallo di una spesa plurimensile è inferiore a 2
+  ///
+  /// In it, this message translates to:
+  /// **'Intervallo di ricorrenza non valido: ogni {interval} mesi. L\'intervallo deve essere di almeno 2 mesi.'**
+  String failureInvalidInterval(int interval);
+
+  /// Messaggio di errore quando il mese specificato per una ricorrenza annuale non è valido
+  ///
+  /// In it, this message translates to:
+  /// **'Mese non valido: {month}. Deve essere compreso tra 1 e 12.'**
+  String failureInvalidMonth(int month);
+
+  /// Messaggio di errore quando il giorno della settimana specificato per una ricorrenza settimanale non è valido
+  ///
+  /// In it, this message translates to:
+  /// **'Giorno della settimana non valido: {weekday}. Deve essere compreso tra 1 e 7.'**
+  String failureInvalidWeekday(int weekday);
+
+  /// Messaggio di errore quando viene inserito un importo monetario negativo
+  ///
+  /// In it, this message translates to:
+  /// **'L\'importo non può essere negativo.'**
+  String get failureNegativeAmount;
+
+  /// Messaggio di errore quando si verifica un problema di I/O o database locale
+  ///
+  /// In it, this message translates to:
+  /// **'Errore di persistenza durante l\'operazione \"{operation}\": {reason}.'**
+  String failureStorage(String operation, String reason);
+
+  /// Messaggio di errore generico per fallimenti non categorizzati
+  ///
+  /// In it, this message translates to:
+  /// **'Si è verificato un errore imprevisto: {message}.'**
+  String failureUnexpected(String message);
+
   /// Etichetta del pulsante nella home screen per aprire la schermata di showcase del design system
   ///
   /// In it, this message translates to:
   /// **'Esplora Design System'**
   String get homeOpenShowcaseButton;
+
+  /// Etichetta della destinazione Analisi nella barra di navigazione
+  ///
+  /// In it, this message translates to:
+  /// **'Analisi'**
+  String get navAnalytics;
+
+  /// Etichetta della destinazione Dashboard nella barra di navigazione
+  ///
+  /// In it, this message translates to:
+  /// **'Dashboard'**
+  String get navDashboard;
+
+  /// Etichetta della destinazione Spese nella barra di navigazione
+  ///
+  /// In it, this message translates to:
+  /// **'Spese'**
+  String get navExpenses;
+
+  /// Etichetta della destinazione Impostazioni nella barra di navigazione
+  ///
+  /// In it, this message translates to:
+  /// **'Impostazioni'**
+  String get navSettings;
+
+  /// Etichetta del pulsante per tornare alla Dashboard dalla schermata 404
+  ///
+  /// In it, this message translates to:
+  /// **'Torna alla Dashboard'**
+  String get notFoundActionButton;
+
+  /// Descrizione esplicativa dell'errore 404 pagina non trovata
+  ///
+  /// In it, this message translates to:
+  /// **'La schermata richiesta non esiste o è stata spostata.'**
+  String get notFoundDescription;
+
+  /// Titolo visualizzato nella schermata 404 pagina non trovata
+  ///
+  /// In it, this message translates to:
+  /// **'Pagina non trovata'**
+  String get notFoundTitle;
+
+  /// Stato del budget impostato nelle impostazioni
+  ///
+  /// In it, this message translates to:
+  /// **'Budget attivo: {amount}/mese'**
+  String settingsBudgetConfigured(String amount);
+
+  /// Etichetta del pulsante per modificare il budget nelle impostazioni
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica'**
+  String get settingsBudgetEditAction;
+
+  /// Stato nelle impostazioni quando nessun budget è configurato
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun budget impostato'**
+  String get settingsBudgetNotConfigured;
+
+  /// Etichetta del pulsante per rimuovere il budget nelle impostazioni
+  ///
+  /// In it, this message translates to:
+  /// **'Rimuovi'**
+  String get settingsBudgetRemoveAction;
+
+  /// Pulsante di conferma rimozione del budget
+  ///
+  /// In it, this message translates to:
+  /// **'Rimuovi'**
+  String get settingsBudgetRemoveConfirmAction;
+
+  /// Messaggio di conferma prima di rimuovere il budget
+  ///
+  /// In it, this message translates to:
+  /// **'Non avrai più una soglia mensile di riferimento nella dashboard.'**
+  String get settingsBudgetRemoveConfirmMessage;
+
+  /// Titolo del dialogo di conferma rimozione del budget
+  ///
+  /// In it, this message translates to:
+  /// **'Rimuovere il budget?'**
+  String get settingsBudgetRemoveConfirmTitle;
+
+  /// Sottotitolo del riquadro categorie con conteggio plurale ICU
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 categoria configurata} other{{count} categorie configurate}}'**
+  String settingsCategoriesSubtitle(int count);
+
+  /// Titolo della voce per aprire la schermata categorie
+  ///
+  /// In it, this message translates to:
+  /// **'Gestione categorie'**
+  String get settingsCategoriesTile;
+
+  /// Pulsante per copiare il JSON di backup negli appunti
+  ///
+  /// In it, this message translates to:
+  /// **'Copia negli appunti'**
+  String get settingsExportCopyAction;
+
+  /// Descrizione del dialogo contenente il JSON esportato
+  ///
+  /// In it, this message translates to:
+  /// **'Copia il testo sottostante o salvalo in un luogo sicuro per conservare il tuo backup offline.'**
+  String get settingsExportDialogMessage;
+
+  /// Titolo del dialogo di esportazione del backup
+  ///
+  /// In it, this message translates to:
+  /// **'Backup JSON esportato'**
+  String get settingsExportDialogTitle;
+
+  /// Sottotitolo della voce per esportare il backup
+  ///
+  /// In it, this message translates to:
+  /// **'Salva una copia offline di spese, budget e categorie'**
+  String get settingsExportSubtitle;
+
+  /// Messaggio di conferma avvenuta esportazione del backup
+  ///
+  /// In it, this message translates to:
+  /// **'Backup esportato e copiato negli appunti!'**
+  String get settingsExportSuccess;
+
+  /// Titolo della voce per esportare il backup
+  ///
+  /// In it, this message translates to:
+  /// **'Esporta backup JSON'**
+  String get settingsExportTile;
+
+  /// Pulsante per annullare il ripristino del backup
+  ///
+  /// In it, this message translates to:
+  /// **'Annulla'**
+  String get settingsImportCancelAction;
+
+  /// Pulsante di conferma ripristino del backup
+  ///
+  /// In it, this message translates to:
+  /// **'Ripristina'**
+  String get settingsImportConfirmAction;
+
+  /// Messaggio di avviso prima del ripristino del backup
+  ///
+  /// In it, this message translates to:
+  /// **'I dati correnti verranno sovrascritti con quelli presenti nel file di backup. Vuoi proseguire?'**
+  String get settingsImportConfirmMessage;
+
+  /// Titolo del dialogo di conferma ripristino backup
+  ///
+  /// In it, this message translates to:
+  /// **'Ripristinare i dati?'**
+  String get settingsImportConfirmTitle;
+
+  /// Segnaposto nel campo di testo per l'importazione del backup JSON
+  ///
+  /// In it, this message translates to:
+  /// **'Incolla il contenuto JSON qui...'**
+  String get settingsImportDialogPlaceholder;
+
+  /// Titolo del dialogo di inserimento del backup JSON
+  ///
+  /// In it, this message translates to:
+  /// **'Ripristina da backup JSON'**
+  String get settingsImportDialogTitle;
+
+  /// Messaggio di errore se il backup non è valido
+  ///
+  /// In it, this message translates to:
+  /// **'File di backup non valido o danneggiato: {message}'**
+  String settingsImportError(String message);
+
+  /// Sottotitolo della voce per importare il backup
+  ///
+  /// In it, this message translates to:
+  /// **'Importa i tuoi dati da un backup precedente'**
+  String get settingsImportSubtitle;
+
+  /// Messaggio di conferma avvenuto ripristino con conteggi
+  ///
+  /// In it, this message translates to:
+  /// **'Dati ripristinati con successo: {categories, plural, =1{1 categoria} other{{categories} categorie}}, {expenses, plural, =1{1 spesa} other{{expenses} spese}}.'**
+  String settingsImportSuccess(int categories, int expenses);
+
+  /// Titolo della voce per importare il backup
+  ///
+  /// In it, this message translates to:
+  /// **'Ripristina da backup JSON'**
+  String get settingsImportTile;
+
+  /// Intestazione della sezione informazioni nelle impostazioni
+  ///
+  /// In it, this message translates to:
+  /// **'Informazioni'**
+  String get settingsSectionAbout;
+
+  /// Intestazione della sezione budget nelle impostazioni
+  ///
+  /// In it, this message translates to:
+  /// **'Budget mensile'**
+  String get settingsSectionBudget;
+
+  /// Intestazione della sezione categorie nelle impostazioni
+  ///
+  /// In it, this message translates to:
+  /// **'Categorie'**
+  String get settingsSectionCategories;
+
+  /// Intestazione della sezione dati e backup nelle impostazioni
+  ///
+  /// In it, this message translates to:
+  /// **'Dati e backup'**
+  String get settingsSectionData;
+
+  /// Intestazione della sezione aspetto e preferenze grafiche nelle impostazioni
+  ///
+  /// In it, this message translates to:
+  /// **'Aspetto'**
+  String get settingsSectionGeneral;
+
+  /// Opzione tema scuro
+  ///
+  /// In it, this message translates to:
+  /// **'Scuro'**
+  String get settingsThemeModeDark;
+
+  /// Etichetta per la selezione del tema dell'applicazione
+  ///
+  /// In it, this message translates to:
+  /// **'Tema applicazione'**
+  String get settingsThemeModeLabel;
+
+  /// Opzione tema chiaro
+  ///
+  /// In it, this message translates to:
+  /// **'Chiaro'**
+  String get settingsThemeModeLight;
+
+  /// Opzione tema basato sul sistema operativo
+  ///
+  /// In it, this message translates to:
+  /// **'Predefinito di sistema'**
+  String get settingsThemeModeSystem;
+
+  /// Titolo dell'app bar nella schermata impostazioni
+  ///
+  /// In it, this message translates to:
+  /// **'Impostazioni'**
+  String get settingsTitle;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -12,8 +12,6 @@ part 'app_database.g.dart';
 @DriftDatabase(tables: [Categories, Expenses, ExpenseCategories, Budgets])
 class AppDatabase extends _$AppDatabase {
   /// Creates an in-memory or file-backed database using the injected [e].
-  // Ignored: drift_dev code generator does not yet support Dart 3.13 'new(...)' constructor syntax without experimental flag.
-  // ignore: unnecessary_type_name_in_constructor
   AppDatabase(super.e);
 
   /// Creates an in-memory database instance for testing, previews, and isolation.
