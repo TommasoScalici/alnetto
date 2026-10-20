@@ -4,6 +4,10 @@
   "@appTitle": {
     "description": "Titolo principale dell'applicazione visualizzato nella schermata iniziale"
   },
+  "commonCancel": "Annulla",
+  "@commonCancel": {
+    "description": "Etichetta generica del pulsante per annullare un'operazione o chiudere un dialogo"
+  },
   "dashboardAddFirstExpenseAction": "Aggiungi prima spesa",
   "@dashboardAddFirstExpenseAction": {
     "description": "Pulsante per creare la prima spesa dallo stato vuoto"
@@ -185,6 +189,122 @@
   "dashboardViewAllExpensesAction": "Vedi tutte",
   "@dashboardViewAllExpensesAction": {
     "description": "Pulsante per visualizzare l'elenco completo di tutte le spese"
+  },
+  "expenseDetailBackAction": "Torna alle spese",
+  "@expenseDetailBackAction": {
+    "description": "Pulsante per tornare all'elenco delle spese dalla schermata di dettaglio"
+  },
+  "expenseDetailDeleteAction": "Elimina",
+  "@expenseDetailDeleteAction": {
+    "description": "Etichetta del pulsante per eliminare la spesa visualizzata"
+  },
+  "expenseDetailDeleteConfirmAction": "Elimina spesa",
+  "@expenseDetailDeleteConfirmAction": {
+    "description": "Pulsante di conferma definitiva eliminazione della spesa nel dialogo"
+  },
+  "expenseDetailDeleteConfirmMessage": "Sei sicuro di voler eliminare questa spesa? L'operazione è irreversibile e rimuoverà definitivamente la voce dal database.",
+  "@expenseDetailDeleteConfirmMessage": {
+    "description": "Messaggio di avviso nel dialogo di conferma eliminazione spesa"
+  },
+  "expenseDetailDeleteConfirmTitle": "Eliminare spesa?",
+  "@expenseDetailDeleteConfirmTitle": {
+    "description": "Titolo del dialogo di conferma eliminazione spesa"
+  },
+  "expenseDetailDeletedToast": "Spesa eliminata",
+  "@expenseDetailDeletedToast": {
+    "description": "Messaggio di conferma visualizzato via SnackBar dopo l'eliminazione della spesa"
+  },
+  "expenseDetailEditAction": "Modifica",
+  "@expenseDetailEditAction": {
+    "description": "Pulsante d'azione per accedere alla modifica della spesa"
+  },
+  "expenseDetailIndefinite": "A tempo indeterminato",
+  "@expenseDetailIndefinite": {
+    "description": "Testo che indica l'assenza di una data di scadenza per la spesa"
+  },
+  "expenseDetailInstallmentPlanTitle": "Piano rateale",
+  "@expenseDetailInstallmentPlanTitle": {
+    "description": "Titolo della card dedicata al piano di ammortamento e rate"
+  },
+  "expenseDetailInstallmentsCompletedLabel": "Rate pagate",
+  "@expenseDetailInstallmentsCompletedLabel": {
+    "description": "Etichetta per il conteggio delle rate già pagate alla data corrente"
+  },
+  "expenseDetailInstallmentsRemainingLabel": "Rate rimanenti",
+  "@expenseDetailInstallmentsRemainingLabel": {
+    "description": "Etichetta per il conteggio delle rate ancora da pagare"
+  },
+  "expenseDetailMonthlyEquivalentLabel": "Equivalente mensile",
+  "@expenseDetailMonthlyEquivalentLabel": {
+    "description": "Etichetta per l'importo normalizzato su base mensile"
+  },
+  "expenseDetailNextDueDateLabel": "Prossima scadenza",
+  "@expenseDetailNextDueDateLabel": {
+    "description": "Etichetta per la data del prossimo addebito programmato"
+  },
+  "expenseDetailNoDueDate": "Nessuna scadenza programmata",
+  "@expenseDetailNoDueDate": {
+    "description": "Testo quando non vi sono addebiti futuri (ad es. per spesa conclusa)"
+  },
+  "expenseDetailNotFound": "Spesa non trovata",
+  "@expenseDetailNotFound": {
+    "description": "Titolo dello stato visualizzato quando la spesa richiesta non esiste o è stata cancellata"
+  },
+  "expenseDetailNotFoundDesc": "La spesa richiesta non esiste più o è stata rimossa dall'archivio.",
+  "@expenseDetailNotFoundDesc": {
+    "description": "Descrizione esplicativa dello stato spesa non trovata"
+  },
+  "expenseDetailNotesLabel": "Note e riferimenti contrattuali",
+  "@expenseDetailNotesLabel": {
+    "description": "Intestazione del riquadro contenente le note e clausole contrattuali"
+  },
+  "expenseDetailPauseAction": "Metti in pausa",
+  "@expenseDetailPauseAction": {
+    "description": "Pulsante per sospendere temporaneamente una spesa attiva"
+  },
+  "expenseDetailPausedBanner": "Spesa temporaneamente sospesa: non concorre al calcolo delle prossime scadenze.",
+  "@expenseDetailPausedBanner": {
+    "description": "Banner informativo visualizzato quando la spesa è in pausa"
+  },
+  "expenseDetailPausedToast": "Spesa messa in pausa",
+  "@expenseDetailPausedToast": {
+    "description": "Messaggio di notifica dopo aver sospeso la spesa"
+  },
+  "expenseDetailPrimaryCategoryLabel": "Categoria principale",
+  "@expenseDetailPrimaryCategoryLabel": {
+    "description": "Etichetta sopra il badge della categoria principale della spesa"
+  },
+  "expenseDetailRecurrenceLabel": "Cadenza ricorrenza",
+  "@expenseDetailRecurrenceLabel": {
+    "description": "Etichetta indicante la periodicità contrattuale dell'addebito"
+  },
+  "expenseDetailResumeAction": "Riprendi spesa",
+  "@expenseDetailResumeAction": {
+    "description": "Pulsante per riattivare una spesa precedentemente sospesa"
+  },
+  "expenseDetailResumedToast": "Spesa riattivata",
+  "@expenseDetailResumedToast": {
+    "description": "Messaggio di notifica dopo aver riattivato la spesa"
+  },
+  "expenseDetailSecondaryTagsLabel": "Tag secondari",
+  "@expenseDetailSecondaryTagsLabel": {
+    "description": "Etichetta sopra l'elenco dei tag e categorie secondarie"
+  },
+  "expenseDetailSingleChargeLabel": "Singolo addebito",
+  "@expenseDetailSingleChargeLabel": {
+    "description": "Etichetta per l'importo nominale pagato a ciascuna cadenza"
+  },
+  "expenseDetailTitle": "Dettaglio spesa",
+  "@expenseDetailTitle": {
+    "description": "Titolo dell'app bar nella schermata di dettaglio spesa"
+  },
+  "expenseDetailTotalContractAmountLabel": "Totale impegno contrattuale",
+  "@expenseDetailTotalContractAmountLabel": {
+    "description": "Etichetta per l'ammontare complessivo dell'impegno contrattuale rateale"
+  },
+  "expenseDetailValidityPeriodLabel": "Periodo di validità contrattuale",
+  "@expenseDetailValidityPeriodLabel": {
+    "description": "Etichetta per l'intervallo temporale tra data inizio e data fine della spesa"
   },
   "expensesCountBadge": "{count, plural, =0{Nessuna spesa} =1{1 spesa} other{{count} spese}}",
   "@expensesCountBadge": {

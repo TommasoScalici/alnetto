@@ -13,6 +13,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get appTitle => 'AlNetto';
 
   @override
+  String get commonCancel => 'Annulla';
+
+  @override
   String get dashboardAddFirstExpenseAction => 'Aggiungi prima spesa';
 
   @override
@@ -137,6 +140,96 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get dashboardViewAllExpensesAction => 'Vedi tutte';
+
+  @override
+  String get expenseDetailBackAction => 'Torna alle spese';
+
+  @override
+  String get expenseDetailDeleteAction => 'Elimina';
+
+  @override
+  String get expenseDetailDeleteConfirmAction => 'Elimina spesa';
+
+  @override
+  String get expenseDetailDeleteConfirmMessage =>
+      'Sei sicuro di voler eliminare questa spesa? L\'operazione è irreversibile e rimuoverà definitivamente la voce dal database.';
+
+  @override
+  String get expenseDetailDeleteConfirmTitle => 'Eliminare spesa?';
+
+  @override
+  String get expenseDetailDeletedToast => 'Spesa eliminata';
+
+  @override
+  String get expenseDetailEditAction => 'Modifica';
+
+  @override
+  String get expenseDetailIndefinite => 'A tempo indeterminato';
+
+  @override
+  String get expenseDetailInstallmentPlanTitle => 'Piano rateale';
+
+  @override
+  String get expenseDetailInstallmentsCompletedLabel => 'Rate pagate';
+
+  @override
+  String get expenseDetailInstallmentsRemainingLabel => 'Rate rimanenti';
+
+  @override
+  String get expenseDetailMonthlyEquivalentLabel => 'Equivalente mensile';
+
+  @override
+  String get expenseDetailNextDueDateLabel => 'Prossima scadenza';
+
+  @override
+  String get expenseDetailNoDueDate => 'Nessuna scadenza programmata';
+
+  @override
+  String get expenseDetailNotFound => 'Spesa non trovata';
+
+  @override
+  String get expenseDetailNotFoundDesc =>
+      'La spesa richiesta non esiste più o è stata rimossa dall\'archivio.';
+
+  @override
+  String get expenseDetailNotesLabel => 'Note e riferimenti contrattuali';
+
+  @override
+  String get expenseDetailPauseAction => 'Metti in pausa';
+
+  @override
+  String get expenseDetailPausedBanner =>
+      'Spesa temporaneamente sospesa: non concorre al calcolo delle prossime scadenze.';
+
+  @override
+  String get expenseDetailPausedToast => 'Spesa messa in pausa';
+
+  @override
+  String get expenseDetailPrimaryCategoryLabel => 'Categoria principale';
+
+  @override
+  String get expenseDetailRecurrenceLabel => 'Cadenza ricorrenza';
+
+  @override
+  String get expenseDetailResumeAction => 'Riprendi spesa';
+
+  @override
+  String get expenseDetailResumedToast => 'Spesa riattivata';
+
+  @override
+  String get expenseDetailSecondaryTagsLabel => 'Tag secondari';
+
+  @override
+  String get expenseDetailSingleChargeLabel => 'Singolo addebito';
+
+  @override
+  String get expenseDetailTitle => 'Dettaglio spesa';
+
+  @override
+  String get expenseDetailTotalContractAmountLabel => 'Totale impegno contrattuale';
+
+  @override
+  String get expenseDetailValidityPeriodLabel => 'Periodo di validità contrattuale';
 
   @override
   String expensesCountBadge(int count) {

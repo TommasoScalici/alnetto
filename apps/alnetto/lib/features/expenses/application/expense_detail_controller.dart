@@ -1,0 +1,88 @@
+import 'dart:async';
+
+import 'package:alnetto/app/providers.dart';
+import 'package:alnetto/features/expenses/application/expense_detail_state.dart';
+import 'package:alnetto_domain/alnetto_domain.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'expense_detail_controller.g.dart';
+
+/// Controller managing details and lifecycle operations for a single expense.
+@riverpod
+class ExpenseDetailController extends _$ExpenseDetailController {
+  Expense? _latestExpense;
+
+  @override
+  Stream<ExpenseDetailState?> build(String expenseId) {
+    final expenseRepo = ref.watch(expenseRepositoryProvider);
+    final categoryRepo = ref.watch(categoryRepositoryProvider);
+    final clock = ref.watch(clockProvider);
+
+    final controller = StreamController<ExpenseDetailState?>();
+    List<Category>? latestCategories;
+    var hasCategories = false;
+    var hasExpenses = false;
+
+    void emitIfReady() {
+      if (hasExpenses && hasCategories && !controller.isClosed) {
+        if (_latestExpense == null) {
+          controller.add(null);
+        } else {
+          final exp = _latestExpense!;
+          final catMap = {for (final c in latestCategories!) c.id: c};
+          final primaryCat = catMap[exp.primaryCategory];
+          final secondaryCats = exp.secondaryCategories
+              .map((id) => catMap[id])
+              .whereType<Category>()
+              .toList(growable: false);
+
+          controller.add(
+            ExpenseDetailState(
+              expense: exp,
+              primaryCategory: primaryCat,
+              secondaryCategories: secondaryCats,
+              now: clock.now(),
+            ),
+          );
+        }
+      }
+    }
+
+    final subExpenses = expenseRepo.watchExpenses().listen((expenses) {
+      hasExpenses = true;
+      _latestExpense = expenses.where((e) => e.id.value == expenseId).firstOrNull;
+      emitIfReady();
+    }, onError: controller.addError);
+
+    final subCategories = categoryRepo.watchCategories().listen((categories) {
+      hasCategories = true;
+      latestCategories = categories;
+      emitIfReady();
+    }, onError: controller.addError);
+
+    ref.onDispose(() {
+      unawaited(subExpenses.cancel());
+      unawaited(subCategories.cancel());
+      unawaited(controller.close());
+    });
+
+    return controller.stream;
+  }
+
+  /// Toggles the paused status of the current expense.
+  Future<void> togglePause() async {
+    final exp = _latestExpense;
+    if (exp == null) return;
+    final repo = ref.read(expenseRepositoryProvider);
+    final updated = exp.copyWith(isPaused: !exp.isPaused);
+    await repo.saveExpense(updated);
+  }
+
+  /// Deletes the current expense from persistence.
+  Future<void> deleteExpense() async {
+    final exp = _latestExpense;
+    if (exp == null) return;
+    final repo = ref.read(expenseRepositoryProvider);
+    await repo.deleteExpense(exp.id);
+  }
+}

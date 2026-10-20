@@ -4,6 +4,10 @@
   "@appTitle": {
     "description": "Main application title displayed on the home screen"
   },
+  "commonCancel": "Cancel",
+  "@commonCancel": {
+    "description": "Generic button label to cancel an action or dismiss a dialog"
+  },
   "dashboardAddFirstExpenseAction": "Add first expense",
   "@dashboardAddFirstExpenseAction": {
     "description": "Button to create the first expense from the empty state"
@@ -185,6 +189,122 @@
   "dashboardViewAllExpensesAction": "View all",
   "@dashboardViewAllExpensesAction": {
     "description": "Action button to navigate to full expenses list"
+  },
+  "expenseDetailBackAction": "Back to expenses",
+  "@expenseDetailBackAction": {
+    "description": "Button to navigate back to the expenses list from the detail screen"
+  },
+  "expenseDetailDeleteAction": "Delete",
+  "@expenseDetailDeleteAction": {
+    "description": "Action button label to delete the viewed expense"
+  },
+  "expenseDetailDeleteConfirmAction": "Delete expense",
+  "@expenseDetailDeleteConfirmAction": {
+    "description": "Confirmation button label in the delete confirmation dialog"
+  },
+  "expenseDetailDeleteConfirmMessage": "Are you sure you want to delete this expense? This action cannot be undone and will permanently remove it from your database.",
+  "@expenseDetailDeleteConfirmMessage": {
+    "description": "Warning message in the delete confirmation dialog"
+  },
+  "expenseDetailDeleteConfirmTitle": "Delete expense?",
+  "@expenseDetailDeleteConfirmTitle": {
+    "description": "Title of the delete confirmation dialog"
+  },
+  "expenseDetailDeletedToast": "Expense deleted",
+  "@expenseDetailDeletedToast": {
+    "description": "Toast message displayed via SnackBar after deleting the expense"
+  },
+  "expenseDetailEditAction": "Edit",
+  "@expenseDetailEditAction": {
+    "description": "Action button label to navigate to edit expense"
+  },
+  "expenseDetailIndefinite": "Indefinite duration",
+  "@expenseDetailIndefinite": {
+    "description": "Text indicating no contract end date exists"
+  },
+  "expenseDetailInstallmentPlanTitle": "Installment plan",
+  "@expenseDetailInstallmentPlanTitle": {
+    "description": "Title of the dedicated installment and amortization plan card"
+  },
+  "expenseDetailInstallmentsCompletedLabel": "Paid installments",
+  "@expenseDetailInstallmentsCompletedLabel": {
+    "description": "Label for the count of completed installments at the current date"
+  },
+  "expenseDetailInstallmentsRemainingLabel": "Remaining installments",
+  "@expenseDetailInstallmentsRemainingLabel": {
+    "description": "Label for the count of pending installments"
+  },
+  "expenseDetailMonthlyEquivalentLabel": "Monthly equivalent",
+  "@expenseDetailMonthlyEquivalentLabel": {
+    "description": "Label for normalized monthly equivalent cost"
+  },
+  "expenseDetailNextDueDateLabel": "Next payment due",
+  "@expenseDetailNextDueDateLabel": {
+    "description": "Label for the next scheduled due date"
+  },
+  "expenseDetailNoDueDate": "No upcoming payment scheduled",
+  "@expenseDetailNoDueDate": {
+    "description": "Text when there are no future debits scheduled (e.g. ended expense)"
+  },
+  "expenseDetailNotFound": "Expense not found",
+  "@expenseDetailNotFound": {
+    "description": "Title of empty state when requested expense does not exist"
+  },
+  "expenseDetailNotFoundDesc": "The requested expense no longer exists or was removed from your records.",
+  "@expenseDetailNotFoundDesc": {
+    "description": "Explanatory description when requested expense is not found"
+  },
+  "expenseDetailNotesLabel": "Notes & contract details",
+  "@expenseDetailNotesLabel": {
+    "description": "Section header for contract notes and free-text details"
+  },
+  "expenseDetailPauseAction": "Pause expense",
+  "@expenseDetailPauseAction": {
+    "description": "Button to temporarily pause an active expense"
+  },
+  "expenseDetailPausedBanner": "Expense is paused: excluded from upcoming due dates and calculations.",
+  "@expenseDetailPausedBanner": {
+    "description": "Information banner shown when expense is currently paused"
+  },
+  "expenseDetailPausedToast": "Expense paused",
+  "@expenseDetailPausedToast": {
+    "description": "Notification message shown after pausing expense"
+  },
+  "expenseDetailPrimaryCategoryLabel": "Primary category",
+  "@expenseDetailPrimaryCategoryLabel": {
+    "description": "Label above the primary category badge"
+  },
+  "expenseDetailRecurrenceLabel": "Recurrence cadence",
+  "@expenseDetailRecurrenceLabel": {
+    "description": "Label describing recurrence periodicity"
+  },
+  "expenseDetailResumeAction": "Resume expense",
+  "@expenseDetailResumeAction": {
+    "description": "Button to resume a paused expense"
+  },
+  "expenseDetailResumedToast": "Expense resumed",
+  "@expenseDetailResumedToast": {
+    "description": "Notification message shown after resuming expense"
+  },
+  "expenseDetailSecondaryTagsLabel": "Secondary tags",
+  "@expenseDetailSecondaryTagsLabel": {
+    "description": "Label above secondary category tags"
+  },
+  "expenseDetailSingleChargeLabel": "Single charge",
+  "@expenseDetailSingleChargeLabel": {
+    "description": "Label for the nominal amount debited per cycle"
+  },
+  "expenseDetailTitle": "Expense details",
+  "@expenseDetailTitle": {
+    "description": "Title in app bar on expense details screen"
+  },
+  "expenseDetailTotalContractAmountLabel": "Total contract commitment",
+  "@expenseDetailTotalContractAmountLabel": {
+    "description": "Label for total financial commitment across all installments"
+  },
+  "expenseDetailValidityPeriodLabel": "Contract validity period",
+  "@expenseDetailValidityPeriodLabel": {
+    "description": "Label for the date span between contract start and end"
   },
   "expensesCountBadge": "{count, plural, =0{No expenses} =1{1 expense} other{{count} expenses}}",
   "@expensesCountBadge": {

@@ -106,7 +106,7 @@ void main() {
       container.read(appRouterProvider).go('/expenses/exp-test-123');
       await tester.pumpAndSettle();
       expect(find.byType(ExpenseDetailScreen), findsOneWidget);
-      expect(find.text('Expense Detail: exp-test-123'), findsOneWidget);
+      expect(find.text('Spesa non trovata'), findsOneWidget);
 
       // Navigate to expense edit
       container.read(appRouterProvider).go('/expenses/exp-test-123/edit');

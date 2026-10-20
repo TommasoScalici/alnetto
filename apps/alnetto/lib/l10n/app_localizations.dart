@@ -99,6 +99,12 @@ abstract class AppLocalizations {
   /// **'AlNetto'**
   String get appTitle;
 
+  /// Etichetta generica del pulsante per annullare un'operazione o chiudere un dialogo
+  ///
+  /// In it, this message translates to:
+  /// **'Annulla'**
+  String get commonCancel;
+
   /// Pulsante per creare la prima spesa dallo stato vuoto
   ///
   /// In it, this message translates to:
@@ -302,6 +308,180 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Vedi tutte'**
   String get dashboardViewAllExpensesAction;
+
+  /// Pulsante per tornare all'elenco delle spese dalla schermata di dettaglio
+  ///
+  /// In it, this message translates to:
+  /// **'Torna alle spese'**
+  String get expenseDetailBackAction;
+
+  /// Etichetta del pulsante per eliminare la spesa visualizzata
+  ///
+  /// In it, this message translates to:
+  /// **'Elimina'**
+  String get expenseDetailDeleteAction;
+
+  /// Pulsante di conferma definitiva eliminazione della spesa nel dialogo
+  ///
+  /// In it, this message translates to:
+  /// **'Elimina spesa'**
+  String get expenseDetailDeleteConfirmAction;
+
+  /// Messaggio di avviso nel dialogo di conferma eliminazione spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Sei sicuro di voler eliminare questa spesa? L\'operazione è irreversibile e rimuoverà definitivamente la voce dal database.'**
+  String get expenseDetailDeleteConfirmMessage;
+
+  /// Titolo del dialogo di conferma eliminazione spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Eliminare spesa?'**
+  String get expenseDetailDeleteConfirmTitle;
+
+  /// Messaggio di conferma visualizzato via SnackBar dopo l'eliminazione della spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Spesa eliminata'**
+  String get expenseDetailDeletedToast;
+
+  /// Pulsante d'azione per accedere alla modifica della spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica'**
+  String get expenseDetailEditAction;
+
+  /// Testo che indica l'assenza di una data di scadenza per la spesa
+  ///
+  /// In it, this message translates to:
+  /// **'A tempo indeterminato'**
+  String get expenseDetailIndefinite;
+
+  /// Titolo della card dedicata al piano di ammortamento e rate
+  ///
+  /// In it, this message translates to:
+  /// **'Piano rateale'**
+  String get expenseDetailInstallmentPlanTitle;
+
+  /// Etichetta per il conteggio delle rate già pagate alla data corrente
+  ///
+  /// In it, this message translates to:
+  /// **'Rate pagate'**
+  String get expenseDetailInstallmentsCompletedLabel;
+
+  /// Etichetta per il conteggio delle rate ancora da pagare
+  ///
+  /// In it, this message translates to:
+  /// **'Rate rimanenti'**
+  String get expenseDetailInstallmentsRemainingLabel;
+
+  /// Etichetta per l'importo normalizzato su base mensile
+  ///
+  /// In it, this message translates to:
+  /// **'Equivalente mensile'**
+  String get expenseDetailMonthlyEquivalentLabel;
+
+  /// Etichetta per la data del prossimo addebito programmato
+  ///
+  /// In it, this message translates to:
+  /// **'Prossima scadenza'**
+  String get expenseDetailNextDueDateLabel;
+
+  /// Testo quando non vi sono addebiti futuri (ad es. per spesa conclusa)
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna scadenza programmata'**
+  String get expenseDetailNoDueDate;
+
+  /// Titolo dello stato visualizzato quando la spesa richiesta non esiste o è stata cancellata
+  ///
+  /// In it, this message translates to:
+  /// **'Spesa non trovata'**
+  String get expenseDetailNotFound;
+
+  /// Descrizione esplicativa dello stato spesa non trovata
+  ///
+  /// In it, this message translates to:
+  /// **'La spesa richiesta non esiste più o è stata rimossa dall\'archivio.'**
+  String get expenseDetailNotFoundDesc;
+
+  /// Intestazione del riquadro contenente le note e clausole contrattuali
+  ///
+  /// In it, this message translates to:
+  /// **'Note e riferimenti contrattuali'**
+  String get expenseDetailNotesLabel;
+
+  /// Pulsante per sospendere temporaneamente una spesa attiva
+  ///
+  /// In it, this message translates to:
+  /// **'Metti in pausa'**
+  String get expenseDetailPauseAction;
+
+  /// Banner informativo visualizzato quando la spesa è in pausa
+  ///
+  /// In it, this message translates to:
+  /// **'Spesa temporaneamente sospesa: non concorre al calcolo delle prossime scadenze.'**
+  String get expenseDetailPausedBanner;
+
+  /// Messaggio di notifica dopo aver sospeso la spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Spesa messa in pausa'**
+  String get expenseDetailPausedToast;
+
+  /// Etichetta sopra il badge della categoria principale della spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Categoria principale'**
+  String get expenseDetailPrimaryCategoryLabel;
+
+  /// Etichetta indicante la periodicità contrattuale dell'addebito
+  ///
+  /// In it, this message translates to:
+  /// **'Cadenza ricorrenza'**
+  String get expenseDetailRecurrenceLabel;
+
+  /// Pulsante per riattivare una spesa precedentemente sospesa
+  ///
+  /// In it, this message translates to:
+  /// **'Riprendi spesa'**
+  String get expenseDetailResumeAction;
+
+  /// Messaggio di notifica dopo aver riattivato la spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Spesa riattivata'**
+  String get expenseDetailResumedToast;
+
+  /// Etichetta sopra l'elenco dei tag e categorie secondarie
+  ///
+  /// In it, this message translates to:
+  /// **'Tag secondari'**
+  String get expenseDetailSecondaryTagsLabel;
+
+  /// Etichetta per l'importo nominale pagato a ciascuna cadenza
+  ///
+  /// In it, this message translates to:
+  /// **'Singolo addebito'**
+  String get expenseDetailSingleChargeLabel;
+
+  /// Titolo dell'app bar nella schermata di dettaglio spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Dettaglio spesa'**
+  String get expenseDetailTitle;
+
+  /// Etichetta per l'ammontare complessivo dell'impegno contrattuale rateale
+  ///
+  /// In it, this message translates to:
+  /// **'Totale impegno contrattuale'**
+  String get expenseDetailTotalContractAmountLabel;
+
+  /// Etichetta per l'intervallo temporale tra data inizio e data fine della spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Periodo di validità contrattuale'**
+  String get expenseDetailValidityPeriodLabel;
 
   /// Badge conteggio spese filtrate con supporto plurale ICU
   ///

@@ -13,6 +13,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'AlNetto';
 
   @override
+  String get commonCancel => 'Cancel';
+
+  @override
   String get dashboardAddFirstExpenseAction => 'Add first expense';
 
   @override
@@ -137,6 +140,96 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashboardViewAllExpensesAction => 'View all';
+
+  @override
+  String get expenseDetailBackAction => 'Back to expenses';
+
+  @override
+  String get expenseDetailDeleteAction => 'Delete';
+
+  @override
+  String get expenseDetailDeleteConfirmAction => 'Delete expense';
+
+  @override
+  String get expenseDetailDeleteConfirmMessage =>
+      'Are you sure you want to delete this expense? This action cannot be undone and will permanently remove it from your database.';
+
+  @override
+  String get expenseDetailDeleteConfirmTitle => 'Delete expense?';
+
+  @override
+  String get expenseDetailDeletedToast => 'Expense deleted';
+
+  @override
+  String get expenseDetailEditAction => 'Edit';
+
+  @override
+  String get expenseDetailIndefinite => 'Indefinite duration';
+
+  @override
+  String get expenseDetailInstallmentPlanTitle => 'Installment plan';
+
+  @override
+  String get expenseDetailInstallmentsCompletedLabel => 'Paid installments';
+
+  @override
+  String get expenseDetailInstallmentsRemainingLabel => 'Remaining installments';
+
+  @override
+  String get expenseDetailMonthlyEquivalentLabel => 'Monthly equivalent';
+
+  @override
+  String get expenseDetailNextDueDateLabel => 'Next payment due';
+
+  @override
+  String get expenseDetailNoDueDate => 'No upcoming payment scheduled';
+
+  @override
+  String get expenseDetailNotFound => 'Expense not found';
+
+  @override
+  String get expenseDetailNotFoundDesc =>
+      'The requested expense no longer exists or was removed from your records.';
+
+  @override
+  String get expenseDetailNotesLabel => 'Notes & contract details';
+
+  @override
+  String get expenseDetailPauseAction => 'Pause expense';
+
+  @override
+  String get expenseDetailPausedBanner =>
+      'Expense is paused: excluded from upcoming due dates and calculations.';
+
+  @override
+  String get expenseDetailPausedToast => 'Expense paused';
+
+  @override
+  String get expenseDetailPrimaryCategoryLabel => 'Primary category';
+
+  @override
+  String get expenseDetailRecurrenceLabel => 'Recurrence cadence';
+
+  @override
+  String get expenseDetailResumeAction => 'Resume expense';
+
+  @override
+  String get expenseDetailResumedToast => 'Expense resumed';
+
+  @override
+  String get expenseDetailSecondaryTagsLabel => 'Secondary tags';
+
+  @override
+  String get expenseDetailSingleChargeLabel => 'Single charge';
+
+  @override
+  String get expenseDetailTitle => 'Expense details';
+
+  @override
+  String get expenseDetailTotalContractAmountLabel => 'Total contract commitment';
+
+  @override
+  String get expenseDetailValidityPeriodLabel => 'Contract validity period';
 
   @override
   String expensesCountBadge(int count) {
