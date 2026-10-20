@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 Future<void> main() async {
   await bootstrap();
   final dataStore = createProductionDataStore();
+  await ensureDefaultCategoriesSeeded(dataStore.categories);
 
   runApp(
     ProviderScope(
