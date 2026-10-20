@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.0](https://github.com/TommasoScalici/alnetto/compare/alnetto-v1.5.0...alnetto-v1.6.0) (2026-10-20)
+
+
+### Features
+
+* **design-system:** implement Material 3 design system, domain widgets, and preview infrastructure ([#10](https://github.com/TommasoScalici/alnetto/issues/10)) ([96f23a2](https://github.com/TommasoScalici/alnetto/commit/96f23a234445d45f7857353d6d55ff62203de87e))
+
 ## [1.5.0](https://github.com/TommasoScalici/alnetto/compare/alnetto-v1.4.0...alnetto-v1.5.0) (2026-10-18)
 
 
