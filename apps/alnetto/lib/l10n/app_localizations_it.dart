@@ -72,6 +72,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get appTitle => 'AlNetto';
 
   @override
+  String get categoriesCustomEmptyState =>
+      'Nessun tag secondario creato. Tocca \"Nuovo tag\" per aggiungere un ambito tematico (es. Casa, Auto, Lavoro).';
+
+  @override
   String get categoriesDeleteConfirmAction => 'Elimina';
 
   @override
@@ -96,6 +100,27 @@ class AppLocalizationsIt extends AppLocalizations {
   String get categoriesScreenTitle => 'Gestione categorie';
 
   @override
+  String get categoriesSectionCustomSubtitle =>
+      'Ambiti tematici personalizzati per raggruppare e filtrare le tue spese (il COSA)';
+
+  @override
+  String get categoriesSectionCustomTitle => 'Tag e Categorie Secondarie';
+
+  @override
+  String get categoriesSectionSystemSubtitle =>
+      'Definiscono la natura contrattuale del pagamento (il COME) e sono immutabili';
+
+  @override
+  String get categoriesSectionSystemTitle => 'Categorie Principali (Pilastri)';
+
+  @override
+  String get categoriesSystemBadge => 'Sistema';
+
+  @override
+  String get categoriesSystemImmutableTooltip =>
+      'Categoria di sistema predefinita (non modificabile)';
+
+  @override
   String get categoryEditorCancelAction => 'Annulla';
 
   @override
@@ -118,6 +143,33 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get categoryEditorSaveAction => 'Salva';
+
+  @override
+  String get categorySubtitleCare => 'Asili nido, rette scolastiche, mense e strutture di cura/RSA';
+
+  @override
+  String get categorySubtitleInstallments =>
+      'Acquisti dilazionati a rate brevi e Buy Now Pay Later';
+
+  @override
+  String get categorySubtitleInsurance => 'Polizze per veicoli, casa, salute, vita e tutela legale';
+
+  @override
+  String get categorySubtitleLeases => 'Affitti di immobili, locazioni e noleggi a lungo termine';
+
+  @override
+  String get categorySubtitleLoans => 'Mutui ipotecari, prestiti personali e debiti bancari';
+
+  @override
+  String get categorySubtitleSubscriptions =>
+      'Servizi digitali, streaming, software, palestre e club';
+
+  @override
+  String get categorySubtitleTaxes => 'Tasse periodiche, bollo auto, imposte e quote ordini/albi';
+
+  @override
+  String get categorySubtitleUtilities =>
+      'Forniture energetiche, acqua, telefonia, fibra e condominio';
 
   @override
   String get commonCancel => 'Annulla';
@@ -553,6 +605,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String failureStorage(String operation, String reason) {
     return 'Errore di persistenza durante l\'operazione \"$operation\": $reason.';
   }
+
+  @override
+  String get failureSystemCategoryImmutable =>
+      'Le categorie principali di sistema non possono essere modificate o eliminate.';
 
   @override
   String failureUnexpected(String message) {

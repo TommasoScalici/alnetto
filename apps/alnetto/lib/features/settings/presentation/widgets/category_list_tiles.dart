@@ -1,0 +1,175 @@
+import 'package:alnetto/app/extensions/l10n_extensions.dart';
+import 'package:alnetto/l10n/app_localizations.dart';
+import 'package:alnetto_design_system/alnetto_design_system.dart';
+import 'package:alnetto_domain/alnetto_domain.dart';
+import 'package:flutter/material.dart';
+
+/// Returns the localized explanatory subtitle for system pillar categories.
+String? resolveCategorySubtitle(AppLocalizations l10n, String categoryId) {
+  return switch (categoryId) {
+    'cat-subscriptions' => l10n.categorySubtitleSubscriptions,
+    'cat-insurance' => l10n.categorySubtitleInsurance,
+    'cat-leases' => l10n.categorySubtitleLeases,
+    'cat-loans' => l10n.categorySubtitleLoans,
+    'cat-installments' => l10n.categorySubtitleInstallments,
+    'cat-care' => l10n.categorySubtitleCare,
+    'cat-taxes' => l10n.categorySubtitleTaxes,
+    'cat-utilities' => l10n.categorySubtitleUtilities,
+    _ => null,
+  };
+}
+
+/// Read-only tile displaying an immutable system pillar category with description.
+class SystemCategoryTile extends StatelessWidget {
+  /// Creates a [SystemCategoryTile].
+  const SystemCategoryTile({required this.category, super.key});
+
+  /// The immutable system category.
+  final Category category;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = context.l10n;
+    final subtitle = resolveCategorySubtitle(l10n, category.id.value);
+
+    final visual = AppCategoryVisuals.resolve(
+      iconKey: category.iconKey,
+      colorKey: category.colorKey,
+      brightness: theme.brightness,
+    );
+
+    return Card(
+      elevation: 0,
+      color: theme.colorScheme.surfaceContainerLow,
+      shape: const RoundedRectangleBorder(borderRadius: AppRadii.brMd),
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.xs,
+        ),
+        leading: Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(color: visual.colors.container, borderRadius: AppRadii.brSm),
+          child: Icon(visual.icon, color: visual.colors.foreground, size: 22),
+        ),
+        title: Row(
+          children: [
+            Expanded(
+              child: Text(
+                category.name,
+                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.xs + 2,
+                vertical: AppSpacing.xs / 2,
+              ),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.secondaryContainer,
+                borderRadius: AppRadii.brFull,
+              ),
+              child: Text(
+                l10n.categoriesSystemBadge,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: theme.colorScheme.onSecondaryContainer,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ),
+        subtitle: subtitle != null
+            ? Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.xs / 2),
+                child: Text(
+                  subtitle,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              )
+            : null,
+        trailing: Tooltip(
+          message: l10n.categoriesSystemImmutableTooltip,
+          child: Icon(
+            Icons.lock_outline_rounded,
+            size: 20,
+            color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Interactive tile displaying a custom secondary category/tag with edit and delete actions.
+class CustomCategoryTile extends StatelessWidget {
+  /// Creates a [CustomCategoryTile].
+  const CustomCategoryTile({
+    required this.category,
+    required this.onEdit,
+    required this.onDelete,
+    super.key,
+  });
+
+  /// The custom category or tag.
+  final Category category;
+
+  /// Callback when edit action is tapped.
+  final VoidCallback onEdit;
+
+  /// Callback when delete action is tapped.
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final visual = AppCategoryVisuals.resolve(
+      iconKey: category.iconKey,
+      colorKey: category.colorKey,
+      brightness: theme.brightness,
+    );
+
+    return Card(
+      elevation: 0,
+      color: theme.colorScheme.surfaceContainerLow,
+      shape: const RoundedRectangleBorder(borderRadius: AppRadii.brMd),
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.xs,
+        ),
+        leading: Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(color: visual.colors.container, borderRadius: AppRadii.brSm),
+          child: Icon(visual.icon, color: visual.colors.foreground, size: 22),
+        ),
+        title: Text(
+          category.name,
+          style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+        ),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              icon: const Icon(Icons.edit_outlined),
+              tooltip: context.l10n.categoryEditorEditTitle,
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              onPressed: onEdit,
+            ),
+            IconButton(
+              icon: Icon(Icons.delete_outline_rounded, color: theme.colorScheme.error),
+              tooltip: context.l10n.categoriesDeleteConfirmAction,
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              onPressed: onDelete,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

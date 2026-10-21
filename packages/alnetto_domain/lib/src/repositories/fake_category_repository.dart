@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:alnetto_domain/src/entities/category.dart';
 import 'package:alnetto_domain/src/entities/expense.dart';
+import 'package:alnetto_domain/src/entities/system_categories.dart';
 import 'package:alnetto_domain/src/failures/app_failure.dart';
 import 'package:alnetto_domain/src/failures/app_failure_exception.dart';
 import 'package:alnetto_domain/src/ids/category_id.dart';
@@ -55,12 +56,24 @@ final class FakeCategoryRepository implements CategoryRepository {
 
   @override
   Future<void> saveCategory(Category category) async {
+    final existing = _storage[category.id];
+    if (existing != null &&
+        SystemCategories.isSystem(category.id) &&
+        (existing.name != category.name ||
+            existing.iconKey != category.iconKey ||
+            existing.colorKey != category.colorKey)) {
+      throw AppFailureException(SystemCategoryImmutableFailure(categoryId: category.id.value));
+    }
     _storage[category.id] = category;
     _controller.add(_sortedCategories());
   }
 
   @override
   Future<void> deleteCategory(CategoryId id) async {
+    if (SystemCategories.isSystem(id)) {
+      throw AppFailureException(SystemCategoryImmutableFailure(categoryId: id.value));
+    }
+
     if (expensesProvider != null) {
       final referencingCount = expensesProvider!().where((e) => e.hasCategory(id)).length;
       if (referencingCount > 0) {

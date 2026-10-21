@@ -3,12 +3,13 @@ import 'dart:async';
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/features/settings/application/settings_controller.dart';
 import 'package:alnetto/features/settings/presentation/widgets/category_editor_dialog.dart';
+import 'package:alnetto/features/settings/presentation/widgets/category_list_tiles.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Screen for managing custom and pre-seeded expense categories.
+/// Screen for managing system pillar categories and custom user tags.
 class CategoriesScreen extends ConsumerWidget {
   /// Creates a [CategoriesScreen].
   const CategoriesScreen({super.key});
@@ -76,6 +77,7 @@ class CategoriesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final theme = Theme.of(context);
     final asyncState = ref.watch(settingsControllerProvider);
 
     return Scaffold(
@@ -103,82 +105,63 @@ class CategoriesScreen extends ConsumerWidget {
             );
           }
 
-          return ListView.separated(
+          final systemCategories = state.categories
+              .where((c) => c.isSystem)
+              .toList(growable: false);
+          final customCategories = state.categories
+              .where((c) => !c.isSystem)
+              .toList(growable: false);
+
+          return ListView(
             padding: const EdgeInsets.only(
               left: AppSpacing.md,
               right: AppSpacing.md,
-              top: AppSpacing.md,
+              top: AppSpacing.sm,
               bottom: AppSpacing.xxl * 2,
             ),
-            itemCount: state.categories.length,
-            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.xs),
-            itemBuilder: (context, index) {
-              final category = state.categories[index];
-              return _CategoryTile(
-                category: category,
-                onEdit: () => _openEditor(context, ref, category),
-                onDelete: () => _confirmDelete(context, ref, category),
-              );
-            },
+            children: [
+              AnSectionHeader(
+                title: l10n.categoriesSectionSystemTitle,
+                badgeText: '${systemCategories.length}',
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              for (final category in systemCategories) ...[
+                SystemCategoryTile(category: category),
+                const SizedBox(height: AppSpacing.xs),
+              ],
+              const SizedBox(height: AppSpacing.md),
+              AnSectionHeader(
+                title: l10n.categoriesSectionCustomTitle,
+                badgeText: '${customCategories.length}',
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              if (customCategories.isEmpty)
+                Card(
+                  elevation: 0,
+                  color: theme.colorScheme.surfaceContainerLow,
+                  shape: const RoundedRectangleBorder(borderRadius: AppRadii.brMd),
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    child: Text(
+                      l10n.categoriesCustomEmptyState,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                )
+              else
+                for (final category in customCategories) ...[
+                  CustomCategoryTile(
+                    category: category,
+                    onEdit: () => _openEditor(context, ref, category),
+                    onDelete: () => _confirmDelete(context, ref, category),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                ],
+            ],
           );
         },
-      ),
-    );
-  }
-}
-
-class _CategoryTile extends StatelessWidget {
-  const _CategoryTile({required this.category, required this.onEdit, required this.onDelete});
-
-  final Category category;
-  final VoidCallback onEdit;
-  final VoidCallback onDelete;
-
-  @override
-  Widget build(BuildContext context) {
-    final visual = AppCategoryVisuals.resolve(
-      iconKey: category.iconKey,
-      colorKey: category.colorKey,
-      brightness: Theme.of(context).brightness,
-    );
-    final theme = Theme.of(context);
-
-    return Card(
-      elevation: 0,
-      color: theme.colorScheme.surfaceContainerLow,
-      shape: const RoundedRectangleBorder(borderRadius: AppRadii.brMd),
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.xs,
-        ),
-        leading: Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(color: visual.colors.container, borderRadius: AppRadii.brSm),
-          child: Icon(visual.icon, color: visual.colors.foreground, size: 22),
-        ),
-        title: Text(
-          category.name,
-          style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-        ),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            IconButton(
-              icon: const Icon(Icons.edit_outlined),
-              tooltip: context.l10n.categoryEditorEditTitle,
-              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-              onPressed: onEdit,
-            ),
-            IconButton(
-              icon: Icon(Icons.delete_outline_rounded, color: theme.colorScheme.error),
-              tooltip: context.l10n.categoriesDeleteConfirmAction,
-              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-              onPressed: onDelete,
-            ),
-          ],
-        ),
       ),
     );
   }

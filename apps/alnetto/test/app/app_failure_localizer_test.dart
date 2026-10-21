@@ -155,6 +155,19 @@ void main() {
       );
     });
 
+    test('localizes SystemCategoryImmutableFailure', () {
+      const failure = SystemCategoryImmutableFailure(categoryId: 'cat-subscriptions');
+
+      expect(
+        l10nIt.localizeFailure(failure),
+        equals('Le categorie principali di sistema non possono essere modificate o eliminate.'),
+      );
+      expect(
+        l10nEn.localizeFailure(failure),
+        equals('System pillar categories cannot be modified or deleted.'),
+      );
+    });
+
     test('localizes StorageFailure', () {
       const failure = StorageFailure(operation: 'saveExpense', reason: 'disk full');
 

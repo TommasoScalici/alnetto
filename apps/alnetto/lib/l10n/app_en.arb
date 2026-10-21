@@ -76,6 +76,10 @@
   "@appTitle": {
     "description": "Main application title displayed on the home screen"
   },
+  "categoriesCustomEmptyState": "No custom secondary tags created. Tap \"New tag\" to add a thematic scope (e.g. Home, Car, Work).",
+  "@categoriesCustomEmptyState": {
+    "description": "Message shown when no custom secondary tags have been created"
+  },
   "categoriesDeleteConfirmAction": "Delete",
   "@categoriesDeleteConfirmAction": {
     "description": "Button label to confirm category deletion"
@@ -110,6 +114,30 @@
   "@categoriesScreenTitle": {
     "description": "App bar title for the categories management screen"
   },
+  "categoriesSectionCustomSubtitle": "Custom thematic scopes to group and filter your expenses (the WHAT)",
+  "@categoriesSectionCustomSubtitle": {
+    "description": "Subtitle describing custom secondary tags"
+  },
+  "categoriesSectionCustomTitle": "Tags & Secondary Categories",
+  "@categoriesSectionCustomTitle": {
+    "description": "Header title for user-created custom secondary categories and tags"
+  },
+  "categoriesSectionSystemSubtitle": "Define the contractual nature of the payment (the HOW) and are immutable",
+  "@categoriesSectionSystemSubtitle": {
+    "description": "Subtitle describing the immutable primary system categories"
+  },
+  "categoriesSectionSystemTitle": "Primary Categories (Pillars)",
+  "@categoriesSectionSystemTitle": {
+    "description": "Header title for the immutable system categories section"
+  },
+  "categoriesSystemBadge": "System",
+  "@categoriesSystemBadge": {
+    "description": "Badge label indicating an immutable system category"
+  },
+  "categoriesSystemImmutableTooltip": "Predefined system category (read-only)",
+  "@categoriesSystemImmutableTooltip": {
+    "description": "Tooltip shown for system categories"
+  },
   "categoryEditorCancelAction": "Cancel",
   "@categoryEditorCancelAction": {
     "description": "Cancel button in category editor dialog"
@@ -141,6 +169,38 @@
   "categoryEditorSaveAction": "Save",
   "@categoryEditorSaveAction": {
     "description": "Button label to save category"
+  },
+  "categorySubtitleCare": "Nurseries, school tuition, canteens and care facilities",
+  "@categorySubtitleCare": {
+    "description": "Explaining subtitle for Tuition & Care category"
+  },
+  "categorySubtitleInstallments": "Short-term split purchases and Buy Now Pay Later",
+  "@categorySubtitleInstallments": {
+    "description": "Explaining subtitle for Installments category"
+  },
+  "categorySubtitleInsurance": "Vehicle, home, health, life and legal policies",
+  "@categorySubtitleInsurance": {
+    "description": "Explaining subtitle for Insurance category"
+  },
+  "categorySubtitleLeases": "Real estate rent, leases and long-term rentals",
+  "@categorySubtitleLeases": {
+    "description": "Explaining subtitle for Leases category"
+  },
+  "categorySubtitleLoans": "Mortgages, personal loans and bank debt",
+  "@categorySubtitleLoans": {
+    "description": "Explaining subtitle for Loans category"
+  },
+  "categorySubtitleSubscriptions": "Digital services, streaming, software, gyms and clubs",
+  "@categorySubtitleSubscriptions": {
+    "description": "Explaining subtitle for Subscriptions category"
+  },
+  "categorySubtitleTaxes": "Periodic taxes, road tax, duties and professional fees",
+  "@categorySubtitleTaxes": {
+    "description": "Explaining subtitle for Taxes category"
+  },
+  "categorySubtitleUtilities": "Energy supplies, water, telecom, broadband and condo",
+  "@categorySubtitleUtilities": {
+    "description": "Explaining subtitle for Utilities category"
   },
   "commonCancel": "Cancel",
   "@commonCancel": {
@@ -761,6 +821,10 @@
         "example": "database lock"
       }
     }
+  },
+  "failureSystemCategoryImmutable": "System pillar categories cannot be modified or deleted.",
+  "@failureSystemCategoryImmutable": {
+    "description": "Error message when trying to edit or delete an immutable system category"
   },
   "failureUnexpected": "An unexpected error occurred: {message}.",
   "@failureUnexpected": {

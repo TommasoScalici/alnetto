@@ -225,6 +225,25 @@ void main() {
       expect(find.textContaining('Impossibile eliminare la categoria'), findsOneWidget);
     });
 
+    testWidgets('renders immutable system categories with description, badge and lock icon', (
+      tester,
+    ) async {
+      await store.categories.saveCategory(SystemCategories.subscriptions);
+      await store.categories.saveCategory(SystemCategories.leases);
+
+      await tester.pumpAlNetto(store: store, clock: fakeClock, child: const CategoriesScreen());
+
+      expect(find.text('Categorie Principali (Pilastri)'), findsOneWidget);
+      expect(find.text('Abbonamenti'), findsOneWidget);
+      expect(find.text('Servizi digitali, streaming, software, palestre e club'), findsOneWidget);
+      expect(find.text('Canoni'), findsOneWidget);
+      expect(find.text('Affitti di immobili, locazioni e noleggi a lungo termine'), findsOneWidget);
+      expect(find.text('Sistema'), findsNWidgets(2));
+      expect(find.byIcon(Icons.lock_outline_rounded), findsNWidgets(2));
+      expect(find.byIcon(Icons.edit_outlined), findsNothing);
+      expect(find.byIcon(Icons.delete_outline_rounded), findsNothing);
+    });
+
     testWidgets('supports 200% text scale without overflow', (tester) async {
       tester.platformDispatcher.textScaleFactorTestValue = 2.0;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);

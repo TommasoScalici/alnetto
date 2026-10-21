@@ -5,6 +5,7 @@ export 'package:alnetto_domain/src/budget/budget_status.dart';
 export 'package:alnetto_domain/src/entities/budget.dart';
 export 'package:alnetto_domain/src/entities/category.dart';
 export 'package:alnetto_domain/src/entities/expense.dart';
+export 'package:alnetto_domain/src/entities/system_categories.dart';
 export 'package:alnetto_domain/src/exceptions/domain_exception.dart';
 export 'package:alnetto_domain/src/failures/app_failure.dart';
 export 'package:alnetto_domain/src/failures/app_failure_exception.dart';

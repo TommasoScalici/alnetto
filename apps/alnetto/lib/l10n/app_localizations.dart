@@ -189,6 +189,12 @@ abstract class AppLocalizations {
   /// **'AlNetto'**
   String get appTitle;
 
+  /// Messaggio visualizzato quando non ci sono tag secondari personalizzati
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun tag secondario creato. Tocca \"Nuovo tag\" per aggiungere un ambito tematico (es. Casa, Auto, Lavoro).'**
+  String get categoriesCustomEmptyState;
+
   /// Pulsante di conferma eliminazione categoria
   ///
   /// In it, this message translates to:
@@ -230,6 +236,42 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Gestione categorie'**
   String get categoriesScreenTitle;
+
+  /// Sottotitolo descrittivo per la sezione dei tag secondari personalizzati
+  ///
+  /// In it, this message translates to:
+  /// **'Ambiti tematici personalizzati per raggruppare e filtrare le tue spese (il COSA)'**
+  String get categoriesSectionCustomSubtitle;
+
+  /// Intestazione della sezione dei tag e categorie secondarie personalizzate
+  ///
+  /// In it, this message translates to:
+  /// **'Tag e Categorie Secondarie'**
+  String get categoriesSectionCustomTitle;
+
+  /// Sottotitolo descrittivo per la sezione delle categorie primarie di sistema
+  ///
+  /// In it, this message translates to:
+  /// **'Definiscono la natura contrattuale del pagamento (il COME) e sono immutabili'**
+  String get categoriesSectionSystemSubtitle;
+
+  /// Intestazione della sezione delle 8 categorie principali di sistema
+  ///
+  /// In it, this message translates to:
+  /// **'Categorie Principali (Pilastri)'**
+  String get categoriesSectionSystemTitle;
+
+  /// Badge che indica una categoria principale di sistema immutabile
+  ///
+  /// In it, this message translates to:
+  /// **'Sistema'**
+  String get categoriesSystemBadge;
+
+  /// Tooltip informativo per le categorie principali di sistema
+  ///
+  /// In it, this message translates to:
+  /// **'Categoria di sistema predefinita (non modificabile)'**
+  String get categoriesSystemImmutableTooltip;
 
   /// Pulsante per annullare l'editor della categoria
   ///
@@ -278,6 +320,54 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Salva'**
   String get categoryEditorSaveAction;
+
+  /// Sottotitolo descrittivo per la categoria Rette
+  ///
+  /// In it, this message translates to:
+  /// **'Asili nido, rette scolastiche, mense e strutture di cura/RSA'**
+  String get categorySubtitleCare;
+
+  /// Sottotitolo descrittivo per la categoria Rateizzazioni
+  ///
+  /// In it, this message translates to:
+  /// **'Acquisti dilazionati a rate brevi e Buy Now Pay Later'**
+  String get categorySubtitleInstallments;
+
+  /// Sottotitolo descrittivo per la categoria Assicurazioni
+  ///
+  /// In it, this message translates to:
+  /// **'Polizze per veicoli, casa, salute, vita e tutela legale'**
+  String get categorySubtitleInsurance;
+
+  /// Sottotitolo descrittivo per la categoria Canoni
+  ///
+  /// In it, this message translates to:
+  /// **'Affitti di immobili, locazioni e noleggi a lungo termine'**
+  String get categorySubtitleLeases;
+
+  /// Sottotitolo descrittivo per la categoria Finanziamenti
+  ///
+  /// In it, this message translates to:
+  /// **'Mutui ipotecari, prestiti personali e debiti bancari'**
+  String get categorySubtitleLoans;
+
+  /// Sottotitolo descrittivo per la categoria Abbonamenti
+  ///
+  /// In it, this message translates to:
+  /// **'Servizi digitali, streaming, software, palestre e club'**
+  String get categorySubtitleSubscriptions;
+
+  /// Sottotitolo descrittivo per la categoria Tributi
+  ///
+  /// In it, this message translates to:
+  /// **'Tasse periodiche, bollo auto, imposte e quote ordini/albi'**
+  String get categorySubtitleTaxes;
+
+  /// Sottotitolo descrittivo per la categoria Utenze
+  ///
+  /// In it, this message translates to:
+  /// **'Forniture energetiche, acqua, telefonia, fibra e condominio'**
+  String get categorySubtitleUtilities;
 
   /// Etichetta generica del pulsante per annullare un'operazione o chiudere un dialogo
   ///
@@ -1016,6 +1106,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Errore di persistenza durante l\'operazione \"{operation}\": {reason}.'**
   String failureStorage(String operation, String reason);
+
+  /// Messaggio di errore quando si tenta di modificare o eliminare una categoria di sistema immutabile
+  ///
+  /// In it, this message translates to:
+  /// **'Le categorie principali di sistema non possono essere modificate o eliminate.'**
+  String get failureSystemCategoryImmutable;
 
   /// Messaggio di errore generico per fallimenti non categorizzati
   ///

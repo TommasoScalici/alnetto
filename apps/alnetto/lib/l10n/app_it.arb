@@ -76,6 +76,10 @@
   "@appTitle": {
     "description": "Titolo principale dell'applicazione visualizzato nella schermata iniziale"
   },
+  "categoriesCustomEmptyState": "Nessun tag secondario creato. Tocca \"Nuovo tag\" per aggiungere un ambito tematico (es. Casa, Auto, Lavoro).",
+  "@categoriesCustomEmptyState": {
+    "description": "Messaggio visualizzato quando non ci sono tag secondari personalizzati"
+  },
   "categoriesDeleteConfirmAction": "Elimina",
   "@categoriesDeleteConfirmAction": {
     "description": "Pulsante di conferma eliminazione categoria"
@@ -110,6 +114,30 @@
   "@categoriesScreenTitle": {
     "description": "Titolo dell'app bar nella schermata gestione categorie"
   },
+  "categoriesSectionCustomSubtitle": "Ambiti tematici personalizzati per raggruppare e filtrare le tue spese (il COSA)",
+  "@categoriesSectionCustomSubtitle": {
+    "description": "Sottotitolo descrittivo per la sezione dei tag secondari personalizzati"
+  },
+  "categoriesSectionCustomTitle": "Tag e Categorie Secondarie",
+  "@categoriesSectionCustomTitle": {
+    "description": "Intestazione della sezione dei tag e categorie secondarie personalizzate"
+  },
+  "categoriesSectionSystemSubtitle": "Definiscono la natura contrattuale del pagamento (il COME) e sono immutabili",
+  "@categoriesSectionSystemSubtitle": {
+    "description": "Sottotitolo descrittivo per la sezione delle categorie primarie di sistema"
+  },
+  "categoriesSectionSystemTitle": "Categorie Principali (Pilastri)",
+  "@categoriesSectionSystemTitle": {
+    "description": "Intestazione della sezione delle 8 categorie principali di sistema"
+  },
+  "categoriesSystemBadge": "Sistema",
+  "@categoriesSystemBadge": {
+    "description": "Badge che indica una categoria principale di sistema immutabile"
+  },
+  "categoriesSystemImmutableTooltip": "Categoria di sistema predefinita (non modificabile)",
+  "@categoriesSystemImmutableTooltip": {
+    "description": "Tooltip informativo per le categorie principali di sistema"
+  },
   "categoryEditorCancelAction": "Annulla",
   "@categoryEditorCancelAction": {
     "description": "Pulsante per annullare l'editor della categoria"
@@ -141,6 +169,38 @@
   "categoryEditorSaveAction": "Salva",
   "@categoryEditorSaveAction": {
     "description": "Pulsante per salvare la categoria creata o modificata"
+  },
+  "categorySubtitleCare": "Asili nido, rette scolastiche, mense e strutture di cura/RSA",
+  "@categorySubtitleCare": {
+    "description": "Sottotitolo descrittivo per la categoria Rette"
+  },
+  "categorySubtitleInstallments": "Acquisti dilazionati a rate brevi e Buy Now Pay Later",
+  "@categorySubtitleInstallments": {
+    "description": "Sottotitolo descrittivo per la categoria Rateizzazioni"
+  },
+  "categorySubtitleInsurance": "Polizze per veicoli, casa, salute, vita e tutela legale",
+  "@categorySubtitleInsurance": {
+    "description": "Sottotitolo descrittivo per la categoria Assicurazioni"
+  },
+  "categorySubtitleLeases": "Affitti di immobili, locazioni e noleggi a lungo termine",
+  "@categorySubtitleLeases": {
+    "description": "Sottotitolo descrittivo per la categoria Canoni"
+  },
+  "categorySubtitleLoans": "Mutui ipotecari, prestiti personali e debiti bancari",
+  "@categorySubtitleLoans": {
+    "description": "Sottotitolo descrittivo per la categoria Finanziamenti"
+  },
+  "categorySubtitleSubscriptions": "Servizi digitali, streaming, software, palestre e club",
+  "@categorySubtitleSubscriptions": {
+    "description": "Sottotitolo descrittivo per la categoria Abbonamenti"
+  },
+  "categorySubtitleTaxes": "Tasse periodiche, bollo auto, imposte e quote ordini/albi",
+  "@categorySubtitleTaxes": {
+    "description": "Sottotitolo descrittivo per la categoria Tributi"
+  },
+  "categorySubtitleUtilities": "Forniture energetiche, acqua, telefonia, fibra e condominio",
+  "@categorySubtitleUtilities": {
+    "description": "Sottotitolo descrittivo per la categoria Utenze"
   },
   "commonCancel": "Annulla",
   "@commonCancel": {
@@ -761,6 +821,10 @@
         "example": "database lock"
       }
     }
+  },
+  "failureSystemCategoryImmutable": "Le categorie principali di sistema non possono essere modificate o eliminate.",
+  "@failureSystemCategoryImmutable": {
+    "description": "Messaggio di errore quando si tenta di modificare o eliminare una categoria di sistema immutabile"
   },
   "failureUnexpected": "Si è verificato un errore imprevisto: {message}.",
   "@failureUnexpected": {

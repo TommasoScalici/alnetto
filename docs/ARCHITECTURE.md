@@ -138,6 +138,15 @@ All'interno dell'applicazione (`apps/alnetto/lib/`), il codice è organizzato pe
 - **Preferenze Applicative Semplici**: Gestite tramite archiviazione asincrona delle preferenze di sistema, con chiavi definite come costanti o enum strongly-typed (nessuna stringa letterale dispersa nel codice).
 - **Backup Manuale Privacy-First**: L'app offre funzionalità di esportazione e importazione completa dell'archivio in formati standard aperti (JSON/CSV) senza alcuna trasmissione a server remoti.
 
+### 6.1 Tassonomia a 8 Pilastri e Immutabilità di Sistema
+
+L'architettura distingue categoricamente le **Categorie Primarie** (i pilastri di sistema) dai **Tag Secondari**:
+- **8 Pilastri di Sistema**: Rappresentano la natura contrattuale del flusso finanziario (*Abbonamenti, Assicurazioni, Canoni, Finanziamenti, Rateizzazioni, Rette, Tributi, Utenze*). Sono costanti canoniche del dominio, memorizzate e visualizzate in rigoroso **ordine alfabetico**.
+- **Immutabilità Garantita a Doppio Livello**:
+  1. *Livello UI*: Le categorie primarie espongono badge informativo e sottotitolo esplicativo; i controlli di modifica ed eliminazione sono inibiti.
+  2. *Livello Repository/Dominio*: Qualsiasi tentativo programmatico di eliminare o alterare un pilastro di sistema solleva un `SystemCategoryImmutableFailure`.
+- **Seeding e Migrazione Idempotente**: `ensureDefaultCategoriesSeeded` verifica la presenza di ciascuno degli 8 pilastri all'avvio, garantendo che sia le nuove installazioni sia gli upgrade da versioni precedenti abbiano sempre disponibili tutti gli 8 pilastri senza alterare i dati o i tag preesistenti.
+
 ---
 
 ## 7. Strategia di Gestione degli Errori

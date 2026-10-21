@@ -66,6 +66,14 @@ final class DriftCategoryRepository implements CategoryRepository {
           )..where((tbl) => tbl.id.equals(category.id.value))).getSingleOrNull();
 
           if (existing != null) {
+            if (SystemCategories.isSystem(category.id) &&
+                (existing.name != category.name ||
+                    existing.iconKey != category.iconKey ||
+                    existing.colorKey != category.colorKey)) {
+              throw AppFailureException(
+                SystemCategoryImmutableFailure(categoryId: category.id.value),
+              );
+            }
             final companion = CategoryMapper.toUpdateCompanion(
               category,
               now: now,
@@ -85,6 +93,10 @@ final class DriftCategoryRepository implements CategoryRepository {
 
   @override
   Future<void> deleteCategory(CategoryId id) {
+    if (SystemCategories.isSystem(id)) {
+      throw AppFailureException(SystemCategoryImmutableFailure(categoryId: id.value));
+    }
+
     return runGuarded(
       operation: 'deleteCategory',
       onForeignKeyViolation: () => CategoryInUseFailure(categoryId: id.value),

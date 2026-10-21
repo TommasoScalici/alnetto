@@ -18,7 +18,16 @@ void main() {
       final seededNames = {for (final c in seeded) c.name};
       expect(
         seededNames,
-        containsAll({'Casa', 'Abbonamenti', 'Utenze', 'Trasporti', 'Mutuo', 'Fitness'}),
+        containsAll({
+          'Abbonamenti',
+          'Assicurazioni',
+          'Canoni',
+          'Finanziamenti',
+          'Rateizzazioni',
+          'Rette',
+          'Tributi',
+          'Utenze',
+        }),
       );
     });
 
@@ -35,21 +44,25 @@ void main() {
       expect(secondRun.length, equals(firstRun.length));
     });
 
-    test('does not seed when repository already contains custom categories', () async {
-      final customCategory = Category(
-        id: const CategoryId.fromTrusted('cat-custom'),
-        name: 'Custom',
-        iconKey: 'star',
-        colorKey: 'primary',
-      );
-      final repository = FakeCategoryRepository(initialCategories: [customCategory]);
+    test(
+      'ensures system pillars are seeded even when repository contains custom categories',
+      () async {
+        final customCategory = Category(
+          id: const CategoryId.fromTrusted('cat-custom'),
+          name: 'Custom',
+          iconKey: 'star',
+          colorKey: 'primary',
+        );
+        final repository = FakeCategoryRepository(initialCategories: [customCategory]);
 
-      await ensureDefaultCategoriesSeeded(repository);
+        await ensureDefaultCategoriesSeeded(repository);
 
-      final categories = await repository.getCategories();
-      expect(categories.length, equals(1));
-      expect(categories.first.id, equals(customCategory.id));
-    });
+        final categories = await repository.getCategories();
+        expect(categories.length, equals(1 + kDefaultInitialCategories.length));
+        expect(categories.any((c) => c.id == customCategory.id), isTrue);
+        expect(categories.any((c) => c.id == SystemCategories.subscriptions.id), isTrue);
+      },
+    );
 
     test('honors custom defaultCategories list parameter', () async {
       final repository = FakeCategoryRepository();
