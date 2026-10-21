@@ -194,6 +194,22 @@ void main() {
       expect(failureWithCount, isNot(equals(failureDiffCount)));
     });
 
+    test('SystemCategoryImmutableFailure holds fields and formats debugMessage', () {
+      const failure1 = SystemCategoryImmutableFailure(categoryId: 'cat-subscriptions');
+      const failureSame = SystemCategoryImmutableFailure(categoryId: 'cat-subscriptions');
+      const failureDiff = SystemCategoryImmutableFailure(categoryId: 'cat-leases');
+
+      expect(failure1.categoryId, equals('cat-subscriptions'));
+      expect(
+        failure1.debugMessage,
+        contains('is an immutable system pillar and cannot be modified or deleted'),
+      );
+      expect(failure1.toString(), contains('SystemCategoryImmutableFailure'));
+      expect(failure1, equals(failureSame));
+      expect(failure1.hashCode, equals(failureSame.hashCode));
+      expect(failure1, isNot(equals(failureDiff)));
+    });
+
     test('AppFailureException holds failure and supports value equality and toString', () {
       const failure = EmptyFieldFailure(fieldName: 'name');
       const otherFailure = UnexpectedFailure(message: 'oops');
@@ -219,6 +235,7 @@ void main() {
         EmptyFieldFailure(fieldName: 'title'),
         EntityNotFoundFailure(entityType: 'Expense', id: '1'),
         CategoryInUseFailure(categoryId: 'cat-1', expenseCount: 2),
+        SystemCategoryImmutableFailure(categoryId: 'cat-subscriptions'),
         StorageFailure(operation: 'query', reason: 'failed'),
         UnexpectedFailure(message: 'error'),
       ];
@@ -235,6 +252,7 @@ void main() {
           InvalidDateRangeFailure() => 'invalid_date_range',
           EntityNotFoundFailure() => 'not_found',
           CategoryInUseFailure() => 'category_in_use',
+          SystemCategoryImmutableFailure() => 'system_category_immutable',
           StorageFailure() => 'storage',
           UnexpectedFailure() => 'unexpected',
         };

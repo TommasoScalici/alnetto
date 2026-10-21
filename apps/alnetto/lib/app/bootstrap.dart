@@ -30,62 +30,26 @@ AlNettoDataStore createProductionDataStore({Clock clock = const SystemClock()}) 
   return AlNettoDataStore.fromExecutor(executor, clock: clock);
 }
 
-/// Standard default categories populated upon first launch.
-final List<Category> kDefaultInitialCategories = List.unmodifiable([
-  Category(
-    id: const CategoryId.fromTrusted('cat-housing'),
-    name: 'Casa',
-    iconKey: 'home',
-    colorKey: 'emerald',
-  ),
-  Category(
-    id: const CategoryId.fromTrusted('cat-subscriptions'),
-    name: 'Abbonamenti',
-    iconKey: 'subscriptions',
-    colorKey: 'indigo',
-  ),
-  Category(
-    id: const CategoryId.fromTrusted('cat-utilities'),
-    name: 'Utenze',
-    iconKey: 'bolt',
-    colorKey: 'cyan',
-  ),
-  Category(
-    id: const CategoryId.fromTrusted('cat-transport'),
-    name: 'Trasporti',
-    iconKey: 'directions_car',
-    colorKey: 'amber',
-  ),
-  Category(
-    id: const CategoryId.fromTrusted('cat-mortgage'),
-    name: 'Mutuo',
-    iconKey: 'account_balance',
-    colorKey: 'blue',
-  ),
-  Category(
-    id: const CategoryId.fromTrusted('cat-fitness'),
-    name: 'Fitness',
-    iconKey: 'fitness_center',
-    colorKey: 'rose',
-  ),
-]);
+/// Standard default categories populated upon first launch:
+/// the 8 canonical system pillar categories strictly ordered alphabetically.
+const List<Category> kDefaultInitialCategories = SystemCategories.all;
 
-/// Seeds default categories into [repository] if the store contains no categories.
+/// Seeds default categories into [repository] if missing.
 ///
-/// This operation is completely idempotent: if any category already exists,
-/// no insertions are performed.
+/// Ensures all 8 canonical system pillar categories are present in persistence,
+/// preserving any existing categories or custom user tags without overwriting.
 Future<void> ensureDefaultCategoriesSeeded(
   CategoryRepository repository, {
   List<Category>? defaultCategories,
 }) async {
   final existing = await repository.getCategories();
-  if (existing.isNotEmpty) {
-    return;
-  }
+  final existingIds = {for (final c in existing) c.id};
 
   final categoriesToSeed = defaultCategories ?? kDefaultInitialCategories;
   for (final category in categoriesToSeed) {
-    await repository.saveCategory(category);
+    if (!existingIds.contains(category.id)) {
+      await repository.saveCategory(category);
+    }
   }
 }
 

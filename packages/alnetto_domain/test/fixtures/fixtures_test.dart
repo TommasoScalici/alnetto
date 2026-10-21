@@ -40,10 +40,22 @@ void main() {
         expect(kFixtureCategoryFitness.iconKey, equals('fitness_center'));
       });
 
-      test('kFixtureCategories list contains all 6 unique categories', () {
-        expect(kFixtureCategories.length, equals(6));
+      test('kFixtureSystemCategories list contains all 8 unique pillars in alphabetical order', () {
+        expect(kFixtureSystemCategories.length, equals(8));
+        final ids = kFixtureSystemCategories.map((c) => c.id).toSet();
+        expect(ids.length, equals(8));
+
+        for (var i = 0; i < kFixtureSystemCategories.length - 1; i++) {
+          final a = kFixtureSystemCategories[i].name.toLowerCase();
+          final b = kFixtureSystemCategories[i + 1].name.toLowerCase();
+          expect(a.compareTo(b) <= 0, isTrue);
+        }
+      });
+
+      test('kFixtureCategories list contains all unique categories', () {
+        expect(kFixtureCategories.length, equals(12));
         final ids = kFixtureCategories.map((c) => c.id).toSet();
-        expect(ids.length, equals(6));
+        expect(ids.length, equals(12));
       });
     });
 

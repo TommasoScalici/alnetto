@@ -138,6 +138,51 @@ void testCategoryRepositoryContract({
       }
     });
 
+    test(
+      'deleteCategory throws SystemCategoryImmutableFailure for system pillar categories',
+      () async {
+        await repository.saveCategory(SystemCategories.subscriptions);
+
+        expect(
+          () => repository.deleteCategory(SystemCategories.subscriptions.id),
+          throwsA(
+            isA<AppFailureException>().having(
+              (e) => e.failure,
+              'failure',
+              isA<SystemCategoryImmutableFailure>().having(
+                (f) => f.categoryId,
+                'categoryId',
+                equals(SystemCategories.subscriptions.id.value),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+
+    test(
+      'saveCategory throws SystemCategoryImmutableFailure when altering existing system pillar',
+      () async {
+        await repository.saveCategory(SystemCategories.subscriptions);
+
+        final mutated = SystemCategories.subscriptions.copyWith(name: 'Altro Nome');
+        expect(
+          () => repository.saveCategory(mutated),
+          throwsA(
+            isA<AppFailureException>().having(
+              (e) => e.failure,
+              'failure',
+              isA<SystemCategoryImmutableFailure>().having(
+                (f) => f.categoryId,
+                'categoryId',
+                equals(SystemCategories.subscriptions.id.value),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+
     test('watchCategories emits initial snapshot immediately and on updates', () async {
       final completer = Completer<void>();
       final emitted = <List<Category>>[];

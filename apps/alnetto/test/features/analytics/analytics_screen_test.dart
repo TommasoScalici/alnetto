@@ -104,7 +104,7 @@ void main() {
       expect(find.byType(AnalyticsOverviewCard), findsOneWidget);
       expect(find.byType(CategoryBreakdownTile), findsNWidgets(2));
       expect(find.text('Housing'), findsNWidgets(2)); // Overview top category + tile
-      expect(find.text('Subscriptions'), findsOneWidget);
+      expect(find.text('Abbonamenti'), findsOneWidget);
       expect(find.text('Ripartizione per categoria'), findsOneWidget);
     });
 

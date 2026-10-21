@@ -72,6 +72,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'AlNetto';
 
   @override
+  String get categoriesCustomEmptyState =>
+      'No custom secondary tags created. Tap \"New tag\" to add a thematic scope (e.g. Home, Car, Work).';
+
+  @override
   String get categoriesDeleteConfirmAction => 'Delete';
 
   @override
@@ -96,6 +100,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categoriesScreenTitle => 'Manage categories';
 
   @override
+  String get categoriesSectionCustomSubtitle =>
+      'Custom thematic scopes to group and filter your expenses (the WHAT)';
+
+  @override
+  String get categoriesSectionCustomTitle => 'Tags & Secondary Categories';
+
+  @override
+  String get categoriesSectionSystemSubtitle =>
+      'Define the contractual nature of the payment (the HOW) and are immutable';
+
+  @override
+  String get categoriesSectionSystemTitle => 'Primary Categories (Pillars)';
+
+  @override
+  String get categoriesSystemBadge => 'System';
+
+  @override
+  String get categoriesSystemImmutableTooltip => 'Predefined system category (read-only)';
+
+  @override
   String get categoryEditorCancelAction => 'Cancel';
 
   @override
@@ -118,6 +142,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get categoryEditorSaveAction => 'Save';
+
+  @override
+  String get categorySubtitleCare => 'Nurseries, school tuition, canteens and care facilities';
+
+  @override
+  String get categorySubtitleInstallments => 'Short-term split purchases and Buy Now Pay Later';
+
+  @override
+  String get categorySubtitleInsurance => 'Vehicle, home, health, life and legal policies';
+
+  @override
+  String get categorySubtitleLeases => 'Real estate rent, leases and long-term rentals';
+
+  @override
+  String get categorySubtitleLoans => 'Mortgages, personal loans and bank debt';
+
+  @override
+  String get categorySubtitleSubscriptions =>
+      'Digital services, streaming, software, gyms and clubs';
+
+  @override
+  String get categorySubtitleTaxes => 'Periodic taxes, road tax, duties and professional fees';
+
+  @override
+  String get categorySubtitleUtilities => 'Energy supplies, water, telecom, broadband and condo';
 
   @override
   String get commonCancel => 'Cancel';
@@ -552,6 +601,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String failureStorage(String operation, String reason) {
     return 'Storage error during \"$operation\": $reason.';
   }
+
+  @override
+  String get failureSystemCategoryImmutable =>
+      'System pillar categories cannot be modified or deleted.';
 
   @override
   String failureUnexpected(String message) {

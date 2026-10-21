@@ -75,9 +75,9 @@ void main() {
         await tester.enterText(amountField, '85,00');
         await tester.pumpAndSettle();
 
-        // Select 'Fitness' primary category
-        await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Fitness'));
-        await tester.tap(find.widgetWithText(ChoiceChip, 'Fitness'));
+        // Select 'Abbonamenti' primary category
+        await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Abbonamenti'));
+        await tester.tap(find.widgetWithText(ChoiceChip, 'Abbonamenti'));
         await tester.pumpAndSettle();
 
         // Save expense via app bar check icon
@@ -99,7 +99,7 @@ void main() {
         await tester.tap(find.byIcon(Icons.pie_chart_outline_rounded));
         await tester.pumpAndSettle();
 
-        expect(find.text('Fitness'), findsWidgets);
+        expect(find.text('Abbonamenti'), findsWidgets);
         expect(find.text('100.0% del totale'), findsWidgets);
 
         // 7. Navigate back to Expenses, open details, pause and delete

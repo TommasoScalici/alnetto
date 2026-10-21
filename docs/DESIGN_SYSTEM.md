@@ -64,6 +64,20 @@ I breakpoint seguono le window size class di M3: **compact** (< 600dp), **medium
 - **Famiglia Tipografica**: *Plus Jakarta Sans* per tutte le varianti di testo.
 - **Visualizzazione degli Importi**: Per la resa visiva dei valori monetari, è obbligatorio l'uso delle cifre tabulari (`FontFeature.tabularFigures()`). Questo assicura che cifre diverse occupino lo stesso spazio orizzontale, evitando oscillazioni del layout e garantendo l'allineamento perfetto nelle colonne contabili.
 
+### 2.11 Visual delle Categorie (`AppCategoryVisuals`)
+Gli 8 pilastri di sistema utilizzano abbinamenti iconografici e cromatici armonizzati M3, con contrasto testuale certificato WCAG AA:
+
+| Pilastro | Icon Key | Material 3 Icon | Color Key | Tono Chiaro / Scuro |
+| :--- | :--- | :--- | :--- | :--- |
+| **Abbonamenti** | `subscriptions` | `Icons.subscriptions_rounded` | `indigo` | Deep Indigo / Lavender |
+| **Assicurazioni** | `health_and_safety` | `Icons.health_and_safety_rounded` | `rose` | Berry Rose / Soft Blush |
+| **Canoni** | `home` | `Icons.home_rounded` | `amber` | Rich Ochre / Warm Gold |
+| **Finanziamenti** | `account_balance` | `Icons.account_balance_rounded` | `blue` | Cobalt / Sky Blue |
+| **Rateizzazioni** | `shopping_bag` | `Icons.shopping_bag_rounded` | `purple` | Plum Violet / Orchid |
+| **Rette** | `school` | `Icons.school_rounded` | `teal` | Pine Teal / Aquamarine |
+| **Tributi** | `receipt_long` | `Icons.receipt_long_rounded` | `slate` | Slate Charcoal / Silver |
+| **Utenze** | `bolt` | `Icons.bolt_rounded` | `cyan` | Dark Cyan / Bright Cyan |
+
 ---
 
 ## 3. Componenti di Dominio Riutilizzabili

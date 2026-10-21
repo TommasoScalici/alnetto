@@ -33,6 +33,9 @@ class CategoryTagsSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final primaryChoices = availableCategories.any((c) => c.isSystem)
+        ? availableCategories.where((c) => c.isSystem).toList(growable: false)
+        : availableCategories;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -42,7 +45,7 @@ class CategoryTagsSelector extends StatelessWidget {
         Wrap(
           spacing: AppSpacing.xs,
           runSpacing: AppSpacing.xs,
-          children: availableCategories
+          children: primaryChoices
               .map((category) {
                 final isSelected = category.id == primaryCategoryId;
                 final visual = AppCategoryVisuals.of(

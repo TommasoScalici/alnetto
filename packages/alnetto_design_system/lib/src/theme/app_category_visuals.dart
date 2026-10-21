@@ -72,8 +72,11 @@ abstract final class AppCategoryIcons {
     if (iconKey == null) return defaultIcon;
 
     return switch (iconKey.trim().toLowerCase()) {
-      'home' || 'casa' => Icons.home_rounded,
-      'subscriptions' || 'subscription' || 'abbonamenti' => Icons.subscriptions_rounded,
+      'home' || 'casa' || 'canoni' || 'locazioni' || 'leases' => Icons.home_rounded,
+      'subscriptions' ||
+      'subscription' ||
+      'abbonamenti' ||
+      'abbonamento' => Icons.subscriptions_rounded,
       'directions_car' ||
       'car' ||
       'transport' ||
@@ -98,17 +101,35 @@ abstract final class AppCategoryIcons {
       'shield' ||
       'insurance' ||
       'assicurazione' ||
+      'assicurazioni' ||
       'health' ||
       'medical' ||
       'salute' => Icons.health_and_safety_rounded,
       'apartment' || 'building' || 'condominio' || 'affitto' || 'rent' => Icons.apartment_rounded,
       'smartphone' || 'phone' || 'mobile' || 'telefono' || 'telefonia' => Icons.smartphone_rounded,
       'tv' || 'streaming' || 'televisione' => Icons.tv_rounded,
-      'shopping_bag' || 'cart' || 'shopping' || 'spesa' => Icons.shopping_bag_rounded,
+      'shopping_bag' ||
+      'cart' ||
+      'shopping' ||
+      'spesa' ||
+      'rateizzazioni' ||
+      'rate' ||
+      'installments' => Icons.shopping_bag_rounded,
       'restaurant' || 'food' || 'dining' || 'ristorante' => Icons.restaurant_rounded,
       'play_circle' || 'music' || 'musica' || 'media' => Icons.play_circle_outline_rounded,
       'star' || 'favorite' || 'preferiti' => Icons.star_rounded,
-      'school' || 'education' || 'studio' || 'istruzione' => Icons.school_rounded,
+      'school' ||
+      'education' ||
+      'studio' ||
+      'istruzione' ||
+      'rette' ||
+      'care' => Icons.school_rounded,
+      'receipt_long' ||
+      'receipt' ||
+      'tributi' ||
+      'tasse' ||
+      'taxes' ||
+      'tax' => Icons.receipt_long_rounded,
       'flight' || 'travel' || 'viaggi' => Icons.flight_rounded,
       'pets' || 'animali' => Icons.pets_rounded,
       'work' || 'lavoro' => Icons.work_rounded,
@@ -135,6 +156,7 @@ abstract final class AppCategoryIcons {
     'play_circle',
     'star',
     'school',
+    'receipt_long',
     'flight',
     'pets',
     'work',
@@ -208,7 +230,7 @@ abstract final class AppCategoryColors {
         foreground: semantic.categoryTeal,
         container: semantic.categoryTealContainer,
       ),
-      _ => CategoryColorPair(
+      'slate' || 'gray' || 'grey' || _ => CategoryColorPair(
         foreground: isDark ? AppPalette.darkSecondary : AppPalette.lightSecondary,
         container: isDark ? AppPalette.darkSecondaryContainer : AppPalette.lightSecondaryContainer,
       ),

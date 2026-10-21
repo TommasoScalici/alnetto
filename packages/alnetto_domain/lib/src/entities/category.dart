@@ -1,3 +1,4 @@
+import 'package:alnetto_domain/src/entities/system_categories.dart';
 import 'package:alnetto_domain/src/ids/category_id.dart';
 import 'package:meta/meta.dart';
 
@@ -43,6 +44,9 @@ final class Category {
 
   /// Semantic color key (e.g. 'emerald', 'sky', 'rose').
   final String colorKey;
+
+  /// Returns `true` if this category belongs to the 8 canonical system pillar categories.
+  bool get isSystem => SystemCategories.isSystem(id);
 
   /// Creates a modified copy of this [Category].
   Category copyWith({CategoryId? id, String? name, String? iconKey, String? colorKey}) {

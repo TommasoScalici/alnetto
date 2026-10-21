@@ -30,6 +30,7 @@ extension AppFailureLocalizerX on AppLocalizations {
       EntityNotFoundFailure(:final entityType, :final id) => failureEntityNotFound(entityType, id),
       CategoryInUseFailure(:final expenseCount) =>
         expenseCount != null ? failureCategoryInUseWithCount(expenseCount) : failureCategoryInUse,
+      SystemCategoryImmutableFailure() => failureSystemCategoryImmutable,
       StorageFailure(:final operation, :final reason) => failureStorage(operation, reason),
       UnexpectedFailure(:final message) => failureUnexpected(message),
     };

@@ -256,6 +256,30 @@ final class CategoryInUseFailure extends AppFailure {
   String toString() => 'CategoryInUseFailure($debugMessage)';
 }
 
+/// Failure occurring when attempting to delete or mutate an immutable system pillar category.
+final class SystemCategoryImmutableFailure extends AppFailure {
+  const new({required this.categoryId});
+
+  final String categoryId;
+
+  @override
+  String get debugMessage =>
+      'Category "$categoryId" is an immutable system pillar and cannot be modified or deleted.';
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SystemCategoryImmutableFailure &&
+          runtimeType == other.runtimeType &&
+          categoryId == other.categoryId;
+
+  @override
+  int get hashCode => Object.hash(categoryId, 'SystemCategoryImmutableFailure');
+
+  @override
+  String toString() => 'SystemCategoryImmutableFailure($debugMessage)';
+}
+
 /// Failure occurring when a local persistence or SQLite/Drift operation fails.
 final class StorageFailure extends AppFailure {
   const new({required this.operation, required this.reason, this.cause});

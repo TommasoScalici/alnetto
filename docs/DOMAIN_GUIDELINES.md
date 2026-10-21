@@ -97,4 +97,44 @@ Le interfacce di repository (`CategoryRepository`, `BudgetRepository`, `ExpenseR
 - **Ordinamento Deterministico**: Tutte le letture di collezioni restituiscono liste ordinate in modo stabile e predicibile (es. per titolo o nome ascendente con spareggio per ID).
 - **Confinamento degli Errori**: Nessuna eccezione tecnica a basso livello (es. `SqliteException`) può attraversare i confini del repository; tutti gli errori sono mappati sistematicamente in tipi della gerarchia algebrica `sealed class AppFailure`.
 
+---
+
+## 7. Tassonomia delle Spese: Il Modello a 8 Pilastri (HOW vs WHAT)
+
+La classificazione delle spese in AlNetto si fonda sulla rigorosa separazione ortogonale tra la **natura contrattuale/finanziaria** del flusso di cassa (il **"COME"**) e il suo **ambito tematico** (il **"COSA"**).
+
+```text
+Spesa Ricorrente
+ ├── Categoria Primaria (HOW - 100% Partizione Matematica)
+ │    └── Uno degli 8 Pilastri di Sistema Immutabili
+ └── Categorie Secondarie / Tag (WHAT - Esposizione Trasversale)
+      └── 0..N Tag Tematici Personalizzabili dall'Utente
+```
+
+### 7.1 Categoria Primaria: Il "COME" (Veicolo Finanziario)
+La categoria primaria definisce il rapporto contrattuale o il veicolo economico con cui il denaro esce.
+- **Partizione Matematica al 100%**: Ogni spesa ha esattamente una categoria primaria. La somma delle quote delle categorie primarie coincide esattamente con il totale complessivo delle uscite (`sum(share) == total`).
+- **Immutabilità di Sistema**: Le categorie primarie sono esclusivamente gli **8 Pilastri di Sistema**. Sono pre-seedate, non modificabili e non eliminabili dall'utente.
+- **Divieto di Nomi Composti**: Ogni pilastro ha un nome rigorosamente atomico (es. *Canoni*, non *"Canoni & Noleggi"*; *Tributi*, non *"Tasse & Tributi"*).
+
+### 7.2 Iscrizione degli 8 Pilastri di Sistema
+Tutti gli 8 pilastri sono memorizzati e presentati in **ordine alfabetico assoluto**:
+
+| # | Nome Italiano | Nome Inglese | Identificatore | Icon Key | Color Key | Descrizione / Ambito Applicativo |
+| :-: | :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | **Abbonamenti** | Subscriptions | `cat-subscriptions` | `subscriptions` | `indigo` | Servizi digitali, streaming, software, palestre e club |
+| 2 | **Assicurazioni** | Insurance | `cat-insurance` | `health_and_safety` | `rose` | Polizze per veicoli, casa, salute, vita e tutela legale |
+| 3 | **Canoni** | Leases | `cat-leases` | `home` | `amber` | Affitti di immobili, locazioni e noleggi a lungo termine |
+| 4 | **Finanziamenti** | Loans | `cat-loans` | `account_balance` | `blue` | Mutui ipotecari, prestiti personali e debiti bancari |
+| 5 | **Rateizzazioni** | Installments | `cat-installments` | `shopping_bag` | `purple` | Acquisti dilazionati a rate brevi e Buy Now Pay Later |
+| 6 | **Rette** | Tuition & Care | `cat-care` | `school` | `teal` | Asili nido, rette scolastiche, mense e strutture di cura/RSA |
+| 7 | **Tributi** | Taxes | `cat-taxes` | `receipt_long` | `slate` | Tasse periodiche, bollo auto, imposte e quote ordini/albi |
+| 8 | **Utenze** | Utilities | `cat-utilities` | `bolt` | `cyan` | Forniture energetiche, acqua, telefonia, fibra e condominio |
+
+### 7.3 Categorie Secondarie: Il "COSA" (Ambito Tematico)
+Le categorie secondarie rappresentano i tag tematici di appartenenza della spesa (es. *Casa*, *Auto*, *Famiglia*, *Lavoro*, *Tech*, *Salute*, *Hobby*):
+- **Personalizzazione Libera**: L'utente può creare, rinominare, cambiare icona/colore ed eliminare liberamente le categorie secondarie (tag).
+- **Esposizione Multi-dimensionale**: Una spesa può avere zero, uno o più tag secondari.
+- **Protezione da Integrità Referenziale**: L'eliminazione di un tag secondario associato a spese richiede il disaccoppiamento preventivo (`CategoryInUseFailure`).
+
 
