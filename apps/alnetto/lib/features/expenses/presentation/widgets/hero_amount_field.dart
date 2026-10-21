@@ -1,5 +1,6 @@
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
+import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter/material.dart';
 
 /// Material 3 hero input container for the expense monetary amount with quick presets.
@@ -9,12 +10,16 @@ class HeroAmountField extends StatelessWidget {
     required this.controller,
     required this.onChanged,
     required this.onPresetSelected,
+    this.currency = Currency.eur,
     this.errorText,
     super.key,
   });
 
   /// The text editing controller driving the amount string.
   final TextEditingController controller;
+
+  /// The currency associated with this amount input.
+  final Currency currency;
 
   /// Callback when user types in the amount field.
   final ValueChanged<String> onChanged;
@@ -65,7 +70,7 @@ class HeroAmountField extends StatelessWidget {
                 textBaseline: TextBaseline.alphabetic,
                 children: [
                   Text(
-                    '€',
+                    currency.symbol,
                     style: textTheme.headlineLarge?.copyWith(
                       color: colorScheme.primary,
                       fontWeight: FontWeight.bold,
@@ -117,7 +122,7 @@ class HeroAmountField extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(right: AppSpacing.xs),
                   child: ActionChip(
-                    label: Text('€ $preset'),
+                    label: Text('${currency.symbol} $preset'),
                     labelStyle: textTheme.labelSmall?.copyWith(
                       fontWeight: FontWeight.w600,
                       fontFeatures: const [FontFeature.tabularFigures()],

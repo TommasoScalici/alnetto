@@ -8,6 +8,7 @@ import 'package:alnetto/features/settings/presentation/widgets/budget_editor_dia
 import 'package:alnetto/features/settings/presentation/widgets/settings_cards.dart';
 import 'package:alnetto/features/settings/presentation/widgets/settings_data_backup_card.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
+import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -20,6 +21,7 @@ class SettingsScreen extends ConsumerWidget {
     await BudgetEditorDialog.show(
       context,
       currentBudget: state.currentBudget?.monthlyLimit,
+      currency: state.currentBudget?.monthlyLimit.currency ?? Currency.eur,
       onSave: (limit) => ref.read(settingsControllerProvider.notifier).saveBudget(limit),
       onDelete: state.hasBudget ? () => _confirmDeleteBudget(context, ref) : null,
     );

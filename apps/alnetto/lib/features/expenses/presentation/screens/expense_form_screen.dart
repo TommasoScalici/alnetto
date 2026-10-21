@@ -111,6 +111,7 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
                 children: [
                   HeroAmountField(
                     controller: _amountController,
+                    currency: formState.currency,
                     onChanged: (val) {
                       notifier.setAmountText(val);
                       if (_showValidationErrors) {

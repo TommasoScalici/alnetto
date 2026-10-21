@@ -264,7 +264,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dashboardSetBudgetAction => 'Imposta budget';
 
   @override
-  String get dashboardSetBudgetAmountLabel => 'Importo budget mensile (€)';
+  String get dashboardSetBudgetAmountLabel => 'Importo budget mensile';
 
   @override
   String get dashboardSetBudgetCancelAction => 'Annulla';

@@ -45,6 +45,9 @@ class DashboardScreen extends ConsumerWidget {
                 onSetBudgetPressed: () => DashboardBudgetDialog.show(
                   context,
                   currentBudget: state.activeBudget?.monthlyLimit,
+                  currency:
+                      state.activeBudget?.monthlyLimit.currency ??
+                      state.totalMonthlyExpenses.currency,
                   onSave: (limit) =>
                       ref.read(dashboardControllerProvider.notifier).setBudget(limit),
                 ),

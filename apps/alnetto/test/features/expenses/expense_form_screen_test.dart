@@ -196,6 +196,30 @@ void main() {
       expect(tester.widget<TextField>(amountField).controller?.text, equals('29,90'));
     });
 
+    testWidgets('inherits currency from active expense and displays dynamic symbol', (
+      tester,
+    ) async {
+      final usdExpense = Expense(
+        id: const ExpenseId.fromTrusted('exp-icloud-usd'),
+        title: 'iCloud 2TB',
+        amount: const Money.fromCents(999, Currency.usd),
+        recurrence: const Monthly.fromTrusted(1),
+        categoryIds: [SystemCategories.subscriptions.id],
+        startDate: DateTime(2026, 1, 15),
+      );
+      await store.expenses.saveExpense(usdExpense);
+
+      await tester.pumpAlNetto(
+        store: store,
+        clock: fakeClock,
+        child: const ExpenseFormScreen(expenseId: 'exp-icloud-usd'),
+      );
+
+      // Verify USD symbol '$' is displayed instead of '€'
+      expect(find.text(r'$'), findsOneWidget);
+      expect(find.text(r'$ 9,99'), findsOneWidget);
+    });
+
     testWidgets('supports 200% text scale without overflow', (tester) async {
       tester.platformDispatcher.textScaleFactorTestValue = 2.0;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);

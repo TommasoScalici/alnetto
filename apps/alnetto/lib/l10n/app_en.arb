@@ -346,7 +346,7 @@
   "@dashboardSetBudgetAction": {
     "description": "Action button to open monthly budget setup modal"
   },
-  "dashboardSetBudgetAmountLabel": "Monthly budget amount (€)",
+  "dashboardSetBudgetAmountLabel": "Monthly budget amount",
   "@dashboardSetBudgetAmountLabel": {
     "description": "Text field label for monthly budget amount"
   },

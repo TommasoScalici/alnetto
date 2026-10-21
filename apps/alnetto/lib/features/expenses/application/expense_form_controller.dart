@@ -16,6 +16,7 @@ class ExpenseFormController extends _$ExpenseFormController {
   Future<ExpenseFormState> build(String? expenseId) async {
     final categoryRepo = ref.watch(categoryRepositoryProvider);
     final expenseRepo = ref.watch(expenseRepositoryProvider);
+    final budgetRepo = ref.watch(budgetRepositoryProvider);
     final clock = ref.watch(clockProvider);
 
     final categories = await categoryRepo.getCategories();
@@ -30,6 +31,7 @@ class ExpenseFormController extends _$ExpenseFormController {
         expenseId: expenseId,
         title: expense.title,
         amountText: CurrencyFormatter.format(expense.amount, includeSymbol: false),
+        currency: expense.amount.currency,
         recurrence: expense.recurrence,
         primaryCategoryId: expense.primaryCategory,
         secondaryCategoryIds: expense.secondaryCategories.toSet(),
@@ -42,16 +44,27 @@ class ExpenseFormController extends _$ExpenseFormController {
     }
 
     final today = CalendarUtils.dateOnly(clock.now());
+    final activeBudget = await budgetRepo.getCurrentBudget();
+    final currency = activeBudget?.monthlyLimit.currency ?? Currency.eur;
+
     return ExpenseFormState(
       expenseId: null,
       title: '',
       amountText: '',
+      currency: currency,
       recurrence: Monthly(today.day),
       primaryCategoryId: categories.isNotEmpty ? categories.first.id : null,
       secondaryCategoryIds: const {},
       startDate: today,
       availableCategories: categories,
     );
+  }
+
+  /// Updates the expense currency.
+  void setCurrency(Currency currency) {
+    final current = state.asData?.value;
+    if (current == null) return;
+    state = AsyncData(current.copyWith(currency: currency));
   }
 
   /// Updates the expense title.

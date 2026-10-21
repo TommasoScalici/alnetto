@@ -528,7 +528,7 @@ abstract class AppLocalizations {
   /// Etichetta del campo di testo per l'importo del budget
   ///
   /// In it, this message translates to:
-  /// **'Importo budget mensile (€)'**
+  /// **'Importo budget mensile'**
   String get dashboardSetBudgetAmountLabel;
 
   /// Pulsante per chiudere il dialogo del budget senza salvare

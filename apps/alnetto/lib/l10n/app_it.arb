@@ -346,7 +346,7 @@
   "@dashboardSetBudgetAction": {
     "description": "Pulsante di azione per aprire la finestra di impostazione del budget"
   },
-  "dashboardSetBudgetAmountLabel": "Importo budget mensile (€)",
+  "dashboardSetBudgetAmountLabel": "Importo budget mensile",
   "@dashboardSetBudgetAmountLabel": {
     "description": "Etichetta del campo di testo per l'importo del budget"
   },
