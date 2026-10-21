@@ -1144,6 +1144,34 @@
   "@notFoundTitle": {
     "description": "Titolo visualizzato nella schermata 404 pagina non trovata"
   },
+  "settingsAccountGoogleSyncAction": "Collega Account Google",
+  "@settingsAccountGoogleSyncAction": {
+    "description": "Pulsante per collegare l'account Google e sincronizzare i dati su cloud"
+  },
+  "settingsAccountGoogleSyncTooltip": "La sincronizzazione cloud sarà disponibile nei prossimi aggiornamenti.",
+  "@settingsAccountGoogleSyncTooltip": {
+    "description": "Messaggio informativo sul pulsante di sincronizzazione Google in arrivo"
+  },
+  "settingsAccountGuestSubtitle": "I tuoi dati sono salvati esclusivamente su questo dispositivo.",
+  "@settingsAccountGuestSubtitle": {
+    "description": "Descrizione dello stato di archiviazione locale per l'account ospite"
+  },
+  "settingsAccountGuestTitle": "Accesso come Ospite",
+  "@settingsAccountGuestTitle": {
+    "description": "Titolo dello stato dell'account per l'utente ospite offline"
+  },
+  "settingsAccountSignOutAction": "Disconnetti",
+  "@settingsAccountSignOutAction": {
+    "description": "Pulsante per effettuare la disconnessione dalla sessione corrente"
+  },
+  "settingsAccountSignOutConfirmMessage": "I tuoi dati locali rimarranno salvati sul dispositivo. Potrai accedere nuovamente in qualsiasi momento.",
+  "@settingsAccountSignOutConfirmMessage": {
+    "description": "Messaggio rassicurante nel dialogo di conferma della disconnessione"
+  },
+  "settingsAccountSignOutConfirmTitle": "Conferma disconnessione",
+  "@settingsAccountSignOutConfirmTitle": {
+    "description": "Titolo del dialogo di conferma disconnessione"
+  },
   "settingsBudgetConfigured": "Budget attivo: {amount}/mese",
   "@settingsBudgetConfigured": {
     "description": "Stato del budget impostato nelle impostazioni",
@@ -1275,6 +1303,10 @@
   "settingsSectionAbout": "Informazioni",
   "@settingsSectionAbout": {
     "description": "Intestazione della sezione informazioni nelle impostazioni"
+  },
+  "settingsSectionAccount": "Account & Sessione",
+  "@settingsSectionAccount": {
+    "description": "Intestazione della sezione account e stato della sessione utente nelle impostazioni"
   },
   "settingsSectionBudget": "Budget mensile",
   "@settingsSectionBudget": {

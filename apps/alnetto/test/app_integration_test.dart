@@ -1,5 +1,7 @@
 import 'package:alnetto/app/bootstrap.dart';
 import 'package:alnetto/app/providers.dart';
+import 'package:alnetto/features/auth/application/auth_controller.dart';
+import 'package:alnetto/features/auth/domain/auth_state.dart';
 import 'package:alnetto/main.dart';
 import 'package:alnetto_data/alnetto_data.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
@@ -29,6 +31,9 @@ void main() {
         overrides: [
           clockProvider.overrideWithValue(fakeClock),
           dataStoreProvider.overrideWithValue(inMemoryStore),
+          initialAuthStateProvider.overrideWithValue(
+            const AuthenticatedAuthState(user: GuestAuthUser()),
+          ),
         ],
       );
       addTearDown(container.dispose);

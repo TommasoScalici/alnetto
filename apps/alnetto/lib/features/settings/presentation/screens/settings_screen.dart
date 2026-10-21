@@ -1,10 +1,12 @@
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/app/router/app_routes.dart';
+import 'package:alnetto/features/auth/application/auth_controller.dart';
 import 'package:alnetto/features/settings/application/data_backup_service.dart';
 import 'package:alnetto/features/settings/application/settings_controller.dart';
 import 'package:alnetto/features/settings/application/settings_state.dart';
 import 'package:alnetto/features/settings/presentation/widgets/backup_dialogs.dart';
 import 'package:alnetto/features/settings/presentation/widgets/budget_editor_dialog.dart';
+import 'package:alnetto/features/settings/presentation/widgets/settings_account_card.dart';
 import 'package:alnetto/features/settings/presentation/widgets/settings_cards.dart';
 import 'package:alnetto/features/settings/presentation/widgets/settings_data_backup_card.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
@@ -151,6 +153,12 @@ class SettingsScreen extends ConsumerWidget {
               SettingsDataBackupCard(
                 onExportPressed: () => _handleExport(context, ref),
                 onImportPressed: () => _handleImport(context, ref),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              AnSectionHeader(title: l10n.settingsSectionAccount),
+              const SizedBox(height: AppSpacing.sm),
+              SettingsAccountCard(
+                onSignOut: () => ref.read(authControllerProvider.notifier).signOut(),
               ),
               const SizedBox(height: AppSpacing.lg),
               AnSectionHeader(title: l10n.settingsSectionAbout),

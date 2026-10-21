@@ -1449,6 +1449,48 @@ abstract class AppLocalizations {
   /// **'Pagina non trovata'**
   String get notFoundTitle;
 
+  /// Pulsante per collegare l'account Google e sincronizzare i dati su cloud
+  ///
+  /// In it, this message translates to:
+  /// **'Collega Account Google'**
+  String get settingsAccountGoogleSyncAction;
+
+  /// Messaggio informativo sul pulsante di sincronizzazione Google in arrivo
+  ///
+  /// In it, this message translates to:
+  /// **'La sincronizzazione cloud sarà disponibile nei prossimi aggiornamenti.'**
+  String get settingsAccountGoogleSyncTooltip;
+
+  /// Descrizione dello stato di archiviazione locale per l'account ospite
+  ///
+  /// In it, this message translates to:
+  /// **'I tuoi dati sono salvati esclusivamente su questo dispositivo.'**
+  String get settingsAccountGuestSubtitle;
+
+  /// Titolo dello stato dell'account per l'utente ospite offline
+  ///
+  /// In it, this message translates to:
+  /// **'Accesso come Ospite'**
+  String get settingsAccountGuestTitle;
+
+  /// Pulsante per effettuare la disconnessione dalla sessione corrente
+  ///
+  /// In it, this message translates to:
+  /// **'Disconnetti'**
+  String get settingsAccountSignOutAction;
+
+  /// Messaggio rassicurante nel dialogo di conferma della disconnessione
+  ///
+  /// In it, this message translates to:
+  /// **'I tuoi dati locali rimarranno salvati sul dispositivo. Potrai accedere nuovamente in qualsiasi momento.'**
+  String get settingsAccountSignOutConfirmMessage;
+
+  /// Titolo del dialogo di conferma disconnessione
+  ///
+  /// In it, this message translates to:
+  /// **'Conferma disconnessione'**
+  String get settingsAccountSignOutConfirmTitle;
+
   /// Stato del budget impostato nelle impostazioni
   ///
   /// In it, this message translates to:
@@ -1604,6 +1646,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Informazioni'**
   String get settingsSectionAbout;
+
+  /// Intestazione della sezione account e stato della sessione utente nelle impostazioni
+  ///
+  /// In it, this message translates to:
+  /// **'Account & Sessione'**
+  String get settingsSectionAccount;
 
   /// Intestazione della sezione budget nelle impostazioni
   ///

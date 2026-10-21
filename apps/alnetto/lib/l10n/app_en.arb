@@ -1144,6 +1144,34 @@
   "@notFoundTitle": {
     "description": "Title displayed on 404 page not found screen"
   },
+  "settingsAccountGoogleSyncAction": "Link Google Account",
+  "@settingsAccountGoogleSyncAction": {
+    "description": "Button to link Google account and synchronize data to cloud"
+  },
+  "settingsAccountGoogleSyncTooltip": "Cloud synchronization will be available in upcoming updates.",
+  "@settingsAccountGoogleSyncTooltip": {
+    "description": "Informational tooltip on upcoming Google synchronization button"
+  },
+  "settingsAccountGuestSubtitle": "Your data is saved exclusively on this device.",
+  "@settingsAccountGuestSubtitle": {
+    "description": "Description of local storage status for guest account"
+  },
+  "settingsAccountGuestTitle": "Guest Access",
+  "@settingsAccountGuestTitle": {
+    "description": "Title of account status for offline guest user"
+  },
+  "settingsAccountSignOutAction": "Sign out",
+  "@settingsAccountSignOutAction": {
+    "description": "Button to sign out of the current session"
+  },
+  "settingsAccountSignOutConfirmMessage": "Your local data will remain saved on this device. You can sign in again at any time.",
+  "@settingsAccountSignOutConfirmMessage": {
+    "description": "Reassuring message in sign out confirmation dialog"
+  },
+  "settingsAccountSignOutConfirmTitle": "Confirm sign out",
+  "@settingsAccountSignOutConfirmTitle": {
+    "description": "Title of sign out confirmation dialog"
+  },
   "settingsBudgetConfigured": "Active budget: {amount}/month",
   "@settingsBudgetConfigured": {
     "description": "Active budget status shown in settings",
@@ -1275,6 +1303,10 @@
   "settingsSectionAbout": "About",
   "@settingsSectionAbout": {
     "description": "Header of the about section in settings"
+  },
+  "settingsSectionAccount": "Account & Session",
+  "@settingsSectionAccount": {
+    "description": "Header of account and user session section in settings"
   },
   "settingsSectionBudget": "Monthly budget",
   "@settingsSectionBudget": {

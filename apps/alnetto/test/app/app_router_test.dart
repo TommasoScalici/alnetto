@@ -2,10 +2,13 @@ import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/app/router/app_router.dart';
 import 'package:alnetto/app/router/not_found_screen.dart';
 import 'package:alnetto/features/analytics/presentation/screens/analytics_screen.dart';
+import 'package:alnetto/features/auth/application/auth_controller.dart';
+import 'package:alnetto/features/auth/domain/auth_state.dart';
 import 'package:alnetto/features/dashboard/presentation/screens/dashboard_screen.dart';
 import 'package:alnetto/features/expenses/presentation/screens/expense_detail_screen.dart';
 import 'package:alnetto/features/expenses/presentation/screens/expense_form_screen.dart';
 import 'package:alnetto/features/expenses/presentation/screens/expenses_screen.dart';
+import 'package:alnetto/features/onboarding/presentation/screens/welcome_screen.dart';
 import 'package:alnetto/features/settings/presentation/screens/categories_screen.dart';
 import 'package:alnetto/features/settings/presentation/screens/settings_screen.dart';
 import 'package:alnetto/main.dart';
@@ -42,6 +45,33 @@ void main() {
       expect(find.byType(DashboardScreen), findsOneWidget);
       expect(find.text('Dashboard'), findsWidgets);
       expect(find.byType(NavigationBar), findsOneWidget);
+    });
+
+    testWidgets('unauthenticated session redirects to /welcome and renders WelcomeScreen', (
+      tester,
+    ) async {
+      await tester.pumpAlNetto(
+        store: inMemoryStore,
+        initialAuthState: const UnauthenticatedAuthState(),
+      );
+
+      expect(find.byType(WelcomeScreen), findsOneWidget);
+      expect(find.text('Spese Fisse & Rate'), findsOneWidget);
+      expect(find.text('Accedi come Ospite'), findsOneWidget);
+    });
+
+    testWidgets('guest login on WelcomeScreen transitions to /dashboard', (tester) async {
+      await tester.pumpAlNetto(
+        store: inMemoryStore,
+        initialAuthState: const UnauthenticatedAuthState(),
+      );
+
+      expect(find.byType(WelcomeScreen), findsOneWidget);
+
+      await tester.tap(find.text('Accedi come Ospite'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(DashboardScreen), findsOneWidget);
     });
 
     testWidgets('switches branches via bottom NavigationBar', (tester) async {
@@ -86,7 +116,12 @@ void main() {
 
     testWidgets('navigates to Expense sub-routes: new, detail and edit', (tester) async {
       final container = ProviderContainer(
-        overrides: [dataStoreProvider.overrideWithValue(inMemoryStore)],
+        overrides: [
+          dataStoreProvider.overrideWithValue(inMemoryStore),
+          initialAuthStateProvider.overrideWithValue(
+            const AuthenticatedAuthState(user: GuestAuthUser()),
+          ),
+        ],
       );
       addTearDown(container.dispose);
 
@@ -123,7 +158,12 @@ void main() {
 
     testWidgets('renders NotFoundScreen on invalid route and returns to Dashboard', (tester) async {
       final container = ProviderContainer(
-        overrides: [dataStoreProvider.overrideWithValue(inMemoryStore)],
+        overrides: [
+          dataStoreProvider.overrideWithValue(inMemoryStore),
+          initialAuthStateProvider.overrideWithValue(
+            const AuthenticatedAuthState(user: GuestAuthUser()),
+          ),
+        ],
       );
       addTearDown(container.dispose);
 

@@ -818,6 +818,30 @@ class AppLocalizationsIt extends AppLocalizations {
   String get notFoundTitle => 'Pagina non trovata';
 
   @override
+  String get settingsAccountGoogleSyncAction => 'Collega Account Google';
+
+  @override
+  String get settingsAccountGoogleSyncTooltip =>
+      'La sincronizzazione cloud sarà disponibile nei prossimi aggiornamenti.';
+
+  @override
+  String get settingsAccountGuestSubtitle =>
+      'I tuoi dati sono salvati esclusivamente su questo dispositivo.';
+
+  @override
+  String get settingsAccountGuestTitle => 'Accesso come Ospite';
+
+  @override
+  String get settingsAccountSignOutAction => 'Disconnetti';
+
+  @override
+  String get settingsAccountSignOutConfirmMessage =>
+      'I tuoi dati locali rimarranno salvati sul dispositivo. Potrai accedere nuovamente in qualsiasi momento.';
+
+  @override
+  String get settingsAccountSignOutConfirmTitle => 'Conferma disconnessione';
+
+  @override
   String settingsBudgetConfigured(String amount) {
     return 'Budget attivo: $amount/mese';
   }
@@ -923,6 +947,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsSectionAbout => 'Informazioni';
+
+  @override
+  String get settingsSectionAccount => 'Account & Sessione';
 
   @override
   String get settingsSectionBudget => 'Budget mensile';
