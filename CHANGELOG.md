@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.8.0](https://github.com/TommasoScalici/alnetto/compare/alnetto-v1.7.0...alnetto-v1.8.0) (2026-10-21)
+
+
+### Features
+
+* add update-whatsnew skill and validation CLI tool ([#17](https://github.com/TommasoScalici/alnetto/issues/17)) ([6806999](https://github.com/TommasoScalici/alnetto/commit/6806999f59b8b523b2cf62782c5c4cd919805ed4))
+* **domain, ui:** introduce 8 immutable system pillar categories ([#15](https://github.com/TommasoScalici/alnetto/issues/15)) ([f03f7bb](https://github.com/TommasoScalici/alnetto/commit/f03f7bb0f985ea8c5452f186bd61a2af3d4fac90))
+
 ## [1.7.0](https://github.com/TommasoScalici/alnetto/compare/alnetto-v1.6.0...alnetto-v1.7.0) (2026-10-20)
 
 
