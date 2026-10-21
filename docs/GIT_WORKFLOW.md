@@ -56,6 +56,7 @@ La generazione delle versioni, l'aggiornamento del file `CHANGELOG.md` e la crea
 Il merge di una Release PR (e il conseguente nuovo tag di release) innesca una workflow dedicata per il deployment sullo store Google Play, tramite le Google Play Developer API.
 
 1. **Trigger**: Creazione di un nuovo tag o GitHub Release.
-2. **Firma Eseguibile**: Compilazione dell'Android App Bundle (`.aab`) usando il Keystore protetto memorizzato in GitHub Secrets.
-3. **Distribuzione (Fastlane o Plugin GHA)**: L'artefatto `.aab` viene automaticamente pubblicato sulla traccia **Internal Testing** del Google Play Console.
-4. **Promozione**: La promozione da Internal a Alpha/Beta/Prod avverrà inizialmente in modo manuale dalla Play Console, per avere un controllo rigido della QA prima della distribuzione agli utenti reali.
+2. **Note di Rilascio (What's New)**: I file in `apps/alnetto/distribution/whatsnew/` (`whatsnew-it-IT` e `whatsnew-en-US`) descrivono le novità per gli utenti (limite rigido: max 500 caratteri). Possono essere aggiornati rapidamente con la skill assistente `update-whatsnew` e convalidati tramite `dart run tool/whatsnew_tool.dart validate`.
+3. **Firma Eseguibile**: Compilazione dell'Android App Bundle (`.aab`) usando il Keystore protetto memorizzato in GitHub Secrets.
+4. **Distribuzione (Fastlane o Plugin GHA)**: L'artefatto `.aab` viene automaticamente pubblicato sulla traccia **Internal Testing** del Google Play Console.
+5. **Promozione**: La promozione da Internal a Alpha/Beta/Prod avverrà inizialmente in modo manuale dalla Play Console, per avere un controllo rigido della QA prima della distribuzione agli utenti reali.
