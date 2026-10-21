@@ -1,5 +1,8 @@
 import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_budget_dialog.dart';
+import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_insight_banner.dart';
+import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_month_capsule.dart';
 import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_summary_card.dart';
+import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_summary_kpis.dart';
 import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_upcoming_list.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
@@ -34,10 +37,12 @@ void main() {
         ),
       );
 
-      expect(find.text('Totale uscite fisse mensili'), findsOneWidget);
-      expect(find.text('Già addebitati'), findsOneWidget);
-      expect(find.text('Ancora da addebitare'), findsOneWidget);
-      expect(find.text('Nessun budget impostato'), findsOneWidget);
+      expect(find.text('USCITE FISSE PROGRAMMATE'), findsOneWidget);
+      expect(find.byType(DashboardNetMarginKpi), findsOneWidget);
+      expect(find.byType(DashboardBudgetStatusKpi), findsOneWidget);
+      expect(find.text('Margine netto'), findsOneWidget);
+      expect(find.textContaining('da addebitare'), findsOneWidget);
+      expect(find.text('Completamento addebiti questo mese'), findsOneWidget);
       expect(find.text('Imposta budget'), findsOneWidget);
     });
 
@@ -57,7 +62,9 @@ void main() {
       expect(tapped, isTrue);
     });
 
-    testWidgets('renders AnBudgetGauge when budget and budgetStatus are provided', (tester) async {
+    testWidgets('renders KPIs and progress when budget and budgetStatus are provided', (
+      tester,
+    ) async {
       final budget = Budget(
         id: const BudgetId.fromTrusted('bgt-test'),
         monthlyLimit: const Money.fromCents(100000),
@@ -78,9 +85,55 @@ void main() {
         ),
       );
 
-      expect(find.byType(AnBudgetGauge), findsOneWidget);
+      expect(find.byType(DashboardNetMarginKpi), findsOneWidget);
+      expect(find.byType(DashboardBudgetStatusKpi), findsOneWidget);
       expect(find.text('Budget mensile'), findsOneWidget);
-      expect(find.text('Nessun budget impostato'), findsNothing);
+      expect(find.text('Sotto controllo (65%)'), findsOneWidget);
+      expect(find.textContaining('disponibili'), findsOneWidget);
+    });
+  });
+
+  group('DashboardMonthCapsule', () {
+    testWidgets('renders month and triggers navigation callbacks', (tester) async {
+      var prevTapped = false;
+      var nextTapped = false;
+      var resetTapped = false;
+
+      await tester.pumpAlNetto(
+        child: DashboardMonthCapsule(
+          referenceDate: DateTime(2026, 10, 15),
+          isCurrentMonth: false,
+          onPreviousMonth: () => prevTapped = true,
+          onNextMonth: () => nextTapped = true,
+          onResetToCurrentMonth: () => resetTapped = true,
+        ),
+      );
+
+      expect(find.textContaining('Ottobre 2026'), findsOneWidget);
+
+      await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded));
+      expect(prevTapped, isTrue);
+
+      await tester.tap(find.byIcon(Icons.arrow_forward_ios_rounded));
+      expect(nextTapped, isTrue);
+
+      await tester.tap(find.byIcon(Icons.restart_alt_rounded));
+      expect(resetTapped, isTrue);
+    });
+  });
+
+  group('DashboardInsightBanner', () {
+    testWidgets('renders empty notice when no expenses exist', (tester) async {
+      await tester.pumpAlNetto(
+        child: DashboardInsightBanner(
+          upcomingExpenses: const [],
+          referenceDate: DateTime(2026, 10, 15),
+          hasExpenses: false,
+        ),
+      );
+
+      expect(find.text('Nessuna spesa fissa attiva al momento'), findsOneWidget);
+      expect(find.text('Aggiungi la tua prima spesa per monitorare le scadenze.'), findsOneWidget);
     });
   });
 

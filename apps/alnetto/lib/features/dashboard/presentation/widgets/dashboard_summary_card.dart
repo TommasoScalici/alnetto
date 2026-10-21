@@ -1,9 +1,10 @@
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
+import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_summary_kpis.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter/material.dart';
 
-/// Material 3 summary card displaying monthly recurring total, debit breakdown, and budget health.
+/// Material 3 summary hero card displaying monthly commitments, budget KPIs, and debit progress.
 class DashboardSummaryCard extends StatelessWidget {
   /// Creates a [DashboardSummaryCard].
   const DashboardSummaryCard({
@@ -19,10 +20,10 @@ class DashboardSummaryCard extends StatelessWidget {
   /// Total monthly normalized expense commitment.
   final Money totalMonthlyExpenses;
 
-  /// Amount already debited in the current month on or prior to the reference date.
+  /// Amount already debited in the evaluated month on or prior to the reference date.
   final Money debitedThisMonth;
 
-  /// Amount pending debit in the current month after the reference date.
+  /// Amount pending debit in the evaluated month after the reference date.
   final Money remainingThisMonth;
 
   /// Currently configured monthly budget, or `null` if none is configured.
@@ -51,30 +52,75 @@ class DashboardSummaryCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              l10n.dashboardMonthlyTotalLabel,
-              style: textTheme.labelLarge?.copyWith(color: colorScheme.onSurfaceVariant),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.dashboardScheduledFixedExpensesTitle.toUpperCase(),
+                        style: textTheme.labelSmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                          letterSpacing: 0.8,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xxs),
+                      AnAmountText(
+                        amount: totalMonthlyExpenses,
+                        suffixLabel: l10n.dashboardPeriodSuffixMonthly,
+                        emphasizeIntegerPart: true,
+                        style: textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
+                      ),
+                    ],
+                  ),
+                ),
+                Container(
+                  width: AppSpacing.badgeLg,
+                  height: AppSpacing.badgeLg,
+                  decoration: BoxDecoration(
+                    color: colorScheme.primaryContainer,
+                    borderRadius: const BorderRadius.all(AppRadii.radiusMd),
+                  ),
+                  alignment: Alignment.center,
+                  child: Icon(
+                    Icons.receipt_long_rounded,
+                    color: colorScheme.onPrimaryContainer,
+                    size: AppSpacing.iconMd,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: AppSpacing.xs),
-            AnAmountText(
-              amount: totalMonthlyExpenses,
-              emphasizeIntegerPart: true,
-              style: textTheme.headlineLarge,
+            const SizedBox(height: AppSpacing.md),
+            Row(
+              children: [
+                Expanded(
+                  child: DashboardNetMarginKpi(
+                    totalExpenses: totalMonthlyExpenses,
+                    activeBudget: activeBudget,
+                    remainingThisMonth: remainingThisMonth,
+                    onSetBudgetPressed: onSetBudgetPressed,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: DashboardBudgetStatusKpi(
+                    budgetStatus: budgetStatus,
+                    activeBudget: activeBudget,
+                    totalExpenses: totalMonthlyExpenses,
+                    onSetBudgetPressed: onSetBudgetPressed,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: AppSpacing.lg),
-            _BreakdownRow(
+            const SizedBox(height: AppSpacing.md),
+            _DebitsProgressBar(
+              totalMonthlyExpenses: totalMonthlyExpenses,
               debitedThisMonth: debitedThisMonth,
-              remainingThisMonth: remainingThisMonth,
             ),
-            const SizedBox(height: AppSpacing.lg),
-            if (activeBudget != null && budgetStatus != null)
-              _BudgetStatusSection(
-                status: budgetStatus!,
-                activeBudget: activeBudget!,
-                totalExpenses: totalMonthlyExpenses,
-              )
-            else
-              _NoBudgetBanner(onSetBudgetPressed: onSetBudgetPressed),
           ],
         ),
       ),
@@ -82,162 +128,61 @@ class DashboardSummaryCard extends StatelessWidget {
   }
 }
 
-class _BreakdownRow extends StatelessWidget {
-  const _BreakdownRow({required this.debitedThisMonth, required this.remainingThisMonth});
+class _DebitsProgressBar extends StatelessWidget {
+  const _DebitsProgressBar({required this.totalMonthlyExpenses, required this.debitedThisMonth});
 
+  final Money totalMonthlyExpenses;
   final Money debitedThisMonth;
-  final Money remainingThisMonth;
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final l10n = context.l10n;
-
-    return Container(
-      padding: AppSpacing.insetsMd,
-      decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerLowest,
-        borderRadius: const BorderRadius.all(AppRadii.radiusMd),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.dashboardDebitedThisMonthLabel,
-                  style: textTheme.labelSmall?.copyWith(color: colorScheme.onSurfaceVariant),
-                ),
-                const SizedBox(height: AppSpacing.xxs),
-                AnAmountText(amount: debitedThisMonth, style: textTheme.titleMedium),
-              ],
-            ),
-          ),
-          Container(
-            height: AppSpacing.xxl,
-            width: AppSpacing.borderThin,
-            color: colorScheme.outlineVariant,
-            margin: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-          ),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.dashboardRemainingThisMonthLabel,
-                  style: textTheme.labelSmall?.copyWith(color: colorScheme.onSurfaceVariant),
-                ),
-                const SizedBox(height: AppSpacing.xxs),
-                AnAmountText(amount: remainingThisMonth, style: textTheme.titleMedium),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _BudgetStatusSection extends StatelessWidget {
-  const _BudgetStatusSection({
-    required this.status,
-    required this.activeBudget,
-    required this.totalExpenses,
-  });
-
-  final BudgetStatus status;
-  final Budget activeBudget;
-  final Money totalExpenses;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
     final locale = Localizations.localeOf(context).languageCode;
 
-    final subtitle = switch (status) {
-      UnderBudget(:final remainingMargin) => l10n.dashboardBudgetStatusUnder(
-        CurrencyFormatter.format(remainingMargin, locale: locale),
-      ),
-      NearLimit(:final remainingMargin) => l10n.dashboardBudgetStatusNear(
-        CurrencyFormatter.format(remainingMargin, locale: locale),
-      ),
-      OverBudget(:final excess) => l10n.dashboardBudgetStatusOver(
-        CurrencyFormatter.format(excess, locale: locale),
-      ),
-    };
+    final ratio = totalMonthlyExpenses.isZero || totalMonthlyExpenses.isNegative
+        ? 0.0
+        : (debitedThisMonth.minorUnits / totalMonthlyExpenses.minorUnits).clamp(0.0, 1.0);
+    final pct = (ratio * 100).round();
 
-    final formattedSpent = CurrencyFormatter.format(totalExpenses, locale: locale);
-    final formattedLimit = CurrencyFormatter.format(activeBudget.monthlyLimit, locale: locale);
+    final formattedDebited = CurrencyFormatter.format(debitedThisMonth, locale: locale);
+    final formattedTotal = CurrencyFormatter.format(totalMonthlyExpenses, locale: locale);
 
-    return AnBudgetGauge(
-      status: status,
-      statusTitle: l10n.dashboardBudgetGaugeTitle,
-      statusSubtitle: subtitle,
-      progressLabel: l10n.dashboardBudgetProgressLabel,
-      progressValueText: '$formattedSpent / $formattedLimit',
-      padding: EdgeInsets.zero,
-    );
-  }
-}
-
-class _NoBudgetBanner extends StatelessWidget {
-  const _NoBudgetBanner({this.onSetBudgetPressed});
-
-  final VoidCallback? onSetBudgetPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final textTheme = theme.textTheme;
-    final l10n = context.l10n;
-
-    return Container(
-      padding: AppSpacing.insetsMd,
-      decoration: BoxDecoration(
-        color: colorScheme.surfaceContainer,
-        borderRadius: const BorderRadius.all(AppRadii.radiusMd),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(Icons.savings_outlined, color: colorScheme.primary, size: AppSpacing.iconLg),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.dashboardNoBudgetTitle,
-                      style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
-                    ),
-                    const SizedBox(height: AppSpacing.xxs),
-                    Text(
-                      l10n.dashboardNoBudgetDescription,
-                      style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
-                    ),
-                  ],
-                ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Flexible(
+              child: Text(
+                l10n.dashboardDebitsCompletionLabel,
+                style: textTheme.labelSmall?.copyWith(color: colorScheme.onSurfaceVariant),
+                overflow: TextOverflow.ellipsis,
               ),
-            ],
-          ),
-          if (onSetBudgetPressed != null) ...[
-            const SizedBox(height: AppSpacing.sm),
-            Align(
-              alignment: Alignment.centerRight,
-              child: FilledButton.tonal(
-                onPressed: onSetBudgetPressed,
-                child: Text(l10n.dashboardSetBudgetAction),
+            ),
+            const SizedBox(width: AppSpacing.xs),
+            Text(
+              l10n.dashboardDebitsCompletionValue(formattedDebited, formattedTotal, pct),
+              style: textTheme.labelSmall?.tabular.copyWith(
+                color: colorScheme.primary,
+                fontWeight: FontWeight.bold,
               ),
             ),
           ],
-        ],
-      ),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        ClipRRect(
+          borderRadius: const BorderRadius.all(AppRadii.radiusFull),
+          child: LinearProgressIndicator(
+            value: ratio,
+            minHeight: AppSpacing.progressThin,
+            backgroundColor: colorScheme.primaryContainer.withValues(alpha: 0.5),
+            color: colorScheme.primary,
+          ),
+        ),
+      ],
     );
   }
 }

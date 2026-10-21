@@ -393,11 +393,23 @@ abstract class AppLocalizations {
   /// **'Impegnato'**
   String get dashboardBudgetProgressLabel;
 
+  /// Stato budget sotto controllo con percentuale spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Sotto controllo ({percentage}%)'**
+  String dashboardBudgetStatusControlled(int percentage);
+
   /// Sottotitolo per budget nello stato NearLimit (oltre 85%)
   ///
   /// In it, this message translates to:
   /// **'Attenzione: vicino al limite ({remaining} rimanenti)'**
   String dashboardBudgetStatusNear(String remaining);
+
+  /// Stato budget vicino alla soglia di guardia con percentuale spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Limite vicino ({percentage}%)'**
+  String dashboardBudgetStatusNearLimit(int percentage);
 
   /// Sottotitolo per budget nello stato OverBudget con eccedenza
   ///
@@ -405,17 +417,65 @@ abstract class AppLocalizations {
   /// **'Sforato di {excess}'**
   String dashboardBudgetStatusOver(String excess);
 
+  /// Stato budget sforato con percentuale di eccedenza
+  ///
+  /// In it, this message translates to:
+  /// **'Budget sforato (+{percentage}%)'**
+  String dashboardBudgetStatusOverBudget(int percentage);
+
   /// Sottotitolo per budget nello stato UnderBudget con margine rimanente
   ///
   /// In it, this message translates to:
   /// **'Nei limiti ({remaining} rimanenti)'**
   String dashboardBudgetStatusUnder(String remaining);
 
+  /// Etichetta nella card di spesa per indicare una ricorrenza senza scadenza
+  ///
+  /// In it, this message translates to:
+  /// **'Spesa continuativa'**
+  String get dashboardContinuousExpense;
+
+  /// Badge di ricorrenza continuativa per intervallo plurimensile
+  ///
+  /// In it, this message translates to:
+  /// **'∞ Ogni {months} mesi'**
+  String dashboardContinuousInfinityEveryNMonths(int months);
+
+  /// Badge di ricorrenza continuativa mensile
+  ///
+  /// In it, this message translates to:
+  /// **'∞ Mensile'**
+  String get dashboardContinuousInfinityMonthly;
+
+  /// Badge di ricorrenza continuativa settimanale
+  ///
+  /// In it, this message translates to:
+  /// **'∞ Settimanale'**
+  String get dashboardContinuousInfinityWeekly;
+
+  /// Badge di ricorrenza continuativa annuale
+  ///
+  /// In it, this message translates to:
+  /// **'∞ Annuale'**
+  String get dashboardContinuousInfinityYearly;
+
   /// Etichetta per l'importo delle spese già scadute e addebitate nel mese corrente
   ///
   /// In it, this message translates to:
   /// **'Già addebitati'**
   String get dashboardDebitedThisMonthLabel;
+
+  /// Etichetta della barra di avanzamento degli addebiti del mese
+  ///
+  /// In it, this message translates to:
+  /// **'Completamento addebiti questo mese'**
+  String get dashboardDebitsCompletionLabel;
+
+  /// Valore testuale del completamento addebiti con importi e percentuale
+  ///
+  /// In it, this message translates to:
+  /// **'{debited} di {total} ({percentage}%)'**
+  String dashboardDebitsCompletionValue(String debited, String total, int percentage);
 
   /// Data del prossimo addebito per una spesa ricorrente
   ///
@@ -459,17 +519,107 @@ abstract class AppLocalizations {
   /// **'Impossibile caricare la dashboard'**
   String get dashboardErrorTitle;
 
+  /// Tooltip del pulsante per filtrare le spese per categoria nella dashboard
+  ///
+  /// In it, this message translates to:
+  /// **'Filtra per categoria (in arrivo)'**
+  String get dashboardFilterTooltip;
+
+  /// Sottotitolo del banner informativo quando non vi sono spese memorizzate
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi la tua prima spesa per monitorare le scadenze.'**
+  String get dashboardInsightAddFirst;
+
+  /// Titolo del banner informativo quando tutte le uscite del mese sono state addebitate
+  ///
+  /// In it, this message translates to:
+  /// **'Tutti gli addebiti del mese completati'**
+  String get dashboardInsightAllDebited;
+
+  /// Sottotitolo del banner informativo quando non ci sono ulteriori addebiti nel mese
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun ulteriore prelievo previsto per questo mese.'**
+  String get dashboardInsightAllDebitedSub;
+
+  /// Titolo del banner informativo quando vi è una spesa in scadenza nella data odierna
+  ///
+  /// In it, this message translates to:
+  /// **'1 spesa in scadenza oggi'**
+  String get dashboardInsightDueToday;
+
+  /// Titolo del banner informativo quando vi è una spesa in scadenza domani
+  ///
+  /// In it, this message translates to:
+  /// **'1 spesa in scadenza domani'**
+  String get dashboardInsightDueTomorrow;
+
+  /// Sottotitolo del banner informativo con importo, data e titolo del prossimo addebito
+  ///
+  /// In it, this message translates to:
+  /// **'Prossimo addebito: {amount} il {date} ({title})'**
+  String dashboardInsightNextDebit(String amount, String date, String title);
+
+  /// Titolo del banner informativo quando non ci sono spese registrate nel sistema
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna spesa fissa attiva al momento'**
+  String get dashboardInsightNoExpenses;
+
+  /// Titolo del banner informativo quando non vi sono scadenze imminenti
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna spesa nei prossimi {days} giorni'**
+  String dashboardInsightUpcomingDays(int days);
+
   /// Avanzamento del piano rateale per spese con scadenza definita
   ///
   /// In it, this message translates to:
   /// **'Rata {completed} di {total}'**
   String dashboardInstallmentProgress(int completed, int total);
 
+  /// Etichetta di accessibilità per tornare al mese odierno
+  ///
+  /// In it, this message translates to:
+  /// **'Torna al mese corrente'**
+  String get dashboardMonthCapsuleCurrent;
+
+  /// Etichetta di accessibilità per il pulsante del mese successivo
+  ///
+  /// In it, this message translates to:
+  /// **'Mese successivo'**
+  String get dashboardMonthCapsuleNext;
+
+  /// Etichetta di accessibilità per il pulsante del mese precedente
+  ///
+  /// In it, this message translates to:
+  /// **'Mese precedente'**
+  String get dashboardMonthCapsulePrev;
+
   /// Etichetta per il totale mensile normalizzato delle uscite fisse nella card di riepilogo
   ///
   /// In it, this message translates to:
   /// **'Totale uscite fisse mensili'**
   String get dashboardMonthlyTotalLabel;
+
+  /// Valore del margine di budget residuo disponibile
+  ///
+  /// In it, this message translates to:
+  /// **'{amount} disponibili'**
+  String dashboardNetMarginAvailable(String amount);
+
+  /// Etichetta del KPI per il margine economico disponibile rispetto al budget
+  ///
+  /// In it, this message translates to:
+  /// **'Margine netto'**
+  String get dashboardNetMarginLabel;
+
+  /// Valore del margine in caso di superamento del budget
+  ///
+  /// In it, this message translates to:
+  /// **'{amount} oltre il budget'**
+  String dashboardNetMarginOverBudget(String amount);
 
   /// Etichetta del Floating Action Button per creare una nuova spesa
   ///
@@ -488,6 +638,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Nessun budget impostato'**
   String get dashboardNoBudgetTitle;
+
+  /// Valore delle uscite ancora pendenti di addebito nel mese
+  ///
+  /// In it, this message translates to:
+  /// **'{amount} da addebitare'**
+  String dashboardPendingToDebit(String amount);
 
   /// Suffisso di periodicità per importo spesa con intervallo plurimensile
   ///
@@ -518,6 +674,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Ancora da addebitare'**
   String get dashboardRemainingThisMonthLabel;
+
+  /// Titolo primario dell'hero card di riepilogo delle spese ricorrenti della dashboard
+  ///
+  /// In it, this message translates to:
+  /// **'Uscite fisse programmate'**
+  String get dashboardScheduledFixedExpensesTitle;
 
   /// Pulsante di azione per aprire la finestra di impostazione del budget
   ///

@@ -2,6 +2,8 @@ import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/app/router/app_routes.dart';
 import 'package:alnetto/features/dashboard/application/dashboard_controller.dart';
 import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_budget_dialog.dart';
+import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_insight_banner.dart';
+import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_month_capsule.dart';
 import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_summary_card.dart';
 import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_upcoming_list.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
@@ -36,6 +38,24 @@ class DashboardScreen extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              DashboardMonthCapsule(
+                referenceDate: state.referenceDate,
+                isCurrentMonth: state.isCurrentMonth,
+                onPreviousMonth: () =>
+                    ref.read(dashboardControllerProvider.notifier).previousMonth(),
+                onNextMonth: () => ref.read(dashboardControllerProvider.notifier).nextMonth(),
+                onResetToCurrentMonth: () =>
+                    ref.read(dashboardControllerProvider.notifier).resetToCurrentMonth(),
+                onFilterPressed: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(l10n.dashboardFilterTooltip),
+                      behavior: SnackBarBehavior.floating,
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: AppSpacing.md),
               DashboardSummaryCard(
                 totalMonthlyExpenses: state.totalMonthlyExpenses,
                 debitedThisMonth: state.debitedThisMonth,
@@ -51,6 +71,12 @@ class DashboardScreen extends ConsumerWidget {
                   onSave: (limit) =>
                       ref.read(dashboardControllerProvider.notifier).setBudget(limit),
                 ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              DashboardInsightBanner(
+                upcomingExpenses: state.upcomingExpenses,
+                referenceDate: state.referenceDate,
+                hasExpenses: state.hasExpenses,
               ),
               const SizedBox(height: AppSpacing.lg),
               DashboardUpcomingList(

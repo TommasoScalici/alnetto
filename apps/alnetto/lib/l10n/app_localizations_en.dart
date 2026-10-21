@@ -181,8 +181,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardBudgetProgressLabel => 'Committed';
 
   @override
+  String dashboardBudgetStatusControlled(int percentage) {
+    return 'On track ($percentage%)';
+  }
+
+  @override
   String dashboardBudgetStatusNear(String remaining) {
     return 'Warning: near limit ($remaining remaining)';
+  }
+
+  @override
+  String dashboardBudgetStatusNearLimit(int percentage) {
+    return 'Near limit ($percentage%)';
   }
 
   @override
@@ -191,12 +201,42 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String dashboardBudgetStatusOverBudget(int percentage) {
+    return 'Over budget (+$percentage%)';
+  }
+
+  @override
   String dashboardBudgetStatusUnder(String remaining) {
     return 'On track ($remaining remaining)';
   }
 
   @override
+  String get dashboardContinuousExpense => 'Ongoing expense';
+
+  @override
+  String dashboardContinuousInfinityEveryNMonths(int months) {
+    return '∞ Every $months months';
+  }
+
+  @override
+  String get dashboardContinuousInfinityMonthly => '∞ Monthly';
+
+  @override
+  String get dashboardContinuousInfinityWeekly => '∞ Weekly';
+
+  @override
+  String get dashboardContinuousInfinityYearly => '∞ Yearly';
+
+  @override
   String get dashboardDebitedThisMonthLabel => 'Already debited';
+
+  @override
+  String get dashboardDebitsCompletionLabel => 'Debits completion this month';
+
+  @override
+  String dashboardDebitsCompletionValue(String debited, String total, int percentage) {
+    return '$debited of $total ($percentage%)';
+  }
 
   @override
   String dashboardDueDateFormatted(String date) {
@@ -223,12 +263,65 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardErrorTitle => 'Unable to load dashboard';
 
   @override
+  String get dashboardFilterTooltip => 'Filter by category (coming soon)';
+
+  @override
+  String get dashboardInsightAddFirst => 'Add your first expense to track upcoming due dates.';
+
+  @override
+  String get dashboardInsightAllDebited => 'All monthly debits completed';
+
+  @override
+  String get dashboardInsightAllDebitedSub => 'No further debits scheduled for this month.';
+
+  @override
+  String get dashboardInsightDueToday => '1 expense due today';
+
+  @override
+  String get dashboardInsightDueTomorrow => '1 expense due tomorrow';
+
+  @override
+  String dashboardInsightNextDebit(String amount, String date, String title) {
+    return 'Next debit: $amount on $date ($title)';
+  }
+
+  @override
+  String get dashboardInsightNoExpenses => 'No active fixed expenses right now';
+
+  @override
+  String dashboardInsightUpcomingDays(int days) {
+    return 'No expenses due in the next $days days';
+  }
+
+  @override
   String dashboardInstallmentProgress(int completed, int total) {
     return 'Installment $completed of $total';
   }
 
   @override
+  String get dashboardMonthCapsuleCurrent => 'Return to current month';
+
+  @override
+  String get dashboardMonthCapsuleNext => 'Next month';
+
+  @override
+  String get dashboardMonthCapsulePrev => 'Previous month';
+
+  @override
   String get dashboardMonthlyTotalLabel => 'Monthly recurring total';
+
+  @override
+  String dashboardNetMarginAvailable(String amount) {
+    return '$amount available';
+  }
+
+  @override
+  String get dashboardNetMarginLabel => 'Net margin';
+
+  @override
+  String dashboardNetMarginOverBudget(String amount) {
+    return '$amount over budget';
+  }
 
   @override
   String get dashboardNewExpenseFab => 'New expense';
@@ -239,6 +332,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashboardNoBudgetTitle => 'No budget set';
+
+  @override
+  String dashboardPendingToDebit(String amount) {
+    return '$amount pending debit';
+  }
 
   @override
   String dashboardPeriodSuffixEveryNMonths(int months) {
@@ -256,6 +354,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashboardRemainingThisMonthLabel => 'Remaining to debit';
+
+  @override
+  String get dashboardScheduledFixedExpensesTitle => 'Scheduled fixed expenses';
 
   @override
   String get dashboardSetBudgetAction => 'Set budget';

@@ -1,4 +1,5 @@
 import 'package:alnetto/app/bootstrap.dart';
+import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_summary_card.dart';
 import 'package:alnetto_data/alnetto_data.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
@@ -30,7 +31,7 @@ void main() {
 
         // Verify initial dashboard rendered with empty state
         expect(find.text('Nessuna spesa registrata'), findsOneWidget);
-        expect(find.text('Nessun budget impostato'), findsOneWidget);
+        expect(find.text('Imposta budget'), findsWidgets);
 
         // 2. Navigate to Settings to configure a monthly budget
         await tester.tap(find.byIcon(Icons.settings_outlined));
@@ -51,11 +52,11 @@ void main() {
         expect(savedBudget, isNotNull);
         expect(savedBudget!.monthlyLimit, equals(const Money.fromCents(50000)));
 
-        // 3. Return to Dashboard and verify AnBudgetGauge appears UnderBudget
+        // 3. Return to Dashboard and verify DashboardSummaryCard appears UnderBudget
         await tester.tap(find.byIcon(Icons.dashboard_outlined));
         await tester.pumpAndSettle();
 
-        expect(find.byType(AnBudgetGauge), findsOneWidget);
+        expect(find.textContaining('Sotto controllo'), findsOneWidget);
 
         // 4. Navigate to Expenses tab and create a new expense
         await tester.tap(find.byIcon(Icons.receipt_long_outlined));
@@ -96,7 +97,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Palestra Virgin'), findsOneWidget);
-        expect(find.byType(AnBudgetGauge), findsOneWidget);
+        expect(find.byType(DashboardSummaryCard), findsOneWidget);
 
         // 6. Navigate to Analytics and verify cost breakdown
         await tester.tap(find.byIcon(Icons.pie_chart_outline_rounded));

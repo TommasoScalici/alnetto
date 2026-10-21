@@ -112,12 +112,26 @@ class _UpcomingExpenseItem extends StatelessWidget {
     };
 
     String? installmentStatusText;
+    String? installmentTrailingText;
     double? installmentProgress;
     final total = expense.totalInstallments;
     if (total != null) {
       final completed = expense.completedInstallmentsAt(referenceDate);
       installmentStatusText = l10n.dashboardInstallmentProgress(completed, total);
       installmentProgress = expense.installmentProgressAt(referenceDate);
+      if (installmentProgress != null) {
+        installmentTrailingText = '${(installmentProgress * 100).round()}%';
+      }
+    } else {
+      installmentStatusText = l10n.dashboardContinuousExpense;
+      installmentTrailingText = switch (expense.recurrence) {
+        Weekly() => l10n.dashboardContinuousInfinityWeekly,
+        Monthly() => l10n.dashboardContinuousInfinityMonthly,
+        EveryNMonths(:final intervalMonths) => l10n.dashboardContinuousInfinityEveryNMonths(
+          intervalMonths,
+        ),
+        Yearly() => l10n.dashboardContinuousInfinityYearly,
+      };
     }
 
     return AnExpenseTile(
@@ -128,6 +142,7 @@ class _UpcomingExpenseItem extends StatelessWidget {
       secondaryCategoryLabels: secondaryLabels,
       periodSuffix: periodSuffix,
       installmentStatusText: installmentStatusText,
+      installmentTrailingText: installmentTrailingText,
       installmentProgress: installmentProgress,
       onTap: onTap,
     );

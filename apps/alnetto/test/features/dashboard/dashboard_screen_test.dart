@@ -2,7 +2,10 @@ import 'package:alnetto/features/dashboard/application/dashboard_controller.dart
 import 'package:alnetto/features/dashboard/application/dashboard_state.dart';
 import 'package:alnetto/features/dashboard/presentation/screens/dashboard_screen.dart';
 import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_budget_dialog.dart';
+import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_insight_banner.dart';
+import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_month_capsule.dart';
 import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_summary_card.dart';
+import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_summary_kpis.dart';
 import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_upcoming_list.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
@@ -44,10 +47,11 @@ void main() {
       // Verify Screen Elements
       expect(find.byType(DashboardScreen), findsOneWidget);
       expect(find.text('Dashboard'), findsOneWidget);
+      expect(find.byType(DashboardMonthCapsule), findsOneWidget);
       expect(find.byType(DashboardSummaryCard), findsOneWidget);
-      expect(find.text('Nessun budget impostato'), findsOneWidget);
       expect(find.text('Imposta budget'), findsOneWidget);
 
+      expect(find.byType(DashboardInsightBanner), findsOneWidget);
       expect(find.byType(DashboardUpcomingList), findsOneWidget);
       expect(find.byType(AnEmptyState), findsOneWidget);
       expect(find.text('Nessuna spesa registrata'), findsOneWidget);
@@ -115,10 +119,13 @@ void main() {
         ],
       );
 
-      expect(find.byType(AnBudgetGauge), findsOneWidget);
+      expect(find.byType(DashboardMonthCapsule), findsOneWidget);
+      expect(find.byType(DashboardSummaryCard), findsOneWidget);
+      expect(find.byType(DashboardBudgetStatusKpi), findsOneWidget);
       expect(find.text('Budget mensile'), findsOneWidget);
-      expect(find.textContaining('Nei limiti'), findsOneWidget);
+      expect(find.textContaining('Sotto controllo'), findsOneWidget);
 
+      expect(find.byType(DashboardInsightBanner), findsOneWidget);
       expect(find.byType(AnSectionHeader), findsOneWidget);
       expect(find.text('Prossime scadenze'), findsOneWidget);
       expect(find.byType(AnExpenseTile), findsWidgets);
@@ -155,8 +162,8 @@ void main() {
         ],
       );
 
-      expect(find.byType(AnBudgetGauge), findsOneWidget);
-      expect(find.textContaining('Sforato di'), findsOneWidget);
+      expect(find.byType(DashboardBudgetStatusKpi), findsOneWidget);
+      expect(find.textContaining('Budget sforato'), findsOneWidget);
     });
 
     testWidgets('renders error view on stream failure and allows reload', (tester) async {

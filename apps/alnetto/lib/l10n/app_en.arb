@@ -218,6 +218,16 @@
   "@dashboardBudgetProgressLabel": {
     "description": "Label preceding spent/budget ratio in progress bar"
   },
+  "dashboardBudgetStatusControlled": "On track ({percentage}%)",
+  "@dashboardBudgetStatusControlled": {
+    "description": "Budget on track status with percentage spent",
+    "placeholders": {
+      "percentage": {
+        "type": "int",
+        "example": "59"
+      }
+    }
+  },
   "dashboardBudgetStatusNear": "Warning: near limit ({remaining} remaining)",
   "@dashboardBudgetStatusNear": {
     "description": "Subtitle for budget status in NearLimit state (over 85%)",
@@ -225,6 +235,16 @@
       "remaining": {
         "type": "String",
         "example": "€45.00"
+      }
+    }
+  },
+  "dashboardBudgetStatusNearLimit": "Near limit ({percentage}%)",
+  "@dashboardBudgetStatusNearLimit": {
+    "description": "Budget near limit status with percentage spent",
+    "placeholders": {
+      "percentage": {
+        "type": "int",
+        "example": "88"
       }
     }
   },
@@ -238,6 +258,16 @@
       }
     }
   },
+  "dashboardBudgetStatusOverBudget": "Over budget (+{percentage}%)",
+  "@dashboardBudgetStatusOverBudget": {
+    "description": "Budget over limit status with excess percentage",
+    "placeholders": {
+      "percentage": {
+        "type": "int",
+        "example": "14"
+      }
+    }
+  },
   "dashboardBudgetStatusUnder": "On track ({remaining} remaining)",
   "@dashboardBudgetStatusUnder": {
     "description": "Subtitle for budget status in UnderBudget state with remaining margin",
@@ -248,9 +278,57 @@
       }
     }
   },
+  "dashboardContinuousExpense": "Ongoing expense",
+  "@dashboardContinuousExpense": {
+    "description": "Label on expense card indicating a recurring cost without an end date"
+  },
+  "dashboardContinuousInfinityEveryNMonths": "∞ Every {months} months",
+  "@dashboardContinuousInfinityEveryNMonths": {
+    "description": "Ongoing recurrence badge for interval in months",
+    "placeholders": {
+      "months": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "dashboardContinuousInfinityMonthly": "∞ Monthly",
+  "@dashboardContinuousInfinityMonthly": {
+    "description": "Ongoing monthly recurrence badge"
+  },
+  "dashboardContinuousInfinityWeekly": "∞ Weekly",
+  "@dashboardContinuousInfinityWeekly": {
+    "description": "Ongoing weekly recurrence badge"
+  },
+  "dashboardContinuousInfinityYearly": "∞ Yearly",
+  "@dashboardContinuousInfinityYearly": {
+    "description": "Ongoing yearly recurrence badge"
+  },
   "dashboardDebitedThisMonthLabel": "Already debited",
   "@dashboardDebitedThisMonthLabel": {
     "description": "Label for amount of expenses already due and debited this month"
+  },
+  "dashboardDebitsCompletionLabel": "Debits completion this month",
+  "@dashboardDebitsCompletionLabel": {
+    "description": "Progress bar label for monthly debits completion"
+  },
+  "dashboardDebitsCompletionValue": "{debited} of {total} ({percentage}%)",
+  "@dashboardDebitsCompletionValue": {
+    "description": "Textual status of debits completion with amounts and percentage",
+    "placeholders": {
+      "debited": {
+        "type": "String",
+        "example": "€765.00"
+      },
+      "total": {
+        "type": "String",
+        "example": "€1,485.00"
+      },
+      "percentage": {
+        "type": "int",
+        "example": "51"
+      }
+    }
   },
   "dashboardDueDateFormatted": "Due on {date}",
   "@dashboardDueDateFormatted": {
@@ -286,6 +364,62 @@
   "@dashboardErrorTitle": {
     "description": "Title shown when dashboard data fails to load asynchronously"
   },
+  "dashboardFilterTooltip": "Filter by category (coming soon)",
+  "@dashboardFilterTooltip": {
+    "description": "Tooltip for dashboard category filter action"
+  },
+  "dashboardInsightAddFirst": "Add your first expense to track upcoming due dates.",
+  "@dashboardInsightAddFirst": {
+    "description": "Subtitle of info banner when no expenses exist"
+  },
+  "dashboardInsightAllDebited": "All monthly debits completed",
+  "@dashboardInsightAllDebited": {
+    "description": "Title of info banner when all expenses for this month have been debited"
+  },
+  "dashboardInsightAllDebitedSub": "No further debits scheduled for this month.",
+  "@dashboardInsightAllDebitedSub": {
+    "description": "Subtitle of info banner when no more debits are scheduled"
+  },
+  "dashboardInsightDueToday": "1 expense due today",
+  "@dashboardInsightDueToday": {
+    "description": "Title of info banner when an expense is due today"
+  },
+  "dashboardInsightDueTomorrow": "1 expense due tomorrow",
+  "@dashboardInsightDueTomorrow": {
+    "description": "Title of info banner when an expense is due tomorrow"
+  },
+  "dashboardInsightNextDebit": "Next debit: {amount} on {date} ({title})",
+  "@dashboardInsightNextDebit": {
+    "description": "Subtitle of info banner indicating the next scheduled debit amount, date, and title",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "€120.00"
+      },
+      "date": {
+        "type": "String",
+        "example": "Oct 10"
+      },
+      "title": {
+        "type": "String",
+        "example": "Life Insurance"
+      }
+    }
+  },
+  "dashboardInsightNoExpenses": "No active fixed expenses right now",
+  "@dashboardInsightNoExpenses": {
+    "description": "Title of info banner when no fixed expenses are stored in the system"
+  },
+  "dashboardInsightUpcomingDays": "No expenses due in the next {days} days",
+  "@dashboardInsightUpcomingDays": {
+    "description": "Title of info banner when there are no imminent payments",
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
   "dashboardInstallmentProgress": "Installment {completed} of {total}",
   "@dashboardInstallmentProgress": {
     "description": "Installment plan progress for expenses with a defined end date",
@@ -300,9 +434,45 @@
       }
     }
   },
+  "dashboardMonthCapsuleCurrent": "Return to current month",
+  "@dashboardMonthCapsuleCurrent": {
+    "description": "Accessibility label to return to current month"
+  },
+  "dashboardMonthCapsuleNext": "Next month",
+  "@dashboardMonthCapsuleNext": {
+    "description": "Accessibility label for next month button"
+  },
+  "dashboardMonthCapsulePrev": "Previous month",
+  "@dashboardMonthCapsulePrev": {
+    "description": "Accessibility label for previous month button"
+  },
   "dashboardMonthlyTotalLabel": "Monthly recurring total",
   "@dashboardMonthlyTotalLabel": {
     "description": "Label for normalized monthly total recurring costs in summary card"
+  },
+  "dashboardNetMarginAvailable": "{amount} available",
+  "@dashboardNetMarginAvailable": {
+    "description": "Net available budget margin value",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "€1,015.00"
+      }
+    }
+  },
+  "dashboardNetMarginLabel": "Net margin",
+  "@dashboardNetMarginLabel": {
+    "description": "KPI label for available budget margin"
+  },
+  "dashboardNetMarginOverBudget": "{amount} over budget",
+  "@dashboardNetMarginOverBudget": {
+    "description": "Net margin value when exceeding budget",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "€150.00"
+      }
+    }
   },
   "dashboardNewExpenseFab": "New expense",
   "@dashboardNewExpenseFab": {
@@ -315,6 +485,16 @@
   "dashboardNoBudgetTitle": "No budget set",
   "@dashboardNoBudgetTitle": {
     "description": "Title of promotional banner when no monthly budget is configured"
+  },
+  "dashboardPendingToDebit": "{amount} pending debit",
+  "@dashboardPendingToDebit": {
+    "description": "Amount pending debit in the month when no budget is configured",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "€450.00"
+      }
+    }
   },
   "dashboardPeriodSuffixEveryNMonths": "/ {months}m",
   "@dashboardPeriodSuffixEveryNMonths": {
@@ -341,6 +521,10 @@
   "dashboardRemainingThisMonthLabel": "Remaining to debit",
   "@dashboardRemainingThisMonthLabel": {
     "description": "Label for amount of expenses still pending debit this month"
+  },
+  "dashboardScheduledFixedExpensesTitle": "Scheduled fixed expenses",
+  "@dashboardScheduledFixedExpensesTitle": {
+    "description": "Primary header label of dashboard summary hero card"
   },
   "dashboardSetBudgetAction": "Set budget",
   "@dashboardSetBudgetAction": {
