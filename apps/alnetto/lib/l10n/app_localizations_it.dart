@@ -950,4 +950,100 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsTitle => 'Impostazioni';
+
+  @override
+  String get welcomeFeature1Category => 'Notifiche Smart';
+
+  @override
+  String get welcomeFeature1Description =>
+      'Notifiche tempestive prima di ogni addebito per evitare more o pagamenti dimenticati.';
+
+  @override
+  String get welcomeFeature1Title => 'Avvisi Scadenze Puntuali';
+
+  @override
+  String get welcomeFeature2Category => 'Panoramica Mensile';
+
+  @override
+  String get welcomeFeature2Description =>
+      'Vista analitica chiara su mutui, utenze, abbonamenti e scadenze periodiche.';
+
+  @override
+  String get welcomeFeature2Title => 'Monitoraggio Spese Ricorrenti';
+
+  @override
+  String get welcomeFeature3Category => 'Budgeting';
+
+  @override
+  String get welcomeFeature3Description =>
+      'Tieni sotto controllo la percentuale di reddito allocata alle uscite fisse mensili.';
+
+  @override
+  String get welcomeFeature3Title => 'Supporto Gestione Budget';
+
+  @override
+  String get welcomeFeature4Category => 'Privacy Totale';
+
+  @override
+  String get welcomeFeature4Description =>
+      'Facoltativa e protetta: mantieni i dati al sicuro tra i tuoi device solo se lo desideri.';
+
+  @override
+  String get welcomeFeature4Title => 'Sincronizzazione Cifrata';
+
+  @override
+  String get welcomeFeature5Category => 'Ottimizzazione AI';
+
+  @override
+  String get welcomeFeature5Description =>
+      'Suggerimenti intelligenti per ottimizzare rate, pianificazione e abbonamenti attivi.';
+
+  @override
+  String get welcomeFeature5Title => 'Consigli AI Personalizzati';
+
+  @override
+  String get welcomeGoogleSignInAction => 'Continua con Google';
+
+  @override
+  String get welcomeGuestAction => 'Accedi come Ospite';
+
+  @override
+  String get welcomeGuestFootnote =>
+      'I dati saranno salvati nella memoria locale e sincronizzabili in seguito';
+
+  @override
+  String get welcomeHeroSubtitle =>
+      'Tieni traccia di mutui, utenze e scadenze mensili in un unico spazio trasparente.';
+
+  @override
+  String get welcomeHeroTitle => 'Spese Fisse & Rate';
+
+  @override
+  String get welcomeKeyFeaturesTitle => 'Funzionalità Chiave';
+
+  @override
+  String get welcomeLegalNotice => 'Continuando, confermi di accettare i nostri';
+
+  @override
+  String get welcomeNextSlideTooltip => 'Slide successiva';
+
+  @override
+  String get welcomeOrDivider => 'oppure';
+
+  @override
+  String get welcomePrevSlideTooltip => 'Slide precedente';
+
+  @override
+  String get welcomePrivacyPolicy => 'Informativa Privacy';
+
+  @override
+  String get welcomeSecurityBadge => 'Cifratura AES-256 e crittografia attiva';
+
+  @override
+  String welcomeSlideIndicatorA11y(int index) {
+    return 'Vai alla scheda $index';
+  }
+
+  @override
+  String get welcomeTermsOfService => 'Termini di Servizio';
 }

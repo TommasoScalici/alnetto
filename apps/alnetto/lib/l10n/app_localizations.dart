@@ -1658,6 +1658,180 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Impostazioni'**
   String get settingsTitle;
+
+  /// Categoria della prima card del carosello di benvenuto
+  ///
+  /// In it, this message translates to:
+  /// **'Notifiche Smart'**
+  String get welcomeFeature1Category;
+
+  /// Descrizione della prima card del carosello di benvenuto
+  ///
+  /// In it, this message translates to:
+  /// **'Notifiche tempestive prima di ogni addebito per evitare more o pagamenti dimenticati.'**
+  String get welcomeFeature1Description;
+
+  /// Titolo della prima card del carosello di benvenuto
+  ///
+  /// In it, this message translates to:
+  /// **'Avvisi Scadenze Puntuali'**
+  String get welcomeFeature1Title;
+
+  /// Categoria della seconda card del carosello di benvenuto
+  ///
+  /// In it, this message translates to:
+  /// **'Panoramica Mensile'**
+  String get welcomeFeature2Category;
+
+  /// Descrizione della seconda card del carosello di benvenuto
+  ///
+  /// In it, this message translates to:
+  /// **'Vista analitica chiara su mutui, utenze, abbonamenti e scadenze periodiche.'**
+  String get welcomeFeature2Description;
+
+  /// Titolo della seconda card del carosello di benvenuto
+  ///
+  /// In it, this message translates to:
+  /// **'Monitoraggio Spese Ricorrenti'**
+  String get welcomeFeature2Title;
+
+  /// Categoria della terza card del carosello di benvenuto
+  ///
+  /// In it, this message translates to:
+  /// **'Budgeting'**
+  String get welcomeFeature3Category;
+
+  /// Descrizione della terza card del carosello di benvenuto
+  ///
+  /// In it, this message translates to:
+  /// **'Tieni sotto controllo la percentuale di reddito allocata alle uscite fisse mensili.'**
+  String get welcomeFeature3Description;
+
+  /// Titolo della terza card del carosello di benvenuto
+  ///
+  /// In it, this message translates to:
+  /// **'Supporto Gestione Budget'**
+  String get welcomeFeature3Title;
+
+  /// Categoria della quarta card del carosello di benvenuto
+  ///
+  /// In it, this message translates to:
+  /// **'Privacy Totale'**
+  String get welcomeFeature4Category;
+
+  /// Descrizione della quarta card del carosello di benvenuto
+  ///
+  /// In it, this message translates to:
+  /// **'Facoltativa e protetta: mantieni i dati al sicuro tra i tuoi device solo se lo desideri.'**
+  String get welcomeFeature4Description;
+
+  /// Titolo della quarta card del carosello di benvenuto
+  ///
+  /// In it, this message translates to:
+  /// **'Sincronizzazione Cifrata'**
+  String get welcomeFeature4Title;
+
+  /// Categoria della quinta card del carosello di benvenuto
+  ///
+  /// In it, this message translates to:
+  /// **'Ottimizzazione AI'**
+  String get welcomeFeature5Category;
+
+  /// Descrizione della quinta card del carosello di benvenuto
+  ///
+  /// In it, this message translates to:
+  /// **'Suggerimenti intelligenti per ottimizzare rate, pianificazione e abbonamenti attivi.'**
+  String get welcomeFeature5Description;
+
+  /// Titolo della quinta card del carosello di benvenuto
+  ///
+  /// In it, this message translates to:
+  /// **'Consigli AI Personalizzati'**
+  String get welcomeFeature5Title;
+
+  /// Etichetta del pulsante di accesso tramite Google Identity SSO
+  ///
+  /// In it, this message translates to:
+  /// **'Continua con Google'**
+  String get welcomeGoogleSignInAction;
+
+  /// Etichetta del pulsante per accedere come ospite in modalità locale
+  ///
+  /// In it, this message translates to:
+  /// **'Accedi come Ospite'**
+  String get welcomeGuestAction;
+
+  /// Nota informativa sotto l'accesso come ospite
+  ///
+  /// In it, this message translates to:
+  /// **'I dati saranno salvati nella memoria locale e sincronizzabili in seguito'**
+  String get welcomeGuestFootnote;
+
+  /// Sottotitolo descrittivo nella schermata di benvenuto
+  ///
+  /// In it, this message translates to:
+  /// **'Tieni traccia di mutui, utenze e scadenze mensili in un unico spazio trasparente.'**
+  String get welcomeHeroSubtitle;
+
+  /// Titolo principale nella schermata di benvenuto
+  ///
+  /// In it, this message translates to:
+  /// **'Spese Fisse & Rate'**
+  String get welcomeHeroTitle;
+
+  /// Intestazione della sezione del carosello funzionalità nella schermata di benvenuto
+  ///
+  /// In it, this message translates to:
+  /// **'Funzionalità Chiave'**
+  String get welcomeKeyFeaturesTitle;
+
+  /// Premessa ai link legali dei termini e della privacy
+  ///
+  /// In it, this message translates to:
+  /// **'Continuando, confermi di accettare i nostri'**
+  String get welcomeLegalNotice;
+
+  /// Tooltip del pulsante per scorrere alla slide successiva
+  ///
+  /// In it, this message translates to:
+  /// **'Slide successiva'**
+  String get welcomeNextSlideTooltip;
+
+  /// Divisore tra il login Google e l'accesso locale ospite
+  ///
+  /// In it, this message translates to:
+  /// **'oppure'**
+  String get welcomeOrDivider;
+
+  /// Tooltip del pulsante per scorrere alla slide precedente
+  ///
+  /// In it, this message translates to:
+  /// **'Slide precedente'**
+  String get welcomePrevSlideTooltip;
+
+  /// Link all'Informativa Privacy
+  ///
+  /// In it, this message translates to:
+  /// **'Informativa Privacy'**
+  String get welcomePrivacyPolicy;
+
+  /// Testo del badge di sicurezza per la cifratura locale
+  ///
+  /// In it, this message translates to:
+  /// **'Cifratura AES-256 e crittografia attiva'**
+  String get welcomeSecurityBadge;
+
+  /// Descrizione di accessibilità per il selettore delle slide del carosello
+  ///
+  /// In it, this message translates to:
+  /// **'Vai alla scheda {index}'**
+  String welcomeSlideIndicatorA11y(int index);
+
+  /// Link ai Termini di Servizio
+  ///
+  /// In it, this message translates to:
+  /// **'Termini di Servizio'**
+  String get welcomeTermsOfService;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

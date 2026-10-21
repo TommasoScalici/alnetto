@@ -1311,5 +1311,127 @@
   "settingsTitle": "Settings",
   "@settingsTitle": {
     "description": "App bar title in settings screen"
+  },
+  "welcomeFeature1Category": "Smart Notifications",
+  "@welcomeFeature1Category": {
+    "description": "Category for the first carousel card on welcome screen"
+  },
+  "welcomeFeature1Description": "Timely notifications before every charge to prevent late fees or forgotten payments.",
+  "@welcomeFeature1Description": {
+    "description": "Description for the first carousel card on welcome screen"
+  },
+  "welcomeFeature1Title": "Timely Due Date Alerts",
+  "@welcomeFeature1Title": {
+    "description": "Title for the first carousel card on welcome screen"
+  },
+  "welcomeFeature2Category": "Monthly Overview",
+  "@welcomeFeature2Category": {
+    "description": "Category for the second carousel card on welcome screen"
+  },
+  "welcomeFeature2Description": "Clear analytical view of mortgages, utilities, subscriptions, and periodic deadlines.",
+  "@welcomeFeature2Description": {
+    "description": "Description for the second carousel card on welcome screen"
+  },
+  "welcomeFeature2Title": "Recurring Expense Tracking",
+  "@welcomeFeature2Title": {
+    "description": "Title for the second carousel card on welcome screen"
+  },
+  "welcomeFeature3Category": "Budgeting",
+  "@welcomeFeature3Category": {
+    "description": "Category for the third carousel card on welcome screen"
+  },
+  "welcomeFeature3Description": "Keep the percentage of income allocated to fixed monthly outgoings under control.",
+  "@welcomeFeature3Description": {
+    "description": "Description for the third carousel card on welcome screen"
+  },
+  "welcomeFeature3Title": "Budget Management Support",
+  "@welcomeFeature3Title": {
+    "description": "Title for the third carousel card on welcome screen"
+  },
+  "welcomeFeature4Category": "Total Privacy",
+  "@welcomeFeature4Category": {
+    "description": "Category for the fourth carousel card on welcome screen"
+  },
+  "welcomeFeature4Description": "Optional and protected: keep data safe across your devices only if you choose to.",
+  "@welcomeFeature4Description": {
+    "description": "Description for the fourth carousel card on welcome screen"
+  },
+  "welcomeFeature4Title": "Encrypted Synchronization",
+  "@welcomeFeature4Title": {
+    "description": "Title for the fourth carousel card on welcome screen"
+  },
+  "welcomeFeature5Category": "AI Optimization",
+  "@welcomeFeature5Category": {
+    "description": "Category for the fifth carousel card on welcome screen"
+  },
+  "welcomeFeature5Description": "Smart tips to optimize installments, planning, and active subscriptions.",
+  "@welcomeFeature5Description": {
+    "description": "Description for the fifth carousel card on welcome screen"
+  },
+  "welcomeFeature5Title": "Personalized AI Insights",
+  "@welcomeFeature5Title": {
+    "description": "Title for the fifth carousel card on welcome screen"
+  },
+  "welcomeGoogleSignInAction": "Continue with Google",
+  "@welcomeGoogleSignInAction": {
+    "description": "Label for Google Identity SSO button"
+  },
+  "welcomeGuestAction": "Continue as Guest",
+  "@welcomeGuestAction": {
+    "description": "Label for continue as guest button"
+  },
+  "welcomeGuestFootnote": "Data will be saved locally and can be synced later",
+  "@welcomeGuestFootnote": {
+    "description": "Informational footnote under guest access"
+  },
+  "welcomeHeroSubtitle": "Track loans, utilities, and monthly deadlines in a single transparent space.",
+  "@welcomeHeroSubtitle": {
+    "description": "Descriptive subtitle on welcome screen"
+  },
+  "welcomeHeroTitle": "Fixed Expenses & Installments",
+  "@welcomeHeroTitle": {
+    "description": "Main title on welcome screen"
+  },
+  "welcomeKeyFeaturesTitle": "Key Features",
+  "@welcomeKeyFeaturesTitle": {
+    "description": "Section header for the key features carousel on welcome screen"
+  },
+  "welcomeLegalNotice": "By continuing, you agree to our",
+  "@welcomeLegalNotice": {
+    "description": "Preamble for terms and privacy legal links"
+  },
+  "welcomeNextSlideTooltip": "Next slide",
+  "@welcomeNextSlideTooltip": {
+    "description": "Tooltip for next slide button"
+  },
+  "welcomeOrDivider": "or",
+  "@welcomeOrDivider": {
+    "description": "Divider text between Google login and local guest access"
+  },
+  "welcomePrevSlideTooltip": "Previous slide",
+  "@welcomePrevSlideTooltip": {
+    "description": "Tooltip for previous slide button"
+  },
+  "welcomePrivacyPolicy": "Privacy Policy",
+  "@welcomePrivacyPolicy": {
+    "description": "Privacy Policy link"
+  },
+  "welcomeSecurityBadge": "AES-256 encryption & on-device security",
+  "@welcomeSecurityBadge": {
+    "description": "Security badge text for on-device encryption"
+  },
+  "welcomeSlideIndicatorA11y": "Go to slide {index}",
+  "@welcomeSlideIndicatorA11y": {
+    "description": "Accessibility description for carousel slide indicator",
+    "placeholders": {
+      "index": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "welcomeTermsOfService": "Terms of Service",
+  "@welcomeTermsOfService": {
+    "description": "Terms of Service link"
   }
 }

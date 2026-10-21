@@ -4,6 +4,7 @@ import 'package:alnetto/features/dashboard/presentation/screens/dashboard_screen
 import 'package:alnetto/features/expenses/presentation/screens/expense_detail_screen.dart';
 import 'package:alnetto/features/expenses/presentation/screens/expense_form_screen.dart';
 import 'package:alnetto/features/expenses/presentation/screens/expenses_screen.dart';
+import 'package:alnetto/features/onboarding/presentation/screens/welcome_screen.dart';
 import 'package:alnetto/features/settings/presentation/screens/categories_screen.dart';
 import 'package:alnetto/features/settings/presentation/screens/settings_screen.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
@@ -141,4 +142,12 @@ class DesignSystemShowcaseRoute extends GoRouteData with $DesignSystemShowcaseRo
 
   @override
   Widget build(BuildContext context, GoRouterState state) => const DesignSystemShowcaseScreen();
+}
+
+@TypedGoRoute<WelcomeRoute>(path: '/welcome')
+class WelcomeRoute extends GoRouteData with $WelcomeRoute {
+  const WelcomeRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => const WelcomeScreen();
 }

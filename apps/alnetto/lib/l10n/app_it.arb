@@ -1311,5 +1311,127 @@
   "settingsTitle": "Impostazioni",
   "@settingsTitle": {
     "description": "Titolo dell'app bar nella schermata impostazioni"
+  },
+  "welcomeFeature1Category": "Notifiche Smart",
+  "@welcomeFeature1Category": {
+    "description": "Categoria della prima card del carosello di benvenuto"
+  },
+  "welcomeFeature1Description": "Notifiche tempestive prima di ogni addebito per evitare more o pagamenti dimenticati.",
+  "@welcomeFeature1Description": {
+    "description": "Descrizione della prima card del carosello di benvenuto"
+  },
+  "welcomeFeature1Title": "Avvisi Scadenze Puntuali",
+  "@welcomeFeature1Title": {
+    "description": "Titolo della prima card del carosello di benvenuto"
+  },
+  "welcomeFeature2Category": "Panoramica Mensile",
+  "@welcomeFeature2Category": {
+    "description": "Categoria della seconda card del carosello di benvenuto"
+  },
+  "welcomeFeature2Description": "Vista analitica chiara su mutui, utenze, abbonamenti e scadenze periodiche.",
+  "@welcomeFeature2Description": {
+    "description": "Descrizione della seconda card del carosello di benvenuto"
+  },
+  "welcomeFeature2Title": "Monitoraggio Spese Ricorrenti",
+  "@welcomeFeature2Title": {
+    "description": "Titolo della seconda card del carosello di benvenuto"
+  },
+  "welcomeFeature3Category": "Budgeting",
+  "@welcomeFeature3Category": {
+    "description": "Categoria della terza card del carosello di benvenuto"
+  },
+  "welcomeFeature3Description": "Tieni sotto controllo la percentuale di reddito allocata alle uscite fisse mensili.",
+  "@welcomeFeature3Description": {
+    "description": "Descrizione della terza card del carosello di benvenuto"
+  },
+  "welcomeFeature3Title": "Supporto Gestione Budget",
+  "@welcomeFeature3Title": {
+    "description": "Titolo della terza card del carosello di benvenuto"
+  },
+  "welcomeFeature4Category": "Privacy Totale",
+  "@welcomeFeature4Category": {
+    "description": "Categoria della quarta card del carosello di benvenuto"
+  },
+  "welcomeFeature4Description": "Facoltativa e protetta: mantieni i dati al sicuro tra i tuoi device solo se lo desideri.",
+  "@welcomeFeature4Description": {
+    "description": "Descrizione della quarta card del carosello di benvenuto"
+  },
+  "welcomeFeature4Title": "Sincronizzazione Cifrata",
+  "@welcomeFeature4Title": {
+    "description": "Titolo della quarta card del carosello di benvenuto"
+  },
+  "welcomeFeature5Category": "Ottimizzazione AI",
+  "@welcomeFeature5Category": {
+    "description": "Categoria della quinta card del carosello di benvenuto"
+  },
+  "welcomeFeature5Description": "Suggerimenti intelligenti per ottimizzare rate, pianificazione e abbonamenti attivi.",
+  "@welcomeFeature5Description": {
+    "description": "Descrizione della quinta card del carosello di benvenuto"
+  },
+  "welcomeFeature5Title": "Consigli AI Personalizzati",
+  "@welcomeFeature5Title": {
+    "description": "Titolo della quinta card del carosello di benvenuto"
+  },
+  "welcomeGoogleSignInAction": "Continua con Google",
+  "@welcomeGoogleSignInAction": {
+    "description": "Etichetta del pulsante di accesso tramite Google Identity SSO"
+  },
+  "welcomeGuestAction": "Accedi come Ospite",
+  "@welcomeGuestAction": {
+    "description": "Etichetta del pulsante per accedere come ospite in modalità locale"
+  },
+  "welcomeGuestFootnote": "I dati saranno salvati nella memoria locale e sincronizzabili in seguito",
+  "@welcomeGuestFootnote": {
+    "description": "Nota informativa sotto l'accesso come ospite"
+  },
+  "welcomeHeroSubtitle": "Tieni traccia di mutui, utenze e scadenze mensili in un unico spazio trasparente.",
+  "@welcomeHeroSubtitle": {
+    "description": "Sottotitolo descrittivo nella schermata di benvenuto"
+  },
+  "welcomeHeroTitle": "Spese Fisse & Rate",
+  "@welcomeHeroTitle": {
+    "description": "Titolo principale nella schermata di benvenuto"
+  },
+  "welcomeKeyFeaturesTitle": "Funzionalità Chiave",
+  "@welcomeKeyFeaturesTitle": {
+    "description": "Intestazione della sezione del carosello funzionalità nella schermata di benvenuto"
+  },
+  "welcomeLegalNotice": "Continuando, confermi di accettare i nostri",
+  "@welcomeLegalNotice": {
+    "description": "Premessa ai link legali dei termini e della privacy"
+  },
+  "welcomeNextSlideTooltip": "Slide successiva",
+  "@welcomeNextSlideTooltip": {
+    "description": "Tooltip del pulsante per scorrere alla slide successiva"
+  },
+  "welcomeOrDivider": "oppure",
+  "@welcomeOrDivider": {
+    "description": "Divisore tra il login Google e l'accesso locale ospite"
+  },
+  "welcomePrevSlideTooltip": "Slide precedente",
+  "@welcomePrevSlideTooltip": {
+    "description": "Tooltip del pulsante per scorrere alla slide precedente"
+  },
+  "welcomePrivacyPolicy": "Informativa Privacy",
+  "@welcomePrivacyPolicy": {
+    "description": "Link all'Informativa Privacy"
+  },
+  "welcomeSecurityBadge": "Cifratura AES-256 e crittografia attiva",
+  "@welcomeSecurityBadge": {
+    "description": "Testo del badge di sicurezza per la cifratura locale"
+  },
+  "welcomeSlideIndicatorA11y": "Vai alla scheda {index}",
+  "@welcomeSlideIndicatorA11y": {
+    "description": "Descrizione di accessibilità per il selettore delle slide del carosello",
+    "placeholders": {
+      "index": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "welcomeTermsOfService": "Termini di Servizio",
+  "@welcomeTermsOfService": {
+    "description": "Link ai Termini di Servizio"
   }
 }

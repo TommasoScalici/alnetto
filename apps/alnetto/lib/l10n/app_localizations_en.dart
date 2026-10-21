@@ -946,4 +946,99 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsTitle => 'Settings';
+
+  @override
+  String get welcomeFeature1Category => 'Smart Notifications';
+
+  @override
+  String get welcomeFeature1Description =>
+      'Timely notifications before every charge to prevent late fees or forgotten payments.';
+
+  @override
+  String get welcomeFeature1Title => 'Timely Due Date Alerts';
+
+  @override
+  String get welcomeFeature2Category => 'Monthly Overview';
+
+  @override
+  String get welcomeFeature2Description =>
+      'Clear analytical view of mortgages, utilities, subscriptions, and periodic deadlines.';
+
+  @override
+  String get welcomeFeature2Title => 'Recurring Expense Tracking';
+
+  @override
+  String get welcomeFeature3Category => 'Budgeting';
+
+  @override
+  String get welcomeFeature3Description =>
+      'Keep the percentage of income allocated to fixed monthly outgoings under control.';
+
+  @override
+  String get welcomeFeature3Title => 'Budget Management Support';
+
+  @override
+  String get welcomeFeature4Category => 'Total Privacy';
+
+  @override
+  String get welcomeFeature4Description =>
+      'Optional and protected: keep data safe across your devices only if you choose to.';
+
+  @override
+  String get welcomeFeature4Title => 'Encrypted Synchronization';
+
+  @override
+  String get welcomeFeature5Category => 'AI Optimization';
+
+  @override
+  String get welcomeFeature5Description =>
+      'Smart tips to optimize installments, planning, and active subscriptions.';
+
+  @override
+  String get welcomeFeature5Title => 'Personalized AI Insights';
+
+  @override
+  String get welcomeGoogleSignInAction => 'Continue with Google';
+
+  @override
+  String get welcomeGuestAction => 'Continue as Guest';
+
+  @override
+  String get welcomeGuestFootnote => 'Data will be saved locally and can be synced later';
+
+  @override
+  String get welcomeHeroSubtitle =>
+      'Track loans, utilities, and monthly deadlines in a single transparent space.';
+
+  @override
+  String get welcomeHeroTitle => 'Fixed Expenses & Installments';
+
+  @override
+  String get welcomeKeyFeaturesTitle => 'Key Features';
+
+  @override
+  String get welcomeLegalNotice => 'By continuing, you agree to our';
+
+  @override
+  String get welcomeNextSlideTooltip => 'Next slide';
+
+  @override
+  String get welcomeOrDivider => 'or';
+
+  @override
+  String get welcomePrevSlideTooltip => 'Previous slide';
+
+  @override
+  String get welcomePrivacyPolicy => 'Privacy Policy';
+
+  @override
+  String get welcomeSecurityBadge => 'AES-256 encryption & on-device security';
+
+  @override
+  String welcomeSlideIndicatorA11y(int index) {
+    return 'Go to slide $index';
+  }
+
+  @override
+  String get welcomeTermsOfService => 'Terms of Service';
 }
