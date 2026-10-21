@@ -66,18 +66,21 @@ void main() {
         await tester.pumpAndSettle();
 
         // Fill in title
-        final titleField = find.widgetWithText(TextFormField, 'Titolo della spesa');
+        final titleField = find.byKey(const Key('expense_form_title_text_field'));
         await tester.enterText(titleField, 'Palestra Virgin');
         await tester.pumpAndSettle();
 
         // Fill in amount
-        final amountField = find.widgetWithText(TextFormField, 'Importo per addebito');
+        final amountField = find.byKey(const Key('expense_form_amount_text_field'));
         await tester.enterText(amountField, '85,00');
         await tester.pumpAndSettle();
 
-        // Select 'Abbonamenti' primary category
-        await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Abbonamenti'));
-        await tester.tap(find.widgetWithText(ChoiceChip, 'Abbonamenti'));
+        // Select 'Abbonamenti' primary category in the grid
+        final subCategoryFinder = find.byKey(
+          Key('system_category_${SystemCategories.subscriptions.id.value}'),
+        );
+        await tester.ensureVisible(subCategoryFinder);
+        await tester.tap(subCategoryFinder);
         await tester.pumpAndSettle();
 
         // Save expense via app bar check icon

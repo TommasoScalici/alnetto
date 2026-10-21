@@ -516,9 +516,57 @@
   "@expenseFormAmountLabel": {
     "description": "Etichetta del campo di input dell'importo per singolo addebito"
   },
+  "expenseFormContinuousInfoBanner": "Nessun termine finale. L'importo verrà conteggiato mensilmente nel budget fino a eventuale disattivazione manuale.",
+  "@expenseFormContinuousInfoBanner": {
+    "description": "Testo esplicativo per spese ad andamento continuativo senza scadenza finale"
+  },
+  "expenseFormContinuousYearlyCostLabel": "Costo stimato annuo",
+  "@expenseFormContinuousYearlyCostLabel": {
+    "description": "Etichetta per il costo annuale stimato di una spesa continuativa"
+  },
   "expenseFormCreatedToast": "Spesa creata con successo",
   "@expenseFormCreatedToast": {
     "description": "Messaggio di conferma visualizzato via SnackBar dopo aver creato una spesa"
+  },
+  "expenseFormDebitDayLabel": "Giorno di addebito",
+  "@expenseFormDebitDayLabel": {
+    "description": "Etichetta per la selezione rapida del giorno del mese di addebito"
+  },
+  "expenseFormDebitMonthLabel": "Mese di addebito",
+  "@expenseFormDebitMonthLabel": {
+    "description": "Etichetta per la selezione rapida del mese per ricorrenze annuali"
+  },
+  "expenseFormDebitWeekdayLabel": "Giorno della settimana",
+  "@expenseFormDebitWeekdayLabel": {
+    "description": "Etichetta per la selezione rapida del giorno settimanale"
+  },
+  "expenseFormDirectInstallmentsDialogAction": "Conferma",
+  "@expenseFormDirectInstallmentsDialogAction": {
+    "description": "Pulsante di conferma nel dialogo per impostare il numero esatto di rate"
+  },
+  "expenseFormDirectInstallmentsDialogTitle": "Imposta numero di rate",
+  "@expenseFormDirectInstallmentsDialogTitle": {
+    "description": "Titolo del dialogo per impostare manualmente il numero esatto di rate"
+  },
+  "expenseFormDurationContinuous": "Spesa continuativa",
+  "@expenseFormDurationContinuous": {
+    "description": "Etichetta della modalità spesa continuativa senza scadenza"
+  },
+  "expenseFormDurationContinuousHint": "Senza scadenza, attiva fino a disattivazione",
+  "@expenseFormDurationContinuousHint": {
+    "description": "Sottotitolo descrittivo per la modalità di spesa continuativa"
+  },
+  "expenseFormDurationTerminated": "Durata determinata",
+  "@expenseFormDurationTerminated": {
+    "description": "Etichetta della modalità a rate con termine prefissato"
+  },
+  "expenseFormDurationTerminatedHint": "Rate con scadenza pianificata",
+  "@expenseFormDurationTerminatedHint": {
+    "description": "Sottotitolo descrittivo per la spesa a rate con data finale stimata"
+  },
+  "expenseFormDurationTypeLabel": "Tipologia di durata",
+  "@expenseFormDurationTypeLabel": {
+    "description": "Intestazione dello switch di scelta tra spesa continuativa e durata determinata"
   },
   "expenseFormEditTitle": "Modifica spesa",
   "@expenseFormEditTitle": {
@@ -535,6 +583,32 @@
   "expenseFormEndDateLabel": "Data fine o ultima rata (opzionale)",
   "@expenseFormEndDateLabel": {
     "description": "Etichetta del selettore per la data di termine del contratto"
+  },
+  "expenseFormEstimatedEndDateLabel": "Estinzione stimata",
+  "@expenseFormEstimatedEndDateLabel": {
+    "description": "Etichetta per la data stimata di conclusione delle rate"
+  },
+  "expenseFormInstallmentsCountLabel": "Numero complessivo di rate",
+  "@expenseFormInstallmentsCountLabel": {
+    "description": "Etichetta per il conteggio complessivo di rate da corrispondere"
+  },
+  "expenseFormInstallmentsCountPlural": "{count, plural, =1{1 rata} other{{count} rate}}",
+  "@expenseFormInstallmentsCountPlural": {
+    "description": "Numero di rate in formato plurale ICU",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "24"
+      }
+    }
+  },
+  "expenseFormInstallmentsUnitMonths": "Mesi",
+  "@expenseFormInstallmentsUnitMonths": {
+    "description": "Etichetta dell'opzione mesi nel segmented button delle rate"
+  },
+  "expenseFormInstallmentsUnitYears": "Anni",
+  "@expenseFormInstallmentsUnitYears": {
+    "description": "Etichetta dell'opzione anni nel segmented button delle rate"
   },
   "expenseFormNewTitle": "Nuova spesa",
   "@expenseFormNewTitle": {
@@ -559,6 +633,10 @@
   "expenseFormPrimaryCategorySectionTitle": "Categoria principale (obbligatoria)",
   "@expenseFormPrimaryCategorySectionTitle": {
     "description": "Intestazione della sezione di selezione categoria principale"
+  },
+  "expenseFormQuickAmountPresetsLabel": "Scelte rapide",
+  "@expenseFormQuickAmountPresetsLabel": {
+    "description": "Etichetta per la riga dei chip con importi preselezionati"
   },
   "expenseFormRecurrenceDayOfMonth": "Giorno del mese",
   "@expenseFormRecurrenceDayOfMonth": {
@@ -620,9 +698,23 @@
   "@expenseFormTitleRequired": {
     "description": "Messaggio di errore quando il titolo della spesa è vuoto"
   },
+  "expenseFormTotalFinancingLabel": "Totale finanziamento",
+  "@expenseFormTotalFinancingLabel": {
+    "description": "Etichetta per l'importo totale sommato di tutte le rate previste"
+  },
   "expenseFormUpdatedToast": "Spesa aggiornata con successo",
   "@expenseFormUpdatedToast": {
     "description": "Messaggio di conferma visualizzato via SnackBar dopo aver modificato una spesa"
+  },
+  "expenseFormYearsPlural": "{count, plural, =1{1 anno} other{{count} anni}}",
+  "@expenseFormYearsPlural": {
+    "description": "Numero di anni in formato plurale ICU",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
   },
   "expensesCountBadge": "{count, plural, =0{Nessuna spesa} =1{1 spesa} other{{count} spese}}",
   "@expensesCountBadge": {

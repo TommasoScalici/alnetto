@@ -516,9 +516,57 @@
   "@expenseFormAmountLabel": {
     "description": "Label for amount input field per recurring charge"
   },
+  "expenseFormContinuousInfoBanner": "No planned end date. The expense will be included in the monthly budget until manually cancelled.",
+  "@expenseFormContinuousInfoBanner": {
+    "description": "Explaining note for continuous indefinite recurring expenses"
+  },
+  "expenseFormContinuousYearlyCostLabel": "Estimated annual cost",
+  "@expenseFormContinuousYearlyCostLabel": {
+    "description": "Label for the estimated annual cost of an ongoing expense"
+  },
   "expenseFormCreatedToast": "Expense created successfully",
   "@expenseFormCreatedToast": {
     "description": "Confirmation message shown in SnackBar after creating an expense"
+  },
+  "expenseFormDebitDayLabel": "Debit day",
+  "@expenseFormDebitDayLabel": {
+    "description": "Label for the rapid day of month debit selector"
+  },
+  "expenseFormDebitMonthLabel": "Debit month",
+  "@expenseFormDebitMonthLabel": {
+    "description": "Label for rapid month selector in annual recurrences"
+  },
+  "expenseFormDebitWeekdayLabel": "Day of the week",
+  "@expenseFormDebitWeekdayLabel": {
+    "description": "Label for rapid weekday selector"
+  },
+  "expenseFormDirectInstallmentsDialogAction": "Confirm",
+  "@expenseFormDirectInstallmentsDialogAction": {
+    "description": "Confirmation button in direct installment count dialog"
+  },
+  "expenseFormDirectInstallmentsDialogTitle": "Set installment count",
+  "@expenseFormDirectInstallmentsDialogTitle": {
+    "description": "Dialog title for typing the exact number of installments"
+  },
+  "expenseFormDurationContinuous": "Continuous expense",
+  "@expenseFormDurationContinuous": {
+    "description": "Label for indefinite expense without end date"
+  },
+  "expenseFormDurationContinuousHint": "No end date, active until cancelled",
+  "@expenseFormDurationContinuousHint": {
+    "description": "Subtitle describing continuous ongoing expense"
+  },
+  "expenseFormDurationTerminated": "Fixed term",
+  "@expenseFormDurationTerminated": {
+    "description": "Label for installment plans with scheduled end date"
+  },
+  "expenseFormDurationTerminatedHint": "Installments with planned end date",
+  "@expenseFormDurationTerminatedHint": {
+    "description": "Subtitle describing installment plan with scheduled end date"
+  },
+  "expenseFormDurationTypeLabel": "Duration type",
+  "@expenseFormDurationTypeLabel": {
+    "description": "Section header for selecting continuous vs fixed term installments"
   },
   "expenseFormEditTitle": "Edit expense",
   "@expenseFormEditTitle": {
@@ -535,6 +583,32 @@
   "expenseFormEndDateLabel": "End date or final installment (optional)",
   "@expenseFormEndDateLabel": {
     "description": "Label for the contract end date picker"
+  },
+  "expenseFormEstimatedEndDateLabel": "Estimated completion",
+  "@expenseFormEstimatedEndDateLabel": {
+    "description": "Label for projected completion date of installment plan"
+  },
+  "expenseFormInstallmentsCountLabel": "Total number of installments",
+  "@expenseFormInstallmentsCountLabel": {
+    "description": "Label for total number of scheduled installments"
+  },
+  "expenseFormInstallmentsCountPlural": "{count, plural, =1{1 installment} other{{count} installments}}",
+  "@expenseFormInstallmentsCountPlural": {
+    "description": "ICU plural for count of installments",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "24"
+      }
+    }
+  },
+  "expenseFormInstallmentsUnitMonths": "Months",
+  "@expenseFormInstallmentsUnitMonths": {
+    "description": "Label for months in installment unit segmented button"
+  },
+  "expenseFormInstallmentsUnitYears": "Years",
+  "@expenseFormInstallmentsUnitYears": {
+    "description": "Label for years in installment unit segmented button"
   },
   "expenseFormNewTitle": "New expense",
   "@expenseFormNewTitle": {
@@ -559,6 +633,10 @@
   "expenseFormPrimaryCategorySectionTitle": "Primary category (mandatory)",
   "@expenseFormPrimaryCategorySectionTitle": {
     "description": "Header for primary category selection section"
+  },
+  "expenseFormQuickAmountPresetsLabel": "Quick presets",
+  "@expenseFormQuickAmountPresetsLabel": {
+    "description": "Label for quick amount selection preset chips"
   },
   "expenseFormRecurrenceDayOfMonth": "Day of month",
   "@expenseFormRecurrenceDayOfMonth": {
@@ -620,9 +698,23 @@
   "@expenseFormTitleRequired": {
     "description": "Error message when expense title is empty"
   },
+  "expenseFormTotalFinancingLabel": "Total loan amount",
+  "@expenseFormTotalFinancingLabel": {
+    "description": "Label for the summed total of all scheduled installments"
+  },
   "expenseFormUpdatedToast": "Expense updated successfully",
   "@expenseFormUpdatedToast": {
     "description": "Confirmation message shown in SnackBar after editing an expense"
+  },
+  "expenseFormYearsPlural": "{count, plural, =1{1 year} other{{count} years}}",
+  "@expenseFormYearsPlural": {
+    "description": "ICU plural for count of years",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
   },
   "expensesCountBadge": "{count, plural, =0{No expenses} =1{1 expense} other{{count} expenses}}",
   "@expensesCountBadge": {

@@ -2,16 +2,16 @@ import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/app/router/app_routes.dart';
 import 'package:alnetto/features/expenses/application/expense_form_controller.dart';
 import 'package:alnetto/features/expenses/application/expense_form_state.dart';
-import 'package:alnetto/features/expenses/presentation/widgets/category_tags_selector.dart';
-import 'package:alnetto/features/expenses/presentation/widgets/expense_form_date_fields.dart';
-import 'package:alnetto/features/expenses/presentation/widgets/expense_form_preview_card.dart';
-import 'package:alnetto/features/expenses/presentation/widgets/recurrence_selector.dart';
+import 'package:alnetto/features/expenses/presentation/widgets/cadence_day_strip.dart';
+import 'package:alnetto/features/expenses/presentation/widgets/duration_plan_section.dart';
+import 'package:alnetto/features/expenses/presentation/widgets/hero_amount_field.dart';
+import 'package:alnetto/features/expenses/presentation/widgets/system_category_grid.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// Screen for creating a new expense or editing an existing one.
+/// Screen for creating a new recurring expense or editing an existing one.
 class ExpenseFormScreen extends ConsumerStatefulWidget {
   /// Creates an [ExpenseFormScreen].
   const ExpenseFormScreen({this.expenseId, super.key});
@@ -29,6 +29,7 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
   late final TextEditingController _amountController;
   late final TextEditingController _notesController;
   bool _isInitialized = false;
+  bool _showValidationErrors = false;
 
   @override
   void initState() {
@@ -55,18 +56,17 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
     }
   }
 
-  Future<void> _submit(ExpenseFormController notifier) async {
-    if (!_formKey.currentState!.validate()) return;
+  Future<void> _submit(ExpenseFormController notifier, ExpenseFormState? formState) async {
+    setState(() => _showValidationErrors = true);
+    final isFormValid = _formKey.currentState?.validate() ?? false;
+    final isAmountValid = formState?.isAmountValid ?? false;
+    if (!isFormValid || !isAmountValid) return;
     final success = await notifier.saveExpense();
     if (success && mounted) {
-      final l10n = context.l10n;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            widget.expenseId == null ? l10n.expenseFormCreatedToast : l10n.expenseFormUpdatedToast,
-          ),
-        ),
-      );
+      final toast = widget.expenseId == null
+          ? context.l10n.expenseFormCreatedToast
+          : context.l10n.expenseFormUpdatedToast;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(toast)));
       if (Navigator.of(context).canPop()) {
         Navigator.of(context).pop();
       } else if (GoRouter.maybeOf(context) != null) {
@@ -93,7 +93,7 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
             tooltip: l10n.expenseFormSaveAction,
             onPressed: asyncState.asData?.value.isSubmitting ?? false
                 ? null
-                : () => _submit(notifier),
+                : () => _submit(notifier, asyncState.asData?.value),
           ),
         ],
       ),
@@ -109,73 +109,96 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  TextFormField(
-                    controller: _titleController,
-                    decoration: InputDecoration(
-                      labelText: l10n.expenseFormTitleLabel,
-                      hintText: l10n.expenseFormTitleHint,
-                      border: const OutlineInputBorder(),
-                    ),
-                    onChanged: notifier.setTitle,
-                    validator: (value) => (value == null || value.trim().isEmpty)
-                        ? l10n.expenseFormTitleRequired
+                  HeroAmountField(
+                    controller: _amountController,
+                    onChanged: (val) {
+                      notifier.setAmountText(val);
+                      if (_showValidationErrors) {
+                        setState(() => _showValidationErrors = false);
+                      }
+                    },
+                    onPresetSelected: (val) {
+                      _amountController.text = val;
+                      notifier.setAmountText(val);
+                      if (_showValidationErrors) {
+                        setState(() => _showValidationErrors = false);
+                      }
+                    },
+                    errorText:
+                        ((_showValidationErrors || formState.amountText.isNotEmpty) &&
+                            !formState.isAmountValid)
+                        ? l10n.expenseFormAmountInvalid
                         : null,
                   ),
-                  const SizedBox(height: AppSpacing.md),
-                  TextFormField(
-                    controller: _amountController,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    decoration: InputDecoration(
-                      labelText: l10n.expenseFormAmountLabel,
-                      hintText: l10n.expenseFormAmountHint,
-                      border: const OutlineInputBorder(),
-                    ),
-                    onChanged: notifier.setAmountText,
-                    validator: (value) {
-                      final parsed = CurrencyFormatter.tryParse(value);
-                      if (parsed == null || !parsed.isPositive) {
-                        return l10n.expenseFormAmountInvalid;
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  RecurrenceSelector(
-                    recurrence: formState.recurrence,
-                    onRecurrenceChanged: notifier.setRecurrence,
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  ExpenseFormDateFields(
-                    startDate: formState.startDate,
-                    endDate: formState.endDate,
-                    onStartDateChanged: notifier.setStartDate,
-                    onEndDateChanged: notifier.setEndDate,
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  CategoryTagsSelector(
-                    availableCategories: formState.availableCategories,
-                    primaryCategoryId: formState.primaryCategoryId,
-                    secondaryCategoryIds: formState.secondaryCategoryIds,
-                    onPrimaryCategoryChanged: notifier.setPrimaryCategory,
-                    onSecondaryCategoryToggled: notifier.toggleSecondaryCategory,
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  TextFormField(
-                    controller: _notesController,
-                    maxLines: 3,
-                    decoration: InputDecoration(
-                      labelText: l10n.expenseFormNotesLabel,
-                      hintText: l10n.expenseFormNotesHint,
-                      border: const OutlineInputBorder(),
-                    ),
-                    onChanged: notifier.setNotes,
-                  ),
                   const SizedBox(height: AppSpacing.lg),
-                  ExpenseFormPreviewCard(
-                    monthlyEquivalent: formState.monthlyEquivalent,
-                    totalInstallments: formState.totalInstallments,
-                    totalContractAmount: formState.totalContractAmount,
-                    isIndefinite: formState.endDate == null,
+                  _FormCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        TextFormField(
+                          key: const Key('expense_form_title_text_field'),
+                          controller: _titleController,
+                          decoration: InputDecoration(
+                            labelText: l10n.expenseFormTitleLabel,
+                            hintText: l10n.expenseFormTitleHint,
+                            border: const OutlineInputBorder(),
+                          ),
+                          onChanged: notifier.setTitle,
+                          validator: (value) => (value == null || value.trim().isEmpty)
+                              ? l10n.expenseFormTitleRequired
+                              : null,
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        SystemCategoryGrid(
+                          availableCategories: formState.availableCategories,
+                          primaryCategoryId: formState.primaryCategoryId,
+                          secondaryCategoryIds: formState.secondaryCategoryIds,
+                          onPrimaryCategoryChanged: notifier.setPrimaryCategory,
+                          onSecondaryCategoryToggled: notifier.toggleSecondaryCategory,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  _FormCard(
+                    child: CadenceDayStrip(
+                      recurrence: formState.recurrence,
+                      onRecurrenceChanged: notifier.setRecurrence,
+                      onDebitDayChanged: notifier.setDebitDay,
+                      onWeeklyDayChanged: notifier.setWeeklyDay,
+                      onYearlyMonthAndDayChanged: (month, day) =>
+                          notifier.setYearlyMonthAndDay(month: month, dayOfMonth: day),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  _FormCard(
+                    child: DurationPlanSection(
+                      isContinuous: formState.isContinuous,
+                      startDate: formState.startDate,
+                      endDate: formState.endDate,
+                      totalInstallments: formState.totalInstallments,
+                      yearlyEstimatedCost: formState.yearlyEstimatedCost,
+                      totalContractAmount: formState.totalContractAmount,
+                      onContinuousToggled: (isContinuous) => isContinuous
+                          ? notifier.setDurationContinuous()
+                          : notifier.setDurationTerminated(),
+                      onStartDateChanged: notifier.setStartDate,
+                      onInstallmentsChanged: notifier.setInstallmentsCount,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  _FormCard(
+                    child: TextFormField(
+                      key: const Key('expense_form_notes_text_field'),
+                      controller: _notesController,
+                      maxLines: 2,
+                      decoration: InputDecoration(
+                        labelText: l10n.expenseFormNotesLabel,
+                        hintText: l10n.expenseFormNotesHint,
+                        border: const OutlineInputBorder(),
+                      ),
+                      onChanged: notifier.setNotes,
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.xl),
                   FilledButton.icon(
@@ -186,9 +209,9 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
                             height: 20,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Icon(Icons.check),
+                        : const Icon(Icons.bookmark_added_rounded),
                     label: Text(l10n.expenseFormSaveAction),
-                    onPressed: formState.isSubmitting ? null : () => _submit(notifier),
+                    onPressed: formState.isSubmitting ? null : () => _submit(notifier, formState),
                   ),
                 ],
               ),
@@ -196,6 +219,27 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
           );
         },
       ),
+    );
+  }
+}
+
+class _FormCard extends StatelessWidget {
+  const _FormCard({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Material(
+      color: colorScheme.surfaceContainerLowest,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.all(AppRadii.radiusXl),
+        side: BorderSide(color: colorScheme.outlineVariant),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Padding(padding: const EdgeInsets.all(AppSpacing.md), child: child),
     );
   }
 }

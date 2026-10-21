@@ -771,11 +771,83 @@ abstract class AppLocalizations {
   /// **'Importo per addebito'**
   String get expenseFormAmountLabel;
 
+  /// Testo esplicativo per spese ad andamento continuativo senza scadenza finale
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun termine finale. L\'importo verrà conteggiato mensilmente nel budget fino a eventuale disattivazione manuale.'**
+  String get expenseFormContinuousInfoBanner;
+
+  /// Etichetta per il costo annuale stimato di una spesa continuativa
+  ///
+  /// In it, this message translates to:
+  /// **'Costo stimato annuo'**
+  String get expenseFormContinuousYearlyCostLabel;
+
   /// Messaggio di conferma visualizzato via SnackBar dopo aver creato una spesa
   ///
   /// In it, this message translates to:
   /// **'Spesa creata con successo'**
   String get expenseFormCreatedToast;
+
+  /// Etichetta per la selezione rapida del giorno del mese di addebito
+  ///
+  /// In it, this message translates to:
+  /// **'Giorno di addebito'**
+  String get expenseFormDebitDayLabel;
+
+  /// Etichetta per la selezione rapida del mese per ricorrenze annuali
+  ///
+  /// In it, this message translates to:
+  /// **'Mese di addebito'**
+  String get expenseFormDebitMonthLabel;
+
+  /// Etichetta per la selezione rapida del giorno settimanale
+  ///
+  /// In it, this message translates to:
+  /// **'Giorno della settimana'**
+  String get expenseFormDebitWeekdayLabel;
+
+  /// Pulsante di conferma nel dialogo per impostare il numero esatto di rate
+  ///
+  /// In it, this message translates to:
+  /// **'Conferma'**
+  String get expenseFormDirectInstallmentsDialogAction;
+
+  /// Titolo del dialogo per impostare manualmente il numero esatto di rate
+  ///
+  /// In it, this message translates to:
+  /// **'Imposta numero di rate'**
+  String get expenseFormDirectInstallmentsDialogTitle;
+
+  /// Etichetta della modalità spesa continuativa senza scadenza
+  ///
+  /// In it, this message translates to:
+  /// **'Spesa continuativa'**
+  String get expenseFormDurationContinuous;
+
+  /// Sottotitolo descrittivo per la modalità di spesa continuativa
+  ///
+  /// In it, this message translates to:
+  /// **'Senza scadenza, attiva fino a disattivazione'**
+  String get expenseFormDurationContinuousHint;
+
+  /// Etichetta della modalità a rate con termine prefissato
+  ///
+  /// In it, this message translates to:
+  /// **'Durata determinata'**
+  String get expenseFormDurationTerminated;
+
+  /// Sottotitolo descrittivo per la spesa a rate con data finale stimata
+  ///
+  /// In it, this message translates to:
+  /// **'Rate con scadenza pianificata'**
+  String get expenseFormDurationTerminatedHint;
+
+  /// Intestazione dello switch di scelta tra spesa continuativa e durata determinata
+  ///
+  /// In it, this message translates to:
+  /// **'Tipologia di durata'**
+  String get expenseFormDurationTypeLabel;
 
   /// Titolo dell'app bar nella schermata di modifica spesa esistente
   ///
@@ -800,6 +872,36 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Data fine o ultima rata (opzionale)'**
   String get expenseFormEndDateLabel;
+
+  /// Etichetta per la data stimata di conclusione delle rate
+  ///
+  /// In it, this message translates to:
+  /// **'Estinzione stimata'**
+  String get expenseFormEstimatedEndDateLabel;
+
+  /// Etichetta per il conteggio complessivo di rate da corrispondere
+  ///
+  /// In it, this message translates to:
+  /// **'Numero complessivo di rate'**
+  String get expenseFormInstallmentsCountLabel;
+
+  /// Numero di rate in formato plurale ICU
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 rata} other{{count} rate}}'**
+  String expenseFormInstallmentsCountPlural(int count);
+
+  /// Etichetta dell'opzione mesi nel segmented button delle rate
+  ///
+  /// In it, this message translates to:
+  /// **'Mesi'**
+  String get expenseFormInstallmentsUnitMonths;
+
+  /// Etichetta dell'opzione anni nel segmented button delle rate
+  ///
+  /// In it, this message translates to:
+  /// **'Anni'**
+  String get expenseFormInstallmentsUnitYears;
 
   /// Titolo dell'app bar nella schermata di creazione nuova spesa
   ///
@@ -836,6 +938,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Categoria principale (obbligatoria)'**
   String get expenseFormPrimaryCategorySectionTitle;
+
+  /// Etichetta per la riga dei chip con importi preselezionati
+  ///
+  /// In it, this message translates to:
+  /// **'Scelte rapide'**
+  String get expenseFormQuickAmountPresetsLabel;
 
   /// Etichetta per il campo del giorno del mese dell'addebito
   ///
@@ -927,11 +1035,23 @@ abstract class AppLocalizations {
   /// **'Il titolo della spesa è obbligatorio'**
   String get expenseFormTitleRequired;
 
+  /// Etichetta per l'importo totale sommato di tutte le rate previste
+  ///
+  /// In it, this message translates to:
+  /// **'Totale finanziamento'**
+  String get expenseFormTotalFinancingLabel;
+
   /// Messaggio di conferma visualizzato via SnackBar dopo aver modificato una spesa
   ///
   /// In it, this message translates to:
   /// **'Spesa aggiornata con successo'**
   String get expenseFormUpdatedToast;
+
+  /// Numero di anni in formato plurale ICU
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 anno} other{{count} anni}}'**
+  String expenseFormYearsPlural(int count);
 
   /// Badge conteggio spese filtrate con supporto plurale ICU
   ///

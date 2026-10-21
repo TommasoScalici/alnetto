@@ -1,0 +1,170 @@
+import 'package:alnetto/app/extensions/l10n_extensions.dart';
+import 'package:alnetto/features/expenses/presentation/widgets/day_of_month_strip.dart';
+import 'package:alnetto/features/expenses/presentation/widgets/weekday_and_yearly_strips.dart';
+import 'package:alnetto_design_system/alnetto_design_system.dart';
+import 'package:alnetto_domain/alnetto_domain.dart';
+import 'package:flutter/material.dart';
+
+/// Recurrence cadence mode for segmented selection.
+enum CadenceMode {
+  /// Monthly recurrence.
+  monthly,
+
+  /// Recurrence occurring every N months.
+  everyNMonths,
+
+  /// Yearly recurrence.
+  yearly,
+
+  /// Weekly recurrence.
+  weekly,
+}
+
+/// Interactive recurrence cadence selector with horizontal day strips for single-tap date picking.
+class CadenceDayStrip extends StatelessWidget {
+  /// Creates a [CadenceDayStrip].
+  const CadenceDayStrip({
+    required this.recurrence,
+    required this.onRecurrenceChanged,
+    required this.onDebitDayChanged,
+    required this.onWeeklyDayChanged,
+    required this.onYearlyMonthAndDayChanged,
+    super.key,
+  });
+
+  /// The active recurrence cadence.
+  final Recurrence recurrence;
+
+  /// Callback when switching recurrence frequency mode.
+  final ValueChanged<Recurrence> onRecurrenceChanged;
+
+  /// Callback when selecting a day of the month (1-31).
+  final ValueChanged<int> onDebitDayChanged;
+
+  /// Callback when selecting a weekday (1 = Monday, 7 = Sunday).
+  final ValueChanged<int> onWeeklyDayChanged;
+
+  /// Callback when selecting an annual month and day.
+  final void Function(int month, int day) onYearlyMonthAndDayChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final l10n = context.l10n;
+
+    final currentMode = switch (recurrence) {
+      Monthly() => CadenceMode.monthly,
+      EveryNMonths() => CadenceMode.everyNMonths,
+      Weekly() => CadenceMode.weekly,
+      Yearly() => CadenceMode.yearly,
+    };
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          l10n.expenseFormRecurrenceSectionTitle,
+          style: textTheme.labelLarge?.copyWith(
+            fontWeight: FontWeight.w600,
+            color: colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        SegmentedButton<CadenceMode>(
+          segments: [
+            ButtonSegment(
+              value: CadenceMode.monthly,
+              label: Text(l10n.expenseFormRecurrenceMonthly),
+            ),
+            ButtonSegment(
+              value: CadenceMode.everyNMonths,
+              label: Text(l10n.expenseFormRecurrenceEveryNMonths),
+            ),
+            ButtonSegment(value: CadenceMode.yearly, label: Text(l10n.expenseFormRecurrenceYearly)),
+            ButtonSegment(value: CadenceMode.weekly, label: Text(l10n.expenseFormRecurrenceWeekly)),
+          ],
+          selected: {currentMode},
+          onSelectionChanged: (selected) {
+            final mode = selected.first;
+            switch (mode) {
+              case CadenceMode.monthly:
+                onRecurrenceChanged(Monthly(1));
+              case CadenceMode.everyNMonths:
+                onRecurrenceChanged(EveryNMonths(intervalMonths: 2, dayOfMonth: 1));
+              case CadenceMode.yearly:
+                onRecurrenceChanged(Yearly(month: 1, dayOfMonth: 1));
+              case CadenceMode.weekly:
+                onRecurrenceChanged(Weekly(1));
+            }
+          },
+        ),
+        const SizedBox(height: AppSpacing.md),
+        switch (recurrence) {
+          Monthly(:final dayOfMonth) => DayOfMonthStrip(
+            selectedDay: dayOfMonth,
+            onDaySelected: onDebitDayChanged,
+          ),
+          EveryNMonths(:final intervalMonths, :final dayOfMonth) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                l10n.expenseFormRecurrenceIntervalMonths,
+                style: textTheme.labelSmall?.copyWith(color: colorScheme.onSurfaceVariant),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              _IntervalMonthsSelector(
+                intervalMonths: intervalMonths,
+                onIntervalChanged: (interval) => onRecurrenceChanged(
+                  EveryNMonths(intervalMonths: interval, dayOfMonth: dayOfMonth),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              DayOfMonthStrip(selectedDay: dayOfMonth, onDaySelected: onDebitDayChanged),
+            ],
+          ),
+          Weekly(:final weekday) => WeekdayStrip(
+            selectedWeekday: weekday,
+            onWeekdaySelected: onWeeklyDayChanged,
+          ),
+          Yearly(:final month, :final dayOfMonth) => YearlyMonthAndDayStrip(
+            month: month,
+            dayOfMonth: dayOfMonth,
+            onChanged: onYearlyMonthAndDayChanged,
+          ),
+        },
+      ],
+    );
+  }
+}
+
+class _IntervalMonthsSelector extends StatelessWidget {
+  const _IntervalMonthsSelector({required this.intervalMonths, required this.onIntervalChanged});
+
+  final int intervalMonths;
+  final ValueChanged<int> onIntervalChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    const intervals = [2, 3, 4, 6];
+
+    return Row(
+      children: [
+        for (final interval in intervals) ...[
+          Padding(
+            padding: const EdgeInsets.only(right: AppSpacing.xs),
+            child: FilterChip(
+              label: Text(
+                '$interval mesi',
+                style: textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w600),
+              ),
+              selected: interval == intervalMonths,
+              onSelected: (_) => onIntervalChanged(interval),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}

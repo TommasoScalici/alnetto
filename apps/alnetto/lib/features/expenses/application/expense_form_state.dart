@@ -66,6 +66,12 @@ final class ExpenseFormState {
   /// Indicates whether the form operates in edit mode.
   bool get isEditing => expenseId != null;
 
+  /// Whether the recurring expense is continuous with no scheduled termination date.
+  bool get isContinuous => endDate == null;
+
+  /// Estimated annual cost for continuous expenses based on monthly equivalent.
+  Money? get yearlyEstimatedCost => monthlyEquivalent != null ? monthlyEquivalent! * 12 : null;
+
   /// Parsed monetary amount from [amountText].
   Money? get parsedAmount => CurrencyFormatter.tryParse(amountText);
 

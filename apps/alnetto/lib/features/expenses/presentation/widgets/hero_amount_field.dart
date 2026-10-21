@@ -1,0 +1,140 @@
+import 'package:alnetto/app/extensions/l10n_extensions.dart';
+import 'package:alnetto_design_system/alnetto_design_system.dart';
+import 'package:flutter/material.dart';
+
+/// Material 3 hero input container for the expense monetary amount with quick presets.
+class HeroAmountField extends StatelessWidget {
+  /// Creates a [HeroAmountField].
+  const HeroAmountField({
+    required this.controller,
+    required this.onChanged,
+    required this.onPresetSelected,
+    this.errorText,
+    super.key,
+  });
+
+  /// The text editing controller driving the amount string.
+  final TextEditingController controller;
+
+  /// Callback when user types in the amount field.
+  final ValueChanged<String> onChanged;
+
+  /// Callback when a quick preset chip is tapped.
+  final ValueChanged<String> onPresetSelected;
+
+  /// Optional validation error text.
+  final String? errorText;
+
+  static const List<String> _presets = ['9,99', '19,99', '29,90', '49,00', '99,00', '149,00'];
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final textTheme = theme.textTheme;
+    final l10n = context.l10n;
+    final hasError = errorText != null && errorText!.isNotEmpty;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
+          decoration: BoxDecoration(
+            color: colorScheme.surfaceContainerLow,
+            borderRadius: const BorderRadius.all(AppRadii.radiusXl),
+            border: Border.all(
+              color: hasError ? colorScheme.error : colorScheme.outlineVariant,
+              width: hasError ? AppSpacing.borderThick : AppSpacing.borderThin,
+            ),
+          ),
+          child: Column(
+            children: [
+              Text(
+                l10n.expenseFormAmountLabel,
+                style: textTheme.labelMedium?.copyWith(
+                  color: hasError ? colorScheme.error : colorScheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0.5,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Text(
+                    '€',
+                    style: textTheme.headlineLarge?.copyWith(
+                      color: colorScheme.primary,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                  IntrinsicWidth(
+                    child: TextField(
+                      key: const Key('expense_form_amount_text_field'),
+                      controller: controller,
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      textAlign: TextAlign.center,
+                      style: textTheme.displaySmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: colorScheme.onSurface,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                      decoration: InputDecoration(
+                        border: InputBorder.none,
+                        isDense: true,
+                        hintText: '0,00',
+                        hintStyle: textTheme.displaySmall?.copyWith(
+                          color: colorScheme.outlineVariant,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                      onChanged: onChanged,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        if (hasError) ...[
+          const SizedBox(height: AppSpacing.xs),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+            child: Text(errorText!, style: textTheme.bodySmall?.copyWith(color: colorScheme.error)),
+          ),
+        ],
+        const SizedBox(height: AppSpacing.sm),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              for (final preset in _presets) ...[
+                Padding(
+                  padding: const EdgeInsets.only(right: AppSpacing.xs),
+                  child: ActionChip(
+                    label: Text('€ $preset'),
+                    labelStyle: textTheme.labelSmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                    backgroundColor: colorScheme.surfaceContainerLowest,
+                    side: BorderSide(color: colorScheme.outlineVariant),
+                    onPressed: () {
+                      controller.text = preset;
+                      onPresetSelected(preset);
+                    },
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}

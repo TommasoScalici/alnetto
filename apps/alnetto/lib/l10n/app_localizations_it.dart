@@ -400,7 +400,44 @@ class AppLocalizationsIt extends AppLocalizations {
   String get expenseFormAmountLabel => 'Importo per addebito';
 
   @override
+  String get expenseFormContinuousInfoBanner =>
+      'Nessun termine finale. L\'importo verrà conteggiato mensilmente nel budget fino a eventuale disattivazione manuale.';
+
+  @override
+  String get expenseFormContinuousYearlyCostLabel => 'Costo stimato annuo';
+
+  @override
   String get expenseFormCreatedToast => 'Spesa creata con successo';
+
+  @override
+  String get expenseFormDebitDayLabel => 'Giorno di addebito';
+
+  @override
+  String get expenseFormDebitMonthLabel => 'Mese di addebito';
+
+  @override
+  String get expenseFormDebitWeekdayLabel => 'Giorno della settimana';
+
+  @override
+  String get expenseFormDirectInstallmentsDialogAction => 'Conferma';
+
+  @override
+  String get expenseFormDirectInstallmentsDialogTitle => 'Imposta numero di rate';
+
+  @override
+  String get expenseFormDurationContinuous => 'Spesa continuativa';
+
+  @override
+  String get expenseFormDurationContinuousHint => 'Senza scadenza, attiva fino a disattivazione';
+
+  @override
+  String get expenseFormDurationTerminated => 'Durata determinata';
+
+  @override
+  String get expenseFormDurationTerminatedHint => 'Rate con scadenza pianificata';
+
+  @override
+  String get expenseFormDurationTypeLabel => 'Tipologia di durata';
 
   @override
   String get expenseFormEditTitle => 'Modifica spesa';
@@ -413,6 +450,29 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get expenseFormEndDateLabel => 'Data fine o ultima rata (opzionale)';
+
+  @override
+  String get expenseFormEstimatedEndDateLabel => 'Estinzione stimata';
+
+  @override
+  String get expenseFormInstallmentsCountLabel => 'Numero complessivo di rate';
+
+  @override
+  String expenseFormInstallmentsCountPlural(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rate',
+      one: '1 rata',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get expenseFormInstallmentsUnitMonths => 'Mesi';
+
+  @override
+  String get expenseFormInstallmentsUnitYears => 'Anni';
 
   @override
   String get expenseFormNewTitle => 'Nuova spesa';
@@ -431,6 +491,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get expenseFormPrimaryCategorySectionTitle => 'Categoria principale (obbligatoria)';
+
+  @override
+  String get expenseFormQuickAmountPresetsLabel => 'Scelte rapide';
 
   @override
   String get expenseFormRecurrenceDayOfMonth => 'Giorno del mese';
@@ -478,7 +541,21 @@ class AppLocalizationsIt extends AppLocalizations {
   String get expenseFormTitleRequired => 'Il titolo della spesa è obbligatorio';
 
   @override
+  String get expenseFormTotalFinancingLabel => 'Totale finanziamento';
+
+  @override
   String get expenseFormUpdatedToast => 'Spesa aggiornata con successo';
+
+  @override
+  String expenseFormYearsPlural(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count anni',
+      one: '1 anno',
+    );
+    return '$_temp0';
+  }
 
   @override
   String expensesCountBadge(int count) {
