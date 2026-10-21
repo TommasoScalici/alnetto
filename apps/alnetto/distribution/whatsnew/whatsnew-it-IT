@@ -1,5 +1,5 @@
-AlNetto v1.7.0:
-- Dashboard interattiva con monitoraggio del budget mensile.
-- Gestione completa spese con ricerca, filtri e piano rate.
-- Analisi finanziaria con ripartizione per categoria ed esposizione tag.
-- Backup e ripristino sicuro dei dati in formato JSON locale.
+AlNetto v1.8.0:
+- Nuova esperienza di benvenuto con carosello interattivo e accesso ospite locale.
+- Dashboard rinnovata con navigatore mensile, riepilogo uscite e avvisi scadenze.
+- Nuovo modulo spesa con inserimento rapido dell'importo e selezione giorno.
+- Supporto valute dinamico su form, budget e riepiloghi.
