@@ -6,10 +6,13 @@ import 'package:flutter/material.dart';
 /// Modal dialog allowing the user to configure or edit their monthly budget threshold.
 class DashboardBudgetDialog extends StatefulWidget {
   /// Creates a [DashboardBudgetDialog].
-  const DashboardBudgetDialog({required this.onSave, super.key, this.currentBudget});
+  const DashboardBudgetDialog({required this.onSave, super.key, this.currentBudget, this.currency});
 
   /// Currently configured budget limit, or `null` if none.
   final Money? currentBudget;
+
+  /// Currency for the budget, falling back to [currentBudget] currency or [Currency.eur].
+  final Currency? currency;
 
   /// Callback invoked when a valid budget amount is confirmed.
   final ValueChanged<Money> onSave;
@@ -19,11 +22,12 @@ class DashboardBudgetDialog extends StatefulWidget {
     BuildContext context, {
     required ValueChanged<Money> onSave,
     Money? currentBudget,
+    Currency? currency,
   }) {
     return showDialog<void>(
       context: context,
       builder: (dialogContext) =>
-          DashboardBudgetDialog(currentBudget: currentBudget, onSave: onSave),
+          DashboardBudgetDialog(currentBudget: currentBudget, currency: currency, onSave: onSave),
     );
   }
 
@@ -34,6 +38,8 @@ class DashboardBudgetDialog extends StatefulWidget {
 class _DashboardBudgetDialogState extends State<DashboardBudgetDialog> {
   late final TextEditingController _controller;
   String? _errorText;
+
+  Currency get _currency => widget.currency ?? widget.currentBudget?.currency ?? Currency.eur;
 
   @override
   void initState() {
@@ -51,19 +57,15 @@ class _DashboardBudgetDialogState extends State<DashboardBudgetDialog> {
   }
 
   void _submit() {
-    final rawText = _controller.text.trim().replaceAll(',', '.');
-    final parsed = double.tryParse(rawText);
+    final rawText = _controller.text.trim();
+    final money = CurrencyFormatter.tryParse(rawText, currency: _currency);
 
-    if (parsed == null || parsed <= 0) {
+    if (money == null || !money.isPositive) {
       setState(() {
         _errorText = context.l10n.dashboardSetBudgetInvalidAmount;
       });
       return;
     }
-
-    // Convert decimal euros to integer minor units (cents)
-    final cents = (parsed * 100).round();
-    final money = Money.fromCents(cents);
 
     widget.onSave(money);
     Navigator.of(context).pop();
@@ -92,7 +94,7 @@ class _DashboardBudgetDialogState extends State<DashboardBudgetDialog> {
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: InputDecoration(
               labelText: l10n.dashboardSetBudgetAmountLabel,
-              prefixText: '€ ',
+              prefixText: '${_currency.symbol} ',
               errorText: _errorText,
               border: const OutlineInputBorder(borderRadius: BorderRadius.all(AppRadii.radiusMd)),
             ),

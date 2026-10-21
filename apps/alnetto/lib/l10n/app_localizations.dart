@@ -393,11 +393,23 @@ abstract class AppLocalizations {
   /// **'Impegnato'**
   String get dashboardBudgetProgressLabel;
 
+  /// Stato budget sotto controllo con percentuale spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Sotto controllo ({percentage}%)'**
+  String dashboardBudgetStatusControlled(int percentage);
+
   /// Sottotitolo per budget nello stato NearLimit (oltre 85%)
   ///
   /// In it, this message translates to:
   /// **'Attenzione: vicino al limite ({remaining} rimanenti)'**
   String dashboardBudgetStatusNear(String remaining);
+
+  /// Stato budget vicino alla soglia di guardia con percentuale spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Limite vicino ({percentage}%)'**
+  String dashboardBudgetStatusNearLimit(int percentage);
 
   /// Sottotitolo per budget nello stato OverBudget con eccedenza
   ///
@@ -405,17 +417,65 @@ abstract class AppLocalizations {
   /// **'Sforato di {excess}'**
   String dashboardBudgetStatusOver(String excess);
 
+  /// Stato budget sforato con percentuale di eccedenza
+  ///
+  /// In it, this message translates to:
+  /// **'Budget sforato (+{percentage}%)'**
+  String dashboardBudgetStatusOverBudget(int percentage);
+
   /// Sottotitolo per budget nello stato UnderBudget con margine rimanente
   ///
   /// In it, this message translates to:
   /// **'Nei limiti ({remaining} rimanenti)'**
   String dashboardBudgetStatusUnder(String remaining);
 
+  /// Etichetta nella card di spesa per indicare una ricorrenza senza scadenza
+  ///
+  /// In it, this message translates to:
+  /// **'Spesa continuativa'**
+  String get dashboardContinuousExpense;
+
+  /// Badge di ricorrenza continuativa per intervallo plurimensile
+  ///
+  /// In it, this message translates to:
+  /// **'∞ Ogni {months} mesi'**
+  String dashboardContinuousInfinityEveryNMonths(int months);
+
+  /// Badge di ricorrenza continuativa mensile
+  ///
+  /// In it, this message translates to:
+  /// **'∞ Mensile'**
+  String get dashboardContinuousInfinityMonthly;
+
+  /// Badge di ricorrenza continuativa settimanale
+  ///
+  /// In it, this message translates to:
+  /// **'∞ Settimanale'**
+  String get dashboardContinuousInfinityWeekly;
+
+  /// Badge di ricorrenza continuativa annuale
+  ///
+  /// In it, this message translates to:
+  /// **'∞ Annuale'**
+  String get dashboardContinuousInfinityYearly;
+
   /// Etichetta per l'importo delle spese già scadute e addebitate nel mese corrente
   ///
   /// In it, this message translates to:
   /// **'Già addebitati'**
   String get dashboardDebitedThisMonthLabel;
+
+  /// Etichetta della barra di avanzamento degli addebiti del mese
+  ///
+  /// In it, this message translates to:
+  /// **'Completamento addebiti questo mese'**
+  String get dashboardDebitsCompletionLabel;
+
+  /// Valore testuale del completamento addebiti con importi e percentuale
+  ///
+  /// In it, this message translates to:
+  /// **'{debited} di {total} ({percentage}%)'**
+  String dashboardDebitsCompletionValue(String debited, String total, int percentage);
 
   /// Data del prossimo addebito per una spesa ricorrente
   ///
@@ -459,17 +519,107 @@ abstract class AppLocalizations {
   /// **'Impossibile caricare la dashboard'**
   String get dashboardErrorTitle;
 
+  /// Tooltip del pulsante per filtrare le spese per categoria nella dashboard
+  ///
+  /// In it, this message translates to:
+  /// **'Filtra per categoria (in arrivo)'**
+  String get dashboardFilterTooltip;
+
+  /// Sottotitolo del banner informativo quando non vi sono spese memorizzate
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi la tua prima spesa per monitorare le scadenze.'**
+  String get dashboardInsightAddFirst;
+
+  /// Titolo del banner informativo quando tutte le uscite del mese sono state addebitate
+  ///
+  /// In it, this message translates to:
+  /// **'Tutti gli addebiti del mese completati'**
+  String get dashboardInsightAllDebited;
+
+  /// Sottotitolo del banner informativo quando non ci sono ulteriori addebiti nel mese
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun ulteriore prelievo previsto per questo mese.'**
+  String get dashboardInsightAllDebitedSub;
+
+  /// Titolo del banner informativo quando vi è una spesa in scadenza nella data odierna
+  ///
+  /// In it, this message translates to:
+  /// **'1 spesa in scadenza oggi'**
+  String get dashboardInsightDueToday;
+
+  /// Titolo del banner informativo quando vi è una spesa in scadenza domani
+  ///
+  /// In it, this message translates to:
+  /// **'1 spesa in scadenza domani'**
+  String get dashboardInsightDueTomorrow;
+
+  /// Sottotitolo del banner informativo con importo, data e titolo del prossimo addebito
+  ///
+  /// In it, this message translates to:
+  /// **'Prossimo addebito: {amount} il {date} ({title})'**
+  String dashboardInsightNextDebit(String amount, String date, String title);
+
+  /// Titolo del banner informativo quando non ci sono spese registrate nel sistema
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna spesa fissa attiva al momento'**
+  String get dashboardInsightNoExpenses;
+
+  /// Titolo del banner informativo quando non vi sono scadenze imminenti
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna spesa nei prossimi {days} giorni'**
+  String dashboardInsightUpcomingDays(int days);
+
   /// Avanzamento del piano rateale per spese con scadenza definita
   ///
   /// In it, this message translates to:
   /// **'Rata {completed} di {total}'**
   String dashboardInstallmentProgress(int completed, int total);
 
+  /// Etichetta di accessibilità per tornare al mese odierno
+  ///
+  /// In it, this message translates to:
+  /// **'Torna al mese corrente'**
+  String get dashboardMonthCapsuleCurrent;
+
+  /// Etichetta di accessibilità per il pulsante del mese successivo
+  ///
+  /// In it, this message translates to:
+  /// **'Mese successivo'**
+  String get dashboardMonthCapsuleNext;
+
+  /// Etichetta di accessibilità per il pulsante del mese precedente
+  ///
+  /// In it, this message translates to:
+  /// **'Mese precedente'**
+  String get dashboardMonthCapsulePrev;
+
   /// Etichetta per il totale mensile normalizzato delle uscite fisse nella card di riepilogo
   ///
   /// In it, this message translates to:
   /// **'Totale uscite fisse mensili'**
   String get dashboardMonthlyTotalLabel;
+
+  /// Valore del margine di budget residuo disponibile
+  ///
+  /// In it, this message translates to:
+  /// **'{amount} disponibili'**
+  String dashboardNetMarginAvailable(String amount);
+
+  /// Etichetta del KPI per il margine economico disponibile rispetto al budget
+  ///
+  /// In it, this message translates to:
+  /// **'Margine netto'**
+  String get dashboardNetMarginLabel;
+
+  /// Valore del margine in caso di superamento del budget
+  ///
+  /// In it, this message translates to:
+  /// **'{amount} oltre il budget'**
+  String dashboardNetMarginOverBudget(String amount);
 
   /// Etichetta del Floating Action Button per creare una nuova spesa
   ///
@@ -488,6 +638,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Nessun budget impostato'**
   String get dashboardNoBudgetTitle;
+
+  /// Valore delle uscite ancora pendenti di addebito nel mese
+  ///
+  /// In it, this message translates to:
+  /// **'{amount} da addebitare'**
+  String dashboardPendingToDebit(String amount);
 
   /// Suffisso di periodicità per importo spesa con intervallo plurimensile
   ///
@@ -519,6 +675,12 @@ abstract class AppLocalizations {
   /// **'Ancora da addebitare'**
   String get dashboardRemainingThisMonthLabel;
 
+  /// Titolo primario dell'hero card di riepilogo delle spese ricorrenti della dashboard
+  ///
+  /// In it, this message translates to:
+  /// **'Uscite fisse programmate'**
+  String get dashboardScheduledFixedExpensesTitle;
+
   /// Pulsante di azione per aprire la finestra di impostazione del budget
   ///
   /// In it, this message translates to:
@@ -528,7 +690,7 @@ abstract class AppLocalizations {
   /// Etichetta del campo di testo per l'importo del budget
   ///
   /// In it, this message translates to:
-  /// **'Importo budget mensile (€)'**
+  /// **'Importo budget mensile'**
   String get dashboardSetBudgetAmountLabel;
 
   /// Pulsante per chiudere il dialogo del budget senza salvare
@@ -771,11 +933,83 @@ abstract class AppLocalizations {
   /// **'Importo per addebito'**
   String get expenseFormAmountLabel;
 
+  /// Testo esplicativo per spese ad andamento continuativo senza scadenza finale
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun termine finale. L\'importo verrà conteggiato mensilmente nel budget fino a eventuale disattivazione manuale.'**
+  String get expenseFormContinuousInfoBanner;
+
+  /// Etichetta per il costo annuale stimato di una spesa continuativa
+  ///
+  /// In it, this message translates to:
+  /// **'Costo stimato annuo'**
+  String get expenseFormContinuousYearlyCostLabel;
+
   /// Messaggio di conferma visualizzato via SnackBar dopo aver creato una spesa
   ///
   /// In it, this message translates to:
   /// **'Spesa creata con successo'**
   String get expenseFormCreatedToast;
+
+  /// Etichetta per la selezione rapida del giorno del mese di addebito
+  ///
+  /// In it, this message translates to:
+  /// **'Giorno di addebito'**
+  String get expenseFormDebitDayLabel;
+
+  /// Etichetta per la selezione rapida del mese per ricorrenze annuali
+  ///
+  /// In it, this message translates to:
+  /// **'Mese di addebito'**
+  String get expenseFormDebitMonthLabel;
+
+  /// Etichetta per la selezione rapida del giorno settimanale
+  ///
+  /// In it, this message translates to:
+  /// **'Giorno della settimana'**
+  String get expenseFormDebitWeekdayLabel;
+
+  /// Pulsante di conferma nel dialogo per impostare il numero esatto di rate
+  ///
+  /// In it, this message translates to:
+  /// **'Conferma'**
+  String get expenseFormDirectInstallmentsDialogAction;
+
+  /// Titolo del dialogo per impostare manualmente il numero esatto di rate
+  ///
+  /// In it, this message translates to:
+  /// **'Imposta numero di rate'**
+  String get expenseFormDirectInstallmentsDialogTitle;
+
+  /// Etichetta della modalità spesa continuativa senza scadenza
+  ///
+  /// In it, this message translates to:
+  /// **'Spesa continuativa'**
+  String get expenseFormDurationContinuous;
+
+  /// Sottotitolo descrittivo per la modalità di spesa continuativa
+  ///
+  /// In it, this message translates to:
+  /// **'Senza scadenza, attiva fino a disattivazione'**
+  String get expenseFormDurationContinuousHint;
+
+  /// Etichetta della modalità a rate con termine prefissato
+  ///
+  /// In it, this message translates to:
+  /// **'Durata determinata'**
+  String get expenseFormDurationTerminated;
+
+  /// Sottotitolo descrittivo per la spesa a rate con data finale stimata
+  ///
+  /// In it, this message translates to:
+  /// **'Rate con scadenza pianificata'**
+  String get expenseFormDurationTerminatedHint;
+
+  /// Intestazione dello switch di scelta tra spesa continuativa e durata determinata
+  ///
+  /// In it, this message translates to:
+  /// **'Tipologia di durata'**
+  String get expenseFormDurationTypeLabel;
 
   /// Titolo dell'app bar nella schermata di modifica spesa esistente
   ///
@@ -800,6 +1034,36 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Data fine o ultima rata (opzionale)'**
   String get expenseFormEndDateLabel;
+
+  /// Etichetta per la data stimata di conclusione delle rate
+  ///
+  /// In it, this message translates to:
+  /// **'Estinzione stimata'**
+  String get expenseFormEstimatedEndDateLabel;
+
+  /// Etichetta per il conteggio complessivo di rate da corrispondere
+  ///
+  /// In it, this message translates to:
+  /// **'Numero complessivo di rate'**
+  String get expenseFormInstallmentsCountLabel;
+
+  /// Numero di rate in formato plurale ICU
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 rata} other{{count} rate}}'**
+  String expenseFormInstallmentsCountPlural(int count);
+
+  /// Etichetta dell'opzione mesi nel segmented button delle rate
+  ///
+  /// In it, this message translates to:
+  /// **'Mesi'**
+  String get expenseFormInstallmentsUnitMonths;
+
+  /// Etichetta dell'opzione anni nel segmented button delle rate
+  ///
+  /// In it, this message translates to:
+  /// **'Anni'**
+  String get expenseFormInstallmentsUnitYears;
 
   /// Titolo dell'app bar nella schermata di creazione nuova spesa
   ///
@@ -836,6 +1100,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Categoria principale (obbligatoria)'**
   String get expenseFormPrimaryCategorySectionTitle;
+
+  /// Etichetta per la riga dei chip con importi preselezionati
+  ///
+  /// In it, this message translates to:
+  /// **'Scelte rapide'**
+  String get expenseFormQuickAmountPresetsLabel;
 
   /// Etichetta per il campo del giorno del mese dell'addebito
   ///
@@ -927,11 +1197,23 @@ abstract class AppLocalizations {
   /// **'Il titolo della spesa è obbligatorio'**
   String get expenseFormTitleRequired;
 
+  /// Etichetta per l'importo totale sommato di tutte le rate previste
+  ///
+  /// In it, this message translates to:
+  /// **'Totale finanziamento'**
+  String get expenseFormTotalFinancingLabel;
+
   /// Messaggio di conferma visualizzato via SnackBar dopo aver modificato una spesa
   ///
   /// In it, this message translates to:
   /// **'Spesa aggiornata con successo'**
   String get expenseFormUpdatedToast;
+
+  /// Numero di anni in formato plurale ICU
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 anno} other{{count} anni}}'**
+  String expenseFormYearsPlural(int count);
 
   /// Badge conteggio spese filtrate con supporto plurale ICU
   ///
@@ -1167,6 +1449,48 @@ abstract class AppLocalizations {
   /// **'Pagina non trovata'**
   String get notFoundTitle;
 
+  /// Pulsante per collegare l'account Google e sincronizzare i dati su cloud
+  ///
+  /// In it, this message translates to:
+  /// **'Collega Account Google'**
+  String get settingsAccountGoogleSyncAction;
+
+  /// Messaggio informativo sul pulsante di sincronizzazione Google in arrivo
+  ///
+  /// In it, this message translates to:
+  /// **'La sincronizzazione cloud sarà disponibile nei prossimi aggiornamenti.'**
+  String get settingsAccountGoogleSyncTooltip;
+
+  /// Descrizione dello stato di archiviazione locale per l'account ospite
+  ///
+  /// In it, this message translates to:
+  /// **'I tuoi dati sono salvati esclusivamente su questo dispositivo.'**
+  String get settingsAccountGuestSubtitle;
+
+  /// Titolo dello stato dell'account per l'utente ospite offline
+  ///
+  /// In it, this message translates to:
+  /// **'Accesso come Ospite'**
+  String get settingsAccountGuestTitle;
+
+  /// Pulsante per effettuare la disconnessione dalla sessione corrente
+  ///
+  /// In it, this message translates to:
+  /// **'Disconnetti'**
+  String get settingsAccountSignOutAction;
+
+  /// Messaggio rassicurante nel dialogo di conferma della disconnessione
+  ///
+  /// In it, this message translates to:
+  /// **'I tuoi dati locali rimarranno salvati sul dispositivo. Potrai accedere nuovamente in qualsiasi momento.'**
+  String get settingsAccountSignOutConfirmMessage;
+
+  /// Titolo del dialogo di conferma disconnessione
+  ///
+  /// In it, this message translates to:
+  /// **'Conferma disconnessione'**
+  String get settingsAccountSignOutConfirmTitle;
+
   /// Stato del budget impostato nelle impostazioni
   ///
   /// In it, this message translates to:
@@ -1323,6 +1647,12 @@ abstract class AppLocalizations {
   /// **'Informazioni'**
   String get settingsSectionAbout;
 
+  /// Intestazione della sezione account e stato della sessione utente nelle impostazioni
+  ///
+  /// In it, this message translates to:
+  /// **'Account & Sessione'**
+  String get settingsSectionAccount;
+
   /// Intestazione della sezione budget nelle impostazioni
   ///
   /// In it, this message translates to:
@@ -1376,6 +1706,180 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Impostazioni'**
   String get settingsTitle;
+
+  /// Categoria della prima card del carosello di benvenuto
+  ///
+  /// In it, this message translates to:
+  /// **'Notifiche Smart'**
+  String get welcomeFeature1Category;
+
+  /// Descrizione della prima card del carosello di benvenuto
+  ///
+  /// In it, this message translates to:
+  /// **'Notifiche tempestive prima di ogni addebito per evitare more o pagamenti dimenticati.'**
+  String get welcomeFeature1Description;
+
+  /// Titolo della prima card del carosello di benvenuto
+  ///
+  /// In it, this message translates to:
+  /// **'Avvisi Scadenze Puntuali'**
+  String get welcomeFeature1Title;
+
+  /// Categoria della seconda card del carosello di benvenuto
+  ///
+  /// In it, this message translates to:
+  /// **'Panoramica Mensile'**
+  String get welcomeFeature2Category;
+
+  /// Descrizione della seconda card del carosello di benvenuto
+  ///
+  /// In it, this message translates to:
+  /// **'Vista analitica chiara su mutui, utenze, abbonamenti e scadenze periodiche.'**
+  String get welcomeFeature2Description;
+
+  /// Titolo della seconda card del carosello di benvenuto
+  ///
+  /// In it, this message translates to:
+  /// **'Monitoraggio Spese Ricorrenti'**
+  String get welcomeFeature2Title;
+
+  /// Categoria della terza card del carosello di benvenuto
+  ///
+  /// In it, this message translates to:
+  /// **'Budgeting'**
+  String get welcomeFeature3Category;
+
+  /// Descrizione della terza card del carosello di benvenuto
+  ///
+  /// In it, this message translates to:
+  /// **'Tieni sotto controllo la percentuale di reddito allocata alle uscite fisse mensili.'**
+  String get welcomeFeature3Description;
+
+  /// Titolo della terza card del carosello di benvenuto
+  ///
+  /// In it, this message translates to:
+  /// **'Supporto Gestione Budget'**
+  String get welcomeFeature3Title;
+
+  /// Categoria della quarta card del carosello di benvenuto
+  ///
+  /// In it, this message translates to:
+  /// **'Privacy Totale'**
+  String get welcomeFeature4Category;
+
+  /// Descrizione della quarta card del carosello di benvenuto
+  ///
+  /// In it, this message translates to:
+  /// **'Facoltativa e protetta: mantieni i dati al sicuro tra i tuoi device solo se lo desideri.'**
+  String get welcomeFeature4Description;
+
+  /// Titolo della quarta card del carosello di benvenuto
+  ///
+  /// In it, this message translates to:
+  /// **'Sincronizzazione Cifrata'**
+  String get welcomeFeature4Title;
+
+  /// Categoria della quinta card del carosello di benvenuto
+  ///
+  /// In it, this message translates to:
+  /// **'Ottimizzazione AI'**
+  String get welcomeFeature5Category;
+
+  /// Descrizione della quinta card del carosello di benvenuto
+  ///
+  /// In it, this message translates to:
+  /// **'Suggerimenti intelligenti per ottimizzare rate, pianificazione e abbonamenti attivi.'**
+  String get welcomeFeature5Description;
+
+  /// Titolo della quinta card del carosello di benvenuto
+  ///
+  /// In it, this message translates to:
+  /// **'Consigli AI Personalizzati'**
+  String get welcomeFeature5Title;
+
+  /// Etichetta del pulsante di accesso tramite Google Identity SSO
+  ///
+  /// In it, this message translates to:
+  /// **'Continua con Google'**
+  String get welcomeGoogleSignInAction;
+
+  /// Etichetta del pulsante per accedere come ospite in modalità locale
+  ///
+  /// In it, this message translates to:
+  /// **'Accedi come Ospite'**
+  String get welcomeGuestAction;
+
+  /// Nota informativa sotto l'accesso come ospite
+  ///
+  /// In it, this message translates to:
+  /// **'I dati saranno salvati nella memoria locale e sincronizzabili in seguito'**
+  String get welcomeGuestFootnote;
+
+  /// Sottotitolo descrittivo nella schermata di benvenuto
+  ///
+  /// In it, this message translates to:
+  /// **'Tieni traccia di mutui, utenze e scadenze mensili in un unico spazio trasparente.'**
+  String get welcomeHeroSubtitle;
+
+  /// Titolo principale nella schermata di benvenuto
+  ///
+  /// In it, this message translates to:
+  /// **'Spese Fisse & Rate'**
+  String get welcomeHeroTitle;
+
+  /// Intestazione della sezione del carosello funzionalità nella schermata di benvenuto
+  ///
+  /// In it, this message translates to:
+  /// **'Funzionalità Chiave'**
+  String get welcomeKeyFeaturesTitle;
+
+  /// Premessa ai link legali dei termini e della privacy
+  ///
+  /// In it, this message translates to:
+  /// **'Continuando, confermi di accettare i nostri'**
+  String get welcomeLegalNotice;
+
+  /// Tooltip del pulsante per scorrere alla slide successiva
+  ///
+  /// In it, this message translates to:
+  /// **'Slide successiva'**
+  String get welcomeNextSlideTooltip;
+
+  /// Divisore tra il login Google e l'accesso locale ospite
+  ///
+  /// In it, this message translates to:
+  /// **'oppure'**
+  String get welcomeOrDivider;
+
+  /// Tooltip del pulsante per scorrere alla slide precedente
+  ///
+  /// In it, this message translates to:
+  /// **'Slide precedente'**
+  String get welcomePrevSlideTooltip;
+
+  /// Link all'Informativa Privacy
+  ///
+  /// In it, this message translates to:
+  /// **'Informativa Privacy'**
+  String get welcomePrivacyPolicy;
+
+  /// Testo del badge di sicurezza per la cifratura locale
+  ///
+  /// In it, this message translates to:
+  /// **'Cifratura AES-256 e crittografia attiva'**
+  String get welcomeSecurityBadge;
+
+  /// Descrizione di accessibilità per il selettore delle slide del carosello
+  ///
+  /// In it, this message translates to:
+  /// **'Vai alla scheda {index}'**
+  String welcomeSlideIndicatorA11y(int index);
+
+  /// Link ai Termini di Servizio
+  ///
+  /// In it, this message translates to:
+  /// **'Termini di Servizio'**
+  String get welcomeTermsOfService;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

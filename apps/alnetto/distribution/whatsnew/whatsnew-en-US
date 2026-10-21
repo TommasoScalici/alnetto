@@ -1,5 +1,5 @@
-AlNetto v1.7.0:
-- Interactive dashboard with real-time monthly budget tracking.
-- Full recurring expense management with search, filters, and loan plans.
-- Financial analytics with category partition and tag exposure.
-- Privacy-first local data backup and restore via JSON.
+AlNetto v1.8.0:
+- New welcome experience with feature highlights carousel and local guest access.
+- Redesigned dashboard with monthly timeline navigator, expense summary, and due alerts.
+- New expense form featuring hero amount input, quick presets, and day selector.
+- Dynamic multi-currency support across forms, budget dialogs, and overviews.

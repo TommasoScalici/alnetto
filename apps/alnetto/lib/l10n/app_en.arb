@@ -218,6 +218,16 @@
   "@dashboardBudgetProgressLabel": {
     "description": "Label preceding spent/budget ratio in progress bar"
   },
+  "dashboardBudgetStatusControlled": "On track ({percentage}%)",
+  "@dashboardBudgetStatusControlled": {
+    "description": "Budget on track status with percentage spent",
+    "placeholders": {
+      "percentage": {
+        "type": "int",
+        "example": "59"
+      }
+    }
+  },
   "dashboardBudgetStatusNear": "Warning: near limit ({remaining} remaining)",
   "@dashboardBudgetStatusNear": {
     "description": "Subtitle for budget status in NearLimit state (over 85%)",
@@ -225,6 +235,16 @@
       "remaining": {
         "type": "String",
         "example": "€45.00"
+      }
+    }
+  },
+  "dashboardBudgetStatusNearLimit": "Near limit ({percentage}%)",
+  "@dashboardBudgetStatusNearLimit": {
+    "description": "Budget near limit status with percentage spent",
+    "placeholders": {
+      "percentage": {
+        "type": "int",
+        "example": "88"
       }
     }
   },
@@ -238,6 +258,16 @@
       }
     }
   },
+  "dashboardBudgetStatusOverBudget": "Over budget (+{percentage}%)",
+  "@dashboardBudgetStatusOverBudget": {
+    "description": "Budget over limit status with excess percentage",
+    "placeholders": {
+      "percentage": {
+        "type": "int",
+        "example": "14"
+      }
+    }
+  },
   "dashboardBudgetStatusUnder": "On track ({remaining} remaining)",
   "@dashboardBudgetStatusUnder": {
     "description": "Subtitle for budget status in UnderBudget state with remaining margin",
@@ -248,9 +278,57 @@
       }
     }
   },
+  "dashboardContinuousExpense": "Ongoing expense",
+  "@dashboardContinuousExpense": {
+    "description": "Label on expense card indicating a recurring cost without an end date"
+  },
+  "dashboardContinuousInfinityEveryNMonths": "∞ Every {months} months",
+  "@dashboardContinuousInfinityEveryNMonths": {
+    "description": "Ongoing recurrence badge for interval in months",
+    "placeholders": {
+      "months": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "dashboardContinuousInfinityMonthly": "∞ Monthly",
+  "@dashboardContinuousInfinityMonthly": {
+    "description": "Ongoing monthly recurrence badge"
+  },
+  "dashboardContinuousInfinityWeekly": "∞ Weekly",
+  "@dashboardContinuousInfinityWeekly": {
+    "description": "Ongoing weekly recurrence badge"
+  },
+  "dashboardContinuousInfinityYearly": "∞ Yearly",
+  "@dashboardContinuousInfinityYearly": {
+    "description": "Ongoing yearly recurrence badge"
+  },
   "dashboardDebitedThisMonthLabel": "Already debited",
   "@dashboardDebitedThisMonthLabel": {
     "description": "Label for amount of expenses already due and debited this month"
+  },
+  "dashboardDebitsCompletionLabel": "Debits completion this month",
+  "@dashboardDebitsCompletionLabel": {
+    "description": "Progress bar label for monthly debits completion"
+  },
+  "dashboardDebitsCompletionValue": "{debited} of {total} ({percentage}%)",
+  "@dashboardDebitsCompletionValue": {
+    "description": "Textual status of debits completion with amounts and percentage",
+    "placeholders": {
+      "debited": {
+        "type": "String",
+        "example": "€765.00"
+      },
+      "total": {
+        "type": "String",
+        "example": "€1,485.00"
+      },
+      "percentage": {
+        "type": "int",
+        "example": "51"
+      }
+    }
   },
   "dashboardDueDateFormatted": "Due on {date}",
   "@dashboardDueDateFormatted": {
@@ -286,6 +364,62 @@
   "@dashboardErrorTitle": {
     "description": "Title shown when dashboard data fails to load asynchronously"
   },
+  "dashboardFilterTooltip": "Filter by category (coming soon)",
+  "@dashboardFilterTooltip": {
+    "description": "Tooltip for dashboard category filter action"
+  },
+  "dashboardInsightAddFirst": "Add your first expense to track upcoming due dates.",
+  "@dashboardInsightAddFirst": {
+    "description": "Subtitle of info banner when no expenses exist"
+  },
+  "dashboardInsightAllDebited": "All monthly debits completed",
+  "@dashboardInsightAllDebited": {
+    "description": "Title of info banner when all expenses for this month have been debited"
+  },
+  "dashboardInsightAllDebitedSub": "No further debits scheduled for this month.",
+  "@dashboardInsightAllDebitedSub": {
+    "description": "Subtitle of info banner when no more debits are scheduled"
+  },
+  "dashboardInsightDueToday": "1 expense due today",
+  "@dashboardInsightDueToday": {
+    "description": "Title of info banner when an expense is due today"
+  },
+  "dashboardInsightDueTomorrow": "1 expense due tomorrow",
+  "@dashboardInsightDueTomorrow": {
+    "description": "Title of info banner when an expense is due tomorrow"
+  },
+  "dashboardInsightNextDebit": "Next debit: {amount} on {date} ({title})",
+  "@dashboardInsightNextDebit": {
+    "description": "Subtitle of info banner indicating the next scheduled debit amount, date, and title",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "€120.00"
+      },
+      "date": {
+        "type": "String",
+        "example": "Oct 10"
+      },
+      "title": {
+        "type": "String",
+        "example": "Life Insurance"
+      }
+    }
+  },
+  "dashboardInsightNoExpenses": "No active fixed expenses right now",
+  "@dashboardInsightNoExpenses": {
+    "description": "Title of info banner when no fixed expenses are stored in the system"
+  },
+  "dashboardInsightUpcomingDays": "No expenses due in the next {days} days",
+  "@dashboardInsightUpcomingDays": {
+    "description": "Title of info banner when there are no imminent payments",
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
   "dashboardInstallmentProgress": "Installment {completed} of {total}",
   "@dashboardInstallmentProgress": {
     "description": "Installment plan progress for expenses with a defined end date",
@@ -300,9 +434,45 @@
       }
     }
   },
+  "dashboardMonthCapsuleCurrent": "Return to current month",
+  "@dashboardMonthCapsuleCurrent": {
+    "description": "Accessibility label to return to current month"
+  },
+  "dashboardMonthCapsuleNext": "Next month",
+  "@dashboardMonthCapsuleNext": {
+    "description": "Accessibility label for next month button"
+  },
+  "dashboardMonthCapsulePrev": "Previous month",
+  "@dashboardMonthCapsulePrev": {
+    "description": "Accessibility label for previous month button"
+  },
   "dashboardMonthlyTotalLabel": "Monthly recurring total",
   "@dashboardMonthlyTotalLabel": {
     "description": "Label for normalized monthly total recurring costs in summary card"
+  },
+  "dashboardNetMarginAvailable": "{amount} available",
+  "@dashboardNetMarginAvailable": {
+    "description": "Net available budget margin value",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "€1,015.00"
+      }
+    }
+  },
+  "dashboardNetMarginLabel": "Net margin",
+  "@dashboardNetMarginLabel": {
+    "description": "KPI label for available budget margin"
+  },
+  "dashboardNetMarginOverBudget": "{amount} over budget",
+  "@dashboardNetMarginOverBudget": {
+    "description": "Net margin value when exceeding budget",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "€150.00"
+      }
+    }
   },
   "dashboardNewExpenseFab": "New expense",
   "@dashboardNewExpenseFab": {
@@ -315,6 +485,16 @@
   "dashboardNoBudgetTitle": "No budget set",
   "@dashboardNoBudgetTitle": {
     "description": "Title of promotional banner when no monthly budget is configured"
+  },
+  "dashboardPendingToDebit": "{amount} pending debit",
+  "@dashboardPendingToDebit": {
+    "description": "Amount pending debit in the month when no budget is configured",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "€450.00"
+      }
+    }
   },
   "dashboardPeriodSuffixEveryNMonths": "/ {months}m",
   "@dashboardPeriodSuffixEveryNMonths": {
@@ -342,11 +522,15 @@
   "@dashboardRemainingThisMonthLabel": {
     "description": "Label for amount of expenses still pending debit this month"
   },
+  "dashboardScheduledFixedExpensesTitle": "Scheduled fixed expenses",
+  "@dashboardScheduledFixedExpensesTitle": {
+    "description": "Primary header label of dashboard summary hero card"
+  },
   "dashboardSetBudgetAction": "Set budget",
   "@dashboardSetBudgetAction": {
     "description": "Action button to open monthly budget setup modal"
   },
-  "dashboardSetBudgetAmountLabel": "Monthly budget amount (€)",
+  "dashboardSetBudgetAmountLabel": "Monthly budget amount",
   "@dashboardSetBudgetAmountLabel": {
     "description": "Text field label for monthly budget amount"
   },
@@ -516,9 +700,57 @@
   "@expenseFormAmountLabel": {
     "description": "Label for amount input field per recurring charge"
   },
+  "expenseFormContinuousInfoBanner": "No planned end date. The expense will be included in the monthly budget until manually cancelled.",
+  "@expenseFormContinuousInfoBanner": {
+    "description": "Explaining note for continuous indefinite recurring expenses"
+  },
+  "expenseFormContinuousYearlyCostLabel": "Estimated annual cost",
+  "@expenseFormContinuousYearlyCostLabel": {
+    "description": "Label for the estimated annual cost of an ongoing expense"
+  },
   "expenseFormCreatedToast": "Expense created successfully",
   "@expenseFormCreatedToast": {
     "description": "Confirmation message shown in SnackBar after creating an expense"
+  },
+  "expenseFormDebitDayLabel": "Debit day",
+  "@expenseFormDebitDayLabel": {
+    "description": "Label for the rapid day of month debit selector"
+  },
+  "expenseFormDebitMonthLabel": "Debit month",
+  "@expenseFormDebitMonthLabel": {
+    "description": "Label for rapid month selector in annual recurrences"
+  },
+  "expenseFormDebitWeekdayLabel": "Day of the week",
+  "@expenseFormDebitWeekdayLabel": {
+    "description": "Label for rapid weekday selector"
+  },
+  "expenseFormDirectInstallmentsDialogAction": "Confirm",
+  "@expenseFormDirectInstallmentsDialogAction": {
+    "description": "Confirmation button in direct installment count dialog"
+  },
+  "expenseFormDirectInstallmentsDialogTitle": "Set installment count",
+  "@expenseFormDirectInstallmentsDialogTitle": {
+    "description": "Dialog title for typing the exact number of installments"
+  },
+  "expenseFormDurationContinuous": "Continuous expense",
+  "@expenseFormDurationContinuous": {
+    "description": "Label for indefinite expense without end date"
+  },
+  "expenseFormDurationContinuousHint": "No end date, active until cancelled",
+  "@expenseFormDurationContinuousHint": {
+    "description": "Subtitle describing continuous ongoing expense"
+  },
+  "expenseFormDurationTerminated": "Fixed term",
+  "@expenseFormDurationTerminated": {
+    "description": "Label for installment plans with scheduled end date"
+  },
+  "expenseFormDurationTerminatedHint": "Installments with planned end date",
+  "@expenseFormDurationTerminatedHint": {
+    "description": "Subtitle describing installment plan with scheduled end date"
+  },
+  "expenseFormDurationTypeLabel": "Duration type",
+  "@expenseFormDurationTypeLabel": {
+    "description": "Section header for selecting continuous vs fixed term installments"
   },
   "expenseFormEditTitle": "Edit expense",
   "@expenseFormEditTitle": {
@@ -535,6 +767,32 @@
   "expenseFormEndDateLabel": "End date or final installment (optional)",
   "@expenseFormEndDateLabel": {
     "description": "Label for the contract end date picker"
+  },
+  "expenseFormEstimatedEndDateLabel": "Estimated completion",
+  "@expenseFormEstimatedEndDateLabel": {
+    "description": "Label for projected completion date of installment plan"
+  },
+  "expenseFormInstallmentsCountLabel": "Total number of installments",
+  "@expenseFormInstallmentsCountLabel": {
+    "description": "Label for total number of scheduled installments"
+  },
+  "expenseFormInstallmentsCountPlural": "{count, plural, =1{1 installment} other{{count} installments}}",
+  "@expenseFormInstallmentsCountPlural": {
+    "description": "ICU plural for count of installments",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "24"
+      }
+    }
+  },
+  "expenseFormInstallmentsUnitMonths": "Months",
+  "@expenseFormInstallmentsUnitMonths": {
+    "description": "Label for months in installment unit segmented button"
+  },
+  "expenseFormInstallmentsUnitYears": "Years",
+  "@expenseFormInstallmentsUnitYears": {
+    "description": "Label for years in installment unit segmented button"
   },
   "expenseFormNewTitle": "New expense",
   "@expenseFormNewTitle": {
@@ -559,6 +817,10 @@
   "expenseFormPrimaryCategorySectionTitle": "Primary category (mandatory)",
   "@expenseFormPrimaryCategorySectionTitle": {
     "description": "Header for primary category selection section"
+  },
+  "expenseFormQuickAmountPresetsLabel": "Quick presets",
+  "@expenseFormQuickAmountPresetsLabel": {
+    "description": "Label for quick amount selection preset chips"
   },
   "expenseFormRecurrenceDayOfMonth": "Day of month",
   "@expenseFormRecurrenceDayOfMonth": {
@@ -620,9 +882,23 @@
   "@expenseFormTitleRequired": {
     "description": "Error message when expense title is empty"
   },
+  "expenseFormTotalFinancingLabel": "Total loan amount",
+  "@expenseFormTotalFinancingLabel": {
+    "description": "Label for the summed total of all scheduled installments"
+  },
   "expenseFormUpdatedToast": "Expense updated successfully",
   "@expenseFormUpdatedToast": {
     "description": "Confirmation message shown in SnackBar after editing an expense"
+  },
+  "expenseFormYearsPlural": "{count, plural, =1{1 year} other{{count} years}}",
+  "@expenseFormYearsPlural": {
+    "description": "ICU plural for count of years",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
   },
   "expensesCountBadge": "{count, plural, =0{No expenses} =1{1 expense} other{{count} expenses}}",
   "@expensesCountBadge": {
@@ -868,6 +1144,34 @@
   "@notFoundTitle": {
     "description": "Title displayed on 404 page not found screen"
   },
+  "settingsAccountGoogleSyncAction": "Link Google Account",
+  "@settingsAccountGoogleSyncAction": {
+    "description": "Button to link Google account and synchronize data to cloud"
+  },
+  "settingsAccountGoogleSyncTooltip": "Cloud synchronization will be available in upcoming updates.",
+  "@settingsAccountGoogleSyncTooltip": {
+    "description": "Informational tooltip on upcoming Google synchronization button"
+  },
+  "settingsAccountGuestSubtitle": "Your data is saved exclusively on this device.",
+  "@settingsAccountGuestSubtitle": {
+    "description": "Description of local storage status for guest account"
+  },
+  "settingsAccountGuestTitle": "Guest Access",
+  "@settingsAccountGuestTitle": {
+    "description": "Title of account status for offline guest user"
+  },
+  "settingsAccountSignOutAction": "Sign out",
+  "@settingsAccountSignOutAction": {
+    "description": "Button to sign out of the current session"
+  },
+  "settingsAccountSignOutConfirmMessage": "Your local data will remain saved on this device. You can sign in again at any time.",
+  "@settingsAccountSignOutConfirmMessage": {
+    "description": "Reassuring message in sign out confirmation dialog"
+  },
+  "settingsAccountSignOutConfirmTitle": "Confirm sign out",
+  "@settingsAccountSignOutConfirmTitle": {
+    "description": "Title of sign out confirmation dialog"
+  },
   "settingsBudgetConfigured": "Active budget: {amount}/month",
   "@settingsBudgetConfigured": {
     "description": "Active budget status shown in settings",
@@ -1000,6 +1304,10 @@
   "@settingsSectionAbout": {
     "description": "Header of the about section in settings"
   },
+  "settingsSectionAccount": "Account & Session",
+  "@settingsSectionAccount": {
+    "description": "Header of account and user session section in settings"
+  },
   "settingsSectionBudget": "Monthly budget",
   "@settingsSectionBudget": {
     "description": "Header of the budget section in settings"
@@ -1035,5 +1343,127 @@
   "settingsTitle": "Settings",
   "@settingsTitle": {
     "description": "App bar title in settings screen"
+  },
+  "welcomeFeature1Category": "Smart Notifications",
+  "@welcomeFeature1Category": {
+    "description": "Category for the first carousel card on welcome screen"
+  },
+  "welcomeFeature1Description": "Timely notifications before every charge to prevent late fees or forgotten payments.",
+  "@welcomeFeature1Description": {
+    "description": "Description for the first carousel card on welcome screen"
+  },
+  "welcomeFeature1Title": "Timely Due Date Alerts",
+  "@welcomeFeature1Title": {
+    "description": "Title for the first carousel card on welcome screen"
+  },
+  "welcomeFeature2Category": "Monthly Overview",
+  "@welcomeFeature2Category": {
+    "description": "Category for the second carousel card on welcome screen"
+  },
+  "welcomeFeature2Description": "Clear analytical view of mortgages, utilities, subscriptions, and periodic deadlines.",
+  "@welcomeFeature2Description": {
+    "description": "Description for the second carousel card on welcome screen"
+  },
+  "welcomeFeature2Title": "Recurring Expense Tracking",
+  "@welcomeFeature2Title": {
+    "description": "Title for the second carousel card on welcome screen"
+  },
+  "welcomeFeature3Category": "Budgeting",
+  "@welcomeFeature3Category": {
+    "description": "Category for the third carousel card on welcome screen"
+  },
+  "welcomeFeature3Description": "Keep the percentage of income allocated to fixed monthly outgoings under control.",
+  "@welcomeFeature3Description": {
+    "description": "Description for the third carousel card on welcome screen"
+  },
+  "welcomeFeature3Title": "Budget Management Support",
+  "@welcomeFeature3Title": {
+    "description": "Title for the third carousel card on welcome screen"
+  },
+  "welcomeFeature4Category": "Total Privacy",
+  "@welcomeFeature4Category": {
+    "description": "Category for the fourth carousel card on welcome screen"
+  },
+  "welcomeFeature4Description": "Optional and protected: keep data safe across your devices only if you choose to.",
+  "@welcomeFeature4Description": {
+    "description": "Description for the fourth carousel card on welcome screen"
+  },
+  "welcomeFeature4Title": "Encrypted Synchronization",
+  "@welcomeFeature4Title": {
+    "description": "Title for the fourth carousel card on welcome screen"
+  },
+  "welcomeFeature5Category": "AI Optimization",
+  "@welcomeFeature5Category": {
+    "description": "Category for the fifth carousel card on welcome screen"
+  },
+  "welcomeFeature5Description": "Smart tips to optimize installments, planning, and active subscriptions.",
+  "@welcomeFeature5Description": {
+    "description": "Description for the fifth carousel card on welcome screen"
+  },
+  "welcomeFeature5Title": "Personalized AI Insights",
+  "@welcomeFeature5Title": {
+    "description": "Title for the fifth carousel card on welcome screen"
+  },
+  "welcomeGoogleSignInAction": "Continue with Google",
+  "@welcomeGoogleSignInAction": {
+    "description": "Label for Google Identity SSO button"
+  },
+  "welcomeGuestAction": "Continue as Guest",
+  "@welcomeGuestAction": {
+    "description": "Label for continue as guest button"
+  },
+  "welcomeGuestFootnote": "Data will be saved locally and can be synced later",
+  "@welcomeGuestFootnote": {
+    "description": "Informational footnote under guest access"
+  },
+  "welcomeHeroSubtitle": "Track loans, utilities, and monthly deadlines in a single transparent space.",
+  "@welcomeHeroSubtitle": {
+    "description": "Descriptive subtitle on welcome screen"
+  },
+  "welcomeHeroTitle": "Fixed Expenses & Installments",
+  "@welcomeHeroTitle": {
+    "description": "Main title on welcome screen"
+  },
+  "welcomeKeyFeaturesTitle": "Key Features",
+  "@welcomeKeyFeaturesTitle": {
+    "description": "Section header for the key features carousel on welcome screen"
+  },
+  "welcomeLegalNotice": "By continuing, you agree to our",
+  "@welcomeLegalNotice": {
+    "description": "Preamble for terms and privacy legal links"
+  },
+  "welcomeNextSlideTooltip": "Next slide",
+  "@welcomeNextSlideTooltip": {
+    "description": "Tooltip for next slide button"
+  },
+  "welcomeOrDivider": "or",
+  "@welcomeOrDivider": {
+    "description": "Divider text between Google login and local guest access"
+  },
+  "welcomePrevSlideTooltip": "Previous slide",
+  "@welcomePrevSlideTooltip": {
+    "description": "Tooltip for previous slide button"
+  },
+  "welcomePrivacyPolicy": "Privacy Policy",
+  "@welcomePrivacyPolicy": {
+    "description": "Privacy Policy link"
+  },
+  "welcomeSecurityBadge": "AES-256 encryption & on-device security",
+  "@welcomeSecurityBadge": {
+    "description": "Security badge text for on-device encryption"
+  },
+  "welcomeSlideIndicatorA11y": "Go to slide {index}",
+  "@welcomeSlideIndicatorA11y": {
+    "description": "Accessibility description for carousel slide indicator",
+    "placeholders": {
+      "index": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "welcomeTermsOfService": "Terms of Service",
+  "@welcomeTermsOfService": {
+    "description": "Terms of Service link"
   }
 }

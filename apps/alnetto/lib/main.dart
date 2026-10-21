@@ -1,6 +1,8 @@
 import 'package:alnetto/app/bootstrap.dart';
 import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/app/router/app_router.dart';
+import 'package:alnetto/features/auth/application/auth_controller.dart';
+import 'package:alnetto/features/auth/data/auth_storage.dart';
 import 'package:alnetto/features/settings/application/theme_mode_controller.dart';
 import 'package:alnetto/l10n/app_localizations.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
@@ -13,9 +15,15 @@ Future<void> main() async {
   final dataStore = createProductionDataStore();
   await ensureDefaultCategoriesSeeded(dataStore.categories);
 
+  const authStorage = FileAuthStorage();
+  final initialAuth = await authStorage.loadSession();
+
   runApp(
     ProviderScope(
-      overrides: [dataStoreProvider.overrideWithValue(dataStore)],
+      overrides: [
+        dataStoreProvider.overrideWithValue(dataStore),
+        initialAuthStateProvider.overrideWithValue(initialAuth),
+      ],
       child: const AlNettoApp(),
     ),
   );

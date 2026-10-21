@@ -218,6 +218,16 @@
   "@dashboardBudgetProgressLabel": {
     "description": "Etichetta che precede il rapporto speso/budget nella barra di avanzamento"
   },
+  "dashboardBudgetStatusControlled": "Sotto controllo ({percentage}%)",
+  "@dashboardBudgetStatusControlled": {
+    "description": "Stato budget sotto controllo con percentuale spesa",
+    "placeholders": {
+      "percentage": {
+        "type": "int",
+        "example": "59"
+      }
+    }
+  },
   "dashboardBudgetStatusNear": "Attenzione: vicino al limite ({remaining} rimanenti)",
   "@dashboardBudgetStatusNear": {
     "description": "Sottotitolo per budget nello stato NearLimit (oltre 85%)",
@@ -225,6 +235,16 @@
       "remaining": {
         "type": "String",
         "example": "45,00 €"
+      }
+    }
+  },
+  "dashboardBudgetStatusNearLimit": "Limite vicino ({percentage}%)",
+  "@dashboardBudgetStatusNearLimit": {
+    "description": "Stato budget vicino alla soglia di guardia con percentuale spesa",
+    "placeholders": {
+      "percentage": {
+        "type": "int",
+        "example": "88"
       }
     }
   },
@@ -238,6 +258,16 @@
       }
     }
   },
+  "dashboardBudgetStatusOverBudget": "Budget sforato (+{percentage}%)",
+  "@dashboardBudgetStatusOverBudget": {
+    "description": "Stato budget sforato con percentuale di eccedenza",
+    "placeholders": {
+      "percentage": {
+        "type": "int",
+        "example": "14"
+      }
+    }
+  },
   "dashboardBudgetStatusUnder": "Nei limiti ({remaining} rimanenti)",
   "@dashboardBudgetStatusUnder": {
     "description": "Sottotitolo per budget nello stato UnderBudget con margine rimanente",
@@ -248,9 +278,57 @@
       }
     }
   },
+  "dashboardContinuousExpense": "Spesa continuativa",
+  "@dashboardContinuousExpense": {
+    "description": "Etichetta nella card di spesa per indicare una ricorrenza senza scadenza"
+  },
+  "dashboardContinuousInfinityEveryNMonths": "∞ Ogni {months} mesi",
+  "@dashboardContinuousInfinityEveryNMonths": {
+    "description": "Badge di ricorrenza continuativa per intervallo plurimensile",
+    "placeholders": {
+      "months": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "dashboardContinuousInfinityMonthly": "∞ Mensile",
+  "@dashboardContinuousInfinityMonthly": {
+    "description": "Badge di ricorrenza continuativa mensile"
+  },
+  "dashboardContinuousInfinityWeekly": "∞ Settimanale",
+  "@dashboardContinuousInfinityWeekly": {
+    "description": "Badge di ricorrenza continuativa settimanale"
+  },
+  "dashboardContinuousInfinityYearly": "∞ Annuale",
+  "@dashboardContinuousInfinityYearly": {
+    "description": "Badge di ricorrenza continuativa annuale"
+  },
   "dashboardDebitedThisMonthLabel": "Già addebitati",
   "@dashboardDebitedThisMonthLabel": {
     "description": "Etichetta per l'importo delle spese già scadute e addebitate nel mese corrente"
+  },
+  "dashboardDebitsCompletionLabel": "Completamento addebiti questo mese",
+  "@dashboardDebitsCompletionLabel": {
+    "description": "Etichetta della barra di avanzamento degli addebiti del mese"
+  },
+  "dashboardDebitsCompletionValue": "{debited} di {total} ({percentage}%)",
+  "@dashboardDebitsCompletionValue": {
+    "description": "Valore testuale del completamento addebiti con importi e percentuale",
+    "placeholders": {
+      "debited": {
+        "type": "String",
+        "example": "765,00 €"
+      },
+      "total": {
+        "type": "String",
+        "example": "1.485,00 €"
+      },
+      "percentage": {
+        "type": "int",
+        "example": "51"
+      }
+    }
   },
   "dashboardDueDateFormatted": "Addebito il {date}",
   "@dashboardDueDateFormatted": {
@@ -286,6 +364,62 @@
   "@dashboardErrorTitle": {
     "description": "Titolo mostrato in caso di errore asincrono di caricamento della dashboard"
   },
+  "dashboardFilterTooltip": "Filtra per categoria (in arrivo)",
+  "@dashboardFilterTooltip": {
+    "description": "Tooltip del pulsante per filtrare le spese per categoria nella dashboard"
+  },
+  "dashboardInsightAddFirst": "Aggiungi la tua prima spesa per monitorare le scadenze.",
+  "@dashboardInsightAddFirst": {
+    "description": "Sottotitolo del banner informativo quando non vi sono spese memorizzate"
+  },
+  "dashboardInsightAllDebited": "Tutti gli addebiti del mese completati",
+  "@dashboardInsightAllDebited": {
+    "description": "Titolo del banner informativo quando tutte le uscite del mese sono state addebitate"
+  },
+  "dashboardInsightAllDebitedSub": "Nessun ulteriore prelievo previsto per questo mese.",
+  "@dashboardInsightAllDebitedSub": {
+    "description": "Sottotitolo del banner informativo quando non ci sono ulteriori addebiti nel mese"
+  },
+  "dashboardInsightDueToday": "1 spesa in scadenza oggi",
+  "@dashboardInsightDueToday": {
+    "description": "Titolo del banner informativo quando vi è una spesa in scadenza nella data odierna"
+  },
+  "dashboardInsightDueTomorrow": "1 spesa in scadenza domani",
+  "@dashboardInsightDueTomorrow": {
+    "description": "Titolo del banner informativo quando vi è una spesa in scadenza domani"
+  },
+  "dashboardInsightNextDebit": "Prossimo addebito: {amount} il {date} ({title})",
+  "@dashboardInsightNextDebit": {
+    "description": "Sottotitolo del banner informativo con importo, data e titolo del prossimo addebito",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "120,00 €"
+      },
+      "date": {
+        "type": "String",
+        "example": "10 ott"
+      },
+      "title": {
+        "type": "String",
+        "example": "Assicurazione Vita"
+      }
+    }
+  },
+  "dashboardInsightNoExpenses": "Nessuna spesa fissa attiva al momento",
+  "@dashboardInsightNoExpenses": {
+    "description": "Titolo del banner informativo quando non ci sono spese registrate nel sistema"
+  },
+  "dashboardInsightUpcomingDays": "Nessuna spesa nei prossimi {days} giorni",
+  "@dashboardInsightUpcomingDays": {
+    "description": "Titolo del banner informativo quando non vi sono scadenze imminenti",
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
   "dashboardInstallmentProgress": "Rata {completed} di {total}",
   "@dashboardInstallmentProgress": {
     "description": "Avanzamento del piano rateale per spese con scadenza definita",
@@ -300,9 +434,45 @@
       }
     }
   },
+  "dashboardMonthCapsuleCurrent": "Torna al mese corrente",
+  "@dashboardMonthCapsuleCurrent": {
+    "description": "Etichetta di accessibilità per tornare al mese odierno"
+  },
+  "dashboardMonthCapsuleNext": "Mese successivo",
+  "@dashboardMonthCapsuleNext": {
+    "description": "Etichetta di accessibilità per il pulsante del mese successivo"
+  },
+  "dashboardMonthCapsulePrev": "Mese precedente",
+  "@dashboardMonthCapsulePrev": {
+    "description": "Etichetta di accessibilità per il pulsante del mese precedente"
+  },
   "dashboardMonthlyTotalLabel": "Totale uscite fisse mensili",
   "@dashboardMonthlyTotalLabel": {
     "description": "Etichetta per il totale mensile normalizzato delle uscite fisse nella card di riepilogo"
+  },
+  "dashboardNetMarginAvailable": "{amount} disponibili",
+  "@dashboardNetMarginAvailable": {
+    "description": "Valore del margine di budget residuo disponibile",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "1.015,00 €"
+      }
+    }
+  },
+  "dashboardNetMarginLabel": "Margine netto",
+  "@dashboardNetMarginLabel": {
+    "description": "Etichetta del KPI per il margine economico disponibile rispetto al budget"
+  },
+  "dashboardNetMarginOverBudget": "{amount} oltre il budget",
+  "@dashboardNetMarginOverBudget": {
+    "description": "Valore del margine in caso di superamento del budget",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "150,00 €"
+      }
+    }
   },
   "dashboardNewExpenseFab": "Nuova spesa",
   "@dashboardNewExpenseFab": {
@@ -315,6 +485,16 @@
   "dashboardNoBudgetTitle": "Nessun budget impostato",
   "@dashboardNoBudgetTitle": {
     "description": "Titolo del banner promozionale che invita a configurare un budget mensile"
+  },
+  "dashboardPendingToDebit": "{amount} da addebitare",
+  "@dashboardPendingToDebit": {
+    "description": "Valore delle uscite ancora pendenti di addebito nel mese",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "450,00 €"
+      }
+    }
   },
   "dashboardPeriodSuffixEveryNMonths": "/ {months}m",
   "@dashboardPeriodSuffixEveryNMonths": {
@@ -342,11 +522,15 @@
   "@dashboardRemainingThisMonthLabel": {
     "description": "Etichetta per l'importo delle spese ancora pendenti di addebito nel mese corrente"
   },
+  "dashboardScheduledFixedExpensesTitle": "Uscite fisse programmate",
+  "@dashboardScheduledFixedExpensesTitle": {
+    "description": "Titolo primario dell'hero card di riepilogo delle spese ricorrenti della dashboard"
+  },
   "dashboardSetBudgetAction": "Imposta budget",
   "@dashboardSetBudgetAction": {
     "description": "Pulsante di azione per aprire la finestra di impostazione del budget"
   },
-  "dashboardSetBudgetAmountLabel": "Importo budget mensile (€)",
+  "dashboardSetBudgetAmountLabel": "Importo budget mensile",
   "@dashboardSetBudgetAmountLabel": {
     "description": "Etichetta del campo di testo per l'importo del budget"
   },
@@ -516,9 +700,57 @@
   "@expenseFormAmountLabel": {
     "description": "Etichetta del campo di input dell'importo per singolo addebito"
   },
+  "expenseFormContinuousInfoBanner": "Nessun termine finale. L'importo verrà conteggiato mensilmente nel budget fino a eventuale disattivazione manuale.",
+  "@expenseFormContinuousInfoBanner": {
+    "description": "Testo esplicativo per spese ad andamento continuativo senza scadenza finale"
+  },
+  "expenseFormContinuousYearlyCostLabel": "Costo stimato annuo",
+  "@expenseFormContinuousYearlyCostLabel": {
+    "description": "Etichetta per il costo annuale stimato di una spesa continuativa"
+  },
   "expenseFormCreatedToast": "Spesa creata con successo",
   "@expenseFormCreatedToast": {
     "description": "Messaggio di conferma visualizzato via SnackBar dopo aver creato una spesa"
+  },
+  "expenseFormDebitDayLabel": "Giorno di addebito",
+  "@expenseFormDebitDayLabel": {
+    "description": "Etichetta per la selezione rapida del giorno del mese di addebito"
+  },
+  "expenseFormDebitMonthLabel": "Mese di addebito",
+  "@expenseFormDebitMonthLabel": {
+    "description": "Etichetta per la selezione rapida del mese per ricorrenze annuali"
+  },
+  "expenseFormDebitWeekdayLabel": "Giorno della settimana",
+  "@expenseFormDebitWeekdayLabel": {
+    "description": "Etichetta per la selezione rapida del giorno settimanale"
+  },
+  "expenseFormDirectInstallmentsDialogAction": "Conferma",
+  "@expenseFormDirectInstallmentsDialogAction": {
+    "description": "Pulsante di conferma nel dialogo per impostare il numero esatto di rate"
+  },
+  "expenseFormDirectInstallmentsDialogTitle": "Imposta numero di rate",
+  "@expenseFormDirectInstallmentsDialogTitle": {
+    "description": "Titolo del dialogo per impostare manualmente il numero esatto di rate"
+  },
+  "expenseFormDurationContinuous": "Spesa continuativa",
+  "@expenseFormDurationContinuous": {
+    "description": "Etichetta della modalità spesa continuativa senza scadenza"
+  },
+  "expenseFormDurationContinuousHint": "Senza scadenza, attiva fino a disattivazione",
+  "@expenseFormDurationContinuousHint": {
+    "description": "Sottotitolo descrittivo per la modalità di spesa continuativa"
+  },
+  "expenseFormDurationTerminated": "Durata determinata",
+  "@expenseFormDurationTerminated": {
+    "description": "Etichetta della modalità a rate con termine prefissato"
+  },
+  "expenseFormDurationTerminatedHint": "Rate con scadenza pianificata",
+  "@expenseFormDurationTerminatedHint": {
+    "description": "Sottotitolo descrittivo per la spesa a rate con data finale stimata"
+  },
+  "expenseFormDurationTypeLabel": "Tipologia di durata",
+  "@expenseFormDurationTypeLabel": {
+    "description": "Intestazione dello switch di scelta tra spesa continuativa e durata determinata"
   },
   "expenseFormEditTitle": "Modifica spesa",
   "@expenseFormEditTitle": {
@@ -535,6 +767,32 @@
   "expenseFormEndDateLabel": "Data fine o ultima rata (opzionale)",
   "@expenseFormEndDateLabel": {
     "description": "Etichetta del selettore per la data di termine del contratto"
+  },
+  "expenseFormEstimatedEndDateLabel": "Estinzione stimata",
+  "@expenseFormEstimatedEndDateLabel": {
+    "description": "Etichetta per la data stimata di conclusione delle rate"
+  },
+  "expenseFormInstallmentsCountLabel": "Numero complessivo di rate",
+  "@expenseFormInstallmentsCountLabel": {
+    "description": "Etichetta per il conteggio complessivo di rate da corrispondere"
+  },
+  "expenseFormInstallmentsCountPlural": "{count, plural, =1{1 rata} other{{count} rate}}",
+  "@expenseFormInstallmentsCountPlural": {
+    "description": "Numero di rate in formato plurale ICU",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "24"
+      }
+    }
+  },
+  "expenseFormInstallmentsUnitMonths": "Mesi",
+  "@expenseFormInstallmentsUnitMonths": {
+    "description": "Etichetta dell'opzione mesi nel segmented button delle rate"
+  },
+  "expenseFormInstallmentsUnitYears": "Anni",
+  "@expenseFormInstallmentsUnitYears": {
+    "description": "Etichetta dell'opzione anni nel segmented button delle rate"
   },
   "expenseFormNewTitle": "Nuova spesa",
   "@expenseFormNewTitle": {
@@ -559,6 +817,10 @@
   "expenseFormPrimaryCategorySectionTitle": "Categoria principale (obbligatoria)",
   "@expenseFormPrimaryCategorySectionTitle": {
     "description": "Intestazione della sezione di selezione categoria principale"
+  },
+  "expenseFormQuickAmountPresetsLabel": "Scelte rapide",
+  "@expenseFormQuickAmountPresetsLabel": {
+    "description": "Etichetta per la riga dei chip con importi preselezionati"
   },
   "expenseFormRecurrenceDayOfMonth": "Giorno del mese",
   "@expenseFormRecurrenceDayOfMonth": {
@@ -620,9 +882,23 @@
   "@expenseFormTitleRequired": {
     "description": "Messaggio di errore quando il titolo della spesa è vuoto"
   },
+  "expenseFormTotalFinancingLabel": "Totale finanziamento",
+  "@expenseFormTotalFinancingLabel": {
+    "description": "Etichetta per l'importo totale sommato di tutte le rate previste"
+  },
   "expenseFormUpdatedToast": "Spesa aggiornata con successo",
   "@expenseFormUpdatedToast": {
     "description": "Messaggio di conferma visualizzato via SnackBar dopo aver modificato una spesa"
+  },
+  "expenseFormYearsPlural": "{count, plural, =1{1 anno} other{{count} anni}}",
+  "@expenseFormYearsPlural": {
+    "description": "Numero di anni in formato plurale ICU",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
   },
   "expensesCountBadge": "{count, plural, =0{Nessuna spesa} =1{1 spesa} other{{count} spese}}",
   "@expensesCountBadge": {
@@ -868,6 +1144,34 @@
   "@notFoundTitle": {
     "description": "Titolo visualizzato nella schermata 404 pagina non trovata"
   },
+  "settingsAccountGoogleSyncAction": "Collega Account Google",
+  "@settingsAccountGoogleSyncAction": {
+    "description": "Pulsante per collegare l'account Google e sincronizzare i dati su cloud"
+  },
+  "settingsAccountGoogleSyncTooltip": "La sincronizzazione cloud sarà disponibile nei prossimi aggiornamenti.",
+  "@settingsAccountGoogleSyncTooltip": {
+    "description": "Messaggio informativo sul pulsante di sincronizzazione Google in arrivo"
+  },
+  "settingsAccountGuestSubtitle": "I tuoi dati sono salvati esclusivamente su questo dispositivo.",
+  "@settingsAccountGuestSubtitle": {
+    "description": "Descrizione dello stato di archiviazione locale per l'account ospite"
+  },
+  "settingsAccountGuestTitle": "Accesso come Ospite",
+  "@settingsAccountGuestTitle": {
+    "description": "Titolo dello stato dell'account per l'utente ospite offline"
+  },
+  "settingsAccountSignOutAction": "Disconnetti",
+  "@settingsAccountSignOutAction": {
+    "description": "Pulsante per effettuare la disconnessione dalla sessione corrente"
+  },
+  "settingsAccountSignOutConfirmMessage": "I tuoi dati locali rimarranno salvati sul dispositivo. Potrai accedere nuovamente in qualsiasi momento.",
+  "@settingsAccountSignOutConfirmMessage": {
+    "description": "Messaggio rassicurante nel dialogo di conferma della disconnessione"
+  },
+  "settingsAccountSignOutConfirmTitle": "Conferma disconnessione",
+  "@settingsAccountSignOutConfirmTitle": {
+    "description": "Titolo del dialogo di conferma disconnessione"
+  },
   "settingsBudgetConfigured": "Budget attivo: {amount}/mese",
   "@settingsBudgetConfigured": {
     "description": "Stato del budget impostato nelle impostazioni",
@@ -1000,6 +1304,10 @@
   "@settingsSectionAbout": {
     "description": "Intestazione della sezione informazioni nelle impostazioni"
   },
+  "settingsSectionAccount": "Account & Sessione",
+  "@settingsSectionAccount": {
+    "description": "Intestazione della sezione account e stato della sessione utente nelle impostazioni"
+  },
   "settingsSectionBudget": "Budget mensile",
   "@settingsSectionBudget": {
     "description": "Intestazione della sezione budget nelle impostazioni"
@@ -1035,5 +1343,127 @@
   "settingsTitle": "Impostazioni",
   "@settingsTitle": {
     "description": "Titolo dell'app bar nella schermata impostazioni"
+  },
+  "welcomeFeature1Category": "Notifiche Smart",
+  "@welcomeFeature1Category": {
+    "description": "Categoria della prima card del carosello di benvenuto"
+  },
+  "welcomeFeature1Description": "Notifiche tempestive prima di ogni addebito per evitare more o pagamenti dimenticati.",
+  "@welcomeFeature1Description": {
+    "description": "Descrizione della prima card del carosello di benvenuto"
+  },
+  "welcomeFeature1Title": "Avvisi Scadenze Puntuali",
+  "@welcomeFeature1Title": {
+    "description": "Titolo della prima card del carosello di benvenuto"
+  },
+  "welcomeFeature2Category": "Panoramica Mensile",
+  "@welcomeFeature2Category": {
+    "description": "Categoria della seconda card del carosello di benvenuto"
+  },
+  "welcomeFeature2Description": "Vista analitica chiara su mutui, utenze, abbonamenti e scadenze periodiche.",
+  "@welcomeFeature2Description": {
+    "description": "Descrizione della seconda card del carosello di benvenuto"
+  },
+  "welcomeFeature2Title": "Monitoraggio Spese Ricorrenti",
+  "@welcomeFeature2Title": {
+    "description": "Titolo della seconda card del carosello di benvenuto"
+  },
+  "welcomeFeature3Category": "Budgeting",
+  "@welcomeFeature3Category": {
+    "description": "Categoria della terza card del carosello di benvenuto"
+  },
+  "welcomeFeature3Description": "Tieni sotto controllo la percentuale di reddito allocata alle uscite fisse mensili.",
+  "@welcomeFeature3Description": {
+    "description": "Descrizione della terza card del carosello di benvenuto"
+  },
+  "welcomeFeature3Title": "Supporto Gestione Budget",
+  "@welcomeFeature3Title": {
+    "description": "Titolo della terza card del carosello di benvenuto"
+  },
+  "welcomeFeature4Category": "Privacy Totale",
+  "@welcomeFeature4Category": {
+    "description": "Categoria della quarta card del carosello di benvenuto"
+  },
+  "welcomeFeature4Description": "Facoltativa e protetta: mantieni i dati al sicuro tra i tuoi device solo se lo desideri.",
+  "@welcomeFeature4Description": {
+    "description": "Descrizione della quarta card del carosello di benvenuto"
+  },
+  "welcomeFeature4Title": "Sincronizzazione Cifrata",
+  "@welcomeFeature4Title": {
+    "description": "Titolo della quarta card del carosello di benvenuto"
+  },
+  "welcomeFeature5Category": "Ottimizzazione AI",
+  "@welcomeFeature5Category": {
+    "description": "Categoria della quinta card del carosello di benvenuto"
+  },
+  "welcomeFeature5Description": "Suggerimenti intelligenti per ottimizzare rate, pianificazione e abbonamenti attivi.",
+  "@welcomeFeature5Description": {
+    "description": "Descrizione della quinta card del carosello di benvenuto"
+  },
+  "welcomeFeature5Title": "Consigli AI Personalizzati",
+  "@welcomeFeature5Title": {
+    "description": "Titolo della quinta card del carosello di benvenuto"
+  },
+  "welcomeGoogleSignInAction": "Continua con Google",
+  "@welcomeGoogleSignInAction": {
+    "description": "Etichetta del pulsante di accesso tramite Google Identity SSO"
+  },
+  "welcomeGuestAction": "Accedi come Ospite",
+  "@welcomeGuestAction": {
+    "description": "Etichetta del pulsante per accedere come ospite in modalità locale"
+  },
+  "welcomeGuestFootnote": "I dati saranno salvati nella memoria locale e sincronizzabili in seguito",
+  "@welcomeGuestFootnote": {
+    "description": "Nota informativa sotto l'accesso come ospite"
+  },
+  "welcomeHeroSubtitle": "Tieni traccia di mutui, utenze e scadenze mensili in un unico spazio trasparente.",
+  "@welcomeHeroSubtitle": {
+    "description": "Sottotitolo descrittivo nella schermata di benvenuto"
+  },
+  "welcomeHeroTitle": "Spese Fisse & Rate",
+  "@welcomeHeroTitle": {
+    "description": "Titolo principale nella schermata di benvenuto"
+  },
+  "welcomeKeyFeaturesTitle": "Funzionalità Chiave",
+  "@welcomeKeyFeaturesTitle": {
+    "description": "Intestazione della sezione del carosello funzionalità nella schermata di benvenuto"
+  },
+  "welcomeLegalNotice": "Continuando, confermi di accettare i nostri",
+  "@welcomeLegalNotice": {
+    "description": "Premessa ai link legali dei termini e della privacy"
+  },
+  "welcomeNextSlideTooltip": "Slide successiva",
+  "@welcomeNextSlideTooltip": {
+    "description": "Tooltip del pulsante per scorrere alla slide successiva"
+  },
+  "welcomeOrDivider": "oppure",
+  "@welcomeOrDivider": {
+    "description": "Divisore tra il login Google e l'accesso locale ospite"
+  },
+  "welcomePrevSlideTooltip": "Slide precedente",
+  "@welcomePrevSlideTooltip": {
+    "description": "Tooltip del pulsante per scorrere alla slide precedente"
+  },
+  "welcomePrivacyPolicy": "Informativa Privacy",
+  "@welcomePrivacyPolicy": {
+    "description": "Link all'Informativa Privacy"
+  },
+  "welcomeSecurityBadge": "Cifratura AES-256 e crittografia attiva",
+  "@welcomeSecurityBadge": {
+    "description": "Testo del badge di sicurezza per la cifratura locale"
+  },
+  "welcomeSlideIndicatorA11y": "Vai alla scheda {index}",
+  "@welcomeSlideIndicatorA11y": {
+    "description": "Descrizione di accessibilità per il selettore delle slide del carosello",
+    "placeholders": {
+      "index": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "welcomeTermsOfService": "Termini di Servizio",
+  "@welcomeTermsOfService": {
+    "description": "Link ai Termini di Servizio"
   }
 }

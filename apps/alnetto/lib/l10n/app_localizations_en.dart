@@ -181,8 +181,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardBudgetProgressLabel => 'Committed';
 
   @override
+  String dashboardBudgetStatusControlled(int percentage) {
+    return 'On track ($percentage%)';
+  }
+
+  @override
   String dashboardBudgetStatusNear(String remaining) {
     return 'Warning: near limit ($remaining remaining)';
+  }
+
+  @override
+  String dashboardBudgetStatusNearLimit(int percentage) {
+    return 'Near limit ($percentage%)';
   }
 
   @override
@@ -191,12 +201,42 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String dashboardBudgetStatusOverBudget(int percentage) {
+    return 'Over budget (+$percentage%)';
+  }
+
+  @override
   String dashboardBudgetStatusUnder(String remaining) {
     return 'On track ($remaining remaining)';
   }
 
   @override
+  String get dashboardContinuousExpense => 'Ongoing expense';
+
+  @override
+  String dashboardContinuousInfinityEveryNMonths(int months) {
+    return '∞ Every $months months';
+  }
+
+  @override
+  String get dashboardContinuousInfinityMonthly => '∞ Monthly';
+
+  @override
+  String get dashboardContinuousInfinityWeekly => '∞ Weekly';
+
+  @override
+  String get dashboardContinuousInfinityYearly => '∞ Yearly';
+
+  @override
   String get dashboardDebitedThisMonthLabel => 'Already debited';
+
+  @override
+  String get dashboardDebitsCompletionLabel => 'Debits completion this month';
+
+  @override
+  String dashboardDebitsCompletionValue(String debited, String total, int percentage) {
+    return '$debited of $total ($percentage%)';
+  }
 
   @override
   String dashboardDueDateFormatted(String date) {
@@ -223,12 +263,65 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardErrorTitle => 'Unable to load dashboard';
 
   @override
+  String get dashboardFilterTooltip => 'Filter by category (coming soon)';
+
+  @override
+  String get dashboardInsightAddFirst => 'Add your first expense to track upcoming due dates.';
+
+  @override
+  String get dashboardInsightAllDebited => 'All monthly debits completed';
+
+  @override
+  String get dashboardInsightAllDebitedSub => 'No further debits scheduled for this month.';
+
+  @override
+  String get dashboardInsightDueToday => '1 expense due today';
+
+  @override
+  String get dashboardInsightDueTomorrow => '1 expense due tomorrow';
+
+  @override
+  String dashboardInsightNextDebit(String amount, String date, String title) {
+    return 'Next debit: $amount on $date ($title)';
+  }
+
+  @override
+  String get dashboardInsightNoExpenses => 'No active fixed expenses right now';
+
+  @override
+  String dashboardInsightUpcomingDays(int days) {
+    return 'No expenses due in the next $days days';
+  }
+
+  @override
   String dashboardInstallmentProgress(int completed, int total) {
     return 'Installment $completed of $total';
   }
 
   @override
+  String get dashboardMonthCapsuleCurrent => 'Return to current month';
+
+  @override
+  String get dashboardMonthCapsuleNext => 'Next month';
+
+  @override
+  String get dashboardMonthCapsulePrev => 'Previous month';
+
+  @override
   String get dashboardMonthlyTotalLabel => 'Monthly recurring total';
+
+  @override
+  String dashboardNetMarginAvailable(String amount) {
+    return '$amount available';
+  }
+
+  @override
+  String get dashboardNetMarginLabel => 'Net margin';
+
+  @override
+  String dashboardNetMarginOverBudget(String amount) {
+    return '$amount over budget';
+  }
 
   @override
   String get dashboardNewExpenseFab => 'New expense';
@@ -239,6 +332,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashboardNoBudgetTitle => 'No budget set';
+
+  @override
+  String dashboardPendingToDebit(String amount) {
+    return '$amount pending debit';
+  }
 
   @override
   String dashboardPeriodSuffixEveryNMonths(int months) {
@@ -258,10 +356,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardRemainingThisMonthLabel => 'Remaining to debit';
 
   @override
+  String get dashboardScheduledFixedExpensesTitle => 'Scheduled fixed expenses';
+
+  @override
   String get dashboardSetBudgetAction => 'Set budget';
 
   @override
-  String get dashboardSetBudgetAmountLabel => 'Monthly budget amount (€)';
+  String get dashboardSetBudgetAmountLabel => 'Monthly budget amount';
 
   @override
   String get dashboardSetBudgetCancelAction => 'Cancel';
@@ -397,7 +498,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expenseFormAmountLabel => 'Amount per charge';
 
   @override
+  String get expenseFormContinuousInfoBanner =>
+      'No planned end date. The expense will be included in the monthly budget until manually cancelled.';
+
+  @override
+  String get expenseFormContinuousYearlyCostLabel => 'Estimated annual cost';
+
+  @override
   String get expenseFormCreatedToast => 'Expense created successfully';
+
+  @override
+  String get expenseFormDebitDayLabel => 'Debit day';
+
+  @override
+  String get expenseFormDebitMonthLabel => 'Debit month';
+
+  @override
+  String get expenseFormDebitWeekdayLabel => 'Day of the week';
+
+  @override
+  String get expenseFormDirectInstallmentsDialogAction => 'Confirm';
+
+  @override
+  String get expenseFormDirectInstallmentsDialogTitle => 'Set installment count';
+
+  @override
+  String get expenseFormDurationContinuous => 'Continuous expense';
+
+  @override
+  String get expenseFormDurationContinuousHint => 'No end date, active until cancelled';
+
+  @override
+  String get expenseFormDurationTerminated => 'Fixed term';
+
+  @override
+  String get expenseFormDurationTerminatedHint => 'Installments with planned end date';
+
+  @override
+  String get expenseFormDurationTypeLabel => 'Duration type';
 
   @override
   String get expenseFormEditTitle => 'Edit expense';
@@ -410,6 +548,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get expenseFormEndDateLabel => 'End date or final installment (optional)';
+
+  @override
+  String get expenseFormEstimatedEndDateLabel => 'Estimated completion';
+
+  @override
+  String get expenseFormInstallmentsCountLabel => 'Total number of installments';
+
+  @override
+  String expenseFormInstallmentsCountPlural(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count installments',
+      one: '1 installment',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get expenseFormInstallmentsUnitMonths => 'Months';
+
+  @override
+  String get expenseFormInstallmentsUnitYears => 'Years';
 
   @override
   String get expenseFormNewTitle => 'New expense';
@@ -428,6 +589,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get expenseFormPrimaryCategorySectionTitle => 'Primary category (mandatory)';
+
+  @override
+  String get expenseFormQuickAmountPresetsLabel => 'Quick presets';
 
   @override
   String get expenseFormRecurrenceDayOfMonth => 'Day of month';
@@ -475,7 +639,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expenseFormTitleRequired => 'Expense title is mandatory';
 
   @override
+  String get expenseFormTotalFinancingLabel => 'Total loan amount';
+
+  @override
   String get expenseFormUpdatedToast => 'Expense updated successfully';
+
+  @override
+  String expenseFormYearsPlural(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count years',
+      one: '1 year',
+    );
+    return '$_temp0';
+  }
 
   @override
   String expensesCountBadge(int count) {
@@ -636,6 +814,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notFoundTitle => 'Page not found';
 
   @override
+  String get settingsAccountGoogleSyncAction => 'Link Google Account';
+
+  @override
+  String get settingsAccountGoogleSyncTooltip =>
+      'Cloud synchronization will be available in upcoming updates.';
+
+  @override
+  String get settingsAccountGuestSubtitle => 'Your data is saved exclusively on this device.';
+
+  @override
+  String get settingsAccountGuestTitle => 'Guest Access';
+
+  @override
+  String get settingsAccountSignOutAction => 'Sign out';
+
+  @override
+  String get settingsAccountSignOutConfirmMessage =>
+      'Your local data will remain saved on this device. You can sign in again at any time.';
+
+  @override
+  String get settingsAccountSignOutConfirmTitle => 'Confirm sign out';
+
+  @override
   String settingsBudgetConfigured(String amount) {
     return 'Active budget: $amount/month';
   }
@@ -743,6 +944,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSectionAbout => 'About';
 
   @override
+  String get settingsSectionAccount => 'Account & Session';
+
+  @override
   String get settingsSectionBudget => 'Monthly budget';
 
   @override
@@ -768,4 +972,99 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsTitle => 'Settings';
+
+  @override
+  String get welcomeFeature1Category => 'Smart Notifications';
+
+  @override
+  String get welcomeFeature1Description =>
+      'Timely notifications before every charge to prevent late fees or forgotten payments.';
+
+  @override
+  String get welcomeFeature1Title => 'Timely Due Date Alerts';
+
+  @override
+  String get welcomeFeature2Category => 'Monthly Overview';
+
+  @override
+  String get welcomeFeature2Description =>
+      'Clear analytical view of mortgages, utilities, subscriptions, and periodic deadlines.';
+
+  @override
+  String get welcomeFeature2Title => 'Recurring Expense Tracking';
+
+  @override
+  String get welcomeFeature3Category => 'Budgeting';
+
+  @override
+  String get welcomeFeature3Description =>
+      'Keep the percentage of income allocated to fixed monthly outgoings under control.';
+
+  @override
+  String get welcomeFeature3Title => 'Budget Management Support';
+
+  @override
+  String get welcomeFeature4Category => 'Total Privacy';
+
+  @override
+  String get welcomeFeature4Description =>
+      'Optional and protected: keep data safe across your devices only if you choose to.';
+
+  @override
+  String get welcomeFeature4Title => 'Encrypted Synchronization';
+
+  @override
+  String get welcomeFeature5Category => 'AI Optimization';
+
+  @override
+  String get welcomeFeature5Description =>
+      'Smart tips to optimize installments, planning, and active subscriptions.';
+
+  @override
+  String get welcomeFeature5Title => 'Personalized AI Insights';
+
+  @override
+  String get welcomeGoogleSignInAction => 'Continue with Google';
+
+  @override
+  String get welcomeGuestAction => 'Continue as Guest';
+
+  @override
+  String get welcomeGuestFootnote => 'Data will be saved locally and can be synced later';
+
+  @override
+  String get welcomeHeroSubtitle =>
+      'Track loans, utilities, and monthly deadlines in a single transparent space.';
+
+  @override
+  String get welcomeHeroTitle => 'Fixed Expenses & Installments';
+
+  @override
+  String get welcomeKeyFeaturesTitle => 'Key Features';
+
+  @override
+  String get welcomeLegalNotice => 'By continuing, you agree to our';
+
+  @override
+  String get welcomeNextSlideTooltip => 'Next slide';
+
+  @override
+  String get welcomeOrDivider => 'or';
+
+  @override
+  String get welcomePrevSlideTooltip => 'Previous slide';
+
+  @override
+  String get welcomePrivacyPolicy => 'Privacy Policy';
+
+  @override
+  String get welcomeSecurityBadge => 'AES-256 encryption & on-device security';
+
+  @override
+  String welcomeSlideIndicatorA11y(int index) {
+    return 'Go to slide $index';
+  }
+
+  @override
+  String get welcomeTermsOfService => 'Terms of Service';
 }

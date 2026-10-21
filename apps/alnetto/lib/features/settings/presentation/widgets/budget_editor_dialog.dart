@@ -6,10 +6,19 @@ import 'package:flutter/material.dart';
 /// Material 3 modal dialog to create or edit a monthly budget limit.
 class BudgetEditorDialog extends StatefulWidget {
   /// Creates a [BudgetEditorDialog].
-  const BudgetEditorDialog({required this.onSave, super.key, this.currentBudget, this.onDelete});
+  const BudgetEditorDialog({
+    required this.onSave,
+    super.key,
+    this.currentBudget,
+    this.currency,
+    this.onDelete,
+  });
 
   /// Currently configured budget limit, or `null` if none.
   final Money? currentBudget;
+
+  /// Currency for the budget, falling back to [currentBudget] currency or [Currency.eur].
+  final Currency? currency;
 
   /// Callback invoked when a valid budget amount is confirmed.
   final ValueChanged<Money> onSave;
@@ -22,12 +31,17 @@ class BudgetEditorDialog extends StatefulWidget {
     BuildContext context, {
     required ValueChanged<Money> onSave,
     Money? currentBudget,
+    Currency? currency,
     VoidCallback? onDelete,
   }) {
     return showDialog<void>(
       context: context,
-      builder: (ctx) =>
-          BudgetEditorDialog(currentBudget: currentBudget, onSave: onSave, onDelete: onDelete),
+      builder: (ctx) => BudgetEditorDialog(
+        currentBudget: currentBudget,
+        currency: currency,
+        onSave: onSave,
+        onDelete: onDelete,
+      ),
     );
   }
 
@@ -38,6 +52,8 @@ class BudgetEditorDialog extends StatefulWidget {
 class _BudgetEditorDialogState extends State<BudgetEditorDialog> {
   late final TextEditingController _controller;
   String? _errorText;
+
+  Currency get _currency => widget.currency ?? widget.currentBudget?.currency ?? Currency.eur;
 
   @override
   void initState() {
@@ -56,7 +72,7 @@ class _BudgetEditorDialogState extends State<BudgetEditorDialog> {
 
   void _submit() {
     final rawText = _controller.text.trim();
-    final money = CurrencyFormatter.tryParse(rawText);
+    final money = CurrencyFormatter.tryParse(rawText, currency: _currency);
 
     if (money == null || !money.isPositive) {
       setState(() {
@@ -95,7 +111,7 @@ class _BudgetEditorDialogState extends State<BudgetEditorDialog> {
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               decoration: InputDecoration(
                 labelText: l10n.dashboardSetBudgetAmountLabel,
-                prefixText: '€ ',
+                prefixText: '${_currency.symbol} ',
                 errorText: _errorText,
                 border: const OutlineInputBorder(borderRadius: AppRadii.brMd),
               ),

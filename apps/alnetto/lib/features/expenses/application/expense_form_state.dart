@@ -14,6 +14,7 @@ final class ExpenseFormState {
     required this.primaryCategoryId,
     required this.secondaryCategoryIds,
     required this.startDate,
+    this.currency = Currency.eur,
     this.endDate,
     this.notes,
     this.isPaused = false,
@@ -32,6 +33,9 @@ final class ExpenseFormState {
 
   /// Raw text input for the expense monetary amount.
   final String amountText;
+
+  /// Currency for this recurring expense amount (defaults to EUR or inherited from active budget).
+  final Currency currency;
 
   /// Recurrence rule defining how frequently the expense repeats.
   final Recurrence recurrence;
@@ -66,8 +70,14 @@ final class ExpenseFormState {
   /// Indicates whether the form operates in edit mode.
   bool get isEditing => expenseId != null;
 
+  /// Whether the recurring expense is continuous with no scheduled termination date.
+  bool get isContinuous => endDate == null;
+
+  /// Estimated annual cost for continuous expenses based on monthly equivalent.
+  Money? get yearlyEstimatedCost => monthlyEquivalent != null ? monthlyEquivalent! * 12 : null;
+
   /// Parsed monetary amount from [amountText].
-  Money? get parsedAmount => CurrencyFormatter.tryParse(amountText);
+  Money? get parsedAmount => CurrencyFormatter.tryParse(amountText, currency: currency);
 
   /// Whether the title is non-empty.
   bool get isTitleValid => title.trim().isNotEmpty;
@@ -116,6 +126,7 @@ final class ExpenseFormState {
     Object? expenseId = _sentinel,
     String? title,
     String? amountText,
+    Currency? currency,
     Recurrence? recurrence,
     Object? primaryCategoryId = _sentinel,
     Set<CategoryId>? secondaryCategoryIds,
@@ -131,6 +142,7 @@ final class ExpenseFormState {
       expenseId: identical(expenseId, _sentinel) ? this.expenseId : expenseId as String?,
       title: title ?? this.title,
       amountText: amountText ?? this.amountText,
+      currency: currency ?? this.currency,
       recurrence: recurrence ?? this.recurrence,
       primaryCategoryId: identical(primaryCategoryId, _sentinel)
           ? this.primaryCategoryId

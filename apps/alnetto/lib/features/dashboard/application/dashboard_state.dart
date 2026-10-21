@@ -13,6 +13,7 @@ final class DashboardState {
     required List<Expense> upcomingExpenses,
     required List<Expense> allExpenses,
     required Map<CategoryId, Category> categoriesById,
+    this.isCurrentMonth = true,
     this.activeBudget,
     this.budgetStatus,
   }) : upcomingExpenses = List.unmodifiable(upcomingExpenses),
@@ -21,6 +22,9 @@ final class DashboardState {
 
   /// Reference date at which metrics are evaluated.
   final DateTime referenceDate;
+
+  /// Whether [referenceDate] corresponds to the real-time calendar month.
+  final bool isCurrentMonth;
 
   /// Currently configured active budget limit, or `null` if none is configured yet.
   final Budget? activeBudget;
@@ -56,12 +60,41 @@ final class DashboardState {
   /// Indicates whether there are active expenses with upcoming due dates.
   bool get hasUpcomingExpenses => upcomingExpenses.isNotEmpty;
 
+  /// The next upcoming expense due relative to [referenceDate], or `null` if none.
+  Expense? get nextUpcomingExpense => upcomingExpenses.isNotEmpty ? upcomingExpenses.first : null;
+
+  /// Net available budget margin ([Budget.monthlyLimit] - [totalMonthlyExpenses]),
+  /// or `null` if no active budget is configured.
+  Money? get availableMargin =>
+      activeBudget == null ? null : (activeBudget!.monthlyLimit - totalMonthlyExpenses);
+
+  /// Fractional ratio of recurring expenses already debited in the current month (0.0 to 1.0).
+  double get debitedRatio {
+    if (totalMonthlyExpenses.isZero || totalMonthlyExpenses.isNegative) return 0;
+    return (debitedThisMonth.minorUnits / totalMonthlyExpenses.minorUnits).clamp(0, 1).toDouble();
+  }
+
+  /// Percentage of monthly budget consumed by total recurring expenses (0 to 100+).
+  int? get budgetSpentPercentage {
+    if (activeBudget == null || activeBudget!.monthlyLimit.isZero) return null;
+    return ((totalMonthlyExpenses.minorUnits / activeBudget!.monthlyLimit.minorUnits) * 100)
+        .round();
+  }
+
+  /// Percentage exceeding monthly budget (0 if under or at budget limit).
+  int? get budgetExcessPercentage {
+    if (activeBudget == null || activeBudget!.monthlyLimit.isZero) return null;
+    final pct = budgetSpentPercentage!;
+    return pct > 100 ? pct - 100 : 0;
+  }
+
   /// Resolves the primary category for the given [expense], falling back to `null` if not found.
   Category? primaryCategoryOf(Expense expense) => categoriesById[expense.primaryCategory];
 
   /// Creates a copy of this state with updated values.
   DashboardState copyWith({
     DateTime? referenceDate,
+    bool? isCurrentMonth,
     Budget? Function()? activeBudget,
     Money? totalMonthlyExpenses,
     Money? debitedThisMonth,
@@ -73,6 +106,7 @@ final class DashboardState {
   }) {
     return DashboardState(
       referenceDate: referenceDate ?? this.referenceDate,
+      isCurrentMonth: isCurrentMonth ?? this.isCurrentMonth,
       activeBudget: activeBudget != null ? activeBudget() : this.activeBudget,
       totalMonthlyExpenses: totalMonthlyExpenses ?? this.totalMonthlyExpenses,
       debitedThisMonth: debitedThisMonth ?? this.debitedThisMonth,
@@ -89,6 +123,7 @@ final class DashboardState {
     if (identical(this, other)) return true;
     if (other is! DashboardState) return false;
     if (other.referenceDate != referenceDate) return false;
+    if (other.isCurrentMonth != isCurrentMonth) return false;
     if (other.activeBudget != activeBudget) return false;
     if (other.totalMonthlyExpenses != totalMonthlyExpenses) return false;
     if (other.debitedThisMonth != debitedThisMonth) return false;
@@ -112,6 +147,7 @@ final class DashboardState {
   @override
   int get hashCode => Object.hash(
     referenceDate,
+    isCurrentMonth,
     activeBudget,
     totalMonthlyExpenses,
     debitedThisMonth,

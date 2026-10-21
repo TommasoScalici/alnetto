@@ -10,6 +10,15 @@ part 'dashboard_controller.g.dart';
 /// Controller providing reactive state and actions for the Dashboard screen.
 @riverpod
 class DashboardController extends _$DashboardController {
+  DateTime? _selectedDate;
+  Budget? _latestBudget;
+  List<Expense> _latestExpenses = const [];
+  List<Category> _latestCategories = const [];
+  bool _hasBudget = false;
+  bool _hasExpenses = false;
+  bool _hasCategories = false;
+  StreamController<DashboardState>? _controller;
+
   @override
   Stream<DashboardState> build() {
     final budgetRepo = ref.watch(budgetRepositoryProvider);
@@ -17,46 +26,26 @@ class DashboardController extends _$DashboardController {
     final categoryRepo = ref.watch(categoryRepositoryProvider);
     final clock = ref.watch(clockProvider);
 
-    final controller = StreamController<DashboardState>();
-    ref.onDispose(controller.close);
-
-    Budget? latestBudget;
-    List<Expense>? latestExpenses;
-    List<Category>? latestCategories;
-    var hasBudget = false;
-    var hasExpenses = false;
-    var hasCategories = false;
-
-    void emitIfReady() {
-      if (hasBudget && hasExpenses && hasCategories && !controller.isClosed) {
-        controller.add(
-          _computeState(
-            budget: latestBudget,
-            expenses: latestExpenses!,
-            categories: latestCategories!,
-            now: clock.now(),
-          ),
-        );
-      }
-    }
+    _controller = StreamController<DashboardState>();
+    ref.onDispose(() => _controller?.close());
 
     final subBudget = budgetRepo.watchCurrentBudget().listen((b) {
-      latestBudget = b;
-      hasBudget = true;
-      emitIfReady();
-    }, onError: controller.addError);
+      _latestBudget = b;
+      _hasBudget = true;
+      _emitIfReady(clock);
+    }, onError: _controller?.addError);
 
     final subExpenses = expenseRepo.watchExpenses().listen((e) {
-      latestExpenses = e;
-      hasExpenses = true;
-      emitIfReady();
-    }, onError: controller.addError);
+      _latestExpenses = e;
+      _hasExpenses = true;
+      _emitIfReady(clock);
+    }, onError: _controller?.addError);
 
     final subCategories = categoryRepo.watchCategories().listen((c) {
-      latestCategories = c;
-      hasCategories = true;
-      emitIfReady();
-    }, onError: controller.addError);
+      _latestCategories = c;
+      _hasCategories = true;
+      _emitIfReady(clock);
+    }, onError: _controller?.addError);
 
     ref.onDispose(() {
       unawaited(subBudget.cancel());
@@ -64,7 +53,59 @@ class DashboardController extends _$DashboardController {
       unawaited(subCategories.cancel());
     });
 
-    return controller.stream;
+    return _controller!.stream;
+  }
+
+  void _emitIfReady(Clock clock) {
+    if (_hasBudget &&
+        _hasExpenses &&
+        _hasCategories &&
+        _controller != null &&
+        !_controller!.isClosed) {
+      _controller!.add(
+        _computeState(
+          budget: _latestBudget,
+          expenses: _latestExpenses,
+          categories: _latestCategories,
+          now: clock.now(),
+        ),
+      );
+    }
+  }
+
+  DateTime _effectiveDate(DateTime now) => _selectedDate ?? now;
+
+  /// Navigates view to the preceding month.
+  void previousMonth() {
+    final clock = ref.read(clockProvider);
+    final now = clock.now();
+    final prev = CalendarUtils.addMonths(_effectiveDate(now), -1);
+    if (prev.year == now.year && prev.month == now.month) {
+      _selectedDate = null;
+    } else {
+      _selectedDate = DateTime(prev.year, prev.month);
+    }
+    _emitIfReady(clock);
+  }
+
+  /// Navigates view to the succeeding month.
+  void nextMonth() {
+    final clock = ref.read(clockProvider);
+    final now = clock.now();
+    final next = CalendarUtils.addMonths(_effectiveDate(now), 1);
+    if (next.year == now.year && next.month == now.month) {
+      _selectedDate = null;
+    } else {
+      _selectedDate = DateTime(next.year, next.month);
+    }
+    _emitIfReady(clock);
+  }
+
+  /// Resets month navigation to the real-time calendar month.
+  void resetToCurrentMonth() {
+    _selectedDate = null;
+    final clock = ref.read(clockProvider);
+    _emitIfReady(clock);
   }
 
   /// Computes [DashboardState] deterministically from domain entity snapshots.
@@ -74,12 +115,29 @@ class DashboardController extends _$DashboardController {
     required List<Category> categories,
     required DateTime now,
   }) {
+    final isCurrent =
+        _selectedDate == null ||
+        (_selectedDate!.year == now.year && _selectedDate!.month == now.month);
+
+    final DateTime evalDate;
+    if (isCurrent) {
+      evalDate = now;
+    } else {
+      final selected = _selectedDate!;
+      if (selected.isBefore(DateTime(now.year, now.month))) {
+        final lastDay = CalendarUtils.daysInMonth(selected.year, selected.month);
+        evalDate = DateTime(selected.year, selected.month, lastDay, 23, 59, 59);
+      } else {
+        evalDate = DateTime(selected.year, selected.month);
+      }
+    }
+
     final currency = budget?.monthlyLimit.currency ?? Currency.eur;
 
     // Filter active expenses: not paused, already started, not expired
     final activeExpenses = [
       for (final e in expenses)
-        if (e.isActiveAt(now)) e,
+        if (e.isActiveAt(evalDate)) e,
     ];
 
     // Total monthly normalized cost
@@ -100,8 +158,8 @@ class DashboardController extends _$DashboardController {
     // Sort upcoming expenses by their next due date
     final candidateExpenses = [
       for (final e in expenses)
-        if (!e.isPaused && !e.isEndedAt(now))
-          (expense: e, nextDueDate: e.nextDueDate(from: now, includeToday: true)),
+        if (!e.isPaused && !e.isEndedAt(evalDate))
+          (expense: e, nextDueDate: e.nextDueDate(from: evalDate, includeToday: true)),
     ];
 
     final sortedCandidates = [
@@ -114,11 +172,12 @@ class DashboardController extends _$DashboardController {
     // Map categories by ID
     final categoriesById = {for (final c in categories) c.id: c};
 
-    final debitedThisMonth = activeExpenses.debitedThisMonthAt(now, currency: currency);
-    final remainingThisMonth = activeExpenses.remainingThisMonthAt(now, currency: currency);
+    final debitedThisMonth = activeExpenses.debitedThisMonthAt(evalDate, currency: currency);
+    final remainingThisMonth = activeExpenses.remainingThisMonthAt(evalDate, currency: currency);
 
     return DashboardState(
-      referenceDate: now,
+      referenceDate: evalDate,
+      isCurrentMonth: isCurrent,
       activeBudget: budget,
       totalMonthlyExpenses: totalMonthly,
       debitedThisMonth: debitedThisMonth,
