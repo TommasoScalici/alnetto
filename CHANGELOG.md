@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.9.0](https://github.com/TommasoScalici/alnetto/compare/alnetto-v1.8.0...alnetto-v1.9.0) (2026-10-23)
+
+
+### Features
+
+* comprehensive UI refinement, spacing overhaul, and token alignment ([#21](https://github.com/TommasoScalici/alnetto/issues/21)) ([bf9afa8](https://github.com/TommasoScalici/alnetto/commit/bf9afa8068eb73cbf882641fa4588b13870b145d))
+
 ## [1.8.0](https://github.com/TommasoScalici/alnetto/compare/alnetto-v1.7.0...alnetto-v1.8.0) (2026-10-21)
 
 
