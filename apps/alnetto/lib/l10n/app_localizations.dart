@@ -258,7 +258,7 @@ abstract class AppLocalizations {
   /// Intestazione della sezione delle 8 categorie principali di sistema
   ///
   /// In it, this message translates to:
-  /// **'Categorie Principali (Pilastri)'**
+  /// **'Categorie Principali'**
   String get categoriesSectionSystemTitle;
 
   /// Badge che indica una categoria principale di sistema immutabile
@@ -468,7 +468,7 @@ abstract class AppLocalizations {
   /// Etichetta della barra di avanzamento degli addebiti del mese
   ///
   /// In it, this message translates to:
-  /// **'Completamento addebiti questo mese'**
+  /// **'Addebiti del mese'**
   String get dashboardDebitsCompletionLabel;
 
   /// Valore testuale del completamento addebiti con importi e percentuale

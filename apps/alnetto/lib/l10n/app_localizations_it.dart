@@ -111,7 +111,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Definiscono la natura contrattuale del pagamento (il COME) e sono immutabili';
 
   @override
-  String get categoriesSectionSystemTitle => 'Categorie Principali (Pilastri)';
+  String get categoriesSectionSystemTitle => 'Categorie Principali';
 
   @override
   String get categoriesSystemBadge => 'Sistema';
@@ -234,7 +234,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dashboardDebitedThisMonthLabel => 'Già addebitati';
 
   @override
-  String get dashboardDebitsCompletionLabel => 'Completamento addebiti questo mese';
+  String get dashboardDebitsCompletionLabel => 'Addebiti del mese';
 
   @override
   String dashboardDebitsCompletionValue(String debited, String total, int percentage) {

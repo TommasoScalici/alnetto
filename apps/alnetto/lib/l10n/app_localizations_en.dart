@@ -111,7 +111,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Define the contractual nature of the payment (the HOW) and are immutable';
 
   @override
-  String get categoriesSectionSystemTitle => 'Primary Categories (Pillars)';
+  String get categoriesSectionSystemTitle => 'Primary Categories';
 
   @override
   String get categoriesSystemBadge => 'System';
@@ -231,7 +231,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardDebitedThisMonthLabel => 'Already debited';
 
   @override
-  String get dashboardDebitsCompletionLabel => 'Debits completion this month';
+  String get dashboardDebitsCompletionLabel => 'Monthly debits';
 
   @override
   String dashboardDebitsCompletionValue(String debited, String total, int percentage) {

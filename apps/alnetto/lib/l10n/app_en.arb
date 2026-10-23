@@ -126,7 +126,7 @@
   "@categoriesSectionSystemSubtitle": {
     "description": "Subtitle describing the immutable primary system categories"
   },
-  "categoriesSectionSystemTitle": "Primary Categories (Pillars)",
+  "categoriesSectionSystemTitle": "Primary Categories",
   "@categoriesSectionSystemTitle": {
     "description": "Header title for the immutable system categories section"
   },
@@ -308,7 +308,7 @@
   "@dashboardDebitedThisMonthLabel": {
     "description": "Label for amount of expenses already due and debited this month"
   },
-  "dashboardDebitsCompletionLabel": "Debits completion this month",
+  "dashboardDebitsCompletionLabel": "Monthly debits",
   "@dashboardDebitsCompletionLabel": {
     "description": "Progress bar label for monthly debits completion"
   },

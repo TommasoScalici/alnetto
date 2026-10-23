@@ -126,7 +126,7 @@
   "@categoriesSectionSystemSubtitle": {
     "description": "Sottotitolo descrittivo per la sezione delle categorie primarie di sistema"
   },
-  "categoriesSectionSystemTitle": "Categorie Principali (Pilastri)",
+  "categoriesSectionSystemTitle": "Categorie Principali",
   "@categoriesSectionSystemTitle": {
     "description": "Intestazione della sezione delle 8 categorie principali di sistema"
   },
@@ -308,7 +308,7 @@
   "@dashboardDebitedThisMonthLabel": {
     "description": "Etichetta per l'importo delle spese già scadute e addebitate nel mese corrente"
   },
-  "dashboardDebitsCompletionLabel": "Completamento addebiti questo mese",
+  "dashboardDebitsCompletionLabel": "Addebiti del mese",
   "@dashboardDebitsCompletionLabel": {
     "description": "Etichetta della barra di avanzamento degli addebiti del mese"
   },
