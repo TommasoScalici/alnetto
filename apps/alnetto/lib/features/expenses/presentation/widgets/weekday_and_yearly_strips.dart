@@ -71,7 +71,9 @@ class _WeekdayButton extends StatelessWidget {
           color: isSelected ? colorScheme.primary : colorScheme.surfaceContainerLowest,
           borderRadius: const BorderRadius.all(AppRadii.radiusSm),
           border: Border.all(
-            color: isSelected ? colorScheme.primary : colorScheme.outlineVariant,
+            color: isSelected
+                ? colorScheme.primary
+                : colorScheme.outlineVariant.withValues(alpha: AppOpacity.cardBorder),
             width: isSelected ? AppSpacing.borderThick : AppSpacing.borderThin,
           ),
         ),

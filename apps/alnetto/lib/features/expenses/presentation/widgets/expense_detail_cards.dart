@@ -98,7 +98,7 @@ class _CategoryBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(visual.icon, size: 16, color: visual.colors.foreground),
+          Icon(visual.icon, size: AppSpacing.iconSm, color: visual.colors.foreground),
           const SizedBox(width: AppSpacing.xs),
           Text(
             category.name,
@@ -150,7 +150,9 @@ class ExpenseDetailRecurrenceCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(AppRadii.lg),
-        border: Border.all(color: colorScheme.outlineVariant.withValues(alpha: 0.5)),
+        border: Border.all(
+          color: colorScheme.outlineVariant.withValues(alpha: AppOpacity.cardBorder),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -231,14 +233,20 @@ class ExpenseDetailNotesCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(AppRadii.md),
-        border: Border.all(color: colorScheme.outlineVariant.withValues(alpha: 0.5)),
+        border: Border.all(
+          color: colorScheme.outlineVariant.withValues(alpha: AppOpacity.cardBorder),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(Icons.notes_rounded, size: 18, color: colorScheme.onSurfaceVariant),
+              Icon(
+                Icons.notes_rounded,
+                size: AppSpacing.iconSm,
+                color: colorScheme.onSurfaceVariant,
+              ),
               const SizedBox(width: AppSpacing.xs),
               Text(
                 context.l10n.expenseDetailNotesLabel,

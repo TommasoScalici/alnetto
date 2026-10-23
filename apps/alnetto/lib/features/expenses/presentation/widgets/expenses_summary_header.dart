@@ -30,7 +30,9 @@ class ExpensesSummaryHeader extends StatelessWidget {
         decoration: BoxDecoration(
           color: colorScheme.surfaceContainerLow,
           borderRadius: BorderRadius.circular(AppRadii.md),
-          border: Border.all(color: colorScheme.outlineVariant.withValues(alpha: 0.5)),
+          border: Border.all(
+            color: colorScheme.outlineVariant.withValues(alpha: AppOpacity.cardBorder),
+          ),
         ),
         child: Row(
           children: [

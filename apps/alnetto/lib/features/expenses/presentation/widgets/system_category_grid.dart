@@ -65,9 +65,9 @@ class SystemCategoryGrid extends StatelessWidget {
           physics: const NeverScrollableScrollPhysics(),
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 4,
-            crossAxisSpacing: AppSpacing.xs,
-            mainAxisSpacing: AppSpacing.xs,
-            childAspectRatio: 0.95,
+            crossAxisSpacing: AppSpacing.sm,
+            mainAxisSpacing: AppSpacing.sm,
+            childAspectRatio: 1.15,
           ),
           itemCount: effectivePrimaryCategories.length,
           itemBuilder: (context, index) {
@@ -83,7 +83,9 @@ class SystemCategoryGrid extends StatelessWidget {
               shape: RoundedRectangleBorder(
                 borderRadius: const BorderRadius.all(AppRadii.radiusMd),
                 side: BorderSide(
-                  color: isSelected ? colorScheme.primary : colorScheme.outlineVariant,
+                  color: isSelected
+                      ? colorScheme.primary
+                      : colorScheme.outlineVariant.withValues(alpha: AppOpacity.cardBorder),
                   width: isSelected ? AppSpacing.borderThick : AppSpacing.borderThin,
                 ),
               ),
@@ -110,7 +112,6 @@ class SystemCategoryGrid extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.center,
                         style: textTheme.labelSmall?.copyWith(
-                          fontSize: 10,
                           fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                           color: isSelected
                               ? colorScheme.onSecondaryContainer
@@ -135,8 +136,8 @@ class SystemCategoryGrid extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xs),
           Wrap(
-            spacing: AppSpacing.xs,
-            runSpacing: AppSpacing.xxs,
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.xs,
             children: [
               for (final cat in customCategories) ...[
                 FilterChip(

@@ -13,14 +13,14 @@ enum CadenceMode {
   /// Recurrence occurring every N months.
   everyNMonths,
 
-  /// Yearly recurrence.
-  yearly,
-
   /// Weekly recurrence.
   weekly,
+
+  /// Yearly recurrence.
+  yearly,
 }
 
-/// Interactive recurrence cadence selector with horizontal day strips for single-tap date picking.
+/// Interactive recurrence cadence selector with 2x2 layout and horizontal day strips.
 class CadenceDayStrip extends StatelessWidget {
   /// Creates a [CadenceDayStrip].
   const CadenceDayStrip({
@@ -47,6 +47,19 @@ class CadenceDayStrip extends StatelessWidget {
   /// Callback when selecting an annual month and day.
   final void Function(int month, int day) onYearlyMonthAndDayChanged;
 
+  void _selectMode(CadenceMode mode) {
+    switch (mode) {
+      case CadenceMode.monthly:
+        onRecurrenceChanged(Monthly(1));
+      case CadenceMode.everyNMonths:
+        onRecurrenceChanged(EveryNMonths(intervalMonths: 2, dayOfMonth: 1));
+      case CadenceMode.yearly:
+        onRecurrenceChanged(Yearly(month: 1, dayOfMonth: 1));
+      case CadenceMode.weekly:
+        onRecurrenceChanged(Weekly(1));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
@@ -70,36 +83,60 @@ class CadenceDayStrip extends StatelessWidget {
             color: colorScheme.onSurfaceVariant,
           ),
         ),
-        const SizedBox(height: AppSpacing.xs),
+        const SizedBox(height: AppSpacing.sm),
+
+        // Row 1: Monthly | Every N Months
         SegmentedButton<CadenceMode>(
+          emptySelectionAllowed: true,
+          style: const ButtonStyle(
+            visualDensity: VisualDensity.compact,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
           segments: [
             ButtonSegment(
               value: CadenceMode.monthly,
-              label: Text(l10n.expenseFormRecurrenceMonthly),
+              label: Text(l10n.expenseFormRecurrenceMonthly, maxLines: 1),
             ),
             ButtonSegment(
               value: CadenceMode.everyNMonths,
-              label: Text(l10n.expenseFormRecurrenceEveryNMonths),
+              label: Text(l10n.expenseFormRecurrenceEveryNMonths, maxLines: 1),
             ),
-            ButtonSegment(value: CadenceMode.yearly, label: Text(l10n.expenseFormRecurrenceYearly)),
-            ButtonSegment(value: CadenceMode.weekly, label: Text(l10n.expenseFormRecurrenceWeekly)),
           ],
-          selected: {currentMode},
+          selected: (currentMode == CadenceMode.monthly || currentMode == CadenceMode.everyNMonths)
+              ? {currentMode}
+              : const {},
           onSelectionChanged: (selected) {
-            final mode = selected.first;
-            switch (mode) {
-              case CadenceMode.monthly:
-                onRecurrenceChanged(Monthly(1));
-              case CadenceMode.everyNMonths:
-                onRecurrenceChanged(EveryNMonths(intervalMonths: 2, dayOfMonth: 1));
-              case CadenceMode.yearly:
-                onRecurrenceChanged(Yearly(month: 1, dayOfMonth: 1));
-              case CadenceMode.weekly:
-                onRecurrenceChanged(Weekly(1));
-            }
+            if (selected.isNotEmpty) _selectMode(selected.first);
+          },
+        ),
+        const SizedBox(height: AppSpacing.xs),
+
+        // Row 2: Weekly | Yearly
+        SegmentedButton<CadenceMode>(
+          emptySelectionAllowed: true,
+          style: const ButtonStyle(
+            visualDensity: VisualDensity.compact,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
+          segments: [
+            ButtonSegment(
+              value: CadenceMode.weekly,
+              label: Text(l10n.expenseFormRecurrenceWeekly, maxLines: 1),
+            ),
+            ButtonSegment(
+              value: CadenceMode.yearly,
+              label: Text(l10n.expenseFormRecurrenceYearly, maxLines: 1),
+            ),
+          ],
+          selected: (currentMode == CadenceMode.weekly || currentMode == CadenceMode.yearly)
+              ? {currentMode}
+              : const {},
+          onSelectionChanged: (selected) {
+            if (selected.isNotEmpty) _selectMode(selected.first);
           },
         ),
         const SizedBox(height: AppSpacing.md),
+
         switch (recurrence) {
           Monthly(:final dayOfMonth) => DayOfMonthStrip(
             selectedDay: dayOfMonth,

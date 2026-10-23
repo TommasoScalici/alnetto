@@ -105,7 +105,10 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
           return Form(
             key: _formKey,
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(AppSpacing.md),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: AppSpacing.md,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -131,7 +134,7 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
                         ? l10n.expenseFormAmountInvalid
                         : null,
                   ),
-                  const SizedBox(height: AppSpacing.lg),
+                  const SizedBox(height: AppSpacing.xl),
                   _FormCard(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -160,7 +163,7 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.md),
+                  const SizedBox(height: AppSpacing.lg),
                   _FormCard(
                     child: CadenceDayStrip(
                       recurrence: formState.recurrence,
@@ -171,7 +174,7 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
                           notifier.setYearlyMonthAndDay(month: month, dayOfMonth: day),
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.md),
+                  const SizedBox(height: AppSpacing.lg),
                   _FormCard(
                     child: DurationPlanSection(
                       isContinuous: formState.isContinuous,
@@ -187,7 +190,7 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
                       onInstallmentsChanged: notifier.setInstallmentsCount,
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.md),
+                  const SizedBox(height: AppSpacing.lg),
                   _FormCard(
                     child: TextFormField(
                       key: const Key('expense_form_notes_text_field'),
@@ -204,11 +207,14 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
                   const SizedBox(height: AppSpacing.xl),
                   FilledButton.icon(
                     key: const Key('expense_form_save_bottom_button'),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(AppSpacing.buttonHeightLg),
+                    ),
                     icon: formState.isSubmitting
                         ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
+                            width: AppSpacing.iconMd,
+                            height: AppSpacing.iconMd,
+                            child: CircularProgressIndicator(strokeWidth: AppSpacing.borderThick),
                           )
                         : const Icon(Icons.bookmark_added_rounded),
                     label: Text(l10n.expenseFormSaveAction),
@@ -237,10 +243,12 @@ class _FormCard extends StatelessWidget {
       color: colorScheme.surfaceContainerLowest,
       shape: RoundedRectangleBorder(
         borderRadius: const BorderRadius.all(AppRadii.radiusXl),
-        side: BorderSide(color: colorScheme.outlineVariant),
+        side: BorderSide(
+          color: colorScheme.outlineVariant.withValues(alpha: AppOpacity.cardBorder),
+        ),
       ),
       clipBehavior: Clip.antiAlias,
-      child: Padding(padding: const EdgeInsets.all(AppSpacing.md), child: child),
+      child: Padding(padding: AppSpacing.insetsLg, child: child),
     );
   }
 }
