@@ -252,5 +252,27 @@ void main() {
         expect(textField.maxLength, equals(10));
       },
     );
+
+    testWidgets('synchronizes debit day selection with duration plan start date', (tester) async {
+      await tester.pumpAlNetto(store: store, clock: fakeClock, child: const ExpenseFormScreen());
+
+      // Toggle to terminated duration plan so start date is visible
+      final terminatedSwitch = find.byType(SwitchListTile);
+      await tester.ensureVisible(terminatedSwitch);
+      await tester.tap(terminatedSwitch);
+      await tester.pumpAndSettle();
+
+      // Initially starts on 15 giugno 2026
+      expect(find.text('15 giugno 2026'), findsOneWidget);
+
+      // Tap day 5 in CadenceDayStrip
+      final day5Finder = find.byKey(const Key('day_button_5'));
+      await tester.ensureVisible(day5Finder);
+      await tester.tap(day5Finder);
+      await tester.pumpAndSettle();
+
+      // Start date should automatically update to 5 giugno 2026
+      expect(find.text('5 giugno 2026'), findsOneWidget);
+    });
   });
 }

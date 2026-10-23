@@ -170,6 +170,7 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
                   ExpenseFormCard(
                     child: CadenceDayStrip(
                       recurrence: formState.recurrence,
+                      startDate: formState.startDate,
                       onRecurrenceChanged: notifier.setRecurrence,
                       onDebitDayChanged: notifier.setDebitDay,
                       onWeeklyDayChanged: notifier.setWeeklyDay,
