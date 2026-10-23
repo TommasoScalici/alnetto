@@ -1,5 +1,4 @@
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
-import 'package:alnetto/app/router/app_routes.dart';
 import 'package:alnetto/features/auth/application/auth_controller.dart';
 import 'package:alnetto/features/settings/application/data_backup_service.dart';
 import 'package:alnetto/features/settings/application/settings_controller.dart';
@@ -14,7 +13,7 @@ import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Screen for managing application preferences, budget, categories, backup, and showcase.
+/// Screen for managing application preferences, budget, categories, backup, and account.
 class SettingsScreen extends ConsumerWidget {
   /// Creates a [SettingsScreen].
   const SettingsScreen({super.key});
@@ -42,7 +41,9 @@ class SettingsScreen extends ConsumerWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+            style: TextButton.styleFrom(
+              minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.buttonHeightMd),
+            ),
             child: Text(l10n.categoryEditorCancelAction),
           ),
           FilledButton(
@@ -50,7 +51,7 @@ class SettingsScreen extends ConsumerWidget {
             style: FilledButton.styleFrom(
               backgroundColor: theme.colorScheme.error,
               foregroundColor: theme.colorScheme.onError,
-              minimumSize: const Size(48, 48),
+              minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.buttonHeightMd),
             ),
             child: Text(l10n.settingsBudgetRemoveConfirmAction),
           ),
@@ -121,7 +122,7 @@ class SettingsScreen extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (err, _) => Center(child: Text(err.toString())),
         data: (state) => SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -132,7 +133,7 @@ class SettingsScreen extends ConsumerWidget {
                 onModeSelected: (mode) =>
                     ref.read(settingsControllerProvider.notifier).setThemeMode(mode),
               ),
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: AppSpacing.xl),
               AnSectionHeader(title: l10n.settingsSectionBudget),
               const SizedBox(height: AppSpacing.sm),
               SettingsBudgetCard(
@@ -140,39 +141,25 @@ class SettingsScreen extends ConsumerWidget {
                 onConfigurePressed: () => _openBudgetEditor(context, ref, state),
                 onRemovePressed: () => _confirmDeleteBudget(context, ref),
               ),
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: AppSpacing.xl),
               AnSectionHeader(
                 title: l10n.settingsSectionCategories,
                 badgeText: '${state.categories.length}',
               ),
               const SizedBox(height: AppSpacing.sm),
               SettingsCategoriesNavCard(categoryCount: state.categories.length),
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: AppSpacing.xl),
               AnSectionHeader(title: l10n.settingsSectionData),
               const SizedBox(height: AppSpacing.sm),
               SettingsDataBackupCard(
                 onExportPressed: () => _handleExport(context, ref),
                 onImportPressed: () => _handleImport(context, ref),
               ),
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: AppSpacing.xl),
               AnSectionHeader(title: l10n.settingsSectionAccount),
               const SizedBox(height: AppSpacing.sm),
               SettingsAccountCard(
                 onSignOut: () => ref.read(authControllerProvider.notifier).signOut(),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              AnSectionHeader(title: l10n.settingsSectionAbout),
-              const SizedBox(height: AppSpacing.sm),
-              Card(
-                elevation: 0,
-                color: Theme.of(context).colorScheme.surfaceContainerLow,
-                shape: const RoundedRectangleBorder(borderRadius: AppRadii.brMd),
-                child: ListTile(
-                  leading: const Icon(Icons.palette_outlined),
-                  title: Text(l10n.homeOpenShowcaseButton),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => const DesignSystemShowcaseRoute().go(context),
-                ),
               ),
             ],
           ),

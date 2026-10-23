@@ -24,7 +24,7 @@ void main() {
       await store.close();
     });
 
-    testWidgets('renders theme options, budget section, categories and showcase', (tester) async {
+    testWidgets('renders theme options, budget section, and categories', (tester) async {
       await store.categories.saveCategory(kFixtureCategoryHousing);
 
       await tester.pumpAlNetto(store: store, clock: fakeClock, child: const SettingsScreen());
@@ -34,14 +34,14 @@ void main() {
       expect(find.text('Tema applicazione'), findsOneWidget);
       expect(find.text('Chiaro'), findsOneWidget);
       expect(find.text('Scuro'), findsOneWidget);
-      expect(find.text('Predefinito di sistema'), findsOneWidget);
+      expect(find.text('Sistema'), findsOneWidget);
       expect(find.text('Budget mensile'), findsOneWidget);
       expect(find.text('Nessun budget impostato'), findsOneWidget);
       expect(find.text('Imposta budget'), findsOneWidget);
       expect(find.text('Categorie'), findsOneWidget);
       expect(find.text('Gestione categorie'), findsOneWidget);
       expect(find.text('1 categoria configurata'), findsOneWidget);
-      expect(find.text('Esplora Design System'), findsOneWidget);
+      expect(find.text('Esplora Design System'), findsNothing);
     });
 
     testWidgets('changes theme mode when selecting segment', (tester) async {

@@ -62,7 +62,9 @@ class ExportBackupDialog extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+          style: TextButton.styleFrom(
+            minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.buttonHeightMd),
+          ),
           child: Text(l10n.categoryEditorCancelAction),
         ),
         FilledButton.icon(
@@ -72,9 +74,11 @@ class ExportBackupDialog extends StatelessWidget {
               Navigator.of(context).pop(true);
             }
           },
-          icon: const Icon(Icons.copy_rounded, size: 18),
+          icon: const Icon(Icons.copy_rounded, size: AppSpacing.iconSm),
           label: Text(l10n.settingsExportCopyAction),
-          style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
+          style: FilledButton.styleFrom(
+            minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.buttonHeightMd),
+          ),
         ),
       ],
     );
@@ -169,7 +173,9 @@ class _ImportBackupDialogState extends State<ImportBackupDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+          style: TextButton.styleFrom(
+            minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.buttonHeightMd),
+          ),
           child: Text(l10n.settingsImportCancelAction),
         ),
         FilledButton(
@@ -177,7 +183,7 @@ class _ImportBackupDialogState extends State<ImportBackupDialog> {
           style: FilledButton.styleFrom(
             backgroundColor: theme.colorScheme.error,
             foregroundColor: theme.colorScheme.onError,
-            minimumSize: const Size(48, 48),
+            minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.buttonHeightMd),
           ),
           child: Text(l10n.settingsImportConfirmAction),
         ),

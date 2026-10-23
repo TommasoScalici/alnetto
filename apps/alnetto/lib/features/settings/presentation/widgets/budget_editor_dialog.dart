@@ -129,18 +129,22 @@ class _BudgetEditorDialogState extends State<BudgetEditorDialog> {
             },
             style: TextButton.styleFrom(
               foregroundColor: theme.colorScheme.error,
-              minimumSize: const Size(48, 48),
+              minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.buttonHeightMd),
             ),
             child: Text(l10n.settingsBudgetRemoveAction),
           ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+          style: TextButton.styleFrom(
+            minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.buttonHeightMd),
+          ),
           child: Text(l10n.dashboardSetBudgetCancelAction),
         ),
         FilledButton(
           onPressed: _submit,
-          style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
+          style: FilledButton.styleFrom(
+            minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.buttonHeightMd),
+          ),
           child: Text(l10n.dashboardSetBudgetSaveAction),
         ),
       ],

@@ -973,7 +973,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsThemeModeLight => 'Chiaro';
 
   @override
-  String get settingsThemeModeSystem => 'Predefinito di sistema';
+  String get settingsThemeModeSystem => 'Sistema';
 
   @override
   String get settingsTitle => 'Impostazioni';

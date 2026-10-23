@@ -159,8 +159,8 @@ class _IconPicker extends StatelessWidget {
               onTap: () => onSelected(key),
               borderRadius: AppRadii.brSm,
               child: Container(
-                width: 48,
-                height: 48,
+                width: AppSpacing.minTouchTarget,
+                height: AppSpacing.minTouchTarget,
                 decoration: BoxDecoration(
                   color: key == selectedKey
                       ? theme.colorScheme.primaryContainer
@@ -168,7 +168,7 @@ class _IconPicker extends StatelessWidget {
                   borderRadius: AppRadii.brSm,
                   border: Border.all(
                     color: key == selectedKey ? theme.colorScheme.primary : Colors.transparent,
-                    width: 2,
+                    width: AppSpacing.borderThick,
                   ),
                 ),
                 child: Icon(
@@ -176,7 +176,7 @@ class _IconPicker extends StatelessWidget {
                   color: key == selectedKey
                       ? theme.colorScheme.onPrimaryContainer
                       : theme.colorScheme.onSurfaceVariant,
-                  size: 24,
+                  size: AppSpacing.iconXl,
                 ),
               ),
             ),
@@ -224,14 +224,19 @@ class _ColorTile extends StatelessWidget {
         onTap: onTap,
         borderRadius: AppRadii.brSm,
         child: Container(
-          width: 48,
-          height: 48,
+          width: AppSpacing.minTouchTarget,
+          height: AppSpacing.minTouchTarget,
           decoration: BoxDecoration(
             color: pair.container,
             borderRadius: AppRadii.brSm,
-            border: Border.all(color: isSelected ? pair.foreground : Colors.transparent, width: 2),
+            border: Border.all(
+              color: isSelected ? pair.foreground : Colors.transparent,
+              width: AppSpacing.borderThick,
+            ),
           ),
-          child: isSelected ? Icon(Icons.check_rounded, color: pair.foreground, size: 22) : null,
+          child: isSelected
+              ? Icon(Icons.check_rounded, color: pair.foreground, size: AppSpacing.iconLg)
+              : null,
         ),
       ),
     );

@@ -1336,7 +1336,7 @@
   "@settingsThemeModeLight": {
     "description": "Opzione tema chiaro"
   },
-  "settingsThemeModeSystem": "Predefinito di sistema",
+  "settingsThemeModeSystem": "Sistema",
   "@settingsThemeModeSystem": {
     "description": "Opzione tema basato sul sistema operativo"
   },

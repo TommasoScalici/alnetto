@@ -57,22 +57,22 @@ class SettingsAccountCard extends StatelessWidget {
       color: theme.colorScheme.surfaceContainerLow,
       shape: const RoundedRectangleBorder(borderRadius: AppRadii.brMd),
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
+        padding: AppSpacing.insetsLg,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               children: [
                 Container(
-                  width: 44,
-                  height: 44,
+                  width: AppSpacing.badgeLg,
+                  height: AppSpacing.badgeLg,
                   decoration: BoxDecoration(
                     color: theme.colorScheme.secondaryContainer,
-                    borderRadius: const BorderRadius.all(AppRadii.radiusMd),
+                    borderRadius: AppRadii.brMd,
                   ),
                   child: Icon(
                     Icons.person_outline_rounded,
-                    size: 24,
+                    size: AppSpacing.iconXl,
                     color: theme.colorScheme.onSecondaryContainer,
                   ),
                 ),
@@ -123,18 +123,20 @@ class SettingsAccountCard extends StatelessWidget {
                             ),
                           );
                         },
-                    icon: const Icon(Icons.cloud_sync_outlined, size: 18),
+                    icon: const Icon(Icons.cloud_sync_outlined, size: AppSpacing.iconSm),
                     label: Text(l10n.settingsAccountGoogleSyncAction),
-                    style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48)),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.buttonHeightMd),
+                    ),
                   ),
                 ),
                 TextButton.icon(
                   onPressed: () => _confirmSignOut(context),
-                  icon: const Icon(Icons.logout_rounded, size: 18),
+                  icon: const Icon(Icons.logout_rounded, size: AppSpacing.iconSm),
                   label: Text(l10n.settingsAccountSignOutAction),
                   style: TextButton.styleFrom(
                     foregroundColor: theme.colorScheme.error,
-                    minimumSize: const Size(48, 48),
+                    minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.buttonHeightMd),
                   ),
                 ),
               ],

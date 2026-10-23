@@ -29,7 +29,7 @@ class SettingsThemeSelectorCard extends StatelessWidget {
       color: theme.colorScheme.surfaceContainerLow,
       shape: const RoundedRectangleBorder(borderRadius: AppRadii.brMd),
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
+        padding: AppSpacing.insetsLg,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -96,15 +96,15 @@ class SettingsBudgetCard extends StatelessWidget {
       color: theme.colorScheme.surfaceContainerLow,
       shape: const RoundedRectangleBorder(borderRadius: AppRadii.brMd),
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
+        padding: AppSpacing.insetsLg,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
                 Container(
-                  width: 40,
-                  height: 40,
+                  width: AppSpacing.badgeLg,
+                  height: AppSpacing.badgeLg,
                   decoration: BoxDecoration(
                     color: budget != null
                         ? theme.colorScheme.primaryContainer
@@ -116,7 +116,7 @@ class SettingsBudgetCard extends StatelessWidget {
                     color: budget != null
                         ? theme.colorScheme.onPrimaryContainer
                         : theme.colorScheme.onSurfaceVariant,
-                    size: 22,
+                    size: AppSpacing.iconLg,
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
@@ -153,20 +153,24 @@ class SettingsBudgetCard extends StatelessWidget {
                     onPressed: onRemovePressed,
                     style: TextButton.styleFrom(
                       foregroundColor: theme.colorScheme.error,
-                      minimumSize: const Size(48, 48),
+                      minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.buttonHeightMd),
                     ),
                     child: Text(l10n.settingsBudgetRemoveAction),
                   ),
                   const SizedBox(width: AppSpacing.xs),
                   FilledButton.tonal(
                     onPressed: onConfigurePressed,
-                    style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.buttonHeightMd),
+                    ),
                     child: Text(l10n.settingsBudgetEditAction),
                   ),
                 ] else
                   FilledButton(
                     onPressed: onConfigurePressed,
-                    style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.buttonHeightMd),
+                    ),
                     child: Text(l10n.dashboardSetBudgetAction),
                   ),
               ],
@@ -197,12 +201,12 @@ class SettingsCategoriesNavCard extends StatelessWidget {
       shape: const RoundedRectangleBorder(borderRadius: AppRadii.brMd),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
+          horizontal: AppSpacing.lg,
           vertical: AppSpacing.xs,
         ),
         leading: Container(
-          width: 40,
-          height: 40,
+          width: AppSpacing.badgeLg,
+          height: AppSpacing.badgeLg,
           decoration: BoxDecoration(
             color: theme.colorScheme.secondaryContainer,
             borderRadius: AppRadii.brSm,
@@ -210,7 +214,7 @@ class SettingsCategoriesNavCard extends StatelessWidget {
           child: Icon(
             Icons.category_outlined,
             color: theme.colorScheme.onSecondaryContainer,
-            size: 22,
+            size: AppSpacing.iconLg,
           ),
         ),
         title: Text(

@@ -1336,7 +1336,7 @@
   "@settingsThemeModeLight": {
     "description": "Light theme option"
   },
-  "settingsThemeModeSystem": "System default",
+  "settingsThemeModeSystem": "System",
   "@settingsThemeModeSystem": {
     "description": "System default theme option"
   },

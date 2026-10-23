@@ -41,7 +41,9 @@ class CategoriesScreen extends ConsumerWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+            style: TextButton.styleFrom(
+              minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.buttonHeightMd),
+            ),
             child: Text(l10n.categoryEditorCancelAction),
           ),
           FilledButton(
@@ -49,7 +51,7 @@ class CategoriesScreen extends ConsumerWidget {
             style: FilledButton.styleFrom(
               backgroundColor: theme.colorScheme.error,
               foregroundColor: theme.colorScheme.onError,
-              minimumSize: const Size(48, 48),
+              minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.buttonHeightMd),
             ),
             child: Text(l10n.categoriesDeleteConfirmAction),
           ),

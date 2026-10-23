@@ -45,14 +45,14 @@ class SystemCategoryTile extends StatelessWidget {
       shape: const RoundedRectangleBorder(borderRadius: AppRadii.brMd),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
+          horizontal: AppSpacing.lg,
           vertical: AppSpacing.xs,
         ),
         leading: Container(
-          width: 40,
-          height: 40,
+          width: AppSpacing.badgeLg,
+          height: AppSpacing.badgeLg,
           decoration: BoxDecoration(color: visual.colors.container, borderRadius: AppRadii.brSm),
-          child: Icon(visual.icon, color: visual.colors.foreground, size: 22),
+          child: Icon(visual.icon, color: visual.colors.foreground, size: AppSpacing.iconLg),
         ),
         title: Row(
           children: [
@@ -96,8 +96,8 @@ class SystemCategoryTile extends StatelessWidget {
           message: l10n.categoriesSystemImmutableTooltip,
           child: Icon(
             Icons.lock_outline_rounded,
-            size: 20,
-            color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+            size: AppSpacing.iconMd,
+            color: theme.colorScheme.onSurfaceVariant.withValues(alpha: AppOpacity.backdrop),
           ),
         ),
       ),
@@ -139,14 +139,14 @@ class CustomCategoryTile extends StatelessWidget {
       shape: const RoundedRectangleBorder(borderRadius: AppRadii.brMd),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
+          horizontal: AppSpacing.lg,
           vertical: AppSpacing.xs,
         ),
         leading: Container(
-          width: 40,
-          height: 40,
+          width: AppSpacing.badgeLg,
+          height: AppSpacing.badgeLg,
           decoration: BoxDecoration(color: visual.colors.container, borderRadius: AppRadii.brSm),
-          child: Icon(visual.icon, color: visual.colors.foreground, size: 22),
+          child: Icon(visual.icon, color: visual.colors.foreground, size: AppSpacing.iconLg),
         ),
         title: Text(
           category.name,
@@ -158,13 +158,19 @@ class CustomCategoryTile extends StatelessWidget {
             IconButton(
               icon: const Icon(Icons.edit_outlined),
               tooltip: context.l10n.categoryEditorEditTitle,
-              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              constraints: const BoxConstraints(
+                minWidth: AppSpacing.minTouchTarget,
+                minHeight: AppSpacing.minTouchTarget,
+              ),
               onPressed: onEdit,
             ),
             IconButton(
               icon: Icon(Icons.delete_outline_rounded, color: theme.colorScheme.error),
               tooltip: context.l10n.categoriesDeleteConfirmAction,
-              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              constraints: const BoxConstraints(
+                minWidth: AppSpacing.minTouchTarget,
+                minHeight: AppSpacing.minTouchTarget,
+              ),
               onPressed: onDelete,
             ),
           ],

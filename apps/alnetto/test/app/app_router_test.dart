@@ -1,5 +1,6 @@
 import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/app/router/app_router.dart';
+import 'package:alnetto/app/router/app_routes.dart';
 import 'package:alnetto/app/router/not_found_screen.dart';
 import 'package:alnetto/features/analytics/presentation/screens/analytics_screen.dart';
 import 'package:alnetto/features/auth/application/auth_controller.dart';
@@ -100,16 +101,26 @@ void main() {
       expect(find.byType(DashboardScreen), findsOneWidget);
     });
 
-    testWidgets('navigates to Settings sub-routes: Design System and Categories', (tester) async {
+    testWidgets('navigates to Settings sub-routes: Categories and Design System Showcase', (
+      tester,
+    ) async {
       await pumpTestApp(tester);
 
       // Go to Settings tab
       await tester.tap(find.text('Impostazioni'));
       await tester.pumpAndSettle();
 
-      // Tap Design System showcase
-      await tester.ensureVisible(find.text('Esplora Design System'));
-      await tester.tap(find.text('Esplora Design System'));
+      // Tap Categories management
+      await tester.ensureVisible(find.text('Gestione categorie'));
+      await tester.tap(find.text('Gestione categorie'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CategoriesScreen), findsOneWidget);
+      expect(find.text('Gestione categorie'), findsOneWidget);
+
+      // Verify internal Design System Showcase route works
+      final context = tester.element(find.byType(CategoriesScreen));
+      const DesignSystemShowcaseRoute().go(context);
       await tester.pumpAndSettle();
 
       expect(find.byType(DesignSystemShowcaseScreen), findsOneWidget);

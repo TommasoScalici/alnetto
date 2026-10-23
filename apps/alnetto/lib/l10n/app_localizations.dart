@@ -1698,7 +1698,7 @@ abstract class AppLocalizations {
   /// Opzione tema basato sul sistema operativo
   ///
   /// In it, this message translates to:
-  /// **'Predefinito di sistema'**
+  /// **'Sistema'**
   String get settingsThemeModeSystem;
 
   /// Titolo dell'app bar nella schermata impostazioni

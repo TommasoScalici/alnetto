@@ -968,7 +968,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsThemeModeLight => 'Light';
 
   @override
-  String get settingsThemeModeSystem => 'System default';
+  String get settingsThemeModeSystem => 'System';
 
   @override
   String get settingsTitle => 'Settings';
