@@ -3,7 +3,7 @@ import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-/// Interactive capsule bar for timeline month navigation and category filtering.
+/// Interactive capsule bar for timeline month navigation.
 class DashboardMonthCapsule extends StatelessWidget {
   /// Creates a [DashboardMonthCapsule].
   const DashboardMonthCapsule({
@@ -13,7 +13,6 @@ class DashboardMonthCapsule extends StatelessWidget {
     required this.onNextMonth,
     required this.onResetToCurrentMonth,
     super.key,
-    this.onFilterPressed,
   });
 
   /// The currently evaluated reference date.
@@ -31,9 +30,6 @@ class DashboardMonthCapsule extends StatelessWidget {
   /// Callback when user resets month navigation to current calendar month.
   final VoidCallback onResetToCurrentMonth;
 
-  /// Optional callback when user taps category filter button.
-  final VoidCallback? onFilterPressed;
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -48,7 +44,7 @@ class DashboardMonthCapsule extends StatelessWidget {
         : rawFormatted;
 
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Container(
           height: AppSpacing.minTouchTarget,
@@ -56,7 +52,9 @@ class DashboardMonthCapsule extends StatelessWidget {
           decoration: BoxDecoration(
             color: colorScheme.surfaceContainerLow,
             borderRadius: const BorderRadius.all(AppRadii.radiusFull),
-            border: Border.all(color: colorScheme.outlineVariant.withValues(alpha: 0.5)),
+            border: Border.all(
+              color: colorScheme.outlineVariant.withValues(alpha: AppOpacity.cardBorder),
+            ),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -70,13 +68,15 @@ class DashboardMonthCapsule extends StatelessWidget {
               InkWell(
                 onTap: isCurrentMonth ? null : onResetToCurrentMonth,
                 borderRadius: const BorderRadius.all(AppRadii.radiusFull),
-                child: Padding(
+                child: Container(
+                  width: AppSpacing.monthCapsuleLabelWidth,
                   padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
+                    horizontal: AppSpacing.xs,
                     vertical: AppSpacing.xs,
                   ),
+                  alignment: Alignment.center,
                   child: Row(
-                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(
                         Icons.calendar_today_rounded,
@@ -84,11 +84,15 @@ class DashboardMonthCapsule extends StatelessWidget {
                         color: isCurrentMonth ? colorScheme.primary : colorScheme.onSurfaceVariant,
                       ),
                       const SizedBox(width: AppSpacing.xs),
-                      Text(
-                        formattedMonth,
-                        style: textTheme.labelLarge?.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: isCurrentMonth ? colorScheme.onSurface : colorScheme.primary,
+                      Flexible(
+                        child: Text(
+                          formattedMonth,
+                          style: textTheme.labelLarge?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: isCurrentMonth ? colorScheme.onSurface : colorScheme.primary,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                       if (!isCurrentMonth) ...[
@@ -110,20 +114,6 @@ class DashboardMonthCapsule extends StatelessWidget {
                 onPressed: onNextMonth,
               ),
             ],
-          ),
-        ),
-        Container(
-          width: AppSpacing.minTouchTarget,
-          height: AppSpacing.minTouchTarget,
-          decoration: BoxDecoration(
-            color: colorScheme.surfaceContainerLow,
-            shape: BoxShape.circle,
-            border: Border.all(color: colorScheme.outlineVariant.withValues(alpha: 0.5)),
-          ),
-          child: IconButton(
-            icon: const Icon(Icons.filter_list_rounded, size: AppSpacing.iconMd),
-            tooltip: l10n.dashboardFilterTooltip,
-            onPressed: onFilterPressed,
           ),
         ),
       ],

@@ -62,7 +62,9 @@ class DashboardNetMarginKpi extends StatelessWidget {
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainer,
         borderRadius: const BorderRadius.all(AppRadii.radiusMd),
-        border: Border.all(color: colorScheme.outlineVariant.withValues(alpha: 0.3)),
+        border: Border.all(
+          color: colorScheme.outlineVariant.withValues(alpha: AppOpacity.subtleBorder),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -140,7 +142,9 @@ class DashboardBudgetStatusKpi extends StatelessWidget {
           decoration: BoxDecoration(
             color: colorScheme.surfaceContainer,
             borderRadius: const BorderRadius.all(AppRadii.radiusMd),
-            border: Border.all(color: colorScheme.outlineVariant.withValues(alpha: 0.3)),
+            border: Border.all(
+              color: colorScheme.outlineVariant.withValues(alpha: AppOpacity.subtleBorder),
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -191,21 +195,23 @@ class DashboardBudgetStatusKpi extends StatelessWidget {
         statusIcon = Icons.check_circle_outline_rounded;
         statusText = l10n.dashboardBudgetStatusControlled(percentage);
         foreground = semanticColors.budgetSafe;
-        background = semanticColors.budgetSafeContainer.withValues(alpha: 0.5);
-        borderColor = semanticColors.budgetSafe.withValues(alpha: 0.4);
+        background = semanticColors.budgetSafeContainer.withValues(alpha: AppOpacity.containerTint);
+        borderColor = semanticColors.budgetSafe.withValues(alpha: AppOpacity.subtleBorder);
       case NearLimit():
         statusIcon = Icons.warning_amber_rounded;
         statusText = l10n.dashboardBudgetStatusNearLimit(percentage);
         foreground = semanticColors.budgetWarning;
-        background = semanticColors.budgetWarningContainer.withValues(alpha: 0.5);
-        borderColor = semanticColors.budgetWarning.withValues(alpha: 0.4);
+        background = semanticColors.budgetWarningContainer.withValues(
+          alpha: AppOpacity.containerTint,
+        );
+        borderColor = semanticColors.budgetWarning.withValues(alpha: AppOpacity.subtleBorder);
       case OverBudget():
         statusIcon = Icons.error_outline_rounded;
         final excessPct = percentage > 100 ? percentage - 100 : 0;
         statusText = l10n.dashboardBudgetStatusOverBudget(excessPct);
         foreground = semanticColors.budgetOver;
-        background = semanticColors.budgetOverContainer.withValues(alpha: 0.5);
-        borderColor = semanticColors.budgetOver.withValues(alpha: 0.4);
+        background = semanticColors.budgetOverContainer.withValues(alpha: AppOpacity.containerTint);
+        borderColor = semanticColors.budgetOver.withValues(alpha: AppOpacity.subtleBorder);
     }
 
     return InkWell(
