@@ -3,6 +3,7 @@ import 'package:alnetto/features/onboarding/presentation/widgets/welcome_auth_ac
 import 'package:alnetto/features/onboarding/presentation/widgets/welcome_carousel.dart';
 import 'package:alnetto/features/onboarding/presentation/widgets/welcome_footer.dart';
 import 'package:alnetto/features/onboarding/presentation/widgets/welcome_header.dart';
+import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -17,6 +18,7 @@ void main() {
       expect(find.byType(WelcomeCarousel), findsOneWidget);
       expect(find.byType(WelcomeAuthActions), findsOneWidget);
       expect(find.byType(WelcomeFooter), findsOneWidget);
+      expect(find.byType(AnGoogleLogo), findsOneWidget);
 
       expect(find.text('Spese Fisse & Rate'), findsOneWidget);
       expect(
@@ -29,6 +31,10 @@ void main() {
       expect(find.text('Continua con Google'), findsOneWidget);
       expect(find.text('OPPURE'), findsOneWidget);
       expect(find.text('Accedi come Ospite'), findsOneWidget);
+      expect(
+        find.text('I tuoi dati restano sul tuo dispositivo. Sincronizzazione cloud facoltativa'),
+        findsOneWidget,
+      );
       expect(find.text('Cifratura AES-256 e crittografia attiva'), findsOneWidget);
       expect(find.text('Termini di Servizio'), findsOneWidget);
       expect(find.text('Informativa Privacy'), findsOneWidget);
@@ -42,6 +48,7 @@ void main() {
       final guestButton = find.widgetWithText(FilledButton, 'Accedi come Ospite');
       expect(guestButton, findsOneWidget);
 
+      await tester.ensureVisible(guestButton);
       await tester.tap(guestButton);
       await tester.pumpAndSettle();
 
@@ -56,6 +63,7 @@ void main() {
       final googleButton = find.widgetWithText(OutlinedButton, 'Continua con Google');
       expect(googleButton, findsOneWidget);
 
+      await tester.ensureVisible(googleButton);
       await tester.tap(googleButton);
       await tester.pumpAndSettle();
 
@@ -66,6 +74,7 @@ void main() {
       await tester.pumpAlNetto(child: const WelcomeScreen());
 
       final googleButton = find.widgetWithText(OutlinedButton, 'Continua con Google');
+      await tester.ensureVisible(googleButton);
       await tester.tap(googleButton);
       await tester.pump();
 
@@ -98,6 +107,18 @@ void main() {
 
       // Back to first slide
       expect(find.text('NOTIFICHE SMART'), findsOneWidget);
+    });
+
+    testWidgets('automatically advances carousel slides after timer interval', (tester) async {
+      await tester.pumpAlNetto(child: const WelcomeScreen());
+
+      expect(find.text('NOTIFICHE SMART'), findsOneWidget);
+
+      // Advance by auto-scroll interval (4 seconds)
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
+
+      expect(find.text('PANORAMICA MENSILE'), findsOneWidget);
     });
 
     testWidgets('triggers legal links when tapped', (tester) async {

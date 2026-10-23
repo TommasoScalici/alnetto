@@ -26,22 +26,22 @@ class WelcomeScreen extends ConsumerWidget {
       backgroundColor: context.colors.surface,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.lg),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const SizedBox(height: AppSpacing.sm),
               const WelcomeHeader(),
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: AppSpacing.xxl),
               const WelcomeCarousel(),
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: AppSpacing.xxl),
               WelcomeAuthActions(
                 onGuestSignIn:
                     onGuestSignIn ??
                     () => ref.read(authControllerProvider.notifier).signInAsGuest(),
                 onGoogleSignIn: onGoogleSignIn,
               ),
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: AppSpacing.xl),
               const WelcomeFooter(),
               const SizedBox(height: AppSpacing.sm),
             ],

@@ -15,22 +15,22 @@ class WelcomeHeader extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          width: 72,
-          height: 72,
+          width: AppSpacing.badgeHero,
+          height: AppSpacing.badgeHero,
           decoration: BoxDecoration(
             color: context.colors.surfaceContainerHigh,
             borderRadius: const BorderRadius.all(AppRadii.radiusXl),
             boxShadow: [
               BoxShadow(
-                color: context.colors.shadow.withValues(alpha: 0.08),
-                blurRadius: 8,
+                color: context.colors.shadow.withValues(alpha: AppOpacity.ambientShadow),
+                blurRadius: AppSpacing.sm,
                 offset: const Offset(0, 2),
               ),
             ],
           ),
           child: Icon(
             Icons.account_balance_wallet_rounded,
-            size: 38,
+            size: AppSpacing.iconHero,
             color: context.colors.primary,
           ),
         ),
@@ -44,9 +44,9 @@ class WelcomeHeader extends StatelessWidget {
           ),
           textAlign: TextAlign.center,
         ),
-        const SizedBox(height: AppSpacing.xs),
+        const SizedBox(height: AppSpacing.sm),
         ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 320),
+          constraints: const BoxConstraints(maxWidth: AppSpacing.maxReadableWidth),
           child: Text(
             l10n.welcomeHeroSubtitle,
             style: context.text.bodyMedium?.copyWith(

@@ -1412,7 +1412,7 @@
   "@welcomeGuestAction": {
     "description": "Label for continue as guest button"
   },
-  "welcomeGuestFootnote": "Data will be saved locally and can be synced later",
+  "welcomeGuestFootnote": "Your data stays on your device. Cloud sync is optional",
   "@welcomeGuestFootnote": {
     "description": "Informational footnote under guest access"
   },

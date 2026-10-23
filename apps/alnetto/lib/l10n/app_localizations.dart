@@ -1812,7 +1812,7 @@ abstract class AppLocalizations {
   /// Nota informativa sotto l'accesso come ospite
   ///
   /// In it, this message translates to:
-  /// **'I dati saranno salvati nella memoria locale e sincronizzabili in seguito'**
+  /// **'I tuoi dati restano sul tuo dispositivo. Sincronizzazione cloud facoltativa'**
   String get welcomeGuestFootnote;
 
   /// Sottotitolo descrittivo nella schermata di benvenuto

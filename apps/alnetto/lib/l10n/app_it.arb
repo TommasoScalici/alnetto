@@ -1412,7 +1412,7 @@
   "@welcomeGuestAction": {
     "description": "Etichetta del pulsante per accedere come ospite in modalità locale"
   },
-  "welcomeGuestFootnote": "I dati saranno salvati nella memoria locale e sincronizzabili in seguito",
+  "welcomeGuestFootnote": "I tuoi dati restano sul tuo dispositivo. Sincronizzazione cloud facoltativa",
   "@welcomeGuestFootnote": {
     "description": "Nota informativa sotto l'accesso come ospite"
   },

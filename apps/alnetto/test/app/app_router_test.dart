@@ -68,7 +68,9 @@ void main() {
 
       expect(find.byType(WelcomeScreen), findsOneWidget);
 
-      await tester.tap(find.text('Accedi come Ospite'));
+      final guestButton = find.text('Accedi come Ospite');
+      await tester.ensureVisible(guestButton);
+      await tester.tap(guestButton);
       await tester.pumpAndSettle();
 
       expect(find.byType(DashboardScreen), findsOneWidget);

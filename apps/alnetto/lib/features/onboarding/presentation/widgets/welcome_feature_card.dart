@@ -1,6 +1,24 @@
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:flutter/material.dart';
 
+/// Semantic color tint variant for feature highlight cards.
+enum WelcomeFeatureTint {
+  /// Blue / Primary accent (Reminders & Deadlines).
+  primary,
+
+  /// Violet / Tertiary accent (Calendar & Timeline).
+  tertiary,
+
+  /// Cyan / Secondary accent (Analytics & Breakdown).
+  secondary,
+
+  /// Green / Safe accent (Local Privacy & Device Storage).
+  safe,
+
+  /// Amber / Warning accent (Smart Intelligence).
+  warning,
+}
+
 /// Data model representing a feature highlight item in the onboarding carousel.
 class WelcomeFeatureItem {
   /// Creates a [WelcomeFeatureItem].
@@ -9,7 +27,7 @@ class WelcomeFeatureItem {
     required this.category,
     required this.title,
     required this.description,
-    this.isPrimary = false,
+    required this.tint,
   });
 
   /// Material icon representing this feature.
@@ -24,8 +42,8 @@ class WelcomeFeatureItem {
   /// Feature detailed description.
   final String description;
 
-  /// Whether this item uses the primary highlight accent.
-  final bool isPrimary;
+  /// Color tint category for the card background and icon accents.
+  final WelcomeFeatureTint tint;
 }
 
 /// Feature presentation card inside the welcome carousel.
@@ -38,18 +56,48 @@ class WelcomeFeatureCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final iconBgColor = item.isPrimary ? context.colors.primary : context.colors.secondaryContainer;
-    final iconFgColor = item.isPrimary
-        ? context.colors.onPrimary
-        : context.colors.onSecondaryContainer;
-    final catColor = item.isPrimary ? context.colors.primary : context.colors.secondary;
+    final colors = context.colors;
+    final semantic = context.semantic;
+
+    final (cardBgColor, iconBgColor, iconFgColor, catColor) = switch (item.tint) {
+      WelcomeFeatureTint.primary => (
+        colors.primaryContainer.withValues(alpha: AppOpacity.containerTint),
+        colors.primary,
+        colors.onPrimary,
+        colors.primary,
+      ),
+      WelcomeFeatureTint.tertiary => (
+        colors.tertiaryContainer.withValues(alpha: AppOpacity.containerTint),
+        colors.tertiary,
+        colors.onTertiary,
+        colors.tertiary,
+      ),
+      WelcomeFeatureTint.secondary => (
+        colors.secondaryContainer.withValues(alpha: AppOpacity.containerTint),
+        colors.secondary,
+        colors.onSecondary,
+        colors.secondary,
+      ),
+      WelcomeFeatureTint.safe => (
+        semantic.budgetSafeContainer.withValues(alpha: AppOpacity.containerTint),
+        semantic.budgetSafe,
+        semantic.onBudgetSafe,
+        semantic.budgetSafe,
+      ),
+      WelcomeFeatureTint.warning => (
+        semantic.budgetWarningContainer.withValues(alpha: AppOpacity.containerTint),
+        semantic.budgetWarning,
+        semantic.onBudgetWarning,
+        semantic.budgetWarning,
+      ),
+    };
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: context.colors.surfaceContainerLow,
+        color: cardBgColor,
         borderRadius: const BorderRadius.all(AppRadii.radiusLg),
-        border: Border.all(color: context.colors.outlineVariant.withValues(alpha: 0.5)),
+        border: Border.all(color: colors.outlineVariant.withValues(alpha: AppOpacity.cardBorder)),
       ),
       child: Center(
         child: Column(
@@ -59,13 +107,13 @@ class WelcomeFeatureCard extends StatelessWidget {
             Row(
               children: [
                 Container(
-                  width: 38,
-                  height: 38,
+                  width: AppSpacing.badgeMd,
+                  height: AppSpacing.badgeMd,
                   decoration: BoxDecoration(
                     color: iconBgColor,
                     borderRadius: const BorderRadius.all(AppRadii.radiusMd),
                   ),
-                  child: Icon(item.icon, size: 20, color: iconFgColor),
+                  child: Icon(item.icon, size: AppSpacing.iconMd, color: iconFgColor),
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
@@ -87,7 +135,7 @@ class WelcomeFeatureCard extends StatelessWidget {
                         item.title,
                         style: context.text.titleSmall?.copyWith(
                           fontWeight: FontWeight.w600,
-                          color: context.colors.onSurface,
+                          color: colors.onSurface,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -100,10 +148,7 @@ class WelcomeFeatureCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.xs),
             Text(
               item.description,
-              style: context.text.bodySmall?.copyWith(
-                color: context.colors.onSurfaceVariant,
-                height: 1.3,
-              ),
+              style: context.text.bodySmall?.copyWith(color: colors.onSurfaceVariant, height: 1.3),
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
             ),

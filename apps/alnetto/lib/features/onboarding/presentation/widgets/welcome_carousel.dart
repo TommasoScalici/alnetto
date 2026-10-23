@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/features/onboarding/presentation/widgets/welcome_feature_card.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
@@ -14,23 +16,43 @@ class WelcomeCarousel extends StatefulWidget {
 
 class _WelcomeCarouselState extends State<WelcomeCarousel> {
   late final PageController _pageController;
+  Timer? _autoScrollTimer;
   int _currentIndex = 0;
+
+  static const Duration _autoScrollInterval = Duration(seconds: 4);
 
   @override
   void initState() {
     super.initState();
     _pageController = PageController(viewportFraction: 0.88);
+    _startAutoScroll();
   }
 
   @override
   void dispose() {
+    _autoScrollTimer?.cancel();
     _pageController.dispose();
     super.dispose();
   }
 
+  void _startAutoScroll() {
+    _autoScrollTimer?.cancel();
+    _autoScrollTimer = Timer.periodic(_autoScrollInterval, (_) {
+      if (!mounted || !_pageController.hasClients) return;
+      final nextIndex = (_currentIndex + 1) % 5;
+      _goToPage(nextIndex, 5);
+    });
+  }
+
+  void _pauseAutoScroll() {
+    _autoScrollTimer?.cancel();
+  }
+
   void _goToPage(int page, int totalPages) {
     final target = page.clamp(0, totalPages - 1);
-    _pageController.animateToPage(target, duration: AppMotion.short4, curve: AppMotion.standard);
+    if (_pageController.hasClients) {
+      _pageController.animateToPage(target, duration: AppMotion.medium2, curve: AppMotion.standard);
+    }
   }
 
   List<WelcomeFeatureItem> _getItems(BuildContext context) {
@@ -41,31 +63,35 @@ class _WelcomeCarouselState extends State<WelcomeCarousel> {
         category: l10n.welcomeFeature1Category,
         title: l10n.welcomeFeature1Title,
         description: l10n.welcomeFeature1Description,
-        isPrimary: true,
+        tint: WelcomeFeatureTint.primary,
       ),
       WelcomeFeatureItem(
         icon: Icons.calendar_month_outlined,
         category: l10n.welcomeFeature2Category,
         title: l10n.welcomeFeature2Title,
         description: l10n.welcomeFeature2Description,
+        tint: WelcomeFeatureTint.tertiary,
       ),
       WelcomeFeatureItem(
         icon: Icons.pie_chart_outline_rounded,
         category: l10n.welcomeFeature3Category,
         title: l10n.welcomeFeature3Title,
         description: l10n.welcomeFeature3Description,
+        tint: WelcomeFeatureTint.secondary,
       ),
       WelcomeFeatureItem(
         icon: Icons.cloud_sync_outlined,
         category: l10n.welcomeFeature4Category,
         title: l10n.welcomeFeature4Title,
         description: l10n.welcomeFeature4Description,
+        tint: WelcomeFeatureTint.safe,
       ),
       WelcomeFeatureItem(
         icon: Icons.auto_awesome_outlined,
         category: l10n.welcomeFeature5Category,
         title: l10n.welcomeFeature5Title,
         description: l10n.welcomeFeature5Description,
+        tint: WelcomeFeatureTint.warning,
       ),
     ];
   }
@@ -75,7 +101,10 @@ class _WelcomeCarouselState extends State<WelcomeCarousel> {
     final l10n = context.l10n;
     final items = _getItems(context);
     final textScale = MediaQuery.textScalerOf(context).scale(1);
-    final carouselHeight = (144.0 * textScale).clamp(144.0, 260.0);
+    final carouselHeight = (AppSpacing.welcomeCarouselHeight * textScale).clamp(
+      AppSpacing.welcomeCarouselHeight,
+      260.0,
+    );
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -85,7 +114,7 @@ class _WelcomeCarouselState extends State<WelcomeCarousel> {
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
           child: Row(
             children: [
-              Icon(Icons.stars_rounded, size: 20, color: context.colors.primary),
+              Icon(Icons.stars_rounded, size: AppSpacing.iconMd, color: context.colors.primary),
               const SizedBox(width: AppSpacing.xs),
               Text(
                 l10n.welcomeKeyFeaturesTitle,
@@ -97,19 +126,27 @@ class _WelcomeCarouselState extends State<WelcomeCarousel> {
               const Spacer(),
               IconButton(
                 visualDensity: VisualDensity.compact,
-                iconSize: 18,
+                iconSize: AppSpacing.iconSm,
                 tooltip: l10n.welcomePrevSlideTooltip,
                 onPressed: _currentIndex > 0
-                    ? () => _goToPage(_currentIndex - 1, items.length)
+                    ? () {
+                        _pauseAutoScroll();
+                        _goToPage(_currentIndex - 1, items.length);
+                        _startAutoScroll();
+                      }
                     : null,
                 icon: const Icon(Icons.chevron_left_rounded),
               ),
               IconButton(
                 visualDensity: VisualDensity.compact,
-                iconSize: 18,
+                iconSize: AppSpacing.iconSm,
                 tooltip: l10n.welcomeNextSlideTooltip,
                 onPressed: _currentIndex < items.length - 1
-                    ? () => _goToPage(_currentIndex + 1, items.length)
+                    ? () {
+                        _pauseAutoScroll();
+                        _goToPage(_currentIndex + 1, items.length);
+                        _startAutoScroll();
+                      }
                     : null,
                 icon: const Icon(Icons.chevron_right_rounded),
               ),
@@ -119,17 +156,27 @@ class _WelcomeCarouselState extends State<WelcomeCarousel> {
         const SizedBox(height: AppSpacing.xs),
         SizedBox(
           height: carouselHeight,
-          child: PageView.builder(
-            controller: _pageController,
-            itemCount: items.length,
-            onPageChanged: (index) => setState(() => _currentIndex = index),
-            itemBuilder: (context, index) {
-              final item = items[index];
-              return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-                child: WelcomeFeatureCard(item: item),
-              );
+          child: NotificationListener<ScrollNotification>(
+            onNotification: (notification) {
+              if (notification is ScrollStartNotification && notification.dragDetails != null) {
+                _pauseAutoScroll();
+              } else if (notification is ScrollEndNotification) {
+                _startAutoScroll();
+              }
+              return false;
             },
+            child: PageView.builder(
+              controller: _pageController,
+              itemCount: items.length,
+              onPageChanged: (index) => setState(() => _currentIndex = index),
+              itemBuilder: (context, index) {
+                final item = items[index];
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+                  child: WelcomeFeatureCard(item: item),
+                );
+              },
+            ),
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
@@ -141,13 +188,17 @@ class _WelcomeCarouselState extends State<WelcomeCarousel> {
               label: l10n.welcomeSlideIndicatorA11y(index + 1),
               button: true,
               child: GestureDetector(
-                onTap: () => _goToPage(index, items.length),
+                onTap: () {
+                  _pauseAutoScroll();
+                  _goToPage(index, items.length);
+                  _startAutoScroll();
+                },
                 child: AnimatedContainer(
                   duration: AppMotion.short4,
                   curve: AppMotion.standard,
                   margin: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
-                  width: isSelected ? 24 : 6,
-                  height: 6,
+                  width: isSelected ? AppSpacing.xl : AppSpacing.sm,
+                  height: AppSpacing.sm,
                   decoration: BoxDecoration(
                     color: isSelected ? context.colors.primary : context.colors.outlineVariant,
                     borderRadius: const BorderRadius.all(AppRadii.radiusFull),
