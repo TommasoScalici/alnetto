@@ -30,7 +30,11 @@ class WelcomeFooter extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.lock_outline_rounded, size: 16, color: context.colors.primary),
+              Icon(
+                Icons.lock_outline_rounded,
+                size: AppSpacing.iconSm,
+                color: context.colors.primary,
+              ),
               const SizedBox(width: AppSpacing.xs),
               Flexible(
                 child: Text(

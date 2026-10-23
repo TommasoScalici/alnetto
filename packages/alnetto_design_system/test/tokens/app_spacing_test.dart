@@ -71,9 +71,11 @@ void main() {
       expect(AppSpacing.iconLg, lessThan(AppSpacing.iconXl));
       expect(AppSpacing.iconXl, lessThan(AppSpacing.iconHero));
 
+      expect(AppSpacing.badgeSm, equals(32));
       expect(AppSpacing.badgeMd, equals(36));
       expect(AppSpacing.badgeLg, equals(44));
       expect(AppSpacing.badgeHero, equals(72));
+      expect(AppSpacing.badgeSm, lessThan(AppSpacing.badgeMd));
       expect(AppSpacing.badgeMd, lessThan(AppSpacing.badgeLg));
       expect(AppSpacing.badgeLg, lessThan(AppSpacing.badgeHero));
     });
@@ -84,7 +86,11 @@ void main() {
       expect(AppSpacing.progressThin, equals(4));
       expect(AppSpacing.progressThick, equals(8));
       expect(AppSpacing.buttonMinWidth, equals(64));
+      expect(AppSpacing.buttonHeightMd, equals(48));
+      expect(AppSpacing.buttonHeightLg, equals(52));
       expect(AppSpacing.navigationBarHeight, equals(80));
+      expect(AppSpacing.monthCapsuleLabelWidth, equals(152));
+      expect(AppSpacing.welcomeCarouselHeight, equals(148));
       expect(AppSpacing.maxReadableWidth, equals(360));
       expect(AppSpacing.previewMaxWidth, equals(420));
     });

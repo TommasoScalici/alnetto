@@ -5,6 +5,7 @@ import 'package:alnetto_design_system/src/widgets/an_amount_text.dart';
 import 'package:alnetto_design_system/src/widgets/an_budget_gauge.dart';
 import 'package:alnetto_design_system/src/widgets/an_empty_state.dart';
 import 'package:alnetto_design_system/src/widgets/an_expense_tile.dart';
+import 'package:alnetto_design_system/src/widgets/an_google_logo.dart';
 import 'package:alnetto_design_system/src/widgets/an_section_header.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter/material.dart';
@@ -237,5 +238,18 @@ Widget previewSectionHeaderWithAction(BuildContext context, PreviewVariant varia
       actionIcon: Icons.arrow_forward_rounded,
       onActionPressed: () {},
     ),
+  );
+}
+
+// ============================================================================
+// AN_GOOGLE_LOGO PREVIEWS
+// ============================================================================
+
+/// Preview of [AnGoogleLogo] with standard and enlarged sizes.
+@AlNettoPreview(name: 'AnGoogleLogo — Official Brand Vector', group: 'Brand')
+Widget previewGoogleLogo(BuildContext context, PreviewVariant variant) {
+  return AlNettoPreviewWrapper(
+    variant: variant,
+    child: const Center(child: AnGoogleLogo()),
   );
 }

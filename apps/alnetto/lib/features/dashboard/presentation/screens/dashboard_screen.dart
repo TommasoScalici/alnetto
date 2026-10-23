@@ -46,14 +46,6 @@ class DashboardScreen extends ConsumerWidget {
                 onNextMonth: () => ref.read(dashboardControllerProvider.notifier).nextMonth(),
                 onResetToCurrentMonth: () =>
                     ref.read(dashboardControllerProvider.notifier).resetToCurrentMonth(),
-                onFilterPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(l10n.dashboardFilterTooltip),
-                      behavior: SnackBarBehavior.floating,
-                    ),
-                  );
-                },
               ),
               const SizedBox(height: AppSpacing.md),
               DashboardSummaryCard(

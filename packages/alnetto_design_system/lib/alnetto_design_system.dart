@@ -26,4 +26,5 @@ export 'src/widgets/an_amount_text.dart';
 export 'src/widgets/an_budget_gauge.dart';
 export 'src/widgets/an_empty_state.dart';
 export 'src/widgets/an_expense_tile.dart';
+export 'src/widgets/an_google_logo.dart';
 export 'src/widgets/an_section_header.dart';

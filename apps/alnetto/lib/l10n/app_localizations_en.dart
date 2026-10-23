@@ -968,7 +968,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsThemeModeLight => 'Light';
 
   @override
-  String get settingsThemeModeSystem => 'System default';
+  String get settingsThemeModeSystem => 'System';
 
   @override
   String get settingsTitle => 'Settings';
@@ -1030,7 +1030,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get welcomeGuestAction => 'Continue as Guest';
 
   @override
-  String get welcomeGuestFootnote => 'Data will be saved locally and can be synced later';
+  String get welcomeGuestFootnote => 'Your data stays on your device. Cloud sync is optional';
 
   @override
   String get welcomeHeroSubtitle =>

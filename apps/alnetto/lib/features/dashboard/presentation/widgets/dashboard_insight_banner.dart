@@ -71,7 +71,9 @@ class DashboardInsightBanner extends StatelessWidget {
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainerHigh,
         borderRadius: const BorderRadius.all(AppRadii.radiusLg),
-        border: Border.all(color: colorScheme.outlineVariant.withValues(alpha: 0.4)),
+        border: Border.all(
+          color: colorScheme.outlineVariant.withValues(alpha: AppOpacity.cardBorder),
+        ),
       ),
       child: Row(
         children: [

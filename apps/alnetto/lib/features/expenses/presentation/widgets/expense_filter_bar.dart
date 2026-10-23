@@ -178,7 +178,7 @@ class _CategoryChip extends StatelessWidget {
     );
 
     return FilterChip(
-      avatar: Icon(visual.icon, size: 16, color: visual.colors.foreground),
+      avatar: Icon(visual.icon, size: AppSpacing.iconSm, color: visual.colors.foreground),
       label: Text(category.name),
       selected: isSelected,
       onSelected: (_) => onSelected(),

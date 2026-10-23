@@ -96,7 +96,9 @@ class DurationPlanSection extends StatelessWidget {
             color: colorScheme.surfaceContainerLowest,
             shape: RoundedRectangleBorder(
               borderRadius: const BorderRadius.all(AppRadii.radiusLg),
-              side: BorderSide(color: colorScheme.outlineVariant),
+              side: BorderSide(
+                color: colorScheme.outlineVariant.withValues(alpha: AppOpacity.cardBorder),
+              ),
             ),
             child: Padding(
               padding: const EdgeInsets.all(AppSpacing.md),
@@ -114,11 +116,14 @@ class DurationPlanSection extends StatelessWidget {
                       dateFormat.format(startDate),
                       style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                     ),
-                    trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
+                    trailing: const Icon(Icons.arrow_forward_ios_rounded, size: AppSpacing.iconSm),
                     onTap: () => _pickStartDate(context),
                   ),
                   const SizedBox(height: AppSpacing.sm),
-                  Divider(color: colorScheme.outlineVariant, height: 1),
+                  Divider(
+                    color: colorScheme.outlineVariant.withValues(alpha: AppOpacity.cardBorder),
+                    height: 1,
+                  ),
                   const SizedBox(height: AppSpacing.md),
                   InstallmentsStepperSlider(
                     totalInstallments: totalInstallments ?? 12,

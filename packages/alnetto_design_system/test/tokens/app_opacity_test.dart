@@ -22,5 +22,13 @@ void main() {
       expect(AppOpacity.pressed, equals(0.12));
       expect(AppOpacity.dragged, equals(0.16));
     });
+
+    test('semantic border, tint, and container opacities are properly configured', () {
+      expect(AppOpacity.subtleBorder, equals(0.35));
+      expect(AppOpacity.cardBorder, equals(0.50));
+      expect(AppOpacity.containerTint, equals(0.40));
+      expect(AppOpacity.backdrop, equals(0.60));
+      expect(AppOpacity.ambientShadow, equals(0.08));
+    });
   });
 }

@@ -30,12 +30,12 @@ class SettingsDataBackupCard extends StatelessWidget {
         children: [
           ListTile(
             contentPadding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
+              horizontal: AppSpacing.lg,
               vertical: AppSpacing.xs,
             ),
             leading: Container(
-              width: 40,
-              height: 40,
+              width: AppSpacing.badgeLg,
+              height: AppSpacing.badgeLg,
               decoration: BoxDecoration(
                 color: theme.colorScheme.tertiaryContainer,
                 borderRadius: AppRadii.brSm,
@@ -43,7 +43,7 @@ class SettingsDataBackupCard extends StatelessWidget {
               child: Icon(
                 Icons.upload_file_rounded,
                 color: theme.colorScheme.onTertiaryContainer,
-                size: 22,
+                size: AppSpacing.iconLg,
               ),
             ),
             title: Text(
@@ -60,12 +60,12 @@ class SettingsDataBackupCard extends StatelessWidget {
           const Divider(height: 1, indent: AppSpacing.md, endIndent: AppSpacing.md),
           ListTile(
             contentPadding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
+              horizontal: AppSpacing.lg,
               vertical: AppSpacing.xs,
             ),
             leading: Container(
-              width: 40,
-              height: 40,
+              width: AppSpacing.badgeLg,
+              height: AppSpacing.badgeLg,
               decoration: BoxDecoration(
                 color: theme.colorScheme.secondaryContainer,
                 borderRadius: AppRadii.brSm,
@@ -73,7 +73,7 @@ class SettingsDataBackupCard extends StatelessWidget {
               child: Icon(
                 Icons.download_rounded,
                 color: theme.colorScheme.onSecondaryContainer,
-                size: 22,
+                size: AppSpacing.iconLg,
               ),
             ),
             title: Text(

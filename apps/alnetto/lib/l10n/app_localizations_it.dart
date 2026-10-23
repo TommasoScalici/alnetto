@@ -973,7 +973,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsThemeModeLight => 'Chiaro';
 
   @override
-  String get settingsThemeModeSystem => 'Predefinito di sistema';
+  String get settingsThemeModeSystem => 'Sistema';
 
   @override
   String get settingsTitle => 'Impostazioni';
@@ -1036,7 +1036,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get welcomeGuestFootnote =>
-      'I dati saranno salvati nella memoria locale e sincronizzabili in seguito';
+      'I tuoi dati restano sul tuo dispositivo. Sincronizzazione cloud facoltativa';
 
   @override
   String get welcomeHeroSubtitle =>

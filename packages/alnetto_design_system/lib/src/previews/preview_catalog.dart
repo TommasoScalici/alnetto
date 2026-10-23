@@ -81,6 +81,13 @@ final List<PreviewEntry> kDesignSystemPreviewCatalog = List.unmodifiable([
     category: 'Headers',
     builder: previewSectionHeaderWithAction,
   ),
+
+  // AnGoogleLogo
+  const PreviewEntry(
+    name: 'AnGoogleLogo — Official Brand Vector',
+    category: 'Brand',
+    builder: previewGoogleLogo,
+  ),
 ]);
 
 /// Set of all distinct preview categories registered in [kDesignSystemPreviewCatalog].

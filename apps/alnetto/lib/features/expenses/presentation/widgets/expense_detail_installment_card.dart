@@ -28,14 +28,20 @@ class ExpenseDetailInstallmentCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(AppRadii.lg),
-        border: Border.all(color: colorScheme.outlineVariant.withValues(alpha: 0.5)),
+        border: Border.all(
+          color: colorScheme.outlineVariant.withValues(alpha: AppOpacity.cardBorder),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              Icon(Icons.pie_chart_outline_rounded, size: 20, color: colorScheme.primary),
+              Icon(
+                Icons.pie_chart_outline_rounded,
+                size: AppSpacing.iconMd,
+                color: colorScheme.primary,
+              ),
               const SizedBox(width: AppSpacing.sm),
               Text(
                 context.l10n.expenseDetailInstallmentPlanTitle,

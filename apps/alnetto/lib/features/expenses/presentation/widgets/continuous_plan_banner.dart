@@ -22,7 +22,9 @@ class ContinuousPlanBanner extends StatelessWidget {
       color: colorScheme.surfaceContainerLow,
       shape: RoundedRectangleBorder(
         borderRadius: const BorderRadius.all(AppRadii.radiusLg),
-        side: BorderSide(color: colorScheme.outlineVariant),
+        side: BorderSide(
+          color: colorScheme.outlineVariant.withValues(alpha: AppOpacity.cardBorder),
+        ),
       ),
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.md),
@@ -51,7 +53,10 @@ class ContinuousPlanBanner extends StatelessWidget {
             ),
             if (yearlyEstimatedCost != null) ...[
               const SizedBox(height: AppSpacing.md),
-              Divider(color: colorScheme.outlineVariant, height: 1),
+              Divider(
+                color: colorScheme.outlineVariant.withValues(alpha: AppOpacity.cardBorder),
+                height: 1,
+              ),
               const SizedBox(height: AppSpacing.sm),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,

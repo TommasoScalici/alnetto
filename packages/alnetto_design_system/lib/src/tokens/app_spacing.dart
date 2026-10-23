@@ -177,6 +177,9 @@ abstract final class AppSpacing {
   // CONTAINER & BADGE DIMENSION TOKENS (dp)
   // ===========================================================================
 
+  /// Small square icon container size: 32.0 dp.
+  static const double badgeSm = 32;
+
   /// Medium square icon container size: 36.0 dp (e.g. budget gauge status icon).
   static const double badgeMd = 36;
 
@@ -205,8 +208,20 @@ abstract final class AppSpacing {
   /// Material 3 minimum interactive button width: 64.0 dp.
   static const double buttonMinWidth = 64;
 
+  /// Standard interactive button height: 48.0 dp (accessible min touch target).
+  static const double buttonHeightMd = 48;
+
+  /// Prominent call-to-action button height: 52.0 dp.
+  static const double buttonHeightLg = 52;
+
   /// Material 3 standard bottom navigation bar height: 80.0 dp.
   static const double navigationBarHeight = 80;
+
+  /// Fixed width for timeline month selector label to eliminate resizing jitter: 152.0 dp.
+  static const double monthCapsuleLabelWidth = 152;
+
+  /// Base height for onboarding feature carousel card: 148.0 dp.
+  static const double welcomeCarouselHeight = 148;
 
   /// Maximum readable text width for centered descriptions and empty states: 360.0 dp.
   static const double maxReadableWidth = 360;

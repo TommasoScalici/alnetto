@@ -23,6 +23,25 @@ abstract final class AppOpacity {
   static const double full = 1;
 
   // ===========================================================================
+  // SEMANTIC BORDER, TINT & CONTAINER OPACITIES
+  // ===========================================================================
+
+  /// Subtle border opacity (35%) for secondary outlines and inner dividers.
+  static const double subtleBorder = 0.35;
+
+  /// Standard card border opacity (50%) for outline variants and dividers.
+  static const double cardBorder = 0.50;
+
+  /// Subtle container tint opacity (40%) for soft color accents.
+  static const double containerTint = 0.40;
+
+  /// Dimming backdrop overlay opacity (60%).
+  static const double backdrop = 0.60;
+
+  /// Soft ambient shadow opacity (8%).
+  static const double ambientShadow = 0.08;
+
+  // ===========================================================================
   // INTERACTIVE STATE LAYER OPACITIES (M3 Specifications)
   // ===========================================================================
 

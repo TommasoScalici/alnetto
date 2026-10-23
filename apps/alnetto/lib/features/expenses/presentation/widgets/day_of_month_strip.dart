@@ -82,19 +82,21 @@ class _CircularNumberButton extends StatelessWidget {
 
     return SizedBox(
       width: 40,
-      height: 48,
+      height: AppSpacing.minTouchTarget,
       child: Center(
         child: InkWell(
           onTap: onTap,
           borderRadius: const BorderRadius.all(AppRadii.radiusFull),
           child: Container(
-            width: 38,
-            height: 38,
+            width: AppSpacing.badgeMd,
+            height: AppSpacing.badgeMd,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: isSelected ? colorScheme.primary : colorScheme.surfaceContainerLowest,
               border: Border.all(
-                color: isSelected ? colorScheme.primary : colorScheme.outlineVariant,
+                color: isSelected
+                    ? colorScheme.primary
+                    : colorScheme.outlineVariant.withValues(alpha: AppOpacity.cardBorder),
                 width: isSelected ? AppSpacing.borderThick : AppSpacing.borderThin,
               ),
             ),

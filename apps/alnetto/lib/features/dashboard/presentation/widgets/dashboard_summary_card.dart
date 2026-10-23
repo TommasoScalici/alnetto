@@ -178,7 +178,7 @@ class _DebitsProgressBar extends StatelessWidget {
           child: LinearProgressIndicator(
             value: ratio,
             minHeight: AppSpacing.progressThin,
-            backgroundColor: colorScheme.primaryContainer.withValues(alpha: 0.5),
+            backgroundColor: colorScheme.primaryContainer.withValues(alpha: AppOpacity.cardBorder),
             color: colorScheme.primary,
           ),
         ),

@@ -49,7 +49,9 @@ class HeroAmountField extends StatelessWidget {
             color: colorScheme.surfaceContainerLow,
             borderRadius: const BorderRadius.all(AppRadii.radiusXl),
             border: Border.all(
-              color: hasError ? colorScheme.error : colorScheme.outlineVariant,
+              color: hasError
+                  ? colorScheme.error
+                  : colorScheme.outlineVariant.withValues(alpha: AppOpacity.cardBorder),
               width: hasError ? AppSpacing.borderThick : AppSpacing.borderThin,
             ),
           ),
@@ -128,7 +130,9 @@ class HeroAmountField extends StatelessWidget {
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                     backgroundColor: colorScheme.surfaceContainerLowest,
-                    side: BorderSide(color: colorScheme.outlineVariant),
+                    side: BorderSide(
+                      color: colorScheme.outlineVariant.withValues(alpha: AppOpacity.cardBorder),
+                    ),
                     onPressed: () {
                       controller.text = preset;
                       onPresetSelected(preset);
