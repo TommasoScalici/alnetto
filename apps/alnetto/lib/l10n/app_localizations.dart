@@ -468,7 +468,7 @@ abstract class AppLocalizations {
   /// Etichetta della barra di avanzamento degli addebiti del mese
   ///
   /// In it, this message translates to:
-  /// **'Addebiti del mese'**
+  /// **'Progresso mensile'**
   String get dashboardDebitsCompletionLabel;
 
   /// Valore testuale del completamento addebiti con importi e percentuale
@@ -932,6 +932,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Importo per addebito'**
   String get expenseFormAmountLabel;
+
+  /// Messaggio di errore quando l'importo inserito supera la soglia massima consentita
+  ///
+  /// In it, this message translates to:
+  /// **'L\'importo massimo consentito è 999.999,99 €'**
+  String get expenseFormAmountTooHigh;
 
   /// Testo esplicativo per spese ad andamento continuativo senza scadenza finale
   ///

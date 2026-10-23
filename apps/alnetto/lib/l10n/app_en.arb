@@ -308,7 +308,7 @@
   "@dashboardDebitedThisMonthLabel": {
     "description": "Label for amount of expenses already due and debited this month"
   },
-  "dashboardDebitsCompletionLabel": "Monthly debits",
+  "dashboardDebitsCompletionLabel": "Monthly progress",
   "@dashboardDebitsCompletionLabel": {
     "description": "Progress bar label for monthly debits completion"
   },
@@ -699,6 +699,10 @@
   "expenseFormAmountLabel": "Amount per charge",
   "@expenseFormAmountLabel": {
     "description": "Label for amount input field per recurring charge"
+  },
+  "expenseFormAmountTooHigh": "Maximum allowed amount is €999,999.99",
+  "@expenseFormAmountTooHigh": {
+    "description": "Error message when entered amount exceeds the maximum allowable threshold"
   },
   "expenseFormContinuousInfoBanner": "No planned end date. The expense will be included in the monthly budget until manually cancelled.",
   "@expenseFormContinuousInfoBanner": {

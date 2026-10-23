@@ -93,6 +93,32 @@ void main() {
       expect(state.isValid, isFalse);
       expect(state.totalInstallments, isNull);
     });
+
+    test('enforces max expense amount limit (€999,999.99) and flags isAmountTooHigh', () {
+      final baseState = ExpenseFormState(
+        expenseId: null,
+        title: 'Mutuo',
+        amountText: '1000000',
+        recurrence: Monthly(1),
+        primaryCategoryId: catCasa.id,
+        secondaryCategoryIds: const {},
+        startDate: DateTime(2026),
+        availableCategories: [catCasa],
+      );
+
+      expect(baseState.isAmountTooHigh, isTrue);
+      expect(baseState.isAmountValid, isFalse);
+      expect(baseState.isValid, isFalse);
+
+      final maxPermittedState = baseState.copyWith(amountText: '999999,99');
+      expect(maxPermittedState.isAmountTooHigh, isFalse);
+      expect(maxPermittedState.isAmountValid, isTrue);
+      expect(maxPermittedState.isValid, isTrue);
+      expect(
+        maxPermittedState.parsedAmount?.minorUnits,
+        equals(ExpenseFormState.maxExpenseMinorUnits),
+      );
+    });
   });
 
   group('ExpenseFormController Integration Tests', () {

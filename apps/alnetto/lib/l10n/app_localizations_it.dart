@@ -234,7 +234,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dashboardDebitedThisMonthLabel => 'Già addebitati';
 
   @override
-  String get dashboardDebitsCompletionLabel => 'Addebiti del mese';
+  String get dashboardDebitsCompletionLabel => 'Progresso mensile';
 
   @override
   String dashboardDebitsCompletionValue(String debited, String total, int percentage) {
@@ -499,6 +499,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get expenseFormAmountLabel => 'Importo per addebito';
+
+  @override
+  String get expenseFormAmountTooHigh => 'L\'importo massimo consentito è 999.999,99 €';
 
   @override
   String get expenseFormContinuousInfoBanner =>

@@ -232,5 +232,25 @@ void main() {
 
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets(
+      'enforces amount upper bound and displays specific error instead of false positive',
+      (tester) async {
+        await tester.pumpAlNetto(store: store, clock: fakeClock, child: const ExpenseFormScreen());
+
+        final amountField = find.byKey(const Key('expense_form_amount_text_field'));
+
+        // Enter amount exceeding limit
+        await tester.enterText(amountField, '1000000');
+        await tester.pumpAndSettle();
+
+        expect(find.text("L'importo massimo consentito è 999.999,99 €"), findsOneWidget);
+        expect(find.text('Inserisci un importo valido maggiore di zero'), findsNothing);
+
+        // Verify maxLength of 10 characters is enforced by TextField
+        final textField = tester.widget<TextField>(amountField);
+        expect(textField.maxLength, equals(10));
+      },
+    );
   });
 }

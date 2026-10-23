@@ -308,7 +308,7 @@
   "@dashboardDebitedThisMonthLabel": {
     "description": "Etichetta per l'importo delle spese già scadute e addebitate nel mese corrente"
   },
-  "dashboardDebitsCompletionLabel": "Addebiti del mese",
+  "dashboardDebitsCompletionLabel": "Progresso mensile",
   "@dashboardDebitsCompletionLabel": {
     "description": "Etichetta della barra di avanzamento degli addebiti del mese"
   },
@@ -699,6 +699,10 @@
   "expenseFormAmountLabel": "Importo per addebito",
   "@expenseFormAmountLabel": {
     "description": "Etichetta del campo di input dell'importo per singolo addebito"
+  },
+  "expenseFormAmountTooHigh": "L'importo massimo consentito è 999.999,99 €",
+  "@expenseFormAmountTooHigh": {
+    "description": "Messaggio di errore quando l'importo inserito supera la soglia massima consentita"
   },
   "expenseFormContinuousInfoBanner": "Nessun termine finale. L'importo verrà conteggiato mensilmente nel budget fino a eventuale disattivazione manuale.",
   "@expenseFormContinuousInfoBanner": {

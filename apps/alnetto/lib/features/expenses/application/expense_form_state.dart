@@ -76,14 +76,29 @@ final class ExpenseFormState {
   /// Estimated annual cost for continuous expenses based on monthly equivalent.
   Money? get yearlyEstimatedCost => monthlyEquivalent != null ? monthlyEquivalent! * 12 : null;
 
+  /// Maximum permitted single recurring expense amount in minor units (999,999.99 EUR = 99,999,999 cents).
+  static const int maxExpenseMinorUnits = 99999999;
+
   /// Parsed monetary amount from [amountText].
   Money? get parsedAmount => CurrencyFormatter.tryParse(amountText, currency: currency);
 
   /// Whether the title is non-empty.
   bool get isTitleValid => title.trim().isNotEmpty;
 
-  /// Whether the entered amount is parsed and strictly positive.
-  bool get isAmountValid => parsedAmount != null && parsedAmount!.isPositive;
+  /// Whether the entered amount exceeds the allowable upper bound (€999,999.99).
+  bool get isAmountTooHigh {
+    final parsed = parsedAmount;
+    if (parsed != null) {
+      return parsed.minorUnits > maxExpenseMinorUnits;
+    }
+    return amountText.trim().length > 10;
+  }
+
+  /// Whether the entered amount is parsed, strictly positive, and within allowable limits.
+  bool get isAmountValid =>
+      parsedAmount != null &&
+      parsedAmount!.isPositive &&
+      parsedAmount!.minorUnits <= maxExpenseMinorUnits;
 
   /// Whether a mandatory primary category is selected.
   bool get isCategoryValid => primaryCategoryId != null;

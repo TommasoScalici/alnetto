@@ -42,7 +42,7 @@ void main() {
       expect(find.byType(DashboardBudgetStatusKpi), findsOneWidget);
       expect(find.text('Margine netto'), findsOneWidget);
       expect(find.textContaining('da addebitare'), findsOneWidget);
-      expect(find.text('Addebiti del mese'), findsOneWidget);
+      expect(find.text('Progresso mensile'), findsOneWidget);
       expect(find.text('Imposta budget'), findsOneWidget);
     });
 

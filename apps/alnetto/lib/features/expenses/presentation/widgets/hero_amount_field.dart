@@ -2,6 +2,7 @@ import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 /// Material 3 hero input container for the expense monetary amount with quick presets.
 class HeroAmountField extends StatelessWidget {
@@ -79,28 +80,34 @@ class HeroAmountField extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: AppSpacing.xs),
-                  IntrinsicWidth(
-                    child: TextField(
-                      key: const Key('expense_form_amount_text_field'),
-                      controller: controller,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      textAlign: TextAlign.center,
-                      style: textTheme.displaySmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: colorScheme.onSurface,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                      decoration: InputDecoration(
-                        border: InputBorder.none,
-                        isDense: true,
-                        hintText: '0,00',
-                        hintStyle: textTheme.displaySmall?.copyWith(
-                          color: colorScheme.outlineVariant,
+                  Flexible(
+                    child: IntrinsicWidth(
+                      child: TextField(
+                        key: const Key('expense_form_amount_text_field'),
+                        controller: controller,
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        textAlign: TextAlign.center,
+                        maxLength: 10,
+                        maxLengthEnforcement: MaxLengthEnforcement.enforced,
+                        inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[\d,\.]'))],
+                        style: textTheme.displaySmall?.copyWith(
                           fontWeight: FontWeight.bold,
+                          color: colorScheme.onSurface,
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
-                        contentPadding: EdgeInsets.zero,
+                        decoration: InputDecoration(
+                          border: InputBorder.none,
+                          isDense: true,
+                          counterText: '',
+                          hintText: '0,00',
+                          hintStyle: textTheme.displaySmall?.copyWith(
+                            color: colorScheme.outlineVariant,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          contentPadding: EdgeInsets.zero,
+                        ),
+                        onChanged: onChanged,
                       ),
-                      onChanged: onChanged,
                     ),
                   ),
                 ],
