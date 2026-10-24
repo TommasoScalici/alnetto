@@ -154,6 +154,14 @@
   "@categoryEditorIconSection": {
     "description": "Section header for icon selection in category editor"
   },
+  "categoryEditorIconTabBrands": "Brands",
+  "@categoryEditorIconTabBrands": {
+    "description": "Tab label for brand and service icons in category editor"
+  },
+  "categoryEditorIconTabGeneral": "General",
+  "@categoryEditorIconTabGeneral": {
+    "description": "Tab label for general material icons in category editor"
+  },
   "categoryEditorNameLabel": "Category name",
   "@categoryEditorNameLabel": {
     "description": "Text field label for category name"

@@ -154,6 +154,14 @@
   "@categoryEditorIconSection": {
     "description": "Intestazione della selezione dell'icona nell'editor categoria"
   },
+  "categoryEditorIconTabBrands": "Brand",
+  "@categoryEditorIconTabBrands": {
+    "description": "Etichetta del tab delle icone brand e servizi nell'editor categoria"
+  },
+  "categoryEditorIconTabGeneral": "Generali",
+  "@categoryEditorIconTabGeneral": {
+    "description": "Etichetta del tab delle icone generali material nell'editor categoria"
+  },
   "categoryEditorNameLabel": "Nome categoria",
   "@categoryEditorNameLabel": {
     "description": "Etichetta del campo di testo per il nome della categoria"

@@ -1,6 +1,9 @@
+import 'package:alnetto_design_system/src/theme/app_category_icons.dart';
 import 'package:alnetto_design_system/src/theme/app_semantic_colors.dart';
 import 'package:alnetto_design_system/src/tokens/app_palette.dart';
 import 'package:flutter/material.dart';
+
+export 'package:alnetto_design_system/src/theme/app_category_icons.dart';
 
 /// Represents a harmonized foreground and container color pair for category badges.
 @immutable
@@ -58,117 +61,6 @@ final class CategoryVisual {
 
   @override
   String toString() => 'CategoryVisual(icon: $icon, colors: $colors)';
-}
-
-/// Resolves domain string icon keys into Material 3 [IconData] instances.
-abstract final class AppCategoryIcons {
-  /// Default fallback icon when a key is missing or unmapped.
-  static const IconData defaultIcon = Icons.category_rounded;
-
-  /// Maps a semantic [iconKey] string into its corresponding [IconData].
-  ///
-  /// Safe against `null`, extra whitespace, and case differences.
-  static IconData resolve(String? iconKey) {
-    if (iconKey == null) return defaultIcon;
-
-    return switch (iconKey.trim().toLowerCase()) {
-      'home' || 'casa' || 'canoni' || 'locazioni' || 'leases' => Icons.home_rounded,
-      'subscriptions' ||
-      'subscription' ||
-      'abbonamenti' ||
-      'abbonamento' => Icons.subscriptions_rounded,
-      'directions_car' ||
-      'car' ||
-      'transport' ||
-      'trasporti' ||
-      'auto' => Icons.directions_car_rounded,
-      'bolt' || 'utilities' || 'utenze' || 'energy' => Icons.bolt_rounded,
-      'account_balance' ||
-      'bank' ||
-      'mortgage' ||
-      'mutuo' ||
-      'banca' ||
-      'loan' ||
-      'prestito' ||
-      'finanziamento' ||
-      'finanziamenti' => Icons.account_balance_rounded,
-      'fitness_center' ||
-      'fitness' ||
-      'gym' ||
-      'palestra' ||
-      'sport' => Icons.fitness_center_rounded,
-      'health_and_safety' ||
-      'shield' ||
-      'insurance' ||
-      'assicurazione' ||
-      'assicurazioni' ||
-      'health' ||
-      'medical' ||
-      'salute' => Icons.health_and_safety_rounded,
-      'apartment' || 'building' || 'condominio' || 'affitto' || 'rent' => Icons.apartment_rounded,
-      'smartphone' || 'phone' || 'mobile' || 'telefono' || 'telefonia' => Icons.smartphone_rounded,
-      'tv' || 'streaming' || 'televisione' => Icons.tv_rounded,
-      'shopping_bag' ||
-      'cart' ||
-      'shopping' ||
-      'spesa' ||
-      'rateizzazioni' ||
-      'rate' ||
-      'installments' => Icons.shopping_bag_rounded,
-      'restaurant' || 'food' || 'dining' || 'ristorante' => Icons.restaurant_rounded,
-      'play_circle' || 'music' || 'musica' || 'media' => Icons.play_circle_outline_rounded,
-      'star' || 'favorite' || 'preferiti' => Icons.star_rounded,
-      'school' ||
-      'education' ||
-      'studio' ||
-      'istruzione' ||
-      'rette' ||
-      'care' => Icons.school_rounded,
-      'receipt_long' ||
-      'receipt' ||
-      'tributi' ||
-      'tasse' ||
-      'taxes' ||
-      'tax' => Icons.receipt_long_rounded,
-      'flight' || 'travel' || 'viaggi' => Icons.flight_rounded,
-      'pets' || 'animali' => Icons.pets_rounded,
-      'work' || 'lavoro' => Icons.work_rounded,
-      'wifi' || 'internet' => Icons.wifi_rounded,
-      'category' => Icons.category_rounded,
-      _ => defaultIcon,
-    };
-  }
-
-  /// All known canonical icon keys.
-  static const List<String> supportedKeys = [
-    'home',
-    'subscriptions',
-    'directions_car',
-    'bolt',
-    'account_balance',
-    'fitness_center',
-    'health_and_safety',
-    'apartment',
-    'smartphone',
-    'tv',
-    'shopping_bag',
-    'restaurant',
-    'play_circle',
-    'star',
-    'school',
-    'receipt_long',
-    'flight',
-    'pets',
-    'work',
-    'wifi',
-    'category',
-  ];
-
-  /// Returns `true` if [iconKey] is a recognized category icon key.
-  static bool isSupported(String? iconKey) {
-    if (iconKey == null) return false;
-    return supportedKeys.contains(iconKey.trim().toLowerCase());
-  }
 }
 
 /// Resolves domain string color keys into Material 3 tonal [CategoryColorPair]s.

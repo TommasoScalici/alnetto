@@ -206,3 +206,53 @@ Per garantire la massima sicurezza e affidabilità in produzione e un'esperienza
 
 ### 9.3 Garanzie di Privacy nei Log
 È severamente proibito trasmettere informazioni di identificazione personale (PII) o dati finanziari (valori monetari, descrizioni delle spese, bilanci) nei parametri personalizzati di Crashlytics o negli eventi di Analytics.
+
+---
+
+## 10. Architettura di Categorizzazione Intelligente (Smart Categorization a Cascata)
+
+Per eliminare l'attrito di inserimento manuale delle categorie e dei tag secondari, AlNetto adotta un'architettura **Ibrida a Cascata (Tiered Hybrid Engine)** che unisce determinismo locale immediato e intelligenza artificiale remota:
+
+```text
+[ Titolo Spesa (es. "Abbonamento Spotify") ]
+                     │
+                     ▼
+       [ Tier 1: Memoria Storica Utente ] ──── (Match 100%) ───► [ Assegnazione Istantanea 0ms ]
+                     │ (Nessun match)
+                     ▼
+       [ Tier 2: Dizionario Semantico Locale IT ] ─ (Match ≥85%) ─► [ Suggerimento Istantaneo 0ms ]
+                     │ (Nessun match o confidenza bassa)
+                     ▼
+       [ Tier 3: Cloud AI (Gemini Flash) ] ────► Utente PRO?
+                     │                                │
+                     ├────── (Sì: Online) ────────────┴──► [ Suggerimento Predittivo Remoto (JSON) ]
+                     │
+                     └────── (No o Offline) ──────────────► [ Fallback Silenzioso sul Pilastro ]
+```
+
+### 10.1 Scelta Architetturale sui Modelli Locali (AICore)
+- **Scelta definitiva**: Google AICore (Gemini Nano on-device su Android) è **completamente escluso**.
+- **Motivazione tecnica**: L'assenza di plugin ufficiali per Flutter, l'accesso limitato e le restrizioni hardware (supportato solo su Pixel 8/9 e Galaxy S24, tagliando fuori oltre l'85% dei device Android in circolazione) ne precludono l'uso affidabile in un'applicazione di produzione.
+
+### 10.2 I Tre Livelli della Cascata
+1. **Tier 1 — Memoria Storica Utente (Gratuito, Locale, 0ms)**:
+   - Interroga le spese precedentemente memorizzate in SQLite (`Drift`) tramite indice dedicato (`idx_expenses_title`).
+   - Se l'utente ha già catalogato in passato un titolo identico o strettamente correlato, propone istantaneamente l'abbinamento memorizzato con massima confidenza.
+2. **Tier 2 — Tassonomia Semantica Locale Italiana (Gratuito, Locale, 0ms, 100% Offline)**:
+   - Mappa statica incorporata nel codice applicativo (~20 KB) con oltre 300 pattern finanziari italiani (*Spotify, Netflix, Prime, Disney+, DAZN, Telepass, Enel, A2A, Iliad, TIM, Vodafone, TARI, Mutui, ecc.*).
+   - Algoritmo deterministico con fuzzy-matching (normalizzazione, tokenizzazione, rimozione stop-words e score Jaro-Winkler $\ge 0.85$).
+   - Risolve l'85-90% delle spese quotidiane a latenza zero e senza consumare rete o batteria.
+3. **Tier 3 — Cloud AI con Gemini Flash (Esclusivo per Utenti Paganti / PRO)**:
+   - Si attiva con debounce (500ms) solo quando i Tier 1 e 2 non trovano un match sufficientemente solido.
+   - **Riservato agli utenti con abbonamento PRO**: l'app invoca l'endpoint AI solo per utenti autenticati con sottoscrizione attiva.
+   - **Privacy First**: Il titolo inviato viene sanitizzato da eventuali cifre, IBAN o note sensibili prima dell'invio.
+   - **Output Strutturato**: Gemini restituisce un payload JSON rigidamente validato (schema JSON con il pilastro primario e un array di massimo 3 tag secondari con relative `iconKey` e `colorKey`).
+   - In caso di assenza di rete o timeout (1.5s), il sistema applica un fallback silenzioso senza interrompere il flusso utente.
+
+### 10.3 Espansione del Dominio Icone (Material + Brand Icons)
+Il dominio dei visual di categoria ([`AppCategoryVisuals`](file:///c:/Users/Tommaso/source/repos/alnetto/packages/alnetto_design_system/lib/src/theme/app_category_visuals.dart)) include sia icone standard Material 3 sia **icone vettoriali brandizzate** (*Spotify, Netflix, Amazon, Apple, Google, PayPal, banche, ecc.*), risolvendo le chiavi stringa con una gerarchia di fallback a due livelli: Brand specifico $\rightarrow$ Icona di categoria di dominio $\rightarrow$ Default generico.
+
+### 10.4 Azzeramento della Frizione da Primo Inserimento
+Nella schermata di creazione spesa, la sezione dei tag secondari è sempre attiva e consente:
+- L'aggiunta immediata di nuovi tag tramite pulsante inline `+ Nuovo Tag` (senza dover abbandonare il form per recarsi nelle impostazioni).
+- L'accettazione con un singolo tocco dei tag predittivi suggeriti dal motore di categorizzazione, con creazione automatica in background se non ancora presenti nel database.

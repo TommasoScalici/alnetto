@@ -133,6 +133,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get categoryEditorIconSection => 'Icona';
 
   @override
+  String get categoryEditorIconTabBrands => 'Brand';
+
+  @override
+  String get categoryEditorIconTabGeneral => 'Generali';
+
+  @override
   String get categoryEditorNameLabel => 'Nome categoria';
 
   @override

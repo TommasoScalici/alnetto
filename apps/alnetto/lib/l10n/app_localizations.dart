@@ -297,6 +297,18 @@ abstract class AppLocalizations {
   /// **'Icona'**
   String get categoryEditorIconSection;
 
+  /// Etichetta del tab delle icone brand e servizi nell'editor categoria
+  ///
+  /// In it, this message translates to:
+  /// **'Brand'**
+  String get categoryEditorIconTabBrands;
+
+  /// Etichetta del tab delle icone generali material nell'editor categoria
+  ///
+  /// In it, this message translates to:
+  /// **'Generali'**
+  String get categoryEditorIconTabGeneral;
+
   /// Etichetta del campo di testo per il nome della categoria
   ///
   /// In it, this message translates to:
