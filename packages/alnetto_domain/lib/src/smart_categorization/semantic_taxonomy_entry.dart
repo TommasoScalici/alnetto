@@ -11,10 +11,14 @@ final class SemanticTaxonomyEntry {
     required this.iconKey,
     required this.colorKey,
     required this.keywords,
+    this.tagTranslations = const {},
   });
 
   /// Canonical tag name (e.g. "Spotify", "Netflix", "Enel", "Telepass").
   final String tag;
+
+  /// Optional multi-language tag translations (e.g. `{'en': 'Rent', 'it': 'Affitto'}`).
+  final Map<String, String> tagTranslations;
 
   /// Canonical primary pillar category ID.
   final CategoryId primaryCategoryId;
@@ -27,4 +31,13 @@ final class SemanticTaxonomyEntry {
 
   /// List of matching keywords or aliases in lowercase.
   final List<String> keywords;
+
+  /// Resolves the localized tag name for the given [languageCode],
+  /// falling back to [tag] if no specific translation exists.
+  String localizedTag(String? languageCode) {
+    if (languageCode != null && tagTranslations.containsKey(languageCode)) {
+      return tagTranslations[languageCode]!;
+    }
+    return tag;
+  }
 }

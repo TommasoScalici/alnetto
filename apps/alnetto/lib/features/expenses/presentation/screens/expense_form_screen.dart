@@ -156,7 +156,10 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
                   ExpenseTitleCategoryCard(
                     controller: _titleController,
                     formState: formState,
-                    onTitleChanged: notifier.setTitle,
+                    onTitleChanged: (val) => notifier.setTitle(
+                      val,
+                      languageCode: Localizations.localeOf(context).languageCode,
+                    ),
                     onSuggestionSelected: notifier.applySuggestion,
                     onPrimaryCategoryChanged: notifier.setPrimaryCategory,
                     onSecondaryCategoryToggled: notifier.toggleSecondaryCategory,

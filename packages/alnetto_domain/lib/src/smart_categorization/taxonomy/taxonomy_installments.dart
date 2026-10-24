@@ -20,6 +20,7 @@ const List<SemanticTaxonomyEntry> installmentsTaxonomy = [
   ),
   SemanticTaxonomyEntry(
     tag: 'PayPal Paga in 3',
+    tagTranslations: {'it': 'PayPal Paga in 3', 'en': 'PayPal Pay in 3'},
     primaryCategoryId: SystemCategories.installmentsId,
     iconKey: 'paypal',
     colorKey: 'blue',
@@ -63,7 +64,24 @@ const List<SemanticTaxonomyEntry> installmentsTaxonomy = [
 
   // Store & Tech Installments
   SemanticTaxonomyEntry(
+    tag: 'Rateizzazione Spesa',
+    tagTranslations: {'it': 'Rateizzazione Spesa', 'en': 'Installment Plan'},
+    primaryCategoryId: SystemCategories.installmentsId,
+    iconKey: 'shopping_bag',
+    colorKey: 'indigo',
+    keywords: [
+      'rata spesa',
+      'rateizzazione',
+      'paga a rate',
+      'buy now pay later',
+      'bnpl',
+      'installment plan',
+      'monthly installments',
+    ],
+  ),
+  SemanticTaxonomyEntry(
     tag: 'Amazon Rata',
+    tagTranslations: {'it': 'Amazon Rata', 'en': 'Amazon Installments'},
     primaryCategoryId: SystemCategories.installmentsId,
     iconKey: 'amazon',
     colorKey: 'amber',
@@ -71,6 +89,7 @@ const List<SemanticTaxonomyEntry> installmentsTaxonomy = [
   ),
   SemanticTaxonomyEntry(
     tag: 'Apple Financing',
+    tagTranslations: {'it': 'Finanziamento Apple', 'en': 'Apple Financing'},
     primaryCategoryId: SystemCategories.installmentsId,
     iconKey: 'apple',
     colorKey: 'slate',

@@ -1,3 +1,4 @@
+import 'package:alnetto/app/extensions/category_l10n_extension.dart';
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/l10n/app_localizations.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
@@ -58,7 +59,7 @@ class SystemCategoryTile extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                category.name,
+                category.localizedName(l10n),
                 style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
               ),
             ),
@@ -149,7 +150,7 @@ class CustomCategoryTile extends StatelessWidget {
           child: Icon(visual.icon, color: visual.colors.foreground, size: AppSpacing.iconLg),
         ),
         title: Text(
-          category.name,
+          category.localizedName(context.l10n),
           style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
         ),
         trailing: Row(

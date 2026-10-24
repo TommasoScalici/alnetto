@@ -1,3 +1,4 @@
+import 'package:alnetto/app/extensions/category_l10n_extension.dart';
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/app/router/app_routes.dart';
 import 'package:alnetto/features/expenses/application/expenses_list_controller.dart';
@@ -135,7 +136,7 @@ class _ExpensesContent extends ConsumerWidget {
   }) {
     final nextDueDate = expense.nextDueDate(from: state.now, includeToday: true);
     final dueText = _formatDueDate(nextDueDate, state.now, locale, l10n);
-    final catName = primaryCat?.name ?? '';
+    final catName = primaryCat?.localizedName(l10n) ?? '';
     final subtitle = catName.isNotEmpty && dueText.isNotEmpty
         ? '$catName • $dueText'
         : (catName.isNotEmpty ? catName : dueText);
@@ -161,7 +162,9 @@ class _ExpensesContent extends ConsumerWidget {
       subtitleText: subtitle,
       categoryIconKey: primaryCat?.iconKey,
       categoryColorKey: primaryCat?.colorKey,
-      secondaryCategoryLabels: secondaryCats.map((c) => c.name).toList(growable: false),
+      secondaryCategoryLabels: secondaryCats
+          .map((c) => c.localizedName(l10n))
+          .toList(growable: false),
       periodSuffix: periodSuffix,
       installmentStatusText: installmentStatusText,
       installmentProgress: installmentProgress,

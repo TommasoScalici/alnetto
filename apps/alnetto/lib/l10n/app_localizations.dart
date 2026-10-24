@@ -333,6 +333,54 @@ abstract class AppLocalizations {
   /// **'Salva'**
   String get categoryEditorSaveAction;
 
+  /// Nome visualizzato per la categoria di sistema Salute e Cura
+  ///
+  /// In it, this message translates to:
+  /// **'Salute & Cura'**
+  String get categoryNameCare;
+
+  /// Nome visualizzato per la categoria di sistema Rateizzazioni e BNPL
+  ///
+  /// In it, this message translates to:
+  /// **'Rateizzazioni'**
+  String get categoryNameInstallments;
+
+  /// Nome visualizzato per la categoria di sistema Assicurazioni
+  ///
+  /// In it, this message translates to:
+  /// **'Assicurazioni'**
+  String get categoryNameInsurance;
+
+  /// Nome visualizzato per la categoria di sistema Canoni e Affitti
+  ///
+  /// In it, this message translates to:
+  /// **'Canoni'**
+  String get categoryNameLeases;
+
+  /// Nome visualizzato per la categoria di sistema Finanziamenti e Mutui
+  ///
+  /// In it, this message translates to:
+  /// **'Finanziamenti'**
+  String get categoryNameLoans;
+
+  /// Nome visualizzato per la categoria di sistema Abbonamenti
+  ///
+  /// In it, this message translates to:
+  /// **'Abbonamenti'**
+  String get categoryNameSubscriptions;
+
+  /// Nome visualizzato per la categoria di sistema Tasse e Tributi
+  ///
+  /// In it, this message translates to:
+  /// **'Tasse & Tributi'**
+  String get categoryNameTaxes;
+
+  /// Nome visualizzato per la categoria di sistema Utenze e Bollette
+  ///
+  /// In it, this message translates to:
+  /// **'Utenze'**
+  String get categoryNameUtilities;
+
   /// Sottotitolo descrittivo per la categoria Rette
   ///
   /// In it, this message translates to:

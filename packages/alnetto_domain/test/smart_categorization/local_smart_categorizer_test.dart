@@ -95,6 +95,30 @@ void main() {
       expect(top.colorKey, equals('purple'));
     });
 
+    test('resolves localized tags according to languageCode parameter', () async {
+      // English query for rent
+      final enRent = await categorizer.suggest(title: 'Apartment rent', languageCode: 'en');
+      expect(enRent, isNotEmpty);
+      expect(enRent.first.suggestedTag, equals('Home Rent'));
+      expect(enRent.first.primaryCategoryId, equals(SystemCategories.leasesId));
+
+      // Italian query for rent
+      final itRent = await categorizer.suggest(title: 'Affitto casa', languageCode: 'it');
+      expect(itRent, isNotEmpty);
+      expect(itRent.first.suggestedTag, equals('Affitto Casa'));
+      expect(itRent.first.primaryCategoryId, equals(SystemCategories.leasesId));
+
+      // English query for health insurance
+      final enHealth = await categorizer.suggest(title: 'Health insurance', languageCode: 'en');
+      expect(enHealth, isNotEmpty);
+      expect(enHealth.first.suggestedTag, equals('Health Insurance'));
+      expect(enHealth.first.primaryCategoryId, equals(SystemCategories.insuranceId));
+
+      // Brand is language-agnostic
+      final enSpotify = await categorizer.suggest(title: 'Spotify Premium', languageCode: 'en');
+      expect(enSpotify.first.suggestedTag, equals('Spotify'));
+    });
+
     test('limits output to requested limit and deduplicates tags', () async {
       final suggestions = await categorizer.suggest(title: 'Streaming', limit: 2);
       expect(suggestions.length, lessThanOrEqualTo(2));

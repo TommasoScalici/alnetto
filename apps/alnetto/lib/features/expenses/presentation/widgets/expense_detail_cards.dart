@@ -1,3 +1,4 @@
+import 'package:alnetto/app/extensions/category_l10n_extension.dart';
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/features/expenses/application/expense_detail_state.dart';
 import 'package:alnetto/l10n/app_localizations.dart';
@@ -101,7 +102,7 @@ class _CategoryBadge extends StatelessWidget {
           Icon(visual.icon, size: AppSpacing.iconSm, color: visual.colors.foreground),
           const SizedBox(width: AppSpacing.xs),
           Text(
-            category.name,
+            category.localizedName(context.l10n),
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
               fontWeight: isPrimary ? FontWeight.bold : FontWeight.normal,
               color: visual.colors.foreground,

@@ -150,6 +150,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categoryEditorSaveAction => 'Save';
 
   @override
+  String get categoryNameCare => 'Health & Care';
+
+  @override
+  String get categoryNameInstallments => 'Installments';
+
+  @override
+  String get categoryNameInsurance => 'Insurance';
+
+  @override
+  String get categoryNameLeases => 'Leases';
+
+  @override
+  String get categoryNameLoans => 'Loans';
+
+  @override
+  String get categoryNameSubscriptions => 'Subscriptions';
+
+  @override
+  String get categoryNameTaxes => 'Taxes & Duties';
+
+  @override
+  String get categoryNameUtilities => 'Utilities';
+
+  @override
   String get categorySubtitleCare => 'Nurseries, school tuition, canteens and care facilities';
 
   @override

@@ -1,3 +1,4 @@
+import 'package:alnetto/app/extensions/category_l10n_extension.dart';
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/features/expenses/application/expenses_filter_state.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/expense_filter_bottom_sheet.dart';
@@ -202,7 +203,7 @@ class _ActiveCategoryChip extends StatelessWidget {
     return InputChip(
       key: Key('active_filter_chip_category_${category.id.value}'),
       avatar: Icon(visual.icon, size: AppSpacing.iconSm, color: visual.colors.foreground),
-      label: Text(category.name),
+      label: Text(category.localizedName(context.l10n)),
       onDeleted: onDeleted,
       deleteIcon: const Icon(Icons.close_rounded, size: AppSpacing.iconSm),
     );

@@ -178,6 +178,38 @@
   "@categoryEditorSaveAction": {
     "description": "Pulsante per salvare la categoria creata o modificata"
   },
+  "categoryNameCare": "Salute & Cura",
+  "@categoryNameCare": {
+    "description": "Nome visualizzato per la categoria di sistema Salute e Cura"
+  },
+  "categoryNameInstallments": "Rateizzazioni",
+  "@categoryNameInstallments": {
+    "description": "Nome visualizzato per la categoria di sistema Rateizzazioni e BNPL"
+  },
+  "categoryNameInsurance": "Assicurazioni",
+  "@categoryNameInsurance": {
+    "description": "Nome visualizzato per la categoria di sistema Assicurazioni"
+  },
+  "categoryNameLeases": "Canoni",
+  "@categoryNameLeases": {
+    "description": "Nome visualizzato per la categoria di sistema Canoni e Affitti"
+  },
+  "categoryNameLoans": "Finanziamenti",
+  "@categoryNameLoans": {
+    "description": "Nome visualizzato per la categoria di sistema Finanziamenti e Mutui"
+  },
+  "categoryNameSubscriptions": "Abbonamenti",
+  "@categoryNameSubscriptions": {
+    "description": "Nome visualizzato per la categoria di sistema Abbonamenti"
+  },
+  "categoryNameTaxes": "Tasse & Tributi",
+  "@categoryNameTaxes": {
+    "description": "Nome visualizzato per la categoria di sistema Tasse e Tributi"
+  },
+  "categoryNameUtilities": "Utenze",
+  "@categoryNameUtilities": {
+    "description": "Nome visualizzato per la categoria di sistema Utenze e Bollette"
+  },
   "categorySubtitleCare": "Asili nido, rette scolastiche, mense e strutture di cura/RSA",
   "@categorySubtitleCare": {
     "description": "Sottotitolo descrittivo per la categoria Rette"

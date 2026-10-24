@@ -46,14 +46,14 @@ class ExpenseFormController extends _$ExpenseFormController {
   }
 
   /// Updates the expense title and refreshes smart categorization suggestions.
-  void setTitle(String value) {
+  void setTitle(String value, {String? languageCode}) {
     final current = state.asData?.value;
     if (current == null) return;
     state = AsyncData(current.copyWith(title: value));
-    unawaited(_fetchSuggestions(value));
+    unawaited(_fetchSuggestions(value, languageCode: languageCode));
   }
 
-  Future<void> _fetchSuggestions(String title) async {
+  Future<void> _fetchSuggestions(String title, {String? languageCode}) async {
     if (!ref.mounted) return;
     if (title.trim().length < 2) {
       final current = state.asData?.value;
@@ -64,7 +64,7 @@ class ExpenseFormController extends _$ExpenseFormController {
     }
 
     final categorizer = ref.read(smartCategorizerProvider);
-    final suggestions = await categorizer.suggest(title: title);
+    final suggestions = await categorizer.suggest(title: title, languageCode: languageCode);
     if (!ref.mounted) return;
 
     final current = state.asData?.value;

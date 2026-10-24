@@ -142,6 +142,23 @@ const List<SemanticTaxonomyEntry> subscriptionsServicesTaxonomy = [
     keywords: ['surfshark', 'surfshark vpn'],
   ),
 
+  // Generic Fitness & Gym
+  SemanticTaxonomyEntry(
+    tag: 'Abbonamento Palestra',
+    tagTranslations: {'it': 'Abbonamento Palestra', 'en': 'Gym Membership'},
+    primaryCategoryId: SystemCategories.subscriptionsId,
+    iconKey: 'subscriptions',
+    colorKey: 'amber',
+    keywords: [
+      'abbonamento palestra',
+      'palestra',
+      'fitness club',
+      'gym',
+      'gym membership',
+      'fitness membership',
+    ],
+  ),
+
   // Fitness, Gyms & Well-being
   SemanticTaxonomyEntry(
     tag: 'McFIT',
@@ -194,6 +211,20 @@ const List<SemanticTaxonomyEntry> subscriptionsServicesTaxonomy = [
   ),
 
   // News, Press & Education
+  SemanticTaxonomyEntry(
+    tag: 'Abbonamento Quotidiano',
+    tagTranslations: {'it': 'Abbonamento Quotidiano', 'en': 'Newspaper Subscription'},
+    primaryCategoryId: SystemCategories.subscriptionsId,
+    iconKey: 'subscriptions',
+    colorKey: 'slate',
+    keywords: [
+      'abbonamento giornale',
+      'abbonamento quotidiano',
+      'abbonamento rivista',
+      'newspaper subscription',
+      'magazine subscription',
+    ],
+  ),
   SemanticTaxonomyEntry(
     tag: 'Corriere della Sera',
     primaryCategoryId: SystemCategories.subscriptionsId,

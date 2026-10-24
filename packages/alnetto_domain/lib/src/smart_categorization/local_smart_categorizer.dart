@@ -27,7 +27,11 @@ final class LocalSmartCategorizer implements SmartCategorizer {
   final List<SemanticTaxonomyEntry> taxonomy;
 
   @override
-  Future<List<CategorySuggestion>> suggest({required String title, int limit = 3}) async {
+  Future<List<CategorySuggestion>> suggest({
+    required String title,
+    String? languageCode,
+    int limit = 3,
+  }) async {
     final trimmed = title.trim();
     if (trimmed.length < 2) return const [];
 
@@ -109,7 +113,7 @@ final class LocalSmartCategorizer implements SmartCategorizer {
         suggestions.add(
           CategorySuggestion(
             primaryCategoryId: entry.primaryCategoryId,
-            suggestedTag: entry.tag,
+            suggestedTag: entry.localizedTag(languageCode),
             iconKey: entry.iconKey,
             colorKey: entry.colorKey,
             confidence: bestScore,

@@ -178,6 +178,38 @@
   "@categoryEditorSaveAction": {
     "description": "Button label to save category"
   },
+  "categoryNameCare": "Health & Care",
+  "@categoryNameCare": {
+    "description": "Display name for the canonical Care and Health system category"
+  },
+  "categoryNameInstallments": "Installments",
+  "@categoryNameInstallments": {
+    "description": "Display name for the canonical Installments and BNPL system category"
+  },
+  "categoryNameInsurance": "Insurance",
+  "@categoryNameInsurance": {
+    "description": "Display name for the canonical Insurance system category"
+  },
+  "categoryNameLeases": "Leases",
+  "@categoryNameLeases": {
+    "description": "Display name for the canonical Leases and Rent system category"
+  },
+  "categoryNameLoans": "Loans",
+  "@categoryNameLoans": {
+    "description": "Display name for the canonical Loans and Mortgages system category"
+  },
+  "categoryNameSubscriptions": "Subscriptions",
+  "@categoryNameSubscriptions": {
+    "description": "Display name for the canonical Subscriptions system category"
+  },
+  "categoryNameTaxes": "Taxes & Duties",
+  "@categoryNameTaxes": {
+    "description": "Display name for the canonical Taxes and Duties system category"
+  },
+  "categoryNameUtilities": "Utilities",
+  "@categoryNameUtilities": {
+    "description": "Display name for the canonical Utilities and Bills system category"
+  },
   "categorySubtitleCare": "Nurseries, school tuition, canteens and care facilities",
   "@categorySubtitleCare": {
     "description": "Explaining subtitle for Tuition & Care category"
