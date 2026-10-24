@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.9.0](https://github.com/TommasoScalici/alnetto/compare/alnetto-v1.8.0...alnetto-v1.9.0) (2026-10-24)
+
+
+### Features
+
+* comprehensive UI refinement, spacing overhaul, and token alignment ([#21](https://github.com/TommasoScalici/alnetto/issues/21)) ([bf9afa8](https://github.com/TommasoScalici/alnetto/commit/bf9afa8068eb73cbf882641fa4588b13870b145d))
+* UX cohesion, expense form integrity, and modal filter sheet ([#23](https://github.com/TommasoScalici/alnetto/issues/23)) ([739d93f](https://github.com/TommasoScalici/alnetto/commit/739d93f52a1374a4f25ab591dc79b12db8aeb2b4))
+
 ## [1.8.0](https://github.com/TommasoScalici/alnetto/compare/alnetto-v1.7.0...alnetto-v1.8.0) (2026-10-21)
 
 
