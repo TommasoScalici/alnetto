@@ -70,6 +70,23 @@ void main() {
       expect(ExpensesFilterState(selectedCategoryId: catCasa.id).hasActiveFilters, isTrue);
     });
 
+    test('activeCriteriaCount counts non-search active criteria accurately', () {
+      const stateEmpty = ExpensesFilterState();
+      expect(stateEmpty.activeCriteriaCount, equals(0));
+
+      const stateLifecycle = ExpensesFilterState(lifecycleFilter: ExpenseLifecycleFilter.paused);
+      expect(stateLifecycle.activeCriteriaCount, equals(1));
+
+      final stateBoth = ExpensesFilterState(
+        lifecycleFilter: ExpenseLifecycleFilter.active,
+        selectedCategoryId: catCasa.id,
+      );
+      expect(stateBoth.activeCriteriaCount, equals(2));
+
+      const stateSearchOnly = ExpensesFilterState(searchQuery: 'affitto');
+      expect(stateSearchOnly.activeCriteriaCount, equals(0));
+    });
+
     test('filters correctly by lifecycle status', () {
       const filterActive = ExpensesFilterState(lifecycleFilter: ExpenseLifecycleFilter.active);
       expect(filterActive.matches(activeExpense, now), isTrue);

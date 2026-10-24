@@ -233,7 +233,7 @@ void main() {
 
       await tester.pumpAlNetto(store: store, clock: fakeClock, child: const CategoriesScreen());
 
-      expect(find.text('Categorie Principali (Pilastri)'), findsOneWidget);
+      expect(find.text('Categorie Principali'), findsOneWidget);
       expect(find.text('Abbonamenti'), findsOneWidget);
       expect(find.text('Servizi digitali, streaming, software, palestre e club'), findsOneWidget);
       expect(find.text('Canoni'), findsOneWidget);

@@ -111,7 +111,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Define the contractual nature of the payment (the HOW) and are immutable';
 
   @override
-  String get categoriesSectionSystemTitle => 'Primary Categories (Pillars)';
+  String get categoriesSectionSystemTitle => 'Primary Categories';
 
   @override
   String get categoriesSystemBadge => 'System';
@@ -231,7 +231,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardDebitedThisMonthLabel => 'Already debited';
 
   @override
-  String get dashboardDebitsCompletionLabel => 'Debits completion this month';
+  String get dashboardDebitsCompletionLabel => 'Monthly progress';
 
   @override
   String dashboardDebitsCompletionValue(String debited, String total, int percentage) {
@@ -498,6 +498,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expenseFormAmountLabel => 'Amount per charge';
 
   @override
+  String get expenseFormAmountTooHigh => 'Maximum allowed amount is €999,999.99';
+
+  @override
   String get expenseFormContinuousInfoBanner =>
       'No planned end date. The expense will be included in the monthly budget until manually cancelled.';
 
@@ -684,19 +687,48 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expensesFilterActive => 'Active';
 
   @override
+  String get expensesFilterActiveLabel => 'Active filters:';
+
+  @override
   String get expensesFilterAll => 'All';
 
   @override
   String get expensesFilterAllCategories => 'All categories';
 
   @override
+  String get expensesFilterApplyAction => 'Apply filters';
+
+  @override
+  String get expensesFilterButtonTooltip => 'Filter expenses';
+
+  @override
   String get expensesFilterEnded => 'Ended';
+
+  @override
+  String get expensesFilterNoSecondaryTags => 'No secondary tags created';
 
   @override
   String get expensesFilterPaused => 'Paused';
 
   @override
+  String get expensesFilterPrimarySectionTitle => 'Primary Categories';
+
+  @override
   String get expensesFilterReset => 'Reset';
+
+  @override
+  String get expensesFilterSecondarySectionTitle => 'Secondary tags';
+
+  @override
+  String get expensesFilterSheetTitle => 'Filters';
+
+  @override
+  String expensesFilterStatusPrefix(String status) {
+    return 'Status: $status';
+  }
+
+  @override
+  String get expensesFilterStatusSectionTitle => 'Status';
 
   @override
   String get expensesHeaderMonthlyTotal => 'Monthly total';

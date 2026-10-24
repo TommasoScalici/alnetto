@@ -1,11 +1,12 @@
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/features/expenses/application/expenses_filter_state.dart';
+import 'package:alnetto/features/expenses/presentation/widgets/expense_filter_bottom_sheet.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter/material.dart';
 
-/// Interactive filter bar for expenses screen containing search input,
-/// lifecycle status chips, and category tag selectors.
+/// Compact filter bar for expenses screen containing search input with an
+/// embedded filter modal trigger and dedicated chips displaying only currently active criteria.
 class ExpenseFilterBar extends StatefulWidget {
   /// Creates an [ExpenseFilterBar].
   const ExpenseFilterBar({
@@ -63,9 +64,29 @@ class _ExpenseFilterBarState extends State<ExpenseFilterBar> {
     super.dispose();
   }
 
+  Future<void> _openFilterSheet(BuildContext context) async {
+    await ExpenseFilterBottomSheet.show(
+      context,
+      filter: widget.filter,
+      categories: widget.categories,
+      onLifecycleFilterChanged: widget.onLifecycleFilterChanged,
+      onCategorySelected: widget.onCategorySelected,
+      onReset: widget.onReset,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final textTheme = theme.textTheme;
+    final l10n = context.l10n;
+
+    final selectedCategory = widget.filter.selectedCategoryId != null
+        ? widget.categories.where((c) => c.id == widget.filter.selectedCategoryId).firstOrNull
+        : null;
+
+    final activeCriteriaCount = widget.filter.activeCriteriaCount;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -75,75 +96,77 @@ class _ExpenseFilterBarState extends State<ExpenseFilterBar> {
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
           child: SearchBar(
             controller: _searchController,
-            hintText: context.l10n.expensesSearchPlaceholder,
+            hintText: l10n.expensesSearchPlaceholder,
             leading: const Icon(Icons.search),
             trailing: [
               if (_searchController.text.isNotEmpty)
                 IconButton(
-                  icon: const Icon(Icons.clear),
+                  key: const Key('expense_filter_clear_search_button'),
+                  icon: const Icon(Icons.clear_rounded),
+                  tooltip: l10n.commonCancel,
                   onPressed: () {
                     _searchController.clear();
                     widget.onSearchChanged('');
                   },
                 ),
+              IconButton(
+                key: const Key('expense_filter_sheet_button'),
+                tooltip: l10n.expensesFilterButtonTooltip,
+                icon: activeCriteriaCount > 0
+                    ? Badge.count(count: activeCriteriaCount, child: const Icon(Icons.tune_rounded))
+                    : const Icon(Icons.tune_rounded),
+                onPressed: () => _openFilterSheet(context),
+              ),
             ],
             elevation: const WidgetStatePropertyAll(0),
             backgroundColor: WidgetStatePropertyAll(colorScheme.surfaceContainerHighest),
             onChanged: widget.onSearchChanged,
           ),
         ),
-        const SizedBox(height: AppSpacing.sm),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-          child: Row(
-            children: [
-              for (final filter in ExpenseLifecycleFilter.values) ...[
-                ChoiceChip(
-                  label: Text(_labelForLifecycle(context, filter)),
-                  selected: widget.filter.lifecycleFilter == filter,
-                  onSelected: (selected) {
-                    if (selected) widget.onLifecycleFilterChanged(filter);
-                  },
-                ),
-                const SizedBox(width: AppSpacing.sm),
-              ],
-              if (widget.filter.hasActiveFilters) ...[
-                ActionChip(
-                  avatar: const Icon(Icons.restart_alt, size: 16),
-                  label: Text(context.l10n.expensesFilterReset),
-                  onPressed: () {
-                    _searchController.clear();
-                    widget.onReset();
-                  },
-                ),
-              ],
-            ],
-          ),
-        ),
-        if (widget.categories.isNotEmpty) ...[
+        if (activeCriteriaCount > 0) ...[
           const SizedBox(height: AppSpacing.xs),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
             child: Row(
               children: [
-                ChoiceChip(
-                  label: Text(context.l10n.expensesFilterAllCategories),
-                  selected: widget.filter.selectedCategoryId == null,
-                  onSelected: (selected) {
-                    if (selected) widget.onCategorySelected(null);
-                  },
+                Text(
+                  l10n.expensesFilterActiveLabel,
+                  style: textTheme.labelSmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
-                for (final category in widget.categories) ...[
-                  _CategoryChip(
-                    category: category,
-                    isSelected: widget.filter.selectedCategoryId == category.id,
-                    onSelected: () => widget.onCategorySelected(category.id),
+                if (widget.filter.lifecycleFilter != ExpenseLifecycleFilter.all) ...[
+                  InputChip(
+                    key: const Key('active_filter_chip_lifecycle'),
+                    label: Text(
+                      l10n.expensesFilterStatusPrefix(
+                        _labelForLifecycle(context, widget.filter.lifecycleFilter),
+                      ),
+                    ),
+                    onDeleted: () => widget.onLifecycleFilterChanged(ExpenseLifecycleFilter.all),
+                    deleteIcon: const Icon(Icons.close_rounded, size: AppSpacing.iconSm),
                   ),
-                  const SizedBox(width: AppSpacing.sm),
+                  const SizedBox(width: AppSpacing.xs),
                 ],
+                if (selectedCategory != null) ...[
+                  _ActiveCategoryChip(
+                    category: selectedCategory,
+                    onDeleted: () => widget.onCategorySelected(null),
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                ],
+                ActionChip(
+                  key: const Key('active_filter_chip_reset'),
+                  avatar: const Icon(Icons.restart_alt_rounded, size: AppSpacing.iconSm),
+                  label: Text(l10n.expensesFilterReset),
+                  onPressed: () {
+                    _searchController.clear();
+                    widget.onReset();
+                  },
+                ),
               ],
             ),
           ),
@@ -162,12 +185,11 @@ class _ExpenseFilterBarState extends State<ExpenseFilterBar> {
   }
 }
 
-class _CategoryChip extends StatelessWidget {
-  const _CategoryChip({required this.category, required this.isSelected, required this.onSelected});
+class _ActiveCategoryChip extends StatelessWidget {
+  const _ActiveCategoryChip({required this.category, required this.onDeleted});
 
   final Category category;
-  final bool isSelected;
-  final VoidCallback onSelected;
+  final VoidCallback onDeleted;
 
   @override
   Widget build(BuildContext context) {
@@ -177,11 +199,12 @@ class _CategoryChip extends StatelessWidget {
       colorKey: category.colorKey,
     );
 
-    return FilterChip(
+    return InputChip(
+      key: Key('active_filter_chip_category_${category.id.value}'),
       avatar: Icon(visual.icon, size: AppSpacing.iconSm, color: visual.colors.foreground),
       label: Text(category.name),
-      selected: isSelected,
-      onSelected: (_) => onSelected(),
+      onDeleted: onDeleted,
+      deleteIcon: const Icon(Icons.close_rounded, size: AppSpacing.iconSm),
     );
   }
 }

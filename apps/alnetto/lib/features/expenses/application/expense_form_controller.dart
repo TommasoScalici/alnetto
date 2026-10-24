@@ -81,17 +81,53 @@ class ExpenseFormController extends _$ExpenseFormController {
     state = AsyncData(current.copyWith(amountText: value));
   }
 
-  /// Updates the recurrence cadence rule.
+  /// Updates the recurrence cadence rule and aligns the start date to match.
   void setRecurrence(Recurrence recurrence) {
     final current = state.asData?.value;
     if (current == null) return;
+
+    final DateTime updatedStartDate;
+    switch (recurrence) {
+      case Monthly(:final dayOfMonth):
+        final clamped = CalendarUtils.clampDayOfMonth(
+          current.startDate.year,
+          current.startDate.month,
+          dayOfMonth,
+        );
+        updatedStartDate = DateTime(current.startDate.year, current.startDate.month, clamped);
+      case EveryNMonths(:final dayOfMonth):
+        final clamped = CalendarUtils.clampDayOfMonth(
+          current.startDate.year,
+          current.startDate.month,
+          dayOfMonth,
+        );
+        updatedStartDate = DateTime(current.startDate.year, current.startDate.month, clamped);
+      case Weekly(:final weekday):
+        final diff = weekday - current.startDate.weekday;
+        updatedStartDate = DateTime(
+          current.startDate.year,
+          current.startDate.month,
+          current.startDate.day + diff,
+        );
+      case Yearly(:final month, :final dayOfMonth):
+        final clamped = CalendarUtils.clampDayOfMonth(current.startDate.year, month, dayOfMonth);
+        updatedStartDate = DateTime(current.startDate.year, month, clamped);
+    }
+
     final updatedEndDate = current.endDate != null && current.totalInstallments != null
         ? recurrence.calculateEndDate(
-            startDate: current.startDate,
+            startDate: updatedStartDate,
             installments: current.totalInstallments!,
           )
         : current.endDate;
-    state = AsyncData(current.copyWith(recurrence: recurrence, endDate: updatedEndDate));
+
+    state = AsyncData(
+      current.copyWith(
+        recurrence: recurrence,
+        startDate: updatedStartDate,
+        endDate: updatedEndDate,
+      ),
+    );
   }
 
   /// Sets the expense duration to continuous (no termination date).
@@ -124,7 +160,7 @@ class ExpenseFormController extends _$ExpenseFormController {
     state = AsyncData(current.copyWith(endDate: endDate));
   }
 
-  /// Updates the day of the month for monthly or multi-month recurrences.
+  /// Updates the day of the month for monthly or multi-month recurrences, syncing startDate.
   void setDebitDay(int dayOfMonth) {
     final current = state.asData?.value;
     if (current == null || dayOfMonth < 1 || dayOfMonth > 31) return;
@@ -140,47 +176,81 @@ class ExpenseFormController extends _$ExpenseFormController {
         updatedRecurrence = Monthly(dayOfMonth);
     }
 
+    final clampedDay = CalendarUtils.clampDayOfMonth(
+      current.startDate.year,
+      current.startDate.month,
+      dayOfMonth,
+    );
+    final updatedStartDate = DateTime(current.startDate.year, current.startDate.month, clampedDay);
+
     final updatedEndDate = current.endDate != null && current.totalInstallments != null
         ? updatedRecurrence.calculateEndDate(
-            startDate: current.startDate,
+            startDate: updatedStartDate,
             installments: current.totalInstallments!,
           )
         : current.endDate;
 
-    state = AsyncData(current.copyWith(recurrence: updatedRecurrence, endDate: updatedEndDate));
+    state = AsyncData(
+      current.copyWith(
+        recurrence: updatedRecurrence,
+        startDate: updatedStartDate,
+        endDate: updatedEndDate,
+      ),
+    );
   }
 
-  /// Updates the weekday for [Weekly] recurrences (1 = Monday, 7 = Sunday).
+  /// Updates the weekday for [Weekly] recurrences (1 = Monday, 7 = Sunday), syncing startDate.
   void setWeeklyDay(int dayOfWeek) {
     final current = state.asData?.value;
     if (current == null || dayOfWeek < 1 || dayOfWeek > 7) return;
 
     final updatedRecurrence = Weekly(dayOfWeek);
+    final diff = dayOfWeek - current.startDate.weekday;
+    final updatedStartDate = DateTime(
+      current.startDate.year,
+      current.startDate.month,
+      current.startDate.day + diff,
+    );
+
     final updatedEndDate = current.endDate != null && current.totalInstallments != null
         ? updatedRecurrence.calculateEndDate(
-            startDate: current.startDate,
+            startDate: updatedStartDate,
             installments: current.totalInstallments!,
           )
         : current.endDate;
 
-    state = AsyncData(current.copyWith(recurrence: updatedRecurrence, endDate: updatedEndDate));
+    state = AsyncData(
+      current.copyWith(
+        recurrence: updatedRecurrence,
+        startDate: updatedStartDate,
+        endDate: updatedEndDate,
+      ),
+    );
   }
 
-  /// Updates the month and day of the month for [Yearly] recurrences.
+  /// Updates the month and day of the month for [Yearly] recurrences, syncing startDate.
   void setYearlyMonthAndDay({required int month, required int dayOfMonth}) {
     final current = state.asData?.value;
     if (current == null || month < 1 || month > 12 || dayOfMonth < 1 || dayOfMonth > 31) return;
 
     final clampedDay = CalendarUtils.clampDayOfMonth(current.startDate.year, month, dayOfMonth);
     final updatedRecurrence = Yearly(month: month, dayOfMonth: clampedDay);
+    final updatedStartDate = DateTime(current.startDate.year, month, clampedDay);
+
     final updatedEndDate = current.endDate != null && current.totalInstallments != null
         ? updatedRecurrence.calculateEndDate(
-            startDate: current.startDate,
+            startDate: updatedStartDate,
             installments: current.totalInstallments!,
           )
         : current.endDate;
 
-    state = AsyncData(current.copyWith(recurrence: updatedRecurrence, endDate: updatedEndDate));
+    state = AsyncData(
+      current.copyWith(
+        recurrence: updatedRecurrence,
+        startDate: updatedStartDate,
+        endDate: updatedEndDate,
+      ),
+    );
   }
 
   /// Sets the mandatory primary category.
@@ -212,11 +282,41 @@ class ExpenseFormController extends _$ExpenseFormController {
     state = AsyncData(current.copyWith(secondaryCategoryIds: updated));
   }
 
-  /// Updates the start date of the recurrence contract.
+  /// Updates the start date of the recurrence contract and synchronizes recurrence parameters.
   void setStartDate(DateTime date) {
     final current = state.asData?.value;
     if (current == null) return;
-    state = AsyncData(current.copyWith(startDate: CalendarUtils.dateOnly(date)));
+    final normalizedDate = CalendarUtils.dateOnly(date);
+
+    final Recurrence updatedRecurrence;
+    switch (current.recurrence) {
+      case Monthly():
+        updatedRecurrence = Monthly(normalizedDate.day);
+      case EveryNMonths(:final intervalMonths):
+        updatedRecurrence = EveryNMonths(
+          intervalMonths: intervalMonths,
+          dayOfMonth: normalizedDate.day,
+        );
+      case Weekly():
+        updatedRecurrence = Weekly(normalizedDate.weekday);
+      case Yearly():
+        updatedRecurrence = Yearly(month: normalizedDate.month, dayOfMonth: normalizedDate.day);
+    }
+
+    final updatedEndDate = current.endDate != null && current.totalInstallments != null
+        ? updatedRecurrence.calculateEndDate(
+            startDate: normalizedDate,
+            installments: current.totalInstallments!,
+          )
+        : current.endDate;
+
+    state = AsyncData(
+      current.copyWith(
+        startDate: normalizedDate,
+        recurrence: updatedRecurrence,
+        endDate: updatedEndDate,
+      ),
+    );
   }
 
   /// Updates the optional end date of the recurrence contract.

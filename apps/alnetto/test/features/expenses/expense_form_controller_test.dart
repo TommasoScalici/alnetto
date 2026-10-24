@@ -93,6 +93,32 @@ void main() {
       expect(state.isValid, isFalse);
       expect(state.totalInstallments, isNull);
     });
+
+    test('enforces max expense amount limit (€999,999.99) and flags isAmountTooHigh', () {
+      final baseState = ExpenseFormState(
+        expenseId: null,
+        title: 'Mutuo',
+        amountText: '1000000',
+        recurrence: Monthly(1),
+        primaryCategoryId: catCasa.id,
+        secondaryCategoryIds: const {},
+        startDate: DateTime(2026),
+        availableCategories: [catCasa],
+      );
+
+      expect(baseState.isAmountTooHigh, isTrue);
+      expect(baseState.isAmountValid, isFalse);
+      expect(baseState.isValid, isFalse);
+
+      final maxPermittedState = baseState.copyWith(amountText: '999999,99');
+      expect(maxPermittedState.isAmountTooHigh, isFalse);
+      expect(maxPermittedState.isAmountValid, isTrue);
+      expect(maxPermittedState.isValid, isTrue);
+      expect(
+        maxPermittedState.parsedAmount?.minorUnits,
+        equals(ExpenseFormState.maxExpenseMinorUnits),
+      );
+    });
   });
 
   group('ExpenseFormController Integration Tests', () {
@@ -257,6 +283,50 @@ void main() {
       // Empty title & amount
       final result = await notifier.saveExpense();
       expect(result, isFalse);
+    });
+
+    test('synchronizes recurrence cadence and start date bidirectionally', () async {
+      final container = createContainer();
+      final provider = expenseFormControllerProvider(null);
+      await container.read(provider.future);
+      final notifier = container.read(provider.notifier)..setDebitDay(5);
+
+      // Initially Monthly(15), startDate 2026-06-15
+      // 1. Changing debit day synchronizes startDate
+      var state = container.read(provider).asData!.value;
+      expect(state.recurrence, equals(Monthly(5)));
+      expect(state.startDate, equals(DateTime(2026, 6, 5)));
+
+      // 2. Setting startDate synchronizes Monthly recurrence
+      notifier.setStartDate(DateTime(2026, 8, 22));
+      state = container.read(provider).asData!.value;
+      expect(state.startDate, equals(DateTime(2026, 8, 22)));
+      expect(state.recurrence, equals(Monthly(22)));
+
+      // 3. Changing to Weekly synchronizes startDate weekday
+      notifier.setWeeklyDay(DateTime.monday);
+      state = container.read(provider).asData!.value;
+      expect(state.recurrence, equals(Weekly(DateTime.monday)));
+      expect(state.startDate.weekday, equals(DateTime.monday));
+
+      // 4. Changing to Yearly synchronizes startDate month and day
+      notifier.setYearlyMonthAndDay(month: 11, dayOfMonth: 19);
+      state = container.read(provider).asData!.value;
+      expect(state.recurrence, equals(Yearly(month: 11, dayOfMonth: 19)));
+      expect(state.startDate.month, equals(11));
+      expect(state.startDate.day, equals(19));
+
+      // 5. When duration plan has installments, changing startDate recalculates endDate
+      notifier.setDurationTerminated();
+      state = container.read(provider).asData!.value;
+      expect(state.totalInstallments, equals(12));
+      final originalEndDate = state.endDate;
+
+      notifier.setStartDate(DateTime(2027, 4, 10));
+      state = container.read(provider).asData!.value;
+      expect(state.startDate, equals(DateTime(2027, 4, 10)));
+      expect(state.totalInstallments, equals(12));
+      expect(state.endDate, isNot(equals(originalEndDate)));
     });
   });
 }

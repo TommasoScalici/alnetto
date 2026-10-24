@@ -50,6 +50,7 @@ class DayOfMonthStrip extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(right: AppSpacing.xxs),
                   child: _CircularNumberButton(
+                    key: Key('day_button_$day'),
                     number: day,
                     isSelected: day == selectedDay,
                     onTap: () => onDaySelected(day),
@@ -69,6 +70,7 @@ class _CircularNumberButton extends StatelessWidget {
     required this.number,
     required this.isSelected,
     required this.onTap,
+    super.key,
   });
 
   final int number;

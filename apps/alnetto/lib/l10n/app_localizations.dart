@@ -258,7 +258,7 @@ abstract class AppLocalizations {
   /// Intestazione della sezione delle 8 categorie principali di sistema
   ///
   /// In it, this message translates to:
-  /// **'Categorie Principali (Pilastri)'**
+  /// **'Categorie Principali'**
   String get categoriesSectionSystemTitle;
 
   /// Badge che indica una categoria principale di sistema immutabile
@@ -468,7 +468,7 @@ abstract class AppLocalizations {
   /// Etichetta della barra di avanzamento degli addebiti del mese
   ///
   /// In it, this message translates to:
-  /// **'Completamento addebiti questo mese'**
+  /// **'Progresso mensile'**
   String get dashboardDebitsCompletionLabel;
 
   /// Valore testuale del completamento addebiti con importi e percentuale
@@ -933,6 +933,12 @@ abstract class AppLocalizations {
   /// **'Importo per addebito'**
   String get expenseFormAmountLabel;
 
+  /// Messaggio di errore quando l'importo inserito supera la soglia massima consentita
+  ///
+  /// In it, this message translates to:
+  /// **'L\'importo massimo consentito è 999.999,99 €'**
+  String get expenseFormAmountTooHigh;
+
   /// Testo esplicativo per spese ad andamento continuativo senza scadenza finale
   ///
   /// In it, this message translates to:
@@ -1251,6 +1257,12 @@ abstract class AppLocalizations {
   /// **'Attive'**
   String get expensesFilterActive;
 
+  /// Etichetta che precede i chip dei filtri attualmente attivi sotto la barra di ricerca
+  ///
+  /// In it, this message translates to:
+  /// **'Filtri attivi:'**
+  String get expensesFilterActiveLabel;
+
   /// Filtro chip per mostrare tutte le spese senza distinzione di stato
   ///
   /// In it, this message translates to:
@@ -1263,11 +1275,29 @@ abstract class AppLocalizations {
   /// **'Tutte le categorie'**
   String get expensesFilterAllCategories;
 
+  /// Pulsante per applicare e chiudere il pannello dei filtri
+  ///
+  /// In it, this message translates to:
+  /// **'Applica filtri'**
+  String get expensesFilterApplyAction;
+
+  /// Tooltip del pulsante per aprire il pannello modale dei filtri nella barra di ricerca
+  ///
+  /// In it, this message translates to:
+  /// **'Filtra spese'**
+  String get expensesFilterButtonTooltip;
+
   /// Filtro chip per mostrare le spese contrattualmente concluse
   ///
   /// In it, this message translates to:
   /// **'Terminate'**
   String get expensesFilterEnded;
+
+  /// Messaggio quando non ci sono tag secondari personalizzati creati
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun tag secondario creato'**
+  String get expensesFilterNoSecondaryTags;
 
   /// Filtro chip per mostrare le spese temporaneamente sospese
   ///
@@ -1275,11 +1305,41 @@ abstract class AppLocalizations {
   /// **'In pausa'**
   String get expensesFilterPaused;
 
+  /// Titolo della sezione delle categorie principali di sistema nel pannello filtri
+  ///
+  /// In it, this message translates to:
+  /// **'Categorie Principali'**
+  String get expensesFilterPrimarySectionTitle;
+
   /// Pulsante per azzerare i filtri di ricerca e categoria impostati
   ///
   /// In it, this message translates to:
   /// **'Reimposta'**
   String get expensesFilterReset;
+
+  /// Titolo della sezione dei tag secondari nel pannello filtri
+  ///
+  /// In it, this message translates to:
+  /// **'Tag secondari'**
+  String get expensesFilterSecondarySectionTitle;
+
+  /// Titolo del foglio modale per impostare i filtri sulle spese
+  ///
+  /// In it, this message translates to:
+  /// **'Filtri'**
+  String get expensesFilterSheetTitle;
+
+  /// Prefisso per il chip dello stato del ciclo di vita
+  ///
+  /// In it, this message translates to:
+  /// **'Stato: {status}'**
+  String expensesFilterStatusPrefix(String status);
+
+  /// Titolo della sezione dello stato del ciclo di vita nel pannello filtri
+  ///
+  /// In it, this message translates to:
+  /// **'Stato'**
+  String get expensesFilterStatusSectionTitle;
 
   /// Etichetta per il totale mensile equivalente delle spese filtrate
   ///

@@ -4,6 +4,7 @@ import 'package:alnetto/features/expenses/application/expense_form_controller.da
 import 'package:alnetto/features/expenses/application/expense_form_state.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/cadence_day_strip.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/duration_plan_section.dart';
+import 'package:alnetto/features/expenses/presentation/widgets/expense_form_card.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/hero_amount_field.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/system_category_grid.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
@@ -131,11 +132,13 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
                     errorText:
                         ((_showValidationErrors || formState.amountText.isNotEmpty) &&
                             !formState.isAmountValid)
-                        ? l10n.expenseFormAmountInvalid
+                        ? (formState.isAmountTooHigh
+                              ? l10n.expenseFormAmountTooHigh
+                              : l10n.expenseFormAmountInvalid)
                         : null,
                   ),
                   const SizedBox(height: AppSpacing.xl),
-                  _FormCard(
+                  ExpenseFormCard(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -164,9 +167,10 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.lg),
-                  _FormCard(
+                  ExpenseFormCard(
                     child: CadenceDayStrip(
                       recurrence: formState.recurrence,
+                      startDate: formState.startDate,
                       onRecurrenceChanged: notifier.setRecurrence,
                       onDebitDayChanged: notifier.setDebitDay,
                       onWeeklyDayChanged: notifier.setWeeklyDay,
@@ -175,7 +179,7 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.lg),
-                  _FormCard(
+                  ExpenseFormCard(
                     child: DurationPlanSection(
                       isContinuous: formState.isContinuous,
                       startDate: formState.startDate,
@@ -191,7 +195,7 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.lg),
-                  _FormCard(
+                  ExpenseFormCard(
                     child: TextFormField(
                       key: const Key('expense_form_notes_text_field'),
                       controller: _notesController,
@@ -226,29 +230,6 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
           );
         },
       ),
-    );
-  }
-}
-
-class _FormCard extends StatelessWidget {
-  const _FormCard({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return Material(
-      color: colorScheme.surfaceContainerLowest,
-      shape: RoundedRectangleBorder(
-        borderRadius: const BorderRadius.all(AppRadii.radiusXl),
-        side: BorderSide(
-          color: colorScheme.outlineVariant.withValues(alpha: AppOpacity.cardBorder),
-        ),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Padding(padding: AppSpacing.insetsLg, child: child),
     );
   }
 }
