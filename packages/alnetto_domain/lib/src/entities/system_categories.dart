@@ -9,9 +9,19 @@ import 'package:alnetto_domain/src/ids/category_id.dart';
 ///
 /// Strictly ordered in alphabetical order.
 abstract final class SystemCategories {
+  /// Stable ID constants for canonical system categories.
+  static const subscriptionsId = CategoryId.fromTrusted('cat-subscriptions');
+  static const insuranceId = CategoryId.fromTrusted('cat-insurance');
+  static const leasesId = CategoryId.fromTrusted('cat-leases');
+  static const loansId = CategoryId.fromTrusted('cat-loans');
+  static const installmentsId = CategoryId.fromTrusted('cat-installments');
+  static const careId = CategoryId.fromTrusted('cat-care');
+  static const taxesId = CategoryId.fromTrusted('cat-taxes');
+  static const utilitiesId = CategoryId.fromTrusted('cat-utilities');
+
   /// Subscriptions: Digital services, streaming, software, gyms and clubs.
   static const subscriptions = Category.fromTrusted(
-    id: CategoryId.fromTrusted('cat-subscriptions'),
+    id: subscriptionsId,
     name: 'Abbonamenti',
     iconKey: 'subscriptions',
     colorKey: 'indigo',
@@ -19,7 +29,7 @@ abstract final class SystemCategories {
 
   /// Insurance: Vehicle, home, health, life and legal protection policies.
   static const insurance = Category.fromTrusted(
-    id: CategoryId.fromTrusted('cat-insurance'),
+    id: insuranceId,
     name: 'Assicurazioni',
     iconKey: 'health_and_safety',
     colorKey: 'rose',
@@ -27,7 +37,7 @@ abstract final class SystemCategories {
 
   /// Leases: Real estate rent, leases and long-term vehicle rentals.
   static const leases = Category.fromTrusted(
-    id: CategoryId.fromTrusted('cat-leases'),
+    id: leasesId,
     name: 'Canoni',
     iconKey: 'home',
     colorKey: 'amber',
@@ -35,7 +45,7 @@ abstract final class SystemCategories {
 
   /// Loans: Mortgages, personal loans and bank debt obligations.
   static const loans = Category.fromTrusted(
-    id: CategoryId.fromTrusted('cat-loans'),
+    id: loansId,
     name: 'Finanziamenti',
     iconKey: 'account_balance',
     colorKey: 'blue',
@@ -43,7 +53,7 @@ abstract final class SystemCategories {
 
   /// Installments: Split purchases and Buy Now Pay Later (BNPL) schemes.
   static const installments = Category.fromTrusted(
-    id: CategoryId.fromTrusted('cat-installments'),
+    id: installmentsId,
     name: 'Rateizzazioni',
     iconKey: 'shopping_bag',
     colorKey: 'purple',
@@ -51,7 +61,7 @@ abstract final class SystemCategories {
 
   /// Tuition & Care: Daycare, school fees, canteens and elder care / RSA.
   static const care = Category.fromTrusted(
-    id: CategoryId.fromTrusted('cat-care'),
+    id: careId,
     name: 'Rette',
     iconKey: 'school',
     colorKey: 'teal',
@@ -59,7 +69,7 @@ abstract final class SystemCategories {
 
   /// Taxes: Periodic government taxes, road tax, duties and professional fees.
   static const taxes = Category.fromTrusted(
-    id: CategoryId.fromTrusted('cat-taxes'),
+    id: taxesId,
     name: 'Tributi',
     iconKey: 'receipt_long',
     colorKey: 'slate',
@@ -67,7 +77,7 @@ abstract final class SystemCategories {
 
   /// Utilities: Electricity, gas, water, telecom, broadband and condo fees.
   static const utilities = Category.fromTrusted(
-    id: CategoryId.fromTrusted('cat-utilities'),
+    id: utilitiesId,
     name: 'Utenze',
     iconKey: 'bolt',
     colorKey: 'cyan',

@@ -1,6 +1,7 @@
+import 'dart:async';
+
 import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/features/expenses/application/expense_form_state.dart';
-import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -26,37 +27,14 @@ class ExpenseFormController extends _$ExpenseFormController {
       if (expense == null) {
         throw StateError('Expense not found for identifier: $expenseId');
       }
-
-      return ExpenseFormState(
-        expenseId: expenseId,
-        title: expense.title,
-        amountText: CurrencyFormatter.format(expense.amount, includeSymbol: false),
-        currency: expense.amount.currency,
-        recurrence: expense.recurrence,
-        primaryCategoryId: expense.primaryCategory,
-        secondaryCategoryIds: expense.secondaryCategories.toSet(),
-        startDate: expense.startDate,
-        endDate: expense.endDate,
-        notes: expense.notes,
-        isPaused: expense.isPaused,
-        availableCategories: categories,
-      );
+      return ExpenseFormState.fromExpense(expense: expense, categories: categories);
     }
 
-    final today = CalendarUtils.dateOnly(clock.now());
     final activeBudget = await budgetRepo.getCurrentBudget();
-    final currency = activeBudget?.monthlyLimit.currency ?? Currency.eur;
-
-    return ExpenseFormState(
-      expenseId: null,
-      title: '',
-      amountText: '',
-      currency: currency,
-      recurrence: Monthly(today.day),
-      primaryCategoryId: categories.isNotEmpty ? categories.first.id : null,
-      secondaryCategoryIds: const {},
-      startDate: today,
-      availableCategories: categories,
+    return ExpenseFormState.initial(
+      today: CalendarUtils.dateOnly(clock.now()),
+      currency: activeBudget?.monthlyLimit.currency ?? Currency.eur,
+      categories: categories,
     );
   }
 
@@ -67,11 +45,57 @@ class ExpenseFormController extends _$ExpenseFormController {
     state = AsyncData(current.copyWith(currency: currency));
   }
 
-  /// Updates the expense title.
+  /// Updates the expense title and refreshes smart categorization suggestions.
   void setTitle(String value) {
     final current = state.asData?.value;
     if (current == null) return;
     state = AsyncData(current.copyWith(title: value));
+    unawaited(_fetchSuggestions(value));
+  }
+
+  Future<void> _fetchSuggestions(String title) async {
+    if (!ref.mounted) return;
+    if (title.trim().length < 2) {
+      final current = state.asData?.value;
+      if (current != null && current.suggestions.isNotEmpty) {
+        state = AsyncData(current.copyWith(suggestions: const []));
+      }
+      return;
+    }
+
+    final categorizer = ref.read(smartCategorizerProvider);
+    final suggestions = await categorizer.suggest(title: title);
+    if (!ref.mounted) return;
+
+    final current = state.asData?.value;
+    if (current != null && current.title == title) {
+      state = AsyncData(current.copyWith(suggestions: suggestions));
+    }
+  }
+
+  /// Applies a smart categorization suggestion by aligning primary category
+  /// and assigning or creating the suggested secondary tag.
+  Future<void> applySuggestion(CategorySuggestion suggestion) async {
+    final current = state.asData?.value;
+    if (current == null) return;
+
+    setPrimaryCategory(suggestion.primaryCategoryId);
+
+    final existingTag = current.availableCategories
+        .where((c) => !c.isSystem && c.name.toLowerCase() == suggestion.suggestedTag.toLowerCase())
+        .firstOrNull;
+
+    if (existingTag != null) {
+      if (!current.secondaryCategoryIds.contains(existingTag.id)) {
+        toggleSecondaryCategory(existingTag.id);
+      }
+    } else {
+      await createAndSelectSecondaryCategory(
+        name: suggestion.suggestedTag,
+        iconKey: suggestion.iconKey,
+        colorKey: suggestion.colorKey,
+      );
+    }
   }
 
   /// Updates the raw amount text input.

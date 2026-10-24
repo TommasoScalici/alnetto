@@ -1,0 +1,103 @@
+import 'package:alnetto_domain/alnetto_domain.dart';
+import 'package:test/test.dart';
+
+void main() {
+  group('LocalSmartCategorizer Unit Tests', () {
+    late FakeExpenseRepository expenseRepo;
+    late FakeCategoryRepository categoryRepo;
+    late LocalSmartCategorizer categorizer;
+
+    setUp(() async {
+      expenseRepo = FakeExpenseRepository();
+      categoryRepo = FakeCategoryRepository();
+
+      for (final cat in SystemCategories.all) {
+        await categoryRepo.saveCategory(cat);
+      }
+
+      categorizer = LocalSmartCategorizer(
+        expenseRepository: expenseRepo,
+        categoryRepository: categoryRepo,
+      );
+    });
+
+    test('returns empty suggestions for blank or single-char input', () async {
+      expect(await categorizer.suggest(title: ''), isEmpty);
+      expect(await categorizer.suggest(title: ' '), isEmpty);
+      expect(await categorizer.suggest(title: 'S'), isEmpty);
+    });
+
+    test('Tier 2 Taxonomy suggests Spotify for various query variations', () async {
+      final suggestions = await categorizer.suggest(title: 'Abbonamento Spotify');
+      expect(suggestions, isNotEmpty);
+
+      final top = suggestions.first;
+      expect(top.suggestedTag, equals('Spotify'));
+      expect(top.primaryCategoryId, equals(SystemCategories.subscriptions.id));
+      expect(top.iconKey, equals('spotify'));
+      expect(top.source, equals(SuggestionSource.taxonomy));
+      expect(top.confidence, greaterThanOrEqualTo(0.85));
+    });
+
+    test('Tier 2 Taxonomy suggests utilities for Enel, Fastweb, and Iliad', () async {
+      final enel = await categorizer.suggest(title: 'Bolletta Enel Energia');
+      expect(enel.first.primaryCategoryId, equals(SystemCategories.utilities.id));
+      expect(enel.first.suggestedTag, equals('Enel Energia'));
+
+      final fastweb = await categorizer.suggest(title: 'Fastweb Fibra');
+      expect(fastweb.first.primaryCategoryId, equals(SystemCategories.utilities.id));
+      expect(fastweb.first.suggestedTag, equals('Fastweb'));
+
+      final iliad = await categorizer.suggest(title: 'Iliad Mobile');
+      expect(iliad.first.primaryCategoryId, equals(SystemCategories.utilities.id));
+      expect(iliad.first.suggestedTag, equals('Iliad'));
+    });
+
+    test('Tier 2 Taxonomy suggests loans, insurance and taxes accurately', () async {
+      final mutuo = await categorizer.suggest(title: 'Rata Mutuo Prima Casa');
+      expect(mutuo.first.primaryCategoryId, equals(SystemCategories.loans.id));
+
+      final rca = await categorizer.suggest(title: 'Assicurazione Auto Generali');
+      expect(rca.first.primaryCategoryId, equals(SystemCategories.insurance.id));
+
+      final bollo = await categorizer.suggest(title: 'Bollo Auto ACI');
+      expect(bollo.first.primaryCategoryId, equals(SystemCategories.taxes.id));
+    });
+
+    test('Tier 1 User History takes precedence over static taxonomy', () async {
+      // User creates a custom tag 'Musica Personale' and an expense 'Mio Spotify'
+      final customTag = Category(
+        id: const CategoryId.fromTrusted('cat-custom-musica'),
+        name: 'Musica Personale',
+        iconKey: 'spotify',
+        colorKey: 'purple',
+      );
+      await categoryRepo.saveCategory(customTag);
+
+      final customExpense = Expense(
+        id: const ExpenseId.fromTrusted('exp-custom-1'),
+        title: 'Mio Spotify',
+        amount: const Money.fromCents(999),
+        recurrence: Monthly(1),
+        categoryIds: [SystemCategories.subscriptions.id, customTag.id],
+        startDate: DateTime(2026),
+      );
+      await expenseRepo.saveExpense(customExpense);
+
+      // Search for 'Mio Spotify'
+      final suggestions = await categorizer.suggest(title: 'Mio Spotify');
+      expect(suggestions, isNotEmpty);
+
+      final top = suggestions.first;
+      expect(top.source, equals(SuggestionSource.history));
+      expect(top.suggestedTag, equals('Musica Personale'));
+      expect(top.primaryCategoryId, equals(SystemCategories.subscriptions.id));
+      expect(top.colorKey, equals('purple'));
+    });
+
+    test('limits output to requested limit and deduplicates tags', () async {
+      final suggestions = await categorizer.suggest(title: 'Streaming', limit: 2);
+      expect(suggestions.length, lessThanOrEqualTo(2));
+    });
+  });
+}

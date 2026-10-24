@@ -1203,6 +1203,12 @@ abstract class AppLocalizations {
   /// **'Tag e categorie secondarie (opzionali)'**
   String get expenseFormSecondaryCategoriesSectionTitle;
 
+  /// Etichetta sopra i chip di categorizzazione intelligente suggeriti per il titolo inserito
+  ///
+  /// In it, this message translates to:
+  /// **'Suggerimenti smart'**
+  String get expenseFormSmartSuggestionsLabel;
+
   /// Etichetta del selettore della data di inizio del contratto o spesa
   ///
   /// In it, this message translates to:

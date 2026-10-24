@@ -886,6 +886,10 @@
   "@expenseFormSecondaryCategoriesSectionTitle": {
     "description": "Header for secondary tags selection section"
   },
+  "expenseFormSmartSuggestionsLabel": "Smart suggestions",
+  "@expenseFormSmartSuggestionsLabel": {
+    "description": "Label above smart categorization suggestion chips for the entered expense title"
+  },
   "expenseFormStartDateLabel": "First charge date",
   "@expenseFormStartDateLabel": {
     "description": "Label for contract or expense start date picker"

@@ -886,6 +886,10 @@
   "@expenseFormSecondaryCategoriesSectionTitle": {
     "description": "Intestazione della sezione per selezionare tag e categorie secondarie"
   },
+  "expenseFormSmartSuggestionsLabel": "Suggerimenti smart",
+  "@expenseFormSmartSuggestionsLabel": {
+    "description": "Etichetta sopra i chip di categorizzazione intelligente suggeriti per il titolo inserito"
+  },
   "expenseFormStartDateLabel": "Data primo addebito",
   "@expenseFormStartDateLabel": {
     "description": "Etichetta del selettore della data di inizio del contratto o spesa"

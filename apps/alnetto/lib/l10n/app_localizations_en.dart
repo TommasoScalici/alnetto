@@ -643,6 +643,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expenseFormSecondaryCategoriesSectionTitle => 'Tags & secondary categories (optional)';
 
   @override
+  String get expenseFormSmartSuggestionsLabel => 'Smart suggestions';
+
+  @override
   String get expenseFormStartDateLabel => 'First charge date';
 
   @override

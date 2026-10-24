@@ -1,0 +1,138 @@
+import 'package:alnetto_domain/src/entities/system_categories.dart';
+import 'package:alnetto_domain/src/smart_categorization/semantic_taxonomy_entry.dart';
+
+/// Curated taxonomy entries for taxes, state duties and professional fees (Tributi).
+const List<SemanticTaxonomyEntry> taxesTaxonomy = [
+  // Vehicle Duties
+  SemanticTaxonomyEntry(
+    tag: 'Bollo Auto',
+    primaryCategoryId: SystemCategories.taxesId,
+    iconKey: 'receipt_long',
+    colorKey: 'slate',
+    keywords: [
+      'bollo auto',
+      'tassa automobilistica',
+      'bollo aci',
+      'tassa circolazione',
+      'superbollo',
+    ],
+  ),
+  SemanticTaxonomyEntry(
+    tag: 'Bollo Moto',
+    primaryCategoryId: SystemCategories.taxesId,
+    iconKey: 'receipt_long',
+    colorKey: 'slate',
+    keywords: ['bollo moto', 'tassa moto', 'bollo scooter'],
+  ),
+
+  // Property & Municipal Taxes
+  SemanticTaxonomyEntry(
+    tag: 'IMU',
+    primaryCategoryId: SystemCategories.taxesId,
+    iconKey: 'receipt_long',
+    colorKey: 'slate',
+    keywords: ['imu', 'acconto imu', 'saldo imu', 'imposta municipale unica', 'seconda casa imu'],
+  ),
+  SemanticTaxonomyEntry(
+    tag: 'TARI',
+    primaryCategoryId: SystemCategories.taxesId,
+    iconKey: 'receipt_long',
+    colorKey: 'slate',
+    keywords: ['tari', 'tassa rifiuti', 'tassa spazzatura', 'tassa nettezza urbana'],
+  ),
+  SemanticTaxonomyEntry(
+    tag: 'Canone RAI',
+    primaryCategoryId: SystemCategories.taxesId,
+    iconKey: 'receipt_long',
+    colorKey: 'blue',
+    keywords: ['canone rai', 'canone tv', 'abbonamento rai'],
+  ),
+  SemanticTaxonomyEntry(
+    tag: 'Passo Carrabile',
+    primaryCategoryId: SystemCategories.taxesId,
+    iconKey: 'receipt_long',
+    colorKey: 'slate',
+    keywords: ['passo carrabile', 'tosap', 'cosap', 'occupazione suolo pubblico'],
+  ),
+  SemanticTaxonomyEntry(
+    tag: 'Consorzio di Bonifica',
+    primaryCategoryId: SystemCategories.taxesId,
+    iconKey: 'receipt_long',
+    colorKey: 'teal',
+    keywords: ['consorzio bonifica', 'tributo bonifica', 'bonifica renana'],
+  ),
+
+  // Professional Registers & Chambers
+  SemanticTaxonomyEntry(
+    tag: 'Ordine Ingegneri',
+    primaryCategoryId: SystemCategories.taxesId,
+    iconKey: 'receipt_long',
+    colorKey: 'blue',
+    keywords: ['ordine ingegneri', 'quota ingegneri', 'albo ingegneri'],
+  ),
+  SemanticTaxonomyEntry(
+    tag: 'Ordine Medici',
+    primaryCategoryId: SystemCategories.taxesId,
+    iconKey: 'receipt_long',
+    colorKey: 'rose',
+    keywords: ['ordine medici', 'omceo', 'quota omceo', 'albo medici'],
+  ),
+  SemanticTaxonomyEntry(
+    tag: 'Ordine Avvocati',
+    primaryCategoryId: SystemCategories.taxesId,
+    iconKey: 'receipt_long',
+    colorKey: 'slate',
+    keywords: ['ordine avvocati', 'consiglio dell ordine', 'cassa forense', 'quota avvocati'],
+  ),
+  SemanticTaxonomyEntry(
+    tag: 'Ordine Commercialisti',
+    primaryCategoryId: SystemCategories.taxesId,
+    iconKey: 'receipt_long',
+    colorKey: 'amber',
+    keywords: ['commercialisti', 'odcec', 'ordine dottori commercialisti'],
+  ),
+  SemanticTaxonomyEntry(
+    tag: 'Ordine Architetti',
+    primaryCategoryId: SystemCategories.taxesId,
+    iconKey: 'receipt_long',
+    colorKey: 'purple',
+    keywords: ['ordine architetti', 'quota architetti', 'inarcassa'],
+  ),
+  SemanticTaxonomyEntry(
+    tag: 'Ordine Psicologi',
+    primaryCategoryId: SystemCategories.taxesId,
+    iconKey: 'receipt_long',
+    colorKey: 'teal',
+    keywords: ['ordine psicologi', 'enpap', 'quota psicologi'],
+  ),
+
+  // Social Security & Pension Contributions
+  SemanticTaxonomyEntry(
+    tag: 'INPS Gestione Separata',
+    primaryCategoryId: SystemCategories.taxesId,
+    iconKey: 'receipt_long',
+    colorKey: 'blue',
+    keywords: ['inps', 'gestione separata inps', 'contributi inps', 'acconto inps'],
+  ),
+  SemanticTaxonomyEntry(
+    tag: 'Enpam Contributi',
+    primaryCategoryId: SystemCategories.taxesId,
+    iconKey: 'receipt_long',
+    colorKey: 'rose',
+    keywords: ['enpam', 'quota a enpam', 'quota b enpam', 'contributi enpam'],
+  ),
+  SemanticTaxonomyEntry(
+    tag: 'F24 Imposte',
+    primaryCategoryId: SystemCategories.taxesId,
+    iconKey: 'receipt_long',
+    colorKey: 'slate',
+    keywords: ['f24', 'modello f24', 'f24 irpef', 'f24 iva', 'tasse f24'],
+  ),
+  SemanticTaxonomyEntry(
+    tag: 'Quota Sindacale',
+    primaryCategoryId: SystemCategories.taxesId,
+    iconKey: 'receipt_long',
+    colorKey: 'red',
+    keywords: ['sindacato', 'quota sindacale', 'cgil', 'cisl', 'uil'],
+  ),
+];

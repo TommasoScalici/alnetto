@@ -314,5 +314,31 @@ void main() {
       );
       expect(musicaChip.selected, isTrue);
     });
+
+    testWidgets('displays smart suggestions when typing title and applies on tap', (tester) async {
+      await tester.pumpAlNetto(store: store, clock: fakeClock, child: const ExpenseFormScreen());
+
+      final titleField = find.byKey(const Key('expense_form_title_text_field'));
+      await tester.ensureVisible(titleField);
+
+      // Initially no suggestions
+      expect(find.text('Suggerimenti smart'), findsNothing);
+
+      // Type 'Netflix'
+      await tester.enterText(titleField, 'Netflix');
+      await tester.pumpAndSettle();
+
+      // Suggestions strip appears with 'Netflix' chip
+      expect(find.text('Suggerimenti smart'), findsOneWidget);
+      final netflixChipFinder = find.byKey(const Key('smart_suggestion_chip_Netflix'));
+      expect(netflixChipFinder, findsOneWidget);
+
+      // Tap suggestion chip
+      await tester.tap(netflixChipFinder);
+      await tester.pumpAndSettle();
+
+      // Netflix tag is created and selected
+      expect(find.text('Netflix'), findsWidgets);
+    });
   });
 }

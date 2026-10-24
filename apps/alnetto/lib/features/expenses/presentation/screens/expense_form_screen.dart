@@ -7,8 +7,8 @@ import 'package:alnetto/features/expenses/application/expense_form_state.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/cadence_day_strip.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/duration_plan_section.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/expense_form_card.dart';
+import 'package:alnetto/features/expenses/presentation/widgets/expense_title_category_card.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/hero_amount_field.dart';
-import 'package:alnetto/features/expenses/presentation/widgets/system_category_grid.dart';
 import 'package:alnetto/features/settings/presentation/widgets/category_editor_dialog.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:flutter/material.dart';
@@ -153,34 +153,14 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
                         : null,
                   ),
                   const SizedBox(height: AppSpacing.xl),
-                  ExpenseFormCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        TextFormField(
-                          key: const Key('expense_form_title_text_field'),
-                          controller: _titleController,
-                          decoration: InputDecoration(
-                            labelText: l10n.expenseFormTitleLabel,
-                            hintText: l10n.expenseFormTitleHint,
-                            border: const OutlineInputBorder(),
-                          ),
-                          onChanged: notifier.setTitle,
-                          validator: (value) => (value == null || value.trim().isEmpty)
-                              ? l10n.expenseFormTitleRequired
-                              : null,
-                        ),
-                        const SizedBox(height: AppSpacing.md),
-                        SystemCategoryGrid(
-                          availableCategories: formState.availableCategories,
-                          primaryCategoryId: formState.primaryCategoryId,
-                          secondaryCategoryIds: formState.secondaryCategoryIds,
-                          onPrimaryCategoryChanged: notifier.setPrimaryCategory,
-                          onSecondaryCategoryToggled: notifier.toggleSecondaryCategory,
-                          onAddSecondaryTagPressed: () => _openNewCategoryDialog(context, notifier),
-                        ),
-                      ],
-                    ),
+                  ExpenseTitleCategoryCard(
+                    controller: _titleController,
+                    formState: formState,
+                    onTitleChanged: notifier.setTitle,
+                    onSuggestionSelected: notifier.applySuggestion,
+                    onPrimaryCategoryChanged: notifier.setPrimaryCategory,
+                    onSecondaryCategoryToggled: notifier.toggleSecondaryCategory,
+                    onAddSecondaryTagPressed: () => _openNewCategoryDialog(context, notifier),
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   ExpenseFormCard(

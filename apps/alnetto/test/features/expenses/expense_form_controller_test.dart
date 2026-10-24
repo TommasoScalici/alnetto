@@ -353,5 +353,34 @@ void main() {
       expect(state.availableCategories.any((c) => c.id == created.id), isTrue);
       expect(state.secondaryCategoryIds.contains(created.id), isTrue);
     });
+
+    test('fetches smart suggestions upon title update and applies suggestion', () async {
+      final container = createContainer();
+      final provider = expenseFormControllerProvider(null);
+      final sub = container.listen(provider, (_, _) {});
+      await container.read(provider.future);
+
+      // Title typing triggers suggestions
+      container.read(provider.notifier).setTitle('Spotify Premium');
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+
+      final state = container.read(provider).asData!.value;
+      expect(state.suggestions, isNotEmpty);
+      final suggestion = state.suggestions.first;
+      expect(suggestion.suggestedTag, equals('Spotify'));
+
+      // Apply suggestion
+      await container.read(provider.notifier).applySuggestion(suggestion);
+
+      final updatedState = container.read(provider).asData!.value;
+      expect(updatedState.primaryCategoryId, equals(SystemCategories.subscriptionsId));
+      expect(
+        updatedState.availableCategories.any(
+          (c) => c.name == 'Spotify' && updatedState.secondaryCategoryIds.contains(c.id),
+        ),
+        isTrue,
+      );
+      sub.close();
+    });
   });
 }

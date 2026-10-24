@@ -53,3 +53,12 @@ Stream<List<Expense>> expensesStream(Ref ref) {
 Stream<List<Category>> categoriesStream(Ref ref) {
   return ref.watch(categoryRepositoryProvider).watchCategories();
 }
+
+/// Provider exposing the [SmartCategorizer] engine.
+@Riverpod(keepAlive: true)
+SmartCategorizer smartCategorizer(Ref ref) {
+  return LocalSmartCategorizer(
+    expenseRepository: ref.watch(expenseRepositoryProvider),
+    categoryRepository: ref.watch(categoryRepositoryProvider),
+  );
+}
