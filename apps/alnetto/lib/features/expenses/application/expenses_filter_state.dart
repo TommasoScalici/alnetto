@@ -41,6 +41,14 @@ final class ExpensesFilterState {
       lifecycleFilter != ExpenseLifecycleFilter.all ||
       selectedCategoryId != null;
 
+  /// Number of active non-search filter criteria (lifecycle and category).
+  int get activeCriteriaCount {
+    var count = 0;
+    if (lifecycleFilter != ExpenseLifecycleFilter.all) count++;
+    if (selectedCategoryId != null) count++;
+    return count;
+  }
+
   /// Creates a copy of this state with the given fields replaced.
   ExpensesFilterState copyWith({
     String? searchQuery,

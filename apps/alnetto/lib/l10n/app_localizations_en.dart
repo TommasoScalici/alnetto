@@ -687,19 +687,48 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expensesFilterActive => 'Active';
 
   @override
+  String get expensesFilterActiveLabel => 'Active filters:';
+
+  @override
   String get expensesFilterAll => 'All';
 
   @override
   String get expensesFilterAllCategories => 'All categories';
 
   @override
+  String get expensesFilterApplyAction => 'Apply filters';
+
+  @override
+  String get expensesFilterButtonTooltip => 'Filter expenses';
+
+  @override
   String get expensesFilterEnded => 'Ended';
+
+  @override
+  String get expensesFilterNoSecondaryTags => 'No secondary tags created';
 
   @override
   String get expensesFilterPaused => 'Paused';
 
   @override
+  String get expensesFilterPrimarySectionTitle => 'Primary Categories';
+
+  @override
   String get expensesFilterReset => 'Reset';
+
+  @override
+  String get expensesFilterSecondarySectionTitle => 'Secondary tags';
+
+  @override
+  String get expensesFilterSheetTitle => 'Filters';
+
+  @override
+  String expensesFilterStatusPrefix(String status) {
+    return 'Status: $status';
+  }
+
+  @override
+  String get expensesFilterStatusSectionTitle => 'Status';
 
   @override
   String get expensesHeaderMonthlyTotal => 'Monthly total';

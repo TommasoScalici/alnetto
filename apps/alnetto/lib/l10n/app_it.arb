@@ -934,6 +934,10 @@
   "@expensesFilterActive": {
     "description": "Filtro chip per mostrare le spese attualmente attive o pianificate"
   },
+  "expensesFilterActiveLabel": "Filtri attivi:",
+  "@expensesFilterActiveLabel": {
+    "description": "Etichetta che precede i chip dei filtri attualmente attivi sotto la barra di ricerca"
+  },
   "expensesFilterAll": "Tutte",
   "@expensesFilterAll": {
     "description": "Filtro chip per mostrare tutte le spese senza distinzione di stato"
@@ -942,17 +946,55 @@
   "@expensesFilterAllCategories": {
     "description": "Chip per selezionare tutte le categorie senza filtro per categoria"
   },
+  "expensesFilterApplyAction": "Applica filtri",
+  "@expensesFilterApplyAction": {
+    "description": "Pulsante per applicare e chiudere il pannello dei filtri"
+  },
+  "expensesFilterButtonTooltip": "Filtra spese",
+  "@expensesFilterButtonTooltip": {
+    "description": "Tooltip del pulsante per aprire il pannello modale dei filtri nella barra di ricerca"
+  },
   "expensesFilterEnded": "Terminate",
   "@expensesFilterEnded": {
     "description": "Filtro chip per mostrare le spese contrattualmente concluse"
+  },
+  "expensesFilterNoSecondaryTags": "Nessun tag secondario creato",
+  "@expensesFilterNoSecondaryTags": {
+    "description": "Messaggio quando non ci sono tag secondari personalizzati creati"
   },
   "expensesFilterPaused": "In pausa",
   "@expensesFilterPaused": {
     "description": "Filtro chip per mostrare le spese temporaneamente sospese"
   },
+  "expensesFilterPrimarySectionTitle": "Categorie Principali",
+  "@expensesFilterPrimarySectionTitle": {
+    "description": "Titolo della sezione delle categorie principali di sistema nel pannello filtri"
+  },
   "expensesFilterReset": "Reimposta",
   "@expensesFilterReset": {
     "description": "Pulsante per azzerare i filtri di ricerca e categoria impostati"
+  },
+  "expensesFilterSecondarySectionTitle": "Tag secondari",
+  "@expensesFilterSecondarySectionTitle": {
+    "description": "Titolo della sezione dei tag secondari nel pannello filtri"
+  },
+  "expensesFilterSheetTitle": "Filtri",
+  "@expensesFilterSheetTitle": {
+    "description": "Titolo del foglio modale per impostare i filtri sulle spese"
+  },
+  "expensesFilterStatusPrefix": "Stato: {status}",
+  "@expensesFilterStatusPrefix": {
+    "description": "Prefisso per il chip dello stato del ciclo di vita",
+    "placeholders": {
+      "status": {
+        "type": "String",
+        "example": "In pausa"
+      }
+    }
+  },
+  "expensesFilterStatusSectionTitle": "Stato",
+  "@expensesFilterStatusSectionTitle": {
+    "description": "Titolo della sezione dello stato del ciclo di vita nel pannello filtri"
   },
   "expensesHeaderMonthlyTotal": "Totale mensile",
   "@expensesHeaderMonthlyTotal": {

@@ -184,5 +184,93 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.text('Affitto Casa'), findsOneWidget);
     });
+
+    testWidgets('opens filter bottom sheet and displays primary and secondary categories', (
+      tester,
+    ) async {
+      final populatedState = ExpensesListState(
+        allExpenses: [expAffitto, expNetflix],
+        filteredExpenses: [expAffitto, expNetflix],
+        categoriesById: {
+          SystemCategories.subscriptions.id: SystemCategories.subscriptions,
+          catCasa.id: catCasa,
+        },
+        filter: const ExpensesFilterState(),
+        totalFilteredMonthlyEquivalent: const Money.fromCents(66800),
+        now: DateTime(2026, 6, 15),
+      );
+
+      await tester.pumpAlNetto(
+        child: const ExpensesScreen(),
+        overrides: [
+          expensesListControllerProvider.overrideWith(
+            () => _FakeExpensesListController(Stream.value(populatedState)),
+          ),
+        ],
+      );
+      await tester.pumpAndSettle();
+
+      // No active filters row initially
+      expect(find.text('Filtri attivi:'), findsNothing);
+
+      // Tap filter button in SearchBar
+      final filterBtn = find.byKey(const Key('expense_filter_sheet_button'));
+      expect(filterBtn, findsOneWidget);
+      await tester.tap(filterBtn);
+      await tester.pumpAndSettle();
+
+      // Bottom sheet is visible
+      expect(find.text('Filtri'), findsOneWidget);
+      expect(find.text('Stato'), findsOneWidget);
+      expect(find.text('Categorie Principali'), findsOneWidget);
+      expect(find.text('Tag secondari'), findsOneWidget);
+
+      // Primary category Abbonamenti and custom tag Casa
+      expect(find.text('Abbonamenti'), findsOneWidget);
+      expect(find.text('Casa'), findsOneWidget);
+
+      // Tap 'Applica filtri'
+      await tester.tap(find.text('Applica filtri'));
+      await tester.pumpAndSettle();
+
+      // Bottom sheet dismissed
+      expect(find.text('Filtri'), findsNothing);
+    });
+
+    testWidgets('renders active filters row when criteria are selected and allows deletion', (
+      tester,
+    ) async {
+      final activeFilterState = ExpensesListState(
+        allExpenses: [expAffitto, expNetflix],
+        filteredExpenses: [expNetflix],
+        categoriesById: {catAbbonamenti.id: catAbbonamenti},
+        filter: ExpensesFilterState(
+          lifecycleFilter: ExpenseLifecycleFilter.paused,
+          selectedCategoryId: catAbbonamenti.id,
+        ),
+        totalFilteredMonthlyEquivalent: const Money.fromCents(1800),
+        now: DateTime(2026, 6, 15),
+      );
+
+      await tester.pumpAlNetto(
+        child: const ExpensesScreen(),
+        overrides: [
+          expensesListControllerProvider.overrideWith(
+            () => _FakeExpensesListController(Stream.value(activeFilterState)),
+          ),
+        ],
+      );
+      await tester.pumpAndSettle();
+
+      // Active filters row is rendered
+      expect(find.text('Filtri attivi:'), findsOneWidget);
+      expect(find.byKey(const Key('active_filter_chip_lifecycle')), findsOneWidget);
+      expect(find.text('Stato: In pausa'), findsOneWidget);
+      expect(
+        find.byKey(Key('active_filter_chip_category_${catAbbonamenti.id.value}')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('active_filter_chip_reset')), findsOneWidget);
+    });
   });
 }

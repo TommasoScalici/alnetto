@@ -934,6 +934,10 @@
   "@expensesFilterActive": {
     "description": "Filter chip to display active and scheduled recurring expenses"
   },
+  "expensesFilterActiveLabel": "Active filters:",
+  "@expensesFilterActiveLabel": {
+    "description": "Label preceding active filter chips below search bar"
+  },
   "expensesFilterAll": "All",
   "@expensesFilterAll": {
     "description": "Filter chip to display all expenses regardless of status"
@@ -942,17 +946,55 @@
   "@expensesFilterAllCategories": {
     "description": "Chip to select all categories without category filtering"
   },
+  "expensesFilterApplyAction": "Apply filters",
+  "@expensesFilterApplyAction": {
+    "description": "Button to apply and close filter bottom sheet"
+  },
+  "expensesFilterButtonTooltip": "Filter expenses",
+  "@expensesFilterButtonTooltip": {
+    "description": "Tooltip of filter button in search bar"
+  },
   "expensesFilterEnded": "Ended",
   "@expensesFilterEnded": {
     "description": "Filter chip to display completed expenses with expired contracts"
+  },
+  "expensesFilterNoSecondaryTags": "No secondary tags created",
+  "@expensesFilterNoSecondaryTags": {
+    "description": "Message when no custom secondary tags exist"
   },
   "expensesFilterPaused": "Paused",
   "@expensesFilterPaused": {
     "description": "Filter chip to display temporarily suspended expenses"
   },
+  "expensesFilterPrimarySectionTitle": "Primary Categories",
+  "@expensesFilterPrimarySectionTitle": {
+    "description": "Header of system primary categories section in filter sheet"
+  },
   "expensesFilterReset": "Reset",
   "@expensesFilterReset": {
     "description": "Action button to clear all active search and category filters"
+  },
+  "expensesFilterSecondarySectionTitle": "Secondary tags",
+  "@expensesFilterSecondarySectionTitle": {
+    "description": "Header of secondary tags section in filter sheet"
+  },
+  "expensesFilterSheetTitle": "Filters",
+  "@expensesFilterSheetTitle": {
+    "description": "Title of modal bottom sheet for expense filters"
+  },
+  "expensesFilterStatusPrefix": "Status: {status}",
+  "@expensesFilterStatusPrefix": {
+    "description": "Prefix for lifecycle status chip",
+    "placeholders": {
+      "status": {
+        "type": "String",
+        "example": "Paused"
+      }
+    }
+  },
+  "expensesFilterStatusSectionTitle": "Status",
+  "@expensesFilterStatusSectionTitle": {
+    "description": "Header of lifecycle status section in filter sheet"
   },
   "expensesHeaderMonthlyTotal": "Monthly total",
   "@expensesHeaderMonthlyTotal": {
