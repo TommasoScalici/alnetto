@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/app/router/app_routes.dart';
 import 'package:alnetto/features/expenses/application/expense_form_controller.dart';
@@ -7,6 +9,7 @@ import 'package:alnetto/features/expenses/presentation/widgets/duration_plan_sec
 import 'package:alnetto/features/expenses/presentation/widgets/expense_form_card.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/hero_amount_field.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/system_category_grid.dart';
+import 'package:alnetto/features/settings/presentation/widgets/category_editor_dialog.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -55,6 +58,26 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
       _amountController.text = formState.amountText;
       _notesController.text = formState.notes ?? '';
     }
+  }
+
+  void _onAmountChanged(String val, ExpenseFormController notifier) {
+    notifier.setAmountText(val);
+    if (_showValidationErrors) setState(() => _showValidationErrors = false);
+  }
+
+  Future<void> _openNewCategoryDialog(BuildContext context, ExpenseFormController notifier) async {
+    await CategoryEditorDialog.show(
+      context,
+      onSave: ({required colorKey, required iconKey, required name}) {
+        unawaited(
+          notifier.createAndSelectSecondaryCategory(
+            name: name,
+            iconKey: iconKey,
+            colorKey: colorKey,
+          ),
+        );
+      },
+    );
   }
 
   Future<void> _submit(ExpenseFormController notifier, ExpenseFormState? formState) async {
@@ -116,18 +139,10 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
                   HeroAmountField(
                     controller: _amountController,
                     currency: formState.currency,
-                    onChanged: (val) {
-                      notifier.setAmountText(val);
-                      if (_showValidationErrors) {
-                        setState(() => _showValidationErrors = false);
-                      }
-                    },
+                    onChanged: (val) => _onAmountChanged(val, notifier),
                     onPresetSelected: (val) {
                       _amountController.text = val;
-                      notifier.setAmountText(val);
-                      if (_showValidationErrors) {
-                        setState(() => _showValidationErrors = false);
-                      }
+                      _onAmountChanged(val, notifier);
                     },
                     errorText:
                         ((_showValidationErrors || formState.amountText.isNotEmpty) &&
@@ -162,6 +177,7 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
                           secondaryCategoryIds: formState.secondaryCategoryIds,
                           onPrimaryCategoryChanged: notifier.setPrimaryCategory,
                           onSecondaryCategoryToggled: notifier.toggleSecondaryCategory,
+                          onAddSecondaryTagPressed: () => _openNewCategoryDialog(context, notifier),
                         ),
                       ],
                     ),

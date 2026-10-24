@@ -927,6 +927,12 @@ abstract class AppLocalizations {
   /// **'Periodo di validità contrattuale'**
   String get expenseDetailValidityPeriodLabel;
 
+  /// Pulsante per creare al volo un nuovo tag o categoria secondaria nel form spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Nuovo tag'**
+  String get expenseFormAddSecondaryTagAction;
+
   /// Testo di esempio nel campo di input importo della spesa
   ///
   /// In it, this message translates to:
@@ -1094,6 +1100,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Seleziona una categoria principale'**
   String get expenseFormNoCategorySelected;
+
+  /// Messaggio informativo visualizzato nel form spesa quando non ci sono ancora categorie secondarie personalizzate
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun tag secondario creato. Aggiungine uno per organizzare meglio le tue spese.'**
+  String get expenseFormNoSecondaryTagsHint;
 
   /// Placeholder per il campo note e clausole contrattuali
   ///

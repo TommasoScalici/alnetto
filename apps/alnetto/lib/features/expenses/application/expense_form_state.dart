@@ -136,6 +136,13 @@ final class ExpenseFormState {
   List<Category> get selectedSecondaryCategories =>
       availableCategories.where((c) => secondaryCategoryIds.contains(c.id)).toList(growable: false);
 
+  /// Recalculates the termination date if this form has a defined installment plan.
+  DateTime? recalculateEndDate({required Recurrence recurrence, required DateTime startDate}) {
+    return endDate != null && totalInstallments != null
+        ? recurrence.calculateEndDate(startDate: startDate, installments: totalInstallments!)
+        : endDate;
+  }
+
   /// Creates a copy with selectively updated fields.
   ExpenseFormState copyWith({
     Object? expenseId = _sentinel,

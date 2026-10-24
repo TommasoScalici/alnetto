@@ -696,6 +696,10 @@
   "@expenseDetailValidityPeriodLabel": {
     "description": "Label for the date span between contract start and end"
   },
+  "expenseFormAddSecondaryTagAction": "New tag",
+  "@expenseFormAddSecondaryTagAction": {
+    "description": "Action button to quickly create a new tag or secondary category in the expense form"
+  },
   "expenseFormAmountHint": "€0.00",
   "@expenseFormAmountHint": {
     "description": "Example placeholder for expense amount input field"
@@ -813,6 +817,10 @@
   "expenseFormNoCategorySelected": "Select a primary category",
   "@expenseFormNoCategorySelected": {
     "description": "Error message when no primary category is selected"
+  },
+  "expenseFormNoSecondaryTagsHint": "No secondary tags created yet. Add one to better organize your expenses.",
+  "@expenseFormNoSecondaryTagsHint": {
+    "description": "Informational hint in the expense form when there are no custom secondary categories yet"
   },
   "expenseFormNotesHint": "E.g. Customer ID, IBAN, contractual conditions...",
   "@expenseFormNotesHint": {

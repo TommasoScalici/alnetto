@@ -696,6 +696,10 @@
   "@expenseDetailValidityPeriodLabel": {
     "description": "Etichetta per l'intervallo temporale tra data inizio e data fine della spesa"
   },
+  "expenseFormAddSecondaryTagAction": "Nuovo tag",
+  "@expenseFormAddSecondaryTagAction": {
+    "description": "Pulsante per creare al volo un nuovo tag o categoria secondaria nel form spesa"
+  },
   "expenseFormAmountHint": "0,00 €",
   "@expenseFormAmountHint": {
     "description": "Testo di esempio nel campo di input importo della spesa"
@@ -813,6 +817,10 @@
   "expenseFormNoCategorySelected": "Seleziona una categoria principale",
   "@expenseFormNoCategorySelected": {
     "description": "Messaggio di errore quando nessuna categoria principale è selezionata"
+  },
+  "expenseFormNoSecondaryTagsHint": "Nessun tag secondario creato. Aggiungine uno per organizzare meglio le tue spese.",
+  "@expenseFormNoSecondaryTagsHint": {
+    "description": "Messaggio informativo visualizzato nel form spesa quando non ci sono ancora categorie secondarie personalizzate"
   },
   "expenseFormNotesHint": "Es. Codice cliente, IBAN, condizioni contrattuali...",
   "@expenseFormNotesHint": {

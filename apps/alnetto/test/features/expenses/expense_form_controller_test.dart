@@ -328,5 +328,30 @@ void main() {
       expect(state.totalInstallments, equals(12));
       expect(state.endDate, isNot(equals(originalEndDate)));
     });
+
+    test('creates custom secondary category, refreshes categories, and selects it', () async {
+      final container = createContainer();
+      final provider = expenseFormControllerProvider(null);
+      await container.read(provider.future);
+
+      final notifier = container.read(provider.notifier);
+      final initialCategoriesCount = container
+          .read(provider)
+          .asData!
+          .value
+          .availableCategories
+          .length;
+
+      final created = await notifier.createAndSelectSecondaryCategory(
+        name: 'Spotify',
+        iconKey: 'spotify',
+        colorKey: 'emerald',
+      );
+
+      final state = container.read(provider).asData!.value;
+      expect(state.availableCategories.length, equals(initialCategoriesCount + 1));
+      expect(state.availableCategories.any((c) => c.id == created.id), isTrue);
+      expect(state.secondaryCategoryIds.contains(created.id), isTrue);
+    });
   });
 }

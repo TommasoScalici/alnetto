@@ -495,6 +495,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expenseDetailValidityPeriodLabel => 'Contract validity period';
 
   @override
+  String get expenseFormAddSecondaryTagAction => 'New tag';
+
+  @override
   String get expenseFormAmountHint => '€0.00';
 
   @override
@@ -586,6 +589,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get expenseFormNoCategorySelected => 'Select a primary category';
+
+  @override
+  String get expenseFormNoSecondaryTagsHint =>
+      'No secondary tags created yet. Add one to better organize your expenses.';
 
   @override
   String get expenseFormNotesHint => 'E.g. Customer ID, IBAN, contractual conditions...';

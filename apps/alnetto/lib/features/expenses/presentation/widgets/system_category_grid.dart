@@ -13,6 +13,7 @@ class SystemCategoryGrid extends StatelessWidget {
     required this.secondaryCategoryIds,
     required this.onPrimaryCategoryChanged,
     required this.onSecondaryCategoryToggled,
+    this.onAddSecondaryTagPressed,
     super.key,
   });
 
@@ -30,6 +31,9 @@ class SystemCategoryGrid extends StatelessWidget {
 
   /// Callback when a secondary category tag is toggled.
   final ValueChanged<CategoryId> onSecondaryCategoryToggled;
+
+  /// Optional callback when the user taps to create a new secondary category tag inline.
+  final VoidCallback? onAddSecondaryTagPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -125,31 +129,43 @@ class SystemCategoryGrid extends StatelessWidget {
             );
           },
         ),
-        if (customCategories.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.md),
+        Text(
+          l10n.expenseFormSecondaryCategoriesSectionTitle,
+          style: textTheme.labelMedium?.copyWith(
+            fontWeight: FontWeight.w600,
+            color: colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        if (customCategories.isEmpty) ...[
           Text(
-            l10n.expenseFormSecondaryCategoriesSectionTitle,
-            style: textTheme.labelMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-              color: colorScheme.onSurfaceVariant,
-            ),
+            l10n.expenseFormNoSecondaryTagsHint,
+            style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: AppSpacing.xs),
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.xs,
-            children: [
-              for (final cat in customCategories) ...[
-                FilterChip(
-                  key: Key('secondary_category_${cat.id.value}'),
-                  label: Text(cat.name),
-                  selected: secondaryCategoryIds.contains(cat.id),
-                  onSelected: (_) => onSecondaryCategoryToggled(cat.id),
-                ),
-              ],
-            ],
-          ),
         ],
+        Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.xs,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            if (onAddSecondaryTagPressed != null)
+              ActionChip(
+                key: const Key('add_secondary_tag_chip'),
+                avatar: const Icon(Icons.add_rounded, size: AppSpacing.iconSm),
+                label: Text(l10n.expenseFormAddSecondaryTagAction),
+                onPressed: onAddSecondaryTagPressed,
+              ),
+            for (final cat in customCategories)
+              FilterChip(
+                key: Key('secondary_category_${cat.id.value}'),
+                label: Text(cat.name),
+                selected: secondaryCategoryIds.contains(cat.id),
+                onSelected: (_) => onSecondaryCategoryToggled(cat.id),
+              ),
+          ],
+        ),
       ],
     );
   }
