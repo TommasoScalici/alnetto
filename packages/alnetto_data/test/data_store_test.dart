@@ -11,11 +11,13 @@ void main() {
       expect(store.categories, isA<CategoryRepository>());
       expect(store.budgets, isA<BudgetRepository>());
       expect(store.expenses, isA<ExpenseRepository>());
+      expect(store.userProfiles, isA<UserProfileRepository>());
 
       // Test basic operations across exposed repositories
       expect(await store.categories.getCategories(), isEmpty);
       expect(await store.budgets.getCurrentBudget(), isNull);
       expect(await store.expenses.getExpenses(), isEmpty);
+      expect(await store.userProfiles.getProfile(), isNull);
 
       final category = Category(
         id: const CategoryId.fromTrusted('cat-store-test'),

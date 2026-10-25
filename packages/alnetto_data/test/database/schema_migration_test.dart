@@ -26,12 +26,28 @@ void main() {
       await db.close();
     });
 
-    test('AppDatabase matches dumped schema v1 and satisfies PRAGMA integrity_check', () async {
+    test('migration from v1 to v2 creates user_profiles table cleanly', () async {
+      final connection = await verifier.startAt(1);
+      final db = AppDatabase(connection);
+
+      await verifier.migrateAndValidate(db, 2);
+
+      final tables = await db
+          .customSelect(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name='user_profiles';",
+          )
+          .get();
+      expect(tables, hasLength(1));
+
+      await db.close();
+    });
+
+    test('AppDatabase matches dumped schema v2 and satisfies PRAGMA integrity_check', () async {
       final db = AppDatabase(NativeDatabase.memory());
       addTearDown(db.close);
 
-      // Verify that code-defined AppDatabase creates exact schema matching v1 snapshot
-      await verifier.migrateAndValidate(db, 1);
+      // Verify that code-defined AppDatabase creates exact schema matching v2 snapshot
+      await verifier.migrateAndValidate(db, 2);
 
       // Verify PRAGMA foreign_keys = ON
       final fkPragma = await db.customSelect('PRAGMA foreign_keys;').getSingle();
@@ -48,7 +64,7 @@ void main() {
     });
 
     test('GeneratedHelper reports valid schema versions', () {
-      expect(GeneratedHelper.versions, equals([1]));
+      expect(GeneratedHelper.versions, equals([1, 2]));
     });
   });
 }

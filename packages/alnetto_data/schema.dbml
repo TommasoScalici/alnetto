@@ -93,6 +93,23 @@ Table budgets {
 }
 
 // ----------------------------------------------------------------------------
+// User Profiles
+// ----------------------------------------------------------------------------
+Table user_profiles {
+  id text [pk, note: 'UUID v4 for local guest or Google UID']
+  email text [null, note: 'Verified Google account email, null for guest']
+  display_name text [null, note: 'User display name']
+  photo_url text [null, note: 'Avatar URL']
+  is_guest integer [not null, default: 1, note: 'Boolean flag: 1 (guest) or 0 (linked account). CHECK(is_guest IN (0,1))']
+  tier text [not null, default: "'free'", note: 'Subscription tier: free | pro']
+  theme_mode text [not null, default: "'system'", note: 'Theme preference: system | light | dark']
+  cloud_sync_enabled integer [not null, default: 0, note: 'Boolean flag: 0 (disabled) or 1 (enabled). CHECK(cloud_sync_enabled IN (0,1))']
+  last_synced_at text [null, note: 'RFC 3339 timestamp of last successful sync']
+  created_at text [not null, note: 'ISO-8601 timestamp']
+  updated_at text [not null, note: 'ISO-8601 timestamp']
+}
+
+// ----------------------------------------------------------------------------
 // Foreign Key Relationships Documentation
 // ----------------------------------------------------------------------------
 Ref: expense_categories.expense_id > expenses.id [delete: cascade]
