@@ -6,6 +6,7 @@ import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_insigh
 import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_month_capsule.dart';
 import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_summary_card.dart';
 import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_upcoming_list.dart';
+import 'package:alnetto/features/profile/presentation/widgets/alnetto_top_app_bar_actions.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,7 +22,7 @@ class DashboardScreen extends ConsumerWidget {
     final dashboardAsync = ref.watch(dashboardControllerProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.navDashboard)),
+      appBar: AppBar(title: Text(l10n.navDashboard), actions: const [AlNettoTopAppBarActions()]),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => const NewExpenseRoute().go(context),
         icon: const Icon(Icons.add),

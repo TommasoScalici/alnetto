@@ -435,6 +435,12 @@ abstract class AppLocalizations {
   /// **'Annulla'**
   String get commonCancel;
 
+  /// Etichetta generica per chiudere un foglio modale o una vista
+  ///
+  /// In it, this message translates to:
+  /// **'Chiudi'**
+  String get commonClose;
+
   /// Pulsante per creare la prima spesa dallo stato vuoto
   ///
   /// In it, this message translates to:
@@ -1586,6 +1592,222 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Pagina non trovata'**
   String get notFoundTitle;
+
+  /// Voce di menu per visualizzare i dettagli di versione dell'applicazione
+  ///
+  /// In it, this message translates to:
+  /// **'Informazioni sull\'app'**
+  String get profileAppInfo;
+
+  /// Etichetta della versione dell'app nel profilo
+  ///
+  /// In it, this message translates to:
+  /// **'Versione {version}'**
+  String profileAppVersion(String version);
+
+  /// Voce di menu per accedere alle funzioni di esportazione e importazione dati
+  ///
+  /// In it, this message translates to:
+  /// **'Backup e ripristino dati'**
+  String get profileBackupAndRestore;
+
+  /// Azione distruttiva per cancellare tutti i dati e il profilo
+  ///
+  /// In it, this message translates to:
+  /// **'Elimina Account e Dati'**
+  String get profileDeleteAccount;
+
+  /// Pulsante di conferma per l'eliminazione definitiva dell'account
+  ///
+  /// In it, this message translates to:
+  /// **'Elimina tutto definitivamente'**
+  String get profileDeleteDialogConfirm;
+
+  /// Descrizione dei rischi e conseguenze dell'eliminazione account
+  ///
+  /// In it, this message translates to:
+  /// **'Questa operazione è irreversibile. Tutte le spese, categorie e configurazioni verranno eliminate permanentemente da questo dispositivo e dal Cloud.'**
+  String get profileDeleteDialogDescription;
+
+  /// Titolo del dialogo di conferma per l'eliminazione definitiva dell'account
+  ///
+  /// In it, this message translates to:
+  /// **'Eliminare l\'account e tutti i dati?'**
+  String get profileDeleteDialogTitle;
+
+  /// Etichetta del badge di stato per l'account sincronizzato con Google
+  ///
+  /// In it, this message translates to:
+  /// **'Account Google'**
+  String get profileGoogleBadge;
+
+  /// Etichetta del badge di stato per la sessione locale offline
+  ///
+  /// In it, this message translates to:
+  /// **'Ospite locale'**
+  String get profileGuestBadge;
+
+  /// Nome visualizzato predefinito per l'utente in modalità ospite locale
+  ///
+  /// In it, this message translates to:
+  /// **'Ospite'**
+  String get profileGuestName;
+
+  /// Pulsante per collegare un account Google alla sessione ospite
+  ///
+  /// In it, this message translates to:
+  /// **'Collega account Google'**
+  String get profileLinkGoogle;
+
+  /// Sottotitolo per utente guest che conferma il salvataggio locale dei dati
+  ///
+  /// In it, this message translates to:
+  /// **'Dati salvati in locale su questo dispositivo'**
+  String get profileLocalStorageSubtitle;
+
+  /// Titolo della voce AlNetto PRO nel bottom sheet del profilo
+  ///
+  /// In it, this message translates to:
+  /// **'AlNetto PRO'**
+  String get profileProTitle;
+
+  /// Voce di menu per recensire e votare l'applicazione su Google Play Store
+  ///
+  /// In it, this message translates to:
+  /// **'Valuta sul Play Store'**
+  String get profileRateApp;
+
+  /// Intestazione della sezione gestione account nel bottom sheet del profilo
+  ///
+  /// In it, this message translates to:
+  /// **'GESTIONE ACCOUNT'**
+  String get profileSectionAccount;
+
+  /// Intestazione della sezione dati e abbonamento nel bottom sheet del profilo
+  ///
+  /// In it, this message translates to:
+  /// **'DATI E FUNZIONI'**
+  String get profileSectionDataAndFeatures;
+
+  /// Intestazione della sezione note legali nel bottom sheet del profilo
+  ///
+  /// In it, this message translates to:
+  /// **'INFORMAZIONI LEGALI'**
+  String get profileSectionLegal;
+
+  /// Pulsante per disconnettere l'account Google dal dispositivo
+  ///
+  /// In it, this message translates to:
+  /// **'Esci'**
+  String get profileSignOut;
+
+  /// Pulsante di conferma per scollegare l'account
+  ///
+  /// In it, this message translates to:
+  /// **'Scollega'**
+  String get profileSignOutDialogConfirm;
+
+  /// Descrizione rassicurante che garantisce l'assenza di perdita di dati locali al logout
+  ///
+  /// In it, this message translates to:
+  /// **'I tuoi dati locali rimarranno intatti su questo dispositivo. La sincronizzazione Cloud verrà disattivata finché non effettuerai nuovamente l\'accesso.'**
+  String get profileSignOutDialogDescription;
+
+  /// Titolo del dialogo di conferma per scollegare Google
+  ///
+  /// In it, this message translates to:
+  /// **'Scollegare l\'account Google?'**
+  String get profileSignOutDialogTitle;
+
+  /// Descrizione dell'azione di disconnessione
+  ///
+  /// In it, this message translates to:
+  /// **'Scollega il profilo Google da questo dispositivo'**
+  String get profileSignOutSubtitle;
+
+  /// Stato di sincronizzazione cloud attiva con conteggio spese
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{Sincronizzazione attiva • 1 spesa salvata} other{Sincronizzazione attiva • {count} spese salvate}}'**
+  String profileSyncActiveCount(int count);
+
+  /// Stato di sincronizzazione disattivata con indicazione salvataggio solo locale
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{Sincronizzazione disattivata • 1 spesa in locale} other{Sincronizzazione disattivata • {count} spese in locale}}'**
+  String profileSyncDisabledCount(int count);
+
+  /// Messaggio di notifica quando il Cloud Sync viene disabilitato
+  ///
+  /// In it, this message translates to:
+  /// **'Sincronizzazione Cloud disattivata. I dati locali sono al sicuro.'**
+  String get profileSyncDisabledSnackbar;
+
+  /// Messaggio di notifica quando il Cloud Sync viene abilitato
+  ///
+  /// In it, this message translates to:
+  /// **'Sincronizzazione Cloud attivata'**
+  String get profileSyncEnabledSnackbar;
+
+  /// Testo mostrato mentre la sincronizzazione con il Cloud è attiva
+  ///
+  /// In it, this message translates to:
+  /// **'Sincronizzazione in corso...'**
+  String get profileSyncInProgress;
+
+  /// Titolo dello switch per abilitare o disabilitare il Cloud Sync
+  ///
+  /// In it, this message translates to:
+  /// **'Sincronizzazione Cloud'**
+  String get profileSyncToggle;
+
+  /// Descrizione rassicurante dello switch di sincronizzazione Cloud
+  ///
+  /// In it, this message translates to:
+  /// **'Salva e proteggi i tuoi dati su Google Cloud senza alcun rischio di perdita'**
+  String get profileSyncToggleSubtitle;
+
+  /// Voce di menu per consultare i termini di servizio e informativa sulla privacy
+  ///
+  /// In it, this message translates to:
+  /// **'Termini di servizio e Privacy Policy'**
+  String get profileTermsAndPrivacy;
+
+  /// Etichetta per il piano gratuito
+  ///
+  /// In it, this message translates to:
+  /// **'Piano Free'**
+  String get profileTierFree;
+
+  /// Etichetta per il piano PRO a pagamento
+  ///
+  /// In it, this message translates to:
+  /// **'Piano PRO attivo'**
+  String get profileTierPro;
+
+  /// Titolo della schermata modale del profilo e delle impostazioni
+  ///
+  /// In it, this message translates to:
+  /// **'Profilo e impostazioni'**
+  String get profileTitle;
+
+  /// Tooltip per l'avatar del profilo nell'App Bar
+  ///
+  /// In it, this message translates to:
+  /// **'Apri profilo e impostazioni'**
+  String get profileTopBarAvatarTooltip;
+
+  /// Tooltip per l'icona di sincronizzazione nell'App Bar
+  ///
+  /// In it, this message translates to:
+  /// **'Stato sincronizzazione Cloud'**
+  String get profileTopBarSyncTooltip;
+
+  /// Tooltip per l'icona del tema nell'App Bar
+  ///
+  /// In it, this message translates to:
+  /// **'Cambia tema (Chiaro/Scuro)'**
+  String get profileTopBarThemeTooltip;
 
   /// Pulsante per collegare l'account Google e sincronizzare i dati su cloud
   ///

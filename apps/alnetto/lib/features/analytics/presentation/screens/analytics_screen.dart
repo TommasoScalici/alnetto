@@ -4,6 +4,7 @@ import 'package:alnetto/features/analytics/application/analytics_controller.dart
 import 'package:alnetto/features/analytics/application/analytics_state.dart';
 import 'package:alnetto/features/analytics/presentation/widgets/analytics_overview_card.dart';
 import 'package:alnetto/features/analytics/presentation/widgets/category_breakdown_tile.dart';
+import 'package:alnetto/features/profile/presentation/widgets/alnetto_top_app_bar_actions.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,7 +20,7 @@ class AnalyticsScreen extends ConsumerWidget {
     final asyncState = ref.watch(analyticsControllerProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.analyticsTitle)),
+      appBar: AppBar(title: Text(l10n.analyticsTitle), actions: const [AlNettoTopAppBarActions()]),
       body: asyncState.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (err, _) => Center(child: Text(err.toString())),

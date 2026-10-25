@@ -53,6 +53,24 @@ Future<void> ensureDefaultCategoriesSeeded(
   }
 }
 
+/// Seeds a default guest [UserProfile] into [repository] if missing.
+///
+/// Ensures an offline-first guest profile is always present upon initial launch.
+Future<UserProfile> ensureDefaultProfileSeeded(
+  UserProfileRepository repository, {
+  Clock clock = const SystemClock(),
+}) async {
+  final existing = await repository.getProfile();
+  if (existing != null) {
+    return existing;
+  }
+
+  final now = clock.now();
+  final guestProfile = UserProfile.guest(id: UserProfileId.generate(clock), now: now);
+  await repository.saveProfile(guestProfile);
+  return guestProfile;
+}
+
 Future<void> _configureAppCheck() async {
   await FirebaseAppCheck.instance.activate(
     providerAndroid: kDebugMode

@@ -205,6 +205,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get commonCancel => 'Annulla';
 
   @override
+  String get commonClose => 'Chiudi';
+
+  @override
   String get dashboardAddFirstExpenseAction => 'Aggiungi prima spesa';
 
   @override
@@ -888,6 +891,136 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get notFoundTitle => 'Pagina non trovata';
+
+  @override
+  String get profileAppInfo => 'Informazioni sull\'app';
+
+  @override
+  String profileAppVersion(String version) {
+    return 'Versione $version';
+  }
+
+  @override
+  String get profileBackupAndRestore => 'Backup e ripristino dati';
+
+  @override
+  String get profileDeleteAccount => 'Elimina Account e Dati';
+
+  @override
+  String get profileDeleteDialogConfirm => 'Elimina tutto definitivamente';
+
+  @override
+  String get profileDeleteDialogDescription =>
+      'Questa operazione è irreversibile. Tutte le spese, categorie e configurazioni verranno eliminate permanentemente da questo dispositivo e dal Cloud.';
+
+  @override
+  String get profileDeleteDialogTitle => 'Eliminare l\'account e tutti i dati?';
+
+  @override
+  String get profileGoogleBadge => 'Account Google';
+
+  @override
+  String get profileGuestBadge => 'Ospite locale';
+
+  @override
+  String get profileGuestName => 'Ospite';
+
+  @override
+  String get profileLinkGoogle => 'Collega account Google';
+
+  @override
+  String get profileLocalStorageSubtitle => 'Dati salvati in locale su questo dispositivo';
+
+  @override
+  String get profileProTitle => 'AlNetto PRO';
+
+  @override
+  String get profileRateApp => 'Valuta sul Play Store';
+
+  @override
+  String get profileSectionAccount => 'GESTIONE ACCOUNT';
+
+  @override
+  String get profileSectionDataAndFeatures => 'DATI E FUNZIONI';
+
+  @override
+  String get profileSectionLegal => 'INFORMAZIONI LEGALI';
+
+  @override
+  String get profileSignOut => 'Esci';
+
+  @override
+  String get profileSignOutDialogConfirm => 'Scollega';
+
+  @override
+  String get profileSignOutDialogDescription =>
+      'I tuoi dati locali rimarranno intatti su questo dispositivo. La sincronizzazione Cloud verrà disattivata finché non effettuerai nuovamente l\'accesso.';
+
+  @override
+  String get profileSignOutDialogTitle => 'Scollegare l\'account Google?';
+
+  @override
+  String get profileSignOutSubtitle => 'Scollega il profilo Google da questo dispositivo';
+
+  @override
+  String profileSyncActiveCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sincronizzazione attiva • $count spese salvate',
+      one: 'Sincronizzazione attiva • 1 spesa salvata',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profileSyncDisabledCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sincronizzazione disattivata • $count spese in locale',
+      one: 'Sincronizzazione disattivata • 1 spesa in locale',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profileSyncDisabledSnackbar =>
+      'Sincronizzazione Cloud disattivata. I dati locali sono al sicuro.';
+
+  @override
+  String get profileSyncEnabledSnackbar => 'Sincronizzazione Cloud attivata';
+
+  @override
+  String get profileSyncInProgress => 'Sincronizzazione in corso...';
+
+  @override
+  String get profileSyncToggle => 'Sincronizzazione Cloud';
+
+  @override
+  String get profileSyncToggleSubtitle =>
+      'Salva e proteggi i tuoi dati su Google Cloud senza alcun rischio di perdita';
+
+  @override
+  String get profileTermsAndPrivacy => 'Termini di servizio e Privacy Policy';
+
+  @override
+  String get profileTierFree => 'Piano Free';
+
+  @override
+  String get profileTierPro => 'Piano PRO attivo';
+
+  @override
+  String get profileTitle => 'Profilo e impostazioni';
+
+  @override
+  String get profileTopBarAvatarTooltip => 'Apri profilo e impostazioni';
+
+  @override
+  String get profileTopBarSyncTooltip => 'Stato sincronizzazione Cloud';
+
+  @override
+  String get profileTopBarThemeTooltip => 'Cambia tema (Chiaro/Scuro)';
 
   @override
   String get settingsAccountGoogleSyncAction => 'Collega Account Google';

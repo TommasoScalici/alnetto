@@ -5,6 +5,7 @@ import 'package:alnetto/features/expenses/application/expenses_list_controller.d
 import 'package:alnetto/features/expenses/application/expenses_list_state.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/expense_filter_bar.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/expenses_summary_header.dart';
+import 'package:alnetto/features/profile/presentation/widgets/alnetto_top_app_bar_actions.dart';
 import 'package:alnetto/l10n/app_localizations.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
@@ -22,7 +23,10 @@ class ExpensesScreen extends ConsumerWidget {
     final stateAsync = ref.watch(expensesListControllerProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.navExpenses)),
+      appBar: AppBar(
+        title: Text(context.l10n.navExpenses),
+        actions: const [AlNettoTopAppBarActions()],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => const NewExpenseRoute().go(context),
         icon: const Icon(Icons.add),

@@ -109,7 +109,7 @@ class SettingsController extends _$SettingsController {
   }
 
   /// Changes the active theme mode.
-  void setThemeMode(ThemeMode mode) {
-    ref.read(appThemeModeControllerProvider.notifier).setThemeMode(mode);
+  Future<void> setThemeMode(ThemeMode mode) async {
+    await ref.read(appThemeModeControllerProvider.notifier).setThemeMode(mode);
   }
 }

@@ -246,6 +246,10 @@
   "@commonCancel": {
     "description": "Etichetta generica del pulsante per annullare un'operazione o chiudere un dialogo"
   },
+  "commonClose": "Chiudi",
+  "@commonClose": {
+    "description": "Etichetta generica per chiudere un foglio modale o una vista"
+  },
   "dashboardAddFirstExpenseAction": "Aggiungi prima spesa",
   "@dashboardAddFirstExpenseAction": {
     "description": "Pulsante per creare la prima spesa dallo stato vuoto"
@@ -1241,6 +1245,168 @@
   "notFoundTitle": "Pagina non trovata",
   "@notFoundTitle": {
     "description": "Titolo visualizzato nella schermata 404 pagina non trovata"
+  },
+  "profileAppInfo": "Informazioni sull'app",
+  "@profileAppInfo": {
+    "description": "Voce di menu per visualizzare i dettagli di versione dell'applicazione"
+  },
+  "profileAppVersion": "Versione {version}",
+  "@profileAppVersion": {
+    "description": "Etichetta della versione dell'app nel profilo",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "1.9.0"
+      }
+    }
+  },
+  "profileBackupAndRestore": "Backup e ripristino dati",
+  "@profileBackupAndRestore": {
+    "description": "Voce di menu per accedere alle funzioni di esportazione e importazione dati"
+  },
+  "profileDeleteAccount": "Elimina Account e Dati",
+  "@profileDeleteAccount": {
+    "description": "Azione distruttiva per cancellare tutti i dati e il profilo"
+  },
+  "profileDeleteDialogConfirm": "Elimina tutto definitivamente",
+  "@profileDeleteDialogConfirm": {
+    "description": "Pulsante di conferma per l'eliminazione definitiva dell'account"
+  },
+  "profileDeleteDialogDescription": "Questa operazione è irreversibile. Tutte le spese, categorie e configurazioni verranno eliminate permanentemente da questo dispositivo e dal Cloud.",
+  "@profileDeleteDialogDescription": {
+    "description": "Descrizione dei rischi e conseguenze dell'eliminazione account"
+  },
+  "profileDeleteDialogTitle": "Eliminare l'account e tutti i dati?",
+  "@profileDeleteDialogTitle": {
+    "description": "Titolo del dialogo di conferma per l'eliminazione definitiva dell'account"
+  },
+  "profileGoogleBadge": "Account Google",
+  "@profileGoogleBadge": {
+    "description": "Etichetta del badge di stato per l'account sincronizzato con Google"
+  },
+  "profileGuestBadge": "Ospite locale",
+  "@profileGuestBadge": {
+    "description": "Etichetta del badge di stato per la sessione locale offline"
+  },
+  "profileGuestName": "Ospite",
+  "@profileGuestName": {
+    "description": "Nome visualizzato predefinito per l'utente in modalità ospite locale"
+  },
+  "profileLinkGoogle": "Collega account Google",
+  "@profileLinkGoogle": {
+    "description": "Pulsante per collegare un account Google alla sessione ospite"
+  },
+  "profileLocalStorageSubtitle": "Dati salvati in locale su questo dispositivo",
+  "@profileLocalStorageSubtitle": {
+    "description": "Sottotitolo per utente guest che conferma il salvataggio locale dei dati"
+  },
+  "profileProTitle": "AlNetto PRO",
+  "@profileProTitle": {
+    "description": "Titolo della voce AlNetto PRO nel bottom sheet del profilo"
+  },
+  "profileRateApp": "Valuta sul Play Store",
+  "@profileRateApp": {
+    "description": "Voce di menu per recensire e votare l'applicazione su Google Play Store"
+  },
+  "profileSectionAccount": "GESTIONE ACCOUNT",
+  "@profileSectionAccount": {
+    "description": "Intestazione della sezione gestione account nel bottom sheet del profilo"
+  },
+  "profileSectionDataAndFeatures": "DATI E FUNZIONI",
+  "@profileSectionDataAndFeatures": {
+    "description": "Intestazione della sezione dati e abbonamento nel bottom sheet del profilo"
+  },
+  "profileSectionLegal": "INFORMAZIONI LEGALI",
+  "@profileSectionLegal": {
+    "description": "Intestazione della sezione note legali nel bottom sheet del profilo"
+  },
+  "profileSignOut": "Esci",
+  "@profileSignOut": {
+    "description": "Pulsante per disconnettere l'account Google dal dispositivo"
+  },
+  "profileSignOutDialogConfirm": "Scollega",
+  "@profileSignOutDialogConfirm": {
+    "description": "Pulsante di conferma per scollegare l'account"
+  },
+  "profileSignOutDialogDescription": "I tuoi dati locali rimarranno intatti su questo dispositivo. La sincronizzazione Cloud verrà disattivata finché non effettuerai nuovamente l'accesso.",
+  "@profileSignOutDialogDescription": {
+    "description": "Descrizione rassicurante che garantisce l'assenza di perdita di dati locali al logout"
+  },
+  "profileSignOutDialogTitle": "Scollegare l'account Google?",
+  "@profileSignOutDialogTitle": {
+    "description": "Titolo del dialogo di conferma per scollegare Google"
+  },
+  "profileSignOutSubtitle": "Scollega il profilo Google da questo dispositivo",
+  "@profileSignOutSubtitle": {
+    "description": "Descrizione dell'azione di disconnessione"
+  },
+  "profileSyncActiveCount": "{count, plural, =1{Sincronizzazione attiva • 1 spesa salvata} other{Sincronizzazione attiva • {count} spese salvate}}",
+  "@profileSyncActiveCount": {
+    "description": "Stato di sincronizzazione cloud attiva con conteggio spese",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "profileSyncDisabledCount": "{count, plural, =1{Sincronizzazione disattivata • 1 spesa in locale} other{Sincronizzazione disattivata • {count} spese in locale}}",
+  "@profileSyncDisabledCount": {
+    "description": "Stato di sincronizzazione disattivata con indicazione salvataggio solo locale",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "profileSyncDisabledSnackbar": "Sincronizzazione Cloud disattivata. I dati locali sono al sicuro.",
+  "@profileSyncDisabledSnackbar": {
+    "description": "Messaggio di notifica quando il Cloud Sync viene disabilitato"
+  },
+  "profileSyncEnabledSnackbar": "Sincronizzazione Cloud attivata",
+  "@profileSyncEnabledSnackbar": {
+    "description": "Messaggio di notifica quando il Cloud Sync viene abilitato"
+  },
+  "profileSyncInProgress": "Sincronizzazione in corso...",
+  "@profileSyncInProgress": {
+    "description": "Testo mostrato mentre la sincronizzazione con il Cloud è attiva"
+  },
+  "profileSyncToggle": "Sincronizzazione Cloud",
+  "@profileSyncToggle": {
+    "description": "Titolo dello switch per abilitare o disabilitare il Cloud Sync"
+  },
+  "profileSyncToggleSubtitle": "Salva e proteggi i tuoi dati su Google Cloud senza alcun rischio di perdita",
+  "@profileSyncToggleSubtitle": {
+    "description": "Descrizione rassicurante dello switch di sincronizzazione Cloud"
+  },
+  "profileTermsAndPrivacy": "Termini di servizio e Privacy Policy",
+  "@profileTermsAndPrivacy": {
+    "description": "Voce di menu per consultare i termini di servizio e informativa sulla privacy"
+  },
+  "profileTierFree": "Piano Free",
+  "@profileTierFree": {
+    "description": "Etichetta per il piano gratuito"
+  },
+  "profileTierPro": "Piano PRO attivo",
+  "@profileTierPro": {
+    "description": "Etichetta per il piano PRO a pagamento"
+  },
+  "profileTitle": "Profilo e impostazioni",
+  "@profileTitle": {
+    "description": "Titolo della schermata modale del profilo e delle impostazioni"
+  },
+  "profileTopBarAvatarTooltip": "Apri profilo e impostazioni",
+  "@profileTopBarAvatarTooltip": {
+    "description": "Tooltip per l'avatar del profilo nell'App Bar"
+  },
+  "profileTopBarSyncTooltip": "Stato sincronizzazione Cloud",
+  "@profileTopBarSyncTooltip": {
+    "description": "Tooltip per l'icona di sincronizzazione nell'App Bar"
+  },
+  "profileTopBarThemeTooltip": "Cambia tema (Chiaro/Scuro)",
+  "@profileTopBarThemeTooltip": {
+    "description": "Tooltip per l'icona del tema nell'App Bar"
   },
   "settingsAccountGoogleSyncAction": "Collega Account Google",
   "@settingsAccountGoogleSyncAction": {

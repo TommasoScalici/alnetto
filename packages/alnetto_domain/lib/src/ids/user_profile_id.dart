@@ -1,3 +1,4 @@
+import 'package:alnetto_domain/src/time/clock.dart';
 import 'package:meta/meta.dart';
 
 /// Strongly-typed identifier for a user profile entity.
@@ -8,6 +9,10 @@ final class UserProfileId {
 
   /// Creates a [UserProfileId] from a trusted string without redundant runtime checks.
   factory UserProfileId.fromTrusted(String raw) => UserProfileId(raw);
+
+  /// Generates a unique [UserProfileId] based on the provided [clock].
+  factory UserProfileId.generate([Clock clock = const SystemClock()]) =>
+      UserProfileId('usr_${clock.now().microsecondsSinceEpoch}');
 
   /// The underlying string value.
   final String value;
