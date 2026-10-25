@@ -1,0 +1,162 @@
+import 'dart:convert';
+
+import 'package:alnetto/features/expenses/infrastructure/gemini_smart_categorizer_config.dart';
+import 'package:alnetto/features/expenses/infrastructure/title_sanitizer.dart';
+import 'package:alnetto_domain/alnetto_domain.dart';
+import 'package:google_generative_ai/google_generative_ai.dart';
+
+/// Cloud AI implementation of [SmartCategorizer] powered by Google Gemini Flash.
+///
+/// Returns structured JSON predictions for expense categories and tags.
+/// Designed for PRO users, with comprehensive privacy sanitization, strict
+/// schema validation, request timeout guards, and silent fallback.
+final class GeminiSmartCategorizer implements SmartCategorizer {
+  /// Creates a [GeminiSmartCategorizer].
+  GeminiSmartCategorizer({String? apiKey, this.model})
+    : _apiKey = apiKey ?? GeminiSmartCategorizerConfig.apiKey;
+
+  final String _apiKey;
+
+  /// Optional underlying generative model (injected in tests or custom setups).
+  final GenerativeModel? model;
+
+  /// System instructions governing categorization constraints and valid category IDs.
+  static const _systemInstruction = '''
+You are an expert financial classifier for the AlNetto recurring expense management app.
+Your task is to analyze an expense title and classify it into one of the 8 canonical macro system categories:
+- cat-subscriptions: Digital services, streaming, software, fitness clubs, subscriptions
+- cat-insurance: Vehicle, home, health, life, legal protection policies
+- cat-leases: Real estate rent, room rent, vehicle leases, storage rentals
+- cat-loans: Mortgages, personal loans, bank debts, financing
+- cat-installments: Short-term split payments (BNPL, e.g. Klarna, Scalapay, PayPal 3x, electronics financing)
+- cat-care: School tuition, daycare, nursery, elderly care (RSA), medical therapies
+- cat-taxes: Road tax, municipal taxes (IMU, TARI), TV license, professional board dues
+- cat-utilities: Electricity, gas, water, internet, fiber, mobile phone, condo/HOA fees
+
+Output a JSON array of up to 3 predictions matching the response schema.
+If the title is completely incomprehensible, random, or not a recurring expense, return an empty array [].
+''';
+
+  GenerativeModel _resolveModel() {
+    if (model != null) return model!;
+
+    final schema = Schema.array(
+      description: 'List of predicted expense categories and tags',
+      items: Schema.object(
+        properties: {
+          'primaryCategoryId': Schema.enumString(
+            description: 'Canonical ID of the primary system category',
+            enumValues: [
+              'cat-subscriptions',
+              'cat-insurance',
+              'cat-leases',
+              'cat-loans',
+              'cat-installments',
+              'cat-care',
+              'cat-taxes',
+              'cat-utilities',
+            ],
+          ),
+          'suggestedTag': Schema.string(
+            description: 'Concise name of the suggested sub-category or brand tag',
+          ),
+          'iconKey': Schema.string(
+            description: 'Matching visual icon key (e.g. spotify, netflix, bolt, car, home, etc.)',
+          ),
+          'colorKey': Schema.string(
+            description: 'Accent color key (e.g. indigo, emerald, rose, amber, cyan, blue)',
+          ),
+          'confidence': Schema.number(description: 'Confidence score between 0.0 and 1.0'),
+        },
+        requiredProperties: [
+          'primaryCategoryId',
+          'suggestedTag',
+          'iconKey',
+          'colorKey',
+          'confidence',
+        ],
+      ),
+    );
+
+    return GenerativeModel(
+      model: GeminiSmartCategorizerConfig.modelName,
+      apiKey: _apiKey,
+      generationConfig: GenerationConfig(
+        responseMimeType: 'application/json',
+        responseSchema: schema,
+        temperature: 0.2,
+      ),
+      systemInstruction: Content.system(_systemInstruction),
+    );
+  }
+
+  @override
+  Future<List<CategorySuggestion>> suggest({
+    required String title,
+    String? languageCode,
+    int limit = 3,
+  }) async {
+    final sanitized = TitleSanitizer.sanitize(title);
+    if (sanitized.length < 2 || _apiKey.isEmpty) {
+      return const [];
+    }
+
+    try {
+      final model = _resolveModel();
+      final prompt =
+          'Categorize the following recurring expense title: "$sanitized"'
+          '${languageCode != null ? ' (Target language: $languageCode)' : ''}';
+
+      final response = await model
+          .generateContent([Content.text(prompt)])
+          .timeout(GeminiSmartCategorizerConfig.requestTimeout);
+
+      final text = response.text;
+      if (text == null || text.trim().isEmpty) {
+        return const [];
+      }
+
+      final dynamic decoded = jsonDecode(text);
+      if (decoded is! List) {
+        return const [];
+      }
+
+      final suggestions = <CategorySuggestion>[];
+      for (final item in decoded) {
+        if (item is! Map<String, dynamic>) continue;
+
+        final primaryId = item['primaryCategoryId'] as String?;
+        final suggestedTag = item['suggestedTag'] as String?;
+        final iconKey = item['iconKey'] as String? ?? 'subscriptions';
+        final colorKey = item['colorKey'] as String? ?? 'indigo';
+        final rawConfidence = item['confidence'];
+
+        if (primaryId == null || suggestedTag == null || suggestedTag.trim().isEmpty) {
+          continue;
+        }
+
+        final confidence = switch (rawConfidence) {
+          final num n => n.toDouble().clamp(0.0, 1.0),
+          _ => 0.85,
+        };
+
+        suggestions.add(
+          CategorySuggestion(
+            primaryCategoryId: CategoryId.fromTrusted(primaryId),
+            suggestedTag: suggestedTag.trim(),
+            iconKey: iconKey.trim().toLowerCase(),
+            colorKey: colorKey.trim().toLowerCase(),
+            confidence: confidence,
+            source: SuggestionSource.ai,
+          ),
+        );
+      }
+
+      return suggestions.take(limit).toList(growable: false);
+    } on Exception catch (_) {
+      // Cloud AI errors (network, timeout, rate limit, quota, invalid JSON)
+      // must never crash the application or disrupt the user experience.
+      return const [];
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "AlNetto (Mobile App)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "apps/alnetto",
+      "program": "apps/alnetto/lib/main.dart",
+      "args": [
+        "--dart-define-from-file=apps/alnetto/.env.local"
+      ]
+    },
+    {
+      "name": "AlNetto (Offline / Free Tier)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "apps/alnetto",
+      "program": "apps/alnetto/lib/main.dart"
+    }
+  ]
+}
