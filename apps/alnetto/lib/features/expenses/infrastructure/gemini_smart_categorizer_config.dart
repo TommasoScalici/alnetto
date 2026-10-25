@@ -7,8 +7,12 @@ abstract final class GeminiSmartCategorizerConfig {
   /// Whether a valid Gemini API key is present in the runtime environment.
   static bool get isConfigured => apiKey.isNotEmpty;
 
-  /// Default model identifier.
-  static const modelName = 'gemini-1.5-flash';
+  /// Model identifier for cloud categorization, defaulting to [gemini-3.5-flash-lite].
+  /// Can be overridden via `--dart-define=GEMINI_MODEL=...` or in `.env.local`.
+  static const modelName = String.fromEnvironment(
+    'GEMINI_MODEL',
+    defaultValue: 'gemini-3.5-flash-lite',
+  );
 
   /// Timeout duration for cloud categorizer network requests.
   static const requestTimeout = Duration(seconds: 4);
