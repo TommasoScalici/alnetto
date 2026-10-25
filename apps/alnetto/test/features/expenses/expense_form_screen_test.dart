@@ -274,5 +274,71 @@ void main() {
       // Start date should automatically update to 5 giugno 2026
       expect(find.text('5 giugno 2026'), findsOneWidget);
     });
+
+    testWidgets('allows creating and selecting a custom secondary tag inline', (tester) async {
+      await tester.pumpAlNetto(store: store, clock: fakeClock, child: const ExpenseFormScreen());
+
+      // Locate the '+ Nuovo tag' chip
+      final addTagChip = find.byKey(const Key('add_secondary_tag_chip'));
+      await tester.ensureVisible(addTagChip);
+      expect(addTagChip, findsOneWidget);
+
+      // Tap '+ Nuovo tag' to open CategoryEditorDialog
+      await tester.tap(addTagChip);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Nuova categoria'), findsOneWidget);
+
+      // Enter name for new tag into the dialog text field
+      final nameField = find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(TextFormField),
+      );
+      await tester.enterText(nameField, 'Musica');
+      await tester.pumpAndSettle();
+
+      // Tap 'Salva' button in dialog
+      final saveButton = find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('Salva'),
+      );
+      expect(saveButton, findsOneWidget);
+      await tester.tap(saveButton);
+      await tester.pumpAndSettle();
+
+      // Dialog is dismissed and new chip 'Musica' is selected
+      expect(find.text('Nuova categoria'), findsNothing);
+      expect(find.text('Musica'), findsOneWidget);
+      final musicaChip = tester.widget<FilterChip>(
+        find.ancestor(of: find.text('Musica'), matching: find.byType(FilterChip)),
+      );
+      expect(musicaChip.selected, isTrue);
+    });
+
+    testWidgets('displays smart suggestions when typing title and applies on tap', (tester) async {
+      await tester.pumpAlNetto(store: store, clock: fakeClock, child: const ExpenseFormScreen());
+
+      final titleField = find.byKey(const Key('expense_form_title_text_field'));
+      await tester.ensureVisible(titleField);
+
+      // Initially no suggestions
+      expect(find.text('Suggerimenti smart'), findsNothing);
+
+      // Type 'Netflix'
+      await tester.enterText(titleField, 'Netflix');
+      await tester.pumpAndSettle();
+
+      // Suggestions strip appears with 'Netflix' chip
+      expect(find.text('Suggerimenti smart'), findsOneWidget);
+      final netflixChipFinder = find.byKey(const Key('smart_suggestion_chip_Netflix'));
+      expect(netflixChipFinder, findsOneWidget);
+
+      // Tap suggestion chip
+      await tester.tap(netflixChipFinder);
+      await tester.pumpAndSettle();
+
+      // Netflix tag is created and selected
+      expect(find.text('Netflix'), findsWidgets);
+    });
   });
 }

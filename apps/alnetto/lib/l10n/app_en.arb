@@ -154,6 +154,14 @@
   "@categoryEditorIconSection": {
     "description": "Section header for icon selection in category editor"
   },
+  "categoryEditorIconTabBrands": "Brands",
+  "@categoryEditorIconTabBrands": {
+    "description": "Tab label for brand and service icons in category editor"
+  },
+  "categoryEditorIconTabGeneral": "General",
+  "@categoryEditorIconTabGeneral": {
+    "description": "Tab label for general material icons in category editor"
+  },
   "categoryEditorNameLabel": "Category name",
   "@categoryEditorNameLabel": {
     "description": "Text field label for category name"
@@ -169,6 +177,38 @@
   "categoryEditorSaveAction": "Save",
   "@categoryEditorSaveAction": {
     "description": "Button label to save category"
+  },
+  "categoryNameCare": "Health & Care",
+  "@categoryNameCare": {
+    "description": "Display name for the canonical Care and Health system category"
+  },
+  "categoryNameInstallments": "Installments",
+  "@categoryNameInstallments": {
+    "description": "Display name for the canonical Installments and BNPL system category"
+  },
+  "categoryNameInsurance": "Insurance",
+  "@categoryNameInsurance": {
+    "description": "Display name for the canonical Insurance system category"
+  },
+  "categoryNameLeases": "Leases",
+  "@categoryNameLeases": {
+    "description": "Display name for the canonical Leases and Rent system category"
+  },
+  "categoryNameLoans": "Loans",
+  "@categoryNameLoans": {
+    "description": "Display name for the canonical Loans and Mortgages system category"
+  },
+  "categoryNameSubscriptions": "Subscriptions",
+  "@categoryNameSubscriptions": {
+    "description": "Display name for the canonical Subscriptions system category"
+  },
+  "categoryNameTaxes": "Taxes & Duties",
+  "@categoryNameTaxes": {
+    "description": "Display name for the canonical Taxes and Duties system category"
+  },
+  "categoryNameUtilities": "Utilities",
+  "@categoryNameUtilities": {
+    "description": "Display name for the canonical Utilities and Bills system category"
   },
   "categorySubtitleCare": "Nurseries, school tuition, canteens and care facilities",
   "@categorySubtitleCare": {
@@ -688,6 +728,10 @@
   "@expenseDetailValidityPeriodLabel": {
     "description": "Label for the date span between contract start and end"
   },
+  "expenseFormAddSecondaryTagAction": "New tag",
+  "@expenseFormAddSecondaryTagAction": {
+    "description": "Action button to quickly create a new tag or secondary category in the expense form"
+  },
   "expenseFormAmountHint": "€0.00",
   "@expenseFormAmountHint": {
     "description": "Example placeholder for expense amount input field"
@@ -806,6 +850,10 @@
   "@expenseFormNoCategorySelected": {
     "description": "Error message when no primary category is selected"
   },
+  "expenseFormNoSecondaryTagsHint": "No secondary tags created yet. Add one to better organize your expenses.",
+  "@expenseFormNoSecondaryTagsHint": {
+    "description": "Informational hint in the expense form when there are no custom secondary categories yet"
+  },
   "expenseFormNotesHint": "E.g. Customer ID, IBAN, contractual conditions...",
   "@expenseFormNotesHint": {
     "description": "Placeholder for contract notes and terms field"
@@ -869,6 +917,10 @@
   "expenseFormSecondaryCategoriesSectionTitle": "Tags & secondary categories (optional)",
   "@expenseFormSecondaryCategoriesSectionTitle": {
     "description": "Header for secondary tags selection section"
+  },
+  "expenseFormSmartSuggestionsLabel": "Smart suggestions",
+  "@expenseFormSmartSuggestionsLabel": {
+    "description": "Label above smart categorization suggestion chips for the entered expense title"
   },
   "expenseFormStartDateLabel": "First charge date",
   "@expenseFormStartDateLabel": {

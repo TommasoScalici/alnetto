@@ -19,9 +19,51 @@ final class ExpenseFormState {
     this.notes,
     this.isPaused = false,
     this.availableCategories = const [],
+    this.suggestions = const [],
+    this.isAnalyzingTitle = false,
     this.isSubmitting = false,
     this.errorMessage,
   });
+
+  /// Factory creating the default state for a new recurring expense.
+  factory ExpenseFormState.initial({
+    required DateTime today,
+    required Currency currency,
+    required List<Category> categories,
+  }) {
+    return ExpenseFormState(
+      expenseId: null,
+      title: '',
+      amountText: '',
+      currency: currency,
+      recurrence: Monthly(today.day),
+      primaryCategoryId: categories.isNotEmpty ? categories.first.id : null,
+      secondaryCategoryIds: const {},
+      startDate: today,
+      availableCategories: categories,
+    );
+  }
+
+  /// Factory initializing the form state from an existing [Expense] entity.
+  factory ExpenseFormState.fromExpense({
+    required Expense expense,
+    required List<Category> categories,
+  }) {
+    return ExpenseFormState(
+      expenseId: expense.id.value,
+      title: expense.title,
+      amountText: CurrencyFormatter.format(expense.amount, includeSymbol: false),
+      currency: expense.amount.currency,
+      recurrence: expense.recurrence,
+      primaryCategoryId: expense.primaryCategory,
+      secondaryCategoryIds: expense.secondaryCategories.toSet(),
+      startDate: expense.startDate,
+      endDate: expense.endDate,
+      notes: expense.notes,
+      isPaused: expense.isPaused,
+      availableCategories: categories,
+    );
+  }
 
   static const Object _sentinel = Object();
 
@@ -60,6 +102,12 @@ final class ExpenseFormState {
 
   /// All selectable categories from persistence.
   final List<Category> availableCategories;
+
+  /// List of smart categorization suggestions generated for the current title.
+  final List<CategorySuggestion> suggestions;
+
+  /// Whether title analysis is in progress.
+  final bool isAnalyzingTitle;
 
   /// Whether an asynchronous save operation is in progress.
   final bool isSubmitting;
@@ -136,6 +184,13 @@ final class ExpenseFormState {
   List<Category> get selectedSecondaryCategories =>
       availableCategories.where((c) => secondaryCategoryIds.contains(c.id)).toList(growable: false);
 
+  /// Recalculates the termination date if this form has a defined installment plan.
+  DateTime? recalculateEndDate({required Recurrence recurrence, required DateTime startDate}) {
+    return endDate != null && totalInstallments != null
+        ? recurrence.calculateEndDate(startDate: startDate, installments: totalInstallments!)
+        : endDate;
+  }
+
   /// Creates a copy with selectively updated fields.
   ExpenseFormState copyWith({
     Object? expenseId = _sentinel,
@@ -150,6 +205,8 @@ final class ExpenseFormState {
     Object? notes = _sentinel,
     bool? isPaused,
     List<Category>? availableCategories,
+    List<CategorySuggestion>? suggestions,
+    bool? isAnalyzingTitle,
     bool? isSubmitting,
     Object? errorMessage = _sentinel,
   }) {
@@ -168,6 +225,8 @@ final class ExpenseFormState {
       notes: identical(notes, _sentinel) ? this.notes : notes as String?,
       isPaused: isPaused ?? this.isPaused,
       availableCategories: availableCategories ?? this.availableCategories,
+      suggestions: suggestions ?? this.suggestions,
+      isAnalyzingTitle: isAnalyzingTitle ?? this.isAnalyzingTitle,
       isSubmitting: isSubmitting ?? this.isSubmitting,
       errorMessage: identical(errorMessage, _sentinel)
           ? this.errorMessage

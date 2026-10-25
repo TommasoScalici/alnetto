@@ -297,6 +297,18 @@ abstract class AppLocalizations {
   /// **'Icona'**
   String get categoryEditorIconSection;
 
+  /// Etichetta del tab delle icone brand e servizi nell'editor categoria
+  ///
+  /// In it, this message translates to:
+  /// **'Brand'**
+  String get categoryEditorIconTabBrands;
+
+  /// Etichetta del tab delle icone generali material nell'editor categoria
+  ///
+  /// In it, this message translates to:
+  /// **'Generali'**
+  String get categoryEditorIconTabGeneral;
+
   /// Etichetta del campo di testo per il nome della categoria
   ///
   /// In it, this message translates to:
@@ -320,6 +332,54 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Salva'**
   String get categoryEditorSaveAction;
+
+  /// Nome visualizzato per la categoria di sistema Salute e Cura
+  ///
+  /// In it, this message translates to:
+  /// **'Salute & Cura'**
+  String get categoryNameCare;
+
+  /// Nome visualizzato per la categoria di sistema Rateizzazioni e BNPL
+  ///
+  /// In it, this message translates to:
+  /// **'Rateizzazioni'**
+  String get categoryNameInstallments;
+
+  /// Nome visualizzato per la categoria di sistema Assicurazioni
+  ///
+  /// In it, this message translates to:
+  /// **'Assicurazioni'**
+  String get categoryNameInsurance;
+
+  /// Nome visualizzato per la categoria di sistema Canoni e Affitti
+  ///
+  /// In it, this message translates to:
+  /// **'Canoni'**
+  String get categoryNameLeases;
+
+  /// Nome visualizzato per la categoria di sistema Finanziamenti e Mutui
+  ///
+  /// In it, this message translates to:
+  /// **'Finanziamenti'**
+  String get categoryNameLoans;
+
+  /// Nome visualizzato per la categoria di sistema Abbonamenti
+  ///
+  /// In it, this message translates to:
+  /// **'Abbonamenti'**
+  String get categoryNameSubscriptions;
+
+  /// Nome visualizzato per la categoria di sistema Tasse e Tributi
+  ///
+  /// In it, this message translates to:
+  /// **'Tasse & Tributi'**
+  String get categoryNameTaxes;
+
+  /// Nome visualizzato per la categoria di sistema Utenze e Bollette
+  ///
+  /// In it, this message translates to:
+  /// **'Utenze'**
+  String get categoryNameUtilities;
 
   /// Sottotitolo descrittivo per la categoria Rette
   ///
@@ -915,6 +975,12 @@ abstract class AppLocalizations {
   /// **'Periodo di validità contrattuale'**
   String get expenseDetailValidityPeriodLabel;
 
+  /// Pulsante per creare al volo un nuovo tag o categoria secondaria nel form spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Nuovo tag'**
+  String get expenseFormAddSecondaryTagAction;
+
   /// Testo di esempio nel campo di input importo della spesa
   ///
   /// In it, this message translates to:
@@ -1083,6 +1149,12 @@ abstract class AppLocalizations {
   /// **'Seleziona una categoria principale'**
   String get expenseFormNoCategorySelected;
 
+  /// Messaggio informativo visualizzato nel form spesa quando non ci sono ancora categorie secondarie personalizzate
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun tag secondario creato. Aggiungine uno per organizzare meglio le tue spese.'**
+  String get expenseFormNoSecondaryTagsHint;
+
   /// Placeholder per il campo note e clausole contrattuali
   ///
   /// In it, this message translates to:
@@ -1178,6 +1250,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Tag e categorie secondarie (opzionali)'**
   String get expenseFormSecondaryCategoriesSectionTitle;
+
+  /// Etichetta sopra i chip di categorizzazione intelligente suggeriti per il titolo inserito
+  ///
+  /// In it, this message translates to:
+  /// **'Suggerimenti smart'**
+  String get expenseFormSmartSuggestionsLabel;
 
   /// Etichetta del selettore della data di inizio del contratto o spesa
   ///

@@ -1,3 +1,5 @@
+import 'package:alnetto/features/expenses/infrastructure/cascading_smart_categorizer.dart';
+import 'package:alnetto/features/expenses/infrastructure/gemini_smart_categorizer.dart';
 import 'package:alnetto_data/alnetto_data.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -52,4 +54,15 @@ Stream<List<Expense>> expensesStream(Ref ref) {
 @Riverpod(keepAlive: true)
 Stream<List<Category>> categoriesStream(Ref ref) {
   return ref.watch(categoryRepositoryProvider).watchCategories();
+}
+
+/// Provider exposing the hybrid [SmartCategorizer] engine combining local and cloud AI.
+@Riverpod(keepAlive: true)
+SmartCategorizer smartCategorizer(Ref ref) {
+  final local = LocalSmartCategorizer(
+    expenseRepository: ref.watch(expenseRepositoryProvider),
+    categoryRepository: ref.watch(categoryRepositoryProvider),
+  );
+  final cloud = GeminiSmartCategorizer();
+  return CascadingSmartCategorizer(localCategorizer: local, cloudCategorizer: cloud);
 }

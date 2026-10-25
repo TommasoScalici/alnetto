@@ -154,6 +154,14 @@
   "@categoryEditorIconSection": {
     "description": "Intestazione della selezione dell'icona nell'editor categoria"
   },
+  "categoryEditorIconTabBrands": "Brand",
+  "@categoryEditorIconTabBrands": {
+    "description": "Etichetta del tab delle icone brand e servizi nell'editor categoria"
+  },
+  "categoryEditorIconTabGeneral": "Generali",
+  "@categoryEditorIconTabGeneral": {
+    "description": "Etichetta del tab delle icone generali material nell'editor categoria"
+  },
   "categoryEditorNameLabel": "Nome categoria",
   "@categoryEditorNameLabel": {
     "description": "Etichetta del campo di testo per il nome della categoria"
@@ -169,6 +177,38 @@
   "categoryEditorSaveAction": "Salva",
   "@categoryEditorSaveAction": {
     "description": "Pulsante per salvare la categoria creata o modificata"
+  },
+  "categoryNameCare": "Salute & Cura",
+  "@categoryNameCare": {
+    "description": "Nome visualizzato per la categoria di sistema Salute e Cura"
+  },
+  "categoryNameInstallments": "Rateizzazioni",
+  "@categoryNameInstallments": {
+    "description": "Nome visualizzato per la categoria di sistema Rateizzazioni e BNPL"
+  },
+  "categoryNameInsurance": "Assicurazioni",
+  "@categoryNameInsurance": {
+    "description": "Nome visualizzato per la categoria di sistema Assicurazioni"
+  },
+  "categoryNameLeases": "Canoni",
+  "@categoryNameLeases": {
+    "description": "Nome visualizzato per la categoria di sistema Canoni e Affitti"
+  },
+  "categoryNameLoans": "Finanziamenti",
+  "@categoryNameLoans": {
+    "description": "Nome visualizzato per la categoria di sistema Finanziamenti e Mutui"
+  },
+  "categoryNameSubscriptions": "Abbonamenti",
+  "@categoryNameSubscriptions": {
+    "description": "Nome visualizzato per la categoria di sistema Abbonamenti"
+  },
+  "categoryNameTaxes": "Tasse & Tributi",
+  "@categoryNameTaxes": {
+    "description": "Nome visualizzato per la categoria di sistema Tasse e Tributi"
+  },
+  "categoryNameUtilities": "Utenze",
+  "@categoryNameUtilities": {
+    "description": "Nome visualizzato per la categoria di sistema Utenze e Bollette"
   },
   "categorySubtitleCare": "Asili nido, rette scolastiche, mense e strutture di cura/RSA",
   "@categorySubtitleCare": {
@@ -688,6 +728,10 @@
   "@expenseDetailValidityPeriodLabel": {
     "description": "Etichetta per l'intervallo temporale tra data inizio e data fine della spesa"
   },
+  "expenseFormAddSecondaryTagAction": "Nuovo tag",
+  "@expenseFormAddSecondaryTagAction": {
+    "description": "Pulsante per creare al volo un nuovo tag o categoria secondaria nel form spesa"
+  },
   "expenseFormAmountHint": "0,00 €",
   "@expenseFormAmountHint": {
     "description": "Testo di esempio nel campo di input importo della spesa"
@@ -806,6 +850,10 @@
   "@expenseFormNoCategorySelected": {
     "description": "Messaggio di errore quando nessuna categoria principale è selezionata"
   },
+  "expenseFormNoSecondaryTagsHint": "Nessun tag secondario creato. Aggiungine uno per organizzare meglio le tue spese.",
+  "@expenseFormNoSecondaryTagsHint": {
+    "description": "Messaggio informativo visualizzato nel form spesa quando non ci sono ancora categorie secondarie personalizzate"
+  },
   "expenseFormNotesHint": "Es. Codice cliente, IBAN, condizioni contrattuali...",
   "@expenseFormNotesHint": {
     "description": "Placeholder per il campo note e clausole contrattuali"
@@ -869,6 +917,10 @@
   "expenseFormSecondaryCategoriesSectionTitle": "Tag e categorie secondarie (opzionali)",
   "@expenseFormSecondaryCategoriesSectionTitle": {
     "description": "Intestazione della sezione per selezionare tag e categorie secondarie"
+  },
+  "expenseFormSmartSuggestionsLabel": "Suggerimenti smart",
+  "@expenseFormSmartSuggestionsLabel": {
+    "description": "Etichetta sopra i chip di categorizzazione intelligente suggeriti per il titolo inserito"
   },
   "expenseFormStartDateLabel": "Data primo addebito",
   "@expenseFormStartDateLabel": {

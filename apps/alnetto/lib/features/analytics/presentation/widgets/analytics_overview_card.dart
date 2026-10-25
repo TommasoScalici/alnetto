@@ -1,3 +1,4 @@
+import 'package:alnetto/app/extensions/category_l10n_extension.dart';
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/features/analytics/application/analytics_state.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
@@ -120,7 +121,7 @@ class _TopCategoryBanner extends StatelessWidget {
             ),
             const SizedBox(width: AppSpacing.xs),
             Text(
-              top.category.name,
+              top.category.localizedName(l10n),
               style: context.text.bodyMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
           ],

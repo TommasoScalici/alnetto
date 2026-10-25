@@ -1,5 +1,6 @@
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/features/expenses/application/expenses_filter_state.dart';
+import 'package:alnetto/features/expenses/presentation/widgets/expense_filter_category_chip.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter/material.dart';
@@ -177,7 +178,7 @@ class _ExpenseFilterBottomSheetState extends State<ExpenseFilterBottomSheet> {
                       runSpacing: AppSpacing.xs,
                       children: [
                         for (final cat in primaryCategories)
-                          _CategoryFilterChip(
+                          ExpenseFilterCategoryChip(
                             category: cat,
                             isSelected: _selectedCategoryId == cat.id,
                             onSelected: () => _handleCategoryToggled(cat.id),
@@ -212,7 +213,7 @@ class _ExpenseFilterBottomSheetState extends State<ExpenseFilterBottomSheet> {
                         runSpacing: AppSpacing.xs,
                         children: [
                           for (final cat in secondaryCategories)
-                            _CategoryFilterChip(
+                            ExpenseFilterCategoryChip(
                               category: cat,
                               isSelected: _selectedCategoryId == cat.id,
                               onSelected: () => _handleCategoryToggled(cat.id),
@@ -245,33 +246,5 @@ class _ExpenseFilterBottomSheetState extends State<ExpenseFilterBottomSheet> {
       ExpenseLifecycleFilter.paused => context.l10n.expensesFilterPaused,
       ExpenseLifecycleFilter.ended => context.l10n.expensesFilterEnded,
     };
-  }
-}
-
-class _CategoryFilterChip extends StatelessWidget {
-  const _CategoryFilterChip({
-    required this.category,
-    required this.isSelected,
-    required this.onSelected,
-  });
-
-  final Category category;
-  final bool isSelected;
-  final VoidCallback onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    final visual = AppCategoryVisuals.of(
-      context,
-      iconKey: category.iconKey,
-      colorKey: category.colorKey,
-    );
-
-    return FilterChip(
-      avatar: Icon(visual.icon, size: AppSpacing.iconSm, color: visual.colors.foreground),
-      label: Text(category.name),
-      selected: isSelected,
-      onSelected: (_) => onSelected(),
-    );
   }
 }

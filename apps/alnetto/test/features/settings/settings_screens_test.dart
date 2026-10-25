@@ -165,6 +165,34 @@ void main() {
       expect(categories.first.name, equals('Streaming'));
     });
 
+    testWidgets('creates a new category with a brand icon via CategoryEditorDialog', (
+      tester,
+    ) async {
+      await tester.pumpAlNetto(store: store, clock: fakeClock, child: const CategoriesScreen());
+
+      await tester.tap(find.byType(FloatingActionButton));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CategoryEditorDialog), findsOneWidget);
+      await tester.enterText(find.byType(TextFormField), 'Spotify Tag');
+
+      // Tap on Brands segment
+      await tester.tap(find.text('Brand'));
+      await tester.pumpAndSettle();
+
+      // Tap on spotify icon tile
+      await tester.tap(find.byKey(const Key('category_icon_tile_spotify')));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Salva'));
+      await tester.pumpAndSettle();
+
+      final categories = await store.categories.getCategories();
+      expect(categories, hasLength(1));
+      expect(categories.first.name, equals('Spotify Tag'));
+      expect(categories.first.iconKey, equals('spotify'));
+    });
+
     testWidgets('edits an existing category', (tester) async {
       await store.categories.saveCategory(kFixtureCategoryHousing);
 

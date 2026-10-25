@@ -20,7 +20,7 @@ Project alnetto {
 Table categories {
   id text [pk, note: 'UUID v4 identifier']
   name text [not null, note: 'Unique trimmed category name (CHECK length > 0)']
-  icon_key text [not null, note: 'Identifier mapped to Material 3 icon in presentation']
+  icon_key text [not null, note: 'Identifier mapped to Material 3 or Brand icon in presentation']
   color_key text [not null, note: 'Identifier mapped to semantic color token in design system']
   created_at text [not null, note: 'ISO-8601 timestamp']
   updated_at text [not null, note: 'ISO-8601 timestamp']
@@ -56,7 +56,7 @@ Table expenses {
 
   indexes {
     start_date [name: 'idx_expenses_start_date']
-    title [name: 'idx_expenses_title', note: 'Fast lookup and Level 1 AI title categorization']
+    title [name: 'idx_expenses_title', note: 'Fast lookup and Tier 1 historical memory smart categorization']
   }
 }
 

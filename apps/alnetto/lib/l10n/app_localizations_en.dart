@@ -132,6 +132,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categoryEditorIconSection => 'Icon';
 
   @override
+  String get categoryEditorIconTabBrands => 'Brands';
+
+  @override
+  String get categoryEditorIconTabGeneral => 'General';
+
+  @override
   String get categoryEditorNameLabel => 'Category name';
 
   @override
@@ -142,6 +148,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get categoryEditorSaveAction => 'Save';
+
+  @override
+  String get categoryNameCare => 'Health & Care';
+
+  @override
+  String get categoryNameInstallments => 'Installments';
+
+  @override
+  String get categoryNameInsurance => 'Insurance';
+
+  @override
+  String get categoryNameLeases => 'Leases';
+
+  @override
+  String get categoryNameLoans => 'Loans';
+
+  @override
+  String get categoryNameSubscriptions => 'Subscriptions';
+
+  @override
+  String get categoryNameTaxes => 'Taxes & Duties';
+
+  @override
+  String get categoryNameUtilities => 'Utilities';
 
   @override
   String get categorySubtitleCare => 'Nurseries, school tuition, canteens and care facilities';
@@ -489,6 +519,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expenseDetailValidityPeriodLabel => 'Contract validity period';
 
   @override
+  String get expenseFormAddSecondaryTagAction => 'New tag';
+
+  @override
   String get expenseFormAmountHint => '€0.00';
 
   @override
@@ -582,6 +615,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expenseFormNoCategorySelected => 'Select a primary category';
 
   @override
+  String get expenseFormNoSecondaryTagsHint =>
+      'No secondary tags created yet. Add one to better organize your expenses.';
+
+  @override
   String get expenseFormNotesHint => 'E.g. Customer ID, IBAN, contractual conditions...';
 
   @override
@@ -628,6 +665,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get expenseFormSecondaryCategoriesSectionTitle => 'Tags & secondary categories (optional)';
+
+  @override
+  String get expenseFormSmartSuggestionsLabel => 'Smart suggestions';
 
   @override
   String get expenseFormStartDateLabel => 'First charge date';

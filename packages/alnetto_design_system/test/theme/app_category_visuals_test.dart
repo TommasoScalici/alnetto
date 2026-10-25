@@ -1,6 +1,7 @@
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 void main() {
   group('AppCategoryIcons', () {
@@ -20,6 +21,40 @@ void main() {
       expect(AppCategoryIcons.resolve('play_circle'), Icons.play_circle_outline_rounded);
       expect(AppCategoryIcons.resolve('star'), Icons.star_rounded);
       expect(AppCategoryIcons.resolve('category'), Icons.category_rounded);
+    });
+
+    test('resolves brand icon keys to expected FontAwesome glyphs', () {
+      expect(AppCategoryIcons.resolve('spotify'), FontAwesomeIcons.spotify.data);
+      expect(AppCategoryIcons.resolve('brand_spotify'), FontAwesomeIcons.spotify.data);
+      expect(AppCategoryIcons.resolve('amazon'), FontAwesomeIcons.amazon.data);
+      expect(AppCategoryIcons.resolve('apple'), FontAwesomeIcons.apple.data);
+      expect(AppCategoryIcons.resolve('google'), FontAwesomeIcons.google.data);
+      expect(AppCategoryIcons.resolve('paypal'), FontAwesomeIcons.paypal.data);
+      expect(AppCategoryIcons.resolve('playstation'), FontAwesomeIcons.playstation.data);
+      expect(AppCategoryIcons.resolve('xbox'), FontAwesomeIcons.xbox.data);
+      expect(AppCategoryIcons.resolve('steam'), FontAwesomeIcons.steam.data);
+      expect(AppCategoryIcons.resolve('youtube'), FontAwesomeIcons.youtube.data);
+      expect(AppCategoryIcons.resolve('github'), FontAwesomeIcons.github.data);
+    });
+
+    test('resolves semantic domain fallbacks for unmapped brand/category keywords', () {
+      expect(AppCategoryIcons.resolve('netflix'), Icons.tv_rounded);
+      expect(AppCategoryIcons.resolve('disney_plus'), Icons.tv_rounded);
+      expect(AppCategoryIcons.resolve('dazn'), Icons.tv_rounded);
+      expect(AppCategoryIcons.resolve('telepass'), Icons.directions_car_rounded);
+      expect(AppCategoryIcons.resolve('enel_energia'), Icons.bolt_rounded);
+      expect(AppCategoryIcons.resolve('iliad_mobile'), Icons.smartphone_rounded);
+      expect(AppCategoryIcons.resolve('fibra_casa'), Icons.wifi_rounded);
+      expect(AppCategoryIcons.resolve('mutuo_intesasanpaolo'), Icons.account_balance_rounded);
+      expect(AppCategoryIcons.resolve('palestra_fitness'), Icons.fitness_center_rounded);
+    });
+
+    test('isBrand correctly classifies brand vs generic icons', () {
+      expect(AppCategoryIcons.isBrand('spotify'), isTrue);
+      expect(AppCategoryIcons.isBrand('brand_amazon'), isTrue);
+      expect(AppCategoryIcons.isBrand('home'), isFalse);
+      expect(AppCategoryIcons.isBrand('bolt'), isFalse);
+      expect(AppCategoryIcons.isBrand(null), isFalse);
     });
 
     test('resolves synonyms and Italian aliases safely', () {

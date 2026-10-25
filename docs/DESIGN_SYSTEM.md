@@ -78,6 +78,13 @@ Gli 8 pilastri di sistema utilizzano abbinamenti iconografici e cromatici armoni
 | **Tributi** | `receipt_long` | `Icons.receipt_long_rounded` | `slate` | Slate Charcoal / Silver |
 | **Utenze** | `bolt` | `Icons.bolt_rounded` | `cyan` | Dark Cyan / Bright Cyan |
 
+### 2.12 Iconografia Estesa & Brand Icons (`AppCategoryIcons`)
+Oltre alle icone di sistema Material 3, il sistema supporta icone vettoriali brandizzate (es. *Spotify, Netflix, Amazon, Apple, Google, PayPal, banche, utilities*) con risoluzione semantica e cascata di fallback:
+1. **Brand Glyph**: Se la chiave corrisponde a un marchio noto (es. `'spotify'`, `'brand_spotify'`), viene renderizzato il glifo vettoriale del brand.
+2. **Dominio Semantico Fallback**: Se la chiave è generica (es. musica o streaming), mappa sull'icona di categoria standard corrispondente (es. `Icons.play_circle_outline_rounded`).
+3. **Default Fallback**: Se la chiave non è riconosciuta, il resolver applica in modo sicuro `Icons.category_rounded`.
+Nei selettori grafici (`CategoryEditorDialog`), le icone sono suddivise in due sezioni tabulari distinte: *"Icone Generali"* e *"Brand & Servizi"*.
+
 ---
 
 ## 3. Componenti di Dominio Riutilizzabili

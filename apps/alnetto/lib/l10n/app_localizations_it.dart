@@ -133,6 +133,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get categoryEditorIconSection => 'Icona';
 
   @override
+  String get categoryEditorIconTabBrands => 'Brand';
+
+  @override
+  String get categoryEditorIconTabGeneral => 'Generali';
+
+  @override
   String get categoryEditorNameLabel => 'Nome categoria';
 
   @override
@@ -143,6 +149,30 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get categoryEditorSaveAction => 'Salva';
+
+  @override
+  String get categoryNameCare => 'Salute & Cura';
+
+  @override
+  String get categoryNameInstallments => 'Rateizzazioni';
+
+  @override
+  String get categoryNameInsurance => 'Assicurazioni';
+
+  @override
+  String get categoryNameLeases => 'Canoni';
+
+  @override
+  String get categoryNameLoans => 'Finanziamenti';
+
+  @override
+  String get categoryNameSubscriptions => 'Abbonamenti';
+
+  @override
+  String get categoryNameTaxes => 'Tasse & Tributi';
+
+  @override
+  String get categoryNameUtilities => 'Utenze';
 
   @override
   String get categorySubtitleCare => 'Asili nido, rette scolastiche, mense e strutture di cura/RSA';
@@ -492,6 +522,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get expenseDetailValidityPeriodLabel => 'Periodo di validità contrattuale';
 
   @override
+  String get expenseFormAddSecondaryTagAction => 'Nuovo tag';
+
+  @override
   String get expenseFormAmountHint => '0,00 €';
 
   @override
@@ -585,6 +618,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get expenseFormNoCategorySelected => 'Seleziona una categoria principale';
 
   @override
+  String get expenseFormNoSecondaryTagsHint =>
+      'Nessun tag secondario creato. Aggiungine uno per organizzare meglio le tue spese.';
+
+  @override
   String get expenseFormNotesHint => 'Es. Codice cliente, IBAN, condizioni contrattuali...';
 
   @override
@@ -631,6 +668,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get expenseFormSecondaryCategoriesSectionTitle => 'Tag e categorie secondarie (opzionali)';
+
+  @override
+  String get expenseFormSmartSuggestionsLabel => 'Suggerimenti smart';
 
   @override
   String get expenseFormStartDateLabel => 'Data primo addebito';

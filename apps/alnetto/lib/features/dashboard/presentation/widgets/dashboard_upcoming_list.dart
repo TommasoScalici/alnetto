@@ -1,3 +1,4 @@
+import 'package:alnetto/app/extensions/category_l10n_extension.dart';
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/l10n/app_localizations.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
@@ -96,12 +97,12 @@ class _UpcomingExpenseItem extends StatelessWidget {
 
     final secondaryLabels = [
       for (final id in expense.categoryIds.skip(1))
-        if (categoriesById.containsKey(id)) categoriesById[id]!.name,
+        if (categoriesById.containsKey(id)) categoriesById[id]!.localizedName(l10n),
     ];
 
     final nextDueDate = expense.nextDueDate(from: referenceDate, includeToday: true);
     final dueText = _formatDueDate(nextDueDate, referenceDate, locale, l10n);
-    final catName = primaryCategory?.name ?? '';
+    final catName = primaryCategory?.localizedName(l10n) ?? '';
     final subtitle = catName.isNotEmpty ? '$catName • $dueText' : dueText;
 
     final periodSuffix = switch (expense.recurrence) {

@@ -10,6 +10,7 @@ export 'src/previews/preview_entry.dart';
 export 'src/previews/preview_variant.dart';
 export 'src/previews/preview_wrapper.dart';
 export 'src/showcase/design_system_showcase_screen.dart';
+export 'src/theme/app_category_icons.dart';
 export 'src/theme/app_category_visuals.dart';
 export 'src/theme/app_semantic_colors.dart';
 export 'src/theme/app_theme.dart';

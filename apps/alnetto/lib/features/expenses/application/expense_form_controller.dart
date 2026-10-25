@@ -1,6 +1,7 @@
+import 'dart:async';
+
 import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/features/expenses/application/expense_form_state.dart';
-import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -26,37 +27,14 @@ class ExpenseFormController extends _$ExpenseFormController {
       if (expense == null) {
         throw StateError('Expense not found for identifier: $expenseId');
       }
-
-      return ExpenseFormState(
-        expenseId: expenseId,
-        title: expense.title,
-        amountText: CurrencyFormatter.format(expense.amount, includeSymbol: false),
-        currency: expense.amount.currency,
-        recurrence: expense.recurrence,
-        primaryCategoryId: expense.primaryCategory,
-        secondaryCategoryIds: expense.secondaryCategories.toSet(),
-        startDate: expense.startDate,
-        endDate: expense.endDate,
-        notes: expense.notes,
-        isPaused: expense.isPaused,
-        availableCategories: categories,
-      );
+      return ExpenseFormState.fromExpense(expense: expense, categories: categories);
     }
 
-    final today = CalendarUtils.dateOnly(clock.now());
     final activeBudget = await budgetRepo.getCurrentBudget();
-    final currency = activeBudget?.monthlyLimit.currency ?? Currency.eur;
-
-    return ExpenseFormState(
-      expenseId: null,
-      title: '',
-      amountText: '',
-      currency: currency,
-      recurrence: Monthly(today.day),
-      primaryCategoryId: categories.isNotEmpty ? categories.first.id : null,
-      secondaryCategoryIds: const {},
-      startDate: today,
-      availableCategories: categories,
+    return ExpenseFormState.initial(
+      today: CalendarUtils.dateOnly(clock.now()),
+      currency: activeBudget?.monthlyLimit.currency ?? Currency.eur,
+      categories: categories,
     );
   }
 
@@ -67,11 +45,57 @@ class ExpenseFormController extends _$ExpenseFormController {
     state = AsyncData(current.copyWith(currency: currency));
   }
 
-  /// Updates the expense title.
-  void setTitle(String value) {
+  /// Updates the expense title and refreshes smart categorization suggestions.
+  void setTitle(String value, {String? languageCode}) {
     final current = state.asData?.value;
     if (current == null) return;
     state = AsyncData(current.copyWith(title: value));
+    unawaited(_fetchSuggestions(value, languageCode: languageCode));
+  }
+
+  Future<void> _fetchSuggestions(String title, {String? languageCode}) async {
+    if (!ref.mounted) return;
+    if (title.trim().length < 2) {
+      final current = state.asData?.value;
+      if (current != null && current.suggestions.isNotEmpty) {
+        state = AsyncData(current.copyWith(suggestions: const []));
+      }
+      return;
+    }
+
+    final categorizer = ref.read(smartCategorizerProvider);
+    final suggestions = await categorizer.suggest(title: title, languageCode: languageCode);
+    if (!ref.mounted) return;
+
+    final current = state.asData?.value;
+    if (current != null && current.title == title) {
+      state = AsyncData(current.copyWith(suggestions: suggestions));
+    }
+  }
+
+  /// Applies a smart categorization suggestion by aligning primary category
+  /// and assigning or creating the suggested secondary tag.
+  Future<void> applySuggestion(CategorySuggestion suggestion) async {
+    final current = state.asData?.value;
+    if (current == null) return;
+
+    setPrimaryCategory(suggestion.primaryCategoryId);
+
+    final existingTag = current.availableCategories
+        .where((c) => !c.isSystem && c.name.toLowerCase() == suggestion.suggestedTag.toLowerCase())
+        .firstOrNull;
+
+    if (existingTag != null) {
+      if (!current.secondaryCategoryIds.contains(existingTag.id)) {
+        toggleSecondaryCategory(existingTag.id);
+      }
+    } else {
+      await createAndSelectSecondaryCategory(
+        name: suggestion.suggestedTag,
+        iconKey: suggestion.iconKey,
+        colorKey: suggestion.colorKey,
+      );
+    }
   }
 
   /// Updates the raw amount text input.
@@ -79,6 +103,15 @@ class ExpenseFormController extends _$ExpenseFormController {
     final current = state.asData?.value;
     if (current == null) return;
     state = AsyncData(current.copyWith(amountText: value));
+  }
+
+  void _updateCadence({required Recurrence recurrence, required DateTime startDate}) {
+    final current = state.asData?.value;
+    if (current == null) return;
+    final updatedEndDate = current.recalculateEndDate(recurrence: recurrence, startDate: startDate);
+    state = AsyncData(
+      current.copyWith(recurrence: recurrence, startDate: startDate, endDate: updatedEndDate),
+    );
   }
 
   /// Updates the recurrence cadence rule and aligns the start date to match.
@@ -114,20 +147,7 @@ class ExpenseFormController extends _$ExpenseFormController {
         updatedStartDate = DateTime(current.startDate.year, month, clamped);
     }
 
-    final updatedEndDate = current.endDate != null && current.totalInstallments != null
-        ? recurrence.calculateEndDate(
-            startDate: updatedStartDate,
-            installments: current.totalInstallments!,
-          )
-        : current.endDate;
-
-    state = AsyncData(
-      current.copyWith(
-        recurrence: recurrence,
-        startDate: updatedStartDate,
-        endDate: updatedEndDate,
-      ),
-    );
+    _updateCadence(recurrence: recurrence, startDate: updatedStartDate);
   }
 
   /// Sets the expense duration to continuous (no termination date).
@@ -183,20 +203,7 @@ class ExpenseFormController extends _$ExpenseFormController {
     );
     final updatedStartDate = DateTime(current.startDate.year, current.startDate.month, clampedDay);
 
-    final updatedEndDate = current.endDate != null && current.totalInstallments != null
-        ? updatedRecurrence.calculateEndDate(
-            startDate: updatedStartDate,
-            installments: current.totalInstallments!,
-          )
-        : current.endDate;
-
-    state = AsyncData(
-      current.copyWith(
-        recurrence: updatedRecurrence,
-        startDate: updatedStartDate,
-        endDate: updatedEndDate,
-      ),
-    );
+    _updateCadence(recurrence: updatedRecurrence, startDate: updatedStartDate);
   }
 
   /// Updates the weekday for [Weekly] recurrences (1 = Monday, 7 = Sunday), syncing startDate.
@@ -212,20 +219,7 @@ class ExpenseFormController extends _$ExpenseFormController {
       current.startDate.day + diff,
     );
 
-    final updatedEndDate = current.endDate != null && current.totalInstallments != null
-        ? updatedRecurrence.calculateEndDate(
-            startDate: updatedStartDate,
-            installments: current.totalInstallments!,
-          )
-        : current.endDate;
-
-    state = AsyncData(
-      current.copyWith(
-        recurrence: updatedRecurrence,
-        startDate: updatedStartDate,
-        endDate: updatedEndDate,
-      ),
-    );
+    _updateCadence(recurrence: updatedRecurrence, startDate: updatedStartDate);
   }
 
   /// Updates the month and day of the month for [Yearly] recurrences, syncing startDate.
@@ -237,20 +231,7 @@ class ExpenseFormController extends _$ExpenseFormController {
     final updatedRecurrence = Yearly(month: month, dayOfMonth: clampedDay);
     final updatedStartDate = DateTime(current.startDate.year, month, clampedDay);
 
-    final updatedEndDate = current.endDate != null && current.totalInstallments != null
-        ? updatedRecurrence.calculateEndDate(
-            startDate: updatedStartDate,
-            installments: current.totalInstallments!,
-          )
-        : current.endDate;
-
-    state = AsyncData(
-      current.copyWith(
-        recurrence: updatedRecurrence,
-        startDate: updatedStartDate,
-        endDate: updatedEndDate,
-      ),
-    );
+    _updateCadence(recurrence: updatedRecurrence, startDate: updatedStartDate);
   }
 
   /// Sets the mandatory primary category.
@@ -282,6 +263,36 @@ class ExpenseFormController extends _$ExpenseFormController {
     state = AsyncData(current.copyWith(secondaryCategoryIds: updated));
   }
 
+  /// Creates a custom secondary category, refreshes available categories,
+  /// and automatically selects it in [ExpenseFormState.secondaryCategoryIds].
+  Future<Category> createAndSelectSecondaryCategory({
+    required String name,
+    required String iconKey,
+    required String colorKey,
+  }) async {
+    final current = state.asData?.value;
+    final repo = ref.read(categoryRepositoryProvider);
+    final clock = ref.read(clockProvider);
+
+    final id = CategoryId('cat_${clock.now().microsecondsSinceEpoch}');
+    final category = Category(id: id, name: name.trim(), iconKey: iconKey, colorKey: colorKey);
+
+    await repo.saveCategory(category);
+    final updatedCategories = await repo.getCategories();
+
+    if (current != null) {
+      final updatedSecondary = Set<CategoryId>.from(current.secondaryCategoryIds)..add(id);
+      state = AsyncData(
+        current.copyWith(
+          availableCategories: updatedCategories,
+          secondaryCategoryIds: updatedSecondary,
+        ),
+      );
+    }
+
+    return category;
+  }
+
   /// Updates the start date of the recurrence contract and synchronizes recurrence parameters.
   void setStartDate(DateTime date) {
     final current = state.asData?.value;
@@ -303,20 +314,7 @@ class ExpenseFormController extends _$ExpenseFormController {
         updatedRecurrence = Yearly(month: normalizedDate.month, dayOfMonth: normalizedDate.day);
     }
 
-    final updatedEndDate = current.endDate != null && current.totalInstallments != null
-        ? updatedRecurrence.calculateEndDate(
-            startDate: normalizedDate,
-            installments: current.totalInstallments!,
-          )
-        : current.endDate;
-
-    state = AsyncData(
-      current.copyWith(
-        startDate: normalizedDate,
-        recurrence: updatedRecurrence,
-        endDate: updatedEndDate,
-      ),
-    );
+    _updateCadence(recurrence: updatedRecurrence, startDate: normalizedDate);
   }
 
   /// Updates the optional end date of the recurrence contract.

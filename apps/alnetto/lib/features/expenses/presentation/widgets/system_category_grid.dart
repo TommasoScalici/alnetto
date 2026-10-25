@@ -1,3 +1,4 @@
+import 'package:alnetto/app/extensions/category_l10n_extension.dart';
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
@@ -13,6 +14,7 @@ class SystemCategoryGrid extends StatelessWidget {
     required this.secondaryCategoryIds,
     required this.onPrimaryCategoryChanged,
     required this.onSecondaryCategoryToggled,
+    this.onAddSecondaryTagPressed,
     super.key,
   });
 
@@ -31,6 +33,9 @@ class SystemCategoryGrid extends StatelessWidget {
   /// Callback when a secondary category tag is toggled.
   final ValueChanged<CategoryId> onSecondaryCategoryToggled;
 
+  /// Optional callback when the user taps to create a new secondary category tag inline.
+  final VoidCallback? onAddSecondaryTagPressed;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -39,7 +44,7 @@ class SystemCategoryGrid extends StatelessWidget {
     final l10n = context.l10n;
 
     final systemCategories = availableCategories.where((c) => c.isSystem).toList(growable: false)
-      ..sort((a, b) => a.name.compareTo(b.name));
+      ..sort((a, b) => a.localizedName(l10n).compareTo(b.localizedName(l10n)));
 
     final effectivePrimaryCategories = systemCategories.isNotEmpty
         ? systemCategories
@@ -107,7 +112,7 @@ class SystemCategoryGrid extends StatelessWidget {
                       ),
                       const SizedBox(height: AppSpacing.xxs),
                       Text(
-                        category.name,
+                        category.localizedName(l10n),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.center,
@@ -125,31 +130,43 @@ class SystemCategoryGrid extends StatelessWidget {
             );
           },
         ),
-        if (customCategories.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.md),
+        Text(
+          l10n.expenseFormSecondaryCategoriesSectionTitle,
+          style: textTheme.labelMedium?.copyWith(
+            fontWeight: FontWeight.w600,
+            color: colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        if (customCategories.isEmpty) ...[
           Text(
-            l10n.expenseFormSecondaryCategoriesSectionTitle,
-            style: textTheme.labelMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-              color: colorScheme.onSurfaceVariant,
-            ),
+            l10n.expenseFormNoSecondaryTagsHint,
+            style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: AppSpacing.xs),
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.xs,
-            children: [
-              for (final cat in customCategories) ...[
-                FilterChip(
-                  key: Key('secondary_category_${cat.id.value}'),
-                  label: Text(cat.name),
-                  selected: secondaryCategoryIds.contains(cat.id),
-                  onSelected: (_) => onSecondaryCategoryToggled(cat.id),
-                ),
-              ],
-            ],
-          ),
         ],
+        Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.xs,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            if (onAddSecondaryTagPressed != null)
+              ActionChip(
+                key: const Key('add_secondary_tag_chip'),
+                avatar: const Icon(Icons.add_rounded, size: AppSpacing.iconSm),
+                label: Text(l10n.expenseFormAddSecondaryTagAction),
+                onPressed: onAddSecondaryTagPressed,
+              ),
+            for (final cat in customCategories)
+              FilterChip(
+                key: Key('secondary_category_${cat.id.value}'),
+                label: Text(cat.name),
+                selected: secondaryCategoryIds.contains(cat.id),
+                onSelected: (_) => onSecondaryCategoryToggled(cat.id),
+              ),
+          ],
+        ),
       ],
     );
   }

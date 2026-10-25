@@ -1,3 +1,4 @@
+import 'package:alnetto/app/extensions/category_l10n_extension.dart';
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/features/analytics/application/analytics_state.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
@@ -25,7 +26,7 @@ class CategoryBreakdownTile extends StatelessWidget {
 
     return Semantics(
       label:
-          '${share.category.name}: ${CurrencyFormatter.formatSemantics(share.monthlyAmount)}, '
+          '${share.category.localizedName(l10n)}: ${CurrencyFormatter.formatSemantics(share.monthlyAmount)}, '
           '${l10n.analyticsPercentageLabel(percentageText)}, '
           '${l10n.analyticsExpenseCount(share.expenseCount)}',
       container: true,
@@ -56,7 +57,7 @@ class CategoryBreakdownTile extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          share.category.name,
+                          share.category.localizedName(l10n),
                           style: context.text.titleSmall?.copyWith(fontWeight: FontWeight.bold),
                         ),
                         Text(
