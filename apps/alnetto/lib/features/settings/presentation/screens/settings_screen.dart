@@ -1,5 +1,6 @@
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/features/auth/application/auth_controller.dart';
+import 'package:alnetto/features/profile/presentation/widgets/alnetto_top_app_bar_actions.dart';
 import 'package:alnetto/features/settings/application/data_backup_service.dart';
 import 'package:alnetto/features/settings/application/settings_controller.dart';
 import 'package:alnetto/features/settings/application/settings_state.dart';
@@ -117,7 +118,7 @@ class SettingsScreen extends ConsumerWidget {
     final asyncState = ref.watch(settingsControllerProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.settingsTitle)),
+      appBar: AppBar(title: Text(l10n.settingsTitle), actions: const [AlNettoTopAppBarActions()]),
       body: asyncState.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (err, _) => Center(child: Text(err.toString())),

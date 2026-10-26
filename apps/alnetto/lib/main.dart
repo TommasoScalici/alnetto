@@ -14,6 +14,7 @@ Future<void> main() async {
   await bootstrap();
   final dataStore = createProductionDataStore();
   await ensureDefaultCategoriesSeeded(dataStore.categories);
+  await ensureDefaultProfileSeeded(dataStore.userProfiles);
 
   const authStorage = FileAuthStorage();
   final initialAuth = await authStorage.loadSession();

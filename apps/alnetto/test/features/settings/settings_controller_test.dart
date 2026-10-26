@@ -190,10 +190,10 @@ void main() {
     test('setThemeMode updates theme preference', () async {
       final container = createContainer();
 
-      container.read(settingsControllerProvider.notifier).setThemeMode(ThemeMode.dark);
+      await container.read(settingsControllerProvider.notifier).setThemeMode(ThemeMode.dark);
       expect(container.read(appThemeModeControllerProvider), equals(ThemeMode.dark));
 
-      container.read(settingsControllerProvider.notifier).setThemeMode(ThemeMode.light);
+      await container.read(settingsControllerProvider.notifier).setThemeMode(ThemeMode.light);
       expect(container.read(appThemeModeControllerProvider), equals(ThemeMode.light));
     });
   });

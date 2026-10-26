@@ -1,0 +1,235 @@
+import 'package:alnetto/app/extensions/l10n_extensions.dart';
+import 'package:alnetto/features/profile/application/profile_controller.dart';
+import 'package:alnetto/features/profile/presentation/widgets/profile_dialogs.dart';
+import 'package:alnetto/features/profile/presentation/widgets/profile_hero_card.dart';
+import 'package:alnetto/features/profile/presentation/widgets/profile_menu_section.dart';
+import 'package:alnetto/features/settings/application/data_backup_service.dart';
+import 'package:alnetto/features/settings/presentation/widgets/backup_dialogs.dart';
+import 'package:alnetto_design_system/alnetto_design_system.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// Modal bottom sheet for viewing user profile, managing Cloud Sync, and app preferences.
+class ProfileBottomSheet extends ConsumerWidget {
+  /// Creates a [ProfileBottomSheet].
+  const ProfileBottomSheet({super.key});
+
+  /// Displays the profile bottom sheet inside a modal container.
+  static Future<void> show(BuildContext context) {
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: AppRadii.radiusXl),
+      ),
+      builder: (_) => const ProfileBottomSheet(),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final profileAsync = ref.watch(profileControllerProvider);
+
+    return DraggableScrollableSheet(
+      initialChildSize: 0.85,
+      minChildSize: 0.5,
+      maxChildSize: 0.95,
+      expand: false,
+      builder: (context, scrollController) {
+        return Column(
+          children: [
+            const SizedBox(height: AppSpacing.sm),
+            Container(
+              width: 36,
+              height: 4,
+              decoration: BoxDecoration(
+                color: colorScheme.outlineVariant,
+                borderRadius: AppRadii.brFull,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: AppSpacing.xs,
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    l10n.profileTitle,
+                    style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close_rounded),
+                    tooltip: l10n.commonClose,
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: profileAsync.when(
+                data: (state) => ListView(
+                  controller: scrollController,
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.lg,
+                    0,
+                    AppSpacing.lg,
+                    AppSpacing.xxl,
+                  ),
+                  children: [
+                    ProfileHeroCard(
+                      state: state,
+                      onToggleSync: () => _handleToggleSync(context, ref),
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                    ProfileMenuSection(
+                      title: l10n.profileSectionDataAndFeatures,
+                      items: [
+                        ProfileMenuItem(
+                          title: l10n.profileProTitle,
+                          icon: Icons.workspace_premium_rounded,
+                          subtitle: state.profile.tier.isPro
+                              ? l10n.profileTierPro
+                              : l10n.profileTierFree,
+                          trailing: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.sm,
+                              vertical: AppSpacing.xxs,
+                            ),
+                            decoration: BoxDecoration(
+                              color: state.profile.tier.isPro
+                                  ? colorScheme.primaryContainer
+                                  : colorScheme.surfaceContainerHighest,
+                              borderRadius: AppRadii.brFull,
+                            ),
+                            child: Text(
+                              state.profile.tier.isPro ? 'PRO' : 'FREE',
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: state.profile.tier.isPro
+                                    ? colorScheme.onPrimaryContainer
+                                    : colorScheme.onSurfaceVariant,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ),
+                        ProfileMenuItem(
+                          title: l10n.profileBackupAndRestore,
+                          icon: Icons.backup_rounded,
+                          onTap: () => _handleExportBackup(context, ref),
+                        ),
+                        ProfileMenuItem(
+                          title: l10n.profileRateApp,
+                          icon: Icons.star_outline_rounded,
+                          onTap: () {
+                            ScaffoldMessenger.of(context)
+                                .showSnackBar(SnackBar(content: Text(l10n.profileRateApp)));
+                          },
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                    ProfileMenuSection(
+                      title: l10n.profileSectionLegal,
+                      items: [
+                        ProfileMenuItem(
+                          title: l10n.profileAppInfo,
+                          icon: Icons.info_outline_rounded,
+                          trailing: Text(
+                            l10n.profileAppVersion('1.9.0'),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                        ProfileMenuItem(
+                          title: l10n.profileTermsAndPrivacy,
+                          icon: Icons.policy_outlined,
+                          onTap: () {},
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                    ProfileMenuSection(
+                      title: l10n.profileSectionAccount,
+                      items: [
+                        if (state.isGuest)
+                          ProfileMenuItem(
+                            title: l10n.profileLinkGoogle,
+                            icon: Icons.account_circle_outlined,
+                            onTap: () => _handleLinkGoogle(ref),
+                          )
+                        else
+                          ProfileMenuItem(
+                            title: l10n.profileSignOut,
+                            icon: Icons.logout_rounded,
+                            subtitle: l10n.profileSignOutSubtitle,
+                            onTap: () => _handleSignOut(context, ref),
+                          ),
+                        ProfileMenuItem(
+                          title: l10n.profileDeleteAccount,
+                          icon: Icons.delete_forever_rounded,
+                          isDestructive: true,
+                          onTap: () => _handleDeleteAccount(context, ref),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (e, _) => Center(child: Text(e.toString())),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Future<void> _handleToggleSync(BuildContext context, WidgetRef ref) async {
+    final notifier = ref.read(profileControllerProvider.notifier);
+    await notifier.toggleCloudSync();
+    if (!context.mounted) return;
+    final currentState = ref.read(profileControllerProvider).asData?.value;
+    final msg = currentState?.isCloudSyncEnabled ?? false
+        ? context.l10n.profileSyncEnabledSnackbar
+        : context.l10n.profileSyncDisabledSnackbar;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+  }
+
+  Future<void> _handleLinkGoogle(WidgetRef ref) async {
+    final notifier = ref.read(profileControllerProvider.notifier);
+    await notifier.linkGoogleAccount(
+      id: 'google_user_demo',
+      email: 'utente@gmail.com',
+      displayName: 'Google User',
+    );
+  }
+
+  Future<void> _handleSignOut(BuildContext context, WidgetRef ref) async {
+    final confirmed = await showSignOutConfirmationDialog(context);
+    if (confirmed == true) {
+      await ref.read(profileControllerProvider.notifier).unlinkGoogleAccount();
+    }
+  }
+
+  Future<void> _handleDeleteAccount(BuildContext context, WidgetRef ref) async {
+    final confirmed = await showDeleteAccountConfirmationDialog(context);
+    if (confirmed == true && context.mounted) {
+      Navigator.of(context).pop();
+      await ref.read(profileControllerProvider.notifier).deleteAccountAndData(clearLocalData: true);
+    }
+  }
+
+  Future<void> _handleExportBackup(BuildContext context, WidgetRef ref) async {
+    final json = await ref.read(dataBackupServiceProvider).exportBackupJson();
+    if (context.mounted) {
+      await ExportBackupDialog.show(context, jsonString: json);
+    }
+  }
+}

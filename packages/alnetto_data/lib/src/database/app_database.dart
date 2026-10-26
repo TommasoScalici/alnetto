@@ -3,13 +3,14 @@ import 'package:alnetto_data/src/database/tables/budgets_table.dart';
 import 'package:alnetto_data/src/database/tables/categories_table.dart';
 import 'package:alnetto_data/src/database/tables/expense_categories_table.dart';
 import 'package:alnetto_data/src/database/tables/expenses_table.dart';
+import 'package:alnetto_data/src/database/tables/user_profiles_table.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 
 part 'app_database.g.dart';
 
 /// Drift SQLite database implementation for AlNetto.
-@DriftDatabase(tables: [Categories, Expenses, ExpenseCategories, Budgets])
+@DriftDatabase(tables: [Categories, Expenses, ExpenseCategories, Budgets, UserProfiles])
 class AppDatabase extends _$AppDatabase {
   /// Creates an in-memory or file-backed database using the injected [e].
   AppDatabase(super.e);
@@ -18,14 +19,18 @@ class AppDatabase extends _$AppDatabase {
   factory inMemory() => AppDatabase(NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) async {
       await m.createAll();
     },
-    onUpgrade: stepByStep(),
+    onUpgrade: stepByStep(
+      from1To2: (m, schema) async {
+        await m.createTable(schema.userProfiles);
+      },
+    ),
     beforeOpen: (details) async {
       // SQLite disables foreign key enforcement by default.
       // Enforcing foreign keys is mandatory for ON DELETE CASCADE/RESTRICT.

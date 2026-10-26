@@ -202,6 +202,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonCancel => 'Cancel';
 
   @override
+  String get commonClose => 'Close';
+
+  @override
   String get dashboardAddFirstExpenseAction => 'Add first expense';
 
   @override
@@ -884,6 +887,135 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notFoundTitle => 'Page not found';
+
+  @override
+  String get profileAppInfo => 'About the app';
+
+  @override
+  String profileAppVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get profileBackupAndRestore => 'Backup & restore data';
+
+  @override
+  String get profileDeleteAccount => 'Delete Account & Data';
+
+  @override
+  String get profileDeleteDialogConfirm => 'Delete everything permanently';
+
+  @override
+  String get profileDeleteDialogDescription =>
+      'This action cannot be undone. All expenses, categories, and settings will be permanently erased from this device and the Cloud.';
+
+  @override
+  String get profileDeleteDialogTitle => 'Delete account and all data?';
+
+  @override
+  String get profileGoogleBadge => 'Google Account';
+
+  @override
+  String get profileGuestBadge => 'Local Guest';
+
+  @override
+  String get profileGuestName => 'Guest';
+
+  @override
+  String get profileLinkGoogle => 'Link Google Account';
+
+  @override
+  String get profileLocalStorageSubtitle => 'Data stored locally on this device';
+
+  @override
+  String get profileProTitle => 'AlNetto PRO';
+
+  @override
+  String get profileRateApp => 'Rate on Google Play';
+
+  @override
+  String get profileSectionAccount => 'ACCOUNT MANAGEMENT';
+
+  @override
+  String get profileSectionDataAndFeatures => 'DATA & FEATURES';
+
+  @override
+  String get profileSectionLegal => 'LEGAL INFORMATION';
+
+  @override
+  String get profileSignOut => 'Sign out';
+
+  @override
+  String get profileSignOutDialogConfirm => 'Unlink';
+
+  @override
+  String get profileSignOutDialogDescription =>
+      'Your local data will remain safe on this device. Cloud sync will be paused until you sign in again.';
+
+  @override
+  String get profileSignOutDialogTitle => 'Unlink Google account?';
+
+  @override
+  String get profileSignOutSubtitle => 'Unlink Google profile from this device';
+
+  @override
+  String profileSyncActiveCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sync active • $count expenses saved',
+      one: 'Sync active • 1 expense saved',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profileSyncDisabledCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sync disabled • $count local expenses',
+      one: 'Sync disabled • 1 local expense',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profileSyncDisabledSnackbar => 'Cloud sync disabled. Local data remains safe.';
+
+  @override
+  String get profileSyncEnabledSnackbar => 'Cloud sync enabled';
+
+  @override
+  String get profileSyncInProgress => 'Sync in progress...';
+
+  @override
+  String get profileSyncToggle => 'Cloud Sync';
+
+  @override
+  String get profileSyncToggleSubtitle =>
+      'Safely back up your expenses to Google Cloud with zero risk of data loss';
+
+  @override
+  String get profileTermsAndPrivacy => 'Terms of Service & Privacy Policy';
+
+  @override
+  String get profileTierFree => 'Free Plan';
+
+  @override
+  String get profileTierPro => 'PRO Plan Active';
+
+  @override
+  String get profileTitle => 'Profile & Settings';
+
+  @override
+  String get profileTopBarAvatarTooltip => 'Open profile & settings';
+
+  @override
+  String get profileTopBarSyncTooltip => 'Cloud sync status';
+
+  @override
+  String get profileTopBarThemeTooltip => 'Toggle theme (Light/Dark)';
 
   @override
   String get settingsAccountGoogleSyncAction => 'Link Google Account';

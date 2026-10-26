@@ -2,6 +2,7 @@ import 'package:alnetto/features/analytics/presentation/previews/analytics_previ
 import 'package:alnetto/features/dashboard/presentation/previews/dashboard_previews.dart';
 import 'package:alnetto/features/expenses/presentation/previews/expenses_previews.dart';
 import 'package:alnetto/features/onboarding/presentation/previews/welcome_previews.dart';
+import 'package:alnetto/features/profile/presentation/previews/profile_previews.dart';
 import 'package:alnetto/features/settings/presentation/previews/settings_previews.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 
@@ -114,5 +115,17 @@ final List<PreviewEntry> kAppPreviewCatalog = List.unmodifiable([
     name: 'Welcome — Onboarding & Login',
     category: 'Onboarding',
     builder: previewWelcomeScreen,
+  ),
+
+  // Profile & Settings
+  const PreviewEntry(
+    name: 'Profile — Local Guest',
+    category: 'Profile',
+    builder: previewProfileGuest,
+  ),
+  const PreviewEntry(
+    name: 'Profile — Google Linked & Synced',
+    category: 'Profile',
+    builder: previewProfileGoogleSynced,
   ),
 ]);

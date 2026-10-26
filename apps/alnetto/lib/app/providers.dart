@@ -38,6 +38,18 @@ ExpenseRepository expenseRepository(Ref ref) {
   return ref.watch(dataStoreProvider).expenses;
 }
 
+/// Provider exposing the domain [UserProfileRepository] contract.
+@Riverpod(keepAlive: true)
+UserProfileRepository userProfileRepository(Ref ref) {
+  return ref.watch(dataStoreProvider).userProfiles;
+}
+
+/// Stream provider emitting updates to the active [UserProfile].
+@Riverpod(keepAlive: true)
+Stream<UserProfile?> currentProfile(Ref ref) {
+  return ref.watch(userProfileRepositoryProvider).watchProfile();
+}
+
 /// Stream provider emitting updates to the currently active [Budget].
 @Riverpod(keepAlive: true)
 Stream<Budget?> currentBudget(Ref ref) {

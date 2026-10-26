@@ -7,3 +7,4 @@ export 'date_mapper.dart';
 export 'expense_mapper.dart';
 export 'money_mapper.dart';
 export 'recurrence_mapper.dart';
+export 'user_profile_mapper.dart';
