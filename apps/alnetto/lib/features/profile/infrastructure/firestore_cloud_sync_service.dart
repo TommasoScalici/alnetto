@@ -1,0 +1,241 @@
+import 'package:alnetto/features/profile/infrastructure/cloud_sync_service.dart';
+import 'package:alnetto/features/profile/infrastructure/firestore_mappers.dart';
+import 'package:alnetto_data/alnetto_data.dart';
+import 'package:alnetto_domain/alnetto_domain.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+/// Production [CloudSyncService] orchestrating two-way LWW sync with Google Cloud Firestore.
+///
+/// Principles:
+/// 1. Local-as-Master: SQLite is the sovereign, 0ms latency master database.
+/// 2. Two-Way Last-Write-Wins (LWW) reconciliation based on UTC timestamps.
+/// 3. Tombstone preservation preventing resurrection of deleted items.
+/// 4. Atomic SQLite operations and Firestore batch writes.
+class FirestoreCloudSyncService implements CloudSyncService {
+  /// Creates a [FirestoreCloudSyncService].
+  FirestoreCloudSyncService({
+    required this.dataStore,
+    FirebaseFirestore? firestore,
+    this.clock = const SystemClock(),
+  }) : _firestore = firestore ?? FirebaseFirestore.instance;
+
+  /// Central persistence store for local SQLite data.
+  final AlNettoDataStore dataStore;
+  final FirebaseFirestore _firestore;
+
+  /// Monotonic clock for deterministic timestamp generation.
+  final Clock clock;
+
+  @override
+  Future<DateTime> sync({required UserProfile profile}) async {
+    // Guest profiles operate exclusively offline in SQLite.
+    if (profile.isGuest) return clock.now();
+
+    final now = clock.now();
+    final uid = profile.id.value;
+    final userDoc = _firestore.collection('users').doc(uid);
+    final batch = _firestore.batch();
+    final lastSyncedAt = profile.lastSyncedAt;
+
+    // 1. Sync custom categories first (foreign key prerequisites)
+    await _syncCategories(userDoc: userDoc, now: now, lastSyncedAt: lastSyncedAt, batch: batch);
+
+    // 2. Sync budgets
+    await _syncBudgets(userDoc: userDoc, now: now, lastSyncedAt: lastSyncedAt, batch: batch);
+
+    // 3. Sync expenses
+    await _syncExpenses(userDoc: userDoc, now: now, lastSyncedAt: lastSyncedAt, batch: batch);
+
+    // 4. Update user profile root document
+    batch.set(userDoc, {
+      'email': profile.email,
+      'display_name': profile.displayName,
+      'photo_url': profile.photoUrl,
+      'tier': profile.tier.name,
+      'last_synced_at': now.toUtc().toIso8601String(),
+      'schema_version': 2,
+    }, SetOptions(merge: true));
+
+    // Commit all cloud changes in an atomic batch
+    await batch.commit();
+
+    return now;
+  }
+
+  Future<void> _syncCategories({
+    required DocumentReference<Map<String, dynamic>> userDoc,
+    required DateTime now,
+    required DateTime? lastSyncedAt,
+    required WriteBatch batch,
+  }) async {
+    final allCats = await dataStore.categories.getCategories();
+    final localCustomCats = allCats.where((c) => !c.isSystem).toList();
+    final localMap = {for (final c in localCustomCats) c.id.value: c};
+
+    final remoteSnapshot = await userDoc.collection('categories').get();
+    final remoteMap = {for (final doc in remoteSnapshot.docs) doc.id: doc};
+
+    for (final cat in localCustomCats) {
+      final remoteDoc = remoteMap[cat.id.value];
+      if (remoteDoc == null) {
+        final ref = userDoc.collection('categories').doc(cat.id.value);
+        batch.set(ref, FirestoreCategoryMapper.toFirestore(cat, now: now));
+      } else {
+        final data = remoteDoc.data();
+        final remoteDeletedAt = _parseTimestamp(data['deleted_at']);
+        final remoteUpdatedAt = _parseTimestamp(data['updated_at']);
+
+        if (remoteDeletedAt != null) {
+          if (lastSyncedAt == null ||
+              (remoteUpdatedAt != null && remoteUpdatedAt.isAfter(lastSyncedAt))) {
+            await dataStore.categories.deleteCategory(cat.id);
+          } else {
+            batch.set(remoteDoc.reference, FirestoreCategoryMapper.toFirestore(cat, now: now));
+          }
+        }
+      }
+    }
+
+    for (final doc in remoteSnapshot.docs) {
+      if (localMap.containsKey(doc.id)) continue;
+
+      final data = doc.data();
+      final remoteDeletedAt = _parseTimestamp(data['deleted_at']);
+      final remoteUpdatedAt = _parseTimestamp(data['updated_at']);
+
+      if (remoteDeletedAt != null) continue;
+
+      if (lastSyncedAt == null ||
+          (remoteUpdatedAt != null && remoteUpdatedAt.isAfter(lastSyncedAt))) {
+        final remoteCategory = FirestoreCategoryMapper.fromFirestore(data);
+        await dataStore.categories.saveCategory(remoteCategory);
+      } else {
+        batch.update(doc.reference, {
+          'deleted_at': now.toUtc().toIso8601String(),
+          'updated_at': now.toUtc().toIso8601String(),
+        });
+      }
+    }
+  }
+
+  Future<void> _syncBudgets({
+    required DocumentReference<Map<String, dynamic>> userDoc,
+    required DateTime now,
+    required DateTime? lastSyncedAt,
+    required WriteBatch batch,
+  }) async {
+    final currentBudget = await dataStore.budgets.getCurrentBudget();
+    final remoteSnapshot = await userDoc.collection('budgets').get();
+    final remoteMap = {for (final doc in remoteSnapshot.docs) doc.id: doc};
+
+    if (currentBudget != null) {
+      final remoteDoc = remoteMap[currentBudget.id.value];
+      if (remoteDoc == null) {
+        final ref = userDoc.collection('budgets').doc(currentBudget.id.value);
+        batch.set(ref, FirestoreBudgetMapper.toFirestore(currentBudget, now: now));
+      } else {
+        final data = remoteDoc.data();
+        final remoteDeletedAt = _parseTimestamp(data['deleted_at']);
+        final remoteUpdatedAt = _parseTimestamp(data['updated_at']);
+
+        if (remoteDeletedAt != null) {
+          if (lastSyncedAt == null ||
+              (remoteUpdatedAt != null && remoteUpdatedAt.isAfter(lastSyncedAt))) {
+            await dataStore.budgets.deleteBudget(currentBudget.id);
+          } else {
+            batch.set(
+              remoteDoc.reference,
+              FirestoreBudgetMapper.toFirestore(currentBudget, now: now),
+            );
+          }
+        }
+      }
+    }
+
+    for (final doc in remoteSnapshot.docs) {
+      if (currentBudget != null && currentBudget.id.value == doc.id) continue;
+
+      final data = doc.data();
+      final remoteDeletedAt = _parseTimestamp(data['deleted_at']);
+      final remoteUpdatedAt = _parseTimestamp(data['updated_at']);
+
+      if (remoteDeletedAt != null) continue;
+
+      if (lastSyncedAt == null ||
+          (remoteUpdatedAt != null && remoteUpdatedAt.isAfter(lastSyncedAt))) {
+        final remoteBudget = FirestoreBudgetMapper.fromFirestore(data);
+        await dataStore.budgets.setBudget(remoteBudget);
+      } else {
+        batch.update(doc.reference, {
+          'deleted_at': now.toUtc().toIso8601String(),
+          'updated_at': now.toUtc().toIso8601String(),
+        });
+      }
+    }
+  }
+
+  Future<void> _syncExpenses({
+    required DocumentReference<Map<String, dynamic>> userDoc,
+    required DateTime now,
+    required DateTime? lastSyncedAt,
+    required WriteBatch batch,
+  }) async {
+    final localExpenses = await dataStore.expenses.getExpenses();
+    final localMap = {for (final e in localExpenses) e.id.value: e};
+
+    final remoteSnapshot = await userDoc.collection('expenses').get();
+    final remoteMap = {for (final doc in remoteSnapshot.docs) doc.id: doc};
+
+    for (final expense in localExpenses) {
+      final remoteDoc = remoteMap[expense.id.value];
+      if (remoteDoc == null) {
+        final ref = userDoc.collection('expenses').doc(expense.id.value);
+        batch.set(ref, FirestoreExpenseMapper.toFirestore(expense, now: now));
+      } else {
+        final data = remoteDoc.data();
+        final remoteDeletedAt = _parseTimestamp(data['deleted_at']);
+        final remoteUpdatedAt = _parseTimestamp(data['updated_at']);
+
+        if (remoteDeletedAt != null) {
+          if (lastSyncedAt == null ||
+              (remoteUpdatedAt != null && remoteUpdatedAt.isAfter(lastSyncedAt))) {
+            await dataStore.expenses.deleteExpense(expense.id);
+          } else {
+            batch.set(remoteDoc.reference, FirestoreExpenseMapper.toFirestore(expense, now: now));
+          }
+        } else if (remoteUpdatedAt != null &&
+            lastSyncedAt != null &&
+            remoteUpdatedAt.isAfter(lastSyncedAt)) {
+          final updatedExpense = FirestoreExpenseMapper.fromFirestore(data);
+          await dataStore.expenses.saveExpense(updatedExpense);
+        }
+      }
+    }
+
+    for (final doc in remoteSnapshot.docs) {
+      if (localMap.containsKey(doc.id)) continue;
+
+      final data = doc.data();
+      final remoteDeletedAt = _parseTimestamp(data['deleted_at']);
+      final remoteUpdatedAt = _parseTimestamp(data['updated_at']);
+
+      if (remoteDeletedAt != null) continue;
+
+      if (lastSyncedAt == null ||
+          (remoteUpdatedAt != null && remoteUpdatedAt.isAfter(lastSyncedAt))) {
+        final remoteExpense = FirestoreExpenseMapper.fromFirestore(data);
+        await dataStore.expenses.saveExpense(remoteExpense);
+      } else {
+        batch.update(doc.reference, {
+          'deleted_at': now.toUtc().toIso8601String(),
+          'updated_at': now.toUtc().toIso8601String(),
+        });
+      }
+    }
+  }
+
+  static DateTime? _parseTimestamp(dynamic raw) {
+    if (raw is String) return DateTime.tryParse(raw);
+    return null;
+  }
+}

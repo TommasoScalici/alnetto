@@ -162,6 +162,22 @@ void main() {
       expect(state.profile.themeMode, equals(ProfileThemeMode.light));
     });
 
+    test('signInAndLinkGoogleAccount integrates with AuthService and links account', () async {
+      final container = createContainer();
+      final controller = container.read(profileControllerProvider.notifier);
+      await container.read(profileControllerProvider.future);
+
+      final success = await controller.signInAndLinkGoogleAccount();
+      await pumpEventQueue();
+
+      expect(success, isTrue);
+      final linkedState = container.read(profileControllerProvider).value!;
+      expect(linkedState.isGuest, isFalse);
+      expect(linkedState.profile.email, equals('mario.rossi@gmail.com'));
+      expect(linkedState.profile.displayName, equals('Mario Rossi'));
+      expect(linkedState.isCloudSyncEnabled, isTrue);
+    });
+
     test('linkGoogleAccount updates user details, enables sync, and unlinks safely', () async {
       final container = createContainer();
       final controller = container.read(profileControllerProvider.notifier);

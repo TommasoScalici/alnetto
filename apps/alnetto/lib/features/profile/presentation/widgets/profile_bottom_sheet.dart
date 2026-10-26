@@ -162,7 +162,7 @@ class ProfileBottomSheet extends ConsumerWidget {
                           ProfileMenuItem(
                             title: l10n.profileLinkGoogle,
                             icon: Icons.account_circle_outlined,
-                            onTap: () => _handleLinkGoogle(ref),
+                            onTap: () => _handleLinkGoogle(context, ref),
                           )
                         else
                           ProfileMenuItem(
@@ -202,13 +202,9 @@ class ProfileBottomSheet extends ConsumerWidget {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
   }
 
-  Future<void> _handleLinkGoogle(WidgetRef ref) async {
+  Future<void> _handleLinkGoogle(BuildContext context, WidgetRef ref) async {
     final notifier = ref.read(profileControllerProvider.notifier);
-    await notifier.linkGoogleAccount(
-      id: 'google_user_demo',
-      email: 'utente@gmail.com',
-      displayName: 'Google User',
-    );
+    await notifier.signInAndLinkGoogleAccount();
   }
 
   Future<void> _handleSignOut(BuildContext context, WidgetRef ref) async {

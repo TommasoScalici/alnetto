@@ -14,4 +14,5 @@ workspace:
   - packages/alnetto_lints
 
 dev_dependencies:
+  fake_cloud_firestore: ^4.4.0
   very_good_analysis: ^11.0.0

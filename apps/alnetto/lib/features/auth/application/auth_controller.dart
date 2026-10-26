@@ -1,8 +1,24 @@
+import 'package:alnetto/features/auth/data/auth_service.dart';
 import 'package:alnetto/features/auth/data/auth_storage.dart';
+import 'package:alnetto/features/auth/data/fake_auth_service.dart';
+import 'package:alnetto/features/auth/data/firebase_auth_service.dart';
 import 'package:alnetto/features/auth/domain/auth_state.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'auth_controller.g.dart';
+
+/// Provider exposing the active [AuthService].
+///
+/// In tests or preview environments where Firebase is not initialized,
+/// automatically provides [FakeAuthService].
+@Riverpod(keepAlive: true)
+AuthService authService(Ref ref) {
+  if (Firebase.apps.isEmpty) {
+    return FakeAuthService();
+  }
+  return FirebaseAuthService();
+}
 
 /// Provider exposing the persistent storage instance for authentication sessions.
 @Riverpod(keepAlive: true)
@@ -34,16 +50,24 @@ class AuthController extends _$AuthController {
 
   /// Clears the active session and logs out to the welcome screen.
   Future<void> signOut() async {
+    final authService = ref.read(authServiceProvider);
+    await authService.signOut();
     const newState = UnauthenticatedAuthState();
     state = newState;
     final storage = ref.read(authStorageProvider);
     await storage.clearSession();
   }
 
-  /// Placeholder for future Google Identity SSO linking.
-  ///
-  /// TODO(auth): Connect with Google Sign-In SDK and cloud synchronization backend.
-  Future<void> signInWithGoogle() async {
-    // Intentionally left as a stub until backend cloud sync is integrated.
+  /// Authenticates the user using Google Identity SSO.
+  Future<GoogleAuthUser?> signInWithGoogle() async {
+    final authService = ref.read(authServiceProvider);
+    final user = await authService.signInWithGoogle();
+    if (user != null) {
+      final newState = AuthenticatedAuthState(user: user);
+      state = newState;
+      final storage = ref.read(authStorageProvider);
+      await storage.saveSession(newState);
+    }
+    return user;
   }
 }

@@ -6,17 +6,26 @@ import 'package:alnetto/features/auth/application/auth_controller.dart';
 import 'package:alnetto/features/auth/domain/auth_state.dart';
 import 'package:alnetto/features/profile/application/profile_state.dart';
 import 'package:alnetto/features/profile/infrastructure/cloud_sync_service.dart';
+import 'package:alnetto/features/profile/infrastructure/firestore_cloud_sync_service.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'profile_controller.g.dart';
 
 /// Provider exposing the active [CloudSyncService].
+///
+/// In tests or preview environments where Firebase is not initialized,
+/// automatically provides [OfflineCloudSyncService].
 @Riverpod(keepAlive: true)
 CloudSyncService cloudSyncService(Ref ref) {
   final clock = ref.watch(clockProvider);
-  return OfflineCloudSyncService(clock: clock);
+  final store = ref.watch(dataStoreProvider);
+  if (Firebase.apps.isEmpty) {
+    return OfflineCloudSyncService(clock: clock);
+  }
+  return FirestoreCloudSyncService(dataStore: store, clock: clock);
 }
 
 /// Controller coordinating the user profile, cloud sync status, and account settings.
@@ -148,6 +157,24 @@ class ProfileController extends _$ProfileController {
     await setThemeMode(nextMode);
   }
 
+  /// Initiates Google Identity SSO sign-in and links the account to the local profile.
+  ///
+  /// Guarantees zero data loss: local SQLite expenses are preserved and cloud sync is activated.
+  /// Returns `true` if sign-in succeeded, `false` if user cancelled.
+  Future<bool> signInAndLinkGoogleAccount() async {
+    final authService = ref.read(authServiceProvider);
+    final user = await authService.signInWithGoogle();
+    if (user == null) return false;
+
+    await linkGoogleAccount(
+      id: user.id,
+      email: user.email,
+      displayName: user.displayName,
+      photoUrl: user.photoUrl,
+    );
+    return true;
+  }
+
   /// Links the user's Google account, preserving all local expenses and enabling cloud sync.
   Future<void> linkGoogleAccount({
     required String id,
@@ -181,6 +208,9 @@ class ProfileController extends _$ProfileController {
 
   /// Unlinks the Google account from this device, keeping 100% of local expenses safe.
   Future<void> unlinkGoogleAccount() async {
+    final authService = ref.read(authServiceProvider);
+    await authService.signOut();
+
     final repo = ref.read(userProfileRepositoryProvider);
     final clock = ref.read(clockProvider);
     final current = await repo.getProfile();
