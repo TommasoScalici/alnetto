@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.9.0](https://github.com/TommasoScalici/alnetto/compare/alnetto-v1.8.0...alnetto-v1.9.0) (2026-10-26)
+
+
+### Features
+
+* comprehensive UI refinement, spacing overhaul, and token alignment ([#21](https://github.com/TommasoScalici/alnetto/issues/21)) ([bf9afa8](https://github.com/TommasoScalici/alnetto/commit/bf9afa8068eb73cbf882641fa4588b13870b145d))
+* **expenses:** smart categorization engine, brand icons, and frictionless custom tags ([#25](https://github.com/TommasoScalici/alnetto/issues/25)) ([cc08d46](https://github.com/TommasoScalici/alnetto/commit/cc08d46d7535647bf7ab18e79909e88f71d34f9e))
+* **profile:** user profile entity, SQLite persistence, and profile bottom sheet UI ([#27](https://github.com/TommasoScalici/alnetto/issues/27)) ([3ce0220](https://github.com/TommasoScalici/alnetto/commit/3ce02201fc06b60476a7a0af226e1f2d85a06aac))
+* UX cohesion, expense form integrity, and modal filter sheet ([#23](https://github.com/TommasoScalici/alnetto/issues/23)) ([739d93f](https://github.com/TommasoScalici/alnetto/commit/739d93f52a1374a4f25ab591dc79b12db8aeb2b4))
+
 ## [1.8.0](https://github.com/TommasoScalici/alnetto/compare/alnetto-v1.7.0...alnetto-v1.8.0) (2026-10-21)
 
 
