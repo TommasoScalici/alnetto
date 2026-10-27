@@ -432,6 +432,130 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardViewAllExpensesAction => 'View all';
 
   @override
+  String get dataExportCsvSubtitle =>
+      'Compatible with any spreadsheet software, UTF-8 BOM encoding';
+
+  @override
+  String get dataExportCsvTitle => 'Standard CSV table (.csv)';
+
+  @override
+  String get dataExportDownloadTemplate => 'Download Standard Template';
+
+  @override
+  String get dataExportExcelSubtitle =>
+      'Multi-tab with pillar summary and full recurring expenses sheet';
+
+  @override
+  String get dataExportExcelTitle => 'Excel / Google Sheets workbook (.xlsx)';
+
+  @override
+  String get dataExportJsonSubtitle =>
+      '100% fidelity for categories, budget, and expenses for restore or transfer';
+
+  @override
+  String get dataExportJsonTitle => 'Full AlNetto backup (.json)';
+
+  @override
+  String get dataExportSubtitle =>
+      'Choose your preferred format to export or analyze your expenses';
+
+  @override
+  String get dataExportTemplateCsv => 'CSV Template (.csv)';
+
+  @override
+  String get dataExportTemplateXlsx => 'Excel Template (.xlsx)';
+
+  @override
+  String get dataExportTitle => 'Export data and expenses';
+
+  @override
+  String get dataImportAiProBadge => 'AI Smart Import (PRO)';
+
+  @override
+  String get dataImportAiProDescription =>
+      'Upload any arbitrary or unformatted CSV or Excel file: Gemini 3.5 Flash-Lite converts your expenses on-the-fly.';
+
+  @override
+  String get dataImportDeselectAll => 'Deselect all';
+
+  @override
+  String get dataImportDownloadTemplateNotice =>
+      'Want to prepare your expenses offline? Download our free template.';
+
+  @override
+  String get dataImportPasteTextAction => 'Paste raw text';
+
+  @override
+  String get dataImportPickFileAction => 'Select file (.xlsx, .csv, .json)';
+
+  @override
+  String get dataImportProGateMessage =>
+      'The uploaded file has an unstructured layout that requires Gemini 3.5 Flash-Lite predictive parsing. Upgrade to AlNetto PRO or use our free standard template.';
+
+  @override
+  String get dataImportProGateTitle => 'Exclusive AlNetto PRO feature';
+
+  @override
+  String dataImportReviewCommitAction(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count expenses',
+      one: '1 expense',
+    );
+    return 'Import $_temp0';
+  }
+
+  @override
+  String dataImportReviewDetected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count expenses detected',
+      one: '1 expense detected',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataImportReviewSourceAi => 'Converted with Gemini 3.5 Flash-Lite (PRO)';
+
+  @override
+  String get dataImportReviewSourceStandard => 'AlNetto Standard Format';
+
+  @override
+  String get dataImportReviewSourceTemplate => 'AlNetto Template (Enriched)';
+
+  @override
+  String get dataImportReviewTitle => 'Review expenses to import';
+
+  @override
+  String dataImportReviewTotalCommitment(String amount) {
+    return 'Monthly total: $amount';
+  }
+
+  @override
+  String get dataImportSelectAll => 'Select all';
+
+  @override
+  String get dataImportSubtitle =>
+      'Upload an AlNetto backup, a standard sheet, or any Excel/CSV with AI';
+
+  @override
+  String dataImportSuccessSnackbar(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count expenses added',
+      one: '1 expense added',
+    );
+    return 'Import completed: $_temp0!';
+  }
+
+  @override
+  String get dataImportTitle => 'Import data and expenses';
+
+  @override
   String get expenseDetailBackAction => 'Back to expenses';
 
   @override

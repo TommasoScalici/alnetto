@@ -3,8 +3,7 @@ import 'package:alnetto/features/profile/application/profile_controller.dart';
 import 'package:alnetto/features/profile/presentation/widgets/profile_dialogs.dart';
 import 'package:alnetto/features/profile/presentation/widgets/profile_hero_card.dart';
 import 'package:alnetto/features/profile/presentation/widgets/profile_menu_section.dart';
-import 'package:alnetto/features/settings/application/data_backup_service.dart';
-import 'package:alnetto/features/settings/presentation/widgets/backup_dialogs.dart';
+import 'package:alnetto/features/settings/presentation/widgets/data_export_bottom_sheet.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -223,9 +222,6 @@ class ProfileBottomSheet extends ConsumerWidget {
   }
 
   Future<void> _handleExportBackup(BuildContext context, WidgetRef ref) async {
-    final json = await ref.read(dataBackupServiceProvider).exportBackupJson();
-    if (context.mounted) {
-      await ExportBackupDialog.show(context, jsonString: json);
-    }
+    await DataExportBottomSheet.show(context);
   }
 }

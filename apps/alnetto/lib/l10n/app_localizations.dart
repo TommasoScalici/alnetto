@@ -807,6 +807,186 @@ abstract class AppLocalizations {
   /// **'Vedi tutte'**
   String get dashboardViewAllExpensesAction;
 
+  /// Sottotitolo per l'opzione di esportazione in formato CSV
+  ///
+  /// In it, this message translates to:
+  /// **'Compatibile con qualsiasi foglio di calcolo, codifica UTF-8 BOM'**
+  String get dataExportCsvSubtitle;
+
+  /// Titolo per l'opzione di esportazione in formato CSV
+  ///
+  /// In it, this message translates to:
+  /// **'Tabella CSV standard (.csv)'**
+  String get dataExportCsvTitle;
+
+  /// Pulsante per scaricare il template standard vuoto per la compilazione offline
+  ///
+  /// In it, this message translates to:
+  /// **'Scarica Template Standard'**
+  String get dataExportDownloadTemplate;
+
+  /// Sottotitolo per l'opzione di esportazione in formato Excel o Fogli Google
+  ///
+  /// In it, this message translates to:
+  /// **'Multi-tab con riepilogo per pilastro ed elenco completo delle spese'**
+  String get dataExportExcelSubtitle;
+
+  /// Titolo per l'opzione di esportazione in formato Excel o Fogli Google
+  ///
+  /// In it, this message translates to:
+  /// **'Foglio Excel / Fogli Google (.xlsx)'**
+  String get dataExportExcelTitle;
+
+  /// Sottotitolo per l'opzione di backup completo in formato JSON
+  ///
+  /// In it, this message translates to:
+  /// **'Fedeltà 100% di categorie, budget e spese per ripristino o trasferimento'**
+  String get dataExportJsonSubtitle;
+
+  /// Titolo per l'opzione di backup completo in formato JSON
+  ///
+  /// In it, this message translates to:
+  /// **'Backup completo AlNetto (.json)'**
+  String get dataExportJsonTitle;
+
+  /// Sottotitolo del bottom sheet di esportazione dati
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli il formato desiderato per esportare o analizzare le tue spese'**
+  String get dataExportSubtitle;
+
+  /// Etichetta per il download del template in formato CSV
+  ///
+  /// In it, this message translates to:
+  /// **'Template CSV (.csv)'**
+  String get dataExportTemplateCsv;
+
+  /// Etichetta per il download del template in formato Excel
+  ///
+  /// In it, this message translates to:
+  /// **'Template Excel (.xlsx)'**
+  String get dataExportTemplateXlsx;
+
+  /// Titolo del bottom sheet di esportazione dati
+  ///
+  /// In it, this message translates to:
+  /// **'Esporta dati e spese'**
+  String get dataExportTitle;
+
+  /// Badge che contraddistingue l'importazione universale assistita da intelligenza artificiale
+  ///
+  /// In it, this message translates to:
+  /// **'AI Smart Import (PRO)'**
+  String get dataImportAiProBadge;
+
+  /// Descrizione informativa della funzionalità di importazione AI per utenti PRO
+  ///
+  /// In it, this message translates to:
+  /// **'Carica qualsiasi file CSV o Excel anche disordinato: Gemini 3.5 Flash-Lite convertirà le spese al volo.'**
+  String get dataImportAiProDescription;
+
+  /// Azione per deselezionare tutte le spese candidate nella schermata di revisione
+  ///
+  /// In it, this message translates to:
+  /// **'Deseleziona tutte'**
+  String get dataImportDeselectAll;
+
+  /// Avviso informativo con link per scaricare il template standard
+  ///
+  /// In it, this message translates to:
+  /// **'Vuoi compilare le tue spese offline? Scarica il nostro template gratuito.'**
+  String get dataImportDownloadTemplateNotice;
+
+  /// Pulsante per incollare direttamente testo CSV o JSON negli appunti
+  ///
+  /// In it, this message translates to:
+  /// **'Incolla testo diretto'**
+  String get dataImportPasteTextAction;
+
+  /// Pulsante per aprire il selettore file di sistema per l'importazione
+  ///
+  /// In it, this message translates to:
+  /// **'Seleziona file (.xlsx, .csv, .json)'**
+  String get dataImportPickFileAction;
+
+  /// Messaggio visualizzato agli utenti Free quando caricano un file arbitrario non strutturato
+  ///
+  /// In it, this message translates to:
+  /// **'Il file caricato ha una struttura libera che richiede l\'elaborazione predittiva di Gemini 3.5 Flash-Lite. Passa ad AlNetto PRO o usa il template standard gratuito.'**
+  String get dataImportProGateMessage;
+
+  /// Titolo del dialogo informativo per il requisito del piano PRO sull'importazione AI
+  ///
+  /// In it, this message translates to:
+  /// **'Funzionalità esclusiva AlNetto PRO'**
+  String get dataImportProGateTitle;
+
+  /// Pulsante di conferma per salvare le spese selezionate nel database locale
+  ///
+  /// In it, this message translates to:
+  /// **'Importa {count, plural, =1{1 spesa} other{{count} spese}}'**
+  String dataImportReviewCommitAction(int count);
+
+  /// Conteggio delle spese rilevate nel file importato
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 spesa individuata} other{{count} spese individuate}}'**
+  String dataImportReviewDetected(int count);
+
+  /// Badge che indica che le spese sono state estratte tramite intelligenza artificiale
+  ///
+  /// In it, this message translates to:
+  /// **'Convertito con Gemini 3.5 Flash-Lite (PRO)'**
+  String get dataImportReviewSourceAi;
+
+  /// Badge che indica che le spese provengono da un export standard AlNetto
+  ///
+  /// In it, this message translates to:
+  /// **'Formato Standard AlNetto'**
+  String get dataImportReviewSourceStandard;
+
+  /// Badge che indica che le spese provengono da un template AlNetto compilato
+  ///
+  /// In it, this message translates to:
+  /// **'Template AlNetto (Arricchito)'**
+  String get dataImportReviewSourceTemplate;
+
+  /// Titolo del bottom sheet di revisione delle spese candidate
+  ///
+  /// In it, this message translates to:
+  /// **'Revisione spese da importare'**
+  String get dataImportReviewTitle;
+
+  /// Riepilogo dell'impatto mensile delle spese selezionate
+  ///
+  /// In it, this message translates to:
+  /// **'Totale mensile: {amount}'**
+  String dataImportReviewTotalCommitment(String amount);
+
+  /// Azione per selezionare tutte le spese candidate nella schermata di revisione
+  ///
+  /// In it, this message translates to:
+  /// **'Seleziona tutte'**
+  String get dataImportSelectAll;
+
+  /// Sottotitolo del bottom sheet di importazione dati
+  ///
+  /// In it, this message translates to:
+  /// **'Carica un backup AlNetto, un foglio standard o qualsiasi file Excel/CSV con l\'AI'**
+  String get dataImportSubtitle;
+
+  /// Messaggio di notifica dopo il salvataggio con successo delle spese importate
+  ///
+  /// In it, this message translates to:
+  /// **'Importazione completata: {count, plural, =1{1 spesa aggiunta} other{{count} spese aggiunte}}!'**
+  String dataImportSuccessSnackbar(int count);
+
+  /// Titolo del bottom sheet di importazione dati
+  ///
+  /// In it, this message translates to:
+  /// **'Importa dati e spese'**
+  String get dataImportTitle;
+
   /// Pulsante per tornare all'elenco delle spese dalla schermata di dettaglio
   ///
   /// In it, this message translates to:

@@ -616,6 +616,150 @@
   "@dashboardViewAllExpensesAction": {
     "description": "Pulsante per visualizzare l'elenco completo di tutte le spese"
   },
+  "dataExportCsvSubtitle": "Compatibile con qualsiasi foglio di calcolo, codifica UTF-8 BOM",
+  "@dataExportCsvSubtitle": {
+    "description": "Sottotitolo per l'opzione di esportazione in formato CSV"
+  },
+  "dataExportCsvTitle": "Tabella CSV standard (.csv)",
+  "@dataExportCsvTitle": {
+    "description": "Titolo per l'opzione di esportazione in formato CSV"
+  },
+  "dataExportDownloadTemplate": "Scarica Template Standard",
+  "@dataExportDownloadTemplate": {
+    "description": "Pulsante per scaricare il template standard vuoto per la compilazione offline"
+  },
+  "dataExportExcelSubtitle": "Multi-tab con riepilogo per pilastro ed elenco completo delle spese",
+  "@dataExportExcelSubtitle": {
+    "description": "Sottotitolo per l'opzione di esportazione in formato Excel o Fogli Google"
+  },
+  "dataExportExcelTitle": "Foglio Excel / Fogli Google (.xlsx)",
+  "@dataExportExcelTitle": {
+    "description": "Titolo per l'opzione di esportazione in formato Excel o Fogli Google"
+  },
+  "dataExportJsonSubtitle": "Fedeltà 100% di categorie, budget e spese per ripristino o trasferimento",
+  "@dataExportJsonSubtitle": {
+    "description": "Sottotitolo per l'opzione di backup completo in formato JSON"
+  },
+  "dataExportJsonTitle": "Backup completo AlNetto (.json)",
+  "@dataExportJsonTitle": {
+    "description": "Titolo per l'opzione di backup completo in formato JSON"
+  },
+  "dataExportSubtitle": "Scegli il formato desiderato per esportare o analizzare le tue spese",
+  "@dataExportSubtitle": {
+    "description": "Sottotitolo del bottom sheet di esportazione dati"
+  },
+  "dataExportTemplateCsv": "Template CSV (.csv)",
+  "@dataExportTemplateCsv": {
+    "description": "Etichetta per il download del template in formato CSV"
+  },
+  "dataExportTemplateXlsx": "Template Excel (.xlsx)",
+  "@dataExportTemplateXlsx": {
+    "description": "Etichetta per il download del template in formato Excel"
+  },
+  "dataExportTitle": "Esporta dati e spese",
+  "@dataExportTitle": {
+    "description": "Titolo del bottom sheet di esportazione dati"
+  },
+  "dataImportAiProBadge": "AI Smart Import (PRO)",
+  "@dataImportAiProBadge": {
+    "description": "Badge che contraddistingue l'importazione universale assistita da intelligenza artificiale"
+  },
+  "dataImportAiProDescription": "Carica qualsiasi file CSV o Excel anche disordinato: Gemini 3.5 Flash-Lite convertirà le spese al volo.",
+  "@dataImportAiProDescription": {
+    "description": "Descrizione informativa della funzionalità di importazione AI per utenti PRO"
+  },
+  "dataImportDeselectAll": "Deseleziona tutte",
+  "@dataImportDeselectAll": {
+    "description": "Azione per deselezionare tutte le spese candidate nella schermata di revisione"
+  },
+  "dataImportDownloadTemplateNotice": "Vuoi compilare le tue spese offline? Scarica il nostro template gratuito.",
+  "@dataImportDownloadTemplateNotice": {
+    "description": "Avviso informativo con link per scaricare il template standard"
+  },
+  "dataImportPasteTextAction": "Incolla testo diretto",
+  "@dataImportPasteTextAction": {
+    "description": "Pulsante per incollare direttamente testo CSV o JSON negli appunti"
+  },
+  "dataImportPickFileAction": "Seleziona file (.xlsx, .csv, .json)",
+  "@dataImportPickFileAction": {
+    "description": "Pulsante per aprire il selettore file di sistema per l'importazione"
+  },
+  "dataImportProGateMessage": "Il file caricato ha una struttura libera che richiede l'elaborazione predittiva di Gemini 3.5 Flash-Lite. Passa ad AlNetto PRO o usa il template standard gratuito.",
+  "@dataImportProGateMessage": {
+    "description": "Messaggio visualizzato agli utenti Free quando caricano un file arbitrario non strutturato"
+  },
+  "dataImportProGateTitle": "Funzionalità esclusiva AlNetto PRO",
+  "@dataImportProGateTitle": {
+    "description": "Titolo del dialogo informativo per il requisito del piano PRO sull'importazione AI"
+  },
+  "dataImportReviewCommitAction": "Importa {count, plural, =1{1 spesa} other{{count} spese}}",
+  "@dataImportReviewCommitAction": {
+    "description": "Pulsante di conferma per salvare le spese selezionate nel database locale",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "14"
+      }
+    }
+  },
+  "dataImportReviewDetected": "{count, plural, =1{1 spesa individuata} other{{count} spese individuate}}",
+  "@dataImportReviewDetected": {
+    "description": "Conteggio delle spese rilevate nel file importato",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "14"
+      }
+    }
+  },
+  "dataImportReviewSourceAi": "Convertito con Gemini 3.5 Flash-Lite (PRO)",
+  "@dataImportReviewSourceAi": {
+    "description": "Badge che indica che le spese sono state estratte tramite intelligenza artificiale"
+  },
+  "dataImportReviewSourceStandard": "Formato Standard AlNetto",
+  "@dataImportReviewSourceStandard": {
+    "description": "Badge che indica che le spese provengono da un export standard AlNetto"
+  },
+  "dataImportReviewSourceTemplate": "Template AlNetto (Arricchito)",
+  "@dataImportReviewSourceTemplate": {
+    "description": "Badge che indica che le spese provengono da un template AlNetto compilato"
+  },
+  "dataImportReviewTitle": "Revisione spese da importare",
+  "@dataImportReviewTitle": {
+    "description": "Titolo del bottom sheet di revisione delle spese candidate"
+  },
+  "dataImportReviewTotalCommitment": "Totale mensile: {amount}",
+  "@dataImportReviewTotalCommitment": {
+    "description": "Riepilogo dell'impatto mensile delle spese selezionate",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "245,50 €"
+      }
+    }
+  },
+  "dataImportSelectAll": "Seleziona tutte",
+  "@dataImportSelectAll": {
+    "description": "Azione per selezionare tutte le spese candidate nella schermata di revisione"
+  },
+  "dataImportSubtitle": "Carica un backup AlNetto, un foglio standard o qualsiasi file Excel/CSV con l'AI",
+  "@dataImportSubtitle": {
+    "description": "Sottotitolo del bottom sheet di importazione dati"
+  },
+  "dataImportSuccessSnackbar": "Importazione completata: {count, plural, =1{1 spesa aggiunta} other{{count} spese aggiunte}}!",
+  "@dataImportSuccessSnackbar": {
+    "description": "Messaggio di notifica dopo il salvataggio con successo delle spese importate",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "14"
+      }
+    }
+  },
+  "dataImportTitle": "Importa dati e spese",
+  "@dataImportTitle": {
+    "description": "Titolo del bottom sheet di importazione dati"
+  },
   "expenseDetailBackAction": "Torna alle spese",
   "@expenseDetailBackAction": {
     "description": "Pulsante per tornare all'elenco delle spese dalla schermata di dettaglio"

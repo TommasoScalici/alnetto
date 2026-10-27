@@ -1,0 +1,137 @@
+import 'package:alnetto/features/settings/application/data_backup_service.dart';
+import 'package:alnetto/features/settings/application/data_export_import_service.dart';
+import 'package:alnetto/features/settings/domain/export_format.dart';
+import 'package:alnetto/features/settings/domain/import_parse_result.dart';
+import 'package:alnetto/features/settings/domain/imported_expense_candidate.dart';
+import 'package:alnetto/features/settings/infrastructure/csv_codec.dart';
+import 'package:alnetto/features/settings/infrastructure/file_transfer_service.dart';
+import 'package:alnetto/features/settings/infrastructure/xlsx_workbook_codec.dart';
+import 'package:alnetto_data/alnetto_data.dart';
+import 'package:alnetto_domain/alnetto_domain.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  group('DataExportImportService', () {
+    late AlNettoDataStore store;
+    late FakeFileTransferService fileTransfer;
+    late DataBackupService backupService;
+    late DataExportImportService service;
+    final fixedClock = FakeClock(DateTime.utc(2026, 4));
+
+    setUp(() async {
+      store = AlNettoDataStore.inMemory();
+      fileTransfer = FakeFileTransferService();
+      backupService = DataBackupService(store: store, clock: fixedClock);
+
+      // Seed system pillars
+      for (final cat in SystemCategories.all) {
+        await store.categories.saveCategory(cat);
+      }
+
+      // Seed a test expense
+      final expense = Expense(
+        id: const ExpenseId.fromTrusted('exp_spotify_family'),
+        title: 'Spotify Family Plan',
+        amount: const Money.fromCents(1499),
+        recurrence: const Monthly.fromTrusted(1),
+        categoryIds: const [SystemCategories.subscriptionsId],
+        startDate: DateTime.utc(2026),
+      );
+      await store.expenses.saveExpense(expense);
+
+      service = DataExportImportService(
+        store: store,
+        clock: fixedClock,
+        fileTransfer: fileTransfer,
+        backupService: backupService,
+      );
+    });
+
+    tearDown(() async {
+      await store.close();
+    });
+
+    test('generates bytes for all supported export and template formats', () async {
+      final jsonBytes = await service.generateExportBytes(ExportFormat.json);
+      expect(jsonBytes, isNotEmpty);
+
+      final csvBytes = await service.generateExportBytes(ExportFormat.csv);
+      expect(csvBytes, isNotEmpty);
+      final decodedCsv = CsvCodec.decode(String.fromCharCodes(csvBytes));
+      expect(decodedCsv.length, 2); // header + 1 expense
+      expect(decodedCsv[1][0], 'Spotify Family Plan');
+
+      final xlsxBytes = await service.generateExportBytes(ExportFormat.xlsx);
+      expect(xlsxBytes, isNotEmpty);
+      final decodedSheets = XlsxWorkbookCodec.decode(xlsxBytes);
+      expect(decodedSheets.length, 2); // Tab 1: Riepilogo, Tab 2: Spese Ricorrenti
+
+      final tplCsv = await service.generateExportBytes(ExportFormat.templateCsv);
+      expect(tplCsv, isNotEmpty);
+
+      final tplXlsx = await service.generateExportBytes(ExportFormat.templateXlsx);
+      expect(tplXlsx, isNotEmpty);
+    });
+
+    test('exportAndShare calls FileTransferService.shareFile with formatted file name', () async {
+      await service.exportAndShare(ExportFormat.xlsx);
+
+      expect(fileTransfer.sharedFiles.length, 1);
+      final shared = fileTransfer.sharedFiles.first;
+      expect(shared.fileName, 'alnetto_export_20260401.xlsx');
+      expect(shared.mimeType, ExportFormat.xlsx.mimeType);
+      expect(shared.bytes, isNotEmpty);
+    });
+
+    test('parseIncomingFile correctly handles and parses CSV standard export', () async {
+      final csvBytes = await service.generateExportBytes(ExportFormat.csv);
+
+      final result = await service.parseIncomingFile(
+        fileName: 'export.csv',
+        bytes: csvBytes,
+        isProUser: false,
+      );
+
+      expect(result, isA<ImportParseSuccess>());
+      final success = result as ImportParseSuccess;
+      expect(success.candidates.length, 1);
+      expect(success.candidates.first.title, 'Spotify Family Plan');
+    });
+
+    test(
+      'commitImportedCandidates persists selected items and auto-creates missing custom tags',
+      () async {
+        final candidates = [
+          ImportedExpenseCandidate(
+            id: 'c1',
+            title: 'Palestra FitExpress',
+            amount: const Money.fromCents(2990),
+            recurrence: const Monthly.fromTrusted(5),
+            primaryCategoryId: SystemCategories.subscriptions.id,
+            secondaryTagNames: const ['Fitness Custom Tag'],
+            startDate: DateTime.utc(2026),
+          ),
+          ImportedExpenseCandidate(
+            id: 'c2',
+            title: 'Spesa Non Selezionata',
+            amount: const Money.fromCents(5000),
+            recurrence: const Monthly.fromTrusted(1),
+            primaryCategoryId: SystemCategories.utilities.id,
+            startDate: DateTime.utc(2026),
+            isSelected: false, // Should be ignored
+          ),
+        ];
+
+        final committed = await service.commitImportedCandidates(candidates);
+        expect(committed, 1);
+
+        final allExpenses = await store.expenses.getExpenses();
+        expect(allExpenses.any((e) => e.title == 'Palestra FitExpress'), isTrue);
+        expect(allExpenses.any((e) => e.title == 'Spesa Non Selezionata'), isFalse);
+
+        final allCategories = await store.categories.getCategories();
+        expect(allCategories.any((c) => c.name == 'Fitness Custom Tag'), isTrue);
+      },
+    );
+  });
+}
