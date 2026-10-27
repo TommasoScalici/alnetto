@@ -62,6 +62,7 @@ google-services.json
 firebase_options.dart
 !firebase_options.example.dart
 firebase.json
+.firebaserc
 .env
 .env.*
 !.env.example
