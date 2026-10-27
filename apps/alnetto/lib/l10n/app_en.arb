@@ -616,6 +616,150 @@
   "@dashboardViewAllExpensesAction": {
     "description": "Action button to navigate to full expenses list"
   },
+  "dataExportCsvSubtitle": "Compatible with any spreadsheet software, UTF-8 BOM encoding",
+  "@dataExportCsvSubtitle": {
+    "description": "Subtitle for the CSV export option"
+  },
+  "dataExportCsvTitle": "Standard CSV table (.csv)",
+  "@dataExportCsvTitle": {
+    "description": "Title for the CSV export option"
+  },
+  "dataExportDownloadTemplate": "Download Standard Template",
+  "@dataExportDownloadTemplate": {
+    "description": "Button to download an empty standard template for offline population"
+  },
+  "dataExportExcelSubtitle": "Multi-tab with pillar summary and full recurring expenses sheet",
+  "@dataExportExcelSubtitle": {
+    "description": "Subtitle for the Excel / Google Sheets export option"
+  },
+  "dataExportExcelTitle": "Excel / Google Sheets workbook (.xlsx)",
+  "@dataExportExcelTitle": {
+    "description": "Title for the Excel / Google Sheets export option"
+  },
+  "dataExportJsonSubtitle": "100% fidelity for categories, budget, and expenses for restore or transfer",
+  "@dataExportJsonSubtitle": {
+    "description": "Subtitle for the full JSON backup option"
+  },
+  "dataExportJsonTitle": "Full AlNetto backup (.json)",
+  "@dataExportJsonTitle": {
+    "description": "Title for the full JSON backup option"
+  },
+  "dataExportSubtitle": "Choose your preferred format to export or analyze your expenses",
+  "@dataExportSubtitle": {
+    "description": "Subtitle of the data export bottom sheet"
+  },
+  "dataExportTemplateCsv": "CSV Template (.csv)",
+  "@dataExportTemplateCsv": {
+    "description": "Label for downloading the CSV template"
+  },
+  "dataExportTemplateXlsx": "Excel Template (.xlsx)",
+  "@dataExportTemplateXlsx": {
+    "description": "Label for downloading the Excel template"
+  },
+  "dataExportTitle": "Export data and expenses",
+  "@dataExportTitle": {
+    "description": "Title of the data export bottom sheet"
+  },
+  "dataImportAiProBadge": "AI Smart Import (PRO)",
+  "@dataImportAiProBadge": {
+    "description": "Badge identifying the universal AI-assisted spreadsheet import feature"
+  },
+  "dataImportAiProDescription": "Upload any arbitrary or unformatted CSV or Excel file: Gemini 3.5 Flash-Lite converts your expenses on-the-fly.",
+  "@dataImportAiProDescription": {
+    "description": "Informative description of the AI import feature for PRO users"
+  },
+  "dataImportDeselectAll": "Deselect all",
+  "@dataImportDeselectAll": {
+    "description": "Action to deselect all candidate expenses in the review sheet"
+  },
+  "dataImportDownloadTemplateNotice": "Want to prepare your expenses offline? Download our free template.",
+  "@dataImportDownloadTemplateNotice": {
+    "description": "Informative banner with link to download the standard template"
+  },
+  "dataImportPasteTextAction": "Paste raw text",
+  "@dataImportPasteTextAction": {
+    "description": "Button to paste raw CSV or JSON text directly from clipboard"
+  },
+  "dataImportPickFileAction": "Select file (.xlsx, .csv, .json)",
+  "@dataImportPickFileAction": {
+    "description": "Button to open the platform file picker for importing"
+  },
+  "dataImportProGateMessage": "The uploaded file has an unstructured layout that requires Gemini 3.5 Flash-Lite predictive parsing. Upgrade to AlNetto PRO or use our free standard template.",
+  "@dataImportProGateMessage": {
+    "description": "Message shown to Free users when uploading an unstructured file"
+  },
+  "dataImportProGateTitle": "Exclusive AlNetto PRO feature",
+  "@dataImportProGateTitle": {
+    "description": "Title of the informative dialog explaining the PRO tier requirement for AI import"
+  },
+  "dataImportReviewCommitAction": "Import {count, plural, =1{1 expense} other{{count} expenses}}",
+  "@dataImportReviewCommitAction": {
+    "description": "Confirmation button to persist selected expenses into local database",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "14"
+      }
+    }
+  },
+  "dataImportReviewDetected": "{count, plural, =1{1 expense detected} other{{count} expenses detected}}",
+  "@dataImportReviewDetected": {
+    "description": "Count of expenses detected in the imported file",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "14"
+      }
+    }
+  },
+  "dataImportReviewSourceAi": "Converted with Gemini 3.5 Flash-Lite (PRO)",
+  "@dataImportReviewSourceAi": {
+    "description": "Badge indicating expenses were extracted via Cloud AI"
+  },
+  "dataImportReviewSourceStandard": "AlNetto Standard Format",
+  "@dataImportReviewSourceStandard": {
+    "description": "Badge indicating expenses originate from an AlNetto standard export"
+  },
+  "dataImportReviewSourceTemplate": "AlNetto Template (Enriched)",
+  "@dataImportReviewSourceTemplate": {
+    "description": "Badge indicating expenses originate from a completed AlNetto template"
+  },
+  "dataImportReviewTitle": "Review expenses to import",
+  "@dataImportReviewTitle": {
+    "description": "Title of the candidate expenses review bottom sheet"
+  },
+  "dataImportReviewTotalCommitment": "Monthly total: {amount}",
+  "@dataImportReviewTotalCommitment": {
+    "description": "Summary of total monthly commitment for selected expenses",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "245,50 €"
+      }
+    }
+  },
+  "dataImportSelectAll": "Select all",
+  "@dataImportSelectAll": {
+    "description": "Action to select all candidate expenses in the review sheet"
+  },
+  "dataImportSubtitle": "Upload an AlNetto backup, a standard sheet, or any Excel/CSV with AI",
+  "@dataImportSubtitle": {
+    "description": "Subtitle of the data import bottom sheet"
+  },
+  "dataImportSuccessSnackbar": "Import completed: {count, plural, =1{1 expense added} other{{count} expenses added}}!",
+  "@dataImportSuccessSnackbar": {
+    "description": "Notification message upon successful import of candidate expenses",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "14"
+      }
+    }
+  },
+  "dataImportTitle": "Import data and expenses",
+  "@dataImportTitle": {
+    "description": "Title of the data import bottom sheet"
+  },
   "expenseDetailBackAction": "Back to expenses",
   "@expenseDetailBackAction": {
     "description": "Button to navigate back to the expenses list from the detail screen"

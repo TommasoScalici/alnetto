@@ -3,6 +3,7 @@ import 'package:alnetto/features/dashboard/presentation/previews/dashboard_previ
 import 'package:alnetto/features/expenses/presentation/previews/expenses_previews.dart';
 import 'package:alnetto/features/onboarding/presentation/previews/welcome_previews.dart';
 import 'package:alnetto/features/profile/presentation/previews/profile_previews.dart';
+import 'package:alnetto/features/settings/presentation/previews/data_transfer_previews.dart';
 import 'package:alnetto/features/settings/presentation/previews/settings_previews.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 
@@ -127,5 +128,27 @@ final List<PreviewEntry> kAppPreviewCatalog = List.unmodifiable([
     name: 'Profile — Google Linked & Synced',
     category: 'Profile',
     builder: previewProfileGoogleSynced,
+  ),
+
+  // Data Transfer (Export & Import)
+  const PreviewEntry(
+    name: 'Data Transfer — Export Sheet',
+    category: 'DataTransfer',
+    builder: previewDataExportBottomSheet,
+  ),
+  const PreviewEntry(
+    name: 'Data Transfer — Import Sheet',
+    category: 'DataTransfer',
+    builder: previewDataImportBottomSheet,
+  ),
+  const PreviewEntry(
+    name: 'Data Transfer — Review Sheet',
+    category: 'DataTransfer',
+    builder: previewImportReviewBottomSheet,
+  ),
+  const PreviewEntry(
+    name: 'Data Transfer — Candidate Tile',
+    category: 'DataTransfer',
+    builder: previewImportCandidateTile,
   ),
 ]);

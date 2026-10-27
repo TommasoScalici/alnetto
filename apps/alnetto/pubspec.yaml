@@ -9,8 +9,10 @@ dependencies:
   alnetto_data: null
   alnetto_design_system: null
   alnetto_domain: null
+  archive: ^4.5.2
   cloud_firestore: ^6.10.2
   drift_flutter: ^0.2.8
+  file_picker: ^13.3.0
   firebase_analytics: ^12.6.0
   firebase_app_check: ^0.4.8
   firebase_auth: ^6.7.1
@@ -27,6 +29,7 @@ dependencies:
   intl: ^0.20.2
   path_provider: ^2.1.6
   riverpod_annotation: ^4.0.2
+  share_plus: ^13.3.1
 dev_dependencies:
   build_runner: ^2.15.1
   fake_cloud_firestore: ^4.4.0

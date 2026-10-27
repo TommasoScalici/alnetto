@@ -47,11 +47,11 @@ class SettingsDataBackupCard extends StatelessWidget {
               ),
             ),
             title: Text(
-              l10n.settingsExportTile,
+              l10n.dataExportTitle,
               style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
             subtitle: Text(
-              l10n.settingsExportSubtitle,
+              l10n.dataExportSubtitle,
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
             trailing: const Icon(Icons.chevron_right_rounded),
@@ -77,11 +77,11 @@ class SettingsDataBackupCard extends StatelessWidget {
               ),
             ),
             title: Text(
-              l10n.settingsImportTile,
+              l10n.dataImportTitle,
               style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
             subtitle: Text(
-              l10n.settingsImportSubtitle,
+              l10n.dataImportSubtitle,
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
             trailing: const Icon(Icons.chevron_right_rounded),
