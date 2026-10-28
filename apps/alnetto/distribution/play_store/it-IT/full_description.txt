@@ -1,0 +1,42 @@
+Sai esattamente quanto ti resta del tuo stipendio dopo aver pagato tutte le spese fisse e gli abbonamenti?
+
+AlNetto è l'app di finanza personale pensata per darti una visione cristallina del tuo reddito disponibile reale. Invece di costringerti a registrare ogni singolo scontrino o caffè quotidiano, AlNetto si concentra su ciò che fa davvero la differenza sul tuo conto: le spese ricorrenti, gli abbonamenti, i mutui, i prestiti rateali e le utenze periodiche.
+
+FUNZIONALITÀ PRINCIPALI
+
+📊 Dashboard e Calcolo "Al Netto"
+• Visualizza immediatamente il totale mensile impegnato per le spese fisse.
+• Calcola il reddito realmente spendibile e il margine di sicurezza rispetto al tuo budget mensile.
+• Indicatore di stato del budget con soglie di attenzione intelligenti.
+
+🍩 Grafici Visivi Interattivi & 8 Pilastri di Spesa
+• Grafico a ciambella Material 3 interattivo: tocca ogni spicchio per esplorare la ripartizione dei costi.
+• Classificazione strutturata negli 8 macro-pilastri (Casa, Utenze, Trasporti, Assicurazioni, Abbonamenti, Prestiti, Salute, Istruzione).
+• Supporto a tag multipli ed etichette personalizzate.
+
+📈 Proiezione Flussi di Cassa a 12 Mesi
+• Prevedi in anticipo i picchi di esborso provocati da pagamenti annuali o semestrali (es. assicurazione auto, bollo, tasse).
+• Analisi Month-over-Month (MoM): scopri le variazioni rispetto al mese precedente e isola subito le spese responsabili dei picchi.
+
+🔔 Promemoria Scadenze Intelligenti
+• Notifiche locali puntuali prima che scatti l'addebito sul tuo conto bancario o carta.
+• Scegli con quanti giorni di anticipo ricevere l'avviso e l'orario di notifica.
+• Nessuna registrazione a servizi esterni: le notifiche vengono programmate direttamente sul tuo dispositivo.
+
+🔒 Privacy Assoluta e Architettura Offline-First
+• Nessun tracciamento invasivo o profilazione pubblicitaria.
+• Il database principale risiede localmente sul tuo telefono in un database SQLite ad alte prestazioni.
+• Funziona al 100% senza connessione internet.
+
+☁️ Cloud Sync Opzionale & Backup Multi-Formato
+• Sincronizzazione cloud sicura e automatica multi-dispositivo con Google SSO.
+• Resilienza offline completa: continua a lavorare offline e sincronizza appena torna la connessione.
+• Esporta i tuoi dati in qualsiasi momento in formato JSON, tabella CSV RFC-4180 o foglio Excel nativo (.xlsx).
+• Importazione ibrida con categorizzazione smart e supporto per file standard.
+
+🎨 Design System Material 3 Puro
+• Interfaccia moderna e curata in ogni dettaglio secondo le linee guida Material You.
+• Supporto completo per Tema Chiaro e Tema Scuro ad alto contrasto.
+• Accessibilità WCAG AA garantita, con supporto al 200% di ingrandimento del testo senza overflow visivi.
+
+Prendi il controllo delle tue finanze ricorrenti. Scarica AlNetto e scopri il tuo vero stipendio netto!

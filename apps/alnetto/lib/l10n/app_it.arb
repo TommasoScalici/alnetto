@@ -1966,6 +1966,90 @@
   "@settingsTitle": {
     "description": "Titolo dell'app bar nella schermata impostazioni"
   },
+  "storeBadgeMaterial": "Material 3",
+  "@storeBadgeMaterial": {
+    "description": "Badge informativo sul design system Material 3 nel banner dello store"
+  },
+  "storeBadgeOffline": "100% Offline-First",
+  "@storeBadgeOffline": {
+    "description": "Badge informativo sul funzionamento offline nel banner dello store"
+  },
+  "storeBadgePrivacy": "Privacy Assoluta",
+  "@storeBadgePrivacy": {
+    "description": "Badge informativo sulla privacy nel banner dello store"
+  },
+  "storeFeatureBannerClaim": "Il tuo stipendio al netto di tutto.",
+  "@storeFeatureBannerClaim": {
+    "description": "Claim istituzionale nel Feature Graphic banner dello store"
+  },
+  "storeFeatureBannerTagline": "Spese Fisse, Abbonamenti & Budget",
+  "@storeFeatureBannerTagline": {
+    "description": "Tagline promozionale nel Feature Graphic banner dello store"
+  },
+  "storeFeatureBannerTitle": "AlNetto",
+  "@storeFeatureBannerTitle": {
+    "description": "Nome dell'app per il Feature Graphic banner dello store"
+  },
+  "storeSlide1Headline": "Il tuo stipendio, al netto delle spese fisse",
+  "@storeSlide1Headline": {
+    "description": "Titolo principale d'impatto per la slide dello store sulla dashboard"
+  },
+  "storeSlide1Subtitle": "Visualizza a colpo d'occhio cosa ti resta per il mese",
+  "@storeSlide1Subtitle": {
+    "description": "Sottotitolo esplicativo per la prima slide dello store"
+  },
+  "storeSlide1Tag": "BUDGET MENSILE",
+  "@storeSlide1Tag": {
+    "description": "Tag di categoria per la prima slide dello store su dashboard e budget"
+  },
+  "storeSlide2Headline": "Analisi visiva interattiva a 8 pilastri",
+  "@storeSlide2Headline": {
+    "description": "Titolo principale d'impatto per la slide del grafico a ciambella"
+  },
+  "storeSlide2Subtitle": "Tocca il grafico a ciambella per esplorare ogni voce",
+  "@storeSlide2Subtitle": {
+    "description": "Sottotitolo esplicativo per la slide del grafico a ciambella"
+  },
+  "storeSlide2Tag": "ANALISI PER CATEGORIA",
+  "@storeSlide2Tag": {
+    "description": "Tag di categoria per la seconda slide dello store su analytics e donut"
+  },
+  "storeSlide3Headline": "Prevedi i picchi di spesa a 12 mesi",
+  "@storeSlide3Headline": {
+    "description": "Titolo principale d'impatto per la slide del cashflow timeline"
+  },
+  "storeSlide3Subtitle": "Anticipa scadenze annuali e variazioni mese su mese",
+  "@storeSlide3Subtitle": {
+    "description": "Sottotitolo esplicativo per la slide del cashflow timeline"
+  },
+  "storeSlide3Tag": "PROIEZIONE FLUSSI",
+  "@storeSlide3Tag": {
+    "description": "Tag di categoria per la terza slide dello store su flussi e picchi"
+  },
+  "storeSlide4Headline": "Promemoria intelligenti prima di ogni addebito",
+  "@storeSlide4Headline": {
+    "description": "Titolo principale d'impatto per la slide delle notifiche"
+  },
+  "storeSlide4Subtitle": "Avvisi puntuali per non farti cogliere di sorpresa",
+  "@storeSlide4Subtitle": {
+    "description": "Sottotitolo esplicativo per la slide delle notifiche"
+  },
+  "storeSlide4Tag": "PROMEMORIA SCADENZE",
+  "@storeSlide4Tag": {
+    "description": "Tag di categoria per la quarta slide dello store sui promemoria"
+  },
+  "storeSlide5Headline": "Cloud Sync, Export Excel e Import AI",
+  "@storeSlide5Headline": {
+    "description": "Titolo principale d'impatto per la slide di sync e backup"
+  },
+  "storeSlide5Subtitle": "Dati protetti in locale e sincronizzati tra dispositivi",
+  "@storeSlide5Subtitle": {
+    "description": "Sottotitolo esplicativo per la slide di sync e backup"
+  },
+  "storeSlide5Tag": "CLOUD & PRIVACY",
+  "@storeSlide5Tag": {
+    "description": "Tag di categoria per la quinta slide dello store su cloud e backup"
+  },
   "welcomeFeature1Category": "Notifiche Smart",
   "@welcomeFeature1Category": {
     "description": "Categoria della prima card del carosello di benvenuto"

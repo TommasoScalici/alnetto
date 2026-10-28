@@ -1449,6 +1449,69 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTitle => 'Settings';
 
   @override
+  String get storeBadgeMaterial => 'Material 3';
+
+  @override
+  String get storeBadgeOffline => '100% Offline-First';
+
+  @override
+  String get storeBadgePrivacy => 'Privacy First';
+
+  @override
+  String get storeFeatureBannerClaim => 'Know your real disposable income.';
+
+  @override
+  String get storeFeatureBannerTagline => 'Fixed Expenses, Subscriptions & Budget';
+
+  @override
+  String get storeFeatureBannerTitle => 'AlNetto';
+
+  @override
+  String get storeSlide1Headline => 'Your net income, crystal clear';
+
+  @override
+  String get storeSlide1Subtitle => 'See exactly what you have left to spend at a glance';
+
+  @override
+  String get storeSlide1Tag => 'MONTHLY BUDGET';
+
+  @override
+  String get storeSlide2Headline => 'Interactive 8-pillar category distribution';
+
+  @override
+  String get storeSlide2Subtitle => 'Tap donut slices to inspect spending shares seamlessly';
+
+  @override
+  String get storeSlide2Tag => 'CATEGORY BREAKDOWN';
+
+  @override
+  String get storeSlide3Headline => 'Forecast 12-month cashflow & seasonal peaks';
+
+  @override
+  String get storeSlide3Subtitle => 'Prevent surprises from yearly bills and cyclical payments';
+
+  @override
+  String get storeSlide3Tag => 'CASHFLOW FORECAST';
+
+  @override
+  String get storeSlide4Headline => 'Smart notifications before every due date';
+
+  @override
+  String get storeSlide4Subtitle => 'Stay ahead of renewals, loans, and recurring installments';
+
+  @override
+  String get storeSlide4Tag => 'DEADLINE ALERTS';
+
+  @override
+  String get storeSlide5Headline => 'Cloud Sync, Excel Export & Smart AI Import';
+
+  @override
+  String get storeSlide5Subtitle => 'Privacy-first offline storage with seamless multi-device sync';
+
+  @override
+  String get storeSlide5Tag => 'CLOUD & PRIVACY';
+
+  @override
   String get welcomeFeature1Category => 'Smart Notifications';
 
   @override

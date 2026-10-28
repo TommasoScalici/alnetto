@@ -1,0 +1,42 @@
+Do you know exactly how much of your paycheck remains after paying all your recurring fixed expenses and subscriptions?
+
+AlNetto is the personal finance app designed to provide crystal-clear visibility into your true disposable income. Instead of forcing you to log every coffee or grocery receipt, AlNetto focuses on what truly impacts your finances: recurring expenses, subscriptions, mortgages, installment loans, and periodic utilities.
+
+KEY FEATURES
+
+📊 Dashboard & Real "Net Income" Calculation
+• Instantly see the total monthly commitment tied to fixed expenses.
+• Calculate your real spendable income and safety margin against your monthly budget.
+• Smart budget status gauge with proactive threshold alerts.
+
+🍩 Interactive Visual Analytics & 8 Spending Pillars
+• Material 3 interactive donut chart: tap slices to inspect category breakdowns.
+• Structured classification across 8 core pillars (Housing, Utilities, Transport, Insurance, Subscriptions, Loans, Health, Education).
+• Support for multiple tags and custom labels.
+
+📈 12-Month Cashflow Projections & Seasonal Peaks
+• Anticipate upcoming spending spikes caused by annual or semi-annual bills (car insurance, property taxes, tuition).
+• Month-over-Month (MoM) analysis: detect fluctuations compared to the previous month and isolate peak drivers instantly.
+
+🔔 Smart Due Date Reminders
+• Timely local notifications before renewals hit your bank account or credit card.
+• Customize how many days in advance to be notified and choose your preferred notification time.
+• Zero third-party tracking: reminders are scheduled directly on your device.
+
+🔒 Complete Privacy & Offline-First Architecture
+• No ads, no invasive tracking, and no data profiling.
+• Your core database resides locally on your phone in high-performance SQLite.
+• Fully functional without an active internet connection.
+
+☁️ Optional Cloud Sync & Multi-Format Backup
+• Seamless and secure multi-device cloud synchronization powered by Google SSO.
+• Complete offline resilience: continue editing offline; changes sync automatically when back online.
+• Export your data anytime as JSON, RFC-4180 CSV, or native multi-sheet Excel (.xlsx).
+• Hybrid import with smart categorizer assistance.
+
+🎨 Pure Material 3 Design System
+• Modern, meticulously crafted user interface following Google Material You standards.
+• Full support for high-contrast Light and Dark themes.
+• WCAG AA accessibility compliance with support for 200% text scale without overflow.
+
+Take control of your recurring commitments. Download AlNetto today and discover your true disposable income!

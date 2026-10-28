@@ -1966,6 +1966,90 @@
   "@settingsTitle": {
     "description": "App bar title in settings screen"
   },
+  "storeBadgeMaterial": "Material 3",
+  "@storeBadgeMaterial": {
+    "description": "Badge highlighting Material 3 design system in store banner"
+  },
+  "storeBadgeOffline": "100% Offline-First",
+  "@storeBadgeOffline": {
+    "description": "Badge highlighting offline capability in store banner"
+  },
+  "storeBadgePrivacy": "Privacy First",
+  "@storeBadgePrivacy": {
+    "description": "Badge highlighting privacy in store banner"
+  },
+  "storeFeatureBannerClaim": "Know your real disposable income.",
+  "@storeFeatureBannerClaim": {
+    "description": "Core value claim in Feature Graphic store banner"
+  },
+  "storeFeatureBannerTagline": "Fixed Expenses, Subscriptions & Budget",
+  "@storeFeatureBannerTagline": {
+    "description": "Marketing tagline in Feature Graphic store banner"
+  },
+  "storeFeatureBannerTitle": "AlNetto",
+  "@storeFeatureBannerTitle": {
+    "description": "App name for Feature Graphic store banner"
+  },
+  "storeSlide1Headline": "Your net income, crystal clear",
+  "@storeSlide1Headline": {
+    "description": "Main catchy headline for dashboard store slide"
+  },
+  "storeSlide1Subtitle": "See exactly what you have left to spend at a glance",
+  "@storeSlide1Subtitle": {
+    "description": "Explanatory subtitle for first store slide"
+  },
+  "storeSlide1Tag": "MONTHLY BUDGET",
+  "@storeSlide1Tag": {
+    "description": "Category tag for the first store slide about dashboard and budget"
+  },
+  "storeSlide2Headline": "Interactive 8-pillar category distribution",
+  "@storeSlide2Headline": {
+    "description": "Main headline for donut chart store slide"
+  },
+  "storeSlide2Subtitle": "Tap donut slices to inspect spending shares seamlessly",
+  "@storeSlide2Subtitle": {
+    "description": "Explanatory subtitle for donut chart store slide"
+  },
+  "storeSlide2Tag": "CATEGORY BREAKDOWN",
+  "@storeSlide2Tag": {
+    "description": "Category tag for second store slide about analytics and donut"
+  },
+  "storeSlide3Headline": "Forecast 12-month cashflow & seasonal peaks",
+  "@storeSlide3Headline": {
+    "description": "Main headline for cashflow timeline store slide"
+  },
+  "storeSlide3Subtitle": "Prevent surprises from yearly bills and cyclical payments",
+  "@storeSlide3Subtitle": {
+    "description": "Explanatory subtitle for cashflow timeline store slide"
+  },
+  "storeSlide3Tag": "CASHFLOW FORECAST",
+  "@storeSlide3Tag": {
+    "description": "Category tag for third store slide about cashflow and peaks"
+  },
+  "storeSlide4Headline": "Smart notifications before every due date",
+  "@storeSlide4Headline": {
+    "description": "Main headline for notifications store slide"
+  },
+  "storeSlide4Subtitle": "Stay ahead of renewals, loans, and recurring installments",
+  "@storeSlide4Subtitle": {
+    "description": "Explanatory subtitle for notifications store slide"
+  },
+  "storeSlide4Tag": "DEADLINE ALERTS",
+  "@storeSlide4Tag": {
+    "description": "Category tag for fourth store slide about reminders"
+  },
+  "storeSlide5Headline": "Cloud Sync, Excel Export & Smart AI Import",
+  "@storeSlide5Headline": {
+    "description": "Main headline for cloud sync and data transfer store slide"
+  },
+  "storeSlide5Subtitle": "Privacy-first offline storage with seamless multi-device sync",
+  "@storeSlide5Subtitle": {
+    "description": "Explanatory subtitle for cloud sync and data transfer store slide"
+  },
+  "storeSlide5Tag": "CLOUD & PRIVACY",
+  "@storeSlide5Tag": {
+    "description": "Category tag for fifth store slide about cloud and backup"
+  },
   "welcomeFeature1Category": "Smart Notifications",
   "@welcomeFeature1Category": {
     "description": "Category for the first carousel card on welcome screen"
