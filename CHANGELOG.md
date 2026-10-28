@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.9.0](https://github.com/TommasoScalici/alnetto/compare/alnetto-v1.8.0...alnetto-v1.9.0) (2026-10-28)
+
+
+### Features
+
+* **analytics:** interactive M3 donut chart, 12-month cashflow timeline, and MoM analysis ([#36](https://github.com/TommasoScalici/alnetto/issues/36)) ([31887b2](https://github.com/TommasoScalici/alnetto/commit/31887b26a8c944925eb57cff5343705cacd4d2e4))
+* comprehensive UI refinement, spacing overhaul, and token alignment ([#21](https://github.com/TommasoScalici/alnetto/issues/21)) ([bf9afa8](https://github.com/TommasoScalici/alnetto/commit/bf9afa8068eb73cbf882641fa4588b13870b145d))
+* **expenses:** smart categorization engine, brand icons, and frictionless custom tags ([#25](https://github.com/TommasoScalici/alnetto/issues/25)) ([cc08d46](https://github.com/TommasoScalici/alnetto/commit/cc08d46d7535647bf7ab18e79909e88f71d34f9e))
+* **profile:** user profile entity, SQLite persistence, and profile bottom sheet UI ([#27](https://github.com/TommasoScalici/alnetto/issues/27)) ([3ce0220](https://github.com/TommasoScalici/alnetto/commit/3ce02201fc06b60476a7a0af226e1f2d85a06aac))
+* **reminders:** upcoming expense deadline alerts and local notification scheduling ([#33](https://github.com/TommasoScalici/alnetto/issues/33)) ([d7e5839](https://github.com/TommasoScalici/alnetto/commit/d7e58397754dad1234175086e313a9afb2ebd7cc))
+* **settings:** multi-format data export & hybrid tabular import parser ([#31](https://github.com/TommasoScalici/alnetto/issues/31)) ([81b5d39](https://github.com/TommasoScalici/alnetto/commit/81b5d39a243d076365091f5842712d3881eff366))
+* **sync:** automated background cloud sync and offline resilience ([#34](https://github.com/TommasoScalici/alnetto/issues/34)) ([110dc3f](https://github.com/TommasoScalici/alnetto/commit/110dc3f842672ea0e9accb523f09e83426027edd))
+* **sync:** Google Identity SSO, Firestore two-way sync, and security rules ([#29](https://github.com/TommasoScalici/alnetto/issues/29)) ([ae2debd](https://github.com/TommasoScalici/alnetto/commit/ae2debdfa5638d3025879961eba4a1953a75f7a0))
+* UX cohesion, expense form integrity, and modal filter sheet ([#23](https://github.com/TommasoScalici/alnetto/issues/23)) ([739d93f](https://github.com/TommasoScalici/alnetto/commit/739d93f52a1374a4f25ab591dc79b12db8aeb2b4))
+
 ## [1.8.0](https://github.com/TommasoScalici/alnetto/compare/alnetto-v1.7.0...alnetto-v1.8.0) (2026-10-21)
 
 
