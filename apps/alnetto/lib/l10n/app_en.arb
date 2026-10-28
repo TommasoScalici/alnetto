@@ -1550,9 +1550,17 @@
   "@profileSyncEnabledSnackbar": {
     "description": "Messaggio di notifica quando il Cloud Sync viene abilitato"
   },
+  "profileSyncError": "Sync failed",
+  "@profileSyncError": {
+    "description": "Testo nel banner del profilo quando la sincronizzazione fallisce per un errore non di rete"
+  },
   "profileSyncInProgress": "Sync in progress...",
   "@profileSyncInProgress": {
     "description": "Testo mostrato mentre la sincronizzazione con il Cloud è attiva"
+  },
+  "profileSyncOfflinePending": "Offline • Changes saved locally",
+  "@profileSyncOfflinePending": {
+    "description": "Testo nel banner del profilo quando il dispositivo è offline con modifiche salvate in locale in attesa di connessione"
   },
   "profileSyncToggle": "Cloud Sync",
   "@profileSyncToggle": {
@@ -1582,9 +1590,21 @@
   "@profileTopBarAvatarTooltip": {
     "description": "Tooltip per l'avatar del profilo nell'App Bar"
   },
+  "profileTopBarErrorTooltip": "Error during cloud sync",
+  "@profileTopBarErrorTooltip": {
+    "description": "Tooltip nell'App Bar quando si verifica un errore durante la sincronizzazione"
+  },
+  "profileTopBarOfflinePendingTooltip": "Device offline: changes saved locally",
+  "@profileTopBarOfflinePendingTooltip": {
+    "description": "Tooltip nell'App Bar quando il dispositivo è offline con modifiche pendenti"
+  },
   "profileTopBarSyncTooltip": "Cloud sync status",
   "@profileTopBarSyncTooltip": {
     "description": "Tooltip per l'icona di sincronizzazione nell'App Bar"
+  },
+  "profileTopBarSyncingTooltip": "Synchronizing with cloud...",
+  "@profileTopBarSyncingTooltip": {
+    "description": "Tooltip nell'App Bar quando la sincronizzazione Cloud è in esecuzione"
   },
   "profileTopBarThemeTooltip": "Toggle theme (Light/Dark)",
   "@profileTopBarThemeTooltip": {

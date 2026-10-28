@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/features/profile/application/profile_controller.dart';
+import 'package:alnetto/features/profile/application/profile_state.dart';
 import 'package:alnetto/features/profile/presentation/widgets/profile_bottom_sheet.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:flutter/material.dart';
@@ -21,17 +22,37 @@ class AlNettoTopAppBarActions extends ConsumerWidget {
     final profileAsync = ref.watch(profileControllerProvider);
     final profileState = profileAsync.asData?.value;
 
-    final isSyncing = profileState?.isSyncing ?? false;
     final isCloudSyncEnabled = profileState?.isCloudSyncEnabled ?? false;
     final isDark = theme.brightness == Brightness.dark;
 
-    final syncIcon = isSyncing
-        ? Icons.sync_rounded
-        : (isCloudSyncEnabled ? Icons.cloud_done_rounded : Icons.cloud_off_rounded);
-
-    final syncColor = isSyncing
-        ? colorScheme.primary
-        : (isCloudSyncEnabled ? semantic.budgetSafe : colorScheme.onSurfaceVariant);
+    final syncStatus = profileState?.syncStatus;
+    final (syncIcon, syncColor, syncTooltip) = switch (syncStatus) {
+      CloudSyncStatus.syncing => (
+        Icons.sync_rounded,
+        colorScheme.primary,
+        l10n.profileTopBarSyncingTooltip,
+      ),
+      CloudSyncStatus.synced => (
+        Icons.cloud_done_rounded,
+        semantic.budgetSafe,
+        l10n.profileTopBarSyncTooltip,
+      ),
+      CloudSyncStatus.offlinePending => (
+        Icons.cloud_queue_rounded,
+        semantic.budgetWarning,
+        l10n.profileTopBarOfflinePendingTooltip,
+      ),
+      CloudSyncStatus.error => (
+        Icons.cloud_sync_rounded,
+        colorScheme.error,
+        l10n.profileTopBarErrorTooltip,
+      ),
+      CloudSyncStatus.disabled || null => (
+        Icons.cloud_off_rounded,
+        colorScheme.onSurfaceVariant,
+        l10n.profileTopBarSyncTooltip,
+      ),
+    };
 
     return Padding(
       padding: const EdgeInsets.only(right: AppSpacing.xs),
@@ -42,7 +63,7 @@ class AlNettoTopAppBarActions extends ConsumerWidget {
           IconButton(
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
             icon: Icon(syncIcon, color: syncColor),
-            tooltip: l10n.profileTopBarSyncTooltip,
+            tooltip: syncTooltip,
             onPressed: () => ProfileBottomSheet.show(context),
           ),
 

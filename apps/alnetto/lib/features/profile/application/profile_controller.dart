@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:alnetto/app/bootstrap.dart';
 import 'package:alnetto/app/providers.dart';
@@ -35,9 +36,13 @@ class ProfileController extends _$ProfileController {
   UserProfile? _latestProfile;
   int _latestExpensesCount = 0;
   bool _isSyncing = false;
+  bool _isOfflinePending = false;
   String? _syncError;
   bool _hasProfileEmitted = false;
   bool _hasExpensesEmitted = false;
+
+  /// Whether a synchronization task is currently executing.
+  bool get isSyncInProgress => _isSyncing;
 
   @override
   Stream<ProfileState> build() {
@@ -80,9 +85,19 @@ class ProfileController extends _$ProfileController {
           profile: profile,
           totalExpensesCount: _latestExpensesCount,
           isSyncing: _isSyncing,
+          isOfflinePending: _isOfflinePending,
           syncError: _syncError,
         ),
       );
+    }
+  }
+
+  /// Marks cloud synchronization as pending due to an offline state.
+  void markOfflinePending() {
+    if (!_isOfflinePending) {
+      _isOfflinePending = true;
+      _syncError = null;
+      _emitIfReady(ref.read(clockProvider));
     }
   }
 
@@ -100,16 +115,33 @@ class ProfileController extends _$ProfileController {
 
     if (willEnable) {
       await syncNow();
+    } else {
+      _isOfflinePending = false;
+      _syncError = null;
+      _emitIfReady(clock);
     }
   }
 
-  /// Triggers an immediate cloud synchronization pass.
+  /// Triggers a cloud synchronization pass.
+  ///
+  /// Resilient to transient network errors: if the device is offline or the request times out,
+  /// marks state as [CloudSyncStatus.offlinePending] instead of raising a fatal error.
   Future<void> syncNow() async {
     final repo = ref.read(userProfileRepositoryProvider);
     final profile = await repo.getProfile();
     if (profile == null || !profile.cloudSyncEnabled) return;
 
+    if (_isSyncing) return;
+
     final clock = ref.read(clockProvider);
+    final isConnected = await ref.read(networkConnectivityServiceProvider).isConnected();
+    if (!isConnected) {
+      _isOfflinePending = true;
+      _syncError = null;
+      _emitIfReady(clock);
+      return;
+    }
+
     _isSyncing = true;
     _syncError = null;
     _emitIfReady(clock);
@@ -118,12 +150,40 @@ class ProfileController extends _$ProfileController {
       final syncService = ref.read(cloudSyncServiceProvider);
       final syncedAt = await syncService.sync(profile: profile);
       await repo.saveProfile(profile.copyWith(lastSyncedAt: syncedAt, updatedAt: clock.now()));
-    } on Exception catch (e) {
-      _syncError = e.toString();
+      _isOfflinePending = false;
+      _syncError = null;
+    } on Object catch (e) {
+      if (_isTransientNetworkError(e)) {
+        _isOfflinePending = true;
+        _syncError = null;
+      } else {
+        _syncError = e.toString();
+        _isOfflinePending = false;
+      }
     } finally {
       _isSyncing = false;
       _emitIfReady(clock);
     }
+  }
+
+  bool _isTransientNetworkError(Object error) {
+    if (error is TimeoutException || error is SocketException) {
+      return true;
+    }
+    if (error is FirebaseException) {
+      final code = error.code.toLowerCase();
+      if (code == 'unavailable' ||
+          code == 'deadline-exceeded' ||
+          code == 'network-request-failed') {
+        return true;
+      }
+    }
+    final message = error.toString().toLowerCase();
+    return message.contains('unavailable') ||
+        message.contains('network') ||
+        message.contains('connection') ||
+        message.contains('timeout') ||
+        message.contains('socket');
   }
 
   /// Changes the user's preferred theme mode and persists it to the database.
@@ -230,6 +290,10 @@ class ProfileController extends _$ProfileController {
     final authStorage = ref.read(authStorageProvider);
     const guestAuthState = AuthenticatedAuthState(user: GuestAuthUser());
     await authStorage.saveSession(guestAuthState);
+
+    _isOfflinePending = false;
+    _syncError = null;
+    _emitIfReady(clock);
   }
 
   /// Deletes account according to GDPR compliance.
@@ -258,5 +322,9 @@ class ProfileController extends _$ProfileController {
     final authStorage = ref.read(authStorageProvider);
     const guestAuthState = AuthenticatedAuthState(user: GuestAuthUser());
     await authStorage.saveSession(guestAuthState);
+
+    _isOfflinePending = false;
+    _syncError = null;
+    _emitIfReady(clock);
   }
 }
