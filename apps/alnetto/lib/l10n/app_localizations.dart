@@ -105,6 +105,60 @@ abstract class AppLocalizations {
   /// **'Ripartizione per categoria'**
   String get analyticsBreakdownSectionTitle;
 
+  /// Etichetta per la linea di riferimento del limite di budget mensile
+  ///
+  /// In it, this message translates to:
+  /// **'Budget mensile'**
+  String get analyticsCashflowBudgetLimit;
+
+  /// Etichetta per la linea di riferimento della media mensile normalizzata
+  ///
+  /// In it, this message translates to:
+  /// **'Media mensile'**
+  String get analyticsCashflowMonthlyAverage;
+
+  /// Etichetta per indicare che un mese presenta un esborso superiore alla media
+  ///
+  /// In it, this message translates to:
+  /// **'Mese di picco'**
+  String get analyticsCashflowPeakMonth;
+
+  /// Sottotitolo descrittivo del grafico a barre a 12 mesi
+  ///
+  /// In it, this message translates to:
+  /// **'Esborso effettivo rispetto alla media normalizzata'**
+  String get analyticsCashflowSectionSubtitle;
+
+  /// Titolo della sezione per la proiezione dei flussi di cassa mese per mese
+  ///
+  /// In it, this message translates to:
+  /// **'Flussi di cassa & Proiezione 12 Mesi'**
+  String get analyticsCashflowSectionTitle;
+
+  /// Suggerimento per deselezionare la categoria attiva nel grafico a ciambella
+  ///
+  /// In it, this message translates to:
+  /// **'Tocca per deselezionare'**
+  String get analyticsDonutDeselectHint;
+
+  /// Sottotitolo con il conteggio delle categorie al centro del grafico a ciambella
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 categoria} other{{count} categorie}}'**
+  String analyticsDonutOverviewSubtitle(int count);
+
+  /// Etichetta al centro del grafico a ciambella quando nessuna categoria è selezionata
+  ///
+  /// In it, this message translates to:
+  /// **'Totale mensile'**
+  String get analyticsDonutOverviewTitle;
+
+  /// Sottotitolo al centro della ciambella per la categoria selezionata che indica percentuale e numero di spese
+  ///
+  /// In it, this message translates to:
+  /// **'{percentage}% • {count, plural, =1{1 spesa} other{{count} spese}}'**
+  String analyticsDonutSelectedSubtitle(String percentage, int count);
+
   /// Pulsante di azione nello stato vuoto di analytics per andare alla creazione di una spesa
   ///
   /// In it, this message translates to:
@@ -141,11 +195,41 @@ abstract class AppLocalizations {
   /// **'Solo categorie principali'**
   String get analyticsModePrimary;
 
+  /// Differenza tra l'esborso del mese selezionato e la media mensile normalizzata
+  ///
+  /// In it, this message translates to:
+  /// **'{amount} rispetto alla media'**
+  String analyticsMomBaselineDiff(String amount);
+
+  /// Badge di stabilità di spesa rispetto al mese precedente
+  ///
+  /// In it, this message translates to:
+  /// **'In linea con {previousMonth}'**
+  String analyticsMomEqualLabel(String previousMonth);
+
+  /// Badge di aumento di spesa rispetto al mese precedente
+  ///
+  /// In it, this message translates to:
+  /// **'+{amount} ({percentage}% vs {previousMonth})'**
+  String analyticsMomHigherLabel(String amount, String percentage, String previousMonth);
+
+  /// Badge di diminuzione di spesa rispetto al mese precedente
+  ///
+  /// In it, this message translates to:
+  /// **'-{amount} ({percentage}% vs {previousMonth})'**
+  String analyticsMomLowerLabel(String amount, String percentage, String previousMonth);
+
   /// Etichetta per il totale dei costi mensili ricorrenti nella card panoramica
   ///
   /// In it, this message translates to:
   /// **'Totale mensile ricorrente'**
   String get analyticsMonthlyTotalLabel;
+
+  /// Intestazione per la lista delle spese non-mensili che determinano il picco nel mese selezionato
+  ///
+  /// In it, this message translates to:
+  /// **'Scadenze periodiche del mese'**
+  String get analyticsPeakDriversTitle;
 
   /// Percentuale della spesa di una categoria rispetto al totale complessivo
   ///

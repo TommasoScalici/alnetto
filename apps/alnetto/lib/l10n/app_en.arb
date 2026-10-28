@@ -8,6 +8,58 @@
   "@analyticsBreakdownSectionTitle": {
     "description": "Header for the section listing cost shares per category"
   },
+  "analyticsCashflowBudgetLimit": "Monthly budget",
+  "@analyticsCashflowBudgetLimit": {
+    "description": "Label for the monthly budget limit reference line"
+  },
+  "analyticsCashflowMonthlyAverage": "Monthly average",
+  "@analyticsCashflowMonthlyAverage": {
+    "description": "Label for the normalized monthly average reference line"
+  },
+  "analyticsCashflowPeakMonth": "Peak month",
+  "@analyticsCashflowPeakMonth": {
+    "description": "Label indicating a month with actual outflow higher than normalized average"
+  },
+  "analyticsCashflowSectionSubtitle": "Actual cash outflow compared to normalized average",
+  "@analyticsCashflowSectionSubtitle": {
+    "description": "Descriptive subtitle for the 12-month cashflow bar chart"
+  },
+  "analyticsCashflowSectionTitle": "Cash Flow & 12-Month Projection",
+  "@analyticsCashflowSectionTitle": {
+    "description": "Section header for the month-by-month cashflow projection"
+  },
+  "analyticsDonutDeselectHint": "Tap to deselect",
+  "@analyticsDonutDeselectHint": {
+    "description": "Accessibility hint to deselect active slice in donut chart"
+  },
+  "analyticsDonutOverviewSubtitle": "{count, plural, =1{1 category} other{{count} categories}}",
+  "@analyticsDonutOverviewSubtitle": {
+    "description": "Subtitle showing active category count in the center of the donut chart",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "analyticsDonutOverviewTitle": "Monthly total",
+  "@analyticsDonutOverviewTitle": {
+    "description": "Label in the center of the donut chart when no category is selected"
+  },
+  "analyticsDonutSelectedSubtitle": "{percentage}% • {count, plural, =1{1 expense} other{{count} expenses}}",
+  "@analyticsDonutSelectedSubtitle": {
+    "description": "Subtitle in center of donut chart indicating percentage and expense count of selected category",
+    "placeholders": {
+      "percentage": {
+        "type": "String",
+        "example": "42.5"
+      },
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
   "analyticsEmptyAction": "Add expense",
   "@analyticsEmptyAction": {
     "description": "Action button in analytics empty state to create an expense"
@@ -38,9 +90,69 @@
   "@analyticsModePrimary": {
     "description": "Option label for 100% mathematical partitioning based on primary categories only"
   },
+  "analyticsMomBaselineDiff": "{amount} vs monthly average",
+  "@analyticsMomBaselineDiff": {
+    "description": "Difference between selected month outflow and normalized monthly baseline",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "+50.00 €"
+      }
+    }
+  },
+  "analyticsMomEqualLabel": "In line with {previousMonth}",
+  "@analyticsMomEqualLabel": {
+    "description": "Badge indicating stable Month-over-Month expenditure",
+    "placeholders": {
+      "previousMonth": {
+        "type": "String",
+        "example": "September"
+      }
+    }
+  },
+  "analyticsMomHigherLabel": "+{amount} ({percentage}% vs {previousMonth})",
+  "@analyticsMomHigherLabel": {
+    "description": "Badge indicating increased Month-over-Month expenditure",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "120.00 €"
+      },
+      "percentage": {
+        "type": "String",
+        "example": "15.0"
+      },
+      "previousMonth": {
+        "type": "String",
+        "example": "September"
+      }
+    }
+  },
+  "analyticsMomLowerLabel": "-{amount} ({percentage}% vs {previousMonth})",
+  "@analyticsMomLowerLabel": {
+    "description": "Badge indicating decreased Month-over-Month expenditure",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "45.00 €"
+      },
+      "percentage": {
+        "type": "String",
+        "example": "8.5"
+      },
+      "previousMonth": {
+        "type": "String",
+        "example": "September"
+      }
+    }
+  },
   "analyticsMonthlyTotalLabel": "Recurring monthly total",
   "@analyticsMonthlyTotalLabel": {
     "description": "Label for recurring monthly expenses total in the overview card"
+  },
+  "analyticsPeakDriversTitle": "Periodic expenses this month",
+  "@analyticsPeakDriversTitle": {
+    "description": "Header for the list of non-monthly expenses driving the peak in the selected month"
   },
   "analyticsPercentageLabel": "{percentage}% of total",
   "@analyticsPercentageLabel": {

@@ -94,6 +94,11 @@ final List<PreviewEntry> kAppPreviewCatalog = List.unmodifiable([
     builder: previewAnalyticsPopulatedPrimary,
   ),
   const PreviewEntry(
+    name: 'Analytics — Category Selected & Peak',
+    category: 'Analytics',
+    builder: previewAnalyticsCategorySelectedAndPeak,
+  ),
+  const PreviewEntry(
     name: 'Analytics — All Tags Exposure',
     category: 'Analytics',
     builder: previewAnalyticsPopulatedAllTags,

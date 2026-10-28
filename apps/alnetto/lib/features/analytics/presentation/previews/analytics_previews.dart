@@ -52,6 +52,41 @@ class _StaticAnalyticsController extends AnalyticsController {
   Stream<AnalyticsState> build() => _stream;
 }
 
+List<MonthlyCashflowPoint> _generateSampleCashflow(DateTime now) {
+  final points = <MonthlyCashflowPoint>[];
+  const baseline = Money.fromCents(214285);
+  var prev = baseline;
+
+  final annualInsurance = Expense.fromTrusted(
+    id: const ExpenseId.fromTrusted('exp-insurance'),
+    title: 'Assicurazione Auto',
+    amount: const Money.fromCents(60000),
+    recurrence: const Yearly.fromTrusted(month: 10, dayOfMonth: 15),
+    categoryIds: const [CategoryId.fromTrusted('cat-insurance')],
+    startDate: kFixtureReferenceDate,
+  );
+
+  for (var i = 0; i < 12; i++) {
+    final date = CalendarUtils.addMonths(now, i);
+    final isPeak = i == 3 || i == 9;
+    final actual = isPeak ? const Money.fromCents(274285) : baseline;
+    final drivers = isPeak ? [annualInsurance] : <Expense>[];
+
+    points.add(
+      MonthlyCashflowPoint(
+        year: date.year,
+        month: date.month,
+        actualOutflow: actual,
+        normalizedBaseline: baseline,
+        previousMonthOutflow: prev,
+        peakDrivers: drivers,
+      ),
+    );
+    prev = actual;
+  }
+  return points;
+}
+
 /// Populated analytics screen displaying 100% mathematical partition by primary category.
 @AlNettoPreview(name: 'Analytics — Primary Partition', group: 'Analytics')
 Widget previewAnalyticsPopulatedPrimary(BuildContext context, PreviewVariant variant) {
@@ -81,6 +116,44 @@ Widget previewAnalyticsPopulatedPrimary(BuildContext context, PreviewVariant var
     tagExposureBreakdown: const [shareHousing, shareSubscriptions, shareTransport],
     mode: AnalyticsBreakdownMode.primaryOnly,
     now: kFixtureReferenceDate,
+    cashflowProjection: _generateSampleCashflow(kFixtureReferenceDate),
+  );
+
+  return _buildPreviewApp(context: context, variant: variant, state: state);
+}
+
+/// Populated analytics screen with category selection and peak month highlighted.
+@AlNettoPreview(name: 'Analytics — Category Selected & Peak', group: 'Analytics')
+Widget previewAnalyticsCategorySelectedAndPeak(BuildContext context, PreviewVariant variant) {
+  const shareHousing = CategoryShare(
+    category: kFixtureCategoryHousing,
+    monthlyAmount: Money.fromCents(150000),
+    percentage: 0.70,
+    expenseCount: 2,
+  );
+  const shareTransport = CategoryShare(
+    category: kFixtureCategoryTransport,
+    monthlyAmount: Money.fromCents(30000),
+    percentage: 0.14,
+    expenseCount: 1,
+  );
+  const shareSubscriptions = CategoryShare(
+    category: kFixtureCategorySubscriptions,
+    monthlyAmount: Money.fromCents(3500),
+    percentage: 0.16,
+    expenseCount: 2,
+  );
+
+  final state = AnalyticsState(
+    totalMonthly: const Money.fromCents(214285),
+    totalYearly: const Money.fromCents(2571420),
+    primaryCategoryBreakdown: const [shareHousing, shareSubscriptions, shareTransport],
+    tagExposureBreakdown: const [shareHousing, shareSubscriptions, shareTransport],
+    mode: AnalyticsBreakdownMode.primaryOnly,
+    now: kFixtureReferenceDate,
+    selectedCategoryId: kFixtureCategoryHousing.id,
+    selectedMonthIndex: 3,
+    cashflowProjection: _generateSampleCashflow(kFixtureReferenceDate),
   );
 
   return _buildPreviewApp(context: context, variant: variant, state: state);
@@ -109,6 +182,7 @@ Widget previewAnalyticsPopulatedAllTags(BuildContext context, PreviewVariant var
     tagExposureBreakdown: const [shareHousing, shareMortgage],
     mode: AnalyticsBreakdownMode.allTags,
     now: kFixtureReferenceDate,
+    cashflowProjection: _generateSampleCashflow(kFixtureReferenceDate),
   );
 
   return _buildPreviewApp(context: context, variant: variant, state: state);

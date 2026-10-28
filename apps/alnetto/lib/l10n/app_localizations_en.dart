@@ -17,6 +17,50 @@ class AppLocalizationsEn extends AppLocalizations {
   String get analyticsBreakdownSectionTitle => 'Category breakdown';
 
   @override
+  String get analyticsCashflowBudgetLimit => 'Monthly budget';
+
+  @override
+  String get analyticsCashflowMonthlyAverage => 'Monthly average';
+
+  @override
+  String get analyticsCashflowPeakMonth => 'Peak month';
+
+  @override
+  String get analyticsCashflowSectionSubtitle =>
+      'Actual cash outflow compared to normalized average';
+
+  @override
+  String get analyticsCashflowSectionTitle => 'Cash Flow & 12-Month Projection';
+
+  @override
+  String get analyticsDonutDeselectHint => 'Tap to deselect';
+
+  @override
+  String analyticsDonutOverviewSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count categories',
+      one: '1 category',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get analyticsDonutOverviewTitle => 'Monthly total';
+
+  @override
+  String analyticsDonutSelectedSubtitle(String percentage, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count expenses',
+      one: '1 expense',
+    );
+    return '$percentage% • $_temp0';
+  }
+
+  @override
   String get analyticsEmptyAction => 'Add expense';
 
   @override
@@ -44,7 +88,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get analyticsModePrimary => 'Primary categories only';
 
   @override
+  String analyticsMomBaselineDiff(String amount) {
+    return '$amount vs monthly average';
+  }
+
+  @override
+  String analyticsMomEqualLabel(String previousMonth) {
+    return 'In line with $previousMonth';
+  }
+
+  @override
+  String analyticsMomHigherLabel(String amount, String percentage, String previousMonth) {
+    return '+$amount ($percentage% vs $previousMonth)';
+  }
+
+  @override
+  String analyticsMomLowerLabel(String amount, String percentage, String previousMonth) {
+    return '-$amount ($percentage% vs $previousMonth)';
+  }
+
+  @override
   String get analyticsMonthlyTotalLabel => 'Recurring monthly total';
+
+  @override
+  String get analyticsPeakDriversTitle => 'Periodic expenses this month';
 
   @override
   String analyticsPercentageLabel(String percentage) {

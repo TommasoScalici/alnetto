@@ -2,6 +2,8 @@ import 'package:alnetto/features/analytics/application/analytics_controller.dart
 import 'package:alnetto/features/analytics/application/analytics_state.dart';
 import 'package:alnetto/features/analytics/presentation/previews/analytics_previews.dart';
 import 'package:alnetto/features/analytics/presentation/screens/analytics_screen.dart';
+import 'package:alnetto/features/analytics/presentation/widgets/analytics_cashflow_chart_card.dart';
+import 'package:alnetto/features/analytics/presentation/widgets/analytics_donut_chart_card.dart';
 import 'package:alnetto/features/analytics/presentation/widgets/analytics_overview_card.dart';
 import 'package:alnetto/features/analytics/presentation/widgets/category_breakdown_tile.dart';
 import 'package:alnetto_data/alnetto_data.dart';
@@ -13,10 +15,17 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../helpers/pump_alnetto.dart';
 
 class _FakeAnalyticsController extends AnalyticsController {
-  _FakeAnalyticsController(this._stream, {this.onModeChanged});
+  _FakeAnalyticsController(
+    this._stream, {
+    this.onModeChanged,
+    this.onCategorySelected,
+    this.onMonthSelected,
+  });
 
   final Stream<AnalyticsState> _stream;
   final ValueChanged<AnalyticsBreakdownMode>? onModeChanged;
+  final ValueChanged<CategoryId?>? onCategorySelected;
+  final ValueChanged<int>? onMonthSelected;
 
   @override
   Stream<AnalyticsState> build() => _stream;
@@ -24,6 +33,16 @@ class _FakeAnalyticsController extends AnalyticsController {
   @override
   void setMode(AnalyticsBreakdownMode mode) {
     onModeChanged?.call(mode);
+  }
+
+  @override
+  void selectCategory(CategoryId? categoryId) {
+    onCategorySelected?.call(categoryId);
+  }
+
+  @override
+  void selectMonth(int index) {
+    onMonthSelected?.call(index);
   }
 }
 
@@ -45,6 +64,14 @@ void main() {
       expenseCount: 2,
     );
 
+    final samplePoint = MonthlyCashflowPoint(
+      year: 2026,
+      month: 6,
+      actualOutflow: const Money.fromCents(100000),
+      normalizedBaseline: const Money.fromCents(100000),
+      previousMonthOutflow: const Money.fromCents(100000),
+    );
+
     final populatedState = AnalyticsState(
       totalMonthly: const Money.fromCents(100000),
       totalYearly: const Money.fromCents(1200000),
@@ -52,6 +79,7 @@ void main() {
       tagExposureBreakdown: const [shareHousing, shareSubscriptions],
       mode: AnalyticsBreakdownMode.primaryOnly,
       now: kFixtureReferenceDate,
+      cashflowProjection: [samplePoint],
     );
 
     final emptyState = AnalyticsState(
@@ -89,7 +117,7 @@ void main() {
       expect(find.byType(AnalyticsOverviewCard), findsNothing);
     });
 
-    testWidgets('renders populated overview and category tiles', (tester) async {
+    testWidgets('renders populated overview, donut, cashflow, and category tiles', (tester) async {
       await tester.pumpAlNetto(
         store: store,
         clock: fakeClock,
@@ -102,10 +130,68 @@ void main() {
       );
 
       expect(find.byType(AnalyticsOverviewCard), findsOneWidget);
+      expect(find.byType(AnalyticsDonutChartCard), findsOneWidget);
+      expect(find.byType(AnalyticsCashflowChartCard), findsOneWidget);
       expect(find.byType(CategoryBreakdownTile), findsNWidgets(2));
-      expect(find.text('Housing'), findsNWidgets(2)); // Overview top category + tile
-      expect(find.text('Abbonamenti'), findsOneWidget);
+      expect(find.text('Housing'), findsAtLeastNWidgets(1));
+      expect(find.text('Abbonamenti'), findsAtLeastNWidgets(1));
       expect(find.text('Ripartizione per categoria'), findsOneWidget);
+    });
+
+    testWidgets('triggers selectCategory on category breakdown tile tap', (tester) async {
+      CategoryId? selectedCat;
+
+      await tester.pumpAlNetto(
+        store: store,
+        clock: fakeClock,
+        overrides: [
+          analyticsControllerProvider.overrideWith(
+            () => _FakeAnalyticsController(
+              Stream.value(populatedState),
+              onCategorySelected: (cat) => selectedCat = cat,
+            ),
+          ),
+        ],
+        child: const AnalyticsScreen(),
+      );
+
+      final tileFinder = find.byType(CategoryBreakdownTile).first;
+      await tester.ensureVisible(tileFinder);
+      await tester.pumpAndSettle();
+
+      await tester.tap(tileFinder);
+      await tester.pumpAndSettle();
+
+      expect(selectedCat, equals(kFixtureCategoryHousing.id));
+    });
+
+    testWidgets('triggers selectMonth on cashflow chart bar tap', (tester) async {
+      int? selectedMonth;
+
+      await tester.pumpAlNetto(
+        store: store,
+        clock: fakeClock,
+        overrides: [
+          analyticsControllerProvider.overrideWith(
+            () => _FakeAnalyticsController(
+              Stream.value(populatedState),
+              onMonthSelected: (idx) => selectedMonth = idx,
+            ),
+          ),
+        ],
+        child: const AnalyticsScreen(),
+      );
+
+      final cashflowCard = find.byType(AnalyticsCashflowChartCard);
+      expect(cashflowCard, findsOneWidget);
+      await tester.ensureVisible(cashflowCard);
+      await tester.pumpAndSettle();
+
+      final barInkWell = find.descendant(of: cashflowCard, matching: find.byType(InkWell));
+      await tester.tap(barInkWell.first);
+      await tester.pumpAndSettle();
+
+      expect(selectedMonth, equals(0));
     });
 
     testWidgets('toggles breakdown mode between primaryOnly and allTags', (tester) async {
@@ -154,6 +240,18 @@ void main() {
         testWidgets('renders previewAnalyticsPopulatedPrimary in ${variant.name}', (tester) async {
           await tester.pumpWidget(
             Builder(builder: (context) => previewAnalyticsPopulatedPrimary(context, variant)),
+          );
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+        });
+
+        testWidgets('renders previewAnalyticsCategorySelectedAndPeak in ${variant.name}', (
+          tester,
+        ) async {
+          await tester.pumpWidget(
+            Builder(
+              builder: (context) => previewAnalyticsCategorySelectedAndPeak(context, variant),
+            ),
           );
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);

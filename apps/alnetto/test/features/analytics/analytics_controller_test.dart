@@ -217,5 +217,40 @@ void main() {
       final state = container.read(analyticsControllerProvider).asData!.value;
       expect(state.mode, equals(AnalyticsBreakdownMode.allTags));
     });
+
+    test('selects and toggles selected category', () async {
+      await store.expenses.saveExpense(expAffitto);
+      final container = createContainer();
+      await container.read(analyticsControllerProvider.future);
+
+      // 1. Select catCasa
+      container.read(analyticsControllerProvider.notifier).selectCategory(catCasa.id);
+      var state = container.read(analyticsControllerProvider).asData!.value;
+      expect(state.selectedCategoryId, equals(catCasa.id));
+      expect(state.isCategorySelected, isTrue);
+      expect(state.selectedCategoryShare?.category.id, equals(catCasa.id));
+
+      // 2. Select same catCasa -> toggles to null
+      container.read(analyticsControllerProvider.notifier).selectCategory(catCasa.id);
+      state = container.read(analyticsControllerProvider).asData!.value;
+      expect(state.selectedCategoryId, isNull);
+      expect(state.isCategorySelected, isFalse);
+      expect(state.selectedCategoryShare, isNull);
+    });
+
+    test('selects month index for 12-month cashflow timeline', () async {
+      await store.expenses.saveExpense(expAffitto);
+      final container = createContainer();
+      final initialState = await container.read(analyticsControllerProvider.future);
+
+      expect(initialState.cashflowProjection.length, equals(12));
+      expect(initialState.selectedMonthIndex, equals(0));
+
+      container.read(analyticsControllerProvider.notifier).selectMonth(4);
+
+      final updatedState = container.read(analyticsControllerProvider).asData!.value;
+      expect(updatedState.selectedMonthIndex, equals(4));
+      expect(updatedState.selectedCashflowPoint, isNotNull);
+    });
   });
 }

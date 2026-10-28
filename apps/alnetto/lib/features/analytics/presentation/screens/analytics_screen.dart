@@ -2,6 +2,8 @@ import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/app/router/app_routes.dart';
 import 'package:alnetto/features/analytics/application/analytics_controller.dart';
 import 'package:alnetto/features/analytics/application/analytics_state.dart';
+import 'package:alnetto/features/analytics/presentation/widgets/analytics_cashflow_chart_card.dart';
+import 'package:alnetto/features/analytics/presentation/widgets/analytics_donut_chart_card.dart';
 import 'package:alnetto/features/analytics/presentation/widgets/analytics_overview_card.dart';
 import 'package:alnetto/features/analytics/presentation/widgets/category_breakdown_tile.dart';
 import 'package:alnetto/features/profile/presentation/widgets/alnetto_top_app_bar_actions.dart';
@@ -18,6 +20,7 @@ class AnalyticsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final asyncState = ref.watch(analyticsControllerProvider);
+    final notifier = ref.read(analyticsControllerProvider.notifier);
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.analyticsTitle), actions: const [AlNettoTopAppBarActions()]),
@@ -46,18 +49,25 @@ class AnalyticsScreen extends ConsumerWidget {
               children: [
                 AnalyticsOverviewCard(state: state),
                 const SizedBox(height: AppSpacing.lg),
-                _AnalyticsModeSelector(
-                  currentMode: state.mode,
-                  onModeChanged: (mode) =>
-                      ref.read(analyticsControllerProvider.notifier).setMode(mode),
-                ),
+                _AnalyticsModeSelector(currentMode: state.mode, onModeChanged: notifier.setMode),
+                const SizedBox(height: AppSpacing.md),
+                AnalyticsDonutChartCard(state: state, onCategorySelected: notifier.selectCategory),
                 const SizedBox(height: AppSpacing.md),
                 AnSectionHeader(
                   title: l10n.analyticsBreakdownSectionTitle,
                   badgeText: '${state.activeBreakdown.length}',
                 ),
                 const SizedBox(height: AppSpacing.sm),
-                for (final share in state.activeBreakdown) CategoryBreakdownTile(share: share),
+                for (final share in state.activeBreakdown)
+                  CategoryBreakdownTile(
+                    share: share,
+                    isSelected: share.category.id == state.selectedCategoryId,
+                    onTap: () => notifier.selectCategory(share.category.id),
+                  ),
+                if (state.cashflowProjection.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.lg),
+                  AnalyticsCashflowChartCard(state: state, onMonthSelected: notifier.selectMonth),
+                ],
               ],
             ),
           );
