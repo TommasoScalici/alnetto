@@ -2,6 +2,7 @@ import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/features/auth/application/auth_controller.dart';
 import 'package:alnetto/features/auth/data/auth_storage.dart';
 import 'package:alnetto/features/auth/domain/auth_state.dart';
+import 'package:alnetto/features/settings/infrastructure/notification_service.dart';
 import 'package:alnetto/l10n/app_localizations.dart';
 import 'package:alnetto/main.dart';
 import 'package:alnetto_data/alnetto_data.dart';
@@ -64,6 +65,7 @@ extension AlNettoWidgetTesterX on WidgetTester {
         clockProvider.overrideWithValue(effectiveClock),
         authStorageProvider.overrideWithValue(inMemoryAuthStorage),
         initialAuthStateProvider.overrideWithValue(initialAuthState),
+        notificationServiceProvider.overrideWithValue(FakeNotificationService()),
         ...overrides,
       ],
     );

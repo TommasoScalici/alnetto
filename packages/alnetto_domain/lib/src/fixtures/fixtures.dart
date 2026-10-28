@@ -1,9 +1,11 @@
 import 'package:alnetto_domain/src/entities/budget.dart';
 import 'package:alnetto_domain/src/entities/category.dart';
 import 'package:alnetto_domain/src/entities/expense.dart';
+import 'package:alnetto_domain/src/entities/user_profile.dart';
 import 'package:alnetto_domain/src/ids/budget_id.dart';
 import 'package:alnetto_domain/src/ids/category_id.dart';
 import 'package:alnetto_domain/src/ids/expense_id.dart';
+import 'package:alnetto_domain/src/ids/user_profile_id.dart';
 import 'package:alnetto_domain/src/money/money.dart';
 import 'package:alnetto_domain/src/recurrence/recurrence.dart';
 import 'package:alnetto_domain/src/repositories/fake_budget_repository.dart';
@@ -428,3 +430,31 @@ FakeCategoryRepository createFixtureCategoryRepository({Iterable<Category>? init
 FakeBudgetRepository createFixtureBudgetRepository({Budget? initialBudget}) {
   return FakeBudgetRepository(initialBudget: initialBudget ?? kFixtureBudgetNormal);
 }
+
+// ============================================================================
+// USER PROFILE FIXTURES
+// ============================================================================
+
+/// Default guest user profile fixture.
+final UserProfile kFixtureUserProfileGuest = UserProfile.guest(
+  id: const UserProfileId('usr_guest_fixture'),
+  now: kFixtureReferenceDate,
+  notificationsEnabled: true,
+);
+
+/// Pro subscribed user profile fixture with custom notification settings.
+final UserProfile kFixtureUserProfilePro = UserProfile(
+  id: const UserProfileId('usr_pro_fixture'),
+  email: 'alex.rossi@example.com',
+  displayName: 'Alex Rossi',
+  isGuest: false,
+  tier: SubscriptionTier.pro,
+  themeMode: ProfileThemeMode.system,
+  cloudSyncEnabled: true,
+  notificationsEnabled: true,
+  reminderDaysBefore: 3,
+  reminderHour: 10,
+  reminderMinute: 30,
+  createdAt: DateTime(2026),
+  updatedAt: kFixtureReferenceDate,
+);

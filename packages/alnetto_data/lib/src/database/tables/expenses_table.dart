@@ -74,6 +74,11 @@ class Expenses extends Table {
       .named('is_paused')
       .customConstraint('NOT NULL DEFAULT 0 CHECK(is_paused IN (0, 1))')();
 
+  /// Boolean flag: 1 (enabled) or 0 (disabled).
+  IntColumn get reminderEnabled => integer()
+      .named('reminder_enabled')
+      .customConstraint('NOT NULL DEFAULT 1 CHECK(reminder_enabled IN (0, 1))')();
+
   /// Optional free-text user notes or contract details.
   TextColumn get notes => text().nullable()();
 

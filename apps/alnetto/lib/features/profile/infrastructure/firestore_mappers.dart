@@ -25,6 +25,7 @@ abstract final class FirestoreExpenseMapper {
       'start_date': _toDateString(expense.startDate),
       'end_date': expense.endDate != null ? _toDateString(expense.endDate!) : null,
       'is_paused': expense.isPaused,
+      'reminder_enabled': expense.reminderEnabled,
       'notes': expense.notes,
       'created_at': nowIso,
       'updated_at': nowIso,
@@ -57,6 +58,7 @@ abstract final class FirestoreExpenseMapper {
       startDate: startDate,
       endDate: endDate,
       isPaused: data['is_paused'] as bool? ?? false,
+      reminderEnabled: data['reminder_enabled'] as bool? ?? true,
       notes: data['notes'] as String?,
     );
   }

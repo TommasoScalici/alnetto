@@ -625,6 +625,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expenseDetailRecurrenceLabel => 'Recurrence cadence';
 
   @override
+  String expenseDetailReminderActive(int daysBefore, String time) {
+    String _temp0 = intl.Intl.pluralLogic(
+      daysBefore,
+      locale: localeName,
+      other: '$daysBefore days before',
+      one: '1 day before',
+      zero: 'same day',
+    );
+    return 'Reminder active ($_temp0 at $time)';
+  }
+
+  @override
+  String get expenseDetailReminderDisabled => 'Reminder disabled for this expense';
+
+  @override
+  String get expenseDetailReminderToggledActiveToast => 'Reminder enabled for this expense';
+
+  @override
+  String get expenseDetailReminderToggledDisabledToast => 'Reminder disabled for this expense';
+
+  @override
   String get expenseDetailResumeAction => 'Resume expense';
 
   @override
@@ -786,6 +807,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get expenseFormRecurrenceYearly => 'Yearly';
+
+  @override
+  String get expenseFormReminderGloballyDisabled => 'Reminders are disabled in Settings';
+
+  @override
+  String get expenseFormReminderLabel => 'Due date reminder';
+
+  @override
+  String get expenseFormReminderSubtitle => 'Remind me before payment or renewal';
 
   @override
   String get expenseFormSaveAction => 'Save expense';
@@ -1269,6 +1299,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsImportTile => 'Restore from JSON backup';
 
   @override
+  String get settingsNotificationsDays0 => 'Same day';
+
+  @override
+  String get settingsNotificationsDays1 => '1d before';
+
+  @override
+  String get settingsNotificationsDays2 => '2d before';
+
+  @override
+  String get settingsNotificationsDays3 => '3d before';
+
+  @override
+  String get settingsNotificationsDays7 => '7d before';
+
+  @override
+  String get settingsNotificationsLeadTimeLabel => 'When to notify';
+
+  @override
+  String get settingsNotificationsPermissionDeniedSnackbar =>
+      'Notification permission not granted in system settings';
+
+  @override
+  String get settingsNotificationsSubtitle =>
+      'Receive a notification before a recurring payment is due';
+
+  @override
+  String get settingsNotificationsTimeLabel => 'Reminder time';
+
+  @override
+  String get settingsNotificationsTitle => 'Upcoming payment reminders';
+
+  @override
   String get settingsSectionAbout => 'About';
 
   @override
@@ -1285,6 +1347,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSectionGeneral => 'Appearance';
+
+  @override
+  String get settingsSectionNotifications => 'Notifications & Reminders';
 
   @override
   String get settingsThemeModeDark => 'Dark';

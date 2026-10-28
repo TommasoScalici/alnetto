@@ -38,6 +38,8 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Imposta budget'), findsOneWidget);
+        await tester.ensureVisible(find.text('Imposta budget'));
+        await tester.pumpAndSettle();
         await tester.tap(find.text('Imposta budget'));
         await tester.pumpAndSettle();
 
@@ -117,7 +119,8 @@ void main() {
         expect(find.text('Dettaglio spesa'), findsOneWidget);
 
         // Tap "Metti in pausa"
-        await tester.ensureVisible(find.text('Metti in pausa'));
+        await tester.scrollUntilVisible(find.text('Metti in pausa'), 200);
+        await tester.pumpAndSettle();
         await tester.tap(find.text('Metti in pausa'));
         await tester.pumpAndSettle();
 

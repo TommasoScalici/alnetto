@@ -42,12 +42,37 @@ void main() {
       await db.close();
     });
 
-    test('AppDatabase matches dumped schema v2 and satisfies PRAGMA integrity_check', () async {
+    test('migration from v2 to v3 adds reminder columns to user_profiles and expenses', () async {
+      final connection = await verifier.startAt(2);
+      final db = AppDatabase(connection);
+
+      await verifier.migrateAndValidate(db, 3);
+
+      final profileColumns = await db.customSelect('PRAGMA table_info(user_profiles);').get();
+      final profileColNames = profileColumns.map((r) => r.data['name'] as String).toSet();
+      expect(
+        profileColNames,
+        containsAll([
+          'notifications_enabled',
+          'reminder_days_before',
+          'reminder_hour',
+          'reminder_minute',
+        ]),
+      );
+
+      final expenseColumns = await db.customSelect('PRAGMA table_info(expenses);').get();
+      final expenseColNames = expenseColumns.map((r) => r.data['name'] as String).toSet();
+      expect(expenseColNames, contains('reminder_enabled'));
+
+      await db.close();
+    });
+
+    test('AppDatabase matches dumped schema v3 and satisfies PRAGMA integrity_check', () async {
       final db = AppDatabase(NativeDatabase.memory());
       addTearDown(db.close);
 
-      // Verify that code-defined AppDatabase creates exact schema matching v2 snapshot
-      await verifier.migrateAndValidate(db, 2);
+      // Verify that code-defined AppDatabase creates exact schema matching v3 snapshot
+      await verifier.migrateAndValidate(db, 3);
 
       // Verify PRAGMA foreign_keys = ON
       final fkPragma = await db.customSelect('PRAGMA foreign_keys;').getSingle();
@@ -64,7 +89,7 @@ void main() {
     });
 
     test('GeneratedHelper reports valid schema versions', () {
-      expect(GeneratedHelper.versions, equals([1, 2]));
+      expect(GeneratedHelper.versions, equals([1, 2, 3]));
     });
   });
 }

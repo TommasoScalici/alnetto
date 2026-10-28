@@ -58,6 +58,7 @@ void main() {
         recurrenceDayOfMonth: 1,
         startDate: '2026-01-01',
         isPaused: 0,
+        reminderEnabled: 1,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-10-15T12:00:00.000Z',
       );
@@ -79,6 +80,7 @@ void main() {
         recurrenceDayOfMonth: 5,
         startDate: '2026-01-01',
         isPaused: 0,
+        reminderEnabled: 1,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-10-15T12:00:00.000Z',
       );
@@ -109,6 +111,7 @@ void main() {
           startDate: companion.startDate.value,
           endDate: companion.endDate.value,
           isPaused: companion.isPaused.value,
+          reminderEnabled: companion.reminderEnabled.value,
           notes: companion.notes.value,
           createdAt: companion.createdAt.value,
           updatedAt: companion.updatedAt.value,
@@ -145,6 +148,7 @@ void main() {
         startDate: companion.startDate.value,
         endDate: companion.endDate.value,
         isPaused: companion.isPaused.value,
+        reminderEnabled: companion.reminderEnabled.value,
         notes: companion.notes.value,
         createdAt: companion.createdAt.value,
         updatedAt: companion.updatedAt.value,
@@ -169,6 +173,7 @@ void main() {
         recurrenceDayOfMonth: 1,
         startDate: '2026-01-01',
         isPaused: 0,
+        reminderEnabled: 1,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-10-15T12:00:00.000Z',
       );
@@ -199,6 +204,7 @@ void main() {
         recurrenceDayOfMonth: 1,
         startDate: '2026-01-01',
         isPaused: 0,
+        reminderEnabled: 1,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-10-15T12:00:00.000Z',
       );
@@ -219,6 +225,7 @@ void main() {
         recurrenceDayOfMonth: 1,
         startDate: '2026-01-01',
         isPaused: 0,
+        reminderEnabled: 1,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-10-15T12:00:00.000Z',
       );
@@ -239,6 +246,7 @@ void main() {
         recurrenceDayOfMonth: 1,
         startDate: '2026-01-01',
         isPaused: 0,
+        reminderEnabled: 1,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-10-15T12:00:00.000Z',
       );
@@ -260,6 +268,7 @@ void main() {
         startDate: '2026-06-01',
         endDate: '2026-05-01',
         isPaused: 0,
+        reminderEnabled: 1,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-10-15T12:00:00.000Z',
       );

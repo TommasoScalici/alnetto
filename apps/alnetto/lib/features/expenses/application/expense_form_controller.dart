@@ -333,6 +333,13 @@ class ExpenseFormController extends _$ExpenseFormController {
     state = AsyncData(current.copyWith(notes: notes));
   }
 
+  /// Sets whether deadline reminders are enabled for this expense.
+  void setReminderEnabled({required bool enabled}) {
+    final current = state.asData?.value;
+    if (current == null) return;
+    state = AsyncData(current.copyWith(reminderEnabled: enabled));
+  }
+
   /// Validates and commits the expense form to persistence.
   ///
   /// Returns `true` if saved successfully, `false` otherwise.
@@ -372,6 +379,7 @@ class ExpenseFormController extends _$ExpenseFormController {
         endDate: current.endDate,
         notes: current.notes,
         isPaused: current.isPaused,
+        reminderEnabled: current.reminderEnabled,
       );
 
       await repo.saveExpense(expense);

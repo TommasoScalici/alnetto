@@ -1,6 +1,8 @@
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
+import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/features/auth/application/auth_controller.dart';
 import 'package:alnetto/features/profile/presentation/widgets/alnetto_top_app_bar_actions.dart';
+import 'package:alnetto/features/settings/application/reminder_sync_coordinator.dart';
 import 'package:alnetto/features/settings/application/settings_controller.dart';
 import 'package:alnetto/features/settings/application/settings_state.dart';
 import 'package:alnetto/features/settings/presentation/widgets/budget_editor_dialog.dart';
@@ -9,6 +11,7 @@ import 'package:alnetto/features/settings/presentation/widgets/data_import_botto
 import 'package:alnetto/features/settings/presentation/widgets/settings_account_card.dart';
 import 'package:alnetto/features/settings/presentation/widgets/settings_cards.dart';
 import 'package:alnetto/features/settings/presentation/widgets/settings_data_backup_card.dart';
+import 'package:alnetto/features/settings/presentation/widgets/settings_notifications_card.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter/material.dart';
@@ -77,6 +80,7 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final asyncState = ref.watch(settingsControllerProvider);
+    final profile = ref.watch(currentProfileProvider).value;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsTitle), actions: const [AlNettoTopAppBarActions()]),
@@ -94,6 +98,30 @@ class SettingsScreen extends ConsumerWidget {
                 currentMode: state.themeMode,
                 onModeSelected: (mode) =>
                     ref.read(settingsControllerProvider.notifier).setThemeMode(mode),
+              ),
+              const SizedBox(height: AppSpacing.xl),
+              AnSectionHeader(title: l10n.settingsSectionNotifications),
+              const SizedBox(height: AppSpacing.sm),
+              SettingsNotificationsCard(
+                notificationsEnabled: profile?.notificationsEnabled ?? false,
+                reminderDaysBefore: profile?.reminderDaysBefore ?? 1,
+                reminderHour: profile?.reminderHour ?? 9,
+                reminderMinute: profile?.reminderMinute ?? 0,
+                onToggleNotifications: (enabled) async {
+                  final success = await ref
+                      .read(reminderSyncCoordinatorProvider.notifier)
+                      .setNotificationsEnabled(enable: enabled);
+                  if (!success && context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(l10n.settingsNotificationsPermissionDeniedSnackbar)),
+                    );
+                  }
+                },
+                onDaysBeforeChanged: (days) =>
+                    ref.read(reminderSyncCoordinatorProvider.notifier).setReminderDaysBefore(days),
+                onTimeChanged: (time) => ref
+                    .read(reminderSyncCoordinatorProvider.notifier)
+                    .setReminderTime(hour: time.hour, minute: time.minute),
               ),
               const SizedBox(height: AppSpacing.xl),
               AnSectionHeader(title: l10n.settingsSectionBudget),

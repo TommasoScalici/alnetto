@@ -1,7 +1,9 @@
+import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/features/settings/application/settings_controller.dart';
 import 'package:alnetto/features/settings/application/settings_state.dart';
 import 'package:alnetto/features/settings/presentation/screens/categories_screen.dart';
 import 'package:alnetto/features/settings/presentation/screens/settings_screen.dart';
+import 'package:alnetto/features/settings/presentation/widgets/settings_notifications_card.dart';
 import 'package:alnetto/l10n/app_localizations.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
@@ -14,6 +16,7 @@ Widget _buildSettingsPreviewApp({
   required PreviewVariant variant,
   required SettingsState state,
   required Widget child,
+  UserProfile? profile,
 }) {
   final themeMode = variant.brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light;
 
@@ -22,6 +25,9 @@ Widget _buildSettingsPreviewApp({
       overrides: [
         settingsControllerProvider.overrideWith(
           () => _StaticSettingsController(Stream.value(state)),
+        ),
+        currentProfileProvider.overrideWith(
+          (ref) => Stream.value(profile ?? kFixtureUserProfileGuest),
         ),
       ],
     ),
@@ -119,5 +125,69 @@ Widget previewCategoriesEmpty(BuildContext context, PreviewVariant variant) {
     variant: variant,
     state: state,
     child: const CategoriesScreen(),
+  );
+}
+
+/// Notifications settings card in active enabled state.
+@AlNettoPreview(name: 'Settings — Notifications Card (Enabled)', group: 'Settings')
+Widget previewSettingsNotificationsCardEnabled(BuildContext context, PreviewVariant variant) {
+  const state = SettingsState(
+    currentBudget: null,
+    categories: kFixtureCategories,
+    themeMode: ThemeMode.system,
+  );
+
+  return _buildSettingsPreviewApp(
+    context: context,
+    variant: variant,
+    state: state,
+    child: Scaffold(
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: SettingsNotificationsCard(
+            notificationsEnabled: true,
+            reminderDaysBefore: 1,
+            reminderHour: 9,
+            reminderMinute: 0,
+            onToggleNotifications: (_) {},
+            onDaysBeforeChanged: (_) {},
+            onTimeChanged: (_) {},
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// Notifications settings card in disabled state.
+@AlNettoPreview(name: 'Settings — Notifications Card (Disabled)', group: 'Settings')
+Widget previewSettingsNotificationsCardDisabled(BuildContext context, PreviewVariant variant) {
+  const state = SettingsState(
+    currentBudget: null,
+    categories: kFixtureCategories,
+    themeMode: ThemeMode.system,
+  );
+
+  return _buildSettingsPreviewApp(
+    context: context,
+    variant: variant,
+    state: state,
+    child: Scaffold(
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: SettingsNotificationsCard(
+            notificationsEnabled: false,
+            reminderDaysBefore: 1,
+            reminderHour: 9,
+            reminderMinute: 0,
+            onToggleNotifications: (_) {},
+            onDaysBeforeChanged: (_) {},
+            onTimeChanged: (_) {},
+          ),
+        ),
+      ),
+    ),
   );
 }

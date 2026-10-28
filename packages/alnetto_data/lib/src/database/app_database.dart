@@ -19,7 +19,7 @@ class AppDatabase extends _$AppDatabase {
   factory inMemory() => AppDatabase(NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -29,6 +29,13 @@ class AppDatabase extends _$AppDatabase {
     onUpgrade: stepByStep(
       from1To2: (m, schema) async {
         await m.createTable(schema.userProfiles);
+      },
+      from2To3: (m, schema) async {
+        await m.addColumn(schema.userProfiles, schema.userProfiles.notificationsEnabled);
+        await m.addColumn(schema.userProfiles, schema.userProfiles.reminderDaysBefore);
+        await m.addColumn(schema.userProfiles, schema.userProfiles.reminderHour);
+        await m.addColumn(schema.userProfiles, schema.userProfiles.reminderMinute);
+        await m.addColumn(schema.expenses, schema.expenses.reminderEnabled);
       },
     ),
     beforeOpen: (details) async {

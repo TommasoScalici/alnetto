@@ -37,6 +37,30 @@ class UserProfiles extends Table {
       .named('cloud_sync_enabled')
       .customConstraint('NOT NULL DEFAULT 0 CHECK(cloud_sync_enabled IN (0,1))')();
 
+  /// Boolean flag: 0 (disabled) or 1 (enabled).
+  IntColumn get notificationsEnabled => integer()
+      .named('notifications_enabled')
+      .customConstraint('NOT NULL DEFAULT 0 CHECK(notifications_enabled IN (0,1))')();
+
+  /// Days before due date (0..30).
+  IntColumn get reminderDaysBefore => integer()
+      .named('reminder_days_before')
+      .customConstraint(
+        'NOT NULL DEFAULT 1 CHECK(reminder_days_before >= 0 AND reminder_days_before <= 30)',
+      )();
+
+  /// Hour of day (0..23).
+  IntColumn get reminderHour => integer()
+      .named('reminder_hour')
+      .customConstraint('NOT NULL DEFAULT 9 CHECK(reminder_hour >= 0 AND reminder_hour <= 23)')();
+
+  /// Minute of hour (0..59).
+  IntColumn get reminderMinute => integer()
+      .named('reminder_minute')
+      .customConstraint(
+        'NOT NULL DEFAULT 0 CHECK(reminder_minute >= 0 AND reminder_minute <= 59)',
+      )();
+
   /// RFC 3339 timestamp of last successful sync.
   TextColumn get lastSyncedAt => text().named('last_synced_at').nullable()();
 

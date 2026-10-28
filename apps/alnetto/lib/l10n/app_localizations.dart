@@ -1119,6 +1119,30 @@ abstract class AppLocalizations {
   /// **'Cadenza ricorrenza'**
   String get expenseDetailRecurrenceLabel;
 
+  /// Dettaglio informativo del promemoria attivo per una spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Promemoria attivo ({daysBefore, plural, =0{il giorno stesso} =1{1 giorno prima} other{{daysBefore} giorni prima}} alle {time})'**
+  String expenseDetailReminderActive(int daysBefore, String time);
+
+  /// Dettaglio informativo quando il promemoria è spento per la specifica spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Promemoria disattivato per questa spesa'**
+  String get expenseDetailReminderDisabled;
+
+  /// Toast informativo dopo aver attivato il promemoria per la spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Promemoria attivato per questa spesa'**
+  String get expenseDetailReminderToggledActiveToast;
+
+  /// Toast informativo dopo aver disattivato il promemoria per la spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Promemoria disattivato per questa spesa'**
+  String get expenseDetailReminderToggledDisabledToast;
+
   /// Pulsante per riattivare una spesa precedentemente sospesa
   ///
   /// In it, this message translates to:
@@ -1424,6 +1448,24 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Annuale'**
   String get expenseFormRecurrenceYearly;
+
+  /// Nota informativa nel form spesa quando le notifiche sono disabilitate globalmente
+  ///
+  /// In it, this message translates to:
+  /// **'I promemoria sono disattivati nelle Impostazioni'**
+  String get expenseFormReminderGloballyDisabled;
+
+  /// Etichetta dello switch per attivare o disattivare il promemoria nel form spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Promemoria scadenza'**
+  String get expenseFormReminderLabel;
+
+  /// Sottotitolo dello switch per il promemoria nel form spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Avvisami prima del rinnovo o dell\'addebito'**
+  String get expenseFormReminderSubtitle;
 
   /// Pulsante per salvare i dati inseriti nel form spesa
   ///
@@ -2181,6 +2223,66 @@ abstract class AppLocalizations {
   /// **'Ripristina da backup JSON'**
   String get settingsImportTile;
 
+  /// Opzione per inviare la notifica il giorno stesso della scadenza
+  ///
+  /// In it, this message translates to:
+  /// **'Stesso giorno'**
+  String get settingsNotificationsDays0;
+
+  /// Opzione per inviare la notifica 1 giorno prima della scadenza
+  ///
+  /// In it, this message translates to:
+  /// **'1g prima'**
+  String get settingsNotificationsDays1;
+
+  /// Opzione per inviare la notifica 2 giorni prima della scadenza
+  ///
+  /// In it, this message translates to:
+  /// **'2g prima'**
+  String get settingsNotificationsDays2;
+
+  /// Opzione per inviare la notifica 3 giorni prima della scadenza
+  ///
+  /// In it, this message translates to:
+  /// **'3g prima'**
+  String get settingsNotificationsDays3;
+
+  /// Opzione per inviare la notifica 7 giorni prima della scadenza
+  ///
+  /// In it, this message translates to:
+  /// **'7g prima'**
+  String get settingsNotificationsDays7;
+
+  /// Etichetta del selettore dei giorni di anticipo per le notifiche
+  ///
+  /// In it, this message translates to:
+  /// **'Quando avvisarti'**
+  String get settingsNotificationsLeadTimeLabel;
+
+  /// Messaggio di errore mostrato quando l'utente nega il permesso di notifica
+  ///
+  /// In it, this message translates to:
+  /// **'Permesso di notifica non concesso nelle impostazioni di sistema'**
+  String get settingsNotificationsPermissionDeniedSnackbar;
+
+  /// Sottotitolo esplicativo della card dei promemoria scadenze nelle Impostazioni
+  ///
+  /// In it, this message translates to:
+  /// **'Ricevi una notifica prima che scada un pagamento ricorrente'**
+  String get settingsNotificationsSubtitle;
+
+  /// Etichetta per la scelta dell'orario di notifica del promemoria
+  ///
+  /// In it, this message translates to:
+  /// **'Orario promemoria'**
+  String get settingsNotificationsTimeLabel;
+
+  /// Titolo della card dei promemoria scadenze nelle Impostazioni
+  ///
+  /// In it, this message translates to:
+  /// **'Promemoria scadenze'**
+  String get settingsNotificationsTitle;
+
   /// Intestazione della sezione informazioni nelle impostazioni
   ///
   /// In it, this message translates to:
@@ -2216,6 +2318,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Aspetto'**
   String get settingsSectionGeneral;
+
+  /// Titolo della sezione delle notifiche nella schermata Impostazioni
+  ///
+  /// In it, this message translates to:
+  /// **'Notifiche & Promemoria'**
+  String get settingsSectionNotifications;
 
   /// Opzione tema scuro
   ///
