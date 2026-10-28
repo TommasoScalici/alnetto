@@ -1,12 +1,16 @@
+import 'dart:io';
+
 import 'package:alnetto/app/bootstrap.dart';
 import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/features/profile/application/profile_controller.dart';
 import 'package:alnetto/features/profile/application/profile_state.dart';
+import 'package:alnetto/features/profile/infrastructure/cloud_sync_service.dart';
+import 'package:alnetto/features/profile/infrastructure/network_connectivity_service.dart';
 import 'package:alnetto_data/alnetto_data.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 void main() {
   group('ProfileState Unit Tests', () {
@@ -45,6 +49,37 @@ void main() {
       expect(updated.isGuest, isTrue);
     });
 
+    test('syncStatus returns correct CloudSyncStatus enum based on priority', () {
+      final guestState = ProfileState(profile: guestProfile, totalExpensesCount: 0);
+      expect(guestState.syncStatus, equals(CloudSyncStatus.disabled));
+
+      final activeProfile = guestProfile.copyWith(cloudSyncEnabled: true);
+
+      final syncedState = ProfileState(profile: activeProfile, totalExpensesCount: 0);
+      expect(syncedState.syncStatus, equals(CloudSyncStatus.synced));
+
+      final syncingState = ProfileState(
+        profile: activeProfile,
+        totalExpensesCount: 0,
+        isSyncing: true,
+      );
+      expect(syncingState.syncStatus, equals(CloudSyncStatus.syncing));
+
+      final offlineState = ProfileState(
+        profile: activeProfile,
+        totalExpensesCount: 0,
+        isOfflinePending: true,
+      );
+      expect(offlineState.syncStatus, equals(CloudSyncStatus.offlinePending));
+
+      final errorState = ProfileState(
+        profile: activeProfile,
+        totalExpensesCount: 0,
+        syncError: 'Permission denied',
+      );
+      expect(errorState.syncStatus, equals(CloudSyncStatus.error));
+    });
+
     test('structural equality and hashCode', () {
       final state1 = ProfileState(profile: guestProfile, totalExpensesCount: 3);
       final state2 = ProfileState(profile: guestProfile, totalExpensesCount: 3);
@@ -58,23 +93,28 @@ void main() {
   group('ProfileController Integration Tests', () {
     late AlNettoDataStore store;
     late FakeClock fakeClock;
+    late FakeNetworkConnectivityService fakeConnectivity;
 
     setUp(() async {
       fakeClock = FakeClock(kFixtureReferenceDate);
+      fakeConnectivity = FakeNetworkConnectivityService();
       store = AlNettoDataStore.inMemory(clock: fakeClock);
       await ensureDefaultCategoriesSeeded(store.categories);
       await ensureDefaultProfileSeeded(store.userProfiles, clock: fakeClock);
     });
 
     tearDown(() async {
+      await fakeConnectivity.dispose();
       await store.close();
     });
 
-    ProviderContainer createContainer() {
+    ProviderContainer createContainer({List<Override> overrides = const []}) {
       final container = ProviderContainer(
         overrides: [
           clockProvider.overrideWithValue(fakeClock),
           dataStoreProvider.overrideWithValue(store),
+          networkConnectivityServiceProvider.overrideWithValue(fakeConnectivity),
+          ...overrides,
         ],
       );
       final sub = container.listen(profileControllerProvider, (_, _) {});
@@ -233,5 +273,72 @@ void main() {
       final expensesRemaining = await store.expenses.getExpenses();
       expect(expensesRemaining, isEmpty);
     });
+
+    test('syncNow marks offlinePending when device is disconnected', () async {
+      fakeConnectivity.setConnected(isConnected: false);
+      final container = createContainer();
+      final controller = container.read(profileControllerProvider.notifier);
+      await container.read(profileControllerProvider.future);
+
+      await controller.linkGoogleAccount(id: 'google-uid-1', email: 'user@example.com');
+      await pumpEventQueue();
+
+      final state = container.read(profileControllerProvider).value!;
+      expect(state.isOfflinePending, isTrue);
+      expect(state.syncStatus, equals(CloudSyncStatus.offlinePending));
+      expect(state.syncError, isNull);
+    });
+
+    test('syncNow marks offlinePending when transient SocketException occurs', () async {
+      final container = createContainer(
+        overrides: [
+          cloudSyncServiceProvider.overrideWithValue(
+            _FailingCloudSyncService(const SocketException('Failed host lookup')),
+          ),
+        ],
+      );
+
+      final controller = container.read(profileControllerProvider.notifier);
+      await container.read(profileControllerProvider.future);
+
+      await controller.linkGoogleAccount(id: 'google-uid-1', email: 'user@example.com');
+      await pumpEventQueue();
+
+      final state = container.read(profileControllerProvider).value!;
+      expect(state.isOfflinePending, isTrue);
+      expect(state.syncStatus, equals(CloudSyncStatus.offlinePending));
+      expect(state.syncError, isNull);
+    });
+
+    test('syncNow sets syncError when permanent exception occurs', () async {
+      final container = createContainer(
+        overrides: [
+          cloudSyncServiceProvider.overrideWithValue(
+            _FailingCloudSyncService(Exception('Fatal permission denied')),
+          ),
+        ],
+      );
+
+      final controller = container.read(profileControllerProvider.notifier);
+      await container.read(profileControllerProvider.future);
+
+      await controller.linkGoogleAccount(id: 'google-uid-1', email: 'user@example.com');
+      await pumpEventQueue();
+
+      final state = container.read(profileControllerProvider).value!;
+      expect(state.isOfflinePending, isFalse);
+      expect(state.syncStatus, equals(CloudSyncStatus.error));
+      expect(state.syncError, contains('Fatal permission denied'));
+    });
   });
+}
+
+class _FailingCloudSyncService implements CloudSyncService {
+  _FailingCloudSyncService(this.error);
+  final Exception error;
+
+  @override
+  Future<DateTime> sync({required UserProfile profile}) async {
+    throw error;
+  }
 }

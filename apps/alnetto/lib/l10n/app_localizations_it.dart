@@ -1147,7 +1147,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get profileSyncEnabledSnackbar => 'Sincronizzazione Cloud attivata';
 
   @override
+  String get profileSyncError => 'Sincronizzazione non riuscita';
+
+  @override
   String get profileSyncInProgress => 'Sincronizzazione in corso...';
+
+  @override
+  String get profileSyncOfflinePending => 'Offline • Modifiche salvate in locale';
 
   @override
   String get profileSyncToggle => 'Sincronizzazione Cloud';
@@ -1172,7 +1178,17 @@ class AppLocalizationsIt extends AppLocalizations {
   String get profileTopBarAvatarTooltip => 'Apri profilo e impostazioni';
 
   @override
+  String get profileTopBarErrorTooltip => 'Errore durante la sincronizzazione cloud';
+
+  @override
+  String get profileTopBarOfflinePendingTooltip =>
+      'Dispositivo offline: modifiche salvate in locale';
+
+  @override
   String get profileTopBarSyncTooltip => 'Stato sincronizzazione Cloud';
+
+  @override
+  String get profileTopBarSyncingTooltip => 'Sincronizzazione in corso...';
 
   @override
   String get profileTopBarThemeTooltip => 'Cambia tema (Chiaro/Scuro)';

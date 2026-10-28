@@ -154,6 +154,11 @@ final List<PreviewEntry> kAppPreviewCatalog = List.unmodifiable([
     category: 'Profile',
     builder: previewProfileGoogleSynced,
   ),
+  const PreviewEntry(
+    name: 'Profile — Offline Pending Sync',
+    category: 'Profile',
+    builder: previewProfileOfflinePending,
+  ),
 
   // Data Transfer (Export & Import)
   const PreviewEntry(

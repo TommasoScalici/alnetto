@@ -1971,11 +1971,23 @@ abstract class AppLocalizations {
   /// **'Sincronizzazione Cloud attivata'**
   String get profileSyncEnabledSnackbar;
 
+  /// Testo nel banner del profilo quando la sincronizzazione fallisce per un errore non di rete
+  ///
+  /// In it, this message translates to:
+  /// **'Sincronizzazione non riuscita'**
+  String get profileSyncError;
+
   /// Testo mostrato mentre la sincronizzazione con il Cloud è attiva
   ///
   /// In it, this message translates to:
   /// **'Sincronizzazione in corso...'**
   String get profileSyncInProgress;
+
+  /// Testo nel banner del profilo quando il dispositivo è offline con modifiche salvate in locale in attesa di connessione
+  ///
+  /// In it, this message translates to:
+  /// **'Offline • Modifiche salvate in locale'**
+  String get profileSyncOfflinePending;
 
   /// Titolo dello switch per abilitare o disabilitare il Cloud Sync
   ///
@@ -2019,11 +2031,29 @@ abstract class AppLocalizations {
   /// **'Apri profilo e impostazioni'**
   String get profileTopBarAvatarTooltip;
 
+  /// Tooltip nell'App Bar quando si verifica un errore durante la sincronizzazione
+  ///
+  /// In it, this message translates to:
+  /// **'Errore durante la sincronizzazione cloud'**
+  String get profileTopBarErrorTooltip;
+
+  /// Tooltip nell'App Bar quando il dispositivo è offline con modifiche pendenti
+  ///
+  /// In it, this message translates to:
+  /// **'Dispositivo offline: modifiche salvate in locale'**
+  String get profileTopBarOfflinePendingTooltip;
+
   /// Tooltip per l'icona di sincronizzazione nell'App Bar
   ///
   /// In it, this message translates to:
   /// **'Stato sincronizzazione Cloud'**
   String get profileTopBarSyncTooltip;
+
+  /// Tooltip nell'App Bar quando la sincronizzazione Cloud è in esecuzione
+  ///
+  /// In it, this message translates to:
+  /// **'Sincronizzazione in corso...'**
+  String get profileTopBarSyncingTooltip;
 
   /// Tooltip per l'icona del tema nell'App Bar
   ///

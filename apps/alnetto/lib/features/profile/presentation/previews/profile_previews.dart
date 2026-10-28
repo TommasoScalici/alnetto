@@ -90,3 +90,26 @@ Widget previewProfileGoogleSynced(BuildContext context, PreviewVariant variant) 
 
   return _buildProfilePreviewApp(context: context, variant: variant, state: state);
 }
+
+/// Profile bottom sheet with pending changes while offline.
+@AlNettoPreview(name: 'Profile — Offline Pending Sync', group: 'Profile')
+Widget previewProfileOfflinePending(BuildContext context, PreviewVariant variant) {
+  final state = ProfileState(
+    profile: UserProfile(
+      id: const UserProfileId('google_12345'),
+      email: 'mario.rossi@gmail.com',
+      displayName: 'Mario Rossi',
+      isGuest: false,
+      tier: SubscriptionTier.pro,
+      themeMode: ProfileThemeMode.system,
+      cloudSyncEnabled: true,
+      lastSyncedAt: kFixtureReferenceDate,
+      createdAt: kFixtureReferenceDate,
+      updatedAt: kFixtureReferenceDate,
+    ),
+    totalExpensesCount: 14,
+    isOfflinePending: true,
+  );
+
+  return _buildProfilePreviewApp(context: context, variant: variant, state: state);
+}

@@ -125,27 +125,38 @@ class _SyncStatusBanner extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     final semantic = context.semantic;
 
-    final Color bannerBg;
-    final Color bannerFg;
-    final IconData bannerIcon;
-    final String bannerText;
-
-    if (state.isSyncing) {
-      bannerBg = colorScheme.primaryContainer;
-      bannerFg = colorScheme.primary;
-      bannerIcon = Icons.sync_rounded;
-      bannerText = l10n.profileSyncInProgress;
-    } else if (state.isCloudSyncEnabled) {
-      bannerBg = semantic.budgetSafeContainer;
-      bannerFg = semantic.budgetSafe;
-      bannerIcon = Icons.cloud_done_rounded;
-      bannerText = l10n.profileSyncActiveCount(state.totalExpensesCount);
-    } else {
-      bannerBg = colorScheme.surfaceContainerHighest;
-      bannerFg = colorScheme.onSurfaceVariant;
-      bannerIcon = Icons.cloud_off_rounded;
-      bannerText = l10n.profileSyncDisabledCount(state.totalExpensesCount);
-    }
+    final (bannerBg, bannerFg, bannerIcon, bannerText) = switch (state.syncStatus) {
+      CloudSyncStatus.syncing => (
+        colorScheme.primaryContainer,
+        colorScheme.primary,
+        Icons.sync_rounded,
+        l10n.profileSyncInProgress,
+      ),
+      CloudSyncStatus.synced => (
+        semantic.budgetSafeContainer,
+        semantic.budgetSafe,
+        Icons.cloud_done_rounded,
+        l10n.profileSyncActiveCount(state.totalExpensesCount),
+      ),
+      CloudSyncStatus.offlinePending => (
+        semantic.budgetWarningContainer,
+        semantic.budgetWarning,
+        Icons.cloud_queue_rounded,
+        l10n.profileSyncOfflinePending,
+      ),
+      CloudSyncStatus.error => (
+        colorScheme.errorContainer,
+        colorScheme.error,
+        Icons.cloud_sync_rounded,
+        l10n.profileSyncError,
+      ),
+      CloudSyncStatus.disabled => (
+        colorScheme.surfaceContainerHighest,
+        colorScheme.onSurfaceVariant,
+        Icons.cloud_off_rounded,
+        l10n.profileSyncDisabledCount(state.totalExpensesCount),
+      ),
+    };
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),

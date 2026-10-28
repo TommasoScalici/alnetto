@@ -2,6 +2,7 @@ import 'package:alnetto/features/profile/application/profile_controller.dart';
 import 'package:alnetto/features/profile/application/profile_state.dart';
 import 'package:alnetto/features/profile/presentation/widgets/alnetto_top_app_bar_actions.dart';
 import 'package:alnetto/features/profile/presentation/widgets/profile_bottom_sheet.dart';
+import 'package:alnetto_data/alnetto_data.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -92,6 +93,67 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(ProfileBottomSheet), findsOneWidget);
+    });
+
+    testWidgets('renders cloud sync icon and tooltip corresponding to CloudSyncStatus', (
+      tester,
+    ) async {
+      final store = AlNettoDataStore.inMemory();
+      addTearDown(store.close);
+
+      final googleProfile = guestProfile.copyWith(
+        id: const UserProfileId('usr_google'),
+        isGuest: false,
+        cloudSyncEnabled: true,
+      );
+
+      // 1. Synced
+      final syncedController = _MockProfileController(
+        ProfileState(profile: googleProfile, totalExpensesCount: 10),
+      );
+      await tester.pumpAlNetto(
+        store: store,
+        overrides: [profileControllerProvider.overrideWith(() => syncedController)],
+        child: Scaffold(appBar: AppBar(actions: const [AlNettoTopAppBarActions()])),
+      );
+      expect(find.byIcon(Icons.cloud_done_rounded), findsOneWidget);
+      expect(find.byTooltip('Stato sincronizzazione Cloud'), findsOneWidget);
+
+      // 2. Syncing
+      final syncingController = _MockProfileController(
+        ProfileState(profile: googleProfile, totalExpensesCount: 10, isSyncing: true),
+      );
+      await tester.pumpAlNetto(
+        store: store,
+        overrides: [profileControllerProvider.overrideWith(() => syncingController)],
+        child: Scaffold(appBar: AppBar(actions: const [AlNettoTopAppBarActions()])),
+      );
+      expect(find.byIcon(Icons.sync_rounded), findsOneWidget);
+      expect(find.byTooltip('Sincronizzazione in corso...'), findsOneWidget);
+
+      // 3. Offline Pending
+      final offlineController = _MockProfileController(
+        ProfileState(profile: googleProfile, totalExpensesCount: 10, isOfflinePending: true),
+      );
+      await tester.pumpAlNetto(
+        store: store,
+        overrides: [profileControllerProvider.overrideWith(() => offlineController)],
+        child: Scaffold(appBar: AppBar(actions: const [AlNettoTopAppBarActions()])),
+      );
+      expect(find.byIcon(Icons.cloud_queue_rounded), findsOneWidget);
+      expect(find.byTooltip('Dispositivo offline: modifiche salvate in locale'), findsOneWidget);
+
+      // 4. Error
+      final errorController = _MockProfileController(
+        ProfileState(profile: googleProfile, totalExpensesCount: 10, syncError: 'Sync error'),
+      );
+      await tester.pumpAlNetto(
+        store: store,
+        overrides: [profileControllerProvider.overrideWith(() => errorController)],
+        child: Scaffold(appBar: AppBar(actions: const [AlNettoTopAppBarActions()])),
+      );
+      expect(find.byIcon(Icons.cloud_sync_rounded), findsOneWidget);
+      expect(find.byTooltip('Errore durante la sincronizzazione cloud'), findsOneWidget);
     });
   });
 }

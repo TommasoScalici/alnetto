@@ -1,5 +1,6 @@
 import 'package:alnetto/features/expenses/infrastructure/cascading_smart_categorizer.dart';
 import 'package:alnetto/features/expenses/infrastructure/gemini_smart_categorizer.dart';
+import 'package:alnetto/features/profile/infrastructure/network_connectivity_service.dart';
 import 'package:alnetto/features/settings/infrastructure/notification_service.dart';
 import 'package:alnetto_data/alnetto_data.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
@@ -84,4 +85,10 @@ SmartCategorizer smartCategorizer(Ref ref) {
 @Riverpod(keepAlive: true)
 NotificationService notificationService(Ref ref) {
   return FlutterLocalNotificationService();
+}
+
+/// Provider exposing the [NetworkConnectivityService] adapter.
+@Riverpod(keepAlive: true)
+NetworkConnectivityService networkConnectivityService(Ref ref) {
+  return ConnectivityPlusNetworkService();
 }
