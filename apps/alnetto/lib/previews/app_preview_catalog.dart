@@ -71,6 +71,21 @@ final List<PreviewEntry> kAppPreviewCatalog = List.unmodifiable([
     category: 'Expenses',
     builder: previewExpenseFormEdit,
   ),
+  const PreviewEntry(
+    name: 'Expense Reminder Card — Enabled',
+    category: 'Expenses',
+    builder: previewExpenseReminderCardEnabled,
+  ),
+  const PreviewEntry(
+    name: 'Expense Reminder Card — Globally Disabled',
+    category: 'Expenses',
+    builder: previewExpenseReminderCardGloballyDisabled,
+  ),
+  const PreviewEntry(
+    name: 'Expense Detail Reminder Card — Active',
+    category: 'Expenses',
+    builder: previewExpenseDetailReminderCardActive,
+  ),
 
   // Analytics
   const PreviewEntry(
@@ -109,6 +124,16 @@ final List<PreviewEntry> kAppPreviewCatalog = List.unmodifiable([
     name: 'Categories — Empty State',
     category: 'Settings',
     builder: previewCategoriesEmpty,
+  ),
+  const PreviewEntry(
+    name: 'Settings — Notifications Card (Enabled)',
+    category: 'Settings',
+    builder: previewSettingsNotificationsCardEnabled,
+  ),
+  const PreviewEntry(
+    name: 'Settings — Notifications Card (Disabled)',
+    category: 'Settings',
+    builder: previewSettingsNotificationsCardDisabled,
   ),
 
   // Onboarding

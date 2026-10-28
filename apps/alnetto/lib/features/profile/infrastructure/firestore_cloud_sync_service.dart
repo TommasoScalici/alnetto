@@ -52,8 +52,12 @@ class FirestoreCloudSyncService implements CloudSyncService {
       'display_name': profile.displayName,
       'photo_url': profile.photoUrl,
       'tier': profile.tier.name,
+      'notifications_enabled': profile.notificationsEnabled,
+      'reminder_days_before': profile.reminderDaysBefore,
+      'reminder_hour': profile.reminderHour,
+      'reminder_minute': profile.reminderMinute,
       'last_synced_at': now.toUtc().toIso8601String(),
-      'schema_version': 2,
+      'schema_version': 3,
     }, SetOptions(merge: true));
 
     // Commit all cloud changes in an atomic batch

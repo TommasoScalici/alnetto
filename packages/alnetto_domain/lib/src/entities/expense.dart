@@ -27,6 +27,7 @@ final class Expense {
     required DateTime startDate,
     DateTime? endDate,
     this.isPaused = false,
+    this.reminderEnabled = true,
     String? notes,
   }) : categoryIds = List.unmodifiable(categoryIds),
        startDate = CalendarUtils.dateOnly(startDate),
@@ -71,6 +72,7 @@ final class Expense {
     required this.startDate,
     this.endDate,
     this.isPaused = false,
+    this.reminderEnabled = true,
     this.notes,
   }) : assert(title != '', 'Expense title cannot be empty.');
 
@@ -112,6 +114,9 @@ final class Expense {
 
   /// Indicates whether the expense is temporarily suspended.
   final bool isPaused;
+
+  /// Indicates whether upcoming deadline notifications are enabled for this specific expense.
+  final bool reminderEnabled;
 
   /// Optional free-text notes or contract details.
   final String? notes;
@@ -213,6 +218,7 @@ final class Expense {
     DateTime? startDate,
     Object? endDate = _sentinel,
     bool? isPaused,
+    bool? reminderEnabled,
     Object? notes = _sentinel,
   }) {
     final effectiveEndDate = identical(endDate, _sentinel) ? this.endDate : endDate as DateTime?;
@@ -227,6 +233,7 @@ final class Expense {
       startDate: startDate ?? this.startDate,
       endDate: effectiveEndDate,
       isPaused: isPaused ?? this.isPaused,
+      reminderEnabled: reminderEnabled ?? this.reminderEnabled,
       notes: effectiveNotes,
     );
   }
@@ -259,6 +266,7 @@ final class Expense {
           startDate == other.startDate &&
           endDate == other.endDate &&
           isPaused == other.isPaused &&
+          reminderEnabled == other.reminderEnabled &&
           notes == other.notes;
 
   @override
@@ -271,6 +279,7 @@ final class Expense {
     startDate,
     endDate,
     isPaused,
+    reminderEnabled,
     notes,
   );
 
@@ -278,7 +287,7 @@ final class Expense {
   String toString() =>
       'Expense(id: $id, title: $title, amount: $amount, recurrence: $recurrence, '
       'categoryIds: $categoryIds, startDate: $startDate, endDate: $endDate, '
-      'isPaused: $isPaused, notes: $notes)';
+      'isPaused: $isPaused, reminderEnabled: $reminderEnabled, notes: $notes)';
 }
 
 /// Domain calculation, filter, and analytics extensions on collections of [Expense].

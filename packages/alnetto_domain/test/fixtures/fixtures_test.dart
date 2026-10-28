@@ -176,6 +176,23 @@ void main() {
         expect(await bgtRepo.getCurrentBudget(), equals(kFixtureBudgetNormal));
         bgtRepo.dispose();
       });
+
+      test(
+        'user profile fixtures expose valid properties and default notification configuration',
+        () {
+          expect(kFixtureUserProfileGuest.isGuest, isTrue);
+          expect(kFixtureUserProfileGuest.notificationsEnabled, isTrue);
+          expect(kFixtureUserProfileGuest.reminderDaysBefore, 1);
+          expect(kFixtureUserProfileGuest.reminderHour, 9);
+          expect(kFixtureUserProfileGuest.reminderMinute, 0);
+
+          expect(kFixtureUserProfilePro.isGuest, isFalse);
+          expect(kFixtureUserProfilePro.tier, SubscriptionTier.pro);
+          expect(kFixtureUserProfilePro.reminderDaysBefore, 3);
+          expect(kFixtureUserProfilePro.reminderHour, 10);
+          expect(kFixtureUserProfilePro.reminderMinute, 30);
+        },
+      );
     });
   });
 }

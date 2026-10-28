@@ -253,6 +253,7 @@ class DataBackupService {
     'endDate': e.endDate?.toIso8601String(),
     'notes': e.notes,
     'isPaused': e.isPaused,
+    'reminderEnabled': e.reminderEnabled,
   };
 
   Expense _decodeExpense(dynamic item) {
@@ -268,6 +269,7 @@ class DataBackupService {
     final endDateStr = item['endDate'] as String?;
     final notes = item['notes'] as String?;
     final isPaused = item['isPaused'] as bool? ?? false;
+    final reminderEnabled = item['reminderEnabled'] as bool? ?? true;
 
     if (id == null || id.trim().isEmpty) {
       throw const FormatException('Expense is missing a valid id');
@@ -309,6 +311,7 @@ class DataBackupService {
       endDate: endDateStr != null ? DateTime.tryParse(endDateStr) : null,
       notes: notes,
       isPaused: isPaused,
+      reminderEnabled: reminderEnabled,
     );
   }
 

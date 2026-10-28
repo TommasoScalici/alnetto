@@ -1,3 +1,4 @@
+import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/features/expenses/application/expense_detail_controller.dart';
 import 'package:alnetto/features/expenses/application/expense_detail_state.dart';
 import 'package:alnetto/features/expenses/application/expense_form_controller.dart';
@@ -8,6 +9,8 @@ import 'package:alnetto/features/expenses/application/expenses_list_state.dart';
 import 'package:alnetto/features/expenses/presentation/screens/expense_detail_screen.dart';
 import 'package:alnetto/features/expenses/presentation/screens/expense_form_screen.dart';
 import 'package:alnetto/features/expenses/presentation/screens/expenses_screen.dart';
+import 'package:alnetto/features/expenses/presentation/widgets/expense_detail_reminder_card.dart';
+import 'package:alnetto/features/expenses/presentation/widgets/expense_reminder_card.dart';
 import 'package:alnetto/l10n/app_localizations.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
@@ -29,7 +32,12 @@ Widget _buildPreviewApp({
   final themeMode = variant.brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light;
 
   return UncontrolledProviderScope(
-    container: ProviderContainer(overrides: overrides),
+    container: ProviderContainer(
+      overrides: [
+        currentProfileProvider.overrideWith((ref) => Stream.value(kFixtureUserProfileGuest)),
+        ...overrides,
+      ],
+    ),
     child: MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
@@ -223,5 +231,77 @@ Widget previewExpenseFormEdit(BuildContext context, PreviewVariant variant) {
           .overrideWith(() => _StaticExpenseFormController(state)),
     ],
     child: ExpenseFormScreen(expenseId: kFixtureExpenseNetflix.id.value),
+  );
+}
+
+// ============================================================================
+// 4. REMINDER WIDGET PREVIEWS
+// ============================================================================
+
+/// Expense form reminder toggle card in enabled state.
+@AlNettoPreview(name: 'Expense Reminder Card — Enabled', group: 'Expenses')
+Widget previewExpenseReminderCardEnabled(BuildContext context, PreviewVariant variant) {
+  return _buildPreviewApp(
+    context: context,
+    variant: variant,
+    overrides: const [],
+    child: Scaffold(
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: ExpenseReminderCard(
+            reminderEnabled: true,
+            isGloballyEnabled: true,
+            onReminderToggled: (_) {},
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// Expense form reminder toggle card when reminders are globally disabled.
+@AlNettoPreview(name: 'Expense Reminder Card — Globally Disabled', group: 'Expenses')
+Widget previewExpenseReminderCardGloballyDisabled(BuildContext context, PreviewVariant variant) {
+  return _buildPreviewApp(
+    context: context,
+    variant: variant,
+    overrides: const [],
+    child: Scaffold(
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: ExpenseReminderCard(
+            reminderEnabled: true,
+            isGloballyEnabled: false,
+            onReminderToggled: (_) {},
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// Expense detail reminder info and toggle card.
+@AlNettoPreview(name: 'Expense Detail Reminder Card — Active', group: 'Expenses')
+Widget previewExpenseDetailReminderCardActive(BuildContext context, PreviewVariant variant) {
+  return _buildPreviewApp(
+    context: context,
+    variant: variant,
+    overrides: const [],
+    child: Scaffold(
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: ExpenseDetailReminderCard(
+            reminderEnabled: true,
+            isGloballyEnabled: true,
+            reminderDaysBefore: 1,
+            reminderTimeFormatted: '09:00',
+            onReminderToggled: (_) {},
+          ),
+        ),
+      ),
+    ),
   );
 }

@@ -4,6 +4,7 @@ import 'package:alnetto/features/expenses/presentation/screens/expense_detail_sc
 import 'package:alnetto/features/expenses/presentation/widgets/expense_detail_cards.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/expense_detail_hero_card.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/expense_detail_installment_card.dart';
+import 'package:alnetto/features/expenses/presentation/widgets/expense_detail_reminder_card.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,10 +12,16 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../helpers/pump_alnetto.dart';
 
 class _FakeExpenseDetailController extends ExpenseDetailController {
-  _FakeExpenseDetailController(this._stream, {this.onTogglePause, this.onDelete});
+  _FakeExpenseDetailController(
+    this._stream, {
+    this.onTogglePause,
+    this.onToggleReminder,
+    this.onDelete,
+  });
 
   final Stream<ExpenseDetailState?> _stream;
   final VoidCallback? onTogglePause;
+  final VoidCallback? onToggleReminder;
   final VoidCallback? onDelete;
 
   @override
@@ -23,6 +30,11 @@ class _FakeExpenseDetailController extends ExpenseDetailController {
   @override
   Future<void> togglePause() async {
     onTogglePause?.call();
+  }
+
+  @override
+  Future<void> toggleReminder() async {
+    onToggleReminder?.call();
   }
 
   @override
@@ -111,6 +123,7 @@ void main() {
       expect(find.byType(ExpenseDetailHeroCard), findsOneWidget);
       expect(find.byType(ExpenseDetailCategoriesSection), findsOneWidget);
       expect(find.byType(ExpenseDetailRecurrenceCard), findsOneWidget);
+      expect(find.byType(ExpenseDetailReminderCard), findsOneWidget);
       expect(find.byType(ExpenseDetailNotesCard), findsOneWidget);
       expect(find.text('IBAN: IT00X000000000000000'), findsOneWidget);
       expect(find.text('Metti in pausa'), findsOneWidget);
@@ -190,6 +203,40 @@ void main() {
 
       expect(pausedToggled, isTrue);
       expect(find.text('Spesa messa in pausa'), findsOneWidget);
+    });
+
+    testWidgets('tapping reminder switch triggers toggleReminder and displays feedback toast', (
+      tester,
+    ) async {
+      var reminderToggled = false;
+      final state = ExpenseDetailState(
+        expense: standardExpense,
+        primaryCategory: catCasa,
+        secondaryCategories: const [],
+        now: DateTime(2026, 6, 15),
+      );
+
+      await tester.pumpAlNetto(
+        child: const ExpenseDetailScreen(expenseId: 'exp-affitto'),
+        overrides: [
+          expenseDetailControllerProvider('exp-affitto').overrideWith(
+            () => _FakeExpenseDetailController(
+              Stream.value(state),
+              onToggleReminder: () => reminderToggled = true,
+            ),
+          ),
+        ],
+      );
+      await tester.pumpAndSettle();
+
+      final reminderSwitch = find.byKey(const Key('expense_detail_reminder_switch'));
+      expect(reminderSwitch, findsOneWidget);
+
+      await tester.tap(reminderSwitch);
+      await tester.pump();
+
+      expect(reminderToggled, isTrue);
+      expect(find.text('Promemoria disattivato per questa spesa'), findsOneWidget);
     });
 
     testWidgets('tapping delete opens confirmation dialog and confirms deletion', (tester) async {

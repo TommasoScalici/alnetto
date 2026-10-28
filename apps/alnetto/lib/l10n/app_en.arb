@@ -848,6 +848,32 @@
   "@expenseDetailRecurrenceLabel": {
     "description": "Label describing recurrence periodicity"
   },
+  "expenseDetailReminderActive": "Reminder active ({daysBefore, plural, =0{same day} =1{1 day before} other{{daysBefore} days before}} at {time})",
+  "@expenseDetailReminderActive": {
+    "description": "Informational detail when reminder is active for an expense",
+    "placeholders": {
+      "daysBefore": {
+        "type": "int",
+        "example": "1"
+      },
+      "time": {
+        "type": "String",
+        "example": "09:00"
+      }
+    }
+  },
+  "expenseDetailReminderDisabled": "Reminder disabled for this expense",
+  "@expenseDetailReminderDisabled": {
+    "description": "Informational detail when reminder is disabled for this specific expense"
+  },
+  "expenseDetailReminderToggledActiveToast": "Reminder enabled for this expense",
+  "@expenseDetailReminderToggledActiveToast": {
+    "description": "Feedback toast when enabling reminder for an expense"
+  },
+  "expenseDetailReminderToggledDisabledToast": "Reminder disabled for this expense",
+  "@expenseDetailReminderToggledDisabledToast": {
+    "description": "Feedback toast when disabling reminder for an expense"
+  },
   "expenseDetailResumeAction": "Resume expense",
   "@expenseDetailResumeAction": {
     "description": "Button to resume a paused expense"
@@ -1057,6 +1083,18 @@
   "expenseFormRecurrenceYearly": "Yearly",
   "@expenseFormRecurrenceYearly": {
     "description": "Cadence option for yearly charged expenses"
+  },
+  "expenseFormReminderGloballyDisabled": "Reminders are disabled in Settings",
+  "@expenseFormReminderGloballyDisabled": {
+    "description": "Informational note in expense form when notifications are disabled globally"
+  },
+  "expenseFormReminderLabel": "Due date reminder",
+  "@expenseFormReminderLabel": {
+    "description": "Label for the reminder toggle switch in the expense form"
+  },
+  "expenseFormReminderSubtitle": "Remind me before payment or renewal",
+  "@expenseFormReminderSubtitle": {
+    "description": "Subtitle for the reminder toggle switch in the expense form"
   },
   "expenseFormSaveAction": "Save expense",
   "@expenseFormSaveAction": {
@@ -1708,6 +1746,46 @@
   "@settingsImportTile": {
     "description": "Title of the tile to import backup"
   },
+  "settingsNotificationsDays0": "Same day",
+  "@settingsNotificationsDays0": {
+    "description": "Option to deliver notification on the due date itself"
+  },
+  "settingsNotificationsDays1": "1d before",
+  "@settingsNotificationsDays1": {
+    "description": "Option to deliver notification 1 day before the due date"
+  },
+  "settingsNotificationsDays2": "2d before",
+  "@settingsNotificationsDays2": {
+    "description": "Option to deliver notification 2 days before the due date"
+  },
+  "settingsNotificationsDays3": "3d before",
+  "@settingsNotificationsDays3": {
+    "description": "Option to deliver notification 3 days before the due date"
+  },
+  "settingsNotificationsDays7": "7d before",
+  "@settingsNotificationsDays7": {
+    "description": "Option to deliver notification 7 days before the due date"
+  },
+  "settingsNotificationsLeadTimeLabel": "When to notify",
+  "@settingsNotificationsLeadTimeLabel": {
+    "description": "Label for the notification lead days selector"
+  },
+  "settingsNotificationsPermissionDeniedSnackbar": "Notification permission not granted in system settings",
+  "@settingsNotificationsPermissionDeniedSnackbar": {
+    "description": "Error snackbar when user denies notification permission in system settings"
+  },
+  "settingsNotificationsSubtitle": "Receive a notification before a recurring payment is due",
+  "@settingsNotificationsSubtitle": {
+    "description": "Explanatory subtitle of the upcoming reminders card in Settings"
+  },
+  "settingsNotificationsTimeLabel": "Reminder time",
+  "@settingsNotificationsTimeLabel": {
+    "description": "Label for selecting notification delivery time of day"
+  },
+  "settingsNotificationsTitle": "Upcoming payment reminders",
+  "@settingsNotificationsTitle": {
+    "description": "Title of the upcoming reminders card in Settings"
+  },
   "settingsSectionAbout": "About",
   "@settingsSectionAbout": {
     "description": "Header of the about section in settings"
@@ -1731,6 +1809,10 @@
   "settingsSectionGeneral": "Appearance",
   "@settingsSectionGeneral": {
     "description": "Header of appearance preferences section in settings"
+  },
+  "settingsSectionNotifications": "Notifications & Reminders",
+  "@settingsSectionNotifications": {
+    "description": "Section header for notifications in Settings screen"
   },
   "settingsThemeModeDark": "Dark",
   "@settingsThemeModeDark": {

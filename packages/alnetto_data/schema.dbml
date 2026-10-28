@@ -49,6 +49,7 @@ Table expenses {
   start_date text [not null, note: 'ISO-8601 calendar date YYYY-MM-DD']
   end_date text [null, note: 'ISO-8601 calendar date YYYY-MM-DD, CHECK(end_date >= start_date)']
   is_paused integer [not null, default: 0, note: 'Boolean flag: 0 (active) or 1 (paused). CHECK(is_paused IN (0,1))']
+  reminder_enabled integer [not null, default: 1, note: 'Boolean flag: 1 (enabled) or 0 (disabled). CHECK(reminder_enabled IN (0,1))']
   notes text [null, note: 'Optional free-text user notes or contract details']
   
   created_at text [not null, note: 'ISO-8601 timestamp']
@@ -104,6 +105,10 @@ Table user_profiles {
   tier text [not null, default: "'free'", note: 'Subscription tier: free | pro']
   theme_mode text [not null, default: "'system'", note: 'Theme preference: system | light | dark']
   cloud_sync_enabled integer [not null, default: 0, note: 'Boolean flag: 0 (disabled) or 1 (enabled). CHECK(cloud_sync_enabled IN (0,1))']
+  notifications_enabled integer [not null, default: 0, note: 'Boolean flag: 0 (disabled) or 1 (enabled). CHECK(notifications_enabled IN (0,1))']
+  reminder_days_before integer [not null, default: 1, note: 'Days before due date (0..30). CHECK(reminder_days_before >= 0 AND reminder_days_before <= 30)']
+  reminder_hour integer [not null, default: 9, note: 'Hour of day (0..23). CHECK(reminder_hour >= 0 AND reminder_hour <= 23)']
+  reminder_minute integer [not null, default: 0, note: 'Minute of hour (0..59). CHECK(reminder_minute >= 0 AND reminder_minute <= 59)']
   last_synced_at text [null, note: 'RFC 3339 timestamp of last successful sync']
   created_at text [not null, note: 'ISO-8601 timestamp']
   updated_at text [not null, note: 'ISO-8601 timestamp']

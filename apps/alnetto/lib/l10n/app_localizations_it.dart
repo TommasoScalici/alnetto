@@ -628,6 +628,27 @@ class AppLocalizationsIt extends AppLocalizations {
   String get expenseDetailRecurrenceLabel => 'Cadenza ricorrenza';
 
   @override
+  String expenseDetailReminderActive(int daysBefore, String time) {
+    String _temp0 = intl.Intl.pluralLogic(
+      daysBefore,
+      locale: localeName,
+      other: '$daysBefore giorni prima',
+      one: '1 giorno prima',
+      zero: 'il giorno stesso',
+    );
+    return 'Promemoria attivo ($_temp0 alle $time)';
+  }
+
+  @override
+  String get expenseDetailReminderDisabled => 'Promemoria disattivato per questa spesa';
+
+  @override
+  String get expenseDetailReminderToggledActiveToast => 'Promemoria attivato per questa spesa';
+
+  @override
+  String get expenseDetailReminderToggledDisabledToast => 'Promemoria disattivato per questa spesa';
+
+  @override
   String get expenseDetailResumeAction => 'Riprendi spesa';
 
   @override
@@ -789,6 +810,16 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get expenseFormRecurrenceYearly => 'Annuale';
+
+  @override
+  String get expenseFormReminderGloballyDisabled =>
+      'I promemoria sono disattivati nelle Impostazioni';
+
+  @override
+  String get expenseFormReminderLabel => 'Promemoria scadenza';
+
+  @override
+  String get expenseFormReminderSubtitle => 'Avvisami prima del rinnovo o dell\'addebito';
 
   @override
   String get expenseFormSaveAction => 'Salva spesa';
@@ -1275,6 +1306,38 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsImportTile => 'Ripristina da backup JSON';
 
   @override
+  String get settingsNotificationsDays0 => 'Stesso giorno';
+
+  @override
+  String get settingsNotificationsDays1 => '1g prima';
+
+  @override
+  String get settingsNotificationsDays2 => '2g prima';
+
+  @override
+  String get settingsNotificationsDays3 => '3g prima';
+
+  @override
+  String get settingsNotificationsDays7 => '7g prima';
+
+  @override
+  String get settingsNotificationsLeadTimeLabel => 'Quando avvisarti';
+
+  @override
+  String get settingsNotificationsPermissionDeniedSnackbar =>
+      'Permesso di notifica non concesso nelle impostazioni di sistema';
+
+  @override
+  String get settingsNotificationsSubtitle =>
+      'Ricevi una notifica prima che scada un pagamento ricorrente';
+
+  @override
+  String get settingsNotificationsTimeLabel => 'Orario promemoria';
+
+  @override
+  String get settingsNotificationsTitle => 'Promemoria scadenze';
+
+  @override
   String get settingsSectionAbout => 'Informazioni';
 
   @override
@@ -1291,6 +1354,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsSectionGeneral => 'Aspetto';
+
+  @override
+  String get settingsSectionNotifications => 'Notifiche & Promemoria';
 
   @override
   String get settingsThemeModeDark => 'Scuro';

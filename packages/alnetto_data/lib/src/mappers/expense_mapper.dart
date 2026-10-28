@@ -26,6 +26,7 @@ abstract final class ExpenseMapper {
       startDate: Value(DateMapper.toDateString(expense.startDate)),
       endDate: Value(DateMapper.toNullableDateString(expense.endDate)),
       isPaused: Value(expense.isPaused ? 1 : 0),
+      reminderEnabled: Value(expense.reminderEnabled ? 1 : 0),
       notes: Value(expense.notes),
       createdAt: Value(timestamp),
       updatedAt: Value(timestamp),
@@ -55,6 +56,7 @@ abstract final class ExpenseMapper {
       startDate: Value(DateMapper.toDateString(expense.startDate)),
       endDate: Value(DateMapper.toNullableDateString(expense.endDate)),
       isPaused: Value(expense.isPaused ? 1 : 0),
+      reminderEnabled: Value(expense.reminderEnabled ? 1 : 0),
       notes: Value(expense.notes),
       createdAt: existingCreatedAt != null ? Value(existingCreatedAt) : const Value.absent(),
       updatedAt: Value(updateTimestamp),
@@ -111,6 +113,7 @@ abstract final class ExpenseMapper {
         startDate: startDate,
         endDate: endDate,
         isPaused: row.isPaused == 1,
+        reminderEnabled: row.reminderEnabled == 1,
         notes: row.notes,
       );
       // ignore: avoid_catching_errors, Domain constructors throw ArgumentError on invariant violations.

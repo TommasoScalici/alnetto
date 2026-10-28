@@ -1,5 +1,6 @@
 import 'package:alnetto/features/expenses/infrastructure/cascading_smart_categorizer.dart';
 import 'package:alnetto/features/expenses/infrastructure/gemini_smart_categorizer.dart';
+import 'package:alnetto/features/settings/infrastructure/notification_service.dart';
 import 'package:alnetto_data/alnetto_data.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -77,4 +78,10 @@ SmartCategorizer smartCategorizer(Ref ref) {
   );
   final cloud = GeminiSmartCategorizer();
   return CascadingSmartCategorizer(localCategorizer: local, cloudCategorizer: cloud);
+}
+
+/// Provider exposing the platform [NotificationService] adapter for upcoming alerts.
+@Riverpod(keepAlive: true)
+NotificationService notificationService(Ref ref) {
+  return FlutterLocalNotificationService();
 }

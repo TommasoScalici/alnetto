@@ -848,6 +848,32 @@
   "@expenseDetailRecurrenceLabel": {
     "description": "Etichetta indicante la periodicità contrattuale dell'addebito"
   },
+  "expenseDetailReminderActive": "Promemoria attivo ({daysBefore, plural, =0{il giorno stesso} =1{1 giorno prima} other{{daysBefore} giorni prima}} alle {time})",
+  "@expenseDetailReminderActive": {
+    "description": "Dettaglio informativo del promemoria attivo per una spesa",
+    "placeholders": {
+      "daysBefore": {
+        "type": "int",
+        "example": "1"
+      },
+      "time": {
+        "type": "String",
+        "example": "09:00"
+      }
+    }
+  },
+  "expenseDetailReminderDisabled": "Promemoria disattivato per questa spesa",
+  "@expenseDetailReminderDisabled": {
+    "description": "Dettaglio informativo quando il promemoria è spento per la specifica spesa"
+  },
+  "expenseDetailReminderToggledActiveToast": "Promemoria attivato per questa spesa",
+  "@expenseDetailReminderToggledActiveToast": {
+    "description": "Toast informativo dopo aver attivato il promemoria per la spesa"
+  },
+  "expenseDetailReminderToggledDisabledToast": "Promemoria disattivato per questa spesa",
+  "@expenseDetailReminderToggledDisabledToast": {
+    "description": "Toast informativo dopo aver disattivato il promemoria per la spesa"
+  },
   "expenseDetailResumeAction": "Riprendi spesa",
   "@expenseDetailResumeAction": {
     "description": "Pulsante per riattivare una spesa precedentemente sospesa"
@@ -1057,6 +1083,18 @@
   "expenseFormRecurrenceYearly": "Annuale",
   "@expenseFormRecurrenceYearly": {
     "description": "Opzione cadenza per spese con addebito annuale"
+  },
+  "expenseFormReminderGloballyDisabled": "I promemoria sono disattivati nelle Impostazioni",
+  "@expenseFormReminderGloballyDisabled": {
+    "description": "Nota informativa nel form spesa quando le notifiche sono disabilitate globalmente"
+  },
+  "expenseFormReminderLabel": "Promemoria scadenza",
+  "@expenseFormReminderLabel": {
+    "description": "Etichetta dello switch per attivare o disattivare il promemoria nel form spesa"
+  },
+  "expenseFormReminderSubtitle": "Avvisami prima del rinnovo o dell'addebito",
+  "@expenseFormReminderSubtitle": {
+    "description": "Sottotitolo dello switch per il promemoria nel form spesa"
   },
   "expenseFormSaveAction": "Salva spesa",
   "@expenseFormSaveAction": {
@@ -1708,6 +1746,46 @@
   "@settingsImportTile": {
     "description": "Titolo della voce per importare il backup"
   },
+  "settingsNotificationsDays0": "Stesso giorno",
+  "@settingsNotificationsDays0": {
+    "description": "Opzione per inviare la notifica il giorno stesso della scadenza"
+  },
+  "settingsNotificationsDays1": "1g prima",
+  "@settingsNotificationsDays1": {
+    "description": "Opzione per inviare la notifica 1 giorno prima della scadenza"
+  },
+  "settingsNotificationsDays2": "2g prima",
+  "@settingsNotificationsDays2": {
+    "description": "Opzione per inviare la notifica 2 giorni prima della scadenza"
+  },
+  "settingsNotificationsDays3": "3g prima",
+  "@settingsNotificationsDays3": {
+    "description": "Opzione per inviare la notifica 3 giorni prima della scadenza"
+  },
+  "settingsNotificationsDays7": "7g prima",
+  "@settingsNotificationsDays7": {
+    "description": "Opzione per inviare la notifica 7 giorni prima della scadenza"
+  },
+  "settingsNotificationsLeadTimeLabel": "Quando avvisarti",
+  "@settingsNotificationsLeadTimeLabel": {
+    "description": "Etichetta del selettore dei giorni di anticipo per le notifiche"
+  },
+  "settingsNotificationsPermissionDeniedSnackbar": "Permesso di notifica non concesso nelle impostazioni di sistema",
+  "@settingsNotificationsPermissionDeniedSnackbar": {
+    "description": "Messaggio di errore mostrato quando l'utente nega il permesso di notifica"
+  },
+  "settingsNotificationsSubtitle": "Ricevi una notifica prima che scada un pagamento ricorrente",
+  "@settingsNotificationsSubtitle": {
+    "description": "Sottotitolo esplicativo della card dei promemoria scadenze nelle Impostazioni"
+  },
+  "settingsNotificationsTimeLabel": "Orario promemoria",
+  "@settingsNotificationsTimeLabel": {
+    "description": "Etichetta per la scelta dell'orario di notifica del promemoria"
+  },
+  "settingsNotificationsTitle": "Promemoria scadenze",
+  "@settingsNotificationsTitle": {
+    "description": "Titolo della card dei promemoria scadenze nelle Impostazioni"
+  },
   "settingsSectionAbout": "Informazioni",
   "@settingsSectionAbout": {
     "description": "Intestazione della sezione informazioni nelle impostazioni"
@@ -1731,6 +1809,10 @@
   "settingsSectionGeneral": "Aspetto",
   "@settingsSectionGeneral": {
     "description": "Intestazione della sezione aspetto e preferenze grafiche nelle impostazioni"
+  },
+  "settingsSectionNotifications": "Notifiche & Promemoria",
+  "@settingsSectionNotifications": {
+    "description": "Titolo della sezione delle notifiche nella schermata Impostazioni"
   },
   "settingsThemeModeDark": "Scuro",
   "@settingsThemeModeDark": {

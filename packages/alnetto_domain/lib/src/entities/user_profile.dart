@@ -37,6 +37,10 @@ final class UserProfile {
     required this.cloudSyncEnabled,
     required this.createdAt,
     required this.updatedAt,
+    this.notificationsEnabled = false,
+    this.reminderDaysBefore = 1,
+    this.reminderHour = 9,
+    this.reminderMinute = 0,
     this.email,
     this.displayName,
     this.photoUrl,
@@ -48,6 +52,10 @@ final class UserProfile {
     required UserProfileId id,
     required DateTime now,
     ProfileThemeMode themeMode = ProfileThemeMode.system,
+    bool notificationsEnabled = false,
+    int reminderDaysBefore = 1,
+    int reminderHour = 9,
+    int reminderMinute = 0,
   }) {
     return UserProfile(
       id: id,
@@ -55,6 +63,10 @@ final class UserProfile {
       tier: SubscriptionTier.free,
       themeMode: themeMode,
       cloudSyncEnabled: false,
+      notificationsEnabled: notificationsEnabled,
+      reminderDaysBefore: reminderDaysBefore,
+      reminderHour: reminderHour,
+      reminderMinute: reminderMinute,
       createdAt: now,
       updatedAt: now,
     );
@@ -84,6 +96,18 @@ final class UserProfile {
   /// Whether cloud synchronization is enabled.
   final bool cloudSyncEnabled;
 
+  /// Whether local upcoming deadline notifications are enabled globally.
+  final bool notificationsEnabled;
+
+  /// Days before the due date when the notification should be triggered (0..30).
+  final int reminderDaysBefore;
+
+  /// Hour of day (0..23) when the notification should be triggered.
+  final int reminderHour;
+
+  /// Minute of the hour (0..59) when the notification should be triggered.
+  final int reminderMinute;
+
   /// Monotonic timestamp of the last successful cloud synchronization.
   final DateTime? lastSyncedAt;
 
@@ -106,6 +130,10 @@ final class UserProfile {
     SubscriptionTier? tier,
     ProfileThemeMode? themeMode,
     bool? cloudSyncEnabled,
+    bool? notificationsEnabled,
+    int? reminderDaysBefore,
+    int? reminderHour,
+    int? reminderMinute,
     DateTime? lastSyncedAt,
     bool clearLastSyncedAt = false,
     DateTime? createdAt,
@@ -120,6 +148,10 @@ final class UserProfile {
       tier: tier ?? this.tier,
       themeMode: themeMode ?? this.themeMode,
       cloudSyncEnabled: cloudSyncEnabled ?? this.cloudSyncEnabled,
+      notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
+      reminderDaysBefore: reminderDaysBefore ?? this.reminderDaysBefore,
+      reminderHour: reminderHour ?? this.reminderHour,
+      reminderMinute: reminderMinute ?? this.reminderMinute,
       lastSyncedAt: clearLastSyncedAt ? null : (lastSyncedAt ?? this.lastSyncedAt),
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -138,6 +170,10 @@ final class UserProfile {
           tier == other.tier &&
           themeMode == other.themeMode &&
           cloudSyncEnabled == other.cloudSyncEnabled &&
+          notificationsEnabled == other.notificationsEnabled &&
+          reminderDaysBefore == other.reminderDaysBefore &&
+          reminderHour == other.reminderHour &&
+          reminderMinute == other.reminderMinute &&
           lastSyncedAt == other.lastSyncedAt &&
           createdAt == other.createdAt &&
           updatedAt == other.updatedAt;
@@ -152,6 +188,10 @@ final class UserProfile {
     tier,
     themeMode,
     cloudSyncEnabled,
+    notificationsEnabled,
+    reminderDaysBefore,
+    reminderHour,
+    reminderMinute,
     lastSyncedAt,
     createdAt,
     updatedAt,
@@ -159,5 +199,5 @@ final class UserProfile {
 
   @override
   String toString() =>
-      'UserProfile(id: $id, email: $email, isGuest: $isGuest, tier: $tier, cloudSync: $cloudSyncEnabled)';
+      'UserProfile(id: $id, email: $email, isGuest: $isGuest, tier: $tier, cloudSync: $cloudSyncEnabled, notifications: $notificationsEnabled)';
 }

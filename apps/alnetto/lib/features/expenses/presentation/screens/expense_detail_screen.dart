@@ -1,10 +1,12 @@
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
+import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/app/router/app_routes.dart';
 import 'package:alnetto/features/expenses/application/expense_detail_controller.dart';
 import 'package:alnetto/features/expenses/application/expense_detail_state.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/expense_detail_cards.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/expense_detail_hero_card.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/expense_detail_installment_card.dart';
+import 'package:alnetto/features/expenses/presentation/widgets/expense_detail_reminder_card.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -117,6 +119,13 @@ class _ExpenseDetailBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final locale = Localizations.localeOf(context).toString();
     final l10n = context.l10n;
+    final profileAsync = ref.watch(currentProfileProvider);
+    final profile = profileAsync.value;
+    final globallyEnabled = profile?.notificationsEnabled ?? false;
+    final daysBefore = profile?.reminderDaysBefore ?? 1;
+    final hour = profile?.reminderHour ?? 9;
+    final minute = profile?.reminderMinute ?? 0;
+    final timeFormatted = '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(AppSpacing.lg),
@@ -132,6 +141,22 @@ class _ExpenseDetailBody extends ConsumerWidget {
           ExpenseDetailCategoriesSection(state: state),
           const SizedBox(height: AppSpacing.lg),
           ExpenseDetailRecurrenceCard(state: state, locale: locale, l10n: l10n),
+          const SizedBox(height: AppSpacing.lg),
+          ExpenseDetailReminderCard(
+            reminderEnabled: state.expense.reminderEnabled,
+            isGloballyEnabled: globallyEnabled,
+            reminderDaysBefore: daysBefore,
+            reminderTimeFormatted: timeFormatted,
+            onReminderToggled: (_) async {
+              await ref.read(expenseDetailControllerProvider(expenseId).notifier).toggleReminder();
+              if (context.mounted) {
+                final toast = state.expense.reminderEnabled
+                    ? l10n.expenseDetailReminderToggledDisabledToast
+                    : l10n.expenseDetailReminderToggledActiveToast;
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(toast)));
+              }
+            },
+          ),
           if (state.isInstallment) ...[
             const SizedBox(height: AppSpacing.lg),
             ExpenseDetailInstallmentCard(state: state),
@@ -156,6 +181,7 @@ class _ExpenseDetailBody extends ConsumerWidget {
               state.isPaused ? l10n.expenseDetailResumeAction : l10n.expenseDetailPauseAction,
             ),
           ),
+          const SizedBox(height: AppSpacing.xxl),
         ],
       ),
     );

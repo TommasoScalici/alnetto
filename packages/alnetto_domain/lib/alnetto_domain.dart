@@ -20,6 +20,8 @@ export 'package:alnetto_domain/src/money/currency.dart';
 export 'package:alnetto_domain/src/money/money.dart';
 export 'package:alnetto_domain/src/money/rounding_mode.dart';
 export 'package:alnetto_domain/src/recurrence/recurrence.dart';
+export 'package:alnetto_domain/src/reminders/expense_reminder_calculator.dart';
+export 'package:alnetto_domain/src/reminders/scheduled_expense_reminder.dart';
 export 'package:alnetto_domain/src/repositories/budget_repository.dart';
 export 'package:alnetto_domain/src/repositories/category_repository.dart';
 export 'package:alnetto_domain/src/repositories/expense_repository.dart';

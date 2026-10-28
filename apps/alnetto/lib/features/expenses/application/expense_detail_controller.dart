@@ -78,6 +78,15 @@ class ExpenseDetailController extends _$ExpenseDetailController {
     await repo.saveExpense(updated);
   }
 
+  /// Toggles deadline reminder notifications for the current expense.
+  Future<void> toggleReminder() async {
+    final exp = _latestExpense;
+    if (exp == null) return;
+    final repo = ref.read(expenseRepositoryProvider);
+    final updated = exp.copyWith(reminderEnabled: !exp.reminderEnabled);
+    await repo.saveExpense(updated);
+  }
+
   /// Deletes the current expense from persistence.
   Future<void> deleteExpense() async {
     final exp = _latestExpense;

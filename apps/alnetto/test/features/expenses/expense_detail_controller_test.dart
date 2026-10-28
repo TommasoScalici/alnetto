@@ -157,6 +157,26 @@ void main() {
       expect(updatedState!.isPaused, isTrue);
     });
 
+    test('toggleReminder updates reminderEnabled status in persistence store', () async {
+      final container = createContainer('exp-affitto');
+      await container.read(expenseDetailControllerProvider('exp-affitto').future);
+
+      expect(expAffitto.reminderEnabled, isTrue);
+
+      await container
+          .read(expenseDetailControllerProvider('exp-affitto').notifier)
+          .toggleReminder();
+
+      final reloaded = await store.expenses.getExpenseById(expAffitto.id);
+      expect(reloaded!.reminderEnabled, isFalse);
+
+      await pumpEventQueue();
+      final updatedState = container
+          .read(expenseDetailControllerProvider('exp-affitto'))
+          .requireValue;
+      expect(updatedState!.expense.reminderEnabled, isFalse);
+    });
+
     test('deleteExpense removes the expense from persistence store', () async {
       final container = createContainer('exp-affitto');
       await container.read(expenseDetailControllerProvider('exp-affitto').future);

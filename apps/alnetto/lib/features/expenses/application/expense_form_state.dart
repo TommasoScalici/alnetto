@@ -18,6 +18,7 @@ final class ExpenseFormState {
     this.endDate,
     this.notes,
     this.isPaused = false,
+    this.reminderEnabled = true,
     this.availableCategories = const [],
     this.suggestions = const [],
     this.isAnalyzingTitle = false,
@@ -61,6 +62,7 @@ final class ExpenseFormState {
       endDate: expense.endDate,
       notes: expense.notes,
       isPaused: expense.isPaused,
+      reminderEnabled: expense.reminderEnabled,
       availableCategories: categories,
     );
   }
@@ -99,6 +101,9 @@ final class ExpenseFormState {
 
   /// Whether the recurring expense is currently paused.
   final bool isPaused;
+
+  /// Whether deadline reminders are enabled for this expense.
+  final bool reminderEnabled;
 
   /// All selectable categories from persistence.
   final List<Category> availableCategories;
@@ -204,6 +209,7 @@ final class ExpenseFormState {
     Object? endDate = _sentinel,
     Object? notes = _sentinel,
     bool? isPaused,
+    bool? reminderEnabled,
     List<Category>? availableCategories,
     List<CategorySuggestion>? suggestions,
     bool? isAnalyzingTitle,
@@ -224,6 +230,7 @@ final class ExpenseFormState {
       endDate: identical(endDate, _sentinel) ? this.endDate : endDate as DateTime?,
       notes: identical(notes, _sentinel) ? this.notes : notes as String?,
       isPaused: isPaused ?? this.isPaused,
+      reminderEnabled: reminderEnabled ?? this.reminderEnabled,
       availableCategories: availableCategories ?? this.availableCategories,
       suggestions: suggestions ?? this.suggestions,
       isAnalyzingTitle: isAnalyzingTitle ?? this.isAnalyzingTitle,

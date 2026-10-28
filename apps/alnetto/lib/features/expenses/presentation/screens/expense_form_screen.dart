@@ -1,12 +1,14 @@
 import 'dart:async';
 
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
+import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/app/router/app_routes.dart';
 import 'package:alnetto/features/expenses/application/expense_form_controller.dart';
 import 'package:alnetto/features/expenses/application/expense_form_state.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/cadence_day_strip.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/duration_plan_section.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/expense_form_card.dart';
+import 'package:alnetto/features/expenses/presentation/widgets/expense_reminder_card.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/expense_title_category_card.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/hero_amount_field.dart';
 import 'package:alnetto/features/settings/presentation/widgets/category_editor_dialog.dart';
@@ -104,6 +106,8 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
     final l10n = context.l10n;
     final asyncState = ref.watch(expenseFormControllerProvider(widget.expenseId));
     final notifier = ref.read(expenseFormControllerProvider(widget.expenseId).notifier);
+    final isGloballyEnabled =
+        ref.watch(currentProfileProvider).value?.notificationsEnabled ?? false;
 
     return Scaffold(
       appBar: AppBar(
@@ -206,6 +210,12 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
                       ),
                       onChanged: notifier.setNotes,
                     ),
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  ExpenseReminderCard(
+                    reminderEnabled: formState.reminderEnabled,
+                    isGloballyEnabled: isGloballyEnabled,
+                    onReminderToggled: (enabled) => notifier.setReminderEnabled(enabled: enabled),
                   ),
                   const SizedBox(height: AppSpacing.xl),
                   FilledButton.icon(
