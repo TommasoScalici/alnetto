@@ -1,0 +1,186 @@
+import 'dart:math';
+
+import 'package:alnetto/app/extensions/l10n_extensions.dart';
+import 'package:alnetto/features/analytics/application/analytics_state.dart';
+import 'package:alnetto/features/analytics/presentation/widgets/analytics_mom_inspector.dart';
+import 'package:alnetto_design_system/alnetto_design_system.dart';
+import 'package:alnetto_domain/alnetto_domain.dart';
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+/// Interactive Material 3 card rendering the 12-month cashflow timeline and MoM inspector.
+class AnalyticsCashflowChartCard extends StatelessWidget {
+  /// Creates an [AnalyticsCashflowChartCard].
+  const AnalyticsCashflowChartCard({required this.state, required this.onMonthSelected, super.key});
+
+  /// The active analytics data snapshot.
+  final AnalyticsState state;
+
+  /// Callback when a month bar is selected in the timeline.
+  final ValueChanged<int> onMonthSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final points = state.cashflowProjection;
+
+    if (points.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    final maxVal = points.fold<int>(
+      state.totalMonthly.minorUnits,
+      (highest, p) => max(highest, p.actualOutflow.minorUnits),
+    );
+    final effectiveMax = max(maxVal, state.activeBudget?.monthlyLimit.minorUnits ?? 0);
+    final ceiling = effectiveMax > 0 ? effectiveMax : 1;
+
+    final selectedPoint = state.selectedCashflowPoint;
+
+    return Card(
+      color: theme.colorScheme.surfaceContainer,
+      elevation: 0,
+      shape: const RoundedRectangleBorder(borderRadius: AppRadii.brLg),
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l10n.analyticsCashflowSectionTitle,
+              style: context.text.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: AppSpacing.xxs),
+            Text(
+              l10n.analyticsCashflowSectionSubtitle,
+              style: context.text.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            SizedBox(
+              height: 140,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  for (var i = 0; i < points.length; i++)
+                    Expanded(
+                      child: _CashflowBarColumn(
+                        point: points[i],
+                        index: i,
+                        isSelected: i == state.selectedMonthIndex,
+                        ceiling: ceiling,
+                        onTap: () => onMonthSelected(i),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            if (selectedPoint != null)
+              AnalyticsMomInspector(point: selectedPoint, activeBudget: state.activeBudget),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CashflowBarColumn extends StatelessWidget {
+  const _CashflowBarColumn({
+    required this.point,
+    required this.index,
+    required this.isSelected,
+    required this.ceiling,
+    required this.onTap,
+  });
+
+  final MonthlyCashflowPoint point;
+  final int index;
+  final bool isSelected;
+  final int ceiling;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final locale = Localizations.localeOf(context).toString();
+    final shortMonth = DateFormat.MMM(locale).format(point.date);
+
+    final ratio = (point.actualOutflow.minorUnits / ceiling).clamp(0.08, 1.0);
+
+    final Color barColor;
+    if (isSelected) {
+      barColor = point.isPeakMonth ? context.semantic.budgetWarning : theme.colorScheme.primary;
+    } else {
+      barColor = point.isPeakMonth
+          ? context.semantic.budgetWarningContainer
+          : theme.colorScheme.surfaceContainerHighest;
+    }
+
+    return Semantics(
+      label:
+          '$shortMonth: ${CurrencyFormatter.formatSemantics(point.actualOutflow)}'
+          '${point.isPeakMonth ? ', mese di picco' : ''}',
+      selected: isSelected,
+      button: true,
+      child: InkWell(
+        borderRadius: AppRadii.brSm,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              SizedBox(
+                height: 14,
+                child: point.isPeakMonth
+                    ? Icon(
+                        Icons.priority_high_rounded,
+                        size: 12,
+                        color: context.semantic.budgetWarning,
+                      )
+                    : null,
+              ),
+              const SizedBox(height: AppSpacing.xxs),
+              Expanded(
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: FractionallySizedBox(
+                    heightFactor: ratio,
+                    child: Container(
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: barColor,
+                        borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+                        border: isSelected
+                            ? Border.all(
+                                color: point.isPeakMonth
+                                    ? context.semantic.budgetWarning
+                                    : theme.colorScheme.primary,
+                                width: AppSpacing.borderThick,
+                              )
+                            : null,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                shortMonth,
+                style: context.text.labelSmall?.copyWith(
+                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                  color: isSelected
+                      ? theme.colorScheme.primary
+                      : theme.colorScheme.onSurfaceVariant,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

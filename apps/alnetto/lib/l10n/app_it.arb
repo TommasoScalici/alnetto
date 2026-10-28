@@ -8,6 +8,58 @@
   "@analyticsBreakdownSectionTitle": {
     "description": "Intestazione della sezione con l'elenco delle quote per categoria"
   },
+  "analyticsCashflowBudgetLimit": "Budget mensile",
+  "@analyticsCashflowBudgetLimit": {
+    "description": "Etichetta per la linea di riferimento del limite di budget mensile"
+  },
+  "analyticsCashflowMonthlyAverage": "Media mensile",
+  "@analyticsCashflowMonthlyAverage": {
+    "description": "Etichetta per la linea di riferimento della media mensile normalizzata"
+  },
+  "analyticsCashflowPeakMonth": "Mese di picco",
+  "@analyticsCashflowPeakMonth": {
+    "description": "Etichetta per indicare che un mese presenta un esborso superiore alla media"
+  },
+  "analyticsCashflowSectionSubtitle": "Esborso effettivo rispetto alla media normalizzata",
+  "@analyticsCashflowSectionSubtitle": {
+    "description": "Sottotitolo descrittivo del grafico a barre a 12 mesi"
+  },
+  "analyticsCashflowSectionTitle": "Flussi di cassa & Proiezione 12 Mesi",
+  "@analyticsCashflowSectionTitle": {
+    "description": "Titolo della sezione per la proiezione dei flussi di cassa mese per mese"
+  },
+  "analyticsDonutDeselectHint": "Tocca per deselezionare",
+  "@analyticsDonutDeselectHint": {
+    "description": "Suggerimento per deselezionare la categoria attiva nel grafico a ciambella"
+  },
+  "analyticsDonutOverviewSubtitle": "{count, plural, =1{1 categoria} other{{count} categorie}}",
+  "@analyticsDonutOverviewSubtitle": {
+    "description": "Sottotitolo con il conteggio delle categorie al centro del grafico a ciambella",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "analyticsDonutOverviewTitle": "Totale mensile",
+  "@analyticsDonutOverviewTitle": {
+    "description": "Etichetta al centro del grafico a ciambella quando nessuna categoria è selezionata"
+  },
+  "analyticsDonutSelectedSubtitle": "{percentage}% • {count, plural, =1{1 spesa} other{{count} spese}}",
+  "@analyticsDonutSelectedSubtitle": {
+    "description": "Sottotitolo al centro della ciambella per la categoria selezionata che indica percentuale e numero di spese",
+    "placeholders": {
+      "percentage": {
+        "type": "String",
+        "example": "42.5"
+      },
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
   "analyticsEmptyAction": "Aggiungi spesa",
   "@analyticsEmptyAction": {
     "description": "Pulsante di azione nello stato vuoto di analytics per andare alla creazione di una spesa"
@@ -38,9 +90,69 @@
   "@analyticsModePrimary": {
     "description": "Etichetta dell'opzione per la partizione al 100% basata sulle sole categorie primarie"
   },
+  "analyticsMomBaselineDiff": "{amount} rispetto alla media",
+  "@analyticsMomBaselineDiff": {
+    "description": "Differenza tra l'esborso del mese selezionato e la media mensile normalizzata",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "+50,00 €"
+      }
+    }
+  },
+  "analyticsMomEqualLabel": "In linea con {previousMonth}",
+  "@analyticsMomEqualLabel": {
+    "description": "Badge di stabilità di spesa rispetto al mese precedente",
+    "placeholders": {
+      "previousMonth": {
+        "type": "String",
+        "example": "Settembre"
+      }
+    }
+  },
+  "analyticsMomHigherLabel": "+{amount} ({percentage}% vs {previousMonth})",
+  "@analyticsMomHigherLabel": {
+    "description": "Badge di aumento di spesa rispetto al mese precedente",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "120,00 €"
+      },
+      "percentage": {
+        "type": "String",
+        "example": "15.0"
+      },
+      "previousMonth": {
+        "type": "String",
+        "example": "Settembre"
+      }
+    }
+  },
+  "analyticsMomLowerLabel": "-{amount} ({percentage}% vs {previousMonth})",
+  "@analyticsMomLowerLabel": {
+    "description": "Badge di diminuzione di spesa rispetto al mese precedente",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "45,00 €"
+      },
+      "percentage": {
+        "type": "String",
+        "example": "8.5"
+      },
+      "previousMonth": {
+        "type": "String",
+        "example": "Settembre"
+      }
+    }
+  },
   "analyticsMonthlyTotalLabel": "Totale mensile ricorrente",
   "@analyticsMonthlyTotalLabel": {
     "description": "Etichetta per il totale dei costi mensili ricorrenti nella card panoramica"
+  },
+  "analyticsPeakDriversTitle": "Scadenze periodiche del mese",
+  "@analyticsPeakDriversTitle": {
+    "description": "Intestazione per la lista delle spese non-mensili che determinano il picco nel mese selezionato"
   },
   "analyticsPercentageLabel": "{percentage}% del totale",
   "@analyticsPercentageLabel": {

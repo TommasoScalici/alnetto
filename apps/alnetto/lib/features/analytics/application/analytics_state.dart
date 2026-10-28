@@ -52,7 +52,8 @@ final class CategoryShare {
       'percentage: ${(percentage * 100).toStringAsFixed(1)}%, count: $expenseCount)';
 }
 
-/// Immutable state containing monthly totals, annual projections, and category breakdowns.
+/// Immutable state containing monthly totals, annual projections, interactive selection,
+/// and 12-month cashflow series.
 @immutable
 final class AnalyticsState {
   /// Creates an [AnalyticsState].
@@ -63,8 +64,15 @@ final class AnalyticsState {
     required List<CategoryShare> tagExposureBreakdown,
     required this.mode,
     required this.now,
+    this.selectedCategoryId,
+    this.selectedMonthIndex = 0,
+    List<MonthlyCashflowPoint> cashflowProjection = const [],
+    this.activeBudget,
   }) : primaryCategoryBreakdown = List.unmodifiable(primaryCategoryBreakdown),
-       tagExposureBreakdown = List.unmodifiable(tagExposureBreakdown);
+       tagExposureBreakdown = List.unmodifiable(tagExposureBreakdown),
+       cashflowProjection = List.unmodifiable(cashflowProjection);
+
+  static const Object _sentinel = Object();
 
   /// Normalized total monthly recurring expense cost.
   final Money totalMonthly;
@@ -84,6 +92,18 @@ final class AnalyticsState {
   /// Reference clock instant used for temporal calculations.
   final DateTime now;
 
+  /// Currently selected category for Donut Chart highlighting, or `null` for macro overview.
+  final CategoryId? selectedCategoryId;
+
+  /// Index of the selected month in [cashflowProjection] (0 = current month).
+  final int selectedMonthIndex;
+
+  /// Projected 12-month series of cashflow points and Month-over-Month metrics.
+  final List<MonthlyCashflowPoint> cashflowProjection;
+
+  /// Active monthly budget limit, or `null` if none is configured.
+  final Budget? activeBudget;
+
   /// Active breakdown list according to [mode].
   List<CategoryShare> get activeBreakdown => switch (mode) {
     AnalyticsBreakdownMode.primaryOnly => primaryCategoryBreakdown,
@@ -96,6 +116,25 @@ final class AnalyticsState {
   /// The category with the largest financial commitment in the active breakdown, if any.
   CategoryShare? get topCategory => activeBreakdown.isNotEmpty ? activeBreakdown.first : null;
 
+  /// Currently selected category share according to [selectedCategoryId], if present in [activeBreakdown].
+  CategoryShare? get selectedCategoryShare {
+    if (selectedCategoryId == null) return null;
+    for (final share in activeBreakdown) {
+      if (share.category.id == selectedCategoryId) return share;
+    }
+    return null;
+  }
+
+  /// Currently selected monthly cashflow point according to [selectedMonthIndex].
+  MonthlyCashflowPoint? get selectedCashflowPoint {
+    if (cashflowProjection.isEmpty) return null;
+    final index = selectedMonthIndex.clamp(0, cashflowProjection.length - 1);
+    return cashflowProjection[index];
+  }
+
+  /// Whether a specific category slice or tile is actively selected.
+  bool get isCategorySelected => selectedCategoryId != null;
+
   /// Creates a copy with selectively updated fields.
   AnalyticsState copyWith({
     Money? totalMonthly,
@@ -104,7 +143,19 @@ final class AnalyticsState {
     List<CategoryShare>? tagExposureBreakdown,
     AnalyticsBreakdownMode? mode,
     DateTime? now,
+    Object? selectedCategoryId = _sentinel,
+    int? selectedMonthIndex,
+    List<MonthlyCashflowPoint>? cashflowProjection,
+    Object? activeBudget = _sentinel,
   }) {
+    final effectiveSelectedCategory = identical(selectedCategoryId, _sentinel)
+        ? this.selectedCategoryId
+        : selectedCategoryId as CategoryId?;
+
+    final effectiveBudget = identical(activeBudget, _sentinel)
+        ? this.activeBudget
+        : activeBudget as Budget?;
+
     return AnalyticsState(
       totalMonthly: totalMonthly ?? this.totalMonthly,
       totalYearly: totalYearly ?? this.totalYearly,
@@ -112,6 +163,10 @@ final class AnalyticsState {
       tagExposureBreakdown: tagExposureBreakdown ?? this.tagExposureBreakdown,
       mode: mode ?? this.mode,
       now: now ?? this.now,
+      selectedCategoryId: effectiveSelectedCategory,
+      selectedMonthIndex: selectedMonthIndex ?? this.selectedMonthIndex,
+      cashflowProjection: cashflowProjection ?? this.cashflowProjection,
+      activeBudget: effectiveBudget,
     );
   }
 }

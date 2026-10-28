@@ -11,19 +11,27 @@ part 'analytics_controller.g.dart';
 @riverpod
 class AnalyticsController extends _$AnalyticsController {
   AnalyticsBreakdownMode _currentMode = AnalyticsBreakdownMode.primaryOnly;
+  CategoryId? _selectedCategoryId;
+  int _selectedMonthIndex = 0;
   List<Expense>? _latestExpenses;
   List<Category>? _latestCategories;
+  Budget? _latestBudget;
+  bool _budgetLoaded = false;
 
   @override
   Stream<AnalyticsState> build() {
     final expenseRepo = ref.watch(expenseRepositoryProvider);
     final categoryRepo = ref.watch(categoryRepositoryProvider);
+    final budgetRepo = ref.watch(budgetRepositoryProvider);
     final clock = ref.watch(clockProvider);
 
     final streamController = StreamController<AnalyticsState>();
 
     void emitIfReady() {
-      if (_latestExpenses != null && _latestCategories != null && !streamController.isClosed) {
+      if (_latestExpenses != null &&
+          _latestCategories != null &&
+          _budgetLoaded &&
+          !streamController.isClosed) {
         final now = clock.now();
         final activeExpenses = _latestExpenses!.activeAt(now).toList(growable: false);
         final categoriesById = {for (final c in _latestCategories!) c.id: c};
@@ -79,6 +87,14 @@ class AnalyticsController extends _$AnalyticsController {
         }
         tagShares.sort((a, b) => b.monthlyAmount.compareTo(a.monthlyAmount));
 
+        // 3. Multi-month cashflow projection (12 months starting from now)
+        final currency = _latestBudget?.monthlyLimit.currency ?? Currency.eur;
+        final cashflow = CashflowProjectionCalculator.projectMonths(
+          expenses: _latestExpenses!,
+          startMonth: now,
+          currency: currency,
+        );
+
         streamController.add(
           AnalyticsState(
             totalMonthly: totalMonthly,
@@ -87,6 +103,10 @@ class AnalyticsController extends _$AnalyticsController {
             tagExposureBreakdown: tagShares,
             mode: _currentMode,
             now: now,
+            selectedCategoryId: _selectedCategoryId,
+            selectedMonthIndex: _selectedMonthIndex,
+            cashflowProjection: cashflow,
+            activeBudget: _latestBudget,
           ),
         );
       }
@@ -102,13 +122,45 @@ class AnalyticsController extends _$AnalyticsController {
       emitIfReady();
     }, onError: streamController.addError);
 
+    final subBudget = budgetRepo.watchCurrentBudget().listen((budget) {
+      _latestBudget = budget;
+      _budgetLoaded = true;
+      emitIfReady();
+    }, onError: streamController.addError);
+
     ref.onDispose(() {
       unawaited(subExpenses.cancel());
       unawaited(subCategories.cancel());
+      unawaited(subBudget.cancel());
       unawaited(streamController.close());
     });
 
     return streamController.stream;
+  }
+
+  /// Toggles or updates the selected category for Donut Chart highlighting.
+  void selectCategory(CategoryId? categoryId) {
+    if (_selectedCategoryId == categoryId) {
+      _selectedCategoryId = null;
+    } else {
+      _selectedCategoryId = categoryId;
+    }
+
+    final current = state.asData?.value;
+    if (current != null) {
+      state = AsyncData(current.copyWith(selectedCategoryId: _selectedCategoryId));
+    }
+  }
+
+  /// Selects a specific month in the 12-month cashflow timeline.
+  void selectMonth(int index) {
+    if (_selectedMonthIndex == index) return;
+    _selectedMonthIndex = index;
+
+    final current = state.asData?.value;
+    if (current != null) {
+      state = AsyncData(current.copyWith(selectedMonthIndex: index));
+    }
   }
 
   /// Changes the active analytics breakdown viewing mode.
