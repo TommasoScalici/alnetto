@@ -79,6 +79,12 @@ jobs:
       - name: Audit localization (validate metadata)
         run: dart run tool/arb_tool.dart validate
 
+      - name: Validate store assets & metadata
+        run: dart run tool/store_assets_tool.dart validate
+
+      - name: Validate release notes (What's New)
+        run: dart run tool/whatsnew_tool.dart validate
+
       - name: Generate localizations
         run: flutter gen-l10n
         working-directory: apps/alnetto
@@ -101,7 +107,7 @@ jobs:
         run: flutter analyze --fatal-infos --fatal-warnings
 
       - name: Run unit tests (Dart packages)
-        run: dart test packages/alnetto_domain/test packages/alnetto_data/test packages/alnetto_lints/test
+        run: dart test test packages/alnetto_domain/test packages/alnetto_data/test packages/alnetto_lints/test
 
       - name: Run application & UI tests with coverage
         run: flutter test --coverage apps/alnetto/test packages/alnetto_design_system/test
