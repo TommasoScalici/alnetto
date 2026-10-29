@@ -1,5 +1,5 @@
-AlNetto v1.8.0:
-- Nuova esperienza di benvenuto con carosello interattivo e accesso ospite locale.
-- Dashboard rinnovata con navigatore mensile, riepilogo uscite e avvisi scadenze.
-- Nuovo modulo spesa con inserimento rapido dell'importo e selezione giorno.
-- Supporto valute dinamico su form, budget e riepiloghi.
+AlNetto v1.9.0:
+- Nuovi grafici interattivi: ripartizione per categorie, flussi di cassa a 12 mesi e analisi dei picchi.
+- Promemoria scadenze personalizzabili per ricevere avvisi puntuali prima di ogni addebito.
+- Profilo utente e Cloud Sync automatico con Google, più export/import in Excel, CSV e JSON.
+- Categorizzazione intelligente delle spese con riconoscimento automatico e icone dei principali servizi.

@@ -1457,6 +1457,69 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsTitle => 'Impostazioni';
 
   @override
+  String get storeBadgeMaterial => 'Material 3';
+
+  @override
+  String get storeBadgeOffline => '100% Offline-First';
+
+  @override
+  String get storeBadgePrivacy => 'Privacy Assoluta';
+
+  @override
+  String get storeFeatureBannerClaim => 'Il tuo stipendio al netto di tutto.';
+
+  @override
+  String get storeFeatureBannerTagline => 'Spese Fisse, Abbonamenti & Budget';
+
+  @override
+  String get storeFeatureBannerTitle => 'AlNetto';
+
+  @override
+  String get storeSlide1Headline => 'Il tuo stipendio, al netto delle spese fisse';
+
+  @override
+  String get storeSlide1Subtitle => 'Visualizza a colpo d\'occhio cosa ti resta per il mese';
+
+  @override
+  String get storeSlide1Tag => 'BUDGET MENSILE';
+
+  @override
+  String get storeSlide2Headline => 'Analisi visiva interattiva a 8 pilastri';
+
+  @override
+  String get storeSlide2Subtitle => 'Tocca il grafico a ciambella per esplorare ogni voce';
+
+  @override
+  String get storeSlide2Tag => 'ANALISI PER CATEGORIA';
+
+  @override
+  String get storeSlide3Headline => 'Prevedi i picchi di spesa a 12 mesi';
+
+  @override
+  String get storeSlide3Subtitle => 'Anticipa scadenze annuali e variazioni mese su mese';
+
+  @override
+  String get storeSlide3Tag => 'PROIEZIONE FLUSSI';
+
+  @override
+  String get storeSlide4Headline => 'Promemoria intelligenti prima di ogni addebito';
+
+  @override
+  String get storeSlide4Subtitle => 'Avvisi puntuali per non farti cogliere di sorpresa';
+
+  @override
+  String get storeSlide4Tag => 'PROMEMORIA SCADENZE';
+
+  @override
+  String get storeSlide5Headline => 'Cloud Sync, Export Excel e Import AI';
+
+  @override
+  String get storeSlide5Subtitle => 'Dati protetti in locale e sincronizzati tra dispositivi';
+
+  @override
+  String get storeSlide5Tag => 'CLOUD & PRIVACY';
+
+  @override
   String get welcomeFeature1Category => 'Notifiche Smart';
 
   @override

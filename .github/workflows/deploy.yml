@@ -21,6 +21,11 @@ on:
         required: false
         default: ''
         type: string
+      sync_store_assets:
+        description: 'Sync store metadata & images (screenshots, banner, icon)'
+        required: false
+        default: false
+        type: boolean
 
 jobs:
   deploy:
@@ -59,18 +64,10 @@ jobs:
         working-directory: apps/alnetto
 
       - name: Validate release notes (What's New)
-        run: |
-          MAX_CHARS=500
-          for file in apps/alnetto/distribution/whatsnew/*; do
-            if [ -f "$file" ]; then
-              CHAR_COUNT=$(wc -m < "$file")
-              echo "Checking $file: $CHAR_COUNT characters (limit: $MAX_CHARS)"
-              if [ "$CHAR_COUNT" -gt "$MAX_CHARS" ]; then
-                echo "Error: $file exceeds maximum allowed length of $MAX_CHARS characters ($CHAR_COUNT chars)"
-                exit 1
-              fi
-            fi
-          done
+        run: dart run tool/whatsnew_tool.dart validate
+
+      - name: Validate store metadata and assets
+        run: dart run tool/play_store_tool.dart validate
 
       - name: Configure Firebase credentials
         env:
@@ -125,3 +122,9 @@ jobs:
           tracks: ${{ github.event.inputs.track || 'internal' }}
           whatsNewDirectory: apps/alnetto/distribution/whatsnew
           status: completed
+
+      - name: Synchronize store listings & graphics
+        if: ${{ github.event.inputs.sync_store_assets == 'true' || github.event_name == 'release' }}
+        env:
+          PLAY_STORE_CREDENTIALS_JSON: ${{ secrets.PLAY_STORE_CREDENTIALS_JSON }}
+        run: dart run tool/play_store_tool.dart sync-all

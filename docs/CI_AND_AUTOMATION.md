@@ -47,19 +47,43 @@ La pubblicazione verso Google Play avviene tramite la workflow `.github/workflow
 1. **Toolchain su Node 24**: GitHub Actions configurate con le versioni più recenti (`actions/checkout@v5`, `actions/setup-java@v5`, `subosito/flutter-action@v2`).
 2. **Validazione Preventiva delle Note di Rilascio (What's New)**:
    - I file risiedono in `apps/alnetto/distribution/whatsnew/whatsnew-<locale>` (es. `whatsnew-it-IT`).
-   - Prima della compilazione, uno script in pipeline calcola i caratteri di ogni file e impone il limite rigido di **500 caratteri** imposto da Google Play Console. Se un file supera 500 caratteri, la pipeline fallisce immediatamente evitando il rifiuto dell'API.
-3. **Firma Sicura Android**:
+   - Verifica automatizzata tramite `dart run tool/whatsnew_tool.dart validate` che garantisce il rispetto del limite rigido di **500 caratteri** imposto da Google Play Console.
+3. **Validazione Metadati & Asset Grafici dello Store**:
+   - I file risiedono in `apps/alnetto/distribution/play_store/{it-IT,en-US}/` conformi alla struttura gerarchica Fastlane `supply`.
+   - Verifica tramite `dart run tool/play_store_tool.dart validate`:
+     - `title.txt` (<= 30 caratteri)
+     - `short_description.txt` (<= 80 caratteri)
+     - `full_description.txt` (<= 4000 caratteri)
+     - Presenza di screenshot (Phone, Tablet 7", Tablet 10"), Feature Graphic (`1024x500`) e Icona (`512x512`).
+4. **Firma Sicura Android**:
    - Il keystore (`upload-keystore.jks`) viene decodificato dal secret Base64 e posizionato in `apps/alnetto/android/app/`.
    - Il file `key.properties` viene generato a runtime con le credenziali sicure dei secret di GitHub.
-4. **Compilazione Android App Bundle (AAB)**:
+5. **Compilazione Android App Bundle (AAB)**:
    - Supporta override del `build_number` (`versionCode`) oppure fallback deterministico su `github.run_number`.
-5. **Caricamento Tramite Service Account**:
-   - Caricamento automatizzato tramite `r0adkll/upload-google-play@v1` con parametro `tracks: internal` (o alpha/beta/production selezionabile).
+6. **Caricamento Binario Tramite Service Account**:
+   - Caricamento automatizzato del binario `.aab` e delle note di rilascio tramite `r0adkll/upload-google-play@v1` con parametro `tracks: internal` (o alpha/beta/production).
    - Autenticazione diretta tramite Service Account GCP (`alnetto-ci-deployer`) associato ai permessi applicativi in Google Play Console.
+7. **Sincronizzazione Automatica Schede Store & Grafiche (`tool/play_store_tool.dart`)**:
+   - Quando `sync_store_assets: true` (selezionabile via `workflow_dispatch`) o in caso di pubblicazione di una nuova release ufficiale, il tool nativo `tool/play_store_tool.dart sync-all` si autentica con le API AndroidPublisher v3 e aggiorna atomicamente testi e immagini promozionali.
 
 ---
 
-## 4. Igiene del Workspace e Configurazione IDE
+## 4. Tooling CLI Locale per lo Store (Puro Dart, Zero-Install)
+
+Il progetto fornisce tool nativi in Dart per la gestione end-to-end dello Store:
+
+| Tool CLI | Comando Principale | Scopo |
+| :--- | :--- | :--- |
+| `store_assets_tool.dart` | `dart run tool/store_assets_tool.dart generate` | Renderizza in modalità headless 34 asset PNG ad alta risoluzione (banner, icone, screenshot). |
+| `store_assets_tool.dart` | `dart run tool/store_assets_tool.dart validate` | Verifica dimensioni e byte size di tutti gli asset grafici generati. |
+| `whatsnew_tool.dart` | `dart run tool/whatsnew_tool.dart validate` | Controlla il limite di 500 caratteri e la presenza di note per tutti i locale. |
+| `play_store_tool.dart` | `dart run tool/play_store_tool.dart validate` | Valida metadati, testi descrittivi e credenziali Google Play API. |
+| `play_store_tool.dart` | `dart run tool/play_store_tool.dart sync-all --dry-run` | Testa la sincronizzazione atomica su Google Play Console senza pubblicare. |
+| `play_store_tool.dart` | `dart run tool/play_store_tool.dart sync-all` | Pubblica testi, screenshot e banner direttamente sulla Play Console. |
+
+---
+
+## 5. Igiene del Workspace e Configurazione IDE
 
 Al fine di ridurre il carico cognitivo dello sviluppatore e prevenire modifiche accidentali ai file generati:
 

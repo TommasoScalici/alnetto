@@ -1,5 +1,5 @@
-AlNetto v1.8.0:
-- New welcome experience with feature highlights carousel and local guest access.
-- Redesigned dashboard with monthly timeline navigator, expense summary, and due alerts.
-- New expense form featuring hero amount input, quick presets, and day selector.
-- Dynamic multi-currency support across forms, budget dialogs, and overviews.
+AlNetto v1.9.0:
+- New interactive analytics: category donut chart, 12-month cashflow timeline, and peak analysis.
+- Customizable due date reminders to get timely alerts before every recurring charge.
+- User profile and automatic Google Cloud Sync, plus data export and import in Excel, CSV, and JSON.
+- Smart expense categorization with automatic merchant recognition and brand icons.
