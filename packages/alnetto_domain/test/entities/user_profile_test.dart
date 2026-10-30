@@ -30,29 +30,45 @@ void main() {
       final updated = profile.copyWith(
         displayName: 'Mario Rossi',
         email: 'mario.rossi@example.com',
+        photoUrl: 'https://example.com/avatar.png',
+        isGuest: false,
         tier: SubscriptionTier.pro,
         themeMode: ProfileThemeMode.dark,
         cloudSyncEnabled: true,
+        notificationsEnabled: true,
+        reminderDaysBefore: 3,
+        reminderHour: 10,
+        reminderMinute: 30,
         lastSyncedAt: updatedTime,
         updatedAt: updatedTime,
       );
 
       expect(updated.displayName, equals('Mario Rossi'));
       expect(updated.email, equals('mario.rossi@example.com'));
+      expect(updated.photoUrl, equals('https://example.com/avatar.png'));
+      expect(updated.isGuest, isFalse);
       expect(updated.tier, equals(SubscriptionTier.pro));
       expect(updated.tier.isPro, isTrue);
       expect(updated.themeMode, equals(ProfileThemeMode.dark));
       expect(updated.cloudSyncEnabled, isTrue);
+      expect(updated.notificationsEnabled, isTrue);
+      expect(updated.reminderDaysBefore, equals(3));
+      expect(updated.reminderHour, equals(10));
+      expect(updated.reminderMinute, equals(30));
       expect(updated.lastSyncedAt, equals(updatedTime));
       expect(updated.updatedAt, equals(updatedTime));
+      expect(updated.toString(), contains('mario.rossi@example.com'));
     });
 
-    test('UserProfile supports value equality and hashCode', () {
+    test('UserProfile supports value equality, inequality and hashCode', () {
       final p1 = UserProfile.guest(id: guestId, now: now);
       final p2 = UserProfile.guest(id: guestId, now: now);
+      final p3 = UserProfile.guest(id: const UserProfileId('other-id'), now: now);
 
       expect(p1, equals(p2));
       expect(p1.hashCode, equals(p2.hashCode));
+      expect(p1, isNot(equals(p3)));
+      expect(p1, isNot(equals('not-a-profile')));
     });
 
     test('FakeUserProfileRepository supports get, watch, save and delete', () async {

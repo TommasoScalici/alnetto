@@ -7,6 +7,7 @@ import 'package:alnetto/features/settings/application/data_export_import_service
 import 'package:alnetto/features/settings/domain/export_format.dart';
 import 'package:alnetto/features/settings/domain/import_parse_result.dart';
 import 'package:alnetto/features/settings/presentation/widgets/data_export_bottom_sheet.dart';
+import 'package:alnetto/features/settings/presentation/widgets/data_import_pro_banner.dart';
 import 'package:alnetto/features/settings/presentation/widgets/import_review_bottom_sheet.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:flutter/material.dart';
@@ -165,17 +166,7 @@ class _DataImportBottomSheetState extends ConsumerState<DataImportBottomSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Center(
-            child: Container(
-              width: 36,
-              height: 4,
-              decoration: BoxDecoration(
-                color: colorScheme.outlineVariant,
-                borderRadius: AppRadii.brFull,
-              ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.xs),
           Text(
             l10n.dataImportTitle,
             style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
@@ -188,42 +179,7 @@ class _DataImportBottomSheetState extends ConsumerState<DataImportBottomSheet> {
           const SizedBox(height: AppSpacing.lg),
 
           // AI Smart Import (PRO) banner
-          Card(
-            elevation: 0,
-            color: colorScheme.primaryContainer.withValues(alpha: 0.4),
-            shape: const RoundedRectangleBorder(borderRadius: AppRadii.brMd),
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.auto_awesome_rounded,
-                    color: colorScheme.primary,
-                    size: AppSpacing.iconMd,
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.dataImportAiProBadge,
-                          style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
-                        ),
-                        const SizedBox(height: AppSpacing.xxs),
-                        Text(
-                          l10n.dataImportAiProDescription,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+          const DataImportProBanner(),
           const SizedBox(height: AppSpacing.lg),
 
           // Main Action 1: Pick File
