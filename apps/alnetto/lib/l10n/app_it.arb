@@ -1512,6 +1512,50 @@
   "@homeOpenShowcaseButton": {
     "description": "Etichetta del pulsante nella home screen per aprire la schermata di showcase del design system"
   },
+  "homeWidgetAddExpenseTooltip": "Aggiungi spesa",
+  "@homeWidgetAddExpenseTooltip": {
+    "description": "Tooltip del pulsante rapido per aggiungere una nuova spesa dal widget della schermata Home"
+  },
+  "homeWidgetBudgetLabel": "Budget mensile",
+  "@homeWidgetBudgetLabel": {
+    "description": "Etichetta del budget mensile visualizzata nel widget della schermata Home"
+  },
+  "homeWidgetEmptyBudget": "Nessun budget impostato",
+  "@homeWidgetEmptyBudget": {
+    "description": "Messaggio visualizzato nel widget della schermata Home quando non è ancora stato configurato un budget"
+  },
+  "homeWidgetEmptyExpenses": "Nessuna spesa attiva",
+  "@homeWidgetEmptyExpenses": {
+    "description": "Messaggio visualizzato nel widget della schermata Home quando non sono presenti spese ricorrenti"
+  },
+  "homeWidgetExpensesLabel": "Spese mensili",
+  "@homeWidgetExpensesLabel": {
+    "description": "Etichetta delle spese mensili complessive visualizzata nel widget della schermata Home"
+  },
+  "homeWidgetNextDueLabel": "Prossima scadenza",
+  "@homeWidgetNextDueLabel": {
+    "description": "Etichetta della sezione con la prossima spesa in arrivo nel widget della schermata Home"
+  },
+  "homeWidgetRemainingLabel": "Al Netto",
+  "@homeWidgetRemainingLabel": {
+    "description": "Etichetta principale del saldo residuo disponibile visualizzata nel widget della schermata Home"
+  },
+  "homeWidgetStatusNearLimit": "Vicino al limite",
+  "@homeWidgetStatusNearLimit": {
+    "description": "Etichetta di stato quando le spese superano la soglia di guardia del budget nel widget della schermata Home"
+  },
+  "homeWidgetStatusNoBudget": "Nessun budget",
+  "@homeWidgetStatusNoBudget": {
+    "description": "Etichetta di stato quando il budget non è impostato nel widget della schermata Home"
+  },
+  "homeWidgetStatusOverBudget": "Budget superato",
+  "@homeWidgetStatusOverBudget": {
+    "description": "Etichetta di stato quando le spese eccedono il budget mensile nel widget della schermata Home"
+  },
+  "homeWidgetStatusUnderBudget": "Sotto controllo",
+  "@homeWidgetStatusUnderBudget": {
+    "description": "Etichetta di stato quando le spese rientrano nel budget nel widget della schermata Home"
+  },
   "navAnalytics": "Analisi",
   "@navAnalytics": {
     "description": "Etichetta della destinazione Analisi nella barra di navigazione"

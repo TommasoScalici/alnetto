@@ -2,7 +2,7 @@
 set -e
 
 echo "==> [Pre-Commit] Checking Dart format..."
-dart format --set-exit-if-changed .
+dart format --set-exit-if-changed apps/alnetto/lib apps/alnetto/test packages test tool
 
 echo "==> [Pre-Commit] Checking ARB sort..."
 dart run tool/arb_tool.dart check

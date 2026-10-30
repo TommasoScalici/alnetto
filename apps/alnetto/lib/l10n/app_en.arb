@@ -1512,6 +1512,50 @@
   "@homeOpenShowcaseButton": {
     "description": "Button label on the home screen to open the design system showcase screen"
   },
+  "homeWidgetAddExpenseTooltip": "Add expense",
+  "@homeWidgetAddExpenseTooltip": {
+    "description": "Tooltip for the quick add expense button in the home screen widget"
+  },
+  "homeWidgetBudgetLabel": "Monthly budget",
+  "@homeWidgetBudgetLabel": {
+    "description": "Monthly budget label displayed in the home screen widget"
+  },
+  "homeWidgetEmptyBudget": "No budget set",
+  "@homeWidgetEmptyBudget": {
+    "description": "Message displayed in the home screen widget when no monthly budget is configured"
+  },
+  "homeWidgetEmptyExpenses": "No active expenses",
+  "@homeWidgetEmptyExpenses": {
+    "description": "Message displayed in the home screen widget when no recurring expenses exist"
+  },
+  "homeWidgetExpensesLabel": "Monthly expenses",
+  "@homeWidgetExpensesLabel": {
+    "description": "Total monthly expenses label displayed in the home screen widget"
+  },
+  "homeWidgetNextDueLabel": "Next due",
+  "@homeWidgetNextDueLabel": {
+    "description": "Next upcoming expense section label in the home screen widget"
+  },
+  "homeWidgetRemainingLabel": "Remaining",
+  "@homeWidgetRemainingLabel": {
+    "description": "Primary label for available remaining balance displayed in the home screen widget"
+  },
+  "homeWidgetStatusNearLimit": "Near limit",
+  "@homeWidgetStatusNearLimit": {
+    "description": "Status label when expenses exceed warning threshold in the home screen widget"
+  },
+  "homeWidgetStatusNoBudget": "No budget",
+  "@homeWidgetStatusNoBudget": {
+    "description": "Status label when no budget is set in the home screen widget"
+  },
+  "homeWidgetStatusOverBudget": "Over budget",
+  "@homeWidgetStatusOverBudget": {
+    "description": "Status label when expenses exceed monthly budget in the home screen widget"
+  },
+  "homeWidgetStatusUnderBudget": "Under budget",
+  "@homeWidgetStatusUnderBudget": {
+    "description": "Status label when expenses are within budget in the home screen widget"
+  },
   "navAnalytics": "Analytics",
   "@navAnalytics": {
     "description": "Navigation bar destination label for Analytics"

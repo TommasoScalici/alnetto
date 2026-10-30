@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AlNetto</string>
+    <string name="widget_name">AlNetto</string>
+    <string name="widget_description">Remaining budget and monthly expenses overview</string>
+</resources>

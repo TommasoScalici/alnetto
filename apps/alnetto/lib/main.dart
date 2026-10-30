@@ -3,6 +3,7 @@ import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/app/router/app_router.dart';
 import 'package:alnetto/features/auth/application/auth_controller.dart';
 import 'package:alnetto/features/auth/data/auth_storage.dart';
+import 'package:alnetto/features/home_widget/application/home_widget_sync_coordinator.dart';
 import 'package:alnetto/features/profile/application/auto_cloud_sync_coordinator.dart';
 import 'package:alnetto/features/settings/application/reminder_sync_coordinator.dart';
 import 'package:alnetto/features/settings/application/theme_mode_controller.dart';
@@ -41,7 +42,8 @@ class AlNettoApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     ref
       ..watch(reminderSyncCoordinatorProvider)
-      ..watch(autoCloudSyncCoordinatorProvider);
+      ..watch(autoCloudSyncCoordinatorProvider)
+      ..watch(homeWidgetSyncCoordinatorProvider);
     final router = ref.watch(appRouterProvider);
     final themeMode = ref.watch(appThemeModeControllerProvider);
 

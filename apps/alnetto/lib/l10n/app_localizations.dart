@@ -1857,6 +1857,72 @@ abstract class AppLocalizations {
   /// **'Esplora Design System'**
   String get homeOpenShowcaseButton;
 
+  /// Tooltip del pulsante rapido per aggiungere una nuova spesa dal widget della schermata Home
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi spesa'**
+  String get homeWidgetAddExpenseTooltip;
+
+  /// Etichetta del budget mensile visualizzata nel widget della schermata Home
+  ///
+  /// In it, this message translates to:
+  /// **'Budget mensile'**
+  String get homeWidgetBudgetLabel;
+
+  /// Messaggio visualizzato nel widget della schermata Home quando non è ancora stato configurato un budget
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun budget impostato'**
+  String get homeWidgetEmptyBudget;
+
+  /// Messaggio visualizzato nel widget della schermata Home quando non sono presenti spese ricorrenti
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna spesa attiva'**
+  String get homeWidgetEmptyExpenses;
+
+  /// Etichetta delle spese mensili complessive visualizzata nel widget della schermata Home
+  ///
+  /// In it, this message translates to:
+  /// **'Spese mensili'**
+  String get homeWidgetExpensesLabel;
+
+  /// Etichetta della sezione con la prossima spesa in arrivo nel widget della schermata Home
+  ///
+  /// In it, this message translates to:
+  /// **'Prossima scadenza'**
+  String get homeWidgetNextDueLabel;
+
+  /// Etichetta principale del saldo residuo disponibile visualizzata nel widget della schermata Home
+  ///
+  /// In it, this message translates to:
+  /// **'Al Netto'**
+  String get homeWidgetRemainingLabel;
+
+  /// Etichetta di stato quando le spese superano la soglia di guardia del budget nel widget della schermata Home
+  ///
+  /// In it, this message translates to:
+  /// **'Vicino al limite'**
+  String get homeWidgetStatusNearLimit;
+
+  /// Etichetta di stato quando il budget non è impostato nel widget della schermata Home
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun budget'**
+  String get homeWidgetStatusNoBudget;
+
+  /// Etichetta di stato quando le spese eccedono il budget mensile nel widget della schermata Home
+  ///
+  /// In it, this message translates to:
+  /// **'Budget superato'**
+  String get homeWidgetStatusOverBudget;
+
+  /// Etichetta di stato quando le spese rientrano nel budget nel widget della schermata Home
+  ///
+  /// In it, this message translates to:
+  /// **'Sotto controllo'**
+  String get homeWidgetStatusUnderBudget;
+
   /// Etichetta della destinazione Analisi nella barra di navigazione
   ///
   /// In it, this message translates to:
