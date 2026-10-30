@@ -55,3 +55,32 @@ Future<bool?> showDeleteAccountConfirmationDialog(BuildContext context) {
     ),
   );
 }
+
+/// Shows a confirmation dialog for resetting all local expenses and budgets.
+Future<bool?> showResetLocalDataConfirmationDialog(BuildContext context) {
+  final l10n = context.l10n;
+  final colorScheme = Theme.of(context).colorScheme;
+
+  return showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      shape: AppRadii.shapeXl,
+      title: Text(l10n.profileResetLocalDataDialogTitle),
+      content: Text(l10n.profileResetLocalDataDialogMessage),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(false),
+          child: Text(l10n.commonCancel),
+        ),
+        FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: colorScheme.error,
+            foregroundColor: colorScheme.onError,
+          ),
+          onPressed: () => Navigator.of(dialogContext).pop(true),
+          child: Text(l10n.profileResetLocalDataAction),
+        ),
+      ],
+    ),
+  );
+}

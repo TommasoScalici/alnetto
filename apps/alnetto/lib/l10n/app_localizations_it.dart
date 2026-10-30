@@ -1184,6 +1184,17 @@ class AppLocalizationsIt extends AppLocalizations {
   String get profileLinkGoogle => 'Collega account Google';
 
   @override
+  String profileLocalExpensesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count spese in locale',
+      one: '1 spesa in locale',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get profileLocalStorageSubtitle => 'Dati salvati in locale su questo dispositivo';
 
   @override
@@ -1191,6 +1202,26 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get profileRateApp => 'Valuta sul Play Store';
+
+  @override
+  String get profileResetLocalData => 'Azzera dati locali';
+
+  @override
+  String get profileResetLocalDataAction => 'Azzera dati';
+
+  @override
+  String get profileResetLocalDataDialogMessage =>
+      'Verranno eliminate definitivamente tutte le spese registrate, i budget e le categorie personalizzate da questo dispositivo. Questa azione non può essere annullata.';
+
+  @override
+  String get profileResetLocalDataDialogTitle => 'Azzerare tutti i dati locali?';
+
+  @override
+  String get profileResetLocalDataSubtitle =>
+      'Cancella tutte le spese e i budget memorizzati sul dispositivo';
+
+  @override
+  String get profileResetLocalDataSuccessSnackbar => 'Tutti i dati locali sono stati azzerati.';
 
   @override
   String get profileSectionAccount => 'GESTIONE ACCOUNT';
@@ -1250,10 +1281,36 @@ class AppLocalizationsIt extends AppLocalizations {
   String get profileSyncError => 'Sincronizzazione non riuscita';
 
   @override
+  String get profileSyncErrorSubtitle => 'Tocca per riprovare';
+
+  @override
   String get profileSyncInProgress => 'Sincronizzazione in corso...';
 
   @override
   String get profileSyncOfflinePending => 'Offline • Modifiche salvate in locale';
+
+  @override
+  String get profileSyncOfflinePendingSubtitle => 'Modifiche salvate in locale';
+
+  @override
+  String get profileSyncRequiresGoogleAndPro =>
+      'La sincronizzazione Cloud richiede un account Google e AlNetto PRO.';
+
+  @override
+  String get profileSyncRequiresPro =>
+      'La sincronizzazione Cloud multi-dispositivo è riservata ad AlNetto PRO.';
+
+  @override
+  String get profileSyncStatusActive => 'Sincronizzazione attiva';
+
+  @override
+  String get profileSyncStatusDisabled => 'Sincronizzazione disattivata';
+
+  @override
+  String get profileSyncStatusError => 'Errore sincronizzazione';
+
+  @override
+  String get profileSyncStatusOffline => 'Offline';
 
   @override
   String get profileSyncToggle => 'Sincronizzazione Cloud';
@@ -1261,6 +1318,17 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get profileSyncToggleSubtitle =>
       'Salva e proteggi i tuoi dati su Google Cloud senza alcun rischio di perdita';
+
+  @override
+  String profileSyncedExpensesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count spese sincronizzate',
+      one: '1 spesa sincronizzata',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get profileTermsAndPrivacy => 'Termini di servizio e Privacy Policy';
@@ -1292,9 +1360,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get profileTopBarThemeTooltip => 'Cambia tema (Chiaro/Scuro)';
-
-  @override
-  String get settingsAccountGoogleSyncAction => 'Collega Account Google';
 
   @override
   String get settingsAccountGoogleSyncTooltip =>

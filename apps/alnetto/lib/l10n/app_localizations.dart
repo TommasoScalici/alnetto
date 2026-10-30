@@ -2031,6 +2031,12 @@ abstract class AppLocalizations {
   /// **'Collega account Google'**
   String get profileLinkGoogle;
 
+  /// Conteggio spese memorizzate in locale sul dispositivo
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 spesa in locale} other{{count} spese in locale}}'**
+  String profileLocalExpensesCount(int count);
+
   /// Sottotitolo per utente guest che conferma il salvataggio locale dei dati
   ///
   /// In it, this message translates to:
@@ -2048,6 +2054,42 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Valuta sul Play Store'**
   String get profileRateApp;
+
+  /// Azione distruttiva per cancellare tutte le spese e i dati locali del dispositivo
+  ///
+  /// In it, this message translates to:
+  /// **'Azzera dati locali'**
+  String get profileResetLocalData;
+
+  /// Pulsante di conferma per azzerare i dati locali
+  ///
+  /// In it, this message translates to:
+  /// **'Azzera dati'**
+  String get profileResetLocalDataAction;
+
+  /// Messaggio informativo nel dialogo di conferma dell'azzeramento dati
+  ///
+  /// In it, this message translates to:
+  /// **'Verranno eliminate definitivamente tutte le spese registrate, i budget e le categorie personalizzate da questo dispositivo. Questa azione non può essere annullata.'**
+  String get profileResetLocalDataDialogMessage;
+
+  /// Titolo del dialogo di conferma per l'azzeramento dei dati locali
+  ///
+  /// In it, this message translates to:
+  /// **'Azzerare tutti i dati locali?'**
+  String get profileResetLocalDataDialogTitle;
+
+  /// Sottotitolo descrittivo per l'azzeramento dei dati locali
+  ///
+  /// In it, this message translates to:
+  /// **'Cancella tutte le spese e i budget memorizzati sul dispositivo'**
+  String get profileResetLocalDataSubtitle;
+
+  /// Notifica mostrata dopo l'azzeramento dei dati locali
+  ///
+  /// In it, this message translates to:
+  /// **'Tutti i dati locali sono stati azzerati.'**
+  String get profileResetLocalDataSuccessSnackbar;
 
   /// Intestazione della sezione gestione account nel bottom sheet del profilo
   ///
@@ -2127,6 +2169,12 @@ abstract class AppLocalizations {
   /// **'Sincronizzazione non riuscita'**
   String get profileSyncError;
 
+  /// Sottotitolo per invitare a riprovare la sincronizzazione
+  ///
+  /// In it, this message translates to:
+  /// **'Tocca per riprovare'**
+  String get profileSyncErrorSubtitle;
+
   /// Testo mostrato mentre la sincronizzazione con il Cloud è attiva
   ///
   /// In it, this message translates to:
@@ -2139,6 +2187,48 @@ abstract class AppLocalizations {
   /// **'Offline • Modifiche salvate in locale'**
   String get profileSyncOfflinePending;
 
+  /// Sottotitolo che rassicura che le modifiche sono state memorizzate in locale
+  ///
+  /// In it, this message translates to:
+  /// **'Modifiche salvate in locale'**
+  String get profileSyncOfflinePendingSubtitle;
+
+  /// Notifica mostrata quando un ospite tenta di attivare la sincronizzazione
+  ///
+  /// In it, this message translates to:
+  /// **'La sincronizzazione Cloud richiede un account Google e AlNetto PRO.'**
+  String get profileSyncRequiresGoogleAndPro;
+
+  /// Notifica mostrata quando un utente free tenta di attivare la sincronizzazione
+  ///
+  /// In it, this message translates to:
+  /// **'La sincronizzazione Cloud multi-dispositivo è riservata ad AlNetto PRO.'**
+  String get profileSyncRequiresPro;
+
+  /// Titolo di stato per la sincronizzazione cloud attiva
+  ///
+  /// In it, this message translates to:
+  /// **'Sincronizzazione attiva'**
+  String get profileSyncStatusActive;
+
+  /// Titolo di stato per la sincronizzazione cloud disattivata
+  ///
+  /// In it, this message translates to:
+  /// **'Sincronizzazione disattivata'**
+  String get profileSyncStatusDisabled;
+
+  /// Titolo di stato quando si verifica un errore durante la sincronizzazione
+  ///
+  /// In it, this message translates to:
+  /// **'Errore sincronizzazione'**
+  String get profileSyncStatusError;
+
+  /// Titolo di stato quando il dispositivo non è connesso alla rete
+  ///
+  /// In it, this message translates to:
+  /// **'Offline'**
+  String get profileSyncStatusOffline;
+
   /// Titolo dello switch per abilitare o disabilitare il Cloud Sync
   ///
   /// In it, this message translates to:
@@ -2150,6 +2240,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Salva e proteggi i tuoi dati su Google Cloud senza alcun rischio di perdita'**
   String get profileSyncToggleSubtitle;
+
+  /// Conteggio spese sincronizzate su cloud
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 spesa sincronizzata} other{{count} spese sincronizzate}}'**
+  String profileSyncedExpensesCount(int count);
 
   /// Voce di menu per consultare i termini di servizio e informativa sulla privacy
   ///
@@ -2210,12 +2306,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Cambia tema (Chiaro/Scuro)'**
   String get profileTopBarThemeTooltip;
-
-  /// Pulsante per collegare l'account Google e sincronizzare i dati su cloud
-  ///
-  /// In it, this message translates to:
-  /// **'Collega Account Google'**
-  String get settingsAccountGoogleSyncAction;
 
   /// Messaggio informativo sul pulsante di sincronizzazione Google in arrivo
   ///

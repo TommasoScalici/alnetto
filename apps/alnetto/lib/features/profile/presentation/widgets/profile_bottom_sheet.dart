@@ -1,5 +1,6 @@
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/features/profile/application/profile_controller.dart';
+import 'package:alnetto/features/profile/presentation/widgets/profile_account_section.dart';
 import 'package:alnetto/features/profile/presentation/widgets/profile_dialogs.dart';
 import 'package:alnetto/features/profile/presentation/widgets/profile_hero_card.dart';
 import 'package:alnetto/features/profile/presentation/widgets/profile_menu_section.dart';
@@ -41,15 +42,6 @@ class ProfileBottomSheet extends ConsumerWidget {
       builder: (context, scrollController) {
         return Column(
           children: [
-            const SizedBox(height: AppSpacing.sm),
-            Container(
-              width: 36,
-              height: 4,
-              decoration: BoxDecoration(
-                color: colorScheme.outlineVariant,
-                borderRadius: AppRadii.brFull,
-              ),
-            ),
             Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.lg,
@@ -154,29 +146,12 @@ class ProfileBottomSheet extends ConsumerWidget {
                       ],
                     ),
                     const SizedBox(height: AppSpacing.lg),
-                    ProfileMenuSection(
-                      title: l10n.profileSectionAccount,
-                      items: [
-                        if (state.isGuest)
-                          ProfileMenuItem(
-                            title: l10n.profileLinkGoogle,
-                            icon: Icons.account_circle_outlined,
-                            onTap: () => _handleLinkGoogle(context, ref),
-                          )
-                        else
-                          ProfileMenuItem(
-                            title: l10n.profileSignOut,
-                            icon: Icons.logout_rounded,
-                            subtitle: l10n.profileSignOutSubtitle,
-                            onTap: () => _handleSignOut(context, ref),
-                          ),
-                        ProfileMenuItem(
-                          title: l10n.profileDeleteAccount,
-                          icon: Icons.delete_forever_rounded,
-                          isDestructive: true,
-                          onTap: () => _handleDeleteAccount(context, ref),
-                        ),
-                      ],
+                    ProfileAccountSection(
+                      state: state,
+                      onLinkGoogle: () => _handleLinkGoogle(context, ref),
+                      onResetLocalData: () => _handleResetLocalData(context, ref),
+                      onSignOut: () => _handleSignOut(context, ref),
+                      onDeleteAccount: () => _handleDeleteAccount(context, ref),
                     ),
                   ],
                 ),
@@ -191,19 +166,59 @@ class ProfileBottomSheet extends ConsumerWidget {
   }
 
   Future<void> _handleToggleSync(BuildContext context, WidgetRef ref) async {
+    final currentState = ref.read(profileControllerProvider).asData?.value;
+    if (currentState == null) return;
+
+    if (currentState.isGuest) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(context.l10n.profileSyncRequiresGoogleAndPro),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+
+    if (!currentState.profile.tier.isPro) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(context.l10n.profileSyncRequiresPro),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+
     final notifier = ref.read(profileControllerProvider.notifier);
     await notifier.toggleCloudSync();
     if (!context.mounted) return;
-    final currentState = ref.read(profileControllerProvider).asData?.value;
-    final msg = currentState?.isCloudSyncEnabled ?? false
+    final updatedState = ref.read(profileControllerProvider).asData?.value;
+    final msg = updatedState?.isCloudSyncEnabled ?? false
         ? context.l10n.profileSyncEnabledSnackbar
         : context.l10n.profileSyncDisabledSnackbar;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(msg), behavior: SnackBarBehavior.floating));
   }
 
   Future<void> _handleLinkGoogle(BuildContext context, WidgetRef ref) async {
     final notifier = ref.read(profileControllerProvider.notifier);
     await notifier.signInAndLinkGoogleAccount();
+  }
+
+  Future<void> _handleResetLocalData(BuildContext context, WidgetRef ref) async {
+    final confirmed = await showResetLocalDataConfirmationDialog(context);
+    if (confirmed == true && context.mounted) {
+      Navigator.of(context).pop();
+      await ref.read(profileControllerProvider.notifier).clearLocalData();
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(context.l10n.profileResetLocalDataSuccessSnackbar),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    }
   }
 
   Future<void> _handleSignOut(BuildContext context, WidgetRef ref) async {

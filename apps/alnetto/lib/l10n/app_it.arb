@@ -1634,6 +1634,16 @@
   "@profileLinkGoogle": {
     "description": "Pulsante per collegare un account Google alla sessione ospite"
   },
+  "profileLocalExpensesCount": "{count, plural, =1{1 spesa in locale} other{{count} spese in locale}}",
+  "@profileLocalExpensesCount": {
+    "description": "Conteggio spese memorizzate in locale sul dispositivo",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
   "profileLocalStorageSubtitle": "Dati salvati in locale su questo dispositivo",
   "@profileLocalStorageSubtitle": {
     "description": "Sottotitolo per utente guest che conferma il salvataggio locale dei dati"
@@ -1645,6 +1655,30 @@
   "profileRateApp": "Valuta sul Play Store",
   "@profileRateApp": {
     "description": "Voce di menu per recensire e votare l'applicazione su Google Play Store"
+  },
+  "profileResetLocalData": "Azzera dati locali",
+  "@profileResetLocalData": {
+    "description": "Azione distruttiva per cancellare tutte le spese e i dati locali del dispositivo"
+  },
+  "profileResetLocalDataAction": "Azzera dati",
+  "@profileResetLocalDataAction": {
+    "description": "Pulsante di conferma per azzerare i dati locali"
+  },
+  "profileResetLocalDataDialogMessage": "Verranno eliminate definitivamente tutte le spese registrate, i budget e le categorie personalizzate da questo dispositivo. Questa azione non può essere annullata.",
+  "@profileResetLocalDataDialogMessage": {
+    "description": "Messaggio informativo nel dialogo di conferma dell'azzeramento dati"
+  },
+  "profileResetLocalDataDialogTitle": "Azzerare tutti i dati locali?",
+  "@profileResetLocalDataDialogTitle": {
+    "description": "Titolo del dialogo di conferma per l'azzeramento dei dati locali"
+  },
+  "profileResetLocalDataSubtitle": "Cancella tutte le spese e i budget memorizzati sul dispositivo",
+  "@profileResetLocalDataSubtitle": {
+    "description": "Sottotitolo descrittivo per l'azzeramento dei dati locali"
+  },
+  "profileResetLocalDataSuccessSnackbar": "Tutti i dati locali sono stati azzerati.",
+  "@profileResetLocalDataSuccessSnackbar": {
+    "description": "Notifica mostrata dopo l'azzeramento dei dati locali"
   },
   "profileSectionAccount": "GESTIONE ACCOUNT",
   "@profileSectionAccount": {
@@ -1710,6 +1744,10 @@
   "@profileSyncError": {
     "description": "Testo nel banner del profilo quando la sincronizzazione fallisce per un errore non di rete"
   },
+  "profileSyncErrorSubtitle": "Tocca per riprovare",
+  "@profileSyncErrorSubtitle": {
+    "description": "Sottotitolo per invitare a riprovare la sincronizzazione"
+  },
   "profileSyncInProgress": "Sincronizzazione in corso...",
   "@profileSyncInProgress": {
     "description": "Testo mostrato mentre la sincronizzazione con il Cloud è attiva"
@@ -1718,6 +1756,34 @@
   "@profileSyncOfflinePending": {
     "description": "Testo nel banner del profilo quando il dispositivo è offline con modifiche salvate in locale in attesa di connessione"
   },
+  "profileSyncOfflinePendingSubtitle": "Modifiche salvate in locale",
+  "@profileSyncOfflinePendingSubtitle": {
+    "description": "Sottotitolo che rassicura che le modifiche sono state memorizzate in locale"
+  },
+  "profileSyncRequiresGoogleAndPro": "La sincronizzazione Cloud richiede un account Google e AlNetto PRO.",
+  "@profileSyncRequiresGoogleAndPro": {
+    "description": "Notifica mostrata quando un ospite tenta di attivare la sincronizzazione"
+  },
+  "profileSyncRequiresPro": "La sincronizzazione Cloud multi-dispositivo è riservata ad AlNetto PRO.",
+  "@profileSyncRequiresPro": {
+    "description": "Notifica mostrata quando un utente free tenta di attivare la sincronizzazione"
+  },
+  "profileSyncStatusActive": "Sincronizzazione attiva",
+  "@profileSyncStatusActive": {
+    "description": "Titolo di stato per la sincronizzazione cloud attiva"
+  },
+  "profileSyncStatusDisabled": "Sincronizzazione disattivata",
+  "@profileSyncStatusDisabled": {
+    "description": "Titolo di stato per la sincronizzazione cloud disattivata"
+  },
+  "profileSyncStatusError": "Errore sincronizzazione",
+  "@profileSyncStatusError": {
+    "description": "Titolo di stato quando si verifica un errore durante la sincronizzazione"
+  },
+  "profileSyncStatusOffline": "Offline",
+  "@profileSyncStatusOffline": {
+    "description": "Titolo di stato quando il dispositivo non è connesso alla rete"
+  },
   "profileSyncToggle": "Sincronizzazione Cloud",
   "@profileSyncToggle": {
     "description": "Titolo dello switch per abilitare o disabilitare il Cloud Sync"
@@ -1725,6 +1791,16 @@
   "profileSyncToggleSubtitle": "Salva e proteggi i tuoi dati su Google Cloud senza alcun rischio di perdita",
   "@profileSyncToggleSubtitle": {
     "description": "Descrizione rassicurante dello switch di sincronizzazione Cloud"
+  },
+  "profileSyncedExpensesCount": "{count, plural, =1{1 spesa sincronizzata} other{{count} spese sincronizzate}}",
+  "@profileSyncedExpensesCount": {
+    "description": "Conteggio spese sincronizzate su cloud",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
   },
   "profileTermsAndPrivacy": "Termini di servizio e Privacy Policy",
   "@profileTermsAndPrivacy": {
@@ -1765,10 +1841,6 @@
   "profileTopBarThemeTooltip": "Cambia tema (Chiaro/Scuro)",
   "@profileTopBarThemeTooltip": {
     "description": "Tooltip per l'icona del tema nell'App Bar"
-  },
-  "settingsAccountGoogleSyncAction": "Collega Account Google",
-  "@settingsAccountGoogleSyncAction": {
-    "description": "Pulsante per collegare l'account Google e sincronizzare i dati su cloud"
   },
   "settingsAccountGoogleSyncTooltip": "La sincronizzazione cloud sarà disponibile nei prossimi aggiornamenti.",
   "@settingsAccountGoogleSyncTooltip": {

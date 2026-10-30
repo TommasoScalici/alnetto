@@ -39,7 +39,9 @@ class WelcomeScreen extends ConsumerWidget {
                 onGuestSignIn:
                     onGuestSignIn ??
                     () => ref.read(authControllerProvider.notifier).signInAsGuest(),
-                onGoogleSignIn: onGoogleSignIn,
+                onGoogleSignIn:
+                    onGoogleSignIn ??
+                    () => ref.read(authControllerProvider.notifier).signInWithGoogle(),
               ),
               const SizedBox(height: AppSpacing.xl),
               const WelcomeFooter(),

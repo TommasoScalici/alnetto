@@ -49,17 +49,6 @@ class DataExportBottomSheet extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Center(
-            child: Container(
-              width: 36,
-              height: 4,
-              decoration: BoxDecoration(
-                color: colorScheme.outlineVariant,
-                borderRadius: AppRadii.brFull,
-              ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
           Text(
             l10n.dataExportTitle,
             style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),

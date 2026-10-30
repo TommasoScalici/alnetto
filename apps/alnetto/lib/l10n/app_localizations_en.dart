@@ -1179,6 +1179,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileLinkGoogle => 'Link Google Account';
 
   @override
+  String profileLocalExpensesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count local expenses',
+      one: '1 local expense',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get profileLocalStorageSubtitle => 'Data stored locally on this device';
 
   @override
@@ -1186,6 +1197,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileRateApp => 'Rate on Google Play';
+
+  @override
+  String get profileResetLocalData => 'Reset local data';
+
+  @override
+  String get profileResetLocalDataAction => 'Reset data';
+
+  @override
+  String get profileResetLocalDataDialogMessage =>
+      'All recorded expenses, budgets, and custom categories will be permanently deleted from this device. This action cannot be undone.';
+
+  @override
+  String get profileResetLocalDataDialogTitle => 'Reset all local data?';
+
+  @override
+  String get profileResetLocalDataSubtitle =>
+      'Clear all expenses and budgets stored on this device';
+
+  @override
+  String get profileResetLocalDataSuccessSnackbar => 'All local data has been reset.';
 
   @override
   String get profileSectionAccount => 'ACCOUNT MANAGEMENT';
@@ -1244,10 +1275,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileSyncError => 'Sync failed';
 
   @override
+  String get profileSyncErrorSubtitle => 'Tap to retry';
+
+  @override
   String get profileSyncInProgress => 'Sync in progress...';
 
   @override
   String get profileSyncOfflinePending => 'Offline • Changes saved locally';
+
+  @override
+  String get profileSyncOfflinePendingSubtitle => 'Changes saved locally';
+
+  @override
+  String get profileSyncRequiresGoogleAndPro =>
+      'Cloud sync requires a Google account and AlNetto PRO.';
+
+  @override
+  String get profileSyncRequiresPro =>
+      'Multi-device Cloud sync is a feature reserved for AlNetto PRO.';
+
+  @override
+  String get profileSyncStatusActive => 'Sync active';
+
+  @override
+  String get profileSyncStatusDisabled => 'Sync disabled';
+
+  @override
+  String get profileSyncStatusError => 'Sync error';
+
+  @override
+  String get profileSyncStatusOffline => 'Offline';
 
   @override
   String get profileSyncToggle => 'Cloud Sync';
@@ -1255,6 +1312,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get profileSyncToggleSubtitle =>
       'Safely back up your expenses to Google Cloud with zero risk of data loss';
+
+  @override
+  String profileSyncedExpensesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count expenses synced',
+      one: '1 expense synced',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get profileTermsAndPrivacy => 'Terms of Service & Privacy Policy';
@@ -1285,9 +1353,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileTopBarThemeTooltip => 'Toggle theme (Light/Dark)';
-
-  @override
-  String get settingsAccountGoogleSyncAction => 'Link Google Account';
 
   @override
   String get settingsAccountGoogleSyncTooltip =>
