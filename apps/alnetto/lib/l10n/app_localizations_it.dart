@@ -1094,6 +1094,39 @@ class AppLocalizationsIt extends AppLocalizations {
   String get homeOpenShowcaseButton => 'Esplora Design System';
 
   @override
+  String get homeWidgetAddExpenseTooltip => 'Aggiungi spesa';
+
+  @override
+  String get homeWidgetBudgetLabel => 'Budget mensile';
+
+  @override
+  String get homeWidgetEmptyBudget => 'Nessun budget impostato';
+
+  @override
+  String get homeWidgetEmptyExpenses => 'Nessuna spesa attiva';
+
+  @override
+  String get homeWidgetExpensesLabel => 'Spese mensili';
+
+  @override
+  String get homeWidgetNextDueLabel => 'Prossima scadenza';
+
+  @override
+  String get homeWidgetRemainingLabel => 'Al Netto';
+
+  @override
+  String get homeWidgetStatusNearLimit => 'Vicino al limite';
+
+  @override
+  String get homeWidgetStatusNoBudget => 'Nessun budget';
+
+  @override
+  String get homeWidgetStatusOverBudget => 'Budget superato';
+
+  @override
+  String get homeWidgetStatusUnderBudget => 'Sotto controllo';
+
+  @override
   String get navAnalytics => 'Analisi';
 
   @override

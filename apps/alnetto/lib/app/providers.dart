@@ -1,5 +1,6 @@
 import 'package:alnetto/features/expenses/infrastructure/cascading_smart_categorizer.dart';
 import 'package:alnetto/features/expenses/infrastructure/gemini_smart_categorizer.dart';
+import 'package:alnetto/features/home_widget/data/home_widget_service.dart';
 import 'package:alnetto/features/profile/infrastructure/network_connectivity_service.dart';
 import 'package:alnetto/features/settings/infrastructure/notification_service.dart';
 import 'package:alnetto_data/alnetto_data.dart';
@@ -91,4 +92,10 @@ NotificationService notificationService(Ref ref) {
 @Riverpod(keepAlive: true)
 NetworkConnectivityService networkConnectivityService(Ref ref) {
   return ConnectivityPlusNetworkService();
+}
+
+/// Provider exposing the [HomeWidgetService] adapter for native Android Home Screen widgets.
+@Riverpod(keepAlive: true)
+HomeWidgetService homeWidgetService(Ref ref) {
+  return FlutterHomeWidgetService();
 }

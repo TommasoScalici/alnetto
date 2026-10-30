@@ -1089,6 +1089,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeOpenShowcaseButton => 'Explore Design System';
 
   @override
+  String get homeWidgetAddExpenseTooltip => 'Add expense';
+
+  @override
+  String get homeWidgetBudgetLabel => 'Monthly budget';
+
+  @override
+  String get homeWidgetEmptyBudget => 'No budget set';
+
+  @override
+  String get homeWidgetEmptyExpenses => 'No active expenses';
+
+  @override
+  String get homeWidgetExpensesLabel => 'Monthly expenses';
+
+  @override
+  String get homeWidgetNextDueLabel => 'Next due';
+
+  @override
+  String get homeWidgetRemainingLabel => 'Remaining';
+
+  @override
+  String get homeWidgetStatusNearLimit => 'Near limit';
+
+  @override
+  String get homeWidgetStatusNoBudget => 'No budget';
+
+  @override
+  String get homeWidgetStatusOverBudget => 'Over budget';
+
+  @override
+  String get homeWidgetStatusUnderBudget => 'Under budget';
+
+  @override
   String get navAnalytics => 'Analytics';
 
   @override
