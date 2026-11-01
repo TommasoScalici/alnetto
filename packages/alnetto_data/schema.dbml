@@ -22,6 +22,7 @@ Table categories {
   name text [not null, note: 'Unique trimmed category name (CHECK length > 0)']
   icon_key text [not null, note: 'Identifier mapped to Material 3 or Brand icon in presentation']
   color_key text [not null, note: 'Identifier mapped to semantic color token in design system']
+  is_hidden integer [not null, default: 0, note: 'Boolean flag: 0 (visible) or 1 (hidden). CHECK(is_hidden IN (0,1))']
   created_at text [not null, note: 'ISO-8601 timestamp']
   updated_at text [not null, note: 'ISO-8601 timestamp']
 
@@ -110,6 +111,7 @@ Table user_profiles {
   reminder_hour integer [not null, default: 9, note: 'Hour of day (0..23). CHECK(reminder_hour >= 0 AND reminder_hour <= 23)']
   reminder_minute integer [not null, default: 0, note: 'Minute of hour (0..59). CHECK(reminder_minute >= 0 AND reminder_minute <= 59)']
   base_monthly_income_minor_units integer [null, note: 'Default monthly base salary in minor units. CHECK(base_monthly_income_minor_units IS NULL OR base_monthly_income_minor_units >= 0)']
+  dashboard_display_mode text [not null, default: "'accrual'", note: 'Dashboard view perspective preference: accrual | cashFlow. CHECK(dashboard_display_mode IN (\'accrual\', \'cashFlow\'))']
   last_synced_at text [null, note: 'RFC 3339 timestamp of last successful sync']
   created_at text [not null, note: 'ISO-8601 timestamp']
   updated_at text [not null, note: 'ISO-8601 timestamp']

@@ -187,5 +187,11 @@ Il calcolo degli importi addebitati e residui nel mese si adatta deterministicam
 - In modalità **Spalmato**, `debitedThisMonth` cumula l'equivalente mensile delle spese il cui giorno di addebito è già trascorso nel mese.
 - In modalità **Cassa Mese**, `cashDebitedThisMonth` cumula l'esborso reale delle uscite effettivamente già addebitate sul conto alla data di riferimento (`occurrencesDebitedInMonth * amount`), garantendo perfetta corrispondenza tra contabilità e saldo bancario.
 
+### 9.3 Home Screen Widget: Adozione Esclusiva della Prospettiva Spalmato (Accrual)
+A differenza della Dashboard interna all'applicazione — dove l'utente può alternare liberamente tra Spalmato e Cassa Mese tramite il selettore contestuale — l'**Home Screen Widget Android (Jetpack Glance)** adotta intenzionalmente e in modo esclusivo la sola prospettiva **Spalmato / Accrual (`monthlyEquivalent`)**:
+- **Stabilità e Serenità sul Launcher**: Il widget sulla schermata Home dello smartphone ha lo scopo primario di trasmettere serenità e immediatezza cognitiva. Mostrare una cifra che subisce sbalzi improvvisi ed estremi da un mese all'altro (ad esempio da 400 € a 1.200 € per via di una polizza semestrale o del bollo auto concentrati in un dato mese) disorienterebbe l'utente sul launcher del telefono.
+- **Invarianza dello Snapshot Finanziario**: La metrica *Al Netto per te* (`Safe to Spend`) e l'indicatore di impegno del reddito (`SafeToSpendStatus`) sincronizzati in `HomeWidgetSnapshot` riflettono rigorosamente il tenore di spesa fisso normalizzato ($\text{totalMonthly} = \sum \text{monthlyEquivalent}$), garantendo coerenza, prevedibilità e stabilità visiva continua.
+
+
 
 

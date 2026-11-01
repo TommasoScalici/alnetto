@@ -104,12 +104,29 @@ void main() {
       await db.close();
     });
 
-    test('AppDatabase matches dumped schema v4 and satisfies PRAGMA integrity_check', () async {
+    test('migration from v4 to v5 adds is_hidden to categories and dashboard_display_mode to user_profiles', () async {
+      final connection = await verifier.startAt(4);
+      final db = AppDatabase(connection);
+
+      await verifier.migrateAndValidate(db, 5);
+
+      final categoryColumns = await db.customSelect('PRAGMA table_info(categories);').get();
+      final categoryColNames = categoryColumns.map((r) => r.data['name'] as String).toSet();
+      expect(categoryColNames, contains('is_hidden'));
+
+      final profileColumns = await db.customSelect('PRAGMA table_info(user_profiles);').get();
+      final profileColNames = profileColumns.map((r) => r.data['name'] as String).toSet();
+      expect(profileColNames, contains('dashboard_display_mode'));
+
+      await db.close();
+    });
+
+    test('AppDatabase matches dumped schema v5 and satisfies PRAGMA integrity_check', () async {
       final db = AppDatabase(NativeDatabase.memory());
       addTearDown(db.close);
 
-      // Verify that code-defined AppDatabase creates exact schema matching v4 snapshot
-      await verifier.migrateAndValidate(db, 4);
+      // Verify that code-defined AppDatabase creates exact schema matching v5 snapshot
+      await verifier.migrateAndValidate(db, 5);
 
       // Verify PRAGMA foreign_keys = ON
       final fkPragma = await db.customSelect('PRAGMA foreign_keys;').getSingle();
@@ -126,7 +143,7 @@ void main() {
     });
 
     test('GeneratedHelper reports valid schema versions', () {
-      expect(GeneratedHelper.versions, equals([1, 2, 3, 4]));
+      expect(GeneratedHelper.versions, equals([1, 2, 3, 4, 5]));
     });
   });
 }

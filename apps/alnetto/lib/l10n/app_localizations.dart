@@ -297,6 +297,24 @@ abstract class AppLocalizations {
   /// **'Eliminare la categoria?'**
   String get categoriesDeleteDialogTitle;
 
+  /// Badge che indica che un pilastro di sistema è stato disattivato dall'utente
+  ///
+  /// In it, this message translates to:
+  /// **'Disattivato'**
+  String get categoriesHiddenBadge;
+
+  /// Messaggio di dialogo mostrato quando l'utente tenta di disattivare un pilastro con spese attive collegate
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{Questo pilastro non può essere disattivato perché è collegato a 1 spesa attiva. Modifica la spesa o attendi il suo termine prima di disattivare il pilastro.} other{Questo pilastro non può essere disattivato perché è collegato a {count} spese attive. Modifica o elimina le spese prima di disattivare il pilastro.}}'**
+  String categoriesPillarCannotBeHiddenMessage(int count);
+
+  /// Titolo del dialogo informativo quando un pilastro non può essere disattivato
+  ///
+  /// In it, this message translates to:
+  /// **'Pilastro in uso'**
+  String get categoriesPillarCannotBeHiddenTitle;
+
   /// Pulsante di azione per aggiungere una nuova categoria
   ///
   /// In it, this message translates to:
@@ -356,6 +374,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Categoria di sistema predefinita (non modificabile)'**
   String get categoriesSystemImmutableTooltip;
+
+  /// Tooltip per il toggle di attivazione/disattivazione visibilità del pilastro di sistema
+  ///
+  /// In it, this message translates to:
+  /// **'Attiva o disattiva la visibilità di questo pilastro'**
+  String get categoriesToggleVisibilityTooltip;
 
   /// Pulsante per annullare l'editor della categoria
   ///
@@ -1868,6 +1892,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Cerca per titolo o note...'**
   String get expensesSearchPlaceholder;
+
+  /// Messaggio di errore mostrato quando si tenta di disattivare una categoria con spese attive
+  ///
+  /// In it, this message translates to:
+  /// **'Impossibile disattivare la categoria: sono presenti spese attive collegate.'**
+  String get failureCategoryCannotBeHidden;
+
+  /// Messaggio di errore mostrato quando si tenta di disattivare una categoria con spese attive con conteggio
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{Impossibile disattivare la categoria: è presente 1 spesa attiva collegata.} other{Impossibile disattivare la categoria: sono presenti {count} spese attive collegate.}}'**
+  String failureCategoryCannotBeHiddenWithCount(int count);
 
   /// Messaggio di errore mostrato quando si tenta di eliminare una categoria ancora in uso
   ///

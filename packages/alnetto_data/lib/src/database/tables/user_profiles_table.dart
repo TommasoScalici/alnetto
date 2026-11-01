@@ -69,6 +69,13 @@ class UserProfiles extends Table {
         'CHECK(base_monthly_income_minor_units IS NULL OR base_monthly_income_minor_units >= 0)',
       )();
 
+  /// Dashboard view perspective preference: accrual | cashFlow.
+  TextColumn get dashboardDisplayMode => text()
+      .named('dashboard_display_mode')
+      .customConstraint(
+        "NOT NULL DEFAULT 'accrual' CHECK(dashboard_display_mode IN ('accrual', 'cashFlow'))",
+      )();
+
   /// RFC 3339 timestamp of last successful sync.
   TextColumn get lastSyncedAt => text().named('last_synced_at').nullable()();
 

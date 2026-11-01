@@ -20,7 +20,7 @@ class ExpenseFormController extends _$ExpenseFormController {
     final budgetRepo = ref.watch(budgetRepositoryProvider);
     final clock = ref.watch(clockProvider);
 
-    final categories = await categoryRepo.getCategories();
+    final categories = await categoryRepo.getCategories(includeHidden: false);
 
     if (expenseId != null) {
       final expense = await expenseRepo.getExpenseById(ExpenseId(expenseId));
@@ -278,7 +278,7 @@ class ExpenseFormController extends _$ExpenseFormController {
     final category = Category(id: id, name: name.trim(), iconKey: iconKey, colorKey: colorKey);
 
     await repo.saveCategory(category);
-    final updatedCategories = await repo.getCategories();
+    final updatedCategories = await repo.getCategories(includeHidden: false);
 
     if (current != null) {
       final updatedSecondary = Set<CategoryId>.from(current.secondaryCategoryIds)..add(id);

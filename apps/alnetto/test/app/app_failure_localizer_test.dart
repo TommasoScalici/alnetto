@@ -155,6 +155,51 @@ void main() {
       );
     });
 
+    test('localizes CategoryCannotBeHiddenFailure without count', () {
+      const failure = CategoryCannotBeHiddenFailure(categoryId: 'cat-housing');
+
+      expect(
+        l10nIt.localizeFailure(failure),
+        equals('Impossibile disattivare la categoria: sono presenti spese attive collegate.'),
+      );
+      expect(
+        l10nEn.localizeFailure(failure),
+        equals('Cannot disable category: active expenses are linked to it.'),
+      );
+    });
+
+    test('localizes CategoryCannotBeHiddenFailure with single count (singular ICU plural)', () {
+      const failure = CategoryCannotBeHiddenFailure(
+        categoryId: 'cat-housing',
+        activeExpenseCount: 1,
+      );
+
+      expect(
+        l10nIt.localizeFailure(failure),
+        equals('Impossibile disattivare la categoria: è presente 1 spesa attiva collegata.'),
+      );
+      expect(
+        l10nEn.localizeFailure(failure),
+        equals('Cannot disable category: 1 active expense is linked to it.'),
+      );
+    });
+
+    test('localizes CategoryCannotBeHiddenFailure with multiple count (plural ICU plural)', () {
+      const failure = CategoryCannotBeHiddenFailure(
+        categoryId: 'cat-housing',
+        activeExpenseCount: 3,
+      );
+
+      expect(
+        l10nIt.localizeFailure(failure),
+        equals('Impossibile disattivare la categoria: sono presenti 3 spese attive collegate.'),
+      );
+      expect(
+        l10nEn.localizeFailure(failure),
+        equals('Cannot disable category: 3 active expenses are linked to it.'),
+      );
+    });
+
     test('localizes SystemCategoryImmutableFailure', () {
       const failure = SystemCategoryImmutableFailure(categoryId: 'cat-subscriptions');
 

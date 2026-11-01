@@ -22,7 +22,7 @@ class AppDatabase extends _$AppDatabase {
   factory inMemory() => AppDatabase(NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -44,6 +44,10 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(schema.userProfiles, schema.userProfiles.baseMonthlyIncomeMinorUnits);
         await m.createTable(schema.monthlyIncomeOverrides);
         await m.createIndex(schema.uniqIncomeOverrideYearMonth);
+      },
+      from4To5: (m, schema) async {
+        await m.addColumn(schema.categories, schema.categories.isHidden);
+        await m.addColumn(schema.userProfiles, schema.userProfiles.dashboardDisplayMode);
       },
     ),
     beforeOpen: (details) async {

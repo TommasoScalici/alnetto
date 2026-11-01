@@ -99,9 +99,14 @@ Widget previewSettingsNoBudget(BuildContext context, PreviewVariant variant) {
 /// Categories management screen populated with standard categories.
 @AlNettoPreview(name: 'Categories — Populated List', group: 'Settings')
 Widget previewCategoriesPopulated(BuildContext context, PreviewVariant variant) {
+  final categoriesWithDisabledPillar = [
+    for (final c in kFixtureCategories)
+      if (c.id == kFixtureCategoryCareHidden.id) kFixtureCategoryCareHidden else c,
+  ];
+
   final state = SettingsState(
     currentBudget: kFixtureBudgetNormal,
-    categories: kFixtureCategories,
+    categories: categoriesWithDisabledPillar,
     themeMode: ThemeMode.system,
   );
 

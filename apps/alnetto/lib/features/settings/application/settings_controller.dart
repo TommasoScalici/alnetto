@@ -130,6 +130,19 @@ class SettingsController extends _$SettingsController {
     await categoryRepo.deleteCategory(id);
   }
 
+  /// Toggles visibility for a category (hide/unhide).
+  ///
+  /// Throws [AppFailureException] wrapping [CategoryCannotBeHiddenFailure] if
+  /// attempting to hide a category that is referenced by active expenses.
+  Future<void> toggleCategoryHidden(Category category) async {
+    final categoryRepo = ref.read(categoryRepositoryProvider);
+    if (category.isHidden) {
+      await categoryRepo.unhideCategory(category.id);
+    } else {
+      await categoryRepo.hideCategory(category.id);
+    }
+  }
+
   /// Changes the active theme mode.
   Future<void> setThemeMode(ThemeMode mode) async {
     await ref.read(appThemeModeControllerProvider.notifier).setThemeMode(mode);

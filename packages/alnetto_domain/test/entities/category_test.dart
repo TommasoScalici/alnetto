@@ -113,7 +113,7 @@ void main() {
         expect(
           a.toString(),
           equals(
-            'Category(id: CategoryId(cat-housing), name: Housing, iconKey: home, colorKey: emerald)',
+            'Category(id: CategoryId(cat-housing), name: Housing, iconKey: home, colorKey: emerald, isHidden: false)',
           ),
         );
       });

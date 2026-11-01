@@ -13,12 +13,15 @@ final class DriftCategoryRepository implements CategoryRepository {
   final Clock _clock;
 
   @override
-  Stream<List<Category>> watchCategories() {
+  Stream<List<Category>> watchCategories({bool includeHidden = true}) {
     final query = _db.select(_db.categories)
       ..orderBy([
         (tbl) => OrderingTerm(expression: tbl.name.collate(Collate.noCase)),
         (tbl) => OrderingTerm(expression: tbl.id),
       ]);
+    if (!includeHidden) {
+      query.where((tbl) => tbl.isHidden.equals(false));
+    }
 
     return query
         .watch()
@@ -27,7 +30,7 @@ final class DriftCategoryRepository implements CategoryRepository {
   }
 
   @override
-  Future<List<Category>> getCategories() {
+  Future<List<Category>> getCategories({bool includeHidden = true}) {
     return runGuarded(
       operation: 'getCategories',
       action: () async {
@@ -36,6 +39,9 @@ final class DriftCategoryRepository implements CategoryRepository {
             (tbl) => OrderingTerm(expression: tbl.name.collate(Collate.noCase)),
             (tbl) => OrderingTerm(expression: tbl.id),
           ]);
+        if (!includeHidden) {
+          query.where((tbl) => tbl.isHidden.equals(false));
+        }
         final rows = await query.get();
         return rows.map(CategoryMapper.toDomain).toList(growable: false);
       },
@@ -113,6 +119,56 @@ final class DriftCategoryRepository implements CategoryRepository {
         }
 
         await (_db.delete(_db.categories)..where((tbl) => tbl.id.equals(id.value))).go();
+      },
+    );
+  }
+
+  @override
+  Future<void> hideCategory(CategoryId id) {
+    return runGuarded(
+      operation: 'hideCategory',
+      action: () async {
+        final now = _clock.now();
+        final nowIso = DateMapper.toDateString(now);
+
+        final countExpr = _db.expenses.id.count(distinct: true);
+        final query = _db.selectOnly(_db.expenseCategories)
+          ..addColumns([countExpr])
+          ..join([
+            innerJoin(_db.expenses, _db.expenses.id.equalsExp(_db.expenseCategories.expenseId)),
+          ])
+          ..where(
+            _db.expenseCategories.categoryId.equals(id.value) &
+                _db.expenses.isPaused.equals(0) &
+                _db.expenses.startDate.isSmallerOrEqualValue(nowIso) &
+                (_db.expenses.endDate.isNull() | _db.expenses.endDate.isBiggerOrEqualValue(nowIso)),
+          );
+
+        final activeCount = await query.map((row) => row.read(countExpr)).getSingle();
+        if (activeCount != null && activeCount > 0) {
+          throw AppFailureException(
+            CategoryCannotBeHiddenFailure(categoryId: id.value, activeExpenseCount: activeCount),
+          );
+        }
+
+        final updateTimestamp = DateMapper.toTimestampString(now);
+        await (_db.update(_db.categories)..where((tbl) => tbl.id.equals(id.value))).write(
+          db.CategoriesCompanion(isHidden: const Value(true), updatedAt: Value(updateTimestamp)),
+        );
+      },
+    );
+  }
+
+  @override
+  Future<void> unhideCategory(CategoryId id) {
+    return runGuarded(
+      operation: 'unhideCategory',
+      action: () async {
+        final now = _clock.now();
+        final updateTimestamp = DateMapper.toTimestampString(now);
+        await (_db.update(_db.categories)..where((tbl) => tbl.id.equals(id.value))).write(
+          db.CategoriesCompanion(isHidden: const Value(false), updatedAt: Value(updateTimestamp)),
+        );
       },
     );
   }

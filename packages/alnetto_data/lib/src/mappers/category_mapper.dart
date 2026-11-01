@@ -13,6 +13,7 @@ abstract final class CategoryMapper {
       name: Value(category.name),
       iconKey: Value(category.iconKey),
       colorKey: Value(category.colorKey),
+      isHidden: Value(category.isHidden),
       createdAt: Value(timestamp),
       updatedAt: Value(timestamp),
     );
@@ -30,6 +31,7 @@ abstract final class CategoryMapper {
       name: Value(category.name),
       iconKey: Value(category.iconKey),
       colorKey: Value(category.colorKey),
+      isHidden: Value(category.isHidden),
       createdAt: existingCreatedAt != null ? Value(existingCreatedAt) : const Value.absent(),
       updatedAt: Value(updateTimestamp),
     );
@@ -46,6 +48,7 @@ abstract final class CategoryMapper {
         name: row.name,
         iconKey: row.iconKey,
         colorKey: row.colorKey,
+        isHidden: row.isHidden,
       );
       // ignore: avoid_catching_errors, Domain constructors throw ArgumentError on invariant violations.
     } on ArgumentError catch (e) {

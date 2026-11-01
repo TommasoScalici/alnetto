@@ -20,13 +20,16 @@ String? resolveCategorySubtitle(AppLocalizations l10n, String categoryId) {
   };
 }
 
-/// Read-only tile displaying an immutable system pillar category with description.
+/// Tile displaying a system pillar category with description and optional visibility toggle.
 class SystemCategoryTile extends StatelessWidget {
   /// Creates a [SystemCategoryTile].
-  const SystemCategoryTile({required this.category, super.key});
+  const SystemCategoryTile({required this.category, this.onToggleVisibility, super.key});
 
   /// The immutable system category.
   final Category category;
+
+  /// Optional callback invoked when the user toggles pillar visibility.
+  final ValueChanged<bool>? onToggleVisibility;
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +45,9 @@ class SystemCategoryTile extends StatelessWidget {
 
     return Card(
       elevation: 0,
-      color: theme.colorScheme.surfaceContainerLow,
+      color: category.isHidden
+          ? theme.colorScheme.surfaceContainerLowest
+          : theme.colorScheme.surfaceContainerLow,
       shape: const RoundedRectangleBorder(borderRadius: AppRadii.brMd),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(
@@ -60,7 +65,10 @@ class SystemCategoryTile extends StatelessWidget {
             Expanded(
               child: Text(
                 category.localizedName(l10n),
-                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: category.isHidden ? theme.colorScheme.onSurfaceVariant : null,
+                ),
               ),
             ),
             Container(
@@ -80,6 +88,26 @@ class SystemCategoryTile extends StatelessWidget {
                 ),
               ),
             ),
+            if (category.isHidden) ...[
+              const SizedBox(width: AppSpacing.xs),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.xs + 2,
+                  vertical: AppSpacing.xs / 2,
+                ),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.errorContainer,
+                  borderRadius: AppRadii.brFull,
+                ),
+                child: Text(
+                  l10n.categoriesHiddenBadge,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: theme.colorScheme.onErrorContainer,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
         subtitle: subtitle != null
@@ -93,14 +121,16 @@ class SystemCategoryTile extends StatelessWidget {
                 ),
               )
             : null,
-        trailing: Tooltip(
-          message: l10n.categoriesSystemImmutableTooltip,
-          child: Icon(
-            Icons.lock_outline_rounded,
-            size: AppSpacing.iconMd,
-            color: theme.colorScheme.onSurfaceVariant.withValues(alpha: AppOpacity.backdrop),
-          ),
-        ),
+        trailing: onToggleVisibility != null
+            ? Switch(value: !category.isHidden, onChanged: onToggleVisibility)
+            : Tooltip(
+                message: l10n.categoriesSystemImmutableTooltip,
+                child: Icon(
+                  Icons.lock_outline_rounded,
+                  size: AppSpacing.iconMd,
+                  color: theme.colorScheme.onSurfaceVariant.withValues(alpha: AppOpacity.backdrop),
+                ),
+              ),
       ),
     );
   }

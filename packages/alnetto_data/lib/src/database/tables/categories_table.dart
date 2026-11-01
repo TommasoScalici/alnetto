@@ -18,6 +18,9 @@ class Categories extends Table {
   /// Key identifying the semantic color token in the design system.
   TextColumn get colorKey => text().named('color_key')();
 
+  /// Whether this category is hidden from active expense selection.
+  BoolColumn get isHidden => boolean().named('is_hidden').withDefault(const Constant(false))();
+
   /// ISO-8601 creation timestamp.
   TextColumn get createdAt => text().named('created_at')();
 

@@ -147,7 +147,7 @@ class DashboardController extends _$DashboardController {
 
   /// Sets the calculation and display mode for the dashboard (accrual vs cashFlow).
   void setDisplayMode(DashboardDisplayMode mode) {
-    ref.read(activeDashboardDisplayModeProvider.notifier).setMode(mode);
+    unawaited(ref.read(activeDashboardDisplayModeProvider.notifier).setMode(mode));
   }
 
   /// Computes [DashboardState] deterministically from domain entity snapshots.

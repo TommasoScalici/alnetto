@@ -210,6 +210,24 @@
   "@categoriesDeleteDialogTitle": {
     "description": "Title of the category deletion dialog"
   },
+  "categoriesHiddenBadge": "Disabled",
+  "@categoriesHiddenBadge": {
+    "description": "Badge indicating that a system pillar category has been disabled by the user"
+  },
+  "categoriesPillarCannotBeHiddenMessage": "{count, plural, =1{This pillar cannot be disabled because 1 active expense is linked to it. Reassign or end the expense before disabling this pillar.} other{This pillar cannot be disabled because {count} active expenses are linked to it. Reassign or end the expenses before disabling this pillar.}}",
+  "@categoriesPillarCannotBeHiddenMessage": {
+    "description": "Dialog message shown when the user attempts to disable a system pillar with active linked expenses",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "categoriesPillarCannotBeHiddenTitle": "Pillar in Use",
+  "@categoriesPillarCannotBeHiddenTitle": {
+    "description": "Dialog title shown when a pillar cannot be disabled because active expenses are linked to it"
+  },
   "categoriesScreenAddAction": "New category",
   "@categoriesScreenAddAction": {
     "description": "Action button to add a new category"
@@ -249,6 +267,10 @@
   "categoriesSystemImmutableTooltip": "Predefined system category (read-only)",
   "@categoriesSystemImmutableTooltip": {
     "description": "Tooltip shown for system categories"
+  },
+  "categoriesToggleVisibilityTooltip": "Enable or disable visibility for this pillar",
+  "@categoriesToggleVisibilityTooltip": {
+    "description": "Tooltip for the switch toggling pillar category visibility"
   },
   "categoryEditorCancelAction": "Cancel",
   "@categoryEditorCancelAction": {
@@ -1447,6 +1469,20 @@
   "expensesSearchPlaceholder": "Search by title or notes...",
   "@expensesSearchPlaceholder": {
     "description": "Placeholder for search field on expenses list screen"
+  },
+  "failureCategoryCannotBeHidden": "Cannot disable category: active expenses are linked to it.",
+  "@failureCategoryCannotBeHidden": {
+    "description": "Error message shown when attempting to disable a category with active expenses"
+  },
+  "failureCategoryCannotBeHiddenWithCount": "{count, plural, =1{Cannot disable category: 1 active expense is linked to it.} other{Cannot disable category: {count} active expenses are linked to it.}}",
+  "@failureCategoryCannotBeHiddenWithCount": {
+    "description": "Error message shown when attempting to disable a category with active expenses with count",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
   },
   "failureCategoryInUse": "Cannot delete category: it is associated with one or more expenses.",
   "@failureCategoryInUse": {

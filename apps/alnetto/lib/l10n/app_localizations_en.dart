@@ -154,6 +154,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categoriesDeleteDialogTitle => 'Delete category?';
 
   @override
+  String get categoriesHiddenBadge => 'Disabled';
+
+  @override
+  String categoriesPillarCannotBeHiddenMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'This pillar cannot be disabled because $count active expenses are linked to it. Reassign or end the expenses before disabling this pillar.',
+      one: 'This pillar cannot be disabled because 1 active expense is linked to it. Reassign or end the expense before disabling this pillar.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get categoriesPillarCannotBeHiddenTitle => 'Pillar in Use';
+
+  @override
   String get categoriesScreenAddAction => 'New category';
 
   @override
@@ -185,6 +203,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get categoriesSystemImmutableTooltip => 'Predefined system category (read-only)';
+
+  @override
+  String get categoriesToggleVisibilityTooltip => 'Enable or disable visibility for this pillar';
 
   @override
   String get categoryEditorCancelAction => 'Cancel';
@@ -1065,6 +1086,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get expensesSearchPlaceholder => 'Search by title or notes...';
+
+  @override
+  String get failureCategoryCannotBeHidden =>
+      'Cannot disable category: active expenses are linked to it.';
+
+  @override
+  String failureCategoryCannotBeHiddenWithCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Cannot disable category: $count active expenses are linked to it.',
+      one: 'Cannot disable category: 1 active expense is linked to it.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get failureCategoryInUse =>

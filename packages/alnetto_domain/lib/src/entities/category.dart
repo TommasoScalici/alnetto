@@ -11,7 +11,13 @@ final class Category {
   /// Creates a validated [Category].
   ///
   /// Throws [ArgumentError] if [name], [iconKey], or [colorKey] is empty or blank.
-  new({required this.id, required this.name, required this.iconKey, required this.colorKey}) {
+  new({
+    required this.id,
+    required this.name,
+    required this.iconKey,
+    required this.colorKey,
+    this.isHidden = false,
+  }) {
     if (name.trim().isEmpty) {
       throw ArgumentError.value(name, 'name', 'Category name cannot be empty.');
     }
@@ -29,6 +35,7 @@ final class Category {
     required this.name,
     required this.iconKey,
     required this.colorKey,
+    this.isHidden = false,
   }) : assert(name != '', 'Category name cannot be empty.'),
        assert(iconKey != '', 'Icon key cannot be empty.'),
        assert(colorKey != '', 'Color key cannot be empty.');
@@ -45,16 +52,26 @@ final class Category {
   /// Semantic color key (e.g. 'emerald', 'sky', 'rose').
   final String colorKey;
 
+  /// Whether this category is hidden/disabled by the user.
+  final bool isHidden;
+
   /// Returns `true` if this category belongs to the 8 canonical system pillar categories.
   bool get isSystem => SystemCategories.isSystem(id);
 
   /// Creates a modified copy of this [Category].
-  Category copyWith({CategoryId? id, String? name, String? iconKey, String? colorKey}) {
+  Category copyWith({
+    CategoryId? id,
+    String? name,
+    String? iconKey,
+    String? colorKey,
+    bool? isHidden,
+  }) {
     return Category(
       id: id ?? this.id,
       name: name ?? this.name,
       iconKey: iconKey ?? this.iconKey,
       colorKey: colorKey ?? this.colorKey,
+      isHidden: isHidden ?? this.isHidden,
     );
   }
 
@@ -66,11 +83,13 @@ final class Category {
           id == other.id &&
           name == other.name &&
           iconKey == other.iconKey &&
-          colorKey == other.colorKey;
+          colorKey == other.colorKey &&
+          isHidden == other.isHidden;
 
   @override
-  int get hashCode => Object.hash(id, name, iconKey, colorKey);
+  int get hashCode => Object.hash(id, name, iconKey, colorKey, isHidden);
 
   @override
-  String toString() => 'Category(id: $id, name: $name, iconKey: $iconKey, colorKey: $colorKey)';
+  String toString() =>
+      'Category(id: $id, name: $name, iconKey: $iconKey, colorKey: $colorKey, isHidden: $isHidden)';
 }

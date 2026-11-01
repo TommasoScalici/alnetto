@@ -7,12 +7,17 @@ import 'package:alnetto_domain/src/failures/app_failure.dart';
 import 'package:alnetto_domain/src/failures/app_failure_exception.dart';
 import 'package:alnetto_domain/src/ids/category_id.dart';
 import 'package:alnetto_domain/src/repositories/category_repository.dart';
+import 'package:alnetto_domain/src/time/clock.dart';
 
 /// In-memory fake implementation of [CategoryRepository] for tests and previews.
 final class FakeCategoryRepository implements CategoryRepository {
   /// Creates a [FakeCategoryRepository], optionally seeded with [initialCategories]
   /// and an optional [expensesProvider] to validate foreign key invariants.
-  new({Iterable<Category>? initialCategories, this.expensesProvider}) {
+  new({
+    Iterable<Category>? initialCategories,
+    this.expensesProvider,
+    this.clock = const SystemClock(),
+  }) {
     if (initialCategories != null) {
       for (final category in initialCategories) {
         _storage[category.id] = category;
@@ -23,11 +28,13 @@ final class FakeCategoryRepository implements CategoryRepository {
   /// Optional provider to check referencing expenses before deleting categories.
   Iterable<Expense> Function()? expensesProvider;
 
+  /// The clock used to determine active expenses when hiding categories.
+  final Clock clock;
   final Map<CategoryId, Category> _storage = {};
   final StreamController<List<Category>> _controller = StreamController<List<Category>>.broadcast();
 
-  List<Category> _sortedCategories() {
-    final list = _storage.values.toList()
+  List<Category> _sortedCategories({bool includeHidden = true}) {
+    final list = _storage.values.where((c) => includeHidden || !c.isHidden).toList()
       ..sort((a, b) {
         final nameComp = a.name.toLowerCase().compareTo(b.name.toLowerCase());
         return nameComp != 0 ? nameComp : a.id.value.compareTo(b.id.value);
@@ -36,11 +43,11 @@ final class FakeCategoryRepository implements CategoryRepository {
   }
 
   @override
-  Stream<List<Category>> watchCategories() {
+  Stream<List<Category>> watchCategories({bool includeHidden = true}) {
     return Stream.multi((controller) {
-      controller.add(_sortedCategories());
+      controller.add(_sortedCategories(includeHidden: includeHidden));
       final subscription = _controller.stream.listen(
-        controller.add,
+        (_) => controller.add(_sortedCategories(includeHidden: includeHidden)),
         onError: controller.addError,
         onDone: controller.close,
       );
@@ -49,7 +56,8 @@ final class FakeCategoryRepository implements CategoryRepository {
   }
 
   @override
-  Future<List<Category>> getCategories() async => _sortedCategories();
+  Future<List<Category>> getCategories({bool includeHidden = true}) async =>
+      _sortedCategories(includeHidden: includeHidden);
 
   @override
   Future<Category?> getCategoryById(CategoryId id) async => _storage[id];
@@ -86,6 +94,36 @@ final class FakeCategoryRepository implements CategoryRepository {
     if (_storage.remove(id) != null) {
       _controller.add(_sortedCategories());
     }
+  }
+
+  @override
+  Future<void> hideCategory(CategoryId id) async {
+    final category = _storage[id];
+    if (category == null) return;
+
+    if (expensesProvider != null) {
+      final now = clock.now();
+      final activeCount = expensesProvider!()
+          .where((e) => e.hasCategory(id) && e.isActiveAt(now))
+          .length;
+      if (activeCount > 0) {
+        throw AppFailureException(
+          CategoryCannotBeHiddenFailure(categoryId: id.value, activeExpenseCount: activeCount),
+        );
+      }
+    }
+
+    _storage[id] = category.copyWith(isHidden: true);
+    _controller.add(_sortedCategories());
+  }
+
+  @override
+  Future<void> unhideCategory(CategoryId id) async {
+    final category = _storage[id];
+    if (category == null) return;
+
+    _storage[id] = category.copyWith(isHidden: false);
+    _controller.add(_sortedCategories());
   }
 
   /// Closes the reactive stream controller.

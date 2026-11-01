@@ -194,6 +194,37 @@ void main() {
       expect(failureWithCount, isNot(equals(failureDiffCount)));
     });
 
+    test('CategoryCannotBeHiddenFailure holds fields and formats debugMessage', () {
+      const failureWithCount = CategoryCannotBeHiddenFailure(
+        categoryId: 'cat-housing',
+        activeExpenseCount: 3,
+      );
+      const failureSame = CategoryCannotBeHiddenFailure(
+        categoryId: 'cat-housing',
+        activeExpenseCount: 3,
+      );
+      const failureNoCount = CategoryCannotBeHiddenFailure(categoryId: 'cat-housing');
+      const failureDiffCat = CategoryCannotBeHiddenFailure(
+        categoryId: 'cat-subs',
+        activeExpenseCount: 3,
+      );
+      const failureDiffCount = CategoryCannotBeHiddenFailure(
+        categoryId: 'cat-housing',
+        activeExpenseCount: 5,
+      );
+
+      expect(failureWithCount.categoryId, equals('cat-housing'));
+      expect(failureWithCount.activeExpenseCount, equals(3));
+      expect(failureWithCount.debugMessage, contains('3 active expense(s)'));
+      expect(failureNoCount.debugMessage, contains('active expenses'));
+      expect(failureWithCount.toString(), contains('CategoryCannotBeHiddenFailure'));
+      expect(failureWithCount, equals(failureSame));
+      expect(failureWithCount.hashCode, equals(failureSame.hashCode));
+      expect(failureWithCount, isNot(equals(failureNoCount)));
+      expect(failureWithCount, isNot(equals(failureDiffCat)));
+      expect(failureWithCount, isNot(equals(failureDiffCount)));
+    });
+
     test('SystemCategoryImmutableFailure holds fields and formats debugMessage', () {
       const failure1 = SystemCategoryImmutableFailure(categoryId: 'cat-subscriptions');
       const failureSame = SystemCategoryImmutableFailure(categoryId: 'cat-subscriptions');
@@ -235,6 +266,7 @@ void main() {
         EmptyFieldFailure(fieldName: 'title'),
         EntityNotFoundFailure(entityType: 'Expense', id: '1'),
         CategoryInUseFailure(categoryId: 'cat-1', expenseCount: 2),
+        CategoryCannotBeHiddenFailure(categoryId: 'cat-1', activeExpenseCount: 1),
         SystemCategoryImmutableFailure(categoryId: 'cat-subscriptions'),
         StorageFailure(operation: 'query', reason: 'failed'),
         UnexpectedFailure(message: 'error'),
@@ -252,6 +284,7 @@ void main() {
           InvalidDateRangeFailure() => 'invalid_date_range',
           EntityNotFoundFailure() => 'not_found',
           CategoryInUseFailure() => 'category_in_use',
+          CategoryCannotBeHiddenFailure() => 'category_cannot_be_hidden',
           SystemCategoryImmutableFailure() => 'system_category_immutable',
           StorageFailure() => 'storage',
           UnexpectedFailure() => 'unexpected',

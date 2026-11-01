@@ -154,6 +154,24 @@ class AppLocalizationsIt extends AppLocalizations {
   String get categoriesDeleteDialogTitle => 'Eliminare la categoria?';
 
   @override
+  String get categoriesHiddenBadge => 'Disattivato';
+
+  @override
+  String categoriesPillarCannotBeHiddenMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Questo pilastro non può essere disattivato perché è collegato a $count spese attive. Modifica o elimina le spese prima di disattivare il pilastro.',
+      one: 'Questo pilastro non può essere disattivato perché è collegato a 1 spesa attiva. Modifica la spesa o attendi il suo termine prima di disattivare il pilastro.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get categoriesPillarCannotBeHiddenTitle => 'Pilastro in uso';
+
+  @override
   String get categoriesScreenAddAction => 'Nuova categoria';
 
   @override
@@ -186,6 +204,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get categoriesSystemImmutableTooltip =>
       'Categoria di sistema predefinita (non modificabile)';
+
+  @override
+  String get categoriesToggleVisibilityTooltip =>
+      'Attiva o disattiva la visibilità di questo pilastro';
 
   @override
   String get categoryEditorCancelAction => 'Annulla';
@@ -1069,6 +1091,21 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get expensesSearchPlaceholder => 'Cerca per titolo o note...';
+
+  @override
+  String get failureCategoryCannotBeHidden =>
+      'Impossibile disattivare la categoria: sono presenti spese attive collegate.';
+
+  @override
+  String failureCategoryCannotBeHiddenWithCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Impossibile disattivare la categoria: sono presenti $count spese attive collegate.',
+      one: 'Impossibile disattivare la categoria: è presente 1 spesa attiva collegata.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get failureCategoryInUse =>

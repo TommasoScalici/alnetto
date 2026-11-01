@@ -210,6 +210,24 @@
   "@categoriesDeleteDialogTitle": {
     "description": "Titolo del dialogo di conferma eliminazione categoria"
   },
+  "categoriesHiddenBadge": "Disattivato",
+  "@categoriesHiddenBadge": {
+    "description": "Badge che indica che un pilastro di sistema è stato disattivato dall'utente"
+  },
+  "categoriesPillarCannotBeHiddenMessage": "{count, plural, =1{Questo pilastro non può essere disattivato perché è collegato a 1 spesa attiva. Modifica la spesa o attendi il suo termine prima di disattivare il pilastro.} other{Questo pilastro non può essere disattivato perché è collegato a {count} spese attive. Modifica o elimina le spese prima di disattivare il pilastro.}}",
+  "@categoriesPillarCannotBeHiddenMessage": {
+    "description": "Messaggio di dialogo mostrato quando l'utente tenta di disattivare un pilastro con spese attive collegate",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "categoriesPillarCannotBeHiddenTitle": "Pilastro in uso",
+  "@categoriesPillarCannotBeHiddenTitle": {
+    "description": "Titolo del dialogo informativo quando un pilastro non può essere disattivato"
+  },
   "categoriesScreenAddAction": "Nuova categoria",
   "@categoriesScreenAddAction": {
     "description": "Pulsante di azione per aggiungere una nuova categoria"
@@ -249,6 +267,10 @@
   "categoriesSystemImmutableTooltip": "Categoria di sistema predefinita (non modificabile)",
   "@categoriesSystemImmutableTooltip": {
     "description": "Tooltip informativo per le categorie principali di sistema"
+  },
+  "categoriesToggleVisibilityTooltip": "Attiva o disattiva la visibilità di questo pilastro",
+  "@categoriesToggleVisibilityTooltip": {
+    "description": "Tooltip per il toggle di attivazione/disattivazione visibilità del pilastro di sistema"
   },
   "categoryEditorCancelAction": "Annulla",
   "@categoryEditorCancelAction": {
@@ -1447,6 +1469,20 @@
   "expensesSearchPlaceholder": "Cerca per titolo o note...",
   "@expensesSearchPlaceholder": {
     "description": "Placeholder del campo di ricerca nella schermata archivio spese"
+  },
+  "failureCategoryCannotBeHidden": "Impossibile disattivare la categoria: sono presenti spese attive collegate.",
+  "@failureCategoryCannotBeHidden": {
+    "description": "Messaggio di errore mostrato quando si tenta di disattivare una categoria con spese attive"
+  },
+  "failureCategoryCannotBeHiddenWithCount": "{count, plural, =1{Impossibile disattivare la categoria: è presente 1 spesa attiva collegata.} other{Impossibile disattivare la categoria: sono presenti {count} spese attive collegate.}}",
+  "@failureCategoryCannotBeHiddenWithCount": {
+    "description": "Messaggio di errore mostrato quando si tenta di disattivare una categoria con spese attive con conteggio",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
   },
   "failureCategoryInUse": "Impossibile eliminare la categoria: è associata a una o più spese.",
   "@failureCategoryInUse": {
