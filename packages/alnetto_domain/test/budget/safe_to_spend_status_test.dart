@@ -39,6 +39,28 @@ void main() {
       expect(constrained.toString(), contains('ConstrainedMargin'));
     });
 
+    test('evaluates exact threshold boundary with integer precision', () {
+      // 85% of 2000 EUR is 1700 EUR exactly
+      const income2000 = Money.fromCents(200000);
+      const expensesExact85 = Money.fromCents(170000);
+
+      final status = SafeToSpendStatus.calculate(
+        totalExpenses: expensesExact85,
+        effectiveIncome: income2000,
+      );
+
+      expect(status, isA<ConstrainedMargin>());
+      expect((status as ConstrainedMargin).committedRatio, equals(0.85));
+
+      // Just 1 cent below threshold -> ComfortableMargin
+      const expenses1CentBelow = Money.fromCents(169999);
+      final statusBelow = SafeToSpendStatus.calculate(
+        totalExpenses: expenses1CentBelow,
+        effectiveIncome: income2000,
+      );
+      expect(statusBelow, isA<ComfortableMargin>());
+    });
+
     test('calculates Deficit when expenses strictly exceed income', () {
       const expenses = Money.fromCents(260000); // 2.600,00 EUR > 2.400,00 EUR
       final status = SafeToSpendStatus.calculate(totalExpenses: expenses, effectiveIncome: income);

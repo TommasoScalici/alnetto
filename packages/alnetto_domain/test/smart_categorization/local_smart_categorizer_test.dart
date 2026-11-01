@@ -123,5 +123,13 @@ void main() {
       final suggestions = await categorizer.suggest(title: 'Streaming', limit: 2);
       expect(suggestions.length, lessThanOrEqualTo(2));
     });
+
+    test('never suggests categories that are hidden or disabled', () async {
+      // Hide loans category
+      await categoryRepo.hideCategory(SystemCategories.loans.id);
+
+      final suggestions = await categorizer.suggest(title: 'Rata Mutuo Casa');
+      expect(suggestions.any((s) => s.primaryCategoryId == SystemCategories.loans.id), isFalse);
+    });
   });
 }

@@ -265,5 +265,47 @@ void main() {
       expect(state.monthlyIncome?.effectiveIncome, equals(const Money.fromCents(250000)));
       expect(state.effectiveIncome, equals(const Money.fromCents(250000)));
     });
+
+    test('evaluates dynamic multi-month income across projections with overrides', () async {
+      final container = createContainer();
+
+      // Base income: 2,000 €
+      await store.incomes.setBaseIncome(const Money.fromCents(200000));
+      // Override for month + 2 (August 2026 if reference is June 2026): 3,500 € (e.g. bonus / premio)
+      final ymAugust = YearMonth(2026, 8);
+      await store.incomes.setOverride(
+        MonthlyIncomeOverride(
+          id: const IncomeOverrideId.fromTrusted('ovr_2026_08'),
+          yearMonth: ymAugust,
+          amount: const Money.fromCents(350000),
+          createdAt: fakeClock.now(),
+          updatedAt: fakeClock.now(),
+          notes: 'Bonus estivo',
+        ),
+      );
+      await store.expenses.saveExpense(expAffitto);
+
+      final state = await container.read(analyticsControllerProvider.future);
+
+      // Current month (June 2026) has base income 2,000 €
+      expect(state.effectiveIncome, equals(const Money.fromCents(200000)));
+      expect(state.incomeForMonth(YearMonth(2026, 6)), equals(const Money.fromCents(200000)));
+
+      // August 2026 has override 3,500 €
+      expect(state.incomeForMonth(ymAugust), equals(const Money.fromCents(350000)));
+      expect(
+        state.monthlyIncomeFor(ymAugust).effectiveIncome,
+        equals(const Money.fromCents(350000)),
+      );
+
+      // Future month without override falls back to base income 2,000 €
+      expect(state.incomeForMonth(YearMonth(2026, 9)), equals(const Money.fromCents(200000)));
+
+      // Select month index 2 (June=0, July=1, August=2)
+      container.read(analyticsControllerProvider.notifier).selectMonth(2);
+      final updatedState = container.read(analyticsControllerProvider).asData!.value;
+      expect(updatedState.selectedCashflowPoint?.month, equals(8));
+      expect(updatedState.selectedMonthIncome, equals(const Money.fromCents(350000)));
+    });
   });
 }

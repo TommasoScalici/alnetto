@@ -175,62 +175,25 @@ class DashboardController extends _$DashboardController {
       }
     }
 
-    final currency =
-        income?.effectiveIncome.currency ?? budget?.monthlyLimit.currency ?? Currency.eur;
-
-    // Filter active expenses: not paused, already started, not expired
-    final activeExpenses = [
-      for (final e in expenses)
-        if (e.isActiveAt(evalDate)) e,
-    ];
-
     // 1. Accrual mode (Spalmato / Media)
-    final accrualTotal = activeExpenses.totalMonthlyEquivalent(currency: currency);
-    final accrualDebited = activeExpenses.debitedThisMonthAt(evalDate, currency: currency);
-    final accrualRemaining = activeExpenses.remainingThisMonthAt(evalDate, currency: currency);
-
-    SafeToSpendStatus? accrualSafeToSpendStatus;
-    if (income != null && income.hasIncome) {
-      accrualSafeToSpendStatus = SafeToSpendStatus.calculate(
-        totalExpenses: accrualTotal,
-        effectiveIncome: income.effectiveIncome,
-      );
-    } else if (budget != null) {
-      accrualSafeToSpendStatus = SafeToSpendStatus.calculate(
-        totalExpenses: accrualTotal,
-        effectiveIncome: budget.monthlyLimit,
-      );
-    }
+    final accrualSummary = MonthlyFinancialSummary.compute(
+      expenses: expenses,
+      mode: DashboardDisplayMode.accrual,
+      evalDate: evalDate,
+      income: income,
+      legacyBudget: budget,
+    );
 
     // 2. Cash flow mode (Cassa Mese / Esborso effettivo)
-    final cashFlowTotal = activeExpenses.totalCashOutflowInMonth(
-      evalDate.year,
-      evalDate.month,
-      currency: currency,
+    final cashFlowSummary = MonthlyFinancialSummary.compute(
+      expenses: expenses,
+      mode: DashboardDisplayMode.cashFlow,
+      evalDate: evalDate,
+      income: income,
+      legacyBudget: budget,
     );
-    final cashFlowDebited = activeExpenses.cashDebitedThisMonthAt(evalDate, currency: currency);
-    final cashFlowRemaining = activeExpenses.cashRemainingThisMonthAt(evalDate, currency: currency);
 
-    SafeToSpendStatus? cashFlowSafeToSpendStatus;
-    if (income != null && income.hasIncome) {
-      cashFlowSafeToSpendStatus = SafeToSpendStatus.calculate(
-        totalExpenses: cashFlowTotal,
-        effectiveIncome: income.effectiveIncome,
-      );
-    } else if (budget != null) {
-      cashFlowSafeToSpendStatus = SafeToSpendStatus.calculate(
-        totalExpenses: cashFlowTotal,
-        effectiveIncome: budget.monthlyLimit,
-      );
-    }
-
-    // Calculate legacy BudgetStatus based on active displayMode total
-    final activeTotal = _displayMode.isAccrual ? accrualTotal : cashFlowTotal;
-    BudgetStatus? budgetStatus;
-    final benchmark = income?.hasIncome == true ? income!.effectiveIncome : budget?.monthlyLimit;
-    if (benchmark != null) {
-      budgetStatus = BudgetStatus.calculate(totalExpenses: activeTotal, budgetLimit: benchmark);
-    }
+    final activeSummary = _displayMode.isAccrual ? accrualSummary : cashFlowSummary;
 
     // Sort upcoming expenses by their next due date
     final candidateExpenses = [
@@ -245,8 +208,6 @@ class DashboardController extends _$DashboardController {
     ]..sort((a, b) => a.nextDueDate!.compareTo(b.nextDueDate!));
 
     final upcomingExpenses = [for (final item in sortedCandidates) item.expense];
-
-    // Map categories by ID
     final categoriesById = {for (final c in categories) c.id: c};
 
     return DashboardState(
@@ -255,15 +216,15 @@ class DashboardController extends _$DashboardController {
       isCurrentMonth: isCurrent,
       monthlyIncome: income,
       activeBudget: budget,
-      accrualTotalExpenses: accrualTotal,
-      accrualDebitedThisMonth: accrualDebited,
-      accrualRemainingThisMonth: accrualRemaining,
-      accrualSafeToSpendStatus: accrualSafeToSpendStatus,
-      cashFlowTotalExpenses: cashFlowTotal,
-      cashFlowDebitedThisMonth: cashFlowDebited,
-      cashFlowRemainingThisMonth: cashFlowRemaining,
-      cashFlowSafeToSpendStatus: cashFlowSafeToSpendStatus,
-      budgetStatus: budgetStatus,
+      accrualTotalExpenses: accrualSummary.totalExpenses,
+      accrualDebitedThisMonth: accrualSummary.debitedExpenses,
+      accrualRemainingThisMonth: accrualSummary.remainingExpenses,
+      accrualSafeToSpendStatus: accrualSummary.safeToSpendStatus,
+      cashFlowTotalExpenses: cashFlowSummary.totalExpenses,
+      cashFlowDebitedThisMonth: cashFlowSummary.debitedExpenses,
+      cashFlowRemainingThisMonth: cashFlowSummary.remainingExpenses,
+      cashFlowSafeToSpendStatus: cashFlowSummary.safeToSpendStatus,
+      budgetStatus: activeSummary.legacyBudgetStatus,
       upcomingExpenses: upcomingExpenses,
       allExpenses: expenses,
       categoriesById: categoriesById,

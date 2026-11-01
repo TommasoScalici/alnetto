@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:alnetto/app/providers.dart';
+import 'package:alnetto/features/expenses/application/expense_cadence_synchronizer.dart';
 import 'package:alnetto/features/expenses/application/expense_form_state.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -72,18 +73,23 @@ class ExpenseFormController extends _$ExpenseFormController {
     final current = state.asData?.value;
     if (current == null || current.title != title) return;
 
+    // Filter out suggestions pointing to hidden or unavailable categories
+    final availableCategoryIds = current.availableCategories.map((c) => c.id).toSet();
+    final validSuggestions = suggestions
+        .where((s) => availableCategoryIds.contains(s.primaryCategoryId))
+        .toList(growable: false);
+
     // Smart Autofill: automatically select primary category if high confidence and not manually locked
     var updatedPrimary = current.primaryCategoryId;
-    if (!current.hasUserManuallySelectedPrimaryCategory && suggestions.isNotEmpty) {
-      final top = suggestions.first;
-      if (top.confidence >= 0.80 &&
-          current.availableCategories.any((c) => c.id == top.primaryCategoryId)) {
+    if (!current.hasUserManuallySelectedPrimaryCategory && validSuggestions.isNotEmpty) {
+      final top = validSuggestions.first;
+      if (top.confidence >= 0.80) {
         updatedPrimary = top.primaryCategoryId;
       }
     }
 
     final isPro = ref.read(currentProfileProvider).value?.tier.isPro ?? false;
-    final effectiveSuggestions = isPro ? suggestions : const <CategorySuggestion>[];
+    final effectiveSuggestions = isPro ? validSuggestions : const <CategorySuggestion>[];
 
     state = AsyncData(
       current.copyWith(primaryCategoryId: updatedPrimary, suggestions: effectiveSuggestions),
@@ -122,42 +128,11 @@ class ExpenseFormController extends _$ExpenseFormController {
     state = AsyncData(current.copyWith(amountText: value));
   }
 
-  void _updateCadence({required Recurrence recurrence, required DateTime startDate}) {
-    final current = state.asData?.value;
-    if (current == null) return;
-    final updatedEndDate = current.recalculateEndDate(recurrence: recurrence, startDate: startDate);
-    state = AsyncData(
-      current.copyWith(recurrence: recurrence, startDate: startDate, endDate: updatedEndDate),
-    );
-  }
-
   /// Updates the recurrence cadence rule and aligns the start date to match.
   void setRecurrence(Recurrence recurrence) {
     final current = state.asData?.value;
     if (current == null) return;
-
-    final DateTime updatedStartDate;
-    switch (recurrence) {
-      case Monthly(:final dayOfMonth) || EveryNMonths(:final dayOfMonth):
-        final clamped = CalendarUtils.clampDayOfMonth(
-          current.startDate.year,
-          current.startDate.month,
-          dayOfMonth,
-        );
-        updatedStartDate = DateTime(current.startDate.year, current.startDate.month, clamped);
-      case Weekly(:final weekday):
-        final diff = weekday - current.startDate.weekday;
-        updatedStartDate = DateTime(
-          current.startDate.year,
-          current.startDate.month,
-          current.startDate.day + diff,
-        );
-      case Yearly(:final month, :final dayOfMonth):
-        final clamped = CalendarUtils.clampDayOfMonth(current.startDate.year, month, dayOfMonth);
-        updatedStartDate = DateTime(current.startDate.year, month, clamped);
-    }
-
-    _updateCadence(recurrence: recurrence, startDate: updatedStartDate);
+    state = AsyncData(ExpenseCadenceSynchronizer.onRecurrenceChanged(current, recurrence));
   }
 
   /// Sets the expense duration to continuous (no termination date).
@@ -177,63 +152,34 @@ class ExpenseFormController extends _$ExpenseFormController {
   void setInstallmentsCount(int installments) {
     final current = state.asData?.value;
     if (current == null || installments < 1) return;
-    final endDate = current.recurrence.calculateEndDate(
-      startDate: current.startDate,
-      installments: installments,
-    );
-    state = AsyncData(current.copyWith(endDate: endDate));
+    state = AsyncData(ExpenseCadenceSynchronizer.onInstallmentsChanged(current, installments));
   }
 
   /// Updates the day of the month for monthly or multi-month recurrences, syncing startDate.
   void setDebitDay(int dayOfMonth) {
     final current = state.asData?.value;
     if (current == null || dayOfMonth < 1 || dayOfMonth > 31) return;
-
-    final updatedRecurrence = switch (current.recurrence) {
-      Monthly() => Monthly(dayOfMonth),
-      EveryNMonths(:final intervalMonths) => EveryNMonths(
-        intervalMonths: intervalMonths,
-        dayOfMonth: dayOfMonth,
-      ),
-      Weekly() || Yearly() => Monthly(dayOfMonth),
-    };
-
-    final clampedDay = CalendarUtils.clampDayOfMonth(
-      current.startDate.year,
-      current.startDate.month,
-      dayOfMonth,
-    );
-    final updatedStartDate = DateTime(current.startDate.year, current.startDate.month, clampedDay);
-
-    _updateCadence(recurrence: updatedRecurrence, startDate: updatedStartDate);
+    state = AsyncData(ExpenseCadenceSynchronizer.onDebitDayChanged(current, dayOfMonth));
   }
 
   /// Updates the weekday for [Weekly] recurrences (1 = Monday, 7 = Sunday), syncing startDate.
   void setWeeklyDay(int dayOfWeek) {
     final current = state.asData?.value;
     if (current == null || dayOfWeek < 1 || dayOfWeek > 7) return;
-
-    final updatedRecurrence = Weekly(dayOfWeek);
-    final diff = dayOfWeek - current.startDate.weekday;
-    final updatedStartDate = DateTime(
-      current.startDate.year,
-      current.startDate.month,
-      current.startDate.day + diff,
-    );
-
-    _updateCadence(recurrence: updatedRecurrence, startDate: updatedStartDate);
+    state = AsyncData(ExpenseCadenceSynchronizer.onWeeklyDayChanged(current, dayOfWeek));
   }
 
   /// Updates the month and day of the month for [Yearly] recurrences, syncing startDate.
   void setYearlyMonthAndDay({required int month, required int dayOfMonth}) {
     final current = state.asData?.value;
     if (current == null || month < 1 || month > 12 || dayOfMonth < 1 || dayOfMonth > 31) return;
-
-    final clampedDay = CalendarUtils.clampDayOfMonth(current.startDate.year, month, dayOfMonth);
-    final updatedRecurrence = Yearly(month: month, dayOfMonth: clampedDay);
-    final updatedStartDate = DateTime(current.startDate.year, month, clampedDay);
-
-    _updateCadence(recurrence: updatedRecurrence, startDate: updatedStartDate);
+    state = AsyncData(
+      ExpenseCadenceSynchronizer.onYearlyMonthAndDayChanged(
+        current,
+        month: month,
+        dayOfMonth: dayOfMonth,
+      ),
+    );
   }
 
   /// Sets the mandatory primary category.
@@ -304,19 +250,7 @@ class ExpenseFormController extends _$ExpenseFormController {
   void setStartDate(DateTime date) {
     final current = state.asData?.value;
     if (current == null) return;
-    final normalizedDate = CalendarUtils.dateOnly(date);
-
-    final updatedRecurrence = switch (current.recurrence) {
-      Monthly() => Monthly(normalizedDate.day),
-      EveryNMonths(:final intervalMonths) => EveryNMonths(
-        intervalMonths: intervalMonths,
-        dayOfMonth: normalizedDate.day,
-      ),
-      Weekly() => Weekly(normalizedDate.weekday),
-      Yearly() => Yearly(month: normalizedDate.month, dayOfMonth: normalizedDate.day),
-    };
-
-    _updateCadence(recurrence: updatedRecurrence, startDate: normalizedDate);
+    state = AsyncData(ExpenseCadenceSynchronizer.onStartDateChanged(current, date));
   }
 
   /// Updates the optional end date of the recurrence contract.

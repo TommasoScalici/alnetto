@@ -132,35 +132,17 @@ class HomeWidgetSyncCoordinator extends _$HomeWidgetSyncCoordinator {
         _latestBudget ??
         await ref.read(budgetRepositoryProvider).getCurrentBudget();
 
-    final currency = monthlyIncome.hasIncome
-        ? monthlyIncome.effectiveIncome.currency
-        : (budget?.monthlyLimit.currency ?? Currency.eur);
-
-    final activeExpenses = [
-      for (final e in expenses)
-        if (e.isActiveAt(now)) e,
-    ];
-
-    final totalMonthly = activeExpenses.fold(
-      Money.zero(currency),
-      (sum, e) => sum + e.monthlyEquivalent,
+    final summary = MonthlyFinancialSummary.compute(
+      expenses: expenses,
+      mode: DashboardDisplayMode.accrual,
+      evalDate: now,
+      income: monthlyIncome,
+      legacyBudget: budget,
     );
 
-    SafeToSpendStatus? safeToSpendStatus;
-    if (monthlyIncome.hasIncome) {
-      safeToSpendStatus = SafeToSpendStatus.calculate(
-        effectiveIncome: monthlyIncome.effectiveIncome,
-        totalExpenses: totalMonthly,
-      );
-    }
-
-    BudgetStatus? budgetStatus;
-    if (budget != null) {
-      budgetStatus = BudgetStatus.calculate(
-        totalExpenses: totalMonthly,
-        budgetLimit: budget.monthlyLimit,
-      );
-    }
+    final totalMonthly = summary.totalExpenses;
+    final safeToSpendStatus = summary.safeToSpendStatus;
+    final budgetStatus = summary.legacyBudgetStatus;
 
     final candidateExpenses = [
       for (final e in expenses)

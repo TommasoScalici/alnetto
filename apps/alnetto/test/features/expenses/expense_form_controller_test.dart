@@ -306,5 +306,27 @@ void main() {
       );
       proSub.close();
     });
+
+    test('filters out suggestions for categories that are hidden/unavailable', () async {
+      // Hide utilities category in store (not referenced by existingExpense)
+      await store.categories.hideCategory(SystemCategories.utilitiesId);
+
+      final container = createContainer(profile: kFixtureUserProfilePro);
+      final provider = expenseFormControllerProvider(null);
+      final sub = container.listen(provider, (_, _) {});
+      await container.read(provider.future);
+
+      container.read(provider.notifier).setTitle('Bolletta Luce');
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+
+      final state = container.read(provider).asData!.value;
+      // Because utilities is hidden, it should not be autofilled or in suggestions
+      expect(state.primaryCategoryId, isNot(equals(SystemCategories.utilitiesId)));
+      expect(
+        state.suggestions.any((s) => s.primaryCategoryId == SystemCategories.utilitiesId),
+        isFalse,
+      );
+      sub.close();
+    });
   });
 }

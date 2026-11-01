@@ -62,7 +62,9 @@ sealed class SafeToSpendStatus {
         ? 0.0
         : totalExpenses.minorUnits / effectiveIncome.minorUnits;
 
-    if (committedRatio >= warningThreshold && !totalExpenses.isZero) {
+    final warningThresholdMinorUnits = (effectiveIncome.minorUnits * warningThreshold).round();
+
+    if (totalExpenses.minorUnits >= warningThresholdMinorUnits && !totalExpenses.isZero) {
       return ConstrainedMargin(
         totalExpenses: totalExpenses,
         effectiveIncome: effectiveIncome,

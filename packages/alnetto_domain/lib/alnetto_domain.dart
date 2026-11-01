@@ -5,6 +5,7 @@ export 'package:alnetto_domain/src/analytics/cashflow_projection_calculator.dart
 export 'package:alnetto_domain/src/analytics/monthly_cashflow_point.dart';
 export 'package:alnetto_domain/src/budget/budget_status.dart';
 export 'package:alnetto_domain/src/budget/dashboard_display_mode.dart';
+export 'package:alnetto_domain/src/budget/monthly_financial_summary.dart';
 export 'package:alnetto_domain/src/budget/safe_to_spend_status.dart';
 export 'package:alnetto_domain/src/entities/budget.dart';
 export 'package:alnetto_domain/src/entities/category.dart';
