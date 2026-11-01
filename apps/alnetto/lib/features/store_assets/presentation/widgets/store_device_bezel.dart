@@ -1,19 +1,30 @@
-import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:flutter/material.dart';
 
-/// Renders a Material 3 device bezel with a status bar and home indicator.
+/// Renders an authentic Material 3 flagship device bezel with virtual viewport scaling.
 class StoreDeviceBezel extends StatelessWidget {
   /// Creates a [StoreDeviceBezel].
   const StoreDeviceBezel({
     required this.child,
+    required this.deviceWidth,
+    required this.deviceHeight,
+    required this.logicalSize,
     this.isDark = false,
-    this.bezelWidth = 10,
-    this.bezelRadius = 38,
+    this.bezelWidth = 14,
+    this.bezelRadius = 50,
     super.key,
   });
 
   /// The inner application screen widget.
   final Widget child;
+
+  /// The outer device frame width in pixels.
+  final double deviceWidth;
+
+  /// The outer device frame height in pixels.
+  final double deviceHeight;
+
+  /// The logical viewport resolution the inner screen should layout against.
+  final Size logicalSize;
 
   /// Whether the device frame uses dark styling.
   final bool isDark;
@@ -26,25 +37,48 @@ class StoreDeviceBezel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final frameColor = isDark ? const Color(0xFF1E2124) : const Color(0xFF2C3036);
+    const frameColor = Color(0xFF1E1A24);
     final innerRadius = (bezelRadius - bezelWidth).clamp(0.0, double.infinity);
+    final innerWidth = deviceWidth - (bezelWidth * 2);
+    final innerHeight = deviceHeight - (bezelWidth * 2);
+
+    final isLargeTablet = deviceWidth > 1100;
+    final isMediumTablet = deviceWidth > 850 && !isLargeTablet;
+
+    final statusBarHeight = isLargeTablet ? 66.0 : (isMediumTablet ? 58.0 : 52.0);
+    final horizontalPadding = isLargeTablet ? 44.0 : (isMediumTablet ? 36.0 : 32.0);
+    final clockFontSize = isLargeTablet ? 28.0 : (isMediumTablet ? 24.0 : 22.0);
+    final cameraSize = isLargeTablet ? 24.0 : (isMediumTablet ? 20.0 : 18.0);
+    final cellularSize = isLargeTablet ? 28.0 : (isMediumTablet ? 24.0 : 22.0);
+    final wifiSize = isLargeTablet ? 30.0 : (isMediumTablet ? 26.0 : 24.0);
+    final batterySize = isLargeTablet ? 30.0 : (isMediumTablet ? 26.0 : 24.0);
+    final iconSpacing = isLargeTablet ? 10.0 : (isMediumTablet ? 9.0 : 8.0);
+    final gestureWidth = isLargeTablet ? 240.0 : (isMediumTablet ? 200.0 : 160.0);
+    final gestureHeight = isLargeTablet ? 7.0 : 6.0;
+    final gestureBottom = isLargeTablet ? 14.0 : 12.0;
+
+    final fgColor = isDark ? Colors.white : const Color(0xFF1D1B20);
+    final cameraBg = isDark ? const Color(0xFF0D0A14) : const Color(0xFF1E1A24);
+    final cameraBorder = isDark ? const Color(0x33FFFFFF) : const Color(0x1F000000);
 
     return Container(
+      width: deviceWidth,
+      height: deviceHeight,
       decoration: BoxDecoration(
         color: frameColor,
         borderRadius: BorderRadius.circular(bezelRadius),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x33000000),
-            blurRadius: 32,
-            offset: Offset(0, 16),
+            color: Color(0x66000000),
+            blurRadius: 48,
+            offset: Offset(0, 20),
             spreadRadius: 4,
           ),
-          BoxShadow(color: Color(0x1A000000), blurRadius: 8, offset: Offset(0, 4)),
+          BoxShadow(color: Color(0x33000000), blurRadius: 16, offset: Offset(0, 6)),
         ],
         border: Border.all(
-          color: isDark ? const Color(0xFF383D45) : const Color(0xFF4A505A),
-          width: 2,
+          color: isDark ? const Color(0x33FFFFFF) : const Color(0x1F000000),
+          width: 2.5,
         ),
       ),
       padding: EdgeInsets.all(bezelWidth),
@@ -52,71 +86,98 @@ class StoreDeviceBezel extends StatelessWidget {
         borderRadius: BorderRadius.circular(innerRadius),
         child: Stack(
           children: [
-            Positioned.fill(child: child),
-            Positioned(top: 0, left: 0, right: 0, child: _StoreStatusBar(isDark: isDark)),
+            // Scaled Mobile Screen conforming to natural smartphone viewport
+            Positioned.fill(
+              child: SizedBox(
+                width: innerWidth,
+                height: innerHeight,
+                child: FittedBox(
+                  fit: BoxFit.fill,
+                  alignment: Alignment.topCenter,
+                  child: SizedBox(
+                    width: logicalSize.width,
+                    height: logicalSize.height,
+                    child: MediaQuery(
+                      data: MediaQuery.of(context).copyWith(
+                        size: logicalSize,
+                        padding: const EdgeInsets.only(top: 28, bottom: 16),
+                        viewPadding: const EdgeInsets.only(top: 28, bottom: 16),
+                      ),
+                      child: child,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            // High-resolution Flagship Status Bar at top
             Positioned(
-              bottom: 6,
+              top: 0,
+              left: 0,
+              right: 0,
+              child: Container(
+                height: statusBarHeight,
+                padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+                color: Colors.transparent,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      '10:00',
+                      style: TextStyle(
+                        fontFamily: 'PlusJakartaSans',
+                        fontSize: clockFontSize,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.2,
+                        color: fgColor,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                    // Centered Punch-hole Camera Cutout
+                    Container(
+                      width: cameraSize,
+                      height: cameraSize,
+                      decoration: BoxDecoration(
+                        color: cameraBg,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: cameraBorder),
+                      ),
+                    ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.signal_cellular_4_bar_rounded,
+                          size: cellularSize,
+                          color: fgColor,
+                        ),
+                        SizedBox(width: iconSpacing),
+                        Icon(Icons.wifi_rounded, size: wifiSize, color: fgColor),
+                        SizedBox(width: iconSpacing),
+                        Icon(Icons.battery_full_rounded, size: batterySize, color: fgColor),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            // Bottom gesture handle
+            Positioned(
+              bottom: gestureBottom,
               left: 0,
               right: 0,
               child: Center(
                 child: Container(
-                  width: 96,
-                  height: 4,
+                  width: gestureWidth,
+                  height: gestureHeight,
                   decoration: BoxDecoration(
                     color: isDark ? const Color(0x66FFFFFF) : const Color(0x66000000),
-                    borderRadius: AppRadii.brFull,
+                    borderRadius: BorderRadius.circular(3),
                   ),
                 ),
               ),
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _StoreStatusBar extends StatelessWidget {
-  const _StoreStatusBar({required this.isDark});
-
-  final bool isDark;
-
-  @override
-  Widget build(BuildContext context) {
-    final foreground = isDark ? Colors.white : Colors.black87;
-
-    return Container(
-      height: 28,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-      color: Colors.transparent,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            '09:41',
-            style: TextStyle(
-              fontFamily: 'PlusJakartaSans',
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: foreground,
-            ),
-          ),
-          Container(
-            width: 10,
-            height: 10,
-            decoration: const BoxDecoration(color: Colors.black, shape: BoxShape.circle),
-          ),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.signal_cellular_4_bar_rounded, size: 14, color: foreground),
-              const SizedBox(width: AppSpacing.xs),
-              Icon(Icons.wifi_rounded, size: 14, color: foreground),
-              const SizedBox(width: AppSpacing.xs),
-              Icon(Icons.battery_full_rounded, size: 14, color: foreground),
-            ],
-          ),
-        ],
       ),
     );
   }

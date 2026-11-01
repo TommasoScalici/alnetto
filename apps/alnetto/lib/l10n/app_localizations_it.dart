@@ -123,7 +123,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Ogni spesa è attribuita al 100% alla propria categoria principale.';
 
   @override
-  String get analyticsTitle => 'Statistiche e ripartizione';
+  String get analyticsTitle => 'Analisi';
 
   @override
   String get analyticsTopCategoryLabel => 'Categoria di spesa maggiore';
@@ -1555,19 +1555,28 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsTitle => 'Impostazioni';
 
   @override
-  String get storeBadgeMaterial => 'Material 3';
+  String get storeBadgeAiImport => 'Smart AI';
 
   @override
-  String get storeBadgeOffline => '100% Offline-First';
+  String get storeBadgeBudgets => 'Grafici & Analisi';
 
   @override
-  String get storeBadgePrivacy => 'Privacy Assoluta';
+  String get storeBadgeNetBalance => 'Calcolo netto reale';
 
   @override
-  String get storeFeatureBannerClaim => 'Il tuo stipendio al netto di tutto.';
+  String get storeBadgePrivacy => 'Dati protetti & Cloud Sync';
 
   @override
-  String get storeFeatureBannerTagline => 'Spese Fisse, Abbonamenti & Budget';
+  String get storeBadgeRecurring => 'Spese ricorrenti & Rate';
+
+  @override
+  String get storeBadgeReminders => 'Promemoria scadenze';
+
+  @override
+  String get storeFeatureBannerClaim => 'La tua disponibilità reale, al netto delle spese fisse.';
+
+  @override
+  String get storeFeatureBannerTagline => 'Proteggi i costi fissi.\nGoditi lo stipendio.';
 
   @override
   String get storeFeatureBannerTitle => 'AlNetto';
@@ -1576,46 +1585,50 @@ class AppLocalizationsIt extends AppLocalizations {
   String get storeSlide1Headline => 'Il tuo stipendio, al netto delle spese fisse';
 
   @override
-  String get storeSlide1Subtitle => 'Visualizza a colpo d\'occhio cosa ti resta per il mese';
+  String get storeSlide1Subtitle =>
+      'Scopri subito quanto puoi spendere in totale libertà, senza sensi di colpa.';
 
   @override
-  String get storeSlide1Tag => 'BUDGET MENSILE';
+  String get storeSlide1Tag => 'STIPENDIO NETTO';
 
   @override
-  String get storeSlide2Headline => 'Analisi visiva interattiva a 8 pilastri';
+  String get storeSlide2Headline => 'Tutto diviso per natura: utenze, mutui, abbonamenti';
 
   @override
-  String get storeSlide2Subtitle => 'Tocca il grafico a ciambella per esplorare ogni voce';
+  String get storeSlide2Subtitle => 'Una visione immediata di dove vanno i tuoi soldi ogni mese.';
 
   @override
-  String get storeSlide2Tag => 'ANALISI PER CATEGORIA';
+  String get storeSlide2Tag => 'CATEGORIE CHIARE';
 
   @override
-  String get storeSlide3Headline => 'Prevedi i picchi di spesa a 12 mesi';
+  String get storeSlide3Headline => 'Prevedi le spese annuali prima che arrivino';
 
   @override
-  String get storeSlide3Subtitle => 'Anticipa scadenze annuali e variazioni mese su mese';
+  String get storeSlide3Subtitle =>
+      'Pianifica la cassa reale mese per mese ed evita ogni salasso improvviso.';
 
   @override
-  String get storeSlide3Tag => 'PROIEZIONE FLUSSI';
+  String get storeSlide3Tag => 'PREVISIONE CASSA';
 
   @override
-  String get storeSlide4Headline => 'Promemoria intelligenti prima di ogni addebito';
+  String get storeSlide4Headline => 'Nessun rinnovo ti coglierà più di sorpresa';
 
   @override
-  String get storeSlide4Subtitle => 'Avvisi puntuali per non farti cogliere di sorpresa';
+  String get storeSlide4Subtitle =>
+      'Notifiche puntuali prima di ogni addebito per decidere se confermare o disdire.';
 
   @override
-  String get storeSlide4Tag => 'PROMEMORIA SCADENZE';
+  String get storeSlide4Tag => 'AVVISI SCADENZE';
 
   @override
-  String get storeSlide5Headline => 'Cloud Sync, Export Excel e Import AI';
+  String get storeSlide5Headline => 'Il tuo netto mensile sempre sott\'occhio';
 
   @override
-  String get storeSlide5Subtitle => 'Dati protetti in locale e sincronizzati tra dispositivi';
+  String get storeSlide5Subtitle =>
+      'Controlla la tua disponibilità direttamente dalla home di Android, senza aprire l\'app.';
 
   @override
-  String get storeSlide5Tag => 'CLOUD & PRIVACY';
+  String get storeSlide5Tag => 'WIDGET SCHERMATA HOME';
 
   @override
   String get welcomeFeature1Category => 'Notifiche Smart';

@@ -1,8 +1,12 @@
+import 'package:alnetto/features/store_assets/presentation/widgets/store_mockup_safe_card.dart';
+import 'package:alnetto/features/store_assets/presentation/widgets/store_mockup_screen_parts.dart';
 import 'package:alnetto/l10n/app_localizations.dart';
-import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:flutter/material.dart';
 
-/// Floating visual card composition rendered inside the store feature banner.
+/// Authentic smartphone device mockup composition rendered inside the store feature banner.
+///
+/// Complies with Material 3 guidelines and showcases the real AlNetto Dashboard
+/// with the "Safe to Spend" ("Al Netto per te") financial gauge and upcoming expenses.
 class BannerVisualComposition extends StatelessWidget {
   /// Creates a [BannerVisualComposition].
   const BannerVisualComposition({required this.l10n, super.key});
@@ -12,84 +16,68 @@ class BannerVisualComposition extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Transform.rotate(
-      angle: -0.06,
+    final isIt = l10n.localeName.startsWith('it');
+
+    // Phone outer dimensions: 218 x 444 (flagship 19.5:9 smartphone ratio)
+    return Center(
       child: Container(
-        padding: const EdgeInsets.all(AppSpacing.lg),
+        width: 218,
+        height: 444,
         decoration: BoxDecoration(
-          color: const Color(0xFF1E2833),
-          borderRadius: AppRadii.brLg,
-          border: Border.all(color: const Color(0x3380CBC4), width: 1.5),
+          color: const Color(0xFF1E1A29),
+          borderRadius: BorderRadius.circular(32),
+          border: Border.all(color: const Color(0xFF38324A), width: 1.5),
           boxShadow: const [
-            BoxShadow(color: Color(0x4D000000), blurRadius: 36, offset: Offset(0, 18)),
+            BoxShadow(color: Color(0x66000000), blurRadius: 36, offset: Offset(-8, 18)),
+            BoxShadow(color: Color(0x33381E72), blurRadius: 40, offset: Offset(0, 10)),
           ],
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        padding: const EdgeInsets.all(6),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(26),
+          child: ColoredBox(
+            color: const Color(0xFF14111D),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  l10n.storeSlide1Tag,
-                  style: const TextStyle(
-                    fontFamily: 'PlusJakartaSans',
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1.1,
-                    color: Color(0xFF80CBC4),
-                  ),
-                ),
-                const Icon(Icons.verified_rounded, size: 18, color: Color(0xFF00B074)),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            const Text(
-              '€ 1.450,00',
-              style: TextStyle(
-                fontFamily: 'PlusJakartaSans',
-                fontSize: 32,
-                fontWeight: FontWeight.w800,
-                color: Colors.white,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            const ClipRRect(
-              borderRadius: AppRadii.brFull,
-              child: LinearProgressIndicator(
-                value: 0.68,
-                minHeight: 8,
-                backgroundColor: Color(0xFF37474F),
-                valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF00B074)),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            const Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
+                const MockupStatusBar(),
+                MockupHeader(isIt: isIt),
+                MockupSafeCard(isIt: isIt),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                   child: Text(
-                    'Spese: 8',
-                    style: TextStyle(
+                    isIt ? 'Prossime scadenze' : 'Upcoming due dates',
+                    style: const TextStyle(
                       fontFamily: 'PlusJakartaSans',
-                      fontSize: 12,
-                      color: Color(0xFFB0BEC5),
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white70,
                     ),
                   ),
                 ),
-                Text(
-                  '+32% vs budget',
-                  style: TextStyle(
-                    fontFamily: 'PlusJakartaSans',
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF00B074),
-                  ),
+                MockupExpenseRow(
+                  icon: Icons.bolt_rounded,
+                  title: isIt ? 'Utenze Luce & Gas' : 'Electricity & Gas',
+                  due: isIt ? 'Tra 3 giorni' : 'In 3 days',
+                  amount: '€ 140,00',
                 ),
+                MockupExpenseRow(
+                  icon: Icons.wifi_rounded,
+                  title: isIt ? 'Internet Fibra' : 'Fiber Internet',
+                  due: isIt ? 'Tra 5 giorni' : 'In 5 days',
+                  amount: '€ 30,00',
+                ),
+                MockupExpenseRow(
+                  icon: Icons.directions_car_rounded,
+                  title: isIt ? 'Finanziamento Auto' : 'Auto Loan',
+                  due: isIt ? '10 Dic' : 'Dec 10',
+                  amount: '€ 220,00',
+                ),
+                const Spacer(),
+                const MockupBottomBar(),
               ],
             ),
-          ],
+          ),
         ),
       ),
     );

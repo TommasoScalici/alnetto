@@ -168,7 +168,7 @@
   "@analyticsPrimaryDescription": {
     "description": "Descrizione informativa della modalità di partizione matematica al 100%"
   },
-  "analyticsTitle": "Statistiche e ripartizione",
+  "analyticsTitle": "Analisi",
   "@analyticsTitle": {
     "description": "Titolo dell'app bar nella schermata Analytics"
   },
@@ -2082,25 +2082,37 @@
   "@settingsTitle": {
     "description": "Titolo dell'app bar nella schermata impostazioni"
   },
-  "storeBadgeMaterial": "Material 3",
-  "@storeBadgeMaterial": {
-    "description": "Badge informativo sul design system Material 3 nel banner dello store"
+  "storeBadgeAiImport": "Smart AI",
+  "@storeBadgeAiImport": {
+    "description": "Funzionalità di intelligenza artificiale smart per il tracciamento spese nel banner dello store"
   },
-  "storeBadgeOffline": "100% Offline-First",
-  "@storeBadgeOffline": {
-    "description": "Badge informativo sul funzionamento offline nel banner dello store"
+  "storeBadgeBudgets": "Grafici & Analisi",
+  "@storeBadgeBudgets": {
+    "description": "Funzionalità di grafici a ciambella e analisi di cassa nel banner dello store"
   },
-  "storeBadgePrivacy": "Privacy Assoluta",
+  "storeBadgeNetBalance": "Calcolo netto reale",
+  "@storeBadgeNetBalance": {
+    "description": "Funzionalità di calcolo del netto mensile safe to spend nel banner dello store"
+  },
+  "storeBadgePrivacy": "Dati protetti & Cloud Sync",
   "@storeBadgePrivacy": {
-    "description": "Badge informativo sulla privacy nel banner dello store"
+    "description": "Funzionalità di protezione locale e sincronizzazione cloud nel banner dello store"
   },
-  "storeFeatureBannerClaim": "Il tuo stipendio al netto di tutto.",
+  "storeBadgeRecurring": "Spese ricorrenti & Rate",
+  "@storeBadgeRecurring": {
+    "description": "Funzionalità di gestione delle spese periodiche e delle rate nel banner dello store"
+  },
+  "storeBadgeReminders": "Promemoria scadenze",
+  "@storeBadgeReminders": {
+    "description": "Funzionalità di avviso prima degli addebiti nel banner dello store"
+  },
+  "storeFeatureBannerClaim": "La tua disponibilità reale, al netto delle spese fisse.",
   "@storeFeatureBannerClaim": {
     "description": "Claim istituzionale nel Feature Graphic banner dello store"
   },
-  "storeFeatureBannerTagline": "Spese Fisse, Abbonamenti & Budget",
+  "storeFeatureBannerTagline": "Proteggi i costi fissi.\nGoditi lo stipendio.",
   "@storeFeatureBannerTagline": {
-    "description": "Tagline promozionale nel Feature Graphic banner dello store"
+    "description": "Tagline istituzionale nel Feature Graphic banner dello store"
   },
   "storeFeatureBannerTitle": "AlNetto",
   "@storeFeatureBannerTitle": {
@@ -2110,61 +2122,61 @@
   "@storeSlide1Headline": {
     "description": "Titolo principale d'impatto per la slide dello store sulla dashboard"
   },
-  "storeSlide1Subtitle": "Visualizza a colpo d'occhio cosa ti resta per il mese",
+  "storeSlide1Subtitle": "Scopri subito quanto puoi spendere in totale libertà, senza sensi di colpa.",
   "@storeSlide1Subtitle": {
     "description": "Sottotitolo esplicativo per la prima slide dello store"
   },
-  "storeSlide1Tag": "BUDGET MENSILE",
+  "storeSlide1Tag": "STIPENDIO NETTO",
   "@storeSlide1Tag": {
     "description": "Tag di categoria per la prima slide dello store su dashboard e budget"
   },
-  "storeSlide2Headline": "Analisi visiva interattiva a 8 pilastri",
+  "storeSlide2Headline": "Tutto diviso per natura: utenze, mutui, abbonamenti",
   "@storeSlide2Headline": {
     "description": "Titolo principale d'impatto per la slide del grafico a ciambella"
   },
-  "storeSlide2Subtitle": "Tocca il grafico a ciambella per esplorare ogni voce",
+  "storeSlide2Subtitle": "Una visione immediata di dove vanno i tuoi soldi ogni mese.",
   "@storeSlide2Subtitle": {
     "description": "Sottotitolo esplicativo per la slide del grafico a ciambella"
   },
-  "storeSlide2Tag": "ANALISI PER CATEGORIA",
+  "storeSlide2Tag": "CATEGORIE CHIARE",
   "@storeSlide2Tag": {
     "description": "Tag di categoria per la seconda slide dello store su analytics e donut"
   },
-  "storeSlide3Headline": "Prevedi i picchi di spesa a 12 mesi",
+  "storeSlide3Headline": "Prevedi le spese annuali prima che arrivino",
   "@storeSlide3Headline": {
     "description": "Titolo principale d'impatto per la slide del cashflow timeline"
   },
-  "storeSlide3Subtitle": "Anticipa scadenze annuali e variazioni mese su mese",
+  "storeSlide3Subtitle": "Pianifica la cassa reale mese per mese ed evita ogni salasso improvviso.",
   "@storeSlide3Subtitle": {
     "description": "Sottotitolo esplicativo per la slide del cashflow timeline"
   },
-  "storeSlide3Tag": "PROIEZIONE FLUSSI",
+  "storeSlide3Tag": "PREVISIONE CASSA",
   "@storeSlide3Tag": {
     "description": "Tag di categoria per la terza slide dello store su flussi e picchi"
   },
-  "storeSlide4Headline": "Promemoria intelligenti prima di ogni addebito",
+  "storeSlide4Headline": "Nessun rinnovo ti coglierà più di sorpresa",
   "@storeSlide4Headline": {
     "description": "Titolo principale d'impatto per la slide delle notifiche"
   },
-  "storeSlide4Subtitle": "Avvisi puntuali per non farti cogliere di sorpresa",
+  "storeSlide4Subtitle": "Notifiche puntuali prima di ogni addebito per decidere se confermare o disdire.",
   "@storeSlide4Subtitle": {
     "description": "Sottotitolo esplicativo per la slide delle notifiche"
   },
-  "storeSlide4Tag": "PROMEMORIA SCADENZE",
+  "storeSlide4Tag": "AVVISI SCADENZE",
   "@storeSlide4Tag": {
     "description": "Tag di categoria per la quarta slide dello store sui promemoria"
   },
-  "storeSlide5Headline": "Cloud Sync, Export Excel e Import AI",
+  "storeSlide5Headline": "Il tuo netto mensile sempre sott'occhio",
   "@storeSlide5Headline": {
-    "description": "Titolo principale d'impatto per la slide di sync e backup"
+    "description": "Titolo principale d'impatto per la slide del widget Glance"
   },
-  "storeSlide5Subtitle": "Dati protetti in locale e sincronizzati tra dispositivi",
+  "storeSlide5Subtitle": "Controlla la tua disponibilità direttamente dalla home di Android, senza aprire l'app.",
   "@storeSlide5Subtitle": {
-    "description": "Sottotitolo esplicativo per la slide di sync e backup"
+    "description": "Sottotitolo esplicativo per la slide del widget Glance"
   },
-  "storeSlide5Tag": "CLOUD & PRIVACY",
+  "storeSlide5Tag": "WIDGET SCHERMATA HOME",
   "@storeSlide5Tag": {
-    "description": "Tag di categoria per la quinta slide dello store su cloud e backup"
+    "description": "Tag di categoria per la quinta slide dello store sul widget Android Glance"
   },
   "welcomeFeature1Category": "Notifiche Smart",
   "@welcomeFeature1Category": {

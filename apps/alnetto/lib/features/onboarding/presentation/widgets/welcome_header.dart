@@ -14,26 +14,7 @@ class WelcomeHeader extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          width: AppSpacing.badgeHero,
-          height: AppSpacing.badgeHero,
-          decoration: BoxDecoration(
-            color: context.colors.surfaceContainerHigh,
-            borderRadius: const BorderRadius.all(AppRadii.radiusXl),
-            boxShadow: [
-              BoxShadow(
-                color: context.colors.shadow.withValues(alpha: AppOpacity.ambientShadow),
-                blurRadius: AppSpacing.sm,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          child: Icon(
-            Icons.account_balance_wallet_rounded,
-            size: AppSpacing.iconHero,
-            color: context.colors.primary,
-          ),
-        ),
+        const AnBrandLogo(),
         const SizedBox(height: AppSpacing.md),
         Text(
           l10n.welcomeHeroTitle,

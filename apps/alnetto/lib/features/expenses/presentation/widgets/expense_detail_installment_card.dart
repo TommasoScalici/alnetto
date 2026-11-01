@@ -43,11 +43,13 @@ class ExpenseDetailInstallmentCard extends StatelessWidget {
                 color: colorScheme.primary,
               ),
               const SizedBox(width: AppSpacing.sm),
-              Text(
-                context.l10n.expenseDetailInstallmentPlanTitle,
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: colorScheme.onSurface,
+              Expanded(
+                child: Text(
+                  context.l10n.expenseDetailInstallmentPlanTitle,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: colorScheme.onSurface,
+                  ),
                 ),
               ),
             ],
