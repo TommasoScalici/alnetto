@@ -22,7 +22,7 @@ const List<String> _requiredSlideIds = [
   '02_analytics_donut',
   '03_cashflow_peaks',
   '04_expenses_reminders',
-  '05_sync_and_export',
+  '05_home_widget',
 ];
 
 void main(List<String> args) {
