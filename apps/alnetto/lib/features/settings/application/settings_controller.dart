@@ -13,23 +13,30 @@ part 'settings_controller.g.dart';
 @riverpod
 class SettingsController extends _$SettingsController {
   Budget? _latestBudget;
+  Money? _latestBaseIncome;
   List<Category>? _latestCategories;
   bool _hasBudgetEmitted = false;
+  bool _hasBaseIncomeEmitted = false;
   bool _hasCategoriesEmitted = false;
 
   @override
   Stream<SettingsState> build() {
     final budgetRepo = ref.watch(budgetRepositoryProvider);
+    final incomeRepo = ref.watch(incomeRepositoryProvider);
     final categoryRepo = ref.watch(categoryRepositoryProvider);
     final themeMode = ref.watch(appThemeModeControllerProvider);
 
     final streamController = StreamController<SettingsState>();
 
     void emitIfReady() {
-      if (_hasBudgetEmitted && _hasCategoriesEmitted && !streamController.isClosed) {
+      if (_hasBudgetEmitted &&
+          _hasBaseIncomeEmitted &&
+          _hasCategoriesEmitted &&
+          !streamController.isClosed) {
         streamController.add(
           SettingsState(
             currentBudget: _latestBudget,
+            baseIncome: _latestBaseIncome,
             categories: List.unmodifiable(_latestCategories ?? const <Category>[]),
             themeMode: themeMode,
           ),
@@ -43,6 +50,12 @@ class SettingsController extends _$SettingsController {
       emitIfReady();
     }, onError: streamController.addError);
 
+    final incomeSub = incomeRepo.watchBaseIncome().listen((income) {
+      _latestBaseIncome = income;
+      _hasBaseIncomeEmitted = true;
+      emitIfReady();
+    }, onError: streamController.addError);
+
     final categorySub = categoryRepo.watchCategories().listen((categories) {
       _latestCategories = categories;
       _hasCategoriesEmitted = true;
@@ -51,11 +64,18 @@ class SettingsController extends _$SettingsController {
 
     ref.onDispose(() {
       unawaited(budgetSub.cancel());
+      unawaited(incomeSub.cancel());
       unawaited(categorySub.cancel());
       unawaited(streamController.close());
     });
 
     return streamController.stream;
+  }
+
+  /// Sets or updates the baseline monthly salary setting.
+  Future<void> saveBaseIncome(Money? income) async {
+    final incomeRepo = ref.read(incomeRepositoryProvider);
+    await incomeRepo.setBaseIncome(income);
   }
 
   /// Sets or updates the monthly budget threshold.
@@ -70,6 +90,7 @@ class SettingsController extends _$SettingsController {
       effectiveFrom: current?.effectiveFrom ?? clock.now(),
     );
     await budgetRepo.setBudget(budget);
+    await saveBaseIncome(monthlyLimit);
   }
 
   /// Deletes the currently active budget limit.
@@ -79,6 +100,7 @@ class SettingsController extends _$SettingsController {
     if (current != null) {
       await budgetRepo.deleteBudget(current.id);
     }
+    await saveBaseIncome(null);
   }
 
   /// Saves or creates a category entity.

@@ -137,4 +137,35 @@ Le categorie secondarie rappresentano i tag tematici di appartenenza della spesa
 - **Esposizione Multi-dimensionale**: Una spesa può avere zero, uno o più tag secondari.
 - **Protezione da Integrità Referenziale**: L'eliminazione di un tag secondario associato a spese richiede il disaccoppiamento preventivo (`CategoryInUseFailure`).
 
+---
+
+## 8. Modello Entrate & "Al Netto per te" (Safe to Spend)
+
+### 8.1 Risoluzione dell'Entrata Effettiva Mensile
+L'entrate di un mese solare (`YearMonth`) è modellata tramite l'aggregato `MonthlyIncome`, che implementa la seguente regola di precedenza contabile:
+
+$$\text{EffectiveIncome} = \text{Override} \ ?? \ \text{BaseMonthlyIncome} \ ?? \ \text{Money.zero}()$$
+
+- **Stipendio Base (`BaseMonthlyIncome`)**: Salario o introito mensile ricorrente predefinito memorizzato nel profilo utente (`user_profiles.base_monthly_income_minor_units`).
+- **Override Mensile Puntuale (`MonthlyIncomeOverride`)**: Sovrascrittura puntuale per uno specifico mese/anno (es. tredicesima, bonus straordinario, ferie non retribuite o provvigioni variabili) con data e note esplicative.
+- **Precedenza Contabile**: Se è registrato un override per il mese valutato, esso sostituisce interamente lo stipendio base per quel singolo periodo; se l'override viene eliminato, la capacità reddituale del mese ritorna deterministicamente allo stipendio base.
+
+### 8.2 Semantica di "Al Netto per te" (Safe to Spend)
+Il KPI cardine dell'applicazione non è un semplice limite di spesa artificiale ("budget"), ma la reale **capacità di spesa discrezionale netta** dopo aver onorato tutte le uscite fisse programmate nel mese:
+
+$$\text{SafeToSpend} = \text{EffectiveIncome} - \text{TotalMonthlyExpenses}$$
+
+Lo stato algebrico risultante `SafeToSpendStatus` è fortemente tipizzato:
+- **Margine Confortevole (`ComfortableMargin`)**: Il rapporto tra uscite fisse ed entrata effettiva è inferiore alla soglia di guardia (default: 85%). L'utente dispone di ampio margine per spese voluttuarie e risparmio.
+- **Margine Ristretto (`ConstrainedMargin`)**: Il totale delle spese fisse impegna tra l'85% e il 100% dell'entrata effettiva. Espone il margine residuo critico.
+- **Disavanzo / Deficit (`Deficit`)**: Le spese fisse programmate superano rigorosamente l'entrata effettiva ($\text{TotalMonthlyExpenses} > \text{EffectiveIncome}$). Espone il disavanzo netto da coprire.
+
+### 8.3 Contratto del Repository `IncomeRepository`
+Le entrate sono persistite e osservate tramite il contratto `IncomeRepository`:
+- `Stream<Money?> watchBaseIncome()` e `Future<void> setBaseIncome(Money? income)`
+- `Stream<MonthlyIncomeOverride?> watchOverride(YearMonth ym)` e `Future<void> setOverride(MonthlyIncomeOverride override)`
+- `Future<void> deleteOverride(YearMonth ym)` (idempotente)
+- `Stream<MonthlyIncome> watchMonthlyIncome(YearMonth ym)` che emette reattivamente l'aggregato composto combinando lo stream dello stipendio base e quello dell'override specifico.
+
+
 

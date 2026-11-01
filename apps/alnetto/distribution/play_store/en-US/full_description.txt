@@ -11,7 +11,7 @@ KEY FEATURES
 
 🍩 Interactive Visual Analytics & 8 Spending Pillars
 • Material 3 interactive donut chart: tap slices to inspect category breakdowns.
-• Structured classification across 8 core pillars (Housing, Utilities, Transport, Insurance, Subscriptions, Loans, Health, Education).
+• Structured classification across 8 core pillars (Subscriptions, Insurance, Leases, Loans, Installments, Tuition & Care, Taxes, Utilities).
 • Support for multiple tags and custom labels.
 
 📈 12-Month Cashflow Projections & Seasonal Peaks

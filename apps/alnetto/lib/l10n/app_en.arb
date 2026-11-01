@@ -366,6 +366,10 @@
   "@dashboardAddFirstExpenseAction": {
     "description": "Button to create the first expense from the empty state"
   },
+  "dashboardBaseSalaryLabel": "Base salary",
+  "@dashboardBaseSalaryLabel": {
+    "description": "Etichetta per lo stipendio base mensile configurato nelle impostazioni"
+  },
   "dashboardBudgetGaugeTitle": "Monthly budget",
   "@dashboardBudgetGaugeTitle": {
     "description": "Primary title displayed inside AnBudgetGauge"
@@ -504,6 +508,10 @@
   "@dashboardDueDateTomorrow": {
     "description": "Indicator for an expense due tomorrow"
   },
+  "dashboardEditIncomeAction": "Edit income",
+  "@dashboardEditIncomeAction": {
+    "description": "Azione per modificare o sovrascrivere l'entrata del mese"
+  },
   "dashboardEmptyExpensesDescription": "Add your recurring subscriptions, bills, and fixed expenses to track your net income.",
   "@dashboardEmptyExpensesDescription": {
     "description": "Description of empty expenses state encouraging user to add one"
@@ -523,6 +531,14 @@
   "dashboardFilterTooltip": "Filter by category (coming soon)",
   "@dashboardFilterTooltip": {
     "description": "Tooltip for dashboard category filter action"
+  },
+  "dashboardFixedExpensesLabel": "Fixed expenses",
+  "@dashboardFixedExpensesLabel": {
+    "description": "Etichetta del subtotale costi fissi ricorrenti mensili"
+  },
+  "dashboardIncomeOverrideBadge": "Override",
+  "@dashboardIncomeOverrideBadge": {
+    "description": "Badge che indica che l'entrata del mese corrente è stata sovrascritta rispetto allo stipendio base"
   },
   "dashboardInsightAddFirst": "Add your first expense to track upcoming due dates.",
   "@dashboardInsightAddFirst": {
@@ -602,6 +618,10 @@
   "@dashboardMonthCapsulePrev": {
     "description": "Accessibility label for previous month button"
   },
+  "dashboardMonthlyIncomeLabel": "Monthly Income",
+  "@dashboardMonthlyIncomeLabel": {
+    "description": "Etichetta della card o KPI per le entrate mensili"
+  },
   "dashboardMonthlyTotalLabel": "Monthly recurring total",
   "@dashboardMonthlyTotalLabel": {
     "description": "Label for normalized monthly total recurring costs in summary card"
@@ -678,6 +698,14 @@
   "@dashboardRemainingThisMonthLabel": {
     "description": "Label for amount of expenses still pending debit this month"
   },
+  "dashboardSafeToSpendSubtitle": "Free spending capacity",
+  "@dashboardSafeToSpendSubtitle": {
+    "description": "Sottotitolo descrittivo per la metrica Safe to Spend"
+  },
+  "dashboardSafeToSpendTitle": "Safe to Spend",
+  "@dashboardSafeToSpendTitle": {
+    "description": "Titolo principale dell'indicatore Safe to Spend nella dashboard"
+  },
   "dashboardScheduledFixedExpensesTitle": "Scheduled fixed expenses",
   "@dashboardScheduledFixedExpensesTitle": {
     "description": "Primary header label of dashboard summary hero card"
@@ -709,6 +737,22 @@
   "dashboardSetBudgetSaveAction": "Save budget",
   "@dashboardSetBudgetSaveAction": {
     "description": "Confirmation button to save configured budget"
+  },
+  "dashboardSetIncomeAction": "Set salary",
+  "@dashboardSetIncomeAction": {
+    "description": "Azione che invita l'utente a configurare lo stipendio per abilitare il calcolo Safe to Spend"
+  },
+  "dashboardStatusComfortable": "Under budget",
+  "@dashboardStatusComfortable": {
+    "description": "Stato positivo: margine di spesa libera ampio e uscite ricorrenti ampiamente entro le entrate"
+  },
+  "dashboardStatusConstrained": "Near limit",
+  "@dashboardStatusConstrained": {
+    "description": "Stato di attenzione: uscite ricorrenti vicine al limite delle entrate"
+  },
+  "dashboardStatusDeficit": "Over budget",
+  "@dashboardStatusDeficit": {
+    "description": "Stato critico: uscite ricorrenti superiori alle entrate mensili"
   },
   "dashboardUpcomingCount": "{count, plural, =0{No expenses} =1{1 expense} other{{count} expenses}}",
   "@dashboardUpcomingCount": {
@@ -1556,6 +1600,58 @@
   "@homeWidgetStatusUnderBudget": {
     "description": "Status label when expenses are within budget in the home screen widget"
   },
+  "incomeOverrideAmountHint": "0.00 €",
+  "@incomeOverrideAmountHint": {
+    "description": "Testo segnaposto per il campo importo dell'override mensile"
+  },
+  "incomeOverrideAmountLabel": "Monthly income amount",
+  "@incomeOverrideAmountLabel": {
+    "description": "Etichetta del campo importo per l'override dell'entrata del mese"
+  },
+  "incomeOverrideBaseInfo": "Base salary: {amount}",
+  "@incomeOverrideBaseInfo": {
+    "description": "Informazione sullo stipendio base configurato mostrata nel bottom sheet",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "2,400.00 €"
+      }
+    }
+  },
+  "incomeOverrideNoBaseInfo": "No base salary configured in settings",
+  "@incomeOverrideNoBaseInfo": {
+    "description": "Avviso mostrato nel bottom sheet quando non è configurato uno stipendio base"
+  },
+  "incomeOverrideNotesHint": "e.g. 13th month salary, performance bonus",
+  "@incomeOverrideNotesHint": {
+    "description": "Testo segnaposto per le note dell'override entrata"
+  },
+  "incomeOverrideNotesLabel": "Notes (optional)",
+  "@incomeOverrideNotesLabel": {
+    "description": "Etichetta per il campo note facoltative dell'override entrata"
+  },
+  "incomeOverrideResetAction": "Reset to base salary",
+  "@incomeOverrideResetAction": {
+    "description": "Azione per rimuovere l'override del mese corrente e tornare allo stipendio base"
+  },
+  "incomeOverrideSaveAction": "Save for this month",
+  "@incomeOverrideSaveAction": {
+    "description": "Pulsante di conferma per salvare l'override dell'entrata mensile"
+  },
+  "incomeOverrideSheetSubtitle": "Set a one-time income for this month (e.g. 13th month salary, bonus, overtime).",
+  "@incomeOverrideSheetSubtitle": {
+    "description": "Sottotitolo descrittivo del bottom sheet di override entrata mensile"
+  },
+  "incomeOverrideSheetTitle": "Income for {month}",
+  "@incomeOverrideSheetTitle": {
+    "description": "Titolo del bottom sheet per sovrascrivere l'entrata del mese specificato",
+    "placeholders": {
+      "month": {
+        "type": "String",
+        "example": "November 2026"
+      }
+    }
+  },
   "navAnalytics": "Analytics",
   "@navAnalytics": {
     "description": "Navigation bar destination label for Analytics"
@@ -1865,6 +1961,22 @@
   "settingsAccountSignOutConfirmTitle": "Confirm sign out",
   "@settingsAccountSignOutConfirmTitle": {
     "description": "Title of sign out confirmation dialog"
+  },
+  "settingsBaseSalaryDialogMessage": "Enter your net monthly baseline salary to automatically compute your safe spending capacity.",
+  "@settingsBaseSalaryDialogMessage": {
+    "description": "Descrizione esplicativa nel dialog di modifica dello stipendio base"
+  },
+  "settingsBaseSalaryDialogTitle": "Edit Base Salary",
+  "@settingsBaseSalaryDialogTitle": {
+    "description": "Titolo del dialog per modificare lo stipendio base mensile"
+  },
+  "settingsBaseSalarySubtitle": "Benchmark amount for 'Safe to Spend' calculation",
+  "@settingsBaseSalarySubtitle": {
+    "description": "Sottotitolo del riquadro delle impostazioni per lo stipendio base"
+  },
+  "settingsBaseSalaryTitle": "Base Monthly Salary",
+  "@settingsBaseSalaryTitle": {
+    "description": "Titolo della voce delle impostazioni per lo stipendio base mensile"
   },
   "settingsBudgetConfigured": "Active budget: {amount}/month",
   "@settingsBudgetConfigured": {

@@ -67,12 +67,49 @@ void main() {
       await db.close();
     });
 
-    test('AppDatabase matches dumped schema v3 and satisfies PRAGMA integrity_check', () async {
+    test('migration from v3 to v4 adds base_monthly_income_minor_units and creates monthly_income_overrides', () async {
+      final connection = await verifier.startAt(3);
+      final db = AppDatabase(connection);
+
+      await verifier.migrateAndValidate(db, 4);
+
+      final profileColumns = await db.customSelect('PRAGMA table_info(user_profiles);').get();
+      final profileColNames = profileColumns.map((r) => r.data['name'] as String).toSet();
+      expect(profileColNames, contains('base_monthly_income_minor_units'));
+
+      final tables = await db
+          .customSelect(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name='monthly_income_overrides';",
+          )
+          .get();
+      expect(tables, hasLength(1));
+
+      final overrideColumns = await db
+          .customSelect('PRAGMA table_info(monthly_income_overrides);')
+          .get();
+      final overrideColNames = overrideColumns.map((r) => r.data['name'] as String).toSet();
+      expect(
+        overrideColNames,
+        containsAll([
+          'id',
+          'year_month',
+          'amount_minor_units',
+          'currency_code',
+          'notes',
+          'created_at',
+          'updated_at',
+        ]),
+      );
+
+      await db.close();
+    });
+
+    test('AppDatabase matches dumped schema v4 and satisfies PRAGMA integrity_check', () async {
       final db = AppDatabase(NativeDatabase.memory());
       addTearDown(db.close);
 
-      // Verify that code-defined AppDatabase creates exact schema matching v3 snapshot
-      await verifier.migrateAndValidate(db, 3);
+      // Verify that code-defined AppDatabase creates exact schema matching v4 snapshot
+      await verifier.migrateAndValidate(db, 4);
 
       // Verify PRAGMA foreign_keys = ON
       final fkPragma = await db.customSelect('PRAGMA foreign_keys;').getSingle();
@@ -89,7 +126,7 @@ void main() {
     });
 
     test('GeneratedHelper reports valid schema versions', () {
-      expect(GeneratedHelper.versions, equals([1, 2, 3]));
+      expect(GeneratedHelper.versions, equals([1, 2, 3, 4]));
     });
   });
 }

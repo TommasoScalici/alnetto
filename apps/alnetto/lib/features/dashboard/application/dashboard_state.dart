@@ -14,6 +14,8 @@ final class DashboardState {
     required List<Expense> allExpenses,
     required Map<CategoryId, Category> categoriesById,
     this.isCurrentMonth = true,
+    this.monthlyIncome,
+    this.safeToSpendStatus,
     this.activeBudget,
     this.budgetStatus,
   }) : upcomingExpenses = List.unmodifiable(upcomingExpenses),
@@ -25,6 +27,12 @@ final class DashboardState {
 
   /// Whether [referenceDate] corresponds to the real-time calendar month.
   final bool isCurrentMonth;
+
+  /// Evaluated monthly income aggregate (base salary and optional override).
+  final MonthlyIncome? monthlyIncome;
+
+  /// Evaluated "Safe to Spend" status ([ComfortableMargin], [ConstrainedMargin], or [Deficit]).
+  final SafeToSpendStatus? safeToSpendStatus;
 
   /// Currently configured active budget limit, or `null` if none is configured yet.
   final Budget? activeBudget;
@@ -63,10 +71,29 @@ final class DashboardState {
   /// The next upcoming expense due relative to [referenceDate], or `null` if none.
   Expense? get nextUpcomingExpense => upcomingExpenses.isNotEmpty ? upcomingExpenses.first : null;
 
-  /// Net available budget margin ([Budget.monthlyLimit] - [totalMonthlyExpenses]),
-  /// or `null` if no active budget is configured.
-  Money? get availableMargin =>
-      activeBudget == null ? null : (activeBudget!.monthlyLimit - totalMonthlyExpenses);
+  /// Net available budget margin or safe to spend amount.
+  Money? get availableMargin => safeToSpendStatus != null
+      ? safeToSpendStatus!.safeToSpend
+      : (activeBudget == null ? null : (activeBudget!.monthlyLimit - totalMonthlyExpenses));
+
+  /// Net disposable spending capacity ("Al Netto per te").
+  Money? get safeToSpend => safeToSpendStatus?.safeToSpend ?? availableMargin;
+
+  /// Effective income evaluated for this month (override or base salary).
+  Money get effectiveIncome =>
+      monthlyIncome?.effectiveIncome ?? activeBudget?.monthlyLimit ?? const Money.zero();
+
+  /// Whether the user has configured an income or active budget.
+  bool get hasIncome => (monthlyIncome != null && monthlyIncome!.hasIncome) || hasBudget;
+
+  /// Whether this month's income is explicitly overridden.
+  bool get isIncomeOverridden => monthlyIncome?.isOverridden ?? false;
+
+  /// Fraction of monthly income committed to recurring expenses (0.0 to 1.0+).
+  double get incomeCommittedRatio {
+    if (effectiveIncome.isZero || totalMonthlyExpenses.isNegative) return 0;
+    return (totalMonthlyExpenses.minorUnits / effectiveIncome.minorUnits).clamp(0.0, 2.0);
+  }
 
   /// Fractional ratio of recurring expenses already debited in the current month (0.0 to 1.0).
   double get debitedRatio {
@@ -95,6 +122,8 @@ final class DashboardState {
   DashboardState copyWith({
     DateTime? referenceDate,
     bool? isCurrentMonth,
+    MonthlyIncome? Function()? monthlyIncome,
+    SafeToSpendStatus? Function()? safeToSpendStatus,
     Budget? Function()? activeBudget,
     Money? totalMonthlyExpenses,
     Money? debitedThisMonth,
@@ -107,6 +136,8 @@ final class DashboardState {
     return DashboardState(
       referenceDate: referenceDate ?? this.referenceDate,
       isCurrentMonth: isCurrentMonth ?? this.isCurrentMonth,
+      monthlyIncome: monthlyIncome != null ? monthlyIncome() : this.monthlyIncome,
+      safeToSpendStatus: safeToSpendStatus != null ? safeToSpendStatus() : this.safeToSpendStatus,
       activeBudget: activeBudget != null ? activeBudget() : this.activeBudget,
       totalMonthlyExpenses: totalMonthlyExpenses ?? this.totalMonthlyExpenses,
       debitedThisMonth: debitedThisMonth ?? this.debitedThisMonth,
@@ -124,6 +155,8 @@ final class DashboardState {
     if (other is! DashboardState) return false;
     if (other.referenceDate != referenceDate) return false;
     if (other.isCurrentMonth != isCurrentMonth) return false;
+    if (other.monthlyIncome != monthlyIncome) return false;
+    if (other.safeToSpendStatus != safeToSpendStatus) return false;
     if (other.activeBudget != activeBudget) return false;
     if (other.totalMonthlyExpenses != totalMonthlyExpenses) return false;
     if (other.debitedThisMonth != debitedThisMonth) return false;
@@ -148,6 +181,8 @@ final class DashboardState {
   int get hashCode => Object.hash(
     referenceDate,
     isCurrentMonth,
+    monthlyIncome,
+    safeToSpendStatus,
     activeBudget,
     totalMonthlyExpenses,
     debitedThisMonth,

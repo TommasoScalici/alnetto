@@ -275,6 +275,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardAddFirstExpenseAction => 'Add first expense';
 
   @override
+  String get dashboardBaseSalaryLabel => 'Base salary';
+
+  @override
   String get dashboardBudgetGaugeTitle => 'Monthly budget';
 
   @override
@@ -350,6 +353,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardDueDateTomorrow => 'Tomorrow';
 
   @override
+  String get dashboardEditIncomeAction => 'Edit income';
+
+  @override
   String get dashboardEmptyExpensesDescription =>
       'Add your recurring subscriptions, bills, and fixed expenses to track your net income.';
 
@@ -364,6 +370,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashboardFilterTooltip => 'Filter by category (coming soon)';
+
+  @override
+  String get dashboardFixedExpensesLabel => 'Fixed expenses';
+
+  @override
+  String get dashboardIncomeOverrideBadge => 'Override';
 
   @override
   String get dashboardInsightAddFirst => 'Add your first expense to track upcoming due dates.';
@@ -406,6 +418,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashboardMonthCapsulePrev => 'Previous month';
+
+  @override
+  String get dashboardMonthlyIncomeLabel => 'Monthly Income';
 
   @override
   String get dashboardMonthlyTotalLabel => 'Monthly recurring total';
@@ -456,6 +471,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardRemainingThisMonthLabel => 'Remaining to debit';
 
   @override
+  String get dashboardSafeToSpendSubtitle => 'Free spending capacity';
+
+  @override
+  String get dashboardSafeToSpendTitle => 'Safe to Spend';
+
+  @override
   String get dashboardScheduledFixedExpensesTitle => 'Scheduled fixed expenses';
 
   @override
@@ -479,6 +500,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashboardSetBudgetSaveAction => 'Save budget';
+
+  @override
+  String get dashboardSetIncomeAction => 'Set salary';
+
+  @override
+  String get dashboardStatusComfortable => 'Under budget';
+
+  @override
+  String get dashboardStatusConstrained => 'Near limit';
+
+  @override
+  String get dashboardStatusDeficit => 'Over budget';
 
   @override
   String dashboardUpcomingCount(int count) {
@@ -1122,6 +1155,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeWidgetStatusUnderBudget => 'Under budget';
 
   @override
+  String get incomeOverrideAmountHint => '0.00 €';
+
+  @override
+  String get incomeOverrideAmountLabel => 'Monthly income amount';
+
+  @override
+  String incomeOverrideBaseInfo(String amount) {
+    return 'Base salary: $amount';
+  }
+
+  @override
+  String get incomeOverrideNoBaseInfo => 'No base salary configured in settings';
+
+  @override
+  String get incomeOverrideNotesHint => 'e.g. 13th month salary, performance bonus';
+
+  @override
+  String get incomeOverrideNotesLabel => 'Notes (optional)';
+
+  @override
+  String get incomeOverrideResetAction => 'Reset to base salary';
+
+  @override
+  String get incomeOverrideSaveAction => 'Save for this month';
+
+  @override
+  String get incomeOverrideSheetSubtitle =>
+      'Set a one-time income for this month (e.g. 13th month salary, bonus, overtime).';
+
+  @override
+  String incomeOverrideSheetTitle(String month) {
+    return 'Income for $month';
+  }
+
+  @override
   String get navAnalytics => 'Analytics';
 
   @override
@@ -1373,6 +1441,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAccountSignOutConfirmTitle => 'Confirm sign out';
+
+  @override
+  String get settingsBaseSalaryDialogMessage =>
+      'Enter your net monthly baseline salary to automatically compute your safe spending capacity.';
+
+  @override
+  String get settingsBaseSalaryDialogTitle => 'Edit Base Salary';
+
+  @override
+  String get settingsBaseSalarySubtitle => 'Benchmark amount for \'Safe to Spend\' calculation';
+
+  @override
+  String get settingsBaseSalaryTitle => 'Base Monthly Salary';
 
   @override
   String settingsBudgetConfigured(String amount) {

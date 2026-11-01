@@ -106,7 +106,7 @@ All'interno dell'applicazione (`apps/alnetto/lib/`), il codice è organizzato pe
 - **Facade Pubblica (`AlNettoDataStore`)**: Il pacchetto `alnetto_data` espone una singola facciata pubblica `AlNettoDataStore`, costruibile tramite:
   - `AlNettoDataStore.fromExecutor(QueryExecutor executor)` per la connessione di produzione al file SQLite su disco.
   - `AlNettoDataStore.inMemory()` per test d'integrazione, smoke test e widget preview in totale isolamento.
-  La facciata incapsula il database interno `AppDatabase` e ne gestisce il ciclo di vita atomico tramite `close()`.
+  La facciata incapsula il database interno `AppDatabase` e ne gestisce il ciclo di vita atomico tramite `close()`. Espone i repository fortemente tipizzati: `categories`, `expenses`, `budgets`, `profiles`, `incomes` e `transferService`.
 - **Composition Root & Privacy dei Dati**: In `apps/alnetto/lib/app/bootstrap.dart`, l'esecutore Drift viene inizializzato tramite `driftDatabase(name: 'alnetto')`, che posiziona il database nella sandbox privata dell'applicazione su Android. Il file manifest disabilita esplicitamente l'Auto Backup di sistema (`android:allowBackup="false"`), garantendo che i dati finanziari in modalità Guest non vengano caricati in chiaro su Google Drive senza il consenso dell'utente. L'iniezione dei repository nell'albero dei widget avviene tramite Riverpod nel `ProviderScope`.
 - **Single Source of Truth dello Schema (`schema.dbml`)**:
   Il file [`packages/alnetto_data/schema.dbml`](file:///c:/Users/Tommaso/source/repos/alnetto/packages/alnetto_data/schema.dbml) (in formato standard DBML) è la **Single Source of Truth (SSOT)** dell'intero schema relazionale di AlNetto (tabelle, colonne, vincoli, indici, chiavi esterne e regole `ON DELETE`).

@@ -278,6 +278,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dashboardAddFirstExpenseAction => 'Aggiungi prima spesa';
 
   @override
+  String get dashboardBaseSalaryLabel => 'Stipendio base';
+
+  @override
   String get dashboardBudgetGaugeTitle => 'Budget mensile';
 
   @override
@@ -353,6 +356,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dashboardDueDateTomorrow => 'Domani';
 
   @override
+  String get dashboardEditIncomeAction => 'Modifica entrata';
+
+  @override
   String get dashboardEmptyExpensesDescription =>
       'Aggiungi le tue spese fisse, bollette e abbonamenti per calcolare il tuo netto mensile.';
 
@@ -367,6 +373,12 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get dashboardFilterTooltip => 'Filtra per categoria (in arrivo)';
+
+  @override
+  String get dashboardFixedExpensesLabel => 'Costi fissi';
+
+  @override
+  String get dashboardIncomeOverrideBadge => 'Override';
 
   @override
   String get dashboardInsightAddFirst => 'Aggiungi la tua prima spesa per monitorare le scadenze.';
@@ -409,6 +421,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get dashboardMonthCapsulePrev => 'Mese precedente';
+
+  @override
+  String get dashboardMonthlyIncomeLabel => 'Entrata Mese';
 
   @override
   String get dashboardMonthlyTotalLabel => 'Totale uscite fisse mensili';
@@ -459,6 +474,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dashboardRemainingThisMonthLabel => 'Ancora da addebitare';
 
   @override
+  String get dashboardSafeToSpendSubtitle => 'Capienza di spesa libera';
+
+  @override
+  String get dashboardSafeToSpendTitle => 'Al Netto per te';
+
+  @override
   String get dashboardScheduledFixedExpensesTitle => 'Uscite fisse programmate';
 
   @override
@@ -482,6 +503,18 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get dashboardSetBudgetSaveAction => 'Salva budget';
+
+  @override
+  String get dashboardSetIncomeAction => 'Imposta stipendio';
+
+  @override
+  String get dashboardStatusComfortable => 'Nel limite';
+
+  @override
+  String get dashboardStatusConstrained => 'Margine ridotto';
+
+  @override
+  String get dashboardStatusDeficit => 'Disavanzo';
 
   @override
   String dashboardUpcomingCount(int count) {
@@ -1127,6 +1160,41 @@ class AppLocalizationsIt extends AppLocalizations {
   String get homeWidgetStatusUnderBudget => 'Sotto controllo';
 
   @override
+  String get incomeOverrideAmountHint => '0,00 €';
+
+  @override
+  String get incomeOverrideAmountLabel => 'Importo entrata mese';
+
+  @override
+  String incomeOverrideBaseInfo(String amount) {
+    return 'Stipendio base: $amount';
+  }
+
+  @override
+  String get incomeOverrideNoBaseInfo => 'Nessuno stipendio base configurato nelle impostazioni';
+
+  @override
+  String get incomeOverrideNotesHint => 'es. Tredicesima, premio di produzione';
+
+  @override
+  String get incomeOverrideNotesLabel => 'Note (facoltative)';
+
+  @override
+  String get incomeOverrideResetAction => 'Ripristina stipendio base';
+
+  @override
+  String get incomeOverrideSaveAction => 'Salva per questo mese';
+
+  @override
+  String get incomeOverrideSheetSubtitle =>
+      'Imposta un\'entrata eccezionale per questo mese (es. 13esima, premio, straordinari).';
+
+  @override
+  String incomeOverrideSheetTitle(String month) {
+    return 'Entrata di $month';
+  }
+
+  @override
   String get navAnalytics => 'Analisi';
 
   @override
@@ -1381,6 +1449,20 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsAccountSignOutConfirmTitle => 'Conferma disconnessione';
+
+  @override
+  String get settingsBaseSalaryDialogMessage =>
+      'Inserisci il tuo stipendio mensile netto abituale per calcolare automaticamente la tua spesa libera.';
+
+  @override
+  String get settingsBaseSalaryDialogTitle => 'Modifica Stipendio Base';
+
+  @override
+  String get settingsBaseSalarySubtitle =>
+      'Importo di riferimento per il calcolo di \'Al Netto per te\'';
+
+  @override
+  String get settingsBaseSalaryTitle => 'Stipendio Base Mensile';
 
   @override
   String settingsBudgetConfigured(String amount) {

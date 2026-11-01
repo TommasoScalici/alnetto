@@ -22,6 +22,7 @@ abstract final class UserProfileMapper {
       reminderDaysBefore: Value(profile.reminderDaysBefore),
       reminderHour: Value(profile.reminderHour),
       reminderMinute: Value(profile.reminderMinute),
+      baseMonthlyIncomeMinorUnits: Value(profile.baseMonthlyIncome?.minorUnits),
       lastSyncedAt: Value(
         profile.lastSyncedAt != null ? DateMapper.toTimestampString(profile.lastSyncedAt!) : null,
       ),
@@ -51,6 +52,7 @@ abstract final class UserProfileMapper {
       reminderDaysBefore: Value(profile.reminderDaysBefore),
       reminderHour: Value(profile.reminderHour),
       reminderMinute: Value(profile.reminderMinute),
+      baseMonthlyIncomeMinorUnits: Value(profile.baseMonthlyIncome?.minorUnits),
       lastSyncedAt: Value(
         profile.lastSyncedAt != null ? DateMapper.toTimestampString(profile.lastSyncedAt!) : null,
       ),
@@ -81,6 +83,9 @@ abstract final class UserProfileMapper {
         reminderDaysBefore: row.reminderDaysBefore,
         reminderHour: row.reminderHour,
         reminderMinute: row.reminderMinute,
+        baseMonthlyIncome: row.baseMonthlyIncomeMinorUnits != null
+            ? Money.fromCents(row.baseMonthlyIncomeMinorUnits!)
+            : null,
         lastSyncedAt: lastSyncedAt,
         createdAt: createdAt,
         updatedAt: updatedAt,

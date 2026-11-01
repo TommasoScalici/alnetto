@@ -784,9 +784,254 @@ i1.GeneratedColumn<int> _column_36(String aliasedName) =>
       $customConstraints: 'NOT NULL DEFAULT 0 CHECK (reminder_minute >= 0 AND reminder_minute <= 59)',
       defaultValue: const i1.CustomExpression('0'),
     );
+
+final class Schema4 extends i0.VersionedSchema {
+  Schema4({required super.database}) : super(version: 4);
+  @override
+  late final List<i1.DatabaseSchemaEntity> entities = [
+    categories,
+    expenses,
+    expenseCategories,
+    budgets,
+    userProfiles,
+    monthlyIncomeOverrides,
+    idxCategoriesName,
+    idxExpensesStartDate,
+    idxExpensesTitle,
+    idxExpenseCategoriesCategoryId,
+    idxBudgetsEffectiveFrom,
+    uniqIncomeOverrideYearMonth,
+  ];
+  late final Shape0 categories = Shape0(
+    source: i0.VersionedTable(
+      entityName: 'categories',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape5 expenses = Shape5(
+    source: i0.VersionedTable(
+      entityName: 'expenses',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_6,
+        _column_7,
+        _column_8,
+        _column_9,
+        _column_10,
+        _column_11,
+        _column_12,
+        _column_13,
+        _column_14,
+        _column_15,
+        _column_16,
+        _column_32,
+        _column_17,
+        _column_4,
+        _column_5,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape2 expenseCategories = Shape2(
+    source: i0.VersionedTable(
+      entityName: 'expense_categories',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [
+        'PRIMARY KEY(expense_id, category_id)',
+        'FOREIGN KEY(expense_id)REFERENCES expenses(id)ON DELETE CASCADE',
+        'FOREIGN KEY(category_id)REFERENCES categories(id)ON DELETE RESTRICT',
+        'UNIQUE(expense_id, order_index)',
+      ],
+      columns: [_column_18, _column_19, _column_20],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape3 budgets = Shape3(
+    source: i0.VersionedTable(
+      entityName: 'budgets',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_21,
+        _column_8,
+        _column_22,
+        _column_23,
+        _column_4,
+        _column_5,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape7 userProfiles = Shape7(
+    source: i0.VersionedTable(
+      entityName: 'user_profiles',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_24,
+        _column_25,
+        _column_26,
+        _column_27,
+        _column_28,
+        _column_29,
+        _column_30,
+        _column_33,
+        _column_34,
+        _column_35,
+        _column_36,
+        _column_37,
+        _column_31,
+        _column_4,
+        _column_5,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape8 monthlyIncomeOverrides = Shape8(
+    source: i0.VersionedTable(
+      entityName: 'monthly_income_overrides',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_38,
+        _column_7,
+        _column_8,
+        _column_17,
+        _column_4,
+        _column_5,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Index idxCategoriesName = i1.Index(
+    'idx_categories_name',
+    'CREATE INDEX idx_categories_name ON categories (name)',
+  );
+  final i1.Index idxExpensesStartDate = i1.Index(
+    'idx_expenses_start_date',
+    'CREATE INDEX idx_expenses_start_date ON expenses (start_date)',
+  );
+  final i1.Index idxExpensesTitle = i1.Index(
+    'idx_expenses_title',
+    'CREATE INDEX idx_expenses_title ON expenses (title)',
+  );
+  final i1.Index idxExpenseCategoriesCategoryId = i1.Index(
+    'idx_expense_categories_category_id',
+    'CREATE INDEX idx_expense_categories_category_id ON expense_categories (category_id)',
+  );
+  final i1.Index idxBudgetsEffectiveFrom = i1.Index(
+    'idx_budgets_effective_from',
+    'CREATE INDEX idx_budgets_effective_from ON budgets (effective_from)',
+  );
+  final i1.Index uniqIncomeOverrideYearMonth = i1.Index(
+    'uniq_income_override_year_month',
+    'CREATE UNIQUE INDEX uniq_income_override_year_month ON monthly_income_overrides (year_month)',
+  );
+}
+
+class Shape7 extends i0.VersionedTable {
+  Shape7({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<String> get id =>
+      columnsByName['id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get email =>
+      columnsByName['email']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get displayName =>
+      columnsByName['display_name']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get photoUrl =>
+      columnsByName['photo_url']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get isGuest =>
+      columnsByName['is_guest']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get tier =>
+      columnsByName['tier']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get themeMode =>
+      columnsByName['theme_mode']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get cloudSyncEnabled =>
+      columnsByName['cloud_sync_enabled']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get notificationsEnabled =>
+      columnsByName['notifications_enabled']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get reminderDaysBefore =>
+      columnsByName['reminder_days_before']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get reminderHour =>
+      columnsByName['reminder_hour']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get reminderMinute =>
+      columnsByName['reminder_minute']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get baseMonthlyIncomeMinorUnits =>
+      columnsByName['base_monthly_income_minor_units']!
+          as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get lastSyncedAt =>
+      columnsByName['last_synced_at']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get createdAt =>
+      columnsByName['created_at']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get updatedAt =>
+      columnsByName['updated_at']! as i1.GeneratedColumn<String>;
+}
+
+i1.GeneratedColumn<int> _column_37(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'base_monthly_income_minor_units',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'CHECK (base_monthly_income_minor_units IS NULL OR base_monthly_income_minor_units >= 0)',
+    );
+
+class Shape8 extends i0.VersionedTable {
+  Shape8({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<String> get id =>
+      columnsByName['id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get yearMonth =>
+      columnsByName['year_month']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get amountMinorUnits =>
+      columnsByName['amount_minor_units']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get currencyCode =>
+      columnsByName['currency_code']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get notes =>
+      columnsByName['notes']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get createdAt =>
+      columnsByName['created_at']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get updatedAt =>
+      columnsByName['updated_at']! as i1.GeneratedColumn<String>;
+}
+
+i1.GeneratedColumn<String> _column_38(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'year_month',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NOT NULL',
+    );
 i0.MigrationStepWithVersion migrationSteps({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
   required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
+  required Future<void> Function(i1.Migrator m, Schema4 schema) from3To4,
 }) {
   return (currentVersion, database) async {
     switch (currentVersion) {
@@ -800,6 +1045,11 @@ i0.MigrationStepWithVersion migrationSteps({
         final migrator = i1.Migrator(database, schema);
         await from2To3(migrator, schema);
         return 3;
+      case 3:
+        final schema = Schema4(database: database);
+        final migrator = i1.Migrator(database, schema);
+        await from3To4(migrator, schema);
+        return 4;
       default:
         throw ArgumentError.value('Unknown migration from $currentVersion');
     }
@@ -809,6 +1059,11 @@ i0.MigrationStepWithVersion migrationSteps({
 i1.OnUpgrade stepByStep({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
   required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
+  required Future<void> Function(i1.Migrator m, Schema4 schema) from3To4,
 }) => i0.VersionedSchema.stepByStepHelper(
-  step: migrationSteps(from1To2: from1To2, from2To3: from2To3),
+  step: migrationSteps(
+    from1To2: from1To2,
+    from2To3: from2To3,
+    from3To4: from3To4,
+  ),
 );

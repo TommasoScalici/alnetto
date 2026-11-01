@@ -39,6 +39,7 @@ void main() {
         reminderDaysBefore: 3,
         reminderHour: 10,
         reminderMinute: 30,
+        baseMonthlyIncome: const Money.fromCents(250000),
         lastSyncedAt: updatedTime,
         updatedAt: updatedTime,
       );
@@ -55,6 +56,7 @@ void main() {
       expect(updated.reminderDaysBefore, equals(3));
       expect(updated.reminderHour, equals(10));
       expect(updated.reminderMinute, equals(30));
+      expect(updated.baseMonthlyIncome, equals(const Money.fromCents(250000)));
       expect(updated.lastSyncedAt, equals(updatedTime));
       expect(updated.updatedAt, equals(updatedTime));
       expect(updated.toString(), contains('mario.rossi@example.com'));

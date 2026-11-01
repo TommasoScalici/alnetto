@@ -4,7 +4,8 @@ import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter/material.dart';
 
-/// Material 3 summary hero card displaying monthly commitments, budget KPIs, and debit progress.
+/// Material 3 hero card displaying the "Safe to Spend" (Al Netto per te) metric,
+/// monthly income, fixed recurring commitments, and debit progress.
 class DashboardSummaryCard extends StatelessWidget {
   /// Creates a [DashboardSummaryCard].
   const DashboardSummaryCard({
@@ -12,8 +13,11 @@ class DashboardSummaryCard extends StatelessWidget {
     required this.debitedThisMonth,
     required this.remainingThisMonth,
     super.key,
+    this.monthlyIncome,
+    this.safeToSpendStatus,
     this.activeBudget,
     this.budgetStatus,
+    this.onEditIncomePressed,
     this.onSetBudgetPressed,
   });
 
@@ -26,13 +30,22 @@ class DashboardSummaryCard extends StatelessWidget {
   /// Amount pending debit in the evaluated month after the reference date.
   final Money remainingThisMonth;
 
-  /// Currently configured monthly budget, or `null` if none is configured.
+  /// Evaluated monthly income aggregate (base salary and optional override).
+  final MonthlyIncome? monthlyIncome;
+
+  /// Evaluated "Safe to Spend" status.
+  final SafeToSpendStatus? safeToSpendStatus;
+
+  /// Currently configured monthly budget (legacy bridge).
   final Budget? activeBudget;
 
-  /// Evaluated budget health status, or `null` if no budget exists.
+  /// Evaluated budget health status (legacy bridge).
   final BudgetStatus? budgetStatus;
 
-  /// Callback when user taps CTA to set or edit the budget limit.
+  /// Callback when user taps to edit or override monthly income.
+  final VoidCallback? onEditIncomePressed;
+
+  /// Callback when user taps CTA to set or edit budget limit.
   final VoidCallback? onSetBudgetPressed;
 
   @override
@@ -41,6 +54,14 @@ class DashboardSummaryCard extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     final textTheme = theme.textTheme;
     final l10n = context.l10n;
+
+    final effectiveIncome = monthlyIncome?.hasIncome == true
+        ? monthlyIncome!.effectiveIncome
+        : activeBudget?.monthlyLimit;
+
+    final safeToSpend =
+        safeToSpendStatus?.safeToSpend ??
+        (effectiveIncome != null ? (effectiveIncome - totalMonthlyExpenses) : null);
 
     return Card(
       color: colorScheme.surfaceContainerLow,
@@ -61,7 +82,7 @@ class DashboardSummaryCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        l10n.dashboardScheduledFixedExpensesTitle.toUpperCase(),
+                        l10n.dashboardSafeToSpendTitle.toUpperCase(),
                         style: textTheme.labelSmall?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                           letterSpacing: 0.8,
@@ -69,55 +90,45 @@ class DashboardSummaryCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: AppSpacing.xxs),
-                      AnAmountText(
-                        amount: totalMonthlyExpenses,
-                        suffixLabel: l10n.dashboardPeriodSuffixMonthly,
-                        emphasizeIntegerPart: true,
-                        style: textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
-                      ),
+                      if (safeToSpend != null)
+                        AnAmountText(
+                          amount: safeToSpend,
+                          emphasizeIntegerPart: true,
+                          style: textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
+                        )
+                      else
+                        TextButton.icon(
+                          onPressed: onEditIncomePressed ?? onSetBudgetPressed,
+                          icon: const Icon(Icons.add_circle_outline, size: AppSpacing.iconSm),
+                          label: Text(l10n.dashboardSetIncomeAction),
+                        ),
                     ],
                   ),
                 ),
-                Container(
-                  width: AppSpacing.badgeLg,
-                  height: AppSpacing.badgeLg,
-                  decoration: BoxDecoration(
-                    color: colorScheme.primaryContainer,
-                    borderRadius: const BorderRadius.all(AppRadii.radiusMd),
-                  ),
-                  alignment: Alignment.center,
-                  child: Icon(
-                    Icons.receipt_long_rounded,
-                    color: colorScheme.onPrimaryContainer,
-                    size: AppSpacing.iconMd,
-                  ),
-                ),
+                _SafeToSpendStatusBadge(status: safeToSpendStatus),
               ],
+            ),
+            const SizedBox(height: AppSpacing.md),
+            _IncomeCommittedProgressBar(
+              effectiveIncome: effectiveIncome,
+              totalExpenses: totalMonthlyExpenses,
             ),
             const SizedBox(height: AppSpacing.md),
             Row(
               children: [
                 Expanded(
-                  child: DashboardNetMarginKpi(
-                    totalExpenses: totalMonthlyExpenses,
-                    activeBudget: activeBudget,
-                    remainingThisMonth: remainingThisMonth,
-                    onSetBudgetPressed: onSetBudgetPressed,
+                  child: IncomeKpiTile(
+                    income: effectiveIncome,
+                    isOverridden: monthlyIncome?.isOverridden ?? false,
+                    onTap: onEditIncomePressed ?? onSetBudgetPressed,
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: DashboardBudgetStatusKpi(
-                    budgetStatus: budgetStatus,
-                    activeBudget: activeBudget,
-                    totalExpenses: totalMonthlyExpenses,
-                    onSetBudgetPressed: onSetBudgetPressed,
-                  ),
-                ),
+                Expanded(child: FixedExpensesKpiTile(totalExpenses: totalMonthlyExpenses)),
               ],
             ),
             const SizedBox(height: AppSpacing.md),
-            _DebitsProgressBar(
+            DebitsProgressBar(
               totalMonthlyExpenses: totalMonthlyExpenses,
               debitedThisMonth: debitedThisMonth,
             ),
@@ -128,61 +139,78 @@ class DashboardSummaryCard extends StatelessWidget {
   }
 }
 
-class _DebitsProgressBar extends StatelessWidget {
-  const _DebitsProgressBar({required this.totalMonthlyExpenses, required this.debitedThisMonth});
+class _SafeToSpendStatusBadge extends StatelessWidget {
+  const _SafeToSpendStatusBadge({required this.status});
 
-  final Money totalMonthlyExpenses;
-  final Money debitedThisMonth;
+  final SafeToSpendStatus? status;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final l10n = context.l10n;
+
+    if (status == null) {
+      return const SizedBox.shrink();
+    }
+
+    final visual = context.semantic.resolveSafeToSpendStatus(status!);
+    final label = switch (status!) {
+      ComfortableMargin() => l10n.dashboardStatusComfortable,
+      ConstrainedMargin() => l10n.dashboardStatusConstrained,
+      Deficit() => l10n.dashboardStatusDeficit,
+    };
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: visual.container,
+        borderRadius: const BorderRadius.all(AppRadii.radiusSm),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(visual.icon, size: AppSpacing.iconXs, color: visual.foreground),
+          const SizedBox(width: AppSpacing.xxs),
+          Text(
+            label,
+            style: textTheme.labelSmall?.copyWith(
+              color: visual.onContainer,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _IncomeCommittedProgressBar extends StatelessWidget {
+  const _IncomeCommittedProgressBar({required this.effectiveIncome, required this.totalExpenses});
+
+  final Money? effectiveIncome;
+  final Money totalExpenses;
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-    final l10n = context.l10n;
-    final locale = Localizations.localeOf(context).languageCode;
+    final semantic = context.semantic;
 
-    final ratio = totalMonthlyExpenses.isZero || totalMonthlyExpenses.isNegative
+    final ratio = (effectiveIncome == null || effectiveIncome!.isZero)
         ? 0.0
-        : (debitedThisMonth.minorUnits / totalMonthlyExpenses.minorUnits).clamp(0.0, 1.0);
-    final pct = (ratio * 100).round();
+        : (totalExpenses.minorUnits / effectiveIncome!.minorUnits).clamp(0.0, 1.0);
 
-    final formattedDebited = CurrencyFormatter.format(debitedThisMonth, locale: locale);
-    final formattedTotal = CurrencyFormatter.format(totalMonthlyExpenses, locale: locale);
+    final barColor = ratio > 0.85
+        ? (ratio >= 1.0 ? semantic.budgetOver : semantic.budgetWarning)
+        : semantic.budgetSafe;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Flexible(
-              child: Text(
-                l10n.dashboardDebitsCompletionLabel,
-                style: textTheme.labelSmall?.copyWith(color: colorScheme.onSurfaceVariant),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.xs),
-            Text(
-              l10n.dashboardDebitsCompletionValue(formattedDebited, formattedTotal, pct),
-              style: textTheme.labelSmall?.tabular.copyWith(
-                color: colorScheme.primary,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        ClipRRect(
-          borderRadius: const BorderRadius.all(AppRadii.radiusFull),
-          child: LinearProgressIndicator(
-            value: ratio,
-            minHeight: AppSpacing.progressThin,
-            backgroundColor: colorScheme.primaryContainer.withValues(alpha: AppOpacity.cardBorder),
-            color: colorScheme.primary,
-          ),
-        ),
-      ],
+    return ClipRRect(
+      borderRadius: const BorderRadius.all(AppRadii.radiusFull),
+      child: LinearProgressIndicator(
+        value: ratio,
+        minHeight: AppSpacing.progressThick,
+        backgroundColor: colorScheme.surfaceContainerHighest,
+        color: barColor,
+      ),
     );
   }
 }

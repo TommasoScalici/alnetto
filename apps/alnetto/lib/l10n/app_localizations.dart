@@ -531,6 +531,12 @@ abstract class AppLocalizations {
   /// **'Aggiungi prima spesa'**
   String get dashboardAddFirstExpenseAction;
 
+  /// Etichetta per lo stipendio base mensile configurato nelle impostazioni
+  ///
+  /// In it, this message translates to:
+  /// **'Stipendio base'**
+  String get dashboardBaseSalaryLabel;
+
   /// Titolo primario visualizzato all'interno del widget AnBudgetGauge
   ///
   /// In it, this message translates to:
@@ -645,6 +651,12 @@ abstract class AppLocalizations {
   /// **'Domani'**
   String get dashboardDueDateTomorrow;
 
+  /// Azione per modificare o sovrascrivere l'entrata del mese
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica entrata'**
+  String get dashboardEditIncomeAction;
+
   /// Descrizione dello stato vuoto delle spese con invito all'inserimento
   ///
   /// In it, this message translates to:
@@ -674,6 +686,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Filtra per categoria (in arrivo)'**
   String get dashboardFilterTooltip;
+
+  /// Etichetta del subtotale costi fissi ricorrenti mensili
+  ///
+  /// In it, this message translates to:
+  /// **'Costi fissi'**
+  String get dashboardFixedExpensesLabel;
+
+  /// Badge che indica che l'entrata del mese corrente è stata sovrascritta rispetto allo stipendio base
+  ///
+  /// In it, this message translates to:
+  /// **'Override'**
+  String get dashboardIncomeOverrideBadge;
 
   /// Sottotitolo del banner informativo quando non vi sono spese memorizzate
   ///
@@ -746,6 +770,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Mese precedente'**
   String get dashboardMonthCapsulePrev;
+
+  /// Etichetta della card o KPI per le entrate mensili
+  ///
+  /// In it, this message translates to:
+  /// **'Entrata Mese'**
+  String get dashboardMonthlyIncomeLabel;
 
   /// Etichetta per il totale mensile normalizzato delle uscite fisse nella card di riepilogo
   ///
@@ -825,6 +855,18 @@ abstract class AppLocalizations {
   /// **'Ancora da addebitare'**
   String get dashboardRemainingThisMonthLabel;
 
+  /// Sottotitolo descrittivo per la metrica Safe to Spend
+  ///
+  /// In it, this message translates to:
+  /// **'Capienza di spesa libera'**
+  String get dashboardSafeToSpendSubtitle;
+
+  /// Titolo principale dell'indicatore Safe to Spend nella dashboard
+  ///
+  /// In it, this message translates to:
+  /// **'Al Netto per te'**
+  String get dashboardSafeToSpendTitle;
+
   /// Titolo primario dell'hero card di riepilogo delle spese ricorrenti della dashboard
   ///
   /// In it, this message translates to:
@@ -872,6 +914,30 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Salva budget'**
   String get dashboardSetBudgetSaveAction;
+
+  /// Azione che invita l'utente a configurare lo stipendio per abilitare il calcolo Safe to Spend
+  ///
+  /// In it, this message translates to:
+  /// **'Imposta stipendio'**
+  String get dashboardSetIncomeAction;
+
+  /// Stato positivo: margine di spesa libera ampio e uscite ricorrenti ampiamente entro le entrate
+  ///
+  /// In it, this message translates to:
+  /// **'Nel limite'**
+  String get dashboardStatusComfortable;
+
+  /// Stato di attenzione: uscite ricorrenti vicine al limite delle entrate
+  ///
+  /// In it, this message translates to:
+  /// **'Margine ridotto'**
+  String get dashboardStatusConstrained;
+
+  /// Stato critico: uscite ricorrenti superiori alle entrate mensili
+  ///
+  /// In it, this message translates to:
+  /// **'Disavanzo'**
+  String get dashboardStatusDeficit;
 
   /// Badge contatore del numero di spese ricorrenti in scadenza
   ///
@@ -1923,6 +1989,66 @@ abstract class AppLocalizations {
   /// **'Sotto controllo'**
   String get homeWidgetStatusUnderBudget;
 
+  /// Testo segnaposto per il campo importo dell'override mensile
+  ///
+  /// In it, this message translates to:
+  /// **'0,00 €'**
+  String get incomeOverrideAmountHint;
+
+  /// Etichetta del campo importo per l'override dell'entrata del mese
+  ///
+  /// In it, this message translates to:
+  /// **'Importo entrata mese'**
+  String get incomeOverrideAmountLabel;
+
+  /// Informazione sullo stipendio base configurato mostrata nel bottom sheet
+  ///
+  /// In it, this message translates to:
+  /// **'Stipendio base: {amount}'**
+  String incomeOverrideBaseInfo(String amount);
+
+  /// Avviso mostrato nel bottom sheet quando non è configurato uno stipendio base
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuno stipendio base configurato nelle impostazioni'**
+  String get incomeOverrideNoBaseInfo;
+
+  /// Testo segnaposto per le note dell'override entrata
+  ///
+  /// In it, this message translates to:
+  /// **'es. Tredicesima, premio di produzione'**
+  String get incomeOverrideNotesHint;
+
+  /// Etichetta per il campo note facoltative dell'override entrata
+  ///
+  /// In it, this message translates to:
+  /// **'Note (facoltative)'**
+  String get incomeOverrideNotesLabel;
+
+  /// Azione per rimuovere l'override del mese corrente e tornare allo stipendio base
+  ///
+  /// In it, this message translates to:
+  /// **'Ripristina stipendio base'**
+  String get incomeOverrideResetAction;
+
+  /// Pulsante di conferma per salvare l'override dell'entrata mensile
+  ///
+  /// In it, this message translates to:
+  /// **'Salva per questo mese'**
+  String get incomeOverrideSaveAction;
+
+  /// Sottotitolo descrittivo del bottom sheet di override entrata mensile
+  ///
+  /// In it, this message translates to:
+  /// **'Imposta un\'entrata eccezionale per questo mese (es. 13esima, premio, straordinari).'**
+  String get incomeOverrideSheetSubtitle;
+
+  /// Titolo del bottom sheet per sovrascrivere l'entrata del mese specificato
+  ///
+  /// In it, this message translates to:
+  /// **'Entrata di {month}'**
+  String incomeOverrideSheetTitle(String month);
+
   /// Etichetta della destinazione Analisi nella barra di navigazione
   ///
   /// In it, this message translates to:
@@ -2342,6 +2468,30 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Conferma disconnessione'**
   String get settingsAccountSignOutConfirmTitle;
+
+  /// Descrizione esplicativa nel dialog di modifica dello stipendio base
+  ///
+  /// In it, this message translates to:
+  /// **'Inserisci il tuo stipendio mensile netto abituale per calcolare automaticamente la tua spesa libera.'**
+  String get settingsBaseSalaryDialogMessage;
+
+  /// Titolo del dialog per modificare lo stipendio base mensile
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica Stipendio Base'**
+  String get settingsBaseSalaryDialogTitle;
+
+  /// Sottotitolo del riquadro delle impostazioni per lo stipendio base
+  ///
+  /// In it, this message translates to:
+  /// **'Importo di riferimento per il calcolo di \'Al Netto per te\''**
+  String get settingsBaseSalarySubtitle;
+
+  /// Titolo della voce delle impostazioni per lo stipendio base mensile
+  ///
+  /// In it, this message translates to:
+  /// **'Stipendio Base Mensile'**
+  String get settingsBaseSalaryTitle;
 
   /// Stato del budget impostato nelle impostazioni
   ///

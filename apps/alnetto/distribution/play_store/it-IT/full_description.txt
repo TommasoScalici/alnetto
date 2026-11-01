@@ -11,7 +11,7 @@ FUNZIONALITÀ PRINCIPALI
 
 🍩 Grafici Visivi Interattivi & 8 Pilastri di Spesa
 • Grafico a ciambella Material 3 interattivo: tocca ogni spicchio per esplorare la ripartizione dei costi.
-• Classificazione strutturata negli 8 macro-pilastri (Casa, Utenze, Trasporti, Assicurazioni, Abbonamenti, Prestiti, Salute, Istruzione).
+• Classificazione strutturata negli 8 macro-pilastri (Abbonamenti, Assicurazioni, Canoni, Finanziamenti, Rateizzazioni, Rette, Tributi, Utenze).
 • Supporto a tag multipli ed etichette personalizzate.
 
 📈 Proiezione Flussi di Cassa a 12 Mesi

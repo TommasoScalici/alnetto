@@ -68,4 +68,28 @@ extension BudgetStatusSemanticColorsX on AppSemanticColors {
       ),
     };
   }
+
+  /// Resolves the multimodal [BudgetStatusVisual] for the given [status].
+  BudgetStatusVisual resolveSafeToSpendStatus(SafeToSpendStatus status) {
+    return switch (status) {
+      ComfortableMargin() => BudgetStatusVisual(
+        foreground: budgetSafe,
+        container: budgetSafeContainer,
+        onContainer: onBudgetSafeContainer,
+        icon: Icons.check_circle_rounded,
+      ),
+      ConstrainedMargin() => BudgetStatusVisual(
+        foreground: budgetWarning,
+        container: budgetWarningContainer,
+        onContainer: onBudgetWarningContainer,
+        icon: Icons.warning_amber_rounded,
+      ),
+      Deficit() => BudgetStatusVisual(
+        foreground: budgetOver,
+        container: budgetOverContainer,
+        onContainer: onBudgetOverContainer,
+        icon: Icons.error_rounded,
+      ),
+    };
+  }
 }

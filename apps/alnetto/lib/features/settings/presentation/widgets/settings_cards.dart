@@ -89,7 +89,7 @@ class SettingsBudgetCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final budget = state.currentBudget;
+    final benchmark = state.effectiveBenchmark;
 
     return Card(
       elevation: 0,
@@ -106,14 +106,14 @@ class SettingsBudgetCard extends StatelessWidget {
                   width: AppSpacing.badgeLg,
                   height: AppSpacing.badgeLg,
                   decoration: BoxDecoration(
-                    color: budget != null
+                    color: benchmark != null
                         ? theme.colorScheme.primaryContainer
                         : theme.colorScheme.surfaceContainerHighest,
                     borderRadius: AppRadii.brSm,
                   ),
                   child: Icon(
                     Icons.account_balance_wallet_outlined,
-                    color: budget != null
+                    color: benchmark != null
                         ? theme.colorScheme.onPrimaryContainer
                         : theme.colorScheme.onSurfaceVariant,
                     size: AppSpacing.iconLg,
@@ -125,14 +125,12 @@ class SettingsBudgetCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        budget != null
-                            ? l10n.settingsBudgetConfigured(
-                                CurrencyFormatter.format(budget.monthlyLimit),
-                              )
+                        benchmark != null
+                            ? l10n.settingsBudgetConfigured(CurrencyFormatter.format(benchmark))
                             : l10n.settingsBudgetNotConfigured,
                         style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
                       ),
-                      if (budget == null)
+                      if (benchmark == null)
                         Text(
                           l10n.dashboardNoBudgetDescription,
                           style: theme.textTheme.bodySmall?.copyWith(
@@ -148,7 +146,7 @@ class SettingsBudgetCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                if (budget != null) ...[
+                if (benchmark != null) ...[
                   TextButton(
                     onPressed: onRemovePressed,
                     style: TextButton.styleFrom(

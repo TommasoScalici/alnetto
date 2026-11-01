@@ -6,8 +6,10 @@ import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_insigh
 import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_month_capsule.dart';
 import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_summary_card.dart';
 import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_upcoming_list.dart';
+import 'package:alnetto/features/dashboard/presentation/widgets/monthly_income_override_sheet.dart';
 import 'package:alnetto/features/profile/presentation/widgets/alnetto_top_app_bar_actions.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
+import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -53,14 +55,24 @@ class DashboardScreen extends ConsumerWidget {
                 totalMonthlyExpenses: state.totalMonthlyExpenses,
                 debitedThisMonth: state.debitedThisMonth,
                 remainingThisMonth: state.remainingThisMonth,
+                monthlyIncome: state.monthlyIncome,
+                safeToSpendStatus: state.safeToSpendStatus,
                 activeBudget: state.activeBudget,
                 budgetStatus: state.budgetStatus,
+                onEditIncomePressed: () => MonthlyIncomeOverrideSheet.show(
+                  context: context,
+                  yearMonth: YearMonth(state.referenceDate.year, state.referenceDate.month),
+                  baseIncome: state.monthlyIncome?.baseIncome,
+                  currentOverride: state.monthlyIncome?.incomeOverride,
+                  onSave: (amount, notes) => ref
+                      .read(dashboardControllerProvider.notifier)
+                      .setIncomeOverride(amount, notes: notes),
+                  onResetToBase: () =>
+                      ref.read(dashboardControllerProvider.notifier).deleteIncomeOverride(),
+                ),
                 onSetBudgetPressed: () => DashboardBudgetDialog.show(
                   context,
                   currentBudget: state.activeBudget?.monthlyLimit,
-                  currency:
-                      state.activeBudget?.monthlyLimit.currency ??
-                      state.totalMonthlyExpenses.currency,
                   onSave: (limit) =>
                       ref.read(dashboardControllerProvider.notifier).setBudget(limit),
                 ),

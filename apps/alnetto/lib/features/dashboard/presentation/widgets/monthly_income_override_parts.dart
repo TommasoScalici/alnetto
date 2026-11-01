@@ -1,0 +1,81 @@
+import 'package:alnetto/app/extensions/l10n_extensions.dart';
+import 'package:alnetto_design_system/alnetto_design_system.dart';
+import 'package:alnetto_domain/alnetto_domain.dart';
+import 'package:flutter/material.dart';
+
+/// Formats a [YearMonth] into a localized Month and Year string.
+String formatYearMonthLabel(YearMonth ym, String locale) {
+  const monthsIt = [
+    'Gennaio',
+    'Febbraio',
+    'Marzo',
+    'Aprile',
+    'Maggio',
+    'Giugno',
+    'Luglio',
+    'Agosto',
+    'Settembre',
+    'Ottobre',
+    'Novembre',
+    'Dicembre',
+  ];
+  const monthsEn = [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ];
+  final list = locale.startsWith('it') ? monthsIt : monthsEn;
+  return '${list[ym.month - 1]} ${ym.year}';
+}
+
+/// Information badge indicating the user's current baseline salary.
+class BaseSalaryInfoBadge extends StatelessWidget {
+  /// Creates a [BaseSalaryInfoBadge].
+  const BaseSalaryInfoBadge({required this.baseIncome, required this.locale, super.key});
+
+  /// Base monthly salary or null if unconfigured.
+  final Money? baseIncome;
+
+  /// Current locale code.
+  final String locale;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final l10n = context.l10n;
+
+    final infoText = baseIncome != null
+        ? l10n.incomeOverrideBaseInfo(CurrencyFormatter.format(baseIncome!, locale: locale))
+        : l10n.incomeOverrideNoBaseInfo;
+
+    return Container(
+      padding: AppSpacing.insetsSm,
+      decoration: BoxDecoration(
+        color: colorScheme.surfaceContainerHighest.withValues(alpha: AppOpacity.cardBorder),
+        borderRadius: const BorderRadius.all(AppRadii.radiusMd),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.info_outline, size: AppSpacing.iconSm, color: colorScheme.onSurfaceVariant),
+          const SizedBox(width: AppSpacing.xs),
+          Expanded(
+            child: Text(
+              infoText,
+              style: textTheme.labelMedium?.tabular.copyWith(color: colorScheme.onSurfaceVariant),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -1,80 +1,8 @@
-import 'package:alnetto/features/dashboard/application/dashboard_controller.dart';
 import 'package:alnetto/features/dashboard/application/dashboard_state.dart';
 import 'package:alnetto/features/dashboard/presentation/previews/dashboard_preview_helpers.dart';
-import 'package:alnetto/features/dashboard/presentation/screens/dashboard_screen.dart';
-import 'package:alnetto/l10n/app_localizations.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-// ============================================================================
-// PREVIEW HOST WIDGET
-// ============================================================================
-
-/// Host wrapper rendering the real [DashboardScreen] with an overridden controller.
-class DashboardPreviewHost extends StatelessWidget {
-  /// Creates a [DashboardPreviewHost].
-  const DashboardPreviewHost({
-    required this.variant,
-    required this.stateStream,
-    this.locale,
-    super.key,
-  });
-
-  /// The active preview variant (Light, Dark, 200% text scale).
-  final PreviewVariant variant;
-
-  /// The mock/fixture stream emitted by the preview controller.
-  final Stream<DashboardState> stateStream;
-
-  /// Explicit locale override, or inherited from context.
-  final Locale? locale;
-
-  @override
-  Widget build(BuildContext context) {
-    final themeMode = variant.brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light;
-    final effectiveLocale = locale ?? Localizations.maybeLocaleOf(context) ?? const Locale('it');
-
-    final container = ProviderContainer(
-      overrides: [
-        dashboardControllerProvider.overrideWith(() => _StaticDashboardController(stateStream)),
-      ],
-    );
-
-    return UncontrolledProviderScope(
-      container: container,
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light,
-        darkTheme: AppTheme.dark,
-        themeMode: themeMode,
-        locale: effectiveLocale,
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: MediaQuery(
-          data: MediaQuery.of(context)
-              .copyWith(textScaler: variant.textScaler, platformBrightness: variant.brightness),
-          child: const DashboardScreen(),
-        ),
-      ),
-    );
-  }
-}
-
-class _StaticDashboardController extends DashboardController {
-  _StaticDashboardController(this._stream);
-  final Stream<DashboardState> _stream;
-
-  @override
-  Stream<DashboardState> build() => _stream;
-}
 
 // ============================================================================
 // 5 MANDATORY PREVIEWS FOR DASHBOARD SCREEN
@@ -116,6 +44,14 @@ Widget previewDashboardUnderBudget(BuildContext context, PreviewVariant variant)
     monthlyLimit: const Money.fromCents(240000),
     effectiveFrom: DateTime(2026),
   );
+  final monthlyIncome = MonthlyIncome(
+    yearMonth: YearMonth(2026, 11),
+    baseIncome: const Money.fromCents(240000),
+  );
+  final safeStatus = SafeToSpendStatus.calculate(
+    totalExpenses: totalMonthly,
+    effectiveIncome: monthlyIncome.effectiveIncome,
+  );
   final status = BudgetStatus.calculate(
     totalExpenses: totalMonthly,
     budgetLimit: budget.monthlyLimit,
@@ -123,6 +59,8 @@ Widget previewDashboardUnderBudget(BuildContext context, PreviewVariant variant)
 
   final state = DashboardState(
     referenceDate: kFixtureReferenceDate,
+    monthlyIncome: monthlyIncome,
+    safeToSpendStatus: safeStatus,
     activeBudget: budget,
     totalMonthlyExpenses: totalMonthly,
     debitedThisMonth: debited,
@@ -156,6 +94,14 @@ Widget previewDashboardNearLimit(BuildContext context, PreviewVariant variant) {
     monthlyLimit: const Money.fromCents(210000),
     effectiveFrom: DateTime(2026),
   );
+  final monthlyIncome = MonthlyIncome(
+    yearMonth: YearMonth(2026, 11),
+    baseIncome: const Money.fromCents(210000),
+  );
+  final safeStatus = SafeToSpendStatus.calculate(
+    totalExpenses: totalMonthly,
+    effectiveIncome: monthlyIncome.effectiveIncome,
+  );
   final status = BudgetStatus.calculate(
     totalExpenses: totalMonthly,
     budgetLimit: budget.monthlyLimit,
@@ -163,6 +109,8 @@ Widget previewDashboardNearLimit(BuildContext context, PreviewVariant variant) {
 
   final state = DashboardState(
     referenceDate: kFixtureReferenceDate,
+    monthlyIncome: monthlyIncome,
+    safeToSpendStatus: safeStatus,
     activeBudget: budget,
     totalMonthlyExpenses: totalMonthly,
     debitedThisMonth: debited,
@@ -192,6 +140,14 @@ Widget previewDashboardOverBudget(BuildContext context, PreviewVariant variant) 
   final debited = active.debitedThisMonthAt(kFixtureReferenceDate);
   final remaining = active.remainingThisMonthAt(kFixtureReferenceDate);
   final budget = kFixtureBudgetTight;
+  final monthlyIncome = MonthlyIncome(
+    yearMonth: YearMonth(2026, 11),
+    baseIncome: budget.monthlyLimit,
+  );
+  final safeStatus = SafeToSpendStatus.calculate(
+    totalExpenses: totalMonthly,
+    effectiveIncome: monthlyIncome.effectiveIncome,
+  );
   final status = BudgetStatus.calculate(
     totalExpenses: totalMonthly,
     budgetLimit: budget.monthlyLimit,
@@ -199,6 +155,8 @@ Widget previewDashboardOverBudget(BuildContext context, PreviewVariant variant) 
 
   final state = DashboardState(
     referenceDate: kFixtureReferenceDate,
+    monthlyIncome: monthlyIncome,
+    safeToSpendStatus: safeStatus,
     activeBudget: budget,
     totalMonthlyExpenses: totalMonthly,
     debitedThisMonth: debited,

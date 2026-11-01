@@ -47,10 +47,22 @@ UserProfileRepository userProfileRepository(Ref ref) {
   return ref.watch(dataStoreProvider).userProfiles;
 }
 
+/// Provider exposing the domain [IncomeRepository] contract.
+@Riverpod(keepAlive: true)
+IncomeRepository incomeRepository(Ref ref) {
+  return ref.watch(dataStoreProvider).incomes;
+}
+
 /// Stream provider emitting updates to the active [UserProfile].
 @Riverpod(keepAlive: true)
 Stream<UserProfile?> currentProfile(Ref ref) {
   return ref.watch(userProfileRepositoryProvider).watchProfile();
+}
+
+/// Stream provider emitting updates to the persistent base monthly income.
+@Riverpod(keepAlive: true)
+Stream<Money?> currentBaseIncome(Ref ref) {
+  return ref.watch(incomeRepositoryProvider).watchBaseIncome();
 }
 
 /// Stream provider emitting updates to the currently active [Budget].

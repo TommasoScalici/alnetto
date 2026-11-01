@@ -33,20 +33,18 @@ void main() {
           totalMonthlyExpenses: const Money.fromCents(65000),
           debitedThisMonth: const Money.fromCents(20000),
           remainingThisMonth: const Money.fromCents(45000),
-          onSetBudgetPressed: () {},
+          onEditIncomePressed: () {},
         ),
       );
 
-      expect(find.text('USCITE FISSE PROGRAMMATE'), findsOneWidget);
-      expect(find.byType(DashboardNetMarginKpi), findsOneWidget);
-      expect(find.byType(DashboardBudgetStatusKpi), findsOneWidget);
-      expect(find.text('Margine netto'), findsOneWidget);
-      expect(find.textContaining('da addebitare'), findsOneWidget);
-      expect(find.text('Progresso mensile'), findsOneWidget);
-      expect(find.text('Imposta budget'), findsOneWidget);
+      expect(find.text('AL NETTO PER TE'), findsOneWidget);
+      expect(find.byType(IncomeKpiTile), findsOneWidget);
+      expect(find.byType(FixedExpensesKpiTile), findsOneWidget);
+      expect(find.byType(DebitsProgressBar), findsOneWidget);
+      expect(find.widgetWithText(TextButton, 'Imposta stipendio'), findsOneWidget);
     });
 
-    testWidgets('triggers onSetBudgetPressed when no-budget CTA is tapped', (tester) async {
+    testWidgets('triggers onEditIncomePressed when no-income CTA is tapped', (tester) async {
       var tapped = false;
 
       await tester.pumpAlNetto(
@@ -54,43 +52,43 @@ void main() {
           totalMonthlyExpenses: const Money.fromCents(65000),
           debitedThisMonth: const Money.fromCents(20000),
           remainingThisMonth: const Money.fromCents(45000),
-          onSetBudgetPressed: () => tapped = true,
+          onEditIncomePressed: () => tapped = true,
         ),
       );
 
-      await tester.tap(find.text('Imposta budget'));
+      await tester.tap(find.widgetWithText(TextButton, 'Imposta stipendio'));
       expect(tapped, isTrue);
     });
 
-    testWidgets('renders KPIs and progress when budget and budgetStatus are provided', (
-      tester,
-    ) async {
-      final budget = Budget(
-        id: const BudgetId.fromTrusted('bgt-test'),
-        monthlyLimit: const Money.fromCents(100000),
-        effectiveFrom: DateTime(2026),
-      );
-      final status = BudgetStatus.calculate(
-        totalExpenses: const Money.fromCents(65000),
-        budgetLimit: budget.monthlyLimit,
-      );
+    testWidgets(
+      'renders KPIs, safe-to-spend amount, and badge when income and status are provided',
+      (tester) async {
+        const totalMonthly = Money.fromCents(65000);
+        const baseIncome = Money.fromCents(200000);
+        const ym = YearMonth.fromTrusted(2026, 10);
+        const income = MonthlyIncome(yearMonth: ym, baseIncome: baseIncome);
+        final status = SafeToSpendStatus.calculate(
+          totalExpenses: totalMonthly,
+          effectiveIncome: baseIncome,
+        );
 
-      await tester.pumpAlNetto(
-        child: DashboardSummaryCard(
-          totalMonthlyExpenses: const Money.fromCents(65000),
-          debitedThisMonth: const Money.fromCents(20000),
-          remainingThisMonth: const Money.fromCents(45000),
-          activeBudget: budget,
-          budgetStatus: status,
-        ),
-      );
+        await tester.pumpAlNetto(
+          child: DashboardSummaryCard(
+            totalMonthlyExpenses: totalMonthly,
+            debitedThisMonth: const Money.fromCents(20000),
+            remainingThisMonth: const Money.fromCents(45000),
+            monthlyIncome: income,
+            safeToSpendStatus: status,
+          ),
+        );
 
-      expect(find.byType(DashboardNetMarginKpi), findsOneWidget);
-      expect(find.byType(DashboardBudgetStatusKpi), findsOneWidget);
-      expect(find.text('Budget mensile'), findsOneWidget);
-      expect(find.text('Sotto controllo (65%)'), findsOneWidget);
-      expect(find.textContaining('disponibili'), findsOneWidget);
-    });
+        expect(find.text('AL NETTO PER TE'), findsOneWidget);
+        expect(find.byType(IncomeKpiTile), findsOneWidget);
+        expect(find.byType(FixedExpensesKpiTile), findsOneWidget);
+        expect(find.byType(DebitsProgressBar), findsOneWidget);
+        expect(find.text('Nel limite'), findsOneWidget);
+      },
+    );
   });
 
   group('DashboardMonthCapsule', () {
