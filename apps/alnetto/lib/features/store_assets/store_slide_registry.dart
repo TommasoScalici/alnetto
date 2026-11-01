@@ -1,8 +1,8 @@
 import 'package:alnetto/features/analytics/presentation/previews/analytics_previews.dart';
 import 'package:alnetto/features/dashboard/presentation/previews/dashboard_previews.dart';
 import 'package:alnetto/features/expenses/presentation/previews/expenses_previews.dart';
-import 'package:alnetto/features/settings/presentation/previews/settings_previews.dart';
 import 'package:alnetto/features/store_assets/domain/store_slide_spec.dart';
+import 'package:alnetto/features/store_assets/presentation/widgets/store_home_widget_preview.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 
 /// Centralized registry of the 5 official Google Play Store marketing slides.
@@ -47,14 +47,14 @@ abstract final class StoreSlideRegistry {
     screenBuilder: (context, assetType) => previewExpenseDetailLoan(context, PreviewVariant.light),
   );
 
-  /// Slide 5: Settings, cloud sync status, Excel export & AI import.
-  static final StoreSlideSpec slide5SyncAndExport = StoreSlideSpec(
-    id: '05_sync_and_export',
+  /// Slide 5: Android Home Screen with Jetpack Glance Widget (Wide 4x2 & Compact 2x2).
+  static final StoreSlideSpec slide5HomeWidget = StoreSlideSpec(
+    id: '05_home_widget',
     tagSelector: (l10n) => l10n.storeSlide5Tag,
     headlineSelector: (l10n) => l10n.storeSlide5Headline,
     subtitleSelector: (l10n) => l10n.storeSlide5Subtitle,
     isDark: true,
-    screenBuilder: (context, assetType) => previewSettingsPopulated(context, PreviewVariant.dark),
+    screenBuilder: (context, assetType) => const StoreHomeWidgetPreview(),
   );
 
   /// All 5 marketing slides in exhibition order.
@@ -63,6 +63,6 @@ abstract final class StoreSlideRegistry {
     slide2AnalyticsDonut,
     slide3CashflowPeaks,
     slide4ExpensesReminders,
-    slide5SyncAndExport,
+    slide5HomeWidget,
   ]);
 }

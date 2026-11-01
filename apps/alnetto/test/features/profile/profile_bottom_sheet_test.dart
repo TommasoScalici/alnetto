@@ -76,9 +76,10 @@ void main() {
       expect(find.text('Ospite'), findsOneWidget);
       expect(find.text('Ospite locale'), findsOneWidget);
       expect(find.text('Dati salvati in locale su questo dispositivo'), findsOneWidget);
-      expect(find.text('Sincronizzazione disattivata • 5 spese in locale'), findsOneWidget);
+      expect(find.text('Sincronizzazione disattivata'), findsOneWidget);
+      expect(find.text('5 spese in locale'), findsOneWidget);
       expect(find.text('Collega account Google', skipOffstage: false), findsOneWidget);
-      expect(find.text('Elimina Account e Dati', skipOffstage: false), findsOneWidget);
+      expect(find.text('Azzera dati locali', skipOffstage: false), findsOneWidget);
     });
 
     testWidgets('renders linked Google account state correctly', (tester) async {
@@ -94,7 +95,8 @@ void main() {
       expect(find.text('Mario Rossi'), findsOneWidget);
       expect(find.text('Account Google'), findsOneWidget);
       expect(find.text('mario.rossi@gmail.com'), findsOneWidget);
-      expect(find.text('Sincronizzazione attiva • 12 spese salvate'), findsOneWidget);
+      expect(find.text('Sincronizzazione attiva'), findsOneWidget);
+      expect(find.text('12 spese sincronizzate'), findsOneWidget);
       expect(find.text('Esci', skipOffstage: false), findsOneWidget);
       expect(
         find.text('Scollega il profilo Google da questo dispositivo', skipOffstage: false),
@@ -141,7 +143,9 @@ void main() {
       expect(find.text('Scollega'), findsOneWidget);
     });
 
-    testWidgets('tapping Delete Account opens destructive confirmation dialog', (tester) async {
+    testWidgets('tapping Reset Local Data in guest mode opens destructive confirmation dialog', (
+      tester,
+    ) async {
       final fakeController = _FakeProfileController(
         ProfileState(profile: guestProfile, totalExpensesCount: 2),
       );
@@ -151,15 +155,42 @@ void main() {
         child: const Scaffold(body: ProfileBottomSheet()),
       );
 
-      final deleteFinder = find.text('Elimina Account e Dati');
-      await tester.scrollUntilVisible(deleteFinder, 50, scrollable: find.byType(Scrollable).first);
-      await tester.tap(deleteFinder);
+      final resetFinder = find.text('Azzera dati locali');
+      await tester.scrollUntilVisible(resetFinder, 50, scrollable: find.byType(Scrollable).first);
+      await tester.tap(resetFinder);
       await tester.pumpAndSettle();
 
-      expect(find.text("Eliminare l'account e tutti i dati?"), findsOneWidget);
+      expect(find.text('Azzerare tutti i dati locali?'), findsOneWidget);
       expect(find.text('Annulla'), findsOneWidget);
-      expect(find.text('Elimina tutto definitivamente'), findsOneWidget);
+      expect(find.text('Azzera dati'), findsOneWidget);
     });
+
+    testWidgets(
+      'tapping Delete Account in authenticated mode opens destructive confirmation dialog',
+      (tester) async {
+        final fakeController = _FakeProfileController(
+          ProfileState(profile: googleProfile, totalExpensesCount: 12),
+        );
+
+        await tester.pumpAlNetto(
+          overrides: [profileControllerProvider.overrideWith(() => fakeController)],
+          child: const Scaffold(body: ProfileBottomSheet()),
+        );
+
+        final deleteFinder = find.text('Elimina Account e Dati');
+        await tester.scrollUntilVisible(
+          deleteFinder,
+          50,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.tap(deleteFinder);
+        await tester.pumpAndSettle();
+
+        expect(find.text("Eliminare l'account e tutti i dati?"), findsOneWidget);
+        expect(find.text('Annulla'), findsOneWidget);
+        expect(find.text('Elimina tutto definitivamente'), findsOneWidget);
+      },
+    );
 
     testWidgets('renders cleanly in 200% text scale without overflow', (tester) async {
       tester.view.physicalSize = const Size(800, 1600);

@@ -327,4 +327,9 @@ class ProfileController extends _$ProfileController {
     _syncError = null;
     _emitIfReady(clock);
   }
+
+  /// Wipes all local expenses, custom budgets and resets state for guest users.
+  Future<void> clearLocalData() async {
+    await deleteAccountAndData(clearLocalData: true);
+  }
 }

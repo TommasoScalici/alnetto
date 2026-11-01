@@ -16,6 +16,7 @@ Widget _buildDataTransferPreviewApp({
   required Widget child,
 }) {
   final themeMode = variant.brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light;
+  final effectiveLocale = Localizations.maybeLocaleOf(context) ?? const Locale('it');
 
   return ProviderScope(
     child: MaterialApp(
@@ -23,6 +24,7 @@ Widget _buildDataTransferPreviewApp({
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: themeMode,
+      locale: effectiveLocale,
       localizationsDelegates: const [
         AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,

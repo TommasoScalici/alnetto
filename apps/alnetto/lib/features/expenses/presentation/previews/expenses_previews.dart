@@ -30,6 +30,7 @@ Widget _buildPreviewApp({
   required Widget child,
 }) {
   final themeMode = variant.brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light;
+  final effectiveLocale = Localizations.maybeLocaleOf(context) ?? const Locale('it');
 
   return UncontrolledProviderScope(
     container: ProviderContainer(
@@ -43,6 +44,7 @@ Widget _buildPreviewApp({
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: themeMode,
+      locale: effectiveLocale,
       localizationsDelegates: const [
         AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,
@@ -142,9 +144,24 @@ Widget previewExpensesListEmpty(BuildContext context, PreviewVariant variant) {
 /// Detail screen of a standard ongoing monthly expense.
 @AlNettoPreview(name: 'Expense Detail — Ongoing Rent', group: 'Expenses')
 Widget previewExpenseDetailOngoing(BuildContext context, PreviewVariant variant) {
+  final isIt = (Localizations.maybeLocaleOf(context)?.languageCode ?? 'it') == 'it';
+
+  final expense = isIt
+      ? Expense.fromTrusted(
+          id: kFixtureExpenseRent.id,
+          title: 'Affitto casa',
+          amount: kFixtureExpenseRent.amount,
+          recurrence: kFixtureExpenseRent.recurrence,
+          categoryIds: const [kFixtureCategoryIdLeases],
+          startDate: kFixtureExpenseRent.startDate,
+        )
+      : kFixtureExpenseRent;
+
+  final category = isIt ? kFixtureCategoryLeases : kFixtureCategoryHousing;
+
   final state = ExpenseDetailState(
-    expense: kFixtureExpenseRent,
-    primaryCategory: kFixtureCategoryHousing,
+    expense: expense,
+    primaryCategory: category,
     secondaryCategories: const [],
     now: kFixtureReferenceDate,
   );
@@ -163,9 +180,22 @@ Widget previewExpenseDetailOngoing(BuildContext context, PreviewVariant variant)
 /// Detail screen of a fixed-term installment expense with progress metrics.
 @AlNettoPreview(name: 'Expense Detail — Loan Installments', group: 'Expenses')
 Widget previewExpenseDetailLoan(BuildContext context, PreviewVariant variant) {
+  final isIt = (Localizations.maybeLocaleOf(context)?.languageCode ?? 'it') == 'it';
+
+  final expense = Expense.fromTrusted(
+    id: const ExpenseId.fromTrusted('exp-loan-store'),
+    title: isIt ? 'Finanziamento Auto' : 'Auto Loan',
+    amount: const Money.fromCents(22000),
+    recurrence: const Monthly.fromTrusted(10),
+    categoryIds: const [kFixtureCategoryIdLoans],
+    startDate: DateTime(2025, 10, 10),
+    endDate: DateTime(2028, 9, 10),
+    notes: isIt ? 'Contratto finanziamento #AL-2026-99' : 'Loan contract #AL-2026-99',
+  );
+
   final state = ExpenseDetailState(
-    expense: kFixtureExpenseLoan,
-    primaryCategory: kFixtureCategoryTransport,
+    expense: expense,
+    primaryCategory: kFixtureCategoryLoans,
     secondaryCategories: const [],
     now: kFixtureReferenceDate,
   );
@@ -174,10 +204,10 @@ Widget previewExpenseDetailLoan(BuildContext context, PreviewVariant variant) {
     context: context,
     variant: variant,
     overrides: [
-      expenseDetailControllerProvider(kFixtureExpenseLoan.id.value)
+      expenseDetailControllerProvider(expense.id.value)
           .overrideWith(() => _StaticExpenseDetailController(Stream.value(state))),
     ],
-    child: ExpenseDetailScreen(expenseId: kFixtureExpenseLoan.id.value),
+    child: ExpenseDetailScreen(expenseId: expense.id.value),
   );
 }
 

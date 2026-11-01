@@ -16,16 +16,29 @@ void main() {
         find.text('I tuoi dati sono salvati esclusivamente su questo dispositivo.'),
         findsOneWidget,
       );
-      expect(find.text('Disconnetti'), findsOneWidget);
-      expect(find.text('Collega Account Google'), findsOneWidget);
+      // Guests do not see sign out button
+      expect(find.text('Disconnetti'), findsNothing);
+      expect(find.text('Collega account Google'), findsOneWidget);
     });
 
-    testWidgets('shows confirmation dialog before signing out', (tester) async {
+    testWidgets('shows confirmation dialog before signing out for authenticated account', (
+      tester,
+    ) async {
       var signedOut = false;
 
       await tester.pumpAlNetto(
-        child: Scaffold(body: SettingsAccountCard(onSignOut: () => signedOut = true)),
+        child: Scaffold(
+          body: SettingsAccountCard(
+            isGuest: false,
+            userDisplayName: 'Mario Rossi',
+            userEmail: 'mario.rossi@example.com',
+            onSignOut: () => signedOut = true,
+          ),
+        ),
       );
+
+      expect(find.text('Mario Rossi'), findsOneWidget);
+      expect(find.text('mario.rossi@example.com'), findsOneWidget);
 
       // Tap Disconnetti button
       await tester.tap(find.text('Disconnetti'));
@@ -58,19 +71,18 @@ void main() {
       expect(signedOut, isTrue);
     });
 
-    testWidgets('shows snackbar when Google link button is tapped', (tester) async {
+    testWidgets('triggers onLinkGoogle when Google link button is tapped', (tester) async {
+      var linked = false;
       await tester.pumpAlNetto(
-        child: Scaffold(body: SettingsAccountCard(onSignOut: () {})),
+        child: Scaffold(
+          body: SettingsAccountCard(onSignOut: () {}, onLinkGoogle: () => linked = true),
+        ),
       );
 
-      await tester.tap(find.text('Collega Account Google'));
+      await tester.tap(find.text('Collega account Google'));
       await tester.pump();
 
-      expect(find.byType(SnackBar), findsOneWidget);
-      expect(
-        find.text('La sincronizzazione cloud sarà disponibile nei prossimi aggiornamenti.'),
-        findsOneWidget,
-      );
+      expect(linked, isTrue);
     });
   });
 }

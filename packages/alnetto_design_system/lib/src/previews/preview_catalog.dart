@@ -82,6 +82,13 @@ final List<PreviewEntry> kDesignSystemPreviewCatalog = List.unmodifiable([
     builder: previewSectionHeaderWithAction,
   ),
 
+  // AnBrandLogo
+  const PreviewEntry(
+    name: 'AnBrandLogo — Official AlNetto Brand Mark',
+    category: 'Brand',
+    builder: previewBrandLogo,
+  ),
+
   // AnGoogleLogo
   const PreviewEntry(
     name: 'AnGoogleLogo — Official Brand Vector',

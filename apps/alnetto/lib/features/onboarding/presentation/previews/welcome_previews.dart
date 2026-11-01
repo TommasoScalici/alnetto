@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 @AlNettoPreview(name: 'Welcome — Onboarding & Login', group: 'Onboarding')
 Widget previewWelcomeScreen(BuildContext context, PreviewVariant variant) {
   final themeMode = variant.brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light;
+  final effectiveLocale = Localizations.maybeLocaleOf(context) ?? const Locale('it');
 
   return ProviderScope(
     child: MaterialApp(
@@ -16,6 +17,7 @@ Widget previewWelcomeScreen(BuildContext context, PreviewVariant variant) {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: themeMode,
+      locale: effectiveLocale,
       localizationsDelegates: const [
         AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,

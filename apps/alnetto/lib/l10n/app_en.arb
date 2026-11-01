@@ -168,7 +168,7 @@
   "@analyticsPrimaryDescription": {
     "description": "Explanatory description for the 100% mathematical partition mode"
   },
-  "analyticsTitle": "Statistics & breakdown",
+  "analyticsTitle": "Analytics",
   "@analyticsTitle": {
     "description": "App bar title in the Analytics screen"
   },
@@ -1634,6 +1634,16 @@
   "@profileLinkGoogle": {
     "description": "Pulsante per collegare un account Google alla sessione ospite"
   },
+  "profileLocalExpensesCount": "{count, plural, =1{1 local expense} other{{count} local expenses}}",
+  "@profileLocalExpensesCount": {
+    "description": "Conteggio spese memorizzate in locale sul dispositivo",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
   "profileLocalStorageSubtitle": "Data stored locally on this device",
   "@profileLocalStorageSubtitle": {
     "description": "Sottotitolo per utente guest che conferma il salvataggio locale dei dati"
@@ -1645,6 +1655,30 @@
   "profileRateApp": "Rate on Google Play",
   "@profileRateApp": {
     "description": "Voce di menu per recensire e votare l'applicazione su Google Play Store"
+  },
+  "profileResetLocalData": "Reset local data",
+  "@profileResetLocalData": {
+    "description": "Azione distruttiva per cancellare tutte le spese e i dati locali del dispositivo"
+  },
+  "profileResetLocalDataAction": "Reset data",
+  "@profileResetLocalDataAction": {
+    "description": "Pulsante di conferma per azzerare i dati locali"
+  },
+  "profileResetLocalDataDialogMessage": "All recorded expenses, budgets, and custom categories will be permanently deleted from this device. This action cannot be undone.",
+  "@profileResetLocalDataDialogMessage": {
+    "description": "Messaggio informativo nel dialogo di conferma dell'azzeramento dati"
+  },
+  "profileResetLocalDataDialogTitle": "Reset all local data?",
+  "@profileResetLocalDataDialogTitle": {
+    "description": "Titolo del dialogo di conferma per l'azzeramento dei dati locali"
+  },
+  "profileResetLocalDataSubtitle": "Clear all expenses and budgets stored on this device",
+  "@profileResetLocalDataSubtitle": {
+    "description": "Sottotitolo descrittivo per l'azzeramento dei dati locali"
+  },
+  "profileResetLocalDataSuccessSnackbar": "All local data has been reset.",
+  "@profileResetLocalDataSuccessSnackbar": {
+    "description": "Notifica mostrata dopo l'azzeramento dei dati locali"
   },
   "profileSectionAccount": "ACCOUNT MANAGEMENT",
   "@profileSectionAccount": {
@@ -1710,6 +1744,10 @@
   "@profileSyncError": {
     "description": "Testo nel banner del profilo quando la sincronizzazione fallisce per un errore non di rete"
   },
+  "profileSyncErrorSubtitle": "Tap to retry",
+  "@profileSyncErrorSubtitle": {
+    "description": "Sottotitolo per invitare a riprovare la sincronizzazione"
+  },
   "profileSyncInProgress": "Sync in progress...",
   "@profileSyncInProgress": {
     "description": "Testo mostrato mentre la sincronizzazione con il Cloud è attiva"
@@ -1718,6 +1756,34 @@
   "@profileSyncOfflinePending": {
     "description": "Testo nel banner del profilo quando il dispositivo è offline con modifiche salvate in locale in attesa di connessione"
   },
+  "profileSyncOfflinePendingSubtitle": "Changes saved locally",
+  "@profileSyncOfflinePendingSubtitle": {
+    "description": "Sottotitolo che rassicura che le modifiche sono state memorizzate in locale"
+  },
+  "profileSyncRequiresGoogleAndPro": "Cloud sync requires a Google account and AlNetto PRO.",
+  "@profileSyncRequiresGoogleAndPro": {
+    "description": "Notifica mostrata quando un ospite tenta di attivare la sincronizzazione"
+  },
+  "profileSyncRequiresPro": "Multi-device Cloud sync is a feature reserved for AlNetto PRO.",
+  "@profileSyncRequiresPro": {
+    "description": "Notifica mostrata quando un utente free tenta di attivare la sincronizzazione"
+  },
+  "profileSyncStatusActive": "Sync active",
+  "@profileSyncStatusActive": {
+    "description": "Titolo di stato per la sincronizzazione cloud attiva"
+  },
+  "profileSyncStatusDisabled": "Sync disabled",
+  "@profileSyncStatusDisabled": {
+    "description": "Titolo di stato per la sincronizzazione cloud disattivata"
+  },
+  "profileSyncStatusError": "Sync error",
+  "@profileSyncStatusError": {
+    "description": "Titolo di stato quando si verifica un errore durante la sincronizzazione"
+  },
+  "profileSyncStatusOffline": "Offline",
+  "@profileSyncStatusOffline": {
+    "description": "Titolo di stato quando il dispositivo non è connesso alla rete"
+  },
   "profileSyncToggle": "Cloud Sync",
   "@profileSyncToggle": {
     "description": "Titolo dello switch per abilitare o disabilitare il Cloud Sync"
@@ -1725,6 +1791,16 @@
   "profileSyncToggleSubtitle": "Safely back up your expenses to Google Cloud with zero risk of data loss",
   "@profileSyncToggleSubtitle": {
     "description": "Descrizione rassicurante dello switch di sincronizzazione Cloud"
+  },
+  "profileSyncedExpensesCount": "{count, plural, =1{1 expense synced} other{{count} expenses synced}}",
+  "@profileSyncedExpensesCount": {
+    "description": "Conteggio spese sincronizzate su cloud",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
   },
   "profileTermsAndPrivacy": "Terms of Service & Privacy Policy",
   "@profileTermsAndPrivacy": {
@@ -1765,10 +1841,6 @@
   "profileTopBarThemeTooltip": "Toggle theme (Light/Dark)",
   "@profileTopBarThemeTooltip": {
     "description": "Tooltip per l'icona del tema nell'App Bar"
-  },
-  "settingsAccountGoogleSyncAction": "Link Google Account",
-  "@settingsAccountGoogleSyncAction": {
-    "description": "Button to link Google account and synchronize data to cloud"
   },
   "settingsAccountGoogleSyncTooltip": "Cloud synchronization will be available in upcoming updates.",
   "@settingsAccountGoogleSyncTooltip": {
@@ -2010,23 +2082,35 @@
   "@settingsTitle": {
     "description": "App bar title in settings screen"
   },
-  "storeBadgeMaterial": "Material 3",
-  "@storeBadgeMaterial": {
-    "description": "Badge highlighting Material 3 design system in store banner"
+  "storeBadgeAiImport": "Smart AI",
+  "@storeBadgeAiImport": {
+    "description": "Smart AI feature badge in promotional store banner"
   },
-  "storeBadgeOffline": "100% Offline-First",
-  "@storeBadgeOffline": {
-    "description": "Badge highlighting offline capability in store banner"
+  "storeBadgeBudgets": "Charts & Analytics",
+  "@storeBadgeBudgets": {
+    "description": "Donut charts and cashflow analytics feature badge in store banner"
   },
-  "storeBadgePrivacy": "Privacy First",
+  "storeBadgeNetBalance": "Real Net Calculation",
+  "@storeBadgeNetBalance": {
+    "description": "Real disposable safe to spend net calculation feature badge in store banner"
+  },
+  "storeBadgePrivacy": "Protected Data & Cloud Sync",
   "@storeBadgePrivacy": {
-    "description": "Badge highlighting privacy in store banner"
+    "description": "Local privacy protection and encrypted cloud sync feature badge in store banner"
   },
-  "storeFeatureBannerClaim": "Know your real disposable income.",
+  "storeBadgeRecurring": "Recurring Expenses & Loans",
+  "@storeBadgeRecurring": {
+    "description": "Recurring expenses and installment loans feature badge in store banner"
+  },
+  "storeBadgeReminders": "Due Date Reminders",
+  "@storeBadgeReminders": {
+    "description": "Timely due date notifications and bill reminders feature badge in store banner"
+  },
+  "storeFeatureBannerClaim": "Your real disposable balance, net of fixed expenses.",
   "@storeFeatureBannerClaim": {
     "description": "Core value claim in Feature Graphic store banner"
   },
-  "storeFeatureBannerTagline": "Fixed Expenses, Subscriptions & Budget",
+  "storeFeatureBannerTagline": "Protect your fixed costs.\nEnjoy your salary.",
   "@storeFeatureBannerTagline": {
     "description": "Marketing tagline in Feature Graphic store banner"
   },
@@ -2034,35 +2118,35 @@
   "@storeFeatureBannerTitle": {
     "description": "App name for Feature Graphic store banner"
   },
-  "storeSlide1Headline": "Your net income, crystal clear",
+  "storeSlide1Headline": "Your income, net of fixed expenses",
   "@storeSlide1Headline": {
     "description": "Main catchy headline for dashboard store slide"
   },
-  "storeSlide1Subtitle": "See exactly what you have left to spend at a glance",
+  "storeSlide1Subtitle": "Discover what you can freely spend with complete peace of mind.",
   "@storeSlide1Subtitle": {
     "description": "Explanatory subtitle for first store slide"
   },
-  "storeSlide1Tag": "MONTHLY BUDGET",
+  "storeSlide1Tag": "NET SALARY",
   "@storeSlide1Tag": {
     "description": "Category tag for the first store slide about dashboard and budget"
   },
-  "storeSlide2Headline": "Interactive 8-pillar category distribution",
+  "storeSlide2Headline": "Grouped by nature: bills, mortgages, subscriptions",
   "@storeSlide2Headline": {
     "description": "Main headline for donut chart store slide"
   },
-  "storeSlide2Subtitle": "Tap donut slices to inspect spending shares seamlessly",
+  "storeSlide2Subtitle": "Instant clarity on where your money goes every month.",
   "@storeSlide2Subtitle": {
     "description": "Explanatory subtitle for donut chart store slide"
   },
-  "storeSlide2Tag": "CATEGORY BREAKDOWN",
+  "storeSlide2Tag": "CLEAR CATEGORIES",
   "@storeSlide2Tag": {
     "description": "Category tag for second store slide about analytics and donut"
   },
-  "storeSlide3Headline": "Forecast 12-month cashflow & seasonal peaks",
+  "storeSlide3Headline": "Anticipate annual expenses before they hit",
   "@storeSlide3Headline": {
     "description": "Main headline for cashflow timeline store slide"
   },
-  "storeSlide3Subtitle": "Prevent surprises from yearly bills and cyclical payments",
+  "storeSlide3Subtitle": "Plan real monthly cashflow and avoid sudden spending spikes.",
   "@storeSlide3Subtitle": {
     "description": "Explanatory subtitle for cashflow timeline store slide"
   },
@@ -2070,29 +2154,29 @@
   "@storeSlide3Tag": {
     "description": "Category tag for third store slide about cashflow and peaks"
   },
-  "storeSlide4Headline": "Smart notifications before every due date",
+  "storeSlide4Headline": "No renewal will ever catch you by surprise",
   "@storeSlide4Headline": {
     "description": "Main headline for notifications store slide"
   },
-  "storeSlide4Subtitle": "Stay ahead of renewals, loans, and recurring installments",
+  "storeSlide4Subtitle": "Timely alerts before each charge to confirm or cancel.",
   "@storeSlide4Subtitle": {
     "description": "Explanatory subtitle for notifications store slide"
   },
-  "storeSlide4Tag": "DEADLINE ALERTS",
+  "storeSlide4Tag": "DUE DATE ALERTS",
   "@storeSlide4Tag": {
     "description": "Category tag for fourth store slide about reminders"
   },
-  "storeSlide5Headline": "Cloud Sync, Excel Export & Smart AI Import",
+  "storeSlide5Headline": "Your net balance always at a glance",
   "@storeSlide5Headline": {
-    "description": "Main headline for cloud sync and data transfer store slide"
+    "description": "Main headline for Android Glance widget store slide"
   },
-  "storeSlide5Subtitle": "Privacy-first offline storage with seamless multi-device sync",
+  "storeSlide5Subtitle": "Check your balance right from your Android home screen, without opening the app.",
   "@storeSlide5Subtitle": {
-    "description": "Explanatory subtitle for cloud sync and data transfer store slide"
+    "description": "Explanatory subtitle for Android Glance widget store slide"
   },
-  "storeSlide5Tag": "CLOUD & PRIVACY",
+  "storeSlide5Tag": "HOME SCREEN WIDGET",
   "@storeSlide5Tag": {
-    "description": "Category tag for fifth store slide about cloud and backup"
+    "description": "Category tag for fifth store slide about the Android Glance widget"
   },
   "welcomeFeature1Category": "Smart Notifications",
   "@welcomeFeature1Category": {

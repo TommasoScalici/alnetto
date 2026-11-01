@@ -6,18 +6,22 @@ class ProfileMenuItem {
   /// Creates a [ProfileMenuItem].
   const ProfileMenuItem({
     required this.title,
-    required this.icon,
+    this.icon,
+    this.leading,
     this.subtitle,
     this.trailing,
     this.onTap,
     this.isDestructive = false,
-  });
+  }) : assert(icon != null || leading != null, 'Either icon or leading must be provided');
 
   /// Primary label of the item.
   final String title;
 
   /// Leading icon.
-  final IconData icon;
+  final IconData? icon;
+
+  /// Custom leading widget (e.g. brand logo).
+  final Widget? leading;
 
   /// Optional subtitle.
   final String? subtitle;
@@ -110,7 +114,7 @@ class _MenuTile extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
           child: Row(
             children: [
-              Icon(item.icon, size: 24, color: iconColor),
+              item.leading ?? Icon(item.icon, size: 24, color: iconColor),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(

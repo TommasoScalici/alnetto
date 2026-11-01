@@ -5,13 +5,29 @@ import 'package:flutter/material.dart';
 /// Card displaying active user session state, local guest status, and sign-out controls.
 class SettingsAccountCard extends StatelessWidget {
   /// Creates a [SettingsAccountCard] instance.
-  const SettingsAccountCard({required this.onSignOut, this.onLinkGoogle, super.key});
+  const SettingsAccountCard({
+    required this.onSignOut,
+    this.onLinkGoogle,
+    this.isGuest = true,
+    this.userDisplayName,
+    this.userEmail,
+    super.key,
+  });
 
   /// Callback triggered when the user confirms signing out.
   final VoidCallback onSignOut;
 
   /// Optional callback for linking a Google account.
   final VoidCallback? onLinkGoogle;
+
+  /// Whether the user session is currently operating as a guest.
+  final bool isGuest;
+
+  /// Display name of the connected Google account, if available.
+  final String? userDisplayName;
+
+  /// Email of the connected Google account, if available.
+  final String? userEmail;
 
   Future<void> _confirmSignOut(BuildContext context) async {
     final l10n = context.l10n;
@@ -67,13 +83,19 @@ class SettingsAccountCard extends StatelessWidget {
                   width: AppSpacing.badgeLg,
                   height: AppSpacing.badgeLg,
                   decoration: BoxDecoration(
-                    color: theme.colorScheme.secondaryContainer,
+                    color: isGuest
+                        ? theme.colorScheme.secondaryContainer
+                        : theme.colorScheme.primaryContainer,
                     borderRadius: AppRadii.brMd,
                   ),
-                  child: Icon(
-                    Icons.person_outline_rounded,
-                    size: AppSpacing.iconXl,
-                    color: theme.colorScheme.onSecondaryContainer,
+                  child: Center(
+                    child: isGuest
+                        ? Icon(
+                            Icons.person_outline_rounded,
+                            size: AppSpacing.iconXl,
+                            color: theme.colorScheme.onSecondaryContainer,
+                          )
+                        : const AnGoogleLogo(size: AppSpacing.iconLg),
                   ),
                 ),
                 const SizedBox(width: AppSpacing.md),
@@ -82,7 +104,9 @@ class SettingsAccountCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        l10n.settingsAccountGuestTitle,
+                        isGuest
+                            ? l10n.settingsAccountGuestTitle
+                            : (userDisplayName ?? l10n.profileGoogleBadge),
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.bold,
                           color: theme.colorScheme.onSurface,
@@ -90,7 +114,7 @@ class SettingsAccountCard extends StatelessWidget {
                       ),
                       const SizedBox(height: AppSpacing.xxs),
                       Text(
-                        l10n.settingsAccountGuestSubtitle,
+                        isGuest ? l10n.settingsAccountGuestSubtitle : (userEmail ?? ''),
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
@@ -109,36 +133,25 @@ class SettingsAccountCard extends StatelessWidget {
               alignment: WrapAlignment.end,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Tooltip(
-                  message: l10n.settingsAccountGoogleSyncTooltip,
-                  child: OutlinedButton.icon(
-                    onPressed:
-                        onLinkGoogle ??
-                        () {
-                          // TODO(auth): Implement Google Identity linking and cloud sync.
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(l10n.settingsAccountGoogleSyncTooltip),
-                              behavior: SnackBarBehavior.floating,
-                            ),
-                          );
-                        },
-                    icon: const Icon(Icons.cloud_sync_outlined, size: AppSpacing.iconSm),
-                    label: Text(l10n.settingsAccountGoogleSyncAction),
+                if (isGuest)
+                  OutlinedButton.icon(
+                    onPressed: onLinkGoogle,
+                    icon: const AnGoogleLogo(size: AppSpacing.iconSm),
+                    label: Text(l10n.profileLinkGoogle),
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.buttonHeightMd),
                     ),
+                  )
+                else
+                  TextButton.icon(
+                    onPressed: () => _confirmSignOut(context),
+                    icon: const Icon(Icons.logout_rounded, size: AppSpacing.iconSm),
+                    label: Text(l10n.settingsAccountSignOutAction),
+                    style: TextButton.styleFrom(
+                      foregroundColor: theme.colorScheme.error,
+                      minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.buttonHeightMd),
+                    ),
                   ),
-                ),
-                TextButton.icon(
-                  onPressed: () => _confirmSignOut(context),
-                  icon: const Icon(Icons.logout_rounded, size: AppSpacing.iconSm),
-                  label: Text(l10n.settingsAccountSignOutAction),
-                  style: TextButton.styleFrom(
-                    foregroundColor: theme.colorScheme.error,
-                    minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.buttonHeightMd),
-                  ),
-                ),
               ],
             ),
           ],

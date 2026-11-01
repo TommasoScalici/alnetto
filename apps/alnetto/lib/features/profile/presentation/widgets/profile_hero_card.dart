@@ -125,55 +125,74 @@ class _SyncStatusBanner extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     final semantic = context.semantic;
 
-    final (bannerBg, bannerFg, bannerIcon, bannerText) = switch (state.syncStatus) {
+    final (bannerBg, bannerFg, bannerIcon, title, subtitle) = switch (state.syncStatus) {
       CloudSyncStatus.syncing => (
         colorScheme.primaryContainer,
         colorScheme.primary,
         Icons.sync_rounded,
         l10n.profileSyncInProgress,
+        l10n.profileSyncedExpensesCount(state.totalExpensesCount),
       ),
       CloudSyncStatus.synced => (
         semantic.budgetSafeContainer,
         semantic.budgetSafe,
         Icons.cloud_done_rounded,
-        l10n.profileSyncActiveCount(state.totalExpensesCount),
+        l10n.profileSyncStatusActive,
+        l10n.profileSyncedExpensesCount(state.totalExpensesCount),
       ),
       CloudSyncStatus.offlinePending => (
         semantic.budgetWarningContainer,
         semantic.budgetWarning,
         Icons.cloud_queue_rounded,
-        l10n.profileSyncOfflinePending,
+        l10n.profileSyncStatusOffline,
+        l10n.profileSyncOfflinePendingSubtitle,
       ),
       CloudSyncStatus.error => (
         colorScheme.errorContainer,
         colorScheme.error,
         Icons.cloud_sync_rounded,
-        l10n.profileSyncError,
+        l10n.profileSyncStatusError,
+        l10n.profileSyncErrorSubtitle,
       ),
       CloudSyncStatus.disabled => (
         colorScheme.surfaceContainerHighest,
         colorScheme.onSurfaceVariant,
         Icons.cloud_off_rounded,
-        l10n.profileSyncDisabledCount(state.totalExpensesCount),
+        l10n.profileSyncStatusDisabled,
+        l10n.profileLocalExpensesCount(state.totalExpensesCount),
       ),
     };
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
       decoration: BoxDecoration(color: bannerBg, borderRadius: AppRadii.brMd),
       child: Row(
         children: [
-          Icon(bannerIcon, size: 20, color: bannerFg),
+          Icon(bannerIcon, size: 22, color: bannerFg),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
-            child: Text(
-              bannerText,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: bannerFg,
-                fontWeight: FontWeight.w600,
-              ),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  title,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: bannerFg,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                Text(
+                  subtitle,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: bannerFg.withValues(alpha: 0.85),
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
             ),
           ),
           Switch(value: state.isCloudSyncEnabled, onChanged: (_) => onToggleSync()),

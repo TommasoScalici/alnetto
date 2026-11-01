@@ -168,7 +168,7 @@
   "@analyticsPrimaryDescription": {
     "description": "Descrizione informativa della modalità di partizione matematica al 100%"
   },
-  "analyticsTitle": "Statistiche e ripartizione",
+  "analyticsTitle": "Analisi",
   "@analyticsTitle": {
     "description": "Titolo dell'app bar nella schermata Analytics"
   },
@@ -1634,6 +1634,16 @@
   "@profileLinkGoogle": {
     "description": "Pulsante per collegare un account Google alla sessione ospite"
   },
+  "profileLocalExpensesCount": "{count, plural, =1{1 spesa in locale} other{{count} spese in locale}}",
+  "@profileLocalExpensesCount": {
+    "description": "Conteggio spese memorizzate in locale sul dispositivo",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
   "profileLocalStorageSubtitle": "Dati salvati in locale su questo dispositivo",
   "@profileLocalStorageSubtitle": {
     "description": "Sottotitolo per utente guest che conferma il salvataggio locale dei dati"
@@ -1645,6 +1655,30 @@
   "profileRateApp": "Valuta sul Play Store",
   "@profileRateApp": {
     "description": "Voce di menu per recensire e votare l'applicazione su Google Play Store"
+  },
+  "profileResetLocalData": "Azzera dati locali",
+  "@profileResetLocalData": {
+    "description": "Azione distruttiva per cancellare tutte le spese e i dati locali del dispositivo"
+  },
+  "profileResetLocalDataAction": "Azzera dati",
+  "@profileResetLocalDataAction": {
+    "description": "Pulsante di conferma per azzerare i dati locali"
+  },
+  "profileResetLocalDataDialogMessage": "Verranno eliminate definitivamente tutte le spese registrate, i budget e le categorie personalizzate da questo dispositivo. Questa azione non può essere annullata.",
+  "@profileResetLocalDataDialogMessage": {
+    "description": "Messaggio informativo nel dialogo di conferma dell'azzeramento dati"
+  },
+  "profileResetLocalDataDialogTitle": "Azzerare tutti i dati locali?",
+  "@profileResetLocalDataDialogTitle": {
+    "description": "Titolo del dialogo di conferma per l'azzeramento dei dati locali"
+  },
+  "profileResetLocalDataSubtitle": "Cancella tutte le spese e i budget memorizzati sul dispositivo",
+  "@profileResetLocalDataSubtitle": {
+    "description": "Sottotitolo descrittivo per l'azzeramento dei dati locali"
+  },
+  "profileResetLocalDataSuccessSnackbar": "Tutti i dati locali sono stati azzerati.",
+  "@profileResetLocalDataSuccessSnackbar": {
+    "description": "Notifica mostrata dopo l'azzeramento dei dati locali"
   },
   "profileSectionAccount": "GESTIONE ACCOUNT",
   "@profileSectionAccount": {
@@ -1710,6 +1744,10 @@
   "@profileSyncError": {
     "description": "Testo nel banner del profilo quando la sincronizzazione fallisce per un errore non di rete"
   },
+  "profileSyncErrorSubtitle": "Tocca per riprovare",
+  "@profileSyncErrorSubtitle": {
+    "description": "Sottotitolo per invitare a riprovare la sincronizzazione"
+  },
   "profileSyncInProgress": "Sincronizzazione in corso...",
   "@profileSyncInProgress": {
     "description": "Testo mostrato mentre la sincronizzazione con il Cloud è attiva"
@@ -1718,6 +1756,34 @@
   "@profileSyncOfflinePending": {
     "description": "Testo nel banner del profilo quando il dispositivo è offline con modifiche salvate in locale in attesa di connessione"
   },
+  "profileSyncOfflinePendingSubtitle": "Modifiche salvate in locale",
+  "@profileSyncOfflinePendingSubtitle": {
+    "description": "Sottotitolo che rassicura che le modifiche sono state memorizzate in locale"
+  },
+  "profileSyncRequiresGoogleAndPro": "La sincronizzazione Cloud richiede un account Google e AlNetto PRO.",
+  "@profileSyncRequiresGoogleAndPro": {
+    "description": "Notifica mostrata quando un ospite tenta di attivare la sincronizzazione"
+  },
+  "profileSyncRequiresPro": "La sincronizzazione Cloud multi-dispositivo è riservata ad AlNetto PRO.",
+  "@profileSyncRequiresPro": {
+    "description": "Notifica mostrata quando un utente free tenta di attivare la sincronizzazione"
+  },
+  "profileSyncStatusActive": "Sincronizzazione attiva",
+  "@profileSyncStatusActive": {
+    "description": "Titolo di stato per la sincronizzazione cloud attiva"
+  },
+  "profileSyncStatusDisabled": "Sincronizzazione disattivata",
+  "@profileSyncStatusDisabled": {
+    "description": "Titolo di stato per la sincronizzazione cloud disattivata"
+  },
+  "profileSyncStatusError": "Errore sincronizzazione",
+  "@profileSyncStatusError": {
+    "description": "Titolo di stato quando si verifica un errore durante la sincronizzazione"
+  },
+  "profileSyncStatusOffline": "Offline",
+  "@profileSyncStatusOffline": {
+    "description": "Titolo di stato quando il dispositivo non è connesso alla rete"
+  },
   "profileSyncToggle": "Sincronizzazione Cloud",
   "@profileSyncToggle": {
     "description": "Titolo dello switch per abilitare o disabilitare il Cloud Sync"
@@ -1725,6 +1791,16 @@
   "profileSyncToggleSubtitle": "Salva e proteggi i tuoi dati su Google Cloud senza alcun rischio di perdita",
   "@profileSyncToggleSubtitle": {
     "description": "Descrizione rassicurante dello switch di sincronizzazione Cloud"
+  },
+  "profileSyncedExpensesCount": "{count, plural, =1{1 spesa sincronizzata} other{{count} spese sincronizzate}}",
+  "@profileSyncedExpensesCount": {
+    "description": "Conteggio spese sincronizzate su cloud",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
   },
   "profileTermsAndPrivacy": "Termini di servizio e Privacy Policy",
   "@profileTermsAndPrivacy": {
@@ -1765,10 +1841,6 @@
   "profileTopBarThemeTooltip": "Cambia tema (Chiaro/Scuro)",
   "@profileTopBarThemeTooltip": {
     "description": "Tooltip per l'icona del tema nell'App Bar"
-  },
-  "settingsAccountGoogleSyncAction": "Collega Account Google",
-  "@settingsAccountGoogleSyncAction": {
-    "description": "Pulsante per collegare l'account Google e sincronizzare i dati su cloud"
   },
   "settingsAccountGoogleSyncTooltip": "La sincronizzazione cloud sarà disponibile nei prossimi aggiornamenti.",
   "@settingsAccountGoogleSyncTooltip": {
@@ -2010,25 +2082,37 @@
   "@settingsTitle": {
     "description": "Titolo dell'app bar nella schermata impostazioni"
   },
-  "storeBadgeMaterial": "Material 3",
-  "@storeBadgeMaterial": {
-    "description": "Badge informativo sul design system Material 3 nel banner dello store"
+  "storeBadgeAiImport": "Smart AI",
+  "@storeBadgeAiImport": {
+    "description": "Funzionalità di intelligenza artificiale smart per il tracciamento spese nel banner dello store"
   },
-  "storeBadgeOffline": "100% Offline-First",
-  "@storeBadgeOffline": {
-    "description": "Badge informativo sul funzionamento offline nel banner dello store"
+  "storeBadgeBudgets": "Grafici & Analisi",
+  "@storeBadgeBudgets": {
+    "description": "Funzionalità di grafici a ciambella e analisi di cassa nel banner dello store"
   },
-  "storeBadgePrivacy": "Privacy Assoluta",
+  "storeBadgeNetBalance": "Calcolo netto reale",
+  "@storeBadgeNetBalance": {
+    "description": "Funzionalità di calcolo del netto mensile safe to spend nel banner dello store"
+  },
+  "storeBadgePrivacy": "Dati protetti & Cloud Sync",
   "@storeBadgePrivacy": {
-    "description": "Badge informativo sulla privacy nel banner dello store"
+    "description": "Funzionalità di protezione locale e sincronizzazione cloud nel banner dello store"
   },
-  "storeFeatureBannerClaim": "Il tuo stipendio al netto di tutto.",
+  "storeBadgeRecurring": "Spese ricorrenti & Rate",
+  "@storeBadgeRecurring": {
+    "description": "Funzionalità di gestione delle spese periodiche e delle rate nel banner dello store"
+  },
+  "storeBadgeReminders": "Promemoria scadenze",
+  "@storeBadgeReminders": {
+    "description": "Funzionalità di avviso prima degli addebiti nel banner dello store"
+  },
+  "storeFeatureBannerClaim": "La tua disponibilità reale, al netto delle spese fisse.",
   "@storeFeatureBannerClaim": {
     "description": "Claim istituzionale nel Feature Graphic banner dello store"
   },
-  "storeFeatureBannerTagline": "Spese Fisse, Abbonamenti & Budget",
+  "storeFeatureBannerTagline": "Proteggi i costi fissi.\nGoditi lo stipendio.",
   "@storeFeatureBannerTagline": {
-    "description": "Tagline promozionale nel Feature Graphic banner dello store"
+    "description": "Tagline istituzionale nel Feature Graphic banner dello store"
   },
   "storeFeatureBannerTitle": "AlNetto",
   "@storeFeatureBannerTitle": {
@@ -2038,61 +2122,61 @@
   "@storeSlide1Headline": {
     "description": "Titolo principale d'impatto per la slide dello store sulla dashboard"
   },
-  "storeSlide1Subtitle": "Visualizza a colpo d'occhio cosa ti resta per il mese",
+  "storeSlide1Subtitle": "Scopri subito quanto puoi spendere in totale libertà, senza sensi di colpa.",
   "@storeSlide1Subtitle": {
     "description": "Sottotitolo esplicativo per la prima slide dello store"
   },
-  "storeSlide1Tag": "BUDGET MENSILE",
+  "storeSlide1Tag": "STIPENDIO NETTO",
   "@storeSlide1Tag": {
     "description": "Tag di categoria per la prima slide dello store su dashboard e budget"
   },
-  "storeSlide2Headline": "Analisi visiva interattiva a 8 pilastri",
+  "storeSlide2Headline": "Tutto diviso per natura: utenze, mutui, abbonamenti",
   "@storeSlide2Headline": {
     "description": "Titolo principale d'impatto per la slide del grafico a ciambella"
   },
-  "storeSlide2Subtitle": "Tocca il grafico a ciambella per esplorare ogni voce",
+  "storeSlide2Subtitle": "Una visione immediata di dove vanno i tuoi soldi ogni mese.",
   "@storeSlide2Subtitle": {
     "description": "Sottotitolo esplicativo per la slide del grafico a ciambella"
   },
-  "storeSlide2Tag": "ANALISI PER CATEGORIA",
+  "storeSlide2Tag": "CATEGORIE CHIARE",
   "@storeSlide2Tag": {
     "description": "Tag di categoria per la seconda slide dello store su analytics e donut"
   },
-  "storeSlide3Headline": "Prevedi i picchi di spesa a 12 mesi",
+  "storeSlide3Headline": "Prevedi le spese annuali prima che arrivino",
   "@storeSlide3Headline": {
     "description": "Titolo principale d'impatto per la slide del cashflow timeline"
   },
-  "storeSlide3Subtitle": "Anticipa scadenze annuali e variazioni mese su mese",
+  "storeSlide3Subtitle": "Pianifica la cassa reale mese per mese ed evita ogni salasso improvviso.",
   "@storeSlide3Subtitle": {
     "description": "Sottotitolo esplicativo per la slide del cashflow timeline"
   },
-  "storeSlide3Tag": "PROIEZIONE FLUSSI",
+  "storeSlide3Tag": "PREVISIONE CASSA",
   "@storeSlide3Tag": {
     "description": "Tag di categoria per la terza slide dello store su flussi e picchi"
   },
-  "storeSlide4Headline": "Promemoria intelligenti prima di ogni addebito",
+  "storeSlide4Headline": "Nessun rinnovo ti coglierà più di sorpresa",
   "@storeSlide4Headline": {
     "description": "Titolo principale d'impatto per la slide delle notifiche"
   },
-  "storeSlide4Subtitle": "Avvisi puntuali per non farti cogliere di sorpresa",
+  "storeSlide4Subtitle": "Notifiche puntuali prima di ogni addebito per decidere se confermare o disdire.",
   "@storeSlide4Subtitle": {
     "description": "Sottotitolo esplicativo per la slide delle notifiche"
   },
-  "storeSlide4Tag": "PROMEMORIA SCADENZE",
+  "storeSlide4Tag": "AVVISI SCADENZE",
   "@storeSlide4Tag": {
     "description": "Tag di categoria per la quarta slide dello store sui promemoria"
   },
-  "storeSlide5Headline": "Cloud Sync, Export Excel e Import AI",
+  "storeSlide5Headline": "Il tuo netto mensile sempre sott'occhio",
   "@storeSlide5Headline": {
-    "description": "Titolo principale d'impatto per la slide di sync e backup"
+    "description": "Titolo principale d'impatto per la slide del widget Glance"
   },
-  "storeSlide5Subtitle": "Dati protetti in locale e sincronizzati tra dispositivi",
+  "storeSlide5Subtitle": "Controlla la tua disponibilità direttamente dalla home di Android, senza aprire l'app.",
   "@storeSlide5Subtitle": {
-    "description": "Sottotitolo esplicativo per la slide di sync e backup"
+    "description": "Sottotitolo esplicativo per la slide del widget Glance"
   },
-  "storeSlide5Tag": "CLOUD & PRIVACY",
+  "storeSlide5Tag": "WIDGET SCHERMATA HOME",
   "@storeSlide5Tag": {
-    "description": "Tag di categoria per la quinta slide dello store su cloud e backup"
+    "description": "Tag di categoria per la quinta slide dello store sul widget Android Glance"
   },
   "welcomeFeature1Category": "Notifiche Smart",
   "@welcomeFeature1Category": {

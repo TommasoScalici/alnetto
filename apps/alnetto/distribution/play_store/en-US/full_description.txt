@@ -23,6 +23,10 @@ KEY FEATURES
 • Customize how many days in advance to be notified and choose your preferred notification time.
 • Zero third-party tracking: reminders are scheduled directly on your device.
 
+📱 Android Home Screen Widget (Glance)
+• Check your remaining disposable balance and next upcoming bill directly on your Home screen, without opening the app.
+• Responsive Material 3 design (compact & wide) matching dynamic colors and high-legibility figures.
+
 🔒 Complete Privacy & Offline-First Architecture
 • No ads, no invasive tracking, and no data profiling.
 • Your core database resides locally on your phone in high-performance SQLite.

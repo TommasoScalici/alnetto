@@ -4,6 +4,9 @@ set -e
 echo "==> [Pre-Commit] Checking Dart format..."
 dart format --set-exit-if-changed apps/alnetto/lib apps/alnetto/test packages test tool
 
+echo "==> [Pre-Commit] Checking architectural file length limits..."
+dart run tool/file_limits_tool.dart check
+
 echo "==> [Pre-Commit] Checking ARB sort..."
 dart run tool/arb_tool.dart check
 

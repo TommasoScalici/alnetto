@@ -246,7 +246,7 @@ abstract class AppLocalizations {
   /// Titolo dell'app bar nella schermata Analytics
   ///
   /// In it, this message translates to:
-  /// **'Statistiche e ripartizione'**
+  /// **'Analisi'**
   String get analyticsTitle;
 
   /// Etichetta per evidenziare la categoria con l'importo mensile più elevato
@@ -2031,6 +2031,12 @@ abstract class AppLocalizations {
   /// **'Collega account Google'**
   String get profileLinkGoogle;
 
+  /// Conteggio spese memorizzate in locale sul dispositivo
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 spesa in locale} other{{count} spese in locale}}'**
+  String profileLocalExpensesCount(int count);
+
   /// Sottotitolo per utente guest che conferma il salvataggio locale dei dati
   ///
   /// In it, this message translates to:
@@ -2048,6 +2054,42 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Valuta sul Play Store'**
   String get profileRateApp;
+
+  /// Azione distruttiva per cancellare tutte le spese e i dati locali del dispositivo
+  ///
+  /// In it, this message translates to:
+  /// **'Azzera dati locali'**
+  String get profileResetLocalData;
+
+  /// Pulsante di conferma per azzerare i dati locali
+  ///
+  /// In it, this message translates to:
+  /// **'Azzera dati'**
+  String get profileResetLocalDataAction;
+
+  /// Messaggio informativo nel dialogo di conferma dell'azzeramento dati
+  ///
+  /// In it, this message translates to:
+  /// **'Verranno eliminate definitivamente tutte le spese registrate, i budget e le categorie personalizzate da questo dispositivo. Questa azione non può essere annullata.'**
+  String get profileResetLocalDataDialogMessage;
+
+  /// Titolo del dialogo di conferma per l'azzeramento dei dati locali
+  ///
+  /// In it, this message translates to:
+  /// **'Azzerare tutti i dati locali?'**
+  String get profileResetLocalDataDialogTitle;
+
+  /// Sottotitolo descrittivo per l'azzeramento dei dati locali
+  ///
+  /// In it, this message translates to:
+  /// **'Cancella tutte le spese e i budget memorizzati sul dispositivo'**
+  String get profileResetLocalDataSubtitle;
+
+  /// Notifica mostrata dopo l'azzeramento dei dati locali
+  ///
+  /// In it, this message translates to:
+  /// **'Tutti i dati locali sono stati azzerati.'**
+  String get profileResetLocalDataSuccessSnackbar;
 
   /// Intestazione della sezione gestione account nel bottom sheet del profilo
   ///
@@ -2127,6 +2169,12 @@ abstract class AppLocalizations {
   /// **'Sincronizzazione non riuscita'**
   String get profileSyncError;
 
+  /// Sottotitolo per invitare a riprovare la sincronizzazione
+  ///
+  /// In it, this message translates to:
+  /// **'Tocca per riprovare'**
+  String get profileSyncErrorSubtitle;
+
   /// Testo mostrato mentre la sincronizzazione con il Cloud è attiva
   ///
   /// In it, this message translates to:
@@ -2139,6 +2187,48 @@ abstract class AppLocalizations {
   /// **'Offline • Modifiche salvate in locale'**
   String get profileSyncOfflinePending;
 
+  /// Sottotitolo che rassicura che le modifiche sono state memorizzate in locale
+  ///
+  /// In it, this message translates to:
+  /// **'Modifiche salvate in locale'**
+  String get profileSyncOfflinePendingSubtitle;
+
+  /// Notifica mostrata quando un ospite tenta di attivare la sincronizzazione
+  ///
+  /// In it, this message translates to:
+  /// **'La sincronizzazione Cloud richiede un account Google e AlNetto PRO.'**
+  String get profileSyncRequiresGoogleAndPro;
+
+  /// Notifica mostrata quando un utente free tenta di attivare la sincronizzazione
+  ///
+  /// In it, this message translates to:
+  /// **'La sincronizzazione Cloud multi-dispositivo è riservata ad AlNetto PRO.'**
+  String get profileSyncRequiresPro;
+
+  /// Titolo di stato per la sincronizzazione cloud attiva
+  ///
+  /// In it, this message translates to:
+  /// **'Sincronizzazione attiva'**
+  String get profileSyncStatusActive;
+
+  /// Titolo di stato per la sincronizzazione cloud disattivata
+  ///
+  /// In it, this message translates to:
+  /// **'Sincronizzazione disattivata'**
+  String get profileSyncStatusDisabled;
+
+  /// Titolo di stato quando si verifica un errore durante la sincronizzazione
+  ///
+  /// In it, this message translates to:
+  /// **'Errore sincronizzazione'**
+  String get profileSyncStatusError;
+
+  /// Titolo di stato quando il dispositivo non è connesso alla rete
+  ///
+  /// In it, this message translates to:
+  /// **'Offline'**
+  String get profileSyncStatusOffline;
+
   /// Titolo dello switch per abilitare o disabilitare il Cloud Sync
   ///
   /// In it, this message translates to:
@@ -2150,6 +2240,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Salva e proteggi i tuoi dati su Google Cloud senza alcun rischio di perdita'**
   String get profileSyncToggleSubtitle;
+
+  /// Conteggio spese sincronizzate su cloud
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 spesa sincronizzata} other{{count} spese sincronizzate}}'**
+  String profileSyncedExpensesCount(int count);
 
   /// Voce di menu per consultare i termini di servizio e informativa sulla privacy
   ///
@@ -2210,12 +2306,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Cambia tema (Chiaro/Scuro)'**
   String get profileTopBarThemeTooltip;
-
-  /// Pulsante per collegare l'account Google e sincronizzare i dati su cloud
-  ///
-  /// In it, this message translates to:
-  /// **'Collega Account Google'**
-  String get settingsAccountGoogleSyncAction;
 
   /// Messaggio informativo sul pulsante di sincronizzazione Google in arrivo
   ///
@@ -2535,34 +2625,52 @@ abstract class AppLocalizations {
   /// **'Impostazioni'**
   String get settingsTitle;
 
-  /// Badge informativo sul design system Material 3 nel banner dello store
+  /// Funzionalità di intelligenza artificiale smart per il tracciamento spese nel banner dello store
   ///
   /// In it, this message translates to:
-  /// **'Material 3'**
-  String get storeBadgeMaterial;
+  /// **'Smart AI'**
+  String get storeBadgeAiImport;
 
-  /// Badge informativo sul funzionamento offline nel banner dello store
+  /// Funzionalità di grafici a ciambella e analisi di cassa nel banner dello store
   ///
   /// In it, this message translates to:
-  /// **'100% Offline-First'**
-  String get storeBadgeOffline;
+  /// **'Grafici & Analisi'**
+  String get storeBadgeBudgets;
 
-  /// Badge informativo sulla privacy nel banner dello store
+  /// Funzionalità di calcolo del netto mensile safe to spend nel banner dello store
   ///
   /// In it, this message translates to:
-  /// **'Privacy Assoluta'**
+  /// **'Calcolo netto reale'**
+  String get storeBadgeNetBalance;
+
+  /// Funzionalità di protezione locale e sincronizzazione cloud nel banner dello store
+  ///
+  /// In it, this message translates to:
+  /// **'Dati protetti & Cloud Sync'**
   String get storeBadgePrivacy;
+
+  /// Funzionalità di gestione delle spese periodiche e delle rate nel banner dello store
+  ///
+  /// In it, this message translates to:
+  /// **'Spese ricorrenti & Rate'**
+  String get storeBadgeRecurring;
+
+  /// Funzionalità di avviso prima degli addebiti nel banner dello store
+  ///
+  /// In it, this message translates to:
+  /// **'Promemoria scadenze'**
+  String get storeBadgeReminders;
 
   /// Claim istituzionale nel Feature Graphic banner dello store
   ///
   /// In it, this message translates to:
-  /// **'Il tuo stipendio al netto di tutto.'**
+  /// **'La tua disponibilità reale, al netto delle spese fisse.'**
   String get storeFeatureBannerClaim;
 
-  /// Tagline promozionale nel Feature Graphic banner dello store
+  /// Tagline istituzionale nel Feature Graphic banner dello store
   ///
   /// In it, this message translates to:
-  /// **'Spese Fisse, Abbonamenti & Budget'**
+  /// **'Proteggi i costi fissi.\nGoditi lo stipendio.'**
   String get storeFeatureBannerTagline;
 
   /// Nome dell'app per il Feature Graphic banner dello store
@@ -2580,85 +2688,85 @@ abstract class AppLocalizations {
   /// Sottotitolo esplicativo per la prima slide dello store
   ///
   /// In it, this message translates to:
-  /// **'Visualizza a colpo d\'occhio cosa ti resta per il mese'**
+  /// **'Scopri subito quanto puoi spendere in totale libertà, senza sensi di colpa.'**
   String get storeSlide1Subtitle;
 
   /// Tag di categoria per la prima slide dello store su dashboard e budget
   ///
   /// In it, this message translates to:
-  /// **'BUDGET MENSILE'**
+  /// **'STIPENDIO NETTO'**
   String get storeSlide1Tag;
 
   /// Titolo principale d'impatto per la slide del grafico a ciambella
   ///
   /// In it, this message translates to:
-  /// **'Analisi visiva interattiva a 8 pilastri'**
+  /// **'Tutto diviso per natura: utenze, mutui, abbonamenti'**
   String get storeSlide2Headline;
 
   /// Sottotitolo esplicativo per la slide del grafico a ciambella
   ///
   /// In it, this message translates to:
-  /// **'Tocca il grafico a ciambella per esplorare ogni voce'**
+  /// **'Una visione immediata di dove vanno i tuoi soldi ogni mese.'**
   String get storeSlide2Subtitle;
 
   /// Tag di categoria per la seconda slide dello store su analytics e donut
   ///
   /// In it, this message translates to:
-  /// **'ANALISI PER CATEGORIA'**
+  /// **'CATEGORIE CHIARE'**
   String get storeSlide2Tag;
 
   /// Titolo principale d'impatto per la slide del cashflow timeline
   ///
   /// In it, this message translates to:
-  /// **'Prevedi i picchi di spesa a 12 mesi'**
+  /// **'Prevedi le spese annuali prima che arrivino'**
   String get storeSlide3Headline;
 
   /// Sottotitolo esplicativo per la slide del cashflow timeline
   ///
   /// In it, this message translates to:
-  /// **'Anticipa scadenze annuali e variazioni mese su mese'**
+  /// **'Pianifica la cassa reale mese per mese ed evita ogni salasso improvviso.'**
   String get storeSlide3Subtitle;
 
   /// Tag di categoria per la terza slide dello store su flussi e picchi
   ///
   /// In it, this message translates to:
-  /// **'PROIEZIONE FLUSSI'**
+  /// **'PREVISIONE CASSA'**
   String get storeSlide3Tag;
 
   /// Titolo principale d'impatto per la slide delle notifiche
   ///
   /// In it, this message translates to:
-  /// **'Promemoria intelligenti prima di ogni addebito'**
+  /// **'Nessun rinnovo ti coglierà più di sorpresa'**
   String get storeSlide4Headline;
 
   /// Sottotitolo esplicativo per la slide delle notifiche
   ///
   /// In it, this message translates to:
-  /// **'Avvisi puntuali per non farti cogliere di sorpresa'**
+  /// **'Notifiche puntuali prima di ogni addebito per decidere se confermare o disdire.'**
   String get storeSlide4Subtitle;
 
   /// Tag di categoria per la quarta slide dello store sui promemoria
   ///
   /// In it, this message translates to:
-  /// **'PROMEMORIA SCADENZE'**
+  /// **'AVVISI SCADENZE'**
   String get storeSlide4Tag;
 
-  /// Titolo principale d'impatto per la slide di sync e backup
+  /// Titolo principale d'impatto per la slide del widget Glance
   ///
   /// In it, this message translates to:
-  /// **'Cloud Sync, Export Excel e Import AI'**
+  /// **'Il tuo netto mensile sempre sott\'occhio'**
   String get storeSlide5Headline;
 
-  /// Sottotitolo esplicativo per la slide di sync e backup
+  /// Sottotitolo esplicativo per la slide del widget Glance
   ///
   /// In it, this message translates to:
-  /// **'Dati protetti in locale e sincronizzati tra dispositivi'**
+  /// **'Controlla la tua disponibilità direttamente dalla home di Android, senza aprire l\'app.'**
   String get storeSlide5Subtitle;
 
-  /// Tag di categoria per la quinta slide dello store su cloud e backup
+  /// Tag di categoria per la quinta slide dello store sul widget Android Glance
   ///
   /// In it, this message translates to:
-  /// **'CLOUD & PRIVACY'**
+  /// **'WIDGET SCHERMATA HOME'**
   String get storeSlide5Tag;
 
   /// Categoria della prima card del carosello di benvenuto

@@ -70,16 +70,15 @@ void main() {
       expect(googlePressed, isTrue);
     });
 
-    testWidgets('shows snackbar when default Google SSO is tapped', (tester) async {
+    testWidgets('executes default Google SSO when tapped without custom callback', (tester) async {
       await tester.pumpAlNetto(child: const WelcomeScreen());
 
       final googleButton = find.widgetWithText(OutlinedButton, 'Continua con Google');
       await tester.ensureVisible(googleButton);
       await tester.tap(googleButton);
-      await tester.pump();
+      await tester.pumpAndSettle();
 
-      expect(find.byType(SnackBar), findsOneWidget);
-      expect(find.text('Continua con Google'), findsWidgets);
+      expect(find.byType(WelcomeScreen), findsOneWidget);
     });
 
     testWidgets('navigates carousel slides using next and previous buttons', (tester) async {

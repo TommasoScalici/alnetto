@@ -55,6 +55,9 @@ jobs:
       - name: Verify code formatting
         run: dart format --set-exit-if-changed .
 
+      - name: Verify architectural file size limits
+        run: dart run tool/file_limits_tool.dart check
+
       - name: Configure Firebase credentials for CI
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}

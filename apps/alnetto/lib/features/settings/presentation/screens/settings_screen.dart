@@ -1,6 +1,7 @@
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/features/auth/application/auth_controller.dart';
+import 'package:alnetto/features/auth/domain/auth_state.dart';
 import 'package:alnetto/features/profile/presentation/widgets/alnetto_top_app_bar_actions.dart';
 import 'package:alnetto/features/settings/application/reminder_sync_coordinator.dart';
 import 'package:alnetto/features/settings/application/settings_controller.dart';
@@ -81,6 +82,13 @@ class SettingsScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final asyncState = ref.watch(settingsControllerProvider);
     final profile = ref.watch(currentProfileProvider).value;
+    final authState = ref.watch(authControllerProvider);
+    final user = authState.user;
+    final isGuest = user?.isGuest ?? true;
+    final (displayName, email) = switch (user) {
+      GoogleAuthUser(:final displayName, :final email) => (displayName, email),
+      _ => (null, null),
+    };
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsTitle), actions: const [AlNettoTopAppBarActions()]),
@@ -149,6 +157,12 @@ class SettingsScreen extends ConsumerWidget {
               AnSectionHeader(title: l10n.settingsSectionAccount),
               const SizedBox(height: AppSpacing.sm),
               SettingsAccountCard(
+                isGuest: isGuest,
+                userDisplayName: displayName,
+                userEmail: email,
+                onLinkGoogle: () async {
+                  await ref.read(authControllerProvider.notifier).signInWithGoogle();
+                },
                 onSignOut: () => ref.read(authControllerProvider.notifier).signOut(),
               ),
             ],

@@ -19,6 +19,7 @@ Widget _buildSettingsPreviewApp({
   UserProfile? profile,
 }) {
   final themeMode = variant.brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light;
+  final effectiveLocale = Localizations.maybeLocaleOf(context) ?? const Locale('it');
 
   return UncontrolledProviderScope(
     container: ProviderContainer(
@@ -36,6 +37,7 @@ Widget _buildSettingsPreviewApp({
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: themeMode,
+      locale: effectiveLocale,
       localizationsDelegates: const [
         AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,

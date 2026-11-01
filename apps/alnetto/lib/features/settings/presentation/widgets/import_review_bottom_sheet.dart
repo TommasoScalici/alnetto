@@ -100,15 +100,6 @@ class _ImportReviewBottomSheetState extends State<ImportReviewBottomSheet> {
           builder: (context, ref, _) {
             return Column(
               children: [
-                const SizedBox(height: AppSpacing.sm),
-                Container(
-                  width: 36,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: colorScheme.outlineVariant,
-                    borderRadius: AppRadii.brFull,
-                  ),
-                ),
                 Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.lg,
