@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:alnetto/app/providers.dart';
+import 'package:alnetto/features/dashboard/application/active_dashboard_display_mode.dart';
 import 'package:alnetto/features/dashboard/application/dashboard_state.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -31,6 +32,14 @@ class DashboardController extends _$DashboardController {
     final categoryRepo = ref.watch(categoryRepositoryProvider);
     final clock = ref.watch(clockProvider);
     final now = clock.now();
+
+    _displayMode = ref.read(activeDashboardDisplayModeProvider);
+    ref.listen<DashboardDisplayMode>(activeDashboardDisplayModeProvider, (previous, next) {
+      if (_displayMode != next) {
+        _displayMode = next;
+        _emitIfReady(clock);
+      }
+    });
 
     _controller = StreamController<DashboardState>();
     ref.onDispose(() => _controller?.close());
@@ -138,10 +147,7 @@ class DashboardController extends _$DashboardController {
 
   /// Sets the calculation and display mode for the dashboard (accrual vs cashFlow).
   void setDisplayMode(DashboardDisplayMode mode) {
-    if (_displayMode == mode) return;
-    _displayMode = mode;
-    final clock = ref.read(clockProvider);
-    _emitIfReady(clock);
+    ref.read(activeDashboardDisplayModeProvider.notifier).setMode(mode);
   }
 
   /// Computes [DashboardState] deterministically from domain entity snapshots.
