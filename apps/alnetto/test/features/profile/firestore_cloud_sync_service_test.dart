@@ -222,5 +222,120 @@ void main() {
       final localExpenses = await dataStore.expenses.getExpenses();
       expect(localExpenses, isEmpty);
     });
+
+    test('syncs profile baseMonthlyIncome and dashboardDisplayMode bidirectionally', () async {
+      final syncService = FirestoreCloudSyncService(
+        dataStore: dataStore,
+        firestore: fakeFirestore,
+        clock: fakeClock,
+      );
+
+      final profileWithIncome = createTestProfile().copyWith(
+        baseMonthlyIncome: const Money.fromCents(250000),
+        dashboardDisplayMode: DashboardDisplayMode.cashFlow,
+      );
+
+      await syncService.sync(profile: profileWithIncome);
+
+      // Verify Firestore has the new fields
+      final userDoc = fakeFirestore.collection('users').doc('google-user-123');
+      final userSnap = await userDoc.get();
+      expect(userSnap.data()?['base_monthly_income_minor_units'], equals(250000));
+      expect(userSnap.data()?['dashboard_display_mode'], equals('cashFlow'));
+
+      // New device: target store
+      final targetStore = AlNettoDataStore.inMemory(clock: fakeClock);
+      addTearDown(targetStore.close);
+      final targetSync = FirestoreCloudSyncService(
+        dataStore: targetStore,
+        firestore: fakeFirestore,
+        clock: fakeClock,
+      );
+
+      final targetProfile = createTestProfile();
+      await targetSync.sync(profile: targetProfile);
+
+      final downloadedIncome = await targetStore.incomes.getBaseIncome();
+      expect(downloadedIncome, equals(const Money.fromCents(250000)));
+    });
+
+    test('syncs income overrides bidirectionally with Firestore', () async {
+      final syncService = FirestoreCloudSyncService(
+        dataStore: dataStore,
+        firestore: fakeFirestore,
+        clock: fakeClock,
+      );
+      final profile = createTestProfile();
+
+      final override = MonthlyIncomeOverride(
+        id: const IncomeOverrideId.fromTrusted('ovr-2026-12'),
+        yearMonth: const YearMonth.fromTrusted(2026, 12),
+        amount: const Money.fromCents(350000),
+        notes: 'Tredicesima',
+        createdAt: baseTime,
+        updatedAt: baseTime,
+      );
+      await dataStore.incomes.setOverride(override);
+
+      await syncService.sync(profile: profile);
+
+      final userDoc = fakeFirestore.collection('users').doc('google-user-123');
+      final overridesSnap = await userDoc.collection('income_overrides').get();
+      expect(overridesSnap.docs.length, equals(1));
+      expect(overridesSnap.docs.first.id, equals('ovr-2026-12'));
+      expect(overridesSnap.docs.first.data()['amount_minor_units'], equals(350000));
+
+      // Device B
+      final targetStore = AlNettoDataStore.inMemory(clock: fakeClock);
+      addTearDown(targetStore.close);
+      final targetSync = FirestoreCloudSyncService(
+        dataStore: targetStore,
+        firestore: fakeFirestore,
+        clock: fakeClock,
+      );
+
+      await targetSync.sync(profile: profile);
+      final downloadedOverrides = await targetStore.incomes.getOverrides();
+      expect(downloadedOverrides.length, equals(1));
+      expect(downloadedOverrides.first.id.value, equals('ovr-2026-12'));
+      expect(downloadedOverrides.first.amount, equals(const Money.fromCents(350000)));
+    });
+
+    test('syncs hidden state for system category pillars', () async {
+      final syncService = FirestoreCloudSyncService(
+        dataStore: dataStore,
+        firestore: fakeFirestore,
+        clock: fakeClock,
+      );
+      final profile = createTestProfile();
+
+      // Hide system category loans
+      await dataStore.categories.hideCategory(const CategoryId.fromTrusted('cat-loans'));
+
+      await syncService.sync(profile: profile);
+
+      final userDoc = fakeFirestore.collection('users').doc('google-user-123');
+      final categoryDoc = await userDoc.collection('categories').doc('cat-loans').get();
+      expect(categoryDoc.exists, isTrue);
+      expect(categoryDoc.data()?['is_hidden'], isTrue);
+      expect(categoryDoc.data()?['is_system'], isTrue);
+
+      // Device B
+      final targetStore = AlNettoDataStore.inMemory(clock: fakeClock);
+      addTearDown(targetStore.close);
+      await ensureDefaultCategoriesSeeded(targetStore.categories);
+
+      final targetSync = FirestoreCloudSyncService(
+        dataStore: targetStore,
+        firestore: fakeFirestore,
+        clock: fakeClock,
+      );
+
+      await targetSync.sync(profile: profile);
+      final targetLoans = await targetStore.categories.getCategoryById(
+        const CategoryId.fromTrusted('cat-loans'),
+      );
+      expect(targetLoans?.isHidden, isTrue);
+    });
   });
 }

@@ -1,0 +1,139 @@
+import 'package:alnetto/features/settings/infrastructure/backup_json_codec.dart';
+import 'package:alnetto_domain/alnetto_domain.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  group('Backup Entity Drift Guardrail Tests', () {
+    final now = DateTime.utc(2026, 10, 26, 12);
+
+    test('UserProfile round-trips all persistence fields without data loss', () {
+      final profile = UserProfile(
+        id: const UserProfileId('usr-guardrail'),
+        email: 'test@alnetto.it',
+        displayName: 'Guardrail User',
+        photoUrl: 'https://alnetto.it/avatar.png',
+        isGuest: false,
+        tier: SubscriptionTier.pro,
+        themeMode: ProfileThemeMode.dark,
+        cloudSyncEnabled: true,
+        notificationsEnabled: true,
+        reminderDaysBefore: 3,
+        reminderHour: 10,
+        reminderMinute: 30,
+        baseMonthlyIncome: const Money.fromCents(275000),
+        dashboardDisplayMode: DashboardDisplayMode.cashFlow,
+        lastSyncedAt: now,
+        createdAt: now,
+        updatedAt: now,
+      );
+
+      final encoded = BackupJsonCodec.encodeUserProfile(profile);
+      final decoded = BackupJsonCodec.decodeUserProfile(encoded);
+
+      expect(decoded.id, equals(profile.id));
+      expect(decoded.email, equals(profile.email));
+      expect(decoded.displayName, equals(profile.displayName));
+      expect(decoded.photoUrl, equals(profile.photoUrl));
+      expect(decoded.isGuest, equals(profile.isGuest));
+      expect(decoded.tier, equals(profile.tier));
+      expect(decoded.themeMode, equals(profile.themeMode));
+      expect(decoded.cloudSyncEnabled, equals(profile.cloudSyncEnabled));
+      expect(decoded.notificationsEnabled, equals(profile.notificationsEnabled));
+      expect(decoded.reminderDaysBefore, equals(profile.reminderDaysBefore));
+      expect(decoded.reminderHour, equals(profile.reminderHour));
+      expect(decoded.reminderMinute, equals(profile.reminderMinute));
+      expect(decoded.baseMonthlyIncome, equals(profile.baseMonthlyIncome));
+      expect(decoded.dashboardDisplayMode, equals(profile.dashboardDisplayMode));
+      expect(decoded.lastSyncedAt, equals(profile.lastSyncedAt));
+      expect(decoded.createdAt, equals(profile.createdAt));
+      expect(decoded.updatedAt, equals(profile.updatedAt));
+    });
+
+    test('Category round-trips all fields including isHidden flag', () {
+      final category = Category(
+        id: const CategoryId.fromTrusted('cat-subscriptions'),
+        name: 'Abbonamenti',
+        iconKey: 'subscriptions',
+        colorKey: 'rose',
+        isHidden: true,
+      );
+
+      final encoded = BackupJsonCodec.encodeCategory(category);
+      final decoded = BackupJsonCodec.decodeCategory(encoded);
+
+      expect(decoded.id, equals(category.id));
+      expect(decoded.name, equals(category.name));
+      expect(decoded.iconKey, equals(category.iconKey));
+      expect(decoded.colorKey, equals(category.colorKey));
+      expect(decoded.isHidden, isTrue);
+      expect(decoded.isSystem, isTrue);
+    });
+
+    test('MonthlyIncomeOverride round-trips all fields faithfully', () {
+      final override = MonthlyIncomeOverride(
+        id: const IncomeOverrideId.fromTrusted('ovr-2026-11'),
+        yearMonth: const YearMonth.fromTrusted(2026, 11),
+        amount: const Money.fromCents(310000),
+        notes: 'Bonus straordinario',
+        createdAt: now,
+        updatedAt: now,
+      );
+
+      final encoded = BackupJsonCodec.encodeIncomeOverride(override);
+      final decoded = BackupJsonCodec.decodeIncomeOverride(encoded);
+
+      expect(decoded.id, equals(override.id));
+      expect(decoded.yearMonth, equals(override.yearMonth));
+      expect(decoded.amount, equals(override.amount));
+      expect(decoded.notes, equals(override.notes));
+      expect(decoded.createdAt, equals(override.createdAt));
+      expect(decoded.updatedAt, equals(override.updatedAt));
+    });
+
+    test('Budget round-trips all limit and period fields', () {
+      final budget = Budget(
+        id: const BudgetId.fromTrusted('bud-guardrail'),
+        monthlyLimit: const Money.fromCents(145000),
+        effectiveFrom: now,
+        effectiveTo: now.add(const Duration(days: 365)),
+      );
+
+      final encoded = BackupJsonCodec.encodeBudget(budget);
+      final decoded = BackupJsonCodec.decodeBudget(encoded);
+
+      expect(decoded.id, equals(budget.id));
+      expect(decoded.monthlyLimit, equals(budget.monthlyLimit));
+      expect(decoded.effectiveFrom, equals(budget.effectiveFrom));
+      expect(decoded.effectiveTo, equals(budget.effectiveTo));
+    });
+
+    test('Expense round-trips recurrence, pause status, and notes', () {
+      final expense = Expense(
+        id: const ExpenseId.fromTrusted('exp-guardrail'),
+        title: 'Mutuo Casa',
+        amount: const Money.fromCents(85000),
+        recurrence: Monthly(10),
+        categoryIds: const [CategoryId.fromTrusted('cat-loans')],
+        startDate: now,
+        endDate: now.add(const Duration(days: 3650)),
+        isPaused: true,
+        reminderEnabled: false,
+        notes: 'Tasso fisso 20 anni',
+      );
+
+      final encoded = BackupJsonCodec.encodeExpense(expense);
+      final decoded = BackupJsonCodec.decodeExpense(encoded);
+
+      expect(decoded.id, equals(expense.id));
+      expect(decoded.title, equals(expense.title));
+      expect(decoded.amount, equals(expense.amount));
+      expect(decoded.recurrence, equals(expense.recurrence));
+      expect(decoded.categoryIds, equals(expense.categoryIds));
+      expect(decoded.startDate, equals(expense.startDate));
+      expect(decoded.endDate, equals(expense.endDate));
+      expect(decoded.isPaused, isTrue);
+      expect(decoded.reminderEnabled, isFalse);
+      expect(decoded.notes, equals(expense.notes));
+    });
+  });
+}

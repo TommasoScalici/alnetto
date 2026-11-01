@@ -5,12 +5,6 @@ import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 /// Production [CloudSyncService] orchestrating two-way LWW sync with Google Cloud Firestore.
-///
-/// Principles:
-/// 1. Local-as-Master: SQLite is the sovereign, 0ms latency master database.
-/// 2. Two-Way Last-Write-Wins (LWW) reconciliation based on UTC timestamps.
-/// 3. Tombstone preservation preventing resurrection of deleted items.
-/// 4. Atomic SQLite operations and Firestore batch writes.
 class FirestoreCloudSyncService implements CloudSyncService {
   /// Creates a [FirestoreCloudSyncService].
   FirestoreCloudSyncService({
@@ -43,21 +37,72 @@ class FirestoreCloudSyncService implements CloudSyncService {
     // 2. Sync budgets
     await _syncBudgets(userDoc: userDoc, now: now, lastSyncedAt: lastSyncedAt, batch: batch);
 
-    // 3. Sync expenses
+    // 3. Sync income overrides
+    await _syncIncomeOverrides(
+      userDoc: userDoc,
+      now: now,
+      lastSyncedAt: lastSyncedAt,
+      batch: batch,
+    );
+
+    // 4. Sync expenses
     await _syncExpenses(userDoc: userDoc, now: now, lastSyncedAt: lastSyncedAt, batch: batch);
 
-    // 4. Update user profile root document
+    // 5. Reconcile and update user profile root document
+    var effectiveProfile = profile;
+    final remoteUserDoc = await userDoc.get();
+    if (remoteUserDoc.exists) {
+      final remoteData = remoteUserDoc.data()!;
+      final remoteUpdatedAt = _parseTimestamp(remoteData['updated_at']);
+
+      if (_isRemoteNewer(remoteUpdatedAt, lastSyncedAt)) {
+        final remoteBaseIncomeMinor = remoteData['base_monthly_income_minor_units'] as int?;
+        final remoteCurrencyCode =
+            remoteData['base_monthly_income_currency_code'] as String? ?? 'EUR';
+        final remoteDisplayModeStr = remoteData['dashboard_display_mode'] as String?;
+
+        final remoteBaseIncome = remoteBaseIncomeMinor != null
+            ? Money.fromCents(remoteBaseIncomeMinor, Currency.fromCode(remoteCurrencyCode))
+            : null;
+        final remoteDisplayMode = remoteDisplayModeStr == 'cashFlow'
+            ? DashboardDisplayMode.cashFlow
+            : DashboardDisplayMode.accrual;
+
+        if (remoteBaseIncome != effectiveProfile.baseMonthlyIncome) {
+          await dataStore.incomes.setBaseIncome(remoteBaseIncome);
+          effectiveProfile = effectiveProfile.copyWith(
+            baseMonthlyIncome: remoteBaseIncome,
+            clearBaseMonthlyIncome: remoteBaseIncome == null,
+          );
+        }
+
+        if (remoteDisplayMode != effectiveProfile.dashboardDisplayMode) {
+          final localProfile = await dataStore.userProfiles.getProfile();
+          if (localProfile != null) {
+            await dataStore.userProfiles.saveProfile(
+              localProfile.copyWith(dashboardDisplayMode: remoteDisplayMode, updatedAt: now),
+            );
+          }
+          effectiveProfile = effectiveProfile.copyWith(dashboardDisplayMode: remoteDisplayMode);
+        }
+      }
+    }
+
     batch.set(userDoc, {
-      'email': profile.email,
-      'display_name': profile.displayName,
-      'photo_url': profile.photoUrl,
-      'tier': profile.tier.name,
-      'notifications_enabled': profile.notificationsEnabled,
-      'reminder_days_before': profile.reminderDaysBefore,
-      'reminder_hour': profile.reminderHour,
-      'reminder_minute': profile.reminderMinute,
+      'email': effectiveProfile.email,
+      'display_name': effectiveProfile.displayName,
+      'photo_url': effectiveProfile.photoUrl,
+      'tier': effectiveProfile.tier.name,
+      'notifications_enabled': effectiveProfile.notificationsEnabled,
+      'reminder_days_before': effectiveProfile.reminderDaysBefore,
+      'reminder_hour': effectiveProfile.reminderHour,
+      'reminder_minute': effectiveProfile.reminderMinute,
+      'base_monthly_income_minor_units': effectiveProfile.baseMonthlyIncome?.minorUnits,
+      'base_monthly_income_currency_code': effectiveProfile.baseMonthlyIncome?.currency.code,
+      'dashboard_display_mode': effectiveProfile.dashboardDisplayMode.name,
       'last_synced_at': now.toUtc().toIso8601String(),
-      'schema_version': 3,
+      'updated_at': effectiveProfile.updatedAt.toUtc().toIso8601String(),
+      'schema_version': 4,
     }, SetOptions(merge: true));
 
     // Commit all cloud changes in an atomic batch
@@ -74,7 +119,8 @@ class FirestoreCloudSyncService implements CloudSyncService {
   }) async {
     final allCats = await dataStore.categories.getCategories();
     final localCustomCats = allCats.where((c) => !c.isSystem).toList();
-    final localMap = {for (final c in localCustomCats) c.id.value: c};
+    final localSystemCats = allCats.where((c) => c.isSystem).toList();
+    final localMap = {for (final c in allCats) c.id.value: c};
 
     final remoteSnapshot = await userDoc.collection('categories').get();
     final remoteMap = {for (final doc in remoteSnapshot.docs) doc.id: doc};
@@ -90,9 +136,37 @@ class FirestoreCloudSyncService implements CloudSyncService {
         final remoteUpdatedAt = _parseTimestamp(data['updated_at']);
 
         if (remoteDeletedAt != null) {
-          if (lastSyncedAt == null ||
-              (remoteUpdatedAt != null && remoteUpdatedAt.isAfter(lastSyncedAt))) {
+          if (_isRemoteNewer(remoteUpdatedAt, lastSyncedAt)) {
             await dataStore.categories.deleteCategory(cat.id);
+          } else {
+            batch.set(remoteDoc.reference, FirestoreCategoryMapper.toFirestore(cat, now: now));
+          }
+        } else {
+          batch.set(remoteDoc.reference, FirestoreCategoryMapper.toFirestore(cat, now: now));
+        }
+      }
+    }
+
+    for (final cat in localSystemCats) {
+      final remoteDoc = remoteMap[cat.id.value];
+      if (cat.isHidden || remoteDoc != null) {
+        if (remoteDoc == null) {
+          final ref = userDoc.collection('categories').doc(cat.id.value);
+          batch.set(ref, FirestoreCategoryMapper.toFirestore(cat, now: now));
+        } else {
+          final data = remoteDoc.data();
+          final remoteUpdatedAt = _parseTimestamp(data['updated_at']);
+          if (_isRemoteNewer(remoteUpdatedAt, lastSyncedAt)) {
+            final remoteHidden = data['is_hidden'] as bool? ?? false;
+            if (remoteHidden && !cat.isHidden) {
+              try {
+                await dataStore.categories.hideCategory(cat.id);
+              } on Object {
+                // Category with active expenses cannot be hidden.
+              }
+            } else if (!remoteHidden && cat.isHidden) {
+              await dataStore.categories.unhideCategory(cat.id);
+            }
           } else {
             batch.set(remoteDoc.reference, FirestoreCategoryMapper.toFirestore(cat, now: now));
           }
@@ -101,23 +175,29 @@ class FirestoreCloudSyncService implements CloudSyncService {
     }
 
     for (final doc in remoteSnapshot.docs) {
+      final data = doc.data();
+      final isSystem = data['is_system'] as bool? ?? SystemCategories.isSystem(CategoryId(doc.id));
+      if (isSystem) continue;
+
       if (localMap.containsKey(doc.id)) continue;
 
-      final data = doc.data();
       final remoteDeletedAt = _parseTimestamp(data['deleted_at']);
       final remoteUpdatedAt = _parseTimestamp(data['updated_at']);
 
       if (remoteDeletedAt != null) continue;
 
-      if (lastSyncedAt == null ||
-          (remoteUpdatedAt != null && remoteUpdatedAt.isAfter(lastSyncedAt))) {
+      if (_isRemoteNewer(remoteUpdatedAt, lastSyncedAt)) {
         final remoteCategory = FirestoreCategoryMapper.fromFirestore(data);
         await dataStore.categories.saveCategory(remoteCategory);
+        if (remoteCategory.isHidden) {
+          try {
+            await dataStore.categories.hideCategory(remoteCategory.id);
+          } on Object {
+            // Category with active expenses cannot be hidden.
+          }
+        }
       } else {
-        batch.update(doc.reference, {
-          'deleted_at': now.toUtc().toIso8601String(),
-          'updated_at': now.toUtc().toIso8601String(),
-        });
+        batch.update(doc.reference, _tombstone(now));
       }
     }
   }
@@ -143,8 +223,7 @@ class FirestoreCloudSyncService implements CloudSyncService {
         final remoteUpdatedAt = _parseTimestamp(data['updated_at']);
 
         if (remoteDeletedAt != null) {
-          if (lastSyncedAt == null ||
-              (remoteUpdatedAt != null && remoteUpdatedAt.isAfter(lastSyncedAt))) {
+          if (_isRemoteNewer(remoteUpdatedAt, lastSyncedAt)) {
             await dataStore.budgets.deleteBudget(currentBudget.id);
           } else {
             batch.set(
@@ -165,15 +244,74 @@ class FirestoreCloudSyncService implements CloudSyncService {
 
       if (remoteDeletedAt != null) continue;
 
-      if (lastSyncedAt == null ||
-          (remoteUpdatedAt != null && remoteUpdatedAt.isAfter(lastSyncedAt))) {
+      if (_isRemoteNewer(remoteUpdatedAt, lastSyncedAt)) {
         final remoteBudget = FirestoreBudgetMapper.fromFirestore(data);
         await dataStore.budgets.setBudget(remoteBudget);
       } else {
-        batch.update(doc.reference, {
-          'deleted_at': now.toUtc().toIso8601String(),
-          'updated_at': now.toUtc().toIso8601String(),
-        });
+        batch.update(doc.reference, _tombstone(now));
+      }
+    }
+  }
+
+  Future<void> _syncIncomeOverrides({
+    required DocumentReference<Map<String, dynamic>> userDoc,
+    required DateTime now,
+    required DateTime? lastSyncedAt,
+    required WriteBatch batch,
+  }) async {
+    final localOverrides = await dataStore.incomes.getOverrides();
+    final localMap = {for (final o in localOverrides) o.id.value: o};
+
+    final remoteSnapshot = await userDoc.collection('income_overrides').get();
+    final remoteMap = {for (final doc in remoteSnapshot.docs) doc.id: doc};
+
+    for (final override in localOverrides) {
+      final remoteDoc = remoteMap[override.id.value];
+      if (remoteDoc == null) {
+        final ref = userDoc.collection('income_overrides').doc(override.id.value);
+        batch.set(ref, FirestoreIncomeOverrideMapper.toFirestore(override, now: now));
+      } else {
+        final data = remoteDoc.data();
+        final remoteDeletedAt = _parseTimestamp(data['deleted_at']);
+        final remoteUpdatedAt = _parseTimestamp(data['updated_at']);
+
+        if (remoteDeletedAt != null) {
+          if (_isRemoteNewer(remoteUpdatedAt, lastSyncedAt)) {
+            await dataStore.incomes.deleteOverride(override.yearMonth);
+          } else {
+            batch.set(
+              remoteDoc.reference,
+              FirestoreIncomeOverrideMapper.toFirestore(override, now: now),
+            );
+          }
+        } else if (remoteUpdatedAt != null &&
+            lastSyncedAt != null &&
+            remoteUpdatedAt.isAfter(lastSyncedAt)) {
+          final updatedOverride = FirestoreIncomeOverrideMapper.fromFirestore(data);
+          await dataStore.incomes.setOverride(updatedOverride);
+        } else {
+          batch.set(
+            remoteDoc.reference,
+            FirestoreIncomeOverrideMapper.toFirestore(override, now: now),
+          );
+        }
+      }
+    }
+
+    for (final doc in remoteSnapshot.docs) {
+      if (localMap.containsKey(doc.id)) continue;
+
+      final data = doc.data();
+      final remoteDeletedAt = _parseTimestamp(data['deleted_at']);
+      final remoteUpdatedAt = _parseTimestamp(data['updated_at']);
+
+      if (remoteDeletedAt != null) continue;
+
+      if (_isRemoteNewer(remoteUpdatedAt, lastSyncedAt)) {
+        final remoteOverride = FirestoreIncomeOverrideMapper.fromFirestore(data);
+        await dataStore.incomes.setOverride(remoteOverride);
+      } else {
+        batch.update(doc.reference, _tombstone(now));
       }
     }
   }
@@ -201,8 +339,7 @@ class FirestoreCloudSyncService implements CloudSyncService {
         final remoteUpdatedAt = _parseTimestamp(data['updated_at']);
 
         if (remoteDeletedAt != null) {
-          if (lastSyncedAt == null ||
-              (remoteUpdatedAt != null && remoteUpdatedAt.isAfter(lastSyncedAt))) {
+          if (_isRemoteNewer(remoteUpdatedAt, lastSyncedAt)) {
             await dataStore.expenses.deleteExpense(expense.id);
           } else {
             batch.set(remoteDoc.reference, FirestoreExpenseMapper.toFirestore(expense, now: now));
@@ -225,18 +362,22 @@ class FirestoreCloudSyncService implements CloudSyncService {
 
       if (remoteDeletedAt != null) continue;
 
-      if (lastSyncedAt == null ||
-          (remoteUpdatedAt != null && remoteUpdatedAt.isAfter(lastSyncedAt))) {
+      if (_isRemoteNewer(remoteUpdatedAt, lastSyncedAt)) {
         final remoteExpense = FirestoreExpenseMapper.fromFirestore(data);
         await dataStore.expenses.saveExpense(remoteExpense);
       } else {
-        batch.update(doc.reference, {
-          'deleted_at': now.toUtc().toIso8601String(),
-          'updated_at': now.toUtc().toIso8601String(),
-        });
+        batch.update(doc.reference, _tombstone(now));
       }
     }
   }
+
+  static Map<String, dynamic> _tombstone(DateTime now) {
+    final nowIso = now.toUtc().toIso8601String();
+    return {'deleted_at': nowIso, 'updated_at': nowIso};
+  }
+
+  static bool _isRemoteNewer(DateTime? remoteUpdatedAt, DateTime? lastSyncedAt) =>
+      lastSyncedAt == null || (remoteUpdatedAt != null && remoteUpdatedAt.isAfter(lastSyncedAt));
 
   static DateTime? _parseTimestamp(dynamic raw) {
     if (raw is String) return DateTime.tryParse(raw);

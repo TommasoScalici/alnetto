@@ -96,12 +96,13 @@ void main() {
   group('FirestoreCategoryMapper Tests', () {
     final now = DateTime.utc(2026, 10, 26, 14, 30);
 
-    test('serializes and deserializes custom category accurately', () {
+    test('serializes and deserializes custom category accurately with isHidden', () {
       final category = Category(
         id: const CategoryId.fromTrusted('cat-streaming'),
         name: 'Streaming',
         iconKey: 'play_circle',
         colorKey: 'purple',
+        isHidden: true,
       );
 
       final map = FirestoreCategoryMapper.toFirestore(category, now: now);
@@ -109,12 +110,46 @@ void main() {
       expect(map['name'], equals('Streaming'));
       expect(map['icon_key'], equals('play_circle'));
       expect(map['color_key'], equals('purple'));
+      expect(map['is_hidden'], isTrue);
+      expect(map['is_system'], isFalse);
 
       final reconstructed = FirestoreCategoryMapper.fromFirestore(map);
       expect(reconstructed.id, equals(category.id));
       expect(reconstructed.name, equals(category.name));
       expect(reconstructed.iconKey, equals(category.iconKey));
       expect(reconstructed.colorKey, equals(category.colorKey));
+      expect(reconstructed.isHidden, isTrue);
+    });
+  });
+
+  group('FirestoreIncomeOverrideMapper Tests', () {
+    final now = DateTime.utc(2026, 10, 26, 14, 30);
+
+    test('serializes and deserializes monthly income override accurately', () {
+      final override = MonthlyIncomeOverride(
+        id: const IncomeOverrideId.fromTrusted('ovr-2026-12'),
+        yearMonth: const YearMonth.fromTrusted(2026, 12),
+        amount: const Money.fromCents(350000),
+        notes: 'Tredicesima e bonus annuale',
+        createdAt: now,
+        updatedAt: now,
+      );
+
+      final map = FirestoreIncomeOverrideMapper.toFirestore(override, now: now);
+      expect(map['id'], equals('ovr-2026-12'));
+      expect(map['year'], equals(2026));
+      expect(map['month'], equals(12));
+      expect(map['amount_minor_units'], equals(350000));
+      expect(map['currency_code'], equals('EUR'));
+      expect(map['notes'], equals('Tredicesima e bonus annuale'));
+
+      final reconstructed = FirestoreIncomeOverrideMapper.fromFirestore(map);
+      expect(reconstructed.id, equals(override.id));
+      expect(reconstructed.yearMonth, equals(const YearMonth.fromTrusted(2026, 12)));
+      expect(reconstructed.amount, equals(const Money.fromCents(350000)));
+      expect(reconstructed.notes, equals('Tredicesima e bonus annuale'));
+      expect(reconstructed.createdAt, equals(now));
+      expect(reconstructed.updatedAt, equals(now));
     });
   });
 
