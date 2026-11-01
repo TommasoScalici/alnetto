@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.10.0](https://github.com/TommasoScalici/alnetto/compare/alnetto-v1.9.0...alnetto-v1.10.0) (2026-11-01)
+
+
+### Features
+
+* **widget:** implement Android Home Screen Widget with Jetpack Glance and Riverpod sync ([#41](https://github.com/TommasoScalici/alnetto/issues/41)) ([d36b69c](https://github.com/TommasoScalici/alnetto/commit/d36b69cc8e18ff822dfbf621665e02d1ce0208b2))
+
 ## [1.9.0](https://github.com/TommasoScalici/alnetto/compare/alnetto-v1.8.0...alnetto-v1.9.0) (2026-10-29)
 
 
