@@ -255,6 +255,58 @@ final class Expense {
     return count == 0 ? Money.zero(amount.currency) : amount * count;
   }
 
+  /// Number of scheduled billing occurrences falling strictly within the month of [date]
+  /// on or prior to [date].
+  ///
+  /// Returns `0` if [isPaused] is `true`, or if [date] falls before [startDate]
+  /// or after [endDate].
+  int occurrencesDebitedInMonth(DateTime date) {
+    if (isPaused) {
+      return 0;
+    }
+
+    final isUtc = startDate.isUtc;
+    final normalizedDate = CalendarUtils.dateOnly(date, asUtc: isUtc);
+    final monthStart = isUtc
+        ? DateTime.utc(normalizedDate.year, normalizedDate.month)
+        : DateTime(normalizedDate.year, normalizedDate.month);
+
+    if (normalizedDate.isBefore(startDate) || (endDate != null && monthStart.isAfter(endDate!))) {
+      return 0;
+    }
+
+    final effectiveStart = startDate.isAfter(monthStart) ? startDate : monthStart;
+    final effectiveEnd = (endDate != null && endDate!.isBefore(normalizedDate))
+        ? endDate!
+        : normalizedDate;
+    if (effectiveEnd.isBefore(effectiveStart)) {
+      return 0;
+    }
+
+    final firstDue = nextDueDate(from: effectiveStart, includeToday: true);
+    if (firstDue == null || firstDue.isAfter(effectiveEnd)) {
+      return 0;
+    }
+
+    return switch (recurrence) {
+      Weekly() => 1 + (effectiveEnd.difference(firstDue).inDays ~/ 7),
+      Monthly() || EveryNMonths() || Yearly() => 1,
+    };
+  }
+
+  /// Total actual cash outflow billed in the month of [date] on or prior to [date].
+  Money cashDebitedInMonth(DateTime date) {
+    final count = occurrencesDebitedInMonth(date);
+    return count == 0 ? Money.zero(amount.currency) : amount * count;
+  }
+
+  /// Total scheduled cash outflow in the month of [date] remaining pending debit after [date].
+  Money cashRemainingInMonth(DateTime date) {
+    final total = cashOutflowInMonth(date.year, date.month);
+    final debited = cashDebitedInMonth(date);
+    return total - debited;
+  }
+
   /// Creates a modified copy of this [Expense].
   Expense copyWith({
     ExpenseId? id,

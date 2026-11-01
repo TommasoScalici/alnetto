@@ -30,6 +30,26 @@ extension ExpenseCollectionX on Iterable<Expense> {
     return total - debited;
   }
 
+  /// Calculates total scheduled cash outflow across all expenses in [year] and [month].
+  Money totalCashOutflowInMonth(int year, int month, {Currency currency = Currency.eur}) {
+    return fold(
+      Money.zero(currency),
+      (total, expense) => total + expense.cashOutflowInMonth(year, month),
+    );
+  }
+
+  /// Calculates total cash debited in the month of [date] on or prior to [date].
+  Money cashDebitedThisMonthAt(DateTime date, {Currency currency = Currency.eur}) {
+    return fold(Money.zero(currency), (total, expense) => total + expense.cashDebitedInMonth(date));
+  }
+
+  /// Calculates remaining cash pending debit in the month of [date] after [date].
+  Money cashRemainingThisMonthAt(DateTime date, {Currency currency = Currency.eur}) {
+    final total = totalCashOutflowInMonth(date.year, date.month, currency: currency);
+    final debited = cashDebitedThisMonthAt(date, currency: currency);
+    return total - debited;
+  }
+
   /// Filters expenses that are active and effective at [date].
   Iterable<Expense> activeAt(DateTime date) => where((expense) => expense.isActiveAt(date));
 
@@ -50,6 +70,23 @@ extension ExpenseCollectionX on Iterable<Expense> {
     for (final expense in this) {
       final current = result[expense.primaryCategory] ?? Money.zero(currency);
       result[expense.primaryCategory] = current + expense.monthlyEquivalent;
+    }
+    return Map.unmodifiable(result);
+  }
+
+  /// Partitions actual monthly cash outflow in [year] and [month] by [Expense.primaryCategory].
+  ///
+  /// Every expense is accounted for exactly once in its primary category,
+  /// guaranteeing a mathematical 100% partition of total monthly cash outflow.
+  Map<CategoryId, Money> partitionCashOutflowByPrimaryCategory(
+    int year,
+    int month, {
+    Currency currency = Currency.eur,
+  }) {
+    final result = <CategoryId, Money>{};
+    for (final expense in this) {
+      final current = result[expense.primaryCategory] ?? Money.zero(currency);
+      result[expense.primaryCategory] = current + expense.cashOutflowInMonth(year, month);
     }
     return Map.unmodifiable(result);
   }

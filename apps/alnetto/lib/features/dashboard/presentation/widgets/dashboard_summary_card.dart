@@ -12,6 +12,7 @@ class DashboardSummaryCard extends StatelessWidget {
     required this.totalMonthlyExpenses,
     required this.debitedThisMonth,
     required this.remainingThisMonth,
+    this.displayMode = DashboardDisplayMode.accrual,
     super.key,
     this.monthlyIncome,
     this.safeToSpendStatus,
@@ -20,6 +21,9 @@ class DashboardSummaryCard extends StatelessWidget {
     this.onEditIncomePressed,
     this.onSetBudgetPressed,
   });
+
+  /// Currently active calculation and display perspective.
+  final DashboardDisplayMode displayMode;
 
   /// Total monthly normalized expense commitment.
   final Money totalMonthlyExpenses;
@@ -91,10 +95,18 @@ class DashboardSummaryCard extends StatelessWidget {
                       ),
                       const SizedBox(height: AppSpacing.xxs),
                       if (safeToSpend != null)
-                        AnAmountText(
-                          amount: safeToSpend,
-                          emphasizeIntegerPart: true,
-                          style: textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
+                        AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 250),
+                          transitionBuilder: (child, animation) =>
+                              FadeTransition(opacity: animation, child: child),
+                          child: AnAmountText(
+                            key: ValueKey(
+                              'safe_to_spend_${safeToSpend.minorUnits}_${displayMode.name}',
+                            ),
+                            amount: safeToSpend,
+                            emphasizeIntegerPart: true,
+                            style: textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
+                          ),
                         )
                       else
                         TextButton.icon(
@@ -124,7 +136,12 @@ class DashboardSummaryCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
-                Expanded(child: FixedExpensesKpiTile(totalExpenses: totalMonthlyExpenses)),
+                Expanded(
+                  child: FixedExpensesKpiTile(
+                    totalExpenses: totalMonthlyExpenses,
+                    isCashFlow: displayMode.isCashFlow,
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: AppSpacing.md),

@@ -317,6 +317,9 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get dashboardCashFlowExpensesLabel => 'Uscite del mese';
+
+  @override
   String get dashboardContinuousExpense => 'Spesa continuativa';
 
   @override
@@ -343,6 +346,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String dashboardDebitsCompletionValue(String debited, String total, int percentage) {
     return '$debited di $total ($percentage%)';
   }
+
+  @override
+  String get dashboardDisplayModeA11yLabel => 'Modalità di calcolo dashboard';
 
   @override
   String dashboardDueDateFormatted(String date) {
@@ -412,6 +418,18 @@ class AppLocalizationsIt extends AppLocalizations {
   String dashboardInstallmentProgress(int completed, int total) {
     return 'Rata $completed di $total';
   }
+
+  @override
+  String get dashboardModeAccrual => 'Spalmato (Media)';
+
+  @override
+  String get dashboardModeAccrualDescription => 'Media mensile normalizzata';
+
+  @override
+  String get dashboardModeCashFlow => 'Cassa Mese';
+
+  @override
+  String get dashboardModeCashFlowDescription => 'Esborso effettivo del mese';
 
   @override
   String get dashboardMonthCapsuleCurrent => 'Torna al mese corrente';

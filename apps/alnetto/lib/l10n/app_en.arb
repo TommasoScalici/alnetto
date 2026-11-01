@@ -438,6 +438,10 @@
       }
     }
   },
+  "dashboardCashFlowExpensesLabel": "Month's outflow",
+  "@dashboardCashFlowExpensesLabel": {
+    "description": "Etichetta per il totale delle uscite di cassa programmate nel mese nella card riassuntiva"
+  },
   "dashboardContinuousExpense": "Ongoing expense",
   "@dashboardContinuousExpense": {
     "description": "Label on expense card indicating a recurring cost without an end date"
@@ -489,6 +493,10 @@
         "example": "51"
       }
     }
+  },
+  "dashboardDisplayModeA11yLabel": "Dashboard calculation mode",
+  "@dashboardDisplayModeA11yLabel": {
+    "description": "Etichetta di accessibilità per il selettore della modalità di calcolo nella dashboard"
   },
   "dashboardDueDateFormatted": "Due on {date}",
   "@dashboardDueDateFormatted": {
@@ -605,6 +613,22 @@
         "example": "24"
       }
     }
+  },
+  "dashboardModeAccrual": "Amortized (Avg)",
+  "@dashboardModeAccrual": {
+    "description": "Etichetta per la modalità di calcolo spalmato (media mensile normalizzata) nel selettore della dashboard"
+  },
+  "dashboardModeAccrualDescription": "Normalized monthly average",
+  "@dashboardModeAccrualDescription": {
+    "description": "Descrizione contestuale per la modalità spalmato"
+  },
+  "dashboardModeCashFlow": "Monthly Cash",
+  "@dashboardModeCashFlow": {
+    "description": "Etichetta per la modalità di calcolo cassa mese (esborso effettivo nel mese solare) nel selettore della dashboard"
+  },
+  "dashboardModeCashFlowDescription": "Actual cash outflow this month",
+  "@dashboardModeCashFlowDescription": {
+    "description": "Descrizione contestuale per la modalità cassa mese"
   },
   "dashboardMonthCapsuleCurrent": "Return to current month",
   "@dashboardMonthCapsuleCurrent": {

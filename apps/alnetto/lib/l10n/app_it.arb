@@ -438,6 +438,10 @@
       }
     }
   },
+  "dashboardCashFlowExpensesLabel": "Uscite del mese",
+  "@dashboardCashFlowExpensesLabel": {
+    "description": "Etichetta per il totale delle uscite di cassa programmate nel mese nella card riassuntiva"
+  },
   "dashboardContinuousExpense": "Spesa continuativa",
   "@dashboardContinuousExpense": {
     "description": "Etichetta nella card di spesa per indicare una ricorrenza senza scadenza"
@@ -489,6 +493,10 @@
         "example": "51"
       }
     }
+  },
+  "dashboardDisplayModeA11yLabel": "Modalità di calcolo dashboard",
+  "@dashboardDisplayModeA11yLabel": {
+    "description": "Etichetta di accessibilità per il selettore della modalità di calcolo nella dashboard"
   },
   "dashboardDueDateFormatted": "Addebito il {date}",
   "@dashboardDueDateFormatted": {
@@ -605,6 +613,22 @@
         "example": "24"
       }
     }
+  },
+  "dashboardModeAccrual": "Spalmato (Media)",
+  "@dashboardModeAccrual": {
+    "description": "Etichetta per la modalità di calcolo spalmato (media mensile normalizzata) nel selettore della dashboard"
+  },
+  "dashboardModeAccrualDescription": "Media mensile normalizzata",
+  "@dashboardModeAccrualDescription": {
+    "description": "Descrizione contestuale per la modalità spalmato"
+  },
+  "dashboardModeCashFlow": "Cassa Mese",
+  "@dashboardModeCashFlow": {
+    "description": "Etichetta per la modalità di calcolo cassa mese (esborso effettivo nel mese solare) nel selettore della dashboard"
+  },
+  "dashboardModeCashFlowDescription": "Esborso effettivo del mese",
+  "@dashboardModeCashFlowDescription": {
+    "description": "Descrizione contestuale per la modalità cassa mese"
   },
   "dashboardMonthCapsuleCurrent": "Torna al mese corrente",
   "@dashboardMonthCapsuleCurrent": {

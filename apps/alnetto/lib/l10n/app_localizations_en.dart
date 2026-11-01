@@ -314,6 +314,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get dashboardCashFlowExpensesLabel => 'Month\'s outflow';
+
+  @override
   String get dashboardContinuousExpense => 'Ongoing expense';
 
   @override
@@ -340,6 +343,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String dashboardDebitsCompletionValue(String debited, String total, int percentage) {
     return '$debited of $total ($percentage%)';
   }
+
+  @override
+  String get dashboardDisplayModeA11yLabel => 'Dashboard calculation mode';
 
   @override
   String dashboardDueDateFormatted(String date) {
@@ -409,6 +415,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String dashboardInstallmentProgress(int completed, int total) {
     return 'Installment $completed of $total';
   }
+
+  @override
+  String get dashboardModeAccrual => 'Amortized (Avg)';
+
+  @override
+  String get dashboardModeAccrualDescription => 'Normalized monthly average';
+
+  @override
+  String get dashboardModeCashFlow => 'Monthly Cash';
+
+  @override
+  String get dashboardModeCashFlowDescription => 'Actual cash outflow this month';
 
   @override
   String get dashboardMonthCapsuleCurrent => 'Return to current month';

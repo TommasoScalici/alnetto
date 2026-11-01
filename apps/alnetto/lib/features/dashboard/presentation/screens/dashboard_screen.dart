@@ -2,6 +2,7 @@ import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/app/router/app_routes.dart';
 import 'package:alnetto/features/dashboard/application/dashboard_controller.dart';
 import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_budget_dialog.dart';
+import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_display_mode_toggle.dart';
 import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_insight_banner.dart';
 import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_month_capsule.dart';
 import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_summary_card.dart';
@@ -50,11 +51,18 @@ class DashboardScreen extends ConsumerWidget {
                 onResetToCurrentMonth: () =>
                     ref.read(dashboardControllerProvider.notifier).resetToCurrentMonth(),
               ),
+              const SizedBox(height: AppSpacing.sm),
+              DashboardDisplayModeToggle(
+                mode: state.displayMode,
+                onModeChanged: (mode) =>
+                    ref.read(dashboardControllerProvider.notifier).setDisplayMode(mode),
+              ),
               const SizedBox(height: AppSpacing.md),
               DashboardSummaryCard(
                 totalMonthlyExpenses: state.totalMonthlyExpenses,
                 debitedThisMonth: state.debitedThisMonth,
                 remainingThisMonth: state.remainingThisMonth,
+                displayMode: state.displayMode,
                 monthlyIncome: state.monthlyIncome,
                 safeToSpendStatus: state.safeToSpendStatus,
                 activeBudget: state.activeBudget,

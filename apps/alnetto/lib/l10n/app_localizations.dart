@@ -585,6 +585,12 @@ abstract class AppLocalizations {
   /// **'Nei limiti ({remaining} rimanenti)'**
   String dashboardBudgetStatusUnder(String remaining);
 
+  /// Etichetta per il totale delle uscite di cassa programmate nel mese nella card riassuntiva
+  ///
+  /// In it, this message translates to:
+  /// **'Uscite del mese'**
+  String get dashboardCashFlowExpensesLabel;
+
   /// Etichetta nella card di spesa per indicare una ricorrenza senza scadenza
   ///
   /// In it, this message translates to:
@@ -632,6 +638,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{debited} di {total} ({percentage}%)'**
   String dashboardDebitsCompletionValue(String debited, String total, int percentage);
+
+  /// Etichetta di accessibilità per il selettore della modalità di calcolo nella dashboard
+  ///
+  /// In it, this message translates to:
+  /// **'Modalità di calcolo dashboard'**
+  String get dashboardDisplayModeA11yLabel;
 
   /// Data del prossimo addebito per una spesa ricorrente
   ///
@@ -752,6 +764,30 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Rata {completed} di {total}'**
   String dashboardInstallmentProgress(int completed, int total);
+
+  /// Etichetta per la modalità di calcolo spalmato (media mensile normalizzata) nel selettore della dashboard
+  ///
+  /// In it, this message translates to:
+  /// **'Spalmato (Media)'**
+  String get dashboardModeAccrual;
+
+  /// Descrizione contestuale per la modalità spalmato
+  ///
+  /// In it, this message translates to:
+  /// **'Media mensile normalizzata'**
+  String get dashboardModeAccrualDescription;
+
+  /// Etichetta per la modalità di calcolo cassa mese (esborso effettivo nel mese solare) nel selettore della dashboard
+  ///
+  /// In it, this message translates to:
+  /// **'Cassa Mese'**
+  String get dashboardModeCashFlow;
+
+  /// Descrizione contestuale per la modalità cassa mese
+  ///
+  /// In it, this message translates to:
+  /// **'Esborso effettivo del mese'**
+  String get dashboardModeCashFlowDescription;
 
   /// Etichetta di accessibilità per tornare al mese odierno
   ///

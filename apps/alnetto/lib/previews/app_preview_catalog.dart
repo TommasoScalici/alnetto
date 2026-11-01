@@ -1,5 +1,6 @@
 import 'package:alnetto/features/analytics/presentation/previews/analytics_previews.dart';
 import 'package:alnetto/features/dashboard/presentation/previews/dashboard_previews.dart';
+import 'package:alnetto/features/dashboard/presentation/previews/display_mode_toggle_previews.dart';
 import 'package:alnetto/features/dashboard/presentation/previews/income_override_sheet_previews.dart';
 import 'package:alnetto/features/expenses/presentation/previews/expenses_previews.dart';
 import 'package:alnetto/features/onboarding/presentation/previews/welcome_previews.dart';
@@ -39,6 +40,16 @@ final List<PreviewEntry> kAppPreviewCatalog = List.unmodifiable([
     name: 'Dashboard — Error Failure',
     category: 'Dashboard',
     builder: previewDashboardError,
+  ),
+  const PreviewEntry(
+    name: 'Display Mode Toggle — Accrual',
+    category: 'Dashboard',
+    builder: previewDisplayModeToggleAccrual,
+  ),
+  const PreviewEntry(
+    name: 'Display Mode Toggle — Cash Flow',
+    category: 'Dashboard',
+    builder: previewDisplayModeToggleCashFlow,
   ),
   const PreviewEntry(
     name: 'Income Override Sheet — New',

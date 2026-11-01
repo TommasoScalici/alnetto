@@ -3,6 +3,8 @@ import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter/material.dart';
 
+export 'package:alnetto/features/dashboard/presentation/widgets/debits_progress_bar.dart';
+
 /// KPI tile displaying the monthly income and optional override status badge.
 class IncomeKpiTile extends StatelessWidget {
   /// Creates an [IncomeKpiTile].
@@ -102,10 +104,13 @@ class IncomeKpiTile extends StatelessWidget {
 /// KPI tile displaying the total recurring fixed expense commitments for the month.
 class FixedExpensesKpiTile extends StatelessWidget {
   /// Creates a [FixedExpensesKpiTile].
-  const FixedExpensesKpiTile({required this.totalExpenses, super.key});
+  const FixedExpensesKpiTile({required this.totalExpenses, this.isCashFlow = false, super.key});
 
   /// Total recurring commitments in the evaluated month.
   final Money totalExpenses;
+
+  /// Whether the value represents cash outflow rather than normalized accrual.
+  final bool isCashFlow;
 
   @override
   Widget build(BuildContext context) {
@@ -114,6 +119,10 @@ class FixedExpensesKpiTile extends StatelessWidget {
     final textTheme = theme.textTheme;
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).languageCode;
+
+    final label = isCashFlow
+        ? l10n.dashboardCashFlowExpensesLabel
+        : l10n.dashboardFixedExpensesLabel;
 
     return Container(
       padding: AppSpacing.insetsSm,
@@ -134,7 +143,7 @@ class FixedExpensesKpiTile extends StatelessWidget {
               const SizedBox(width: AppSpacing.xxs),
               Expanded(
                 child: Text(
-                  l10n.dashboardFixedExpensesLabel,
+                  label,
                   style: textTheme.labelSmall?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                     fontWeight: FontWeight.w600,
@@ -145,85 +154,23 @@ class FixedExpensesKpiTile extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.xxs),
-          Text(
-            CurrencyFormatter.format(totalExpenses, locale: locale),
-            style: textTheme.labelMedium?.tabular.copyWith(
-              fontWeight: FontWeight.w700,
-              color: colorScheme.onSurface,
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 250),
+            transitionBuilder: (child, animation) =>
+                FadeTransition(opacity: animation, child: child),
+            child: Text(
+              key: ValueKey('fixed_kpi_${totalExpenses.minorUnits}_$isCashFlow'),
+              CurrencyFormatter.format(totalExpenses, locale: locale),
+              style: textTheme.labelMedium?.tabular.copyWith(
+                fontWeight: FontWeight.w700,
+                color: colorScheme.onSurface,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
           ),
         ],
       ),
-    );
-  }
-}
-
-/// Progress bar illustrating debits cleared vs pending in the active month.
-class DebitsProgressBar extends StatelessWidget {
-  /// Creates a [DebitsProgressBar].
-  const DebitsProgressBar({
-    required this.totalMonthlyExpenses,
-    required this.debitedThisMonth,
-    super.key,
-  });
-
-  /// Total recurring expenses commitment in month.
-  final Money totalMonthlyExpenses;
-
-  /// Amount already debited on or prior to the reference date.
-  final Money debitedThisMonth;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-    final l10n = context.l10n;
-    final locale = Localizations.localeOf(context).languageCode;
-
-    final ratio = totalMonthlyExpenses.isZero || totalMonthlyExpenses.isNegative
-        ? 0.0
-        : (debitedThisMonth.minorUnits / totalMonthlyExpenses.minorUnits).clamp(0.0, 1.0);
-    final pct = (ratio * 100).round();
-
-    final formattedDebited = CurrencyFormatter.format(debitedThisMonth, locale: locale);
-    final formattedTotal = CurrencyFormatter.format(totalMonthlyExpenses, locale: locale);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Flexible(
-              child: Text(
-                l10n.dashboardDebitsCompletionLabel,
-                style: textTheme.labelSmall?.copyWith(color: colorScheme.onSurfaceVariant),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.xs),
-            Text(
-              l10n.dashboardDebitsCompletionValue(formattedDebited, formattedTotal, pct),
-              style: textTheme.labelSmall?.tabular.copyWith(
-                color: colorScheme.primary,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        ClipRRect(
-          borderRadius: const BorderRadius.all(AppRadii.radiusFull),
-          child: LinearProgressIndicator(
-            value: ratio,
-            minHeight: AppSpacing.progressThin,
-            backgroundColor: colorScheme.primaryContainer.withValues(alpha: AppOpacity.cardBorder),
-            color: colorScheme.primary,
-          ),
-        ),
-      ],
     );
   }
 }

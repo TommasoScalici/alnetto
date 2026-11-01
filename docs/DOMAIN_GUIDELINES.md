@@ -167,5 +167,25 @@ Le entrate sono persistite e osservate tramite il contratto `IncomeRepository`:
 - `Future<void> deleteOverride(YearMonth ym)` (idempotente)
 - `Stream<MonthlyIncome> watchMonthlyIncome(YearMonth ym)` che emette reattivamente l'aggregato composto combinando lo stream dello stipendio base e quello dell'override specifico.
 
+---
+
+## 9. Risoluzione della Dissonanza Cognitiva: Doppia Vista in Dashboard
+
+Al fine di evitare il disorientamento cognitivo dell'utente causato da grandi uscite periodiche o annuali (es. assicurazione auto annuale da 600 € in ottobre o bolli auto), il dominio implementa una doppia prospettiva di calcolo ortogonale:
+
+### 9.1 Modalità di Visualizzazione (`DashboardDisplayMode`)
+- **Spalmato / Media (`DashboardDisplayMode.accrual`)**:
+  - Calcola la spesa mensile normalizzata (`monthlyEquivalent`) ammortizzando linearmente ogni ricorrenza periodica o annuale sui 12 mesi dell'anno.
+  - Finalità: **Pianificazione dello stile di vita e stabilità del tenore di spesa nel lungo periodo**.
+- **Cassa Mese / Esborso Effettivo (`DashboardDisplayMode.cashFlow`)**:
+  - Calcola esclusivamente i debiti di cassa effettivi che ricadono nel mese di calendario selezionato:
+    $$\text{Weekly} \times N_{\text{occurrences}} + \text{Monthly} + \text{Periodic/Yearly (se ricade nel mese)}$$
+  - Finalità: **Controllo della liquidità del conto corrente e protezione dalle tensioni finanziarie a breve termine**.
+
+### 9.2 Tracciamento del Progresso degli Addebiti
+Il calcolo degli importi addebitati e residui nel mese si adatta deterministicamente alla modalità attiva:
+- In modalità **Spalmato**, `debitedThisMonth` cumula l'equivalente mensile delle spese il cui giorno di addebito è già trascorso nel mese.
+- In modalità **Cassa Mese**, `cashDebitedThisMonth` cumula l'esborso reale delle uscite effettivamente già addebitate sul conto alla data di riferimento (`occurrencesDebitedInMonth * amount`), garantendo perfetta corrispondenza tra contabilità e saldo bancario.
+
 
 

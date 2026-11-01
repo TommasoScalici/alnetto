@@ -11,6 +11,7 @@ part 'dashboard_controller.g.dart';
 @riverpod
 class DashboardController extends _$DashboardController {
   DateTime? _selectedDate;
+  DashboardDisplayMode _displayMode = DashboardDisplayMode.accrual;
   Budget? _latestBudget;
   MonthlyIncome? _latestIncome;
   List<Expense> _latestExpenses = const [];
@@ -135,6 +136,14 @@ class DashboardController extends _$DashboardController {
     _emitIfReady(clock);
   }
 
+  /// Sets the calculation and display mode for the dashboard (accrual vs cashFlow).
+  void setDisplayMode(DashboardDisplayMode mode) {
+    if (_displayMode == mode) return;
+    _displayMode = mode;
+    final clock = ref.read(clockProvider);
+    _emitIfReady(clock);
+  }
+
   /// Computes [DashboardState] deterministically from domain entity snapshots.
   DashboardState _computeState({
     required Budget? budget,
@@ -169,31 +178,52 @@ class DashboardController extends _$DashboardController {
         if (e.isActiveAt(evalDate)) e,
     ];
 
-    // Total monthly normalized cost
-    final totalMonthly = activeExpenses.fold(
-      Money.zero(currency),
-      (sum, e) => sum + e.monthlyEquivalent,
-    );
+    // 1. Accrual mode (Spalmato / Media)
+    final accrualTotal = activeExpenses.totalMonthlyEquivalent(currency: currency);
+    final accrualDebited = activeExpenses.debitedThisMonthAt(evalDate, currency: currency);
+    final accrualRemaining = activeExpenses.remainingThisMonthAt(evalDate, currency: currency);
 
-    // Calculate SafeToSpendStatus
-    SafeToSpendStatus? safeToSpendStatus;
+    SafeToSpendStatus? accrualSafeToSpendStatus;
     if (income != null && income.hasIncome) {
-      safeToSpendStatus = SafeToSpendStatus.calculate(
-        totalExpenses: totalMonthly,
+      accrualSafeToSpendStatus = SafeToSpendStatus.calculate(
+        totalExpenses: accrualTotal,
         effectiveIncome: income.effectiveIncome,
       );
     } else if (budget != null) {
-      safeToSpendStatus = SafeToSpendStatus.calculate(
-        totalExpenses: totalMonthly,
+      accrualSafeToSpendStatus = SafeToSpendStatus.calculate(
+        totalExpenses: accrualTotal,
         effectiveIncome: budget.monthlyLimit,
       );
     }
 
-    // Calculate legacy BudgetStatus if budget or income exists
+    // 2. Cash flow mode (Cassa Mese / Esborso effettivo)
+    final cashFlowTotal = activeExpenses.totalCashOutflowInMonth(
+      evalDate.year,
+      evalDate.month,
+      currency: currency,
+    );
+    final cashFlowDebited = activeExpenses.cashDebitedThisMonthAt(evalDate, currency: currency);
+    final cashFlowRemaining = activeExpenses.cashRemainingThisMonthAt(evalDate, currency: currency);
+
+    SafeToSpendStatus? cashFlowSafeToSpendStatus;
+    if (income != null && income.hasIncome) {
+      cashFlowSafeToSpendStatus = SafeToSpendStatus.calculate(
+        totalExpenses: cashFlowTotal,
+        effectiveIncome: income.effectiveIncome,
+      );
+    } else if (budget != null) {
+      cashFlowSafeToSpendStatus = SafeToSpendStatus.calculate(
+        totalExpenses: cashFlowTotal,
+        effectiveIncome: budget.monthlyLimit,
+      );
+    }
+
+    // Calculate legacy BudgetStatus based on active displayMode total
+    final activeTotal = _displayMode.isAccrual ? accrualTotal : cashFlowTotal;
     BudgetStatus? budgetStatus;
     final benchmark = income?.hasIncome == true ? income!.effectiveIncome : budget?.monthlyLimit;
     if (benchmark != null) {
-      budgetStatus = BudgetStatus.calculate(totalExpenses: totalMonthly, budgetLimit: benchmark);
+      budgetStatus = BudgetStatus.calculate(totalExpenses: activeTotal, budgetLimit: benchmark);
     }
 
     // Sort upcoming expenses by their next due date
@@ -213,18 +243,20 @@ class DashboardController extends _$DashboardController {
     // Map categories by ID
     final categoriesById = {for (final c in categories) c.id: c};
 
-    final debitedThisMonth = activeExpenses.debitedThisMonthAt(evalDate, currency: currency);
-    final remainingThisMonth = activeExpenses.remainingThisMonthAt(evalDate, currency: currency);
-
     return DashboardState(
       referenceDate: evalDate,
+      displayMode: _displayMode,
       isCurrentMonth: isCurrent,
       monthlyIncome: income,
-      safeToSpendStatus: safeToSpendStatus,
       activeBudget: budget,
-      totalMonthlyExpenses: totalMonthly,
-      debitedThisMonth: debitedThisMonth,
-      remainingThisMonth: remainingThisMonth,
+      accrualTotalExpenses: accrualTotal,
+      accrualDebitedThisMonth: accrualDebited,
+      accrualRemainingThisMonth: accrualRemaining,
+      accrualSafeToSpendStatus: accrualSafeToSpendStatus,
+      cashFlowTotalExpenses: cashFlowTotal,
+      cashFlowDebitedThisMonth: cashFlowDebited,
+      cashFlowRemainingThisMonth: cashFlowRemaining,
+      cashFlowSafeToSpendStatus: cashFlowSafeToSpendStatus,
       budgetStatus: budgetStatus,
       upcomingExpenses: upcomingExpenses,
       allExpenses: expenses,
