@@ -33,7 +33,10 @@ class AnalyticsCashflowChartCard extends StatelessWidget {
       state.totalMonthly.minorUnits,
       (highest, p) => max(highest, p.actualOutflow.minorUnits),
     );
-    final effectiveMax = max(maxVal, state.activeBudget?.monthlyLimit.minorUnits ?? 0);
+    final effectiveMax = max(
+      maxVal,
+      state.effectiveIncome?.minorUnits ?? state.activeBudget?.monthlyLimit.minorUnits ?? 0,
+    );
     final ceiling = effectiveMax > 0 ? effectiveMax : 1;
 
     final selectedPoint = state.selectedCashflowPoint;

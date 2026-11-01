@@ -16,13 +16,16 @@ class AnalyticsController extends _$AnalyticsController {
   List<Expense>? _latestExpenses;
   List<Category>? _latestCategories;
   Budget? _latestBudget;
+  MonthlyIncome? _latestMonthlyIncome;
   bool _budgetLoaded = false;
+  bool _incomeLoaded = false;
 
   @override
   Stream<AnalyticsState> build() {
     final expenseRepo = ref.watch(expenseRepositoryProvider);
     final categoryRepo = ref.watch(categoryRepositoryProvider);
     final budgetRepo = ref.watch(budgetRepositoryProvider);
+    final incomeRepo = ref.watch(incomeRepositoryProvider);
     final clock = ref.watch(clockProvider);
 
     final streamController = StreamController<AnalyticsState>();
@@ -31,6 +34,7 @@ class AnalyticsController extends _$AnalyticsController {
       if (_latestExpenses != null &&
           _latestCategories != null &&
           _budgetLoaded &&
+          _incomeLoaded &&
           !streamController.isClosed) {
         final now = clock.now();
         final activeExpenses = _latestExpenses!.activeAt(now).toList(growable: false);
@@ -88,7 +92,10 @@ class AnalyticsController extends _$AnalyticsController {
         tagShares.sort((a, b) => b.monthlyAmount.compareTo(a.monthlyAmount));
 
         // 3. Multi-month cashflow projection (12 months starting from now)
-        final currency = _latestBudget?.monthlyLimit.currency ?? Currency.eur;
+        final benchmark = _latestMonthlyIncome?.hasIncome == true
+            ? _latestMonthlyIncome!.effectiveIncome
+            : _latestBudget?.monthlyLimit;
+        final currency = benchmark?.currency ?? Currency.eur;
         final cashflow = CashflowProjectionCalculator.projectMonths(
           expenses: _latestExpenses!,
           startMonth: now,
@@ -107,10 +114,14 @@ class AnalyticsController extends _$AnalyticsController {
             selectedMonthIndex: _selectedMonthIndex,
             cashflowProjection: cashflow,
             activeBudget: _latestBudget,
+            monthlyIncome: _latestMonthlyIncome,
           ),
         );
       }
     }
+
+    final now = clock.now();
+    final ym = YearMonth.fromDateTime(now);
 
     final subExpenses = expenseRepo.watchExpenses().listen((expenses) {
       _latestExpenses = expenses;
@@ -128,10 +139,17 @@ class AnalyticsController extends _$AnalyticsController {
       emitIfReady();
     }, onError: streamController.addError);
 
+    final subIncome = incomeRepo.watchMonthlyIncome(ym).listen((income) {
+      _latestMonthlyIncome = income;
+      _incomeLoaded = true;
+      emitIfReady();
+    }, onError: streamController.addError);
+
     ref.onDispose(() {
       unawaited(subExpenses.cancel());
       unawaited(subCategories.cancel());
       unawaited(subBudget.cancel());
+      unawaited(subIncome.cancel());
       unawaited(streamController.close());
     });
 

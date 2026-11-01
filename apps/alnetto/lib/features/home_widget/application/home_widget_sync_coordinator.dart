@@ -17,6 +17,7 @@ class HomeWidgetSyncCoordinator extends _$HomeWidgetSyncCoordinator {
   StreamSubscription<Uri?>? _clickSubscription;
 
   Budget? _latestBudget;
+  MonthlyIncome? _latestMonthlyIncome;
   List<Expense>? _latestExpenses;
 
   @override
@@ -36,12 +37,18 @@ class HomeWidgetSyncCoordinator extends _$HomeWidgetSyncCoordinator {
       unawaited(syncHomeWidget());
     });
 
+    ref.listen(currentMonthlyIncomeProvider, (previous, next) {
+      _latestMonthlyIncome = next.value;
+      unawaited(syncHomeWidget());
+    });
+
     ref.listen(expensesStreamProvider, (previous, next) {
       _latestExpenses = next.value;
       unawaited(syncHomeWidget());
     });
 
     _latestBudget = ref.watch(currentBudgetProvider).value;
+    _latestMonthlyIncome = ref.watch(currentMonthlyIncomeProvider).value;
     _latestExpenses = ref.watch(expensesStreamProvider).value;
     if (_latestExpenses != null) {
       unawaited(syncHomeWidget());
@@ -98,6 +105,7 @@ class HomeWidgetSyncCoordinator extends _$HomeWidgetSyncCoordinator {
   Future<void> syncHomeWidget({
     List<Expense>? expensesOverride,
     Budget? budgetOverride,
+    MonthlyIncome? monthlyIncomeOverride,
     String? localeOverride,
   }) async {
     final expenses =
@@ -108,16 +116,25 @@ class HomeWidgetSyncCoordinator extends _$HomeWidgetSyncCoordinator {
     final homeWidgetService = ref.read(homeWidgetServiceProvider);
     final clock = ref.read(clockProvider);
     final now = clock.now();
+    final ym = YearMonth.fromDateTime(now);
 
     final platformLocale = PlatformDispatcher.instance.locale;
     final localeCode = localeOverride ?? (platformLocale.languageCode == 'it' ? 'it' : 'en');
     final l10n = lookupAppLocalizations(Locale(localeCode));
 
+    final monthlyIncome =
+        monthlyIncomeOverride ??
+        _latestMonthlyIncome ??
+        await ref.read(incomeRepositoryProvider).getMonthlyIncome(ym);
+
     final budget =
         budgetOverride ??
         _latestBudget ??
         await ref.read(budgetRepositoryProvider).getCurrentBudget();
-    final currency = budget?.monthlyLimit.currency ?? Currency.eur;
+
+    final currency = monthlyIncome.hasIncome
+        ? monthlyIncome.effectiveIncome.currency
+        : (budget?.monthlyLimit.currency ?? Currency.eur);
 
     final activeExpenses = [
       for (final e in expenses)
@@ -128,6 +145,14 @@ class HomeWidgetSyncCoordinator extends _$HomeWidgetSyncCoordinator {
       Money.zero(currency),
       (sum, e) => sum + e.monthlyEquivalent,
     );
+
+    SafeToSpendStatus? safeToSpendStatus;
+    if (monthlyIncome.hasIncome) {
+      safeToSpendStatus = SafeToSpendStatus.calculate(
+        effectiveIncome: monthlyIncome.effectiveIncome,
+        totalExpenses: totalMonthly,
+      );
+    }
 
     BudgetStatus? budgetStatus;
     if (budget != null) {
@@ -158,6 +183,8 @@ class HomeWidgetSyncCoordinator extends _$HomeWidgetSyncCoordinator {
       now: now,
       activeBudget: budget,
       budgetStatus: budgetStatus,
+      monthlyIncome: monthlyIncome,
+      safeToSpendStatus: safeToSpendStatus,
       nextExpense: nextExpense,
     );
 

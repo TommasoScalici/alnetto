@@ -132,5 +132,34 @@ void main() {
       expect(revertedState.safeToSpend, equals(const Money.fromCents(175000)));
       expect(revertedState.isIncomeOverridden, isFalse);
     });
+
+    test('updating existing income override reuses its ID and preserves createdAt', () async {
+      final container = createContainer();
+      final controller = container.read(dashboardControllerProvider.notifier);
+
+      await container.read(dashboardControllerProvider.future);
+
+      var next = waitForState(container, (s) => s.effectiveIncome == const Money.fromCents(300000));
+      await controller.setIncomeOverride(const Money.fromCents(300000), notes: 'Primo inserimento');
+      var state = await next;
+      final originalId = state.monthlyIncome!.incomeOverride!.id;
+      final originalCreatedAt = state.monthlyIncome!.incomeOverride!.createdAt;
+
+      // Update the override with a different amount
+      fakeClock.advance(const Duration(hours: 2));
+      next = waitForState(container, (s) => s.effectiveIncome == const Money.fromCents(320000));
+      await controller.setIncomeOverride(
+        const Money.fromCents(320000),
+        notes: 'Correzione importo',
+      );
+      state = await next;
+
+      final updatedOverride = state.monthlyIncome!.incomeOverride!;
+      expect(updatedOverride.id, equals(originalId));
+      expect(updatedOverride.createdAt, equals(originalCreatedAt));
+      expect(updatedOverride.amount, equals(const Money.fromCents(320000)));
+      expect(updatedOverride.notes, equals('Correzione importo'));
+      expect(updatedOverride.updatedAt.isAfter(originalCreatedAt), isTrue);
+    });
   });
 }

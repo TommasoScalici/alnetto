@@ -68,6 +68,7 @@ final class AnalyticsState {
     this.selectedMonthIndex = 0,
     List<MonthlyCashflowPoint> cashflowProjection = const [],
     this.activeBudget,
+    this.monthlyIncome,
   }) : primaryCategoryBreakdown = List.unmodifiable(primaryCategoryBreakdown),
        tagExposureBreakdown = List.unmodifiable(tagExposureBreakdown),
        cashflowProjection = List.unmodifiable(cashflowProjection);
@@ -103,6 +104,14 @@ final class AnalyticsState {
 
   /// Active monthly budget limit, or `null` if none is configured.
   final Budget? activeBudget;
+
+  /// Evaluated monthly income aggregate (base salary and optional override).
+  final MonthlyIncome? monthlyIncome;
+
+  /// Effective monthly income benchmark (from [monthlyIncome] or fallback [activeBudget]).
+  Money? get effectiveIncome => (monthlyIncome != null && monthlyIncome!.hasIncome)
+      ? monthlyIncome!.effectiveIncome
+      : activeBudget?.monthlyLimit;
 
   /// Active breakdown list according to [mode].
   List<CategoryShare> get activeBreakdown => switch (mode) {
@@ -147,6 +156,7 @@ final class AnalyticsState {
     int? selectedMonthIndex,
     List<MonthlyCashflowPoint>? cashflowProjection,
     Object? activeBudget = _sentinel,
+    Object? monthlyIncome = _sentinel,
   }) {
     final effectiveSelectedCategory = identical(selectedCategoryId, _sentinel)
         ? this.selectedCategoryId
@@ -155,6 +165,10 @@ final class AnalyticsState {
     final effectiveBudget = identical(activeBudget, _sentinel)
         ? this.activeBudget
         : activeBudget as Budget?;
+
+    final effectiveIncome = identical(monthlyIncome, _sentinel)
+        ? this.monthlyIncome
+        : monthlyIncome as MonthlyIncome?;
 
     return AnalyticsState(
       totalMonthly: totalMonthly ?? this.totalMonthly,
@@ -167,6 +181,7 @@ final class AnalyticsState {
       selectedMonthIndex: selectedMonthIndex ?? this.selectedMonthIndex,
       cashflowProjection: cashflowProjection ?? this.cashflowProjection,
       activeBudget: effectiveBudget,
+      monthlyIncome: effectiveIncome,
     );
   }
 }

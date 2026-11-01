@@ -31,7 +31,7 @@ void main() {
 
         // Verify initial dashboard rendered with empty state
         expect(find.text('Nessuna spesa registrata'), findsOneWidget);
-        expect(find.text('Imposta budget'), findsWidgets);
+        expect(find.text('Imposta stipendio'), findsWidgets);
 
         // 2. Navigate to Settings to configure a monthly budget
         await tester.tap(find.byIcon(Icons.settings_outlined));
@@ -54,14 +54,14 @@ void main() {
         expect(savedBudget, isNotNull);
         expect(savedBudget!.monthlyLimit, equals(const Money.fromCents(50000)));
 
-        // 3. Return to Dashboard and verify DashboardSummaryCard appears UnderBudget
+        // 3. Return to Dashboard and verify DashboardSummaryCard appears with ComfortableMargin
         await tester.tap(find.byIcon(Icons.dashboard_outlined));
         await tester.pumpAndSettle();
 
-        expect(find.textContaining('Sotto controllo'), findsOneWidget);
+        expect(find.textContaining('Nel limite'), findsOneWidget);
 
         // 4. Navigate to Expenses tab and create a new expense
-        await tester.tap(find.byIcon(Icons.receipt_long_outlined));
+        await tester.tap(find.byIcon(Icons.receipt_long_outlined).last);
         await tester.pumpAndSettle();
 
         // Tap FAB to open new expense form

@@ -252,5 +252,18 @@ void main() {
       expect(updatedState.selectedMonthIndex, equals(4));
       expect(updatedState.selectedCashflowPoint, isNotNull);
     });
+
+    test('consumes effective monthly income from IncomeRepository', () async {
+      final container = createContainer();
+
+      await store.incomes.setBaseIncome(const Money.fromCents(250000));
+      await store.expenses.saveExpense(expAffitto);
+
+      final state = await container.read(analyticsControllerProvider.future);
+
+      expect(state.monthlyIncome, isNotNull);
+      expect(state.monthlyIncome?.effectiveIncome, equals(const Money.fromCents(250000)));
+      expect(state.effectiveIncome, equals(const Money.fromCents(250000)));
+    });
   });
 }

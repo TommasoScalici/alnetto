@@ -68,9 +68,9 @@ class _MonthlyIncomeOverrideSheetState extends State<MonthlyIncomeOverrideSheet>
   @override
   void initState() {
     super.initState();
-    final initialMinor = widget.currentOverride?.amount.minorUnits ?? widget.baseIncome?.minorUnits;
-    final initialText = initialMinor != null
-        ? (initialMinor / 100).toStringAsFixed(2).replaceAll('.', ',')
+    final initialMoney = widget.currentOverride?.amount ?? widget.baseIncome;
+    final initialText = initialMoney != null
+        ? CurrencyFormatter.format(initialMoney, includeSymbol: false)
         : '';
     _amountController = TextEditingController(text: initialText);
     _notesController = TextEditingController(text: widget.currentOverride?.notes ?? '');
@@ -85,30 +85,22 @@ class _MonthlyIncomeOverrideSheetState extends State<MonthlyIncomeOverrideSheet>
     super.dispose();
   }
 
+  Currency get _activeCurrency => widget.baseIncome?.currency ?? Currency.eur;
+
   void _validate() {
-    final parsed = _parseMinorUnits(_amountController.text);
-    final valid = parsed != null && parsed >= 0;
+    final parsed = CurrencyFormatter.tryParse(_amountController.text, currency: _activeCurrency);
+    final valid = parsed != null && !parsed.isNegative;
     if (valid != _isValid) {
       setState(() => _isValid = valid);
     }
   }
 
-  int? _parseMinorUnits(String input) {
-    final clean = input.replaceAll('€', '').trim().replaceAll('.', '').replaceAll(',', '.');
-    final doubleValue = double.tryParse(clean);
-    if (doubleValue == null || doubleValue.isNegative) return null;
-    return (doubleValue * 100).round();
-  }
-
   void _submit() {
-    final minorUnits = _parseMinorUnits(_amountController.text);
-    if (minorUnits == null) return;
+    final parsed = CurrencyFormatter.tryParse(_amountController.text, currency: _activeCurrency);
+    if (parsed == null || parsed.isNegative) return;
 
-    final currency = widget.baseIncome?.currency ?? Currency.eur;
-    final amount = Money.fromCents(minorUnits, currency);
     final notes = _notesController.text.trim();
-
-    widget.onSave(amount, notes.isNotEmpty ? notes : null);
+    widget.onSave(parsed, notes.isNotEmpty ? notes : null);
     Navigator.of(context).pop();
   }
 

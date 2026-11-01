@@ -65,6 +65,14 @@ Stream<Money?> currentBaseIncome(Ref ref) {
   return ref.watch(incomeRepositoryProvider).watchBaseIncome();
 }
 
+/// Stream provider emitting updates to the evaluated [MonthlyIncome] for the active calendar month.
+@Riverpod(keepAlive: true)
+Stream<MonthlyIncome> currentMonthlyIncome(Ref ref) {
+  final clock = ref.watch(clockProvider);
+  final ym = YearMonth.fromDateTime(clock.now());
+  return ref.watch(incomeRepositoryProvider).watchMonthlyIncome(ym);
+}
+
 /// Stream provider emitting updates to the currently active [Budget].
 @Riverpod(keepAlive: true)
 Stream<Budget?> currentBudget(Ref ref) {
