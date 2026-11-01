@@ -5,7 +5,7 @@ import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter/material.dart';
 
 /// 4x2 compact grid for selecting the mandatory system pillar category,
-/// plus optional secondary tag filter chips.
+/// plus optional secondary tag filter chips and AI smart suggestion tags.
 class SystemCategoryGrid extends StatelessWidget {
   /// Creates a [SystemCategoryGrid].
   const SystemCategoryGrid({
@@ -14,6 +14,8 @@ class SystemCategoryGrid extends StatelessWidget {
     required this.secondaryCategoryIds,
     required this.onPrimaryCategoryChanged,
     required this.onSecondaryCategoryToggled,
+    this.suggestions = const [],
+    this.onSuggestionSelected,
     this.onAddSecondaryTagPressed,
     super.key,
   });
@@ -33,8 +35,44 @@ class SystemCategoryGrid extends StatelessWidget {
   /// Callback when a secondary category tag is toggled.
   final ValueChanged<CategoryId> onSecondaryCategoryToggled;
 
+  /// Smart categorization suggestions generated for the current title.
+  final List<CategorySuggestion> suggestions;
+
+  /// Callback when a smart suggestion tag chip is selected.
+  final ValueChanged<CategorySuggestion>? onSuggestionSelected;
+
   /// Optional callback when the user taps to create a new secondary category tag inline.
   final VoidCallback? onAddSecondaryTagPressed;
+
+  Widget _buildSmartSuggestionChip(BuildContext context, CategorySuggestion suggestion) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final isApplied = availableCategories.any(
+      (c) =>
+          secondaryCategoryIds.contains(c.id) &&
+          c.name.trim().toLowerCase() == suggestion.suggestedTag.trim().toLowerCase(),
+    );
+
+    return FilterChip(
+      key: Key('smart_suggestion_chip_${suggestion.suggestedTag}'),
+      avatar: Icon(AppCategoryIcons.resolve(suggestion.iconKey), size: AppSpacing.iconSm),
+      label: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(suggestion.suggestedTag),
+          const SizedBox(width: AppSpacing.xxs),
+          Icon(
+            Icons.auto_awesome_rounded,
+            size: 13,
+            color: isApplied ? colorScheme.primary : colorScheme.onSurfaceVariant,
+          ),
+        ],
+      ),
+      selected: isApplied,
+      onSelected: (_) => onSuggestionSelected?.call(suggestion),
+      selectedColor: colorScheme.secondaryContainer,
+      checkmarkColor: colorScheme.primary,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -54,6 +92,13 @@ class SystemCategoryGrid extends StatelessWidget {
         ? availableCategories.where((c) => !c.isSystem).toList(growable: false)
         : <Category>[];
 
+    final novelSuggestions = suggestions
+        .where((s) {
+          final lower = s.suggestedTag.trim().toLowerCase();
+          return !customCategories.any((c) => c.name.trim().toLowerCase() == lower);
+        })
+        .toList(growable: false);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -72,13 +117,17 @@ class SystemCategoryGrid extends StatelessWidget {
             crossAxisCount: 4,
             crossAxisSpacing: AppSpacing.sm,
             mainAxisSpacing: AppSpacing.sm,
-            childAspectRatio: 1.15,
+            childAspectRatio: 0.95,
           ),
           itemCount: effectivePrimaryCategories.length,
           itemBuilder: (context, index) {
             final category = effectivePrimaryCategories[index];
             final isSelected = category.id == primaryCategoryId;
             final icon = AppCategoryIcons.resolve(category.iconKey);
+            final rawName = category.localizedName(l10n);
+            final formattedName = rawName.contains(' & ')
+                ? rawName.replaceFirst(' & ', ' &\n')
+                : rawName;
 
             return Material(
               key: Key('system_category_${category.id.value}'),
@@ -98,10 +147,7 @@ class SystemCategoryGrid extends StatelessWidget {
                 onTap: () => onPrimaryCategoryChanged(category.id),
                 borderRadius: const BorderRadius.all(AppRadii.radiusMd),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.xxs,
-                    vertical: AppSpacing.xs,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 2, vertical: AppSpacing.xs),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -111,16 +157,25 @@ class SystemCategoryGrid extends StatelessWidget {
                         color: isSelected ? colorScheme.primary : colorScheme.onSurfaceVariant,
                       ),
                       const SizedBox(height: AppSpacing.xxs),
-                      Text(
-                        category.localizedName(l10n),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.center,
-                        style: textTheme.labelSmall?.copyWith(
-                          fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                          color: isSelected
-                              ? colorScheme.onSecondaryContainer
-                              : colorScheme.onSurface,
+                      SizedBox(
+                        height: 28,
+                        child: Center(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              formattedName,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.center,
+                              style: textTheme.labelSmall?.copyWith(
+                                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                                color: isSelected
+                                    ? colorScheme.onSecondaryContainer
+                                    : colorScheme.onSurface,
+                                height: 1.15,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                     ],
@@ -139,7 +194,7 @@ class SystemCategoryGrid extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.xs),
-        if (customCategories.isEmpty) ...[
+        if (customCategories.isEmpty && novelSuggestions.isEmpty) ...[
           Text(
             l10n.expenseFormNoSecondaryTagsHint,
             style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
@@ -161,10 +216,12 @@ class SystemCategoryGrid extends StatelessWidget {
             for (final cat in customCategories)
               FilterChip(
                 key: Key('secondary_category_${cat.id.value}'),
+                avatar: Icon(AppCategoryIcons.resolve(cat.iconKey), size: AppSpacing.iconSm),
                 label: Text(cat.name),
                 selected: secondaryCategoryIds.contains(cat.id),
                 onSelected: (_) => onSecondaryCategoryToggled(cat.id),
               ),
+            for (final s in novelSuggestions) _buildSmartSuggestionChip(context, s),
           ],
         ),
       ],

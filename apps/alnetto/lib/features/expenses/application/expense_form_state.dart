@@ -21,6 +21,7 @@ final class ExpenseFormState {
     this.reminderEnabled = true,
     this.availableCategories = const [],
     this.suggestions = const [],
+    this.hasUserManuallySelectedPrimaryCategory = false,
     this.isAnalyzingTitle = false,
     this.isSubmitting = false,
     this.errorMessage,
@@ -64,6 +65,7 @@ final class ExpenseFormState {
       isPaused: expense.isPaused,
       reminderEnabled: expense.reminderEnabled,
       availableCategories: categories,
+      hasUserManuallySelectedPrimaryCategory: true,
     );
   }
 
@@ -110,6 +112,9 @@ final class ExpenseFormState {
 
   /// List of smart categorization suggestions generated for the current title.
   final List<CategorySuggestion> suggestions;
+
+  /// Whether the user has explicitly selected a primary category, disabling automatic autofill overwrite.
+  final bool hasUserManuallySelectedPrimaryCategory;
 
   /// Whether title analysis is in progress.
   final bool isAnalyzingTitle;
@@ -212,6 +217,7 @@ final class ExpenseFormState {
     bool? reminderEnabled,
     List<Category>? availableCategories,
     List<CategorySuggestion>? suggestions,
+    bool? hasUserManuallySelectedPrimaryCategory,
     bool? isAnalyzingTitle,
     bool? isSubmitting,
     Object? errorMessage = _sentinel,
@@ -233,6 +239,8 @@ final class ExpenseFormState {
       reminderEnabled: reminderEnabled ?? this.reminderEnabled,
       availableCategories: availableCategories ?? this.availableCategories,
       suggestions: suggestions ?? this.suggestions,
+      hasUserManuallySelectedPrimaryCategory:
+          hasUserManuallySelectedPrimaryCategory ?? this.hasUserManuallySelectedPrimaryCategory,
       isAnalyzingTitle: isAnalyzingTitle ?? this.isAnalyzingTitle,
       isSubmitting: isSubmitting ?? this.isSubmitting,
       errorMessage: identical(errorMessage, _sentinel)

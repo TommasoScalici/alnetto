@@ -33,6 +33,31 @@ abstract final class AppCategoryIcons {
     'medical_services',
     'computer',
     'child_care',
+    'water_drop',
+    'local_fire_department',
+    'solar_power',
+    'delete_outline',
+    'router',
+    'two_wheeler',
+    'pedal_bike',
+    'train',
+    'directions_subway',
+    'local_parking',
+    'toll',
+    'payments',
+    'savings',
+    'gavel',
+    'shield',
+    'movie',
+    'music_note',
+    'menu_book',
+    'spa',
+    'local_laundry_service',
+    'sports_esports',
+    'phone_android',
+    'security',
+    'handyman',
+    'cleaning_services',
     'category',
   ];
 
@@ -64,6 +89,20 @@ abstract final class AppCategoryIcons {
     'patreon',
     'ebay',
     'slack',
+    'app_store',
+    'google_play',
+    'google_drive',
+    'apple_pay',
+    'google_pay',
+    'strava',
+    'digital_ocean',
+    'gitlab',
+    'trello',
+    'jira',
+    'soundcloud',
+    'vimeo',
+    'wordpress',
+    'cloudflare',
   ];
 
   /// Combined list of all supported canonical icon keys.
@@ -124,7 +163,7 @@ abstract final class AppCategoryIcons {
       'spotify' || 'brand_spotify' || 'spoti' => FontAwesomeIcons.spotify.data,
       'amazon' || 'brand_amazon' || 'prime' || 'amazon_prime' => FontAwesomeIcons.amazon.data,
       'apple' || 'brand_apple' || 'apple_music' || 'icloud' => FontAwesomeIcons.apple.data,
-      'google' || 'brand_google' || 'google_one' || 'google_play' => FontAwesomeIcons.google.data,
+      'google' || 'brand_google' || 'google_one' => FontAwesomeIcons.google.data,
       'paypal' || 'brand_paypal' => FontAwesomeIcons.paypal.data,
       'playstation' ||
       'brand_playstation' ||
@@ -151,6 +190,20 @@ abstract final class AppCategoryIcons {
       'patreon' || 'brand_patreon' => FontAwesomeIcons.patreon.data,
       'ebay' || 'brand_ebay' => FontAwesomeIcons.ebay.data,
       'slack' || 'brand_slack' => FontAwesomeIcons.slack.data,
+      'app_store' || 'brand_app_store' => FontAwesomeIcons.appStore.data,
+      'google_play' || 'brand_google_play' => FontAwesomeIcons.googlePlay.data,
+      'google_drive' || 'brand_google_drive' => FontAwesomeIcons.googleDrive.data,
+      'apple_pay' || 'brand_apple_pay' => FontAwesomeIcons.applePay.data,
+      'google_pay' || 'brand_google_pay' => FontAwesomeIcons.googlePay.data,
+      'strava' || 'brand_strava' => FontAwesomeIcons.strava.data,
+      'digital_ocean' || 'brand_digital_ocean' => FontAwesomeIcons.digitalOcean.data,
+      'gitlab' || 'brand_gitlab' => FontAwesomeIcons.gitlab.data,
+      'trello' || 'brand_trello' => FontAwesomeIcons.trello.data,
+      'jira' || 'brand_jira' => FontAwesomeIcons.jira.data,
+      'soundcloud' || 'brand_soundcloud' => FontAwesomeIcons.soundcloud.data,
+      'vimeo' || 'brand_vimeo' => FontAwesomeIcons.vimeo.data,
+      'wordpress' || 'brand_wordpress' => FontAwesomeIcons.wordpress.data,
+      'cloudflare' || 'brand_cloudflare' => FontAwesomeIcons.cloudflare.data,
       _ => null,
     };
   }
@@ -227,96 +280,64 @@ abstract final class AppCategoryIcons {
       'medical_services' || 'farmacia' || 'medicinali' => Icons.medical_services_rounded,
       'computer' || 'software' || 'pc' || 'tech' => Icons.computer_rounded,
       'child_care' || 'nido' || 'asilo' || 'figli' => Icons.child_care_rounded,
+      'water_drop' || 'acqua' || 'water' => Icons.water_drop_rounded,
+      'local_fire_department' ||
+      'gas_heating' ||
+      'riscaldamento' => Icons.local_fire_department_rounded,
+      'solar_power' || 'fotovoltaico' || 'solar' => Icons.solar_power_rounded,
+      'delete_outline' || 'rifiuti' || 'tari' => Icons.delete_outline_rounded,
+      'router' || 'modem' => Icons.router_rounded,
+      'two_wheeler' || 'moto' || 'scooter' => Icons.two_wheeler_rounded,
+      'pedal_bike' || 'bici' || 'bicicletta' => Icons.pedal_bike_rounded,
+      'train' || 'treno' => Icons.train_rounded,
+      'directions_subway' || 'metro' => Icons.directions_subway_rounded,
+      'local_parking' || 'parcheggio' || 'garage' => Icons.local_parking_rounded,
+      'toll' || 'pedaggio' => Icons.toll_rounded,
+      'payments' || 'bollettini' => Icons.payments_rounded,
+      'savings' || 'risparmi' || 'pac' || 'investimenti' => Icons.savings_rounded,
+      'gavel' || 'legale' || 'notaio' => Icons.gavel_rounded,
+      'shield' || 'garanzia' => Icons.shield_rounded,
+      'movie' || 'cinema' => Icons.movie_rounded,
+      'music_note' || 'musica' => Icons.music_note_rounded,
+      'menu_book' || 'giornali' || 'riviste' => Icons.menu_book_rounded,
+      'spa' || 'terme' || 'massaggi' => Icons.spa_rounded,
+      'local_laundry_service' || 'lavanderia' => Icons.local_laundry_service_rounded,
+      'sports_esports' || 'gaming' || 'videogames' => Icons.sports_esports_rounded,
+      'phone_android' => Icons.phone_android_rounded,
+      'security' || 'allarme' => Icons.security_rounded,
+      'handyman' || 'manutenzione' => Icons.handyman_rounded,
+      'cleaning_services' || 'pulizie' => Icons.cleaning_services_rounded,
       'category' => Icons.category_rounded,
       _ => null,
     };
   }
 
   static IconData? _resolveSemanticFallback(String key) {
-    if (key.contains('netflix') ||
-        key.contains('disney') ||
-        key.contains('dazn') ||
-        key.contains('stream') ||
-        key.contains('video') ||
-        key.contains('film') ||
-        key.contains('cinema')) {
-      return Icons.tv_rounded;
-    }
-    if (key.contains('music') || key.contains('musica') || key.contains('audio')) {
-      return Icons.play_circle_outline_rounded;
-    }
-    if (key.contains('telepass') ||
-        key.contains('car') ||
-        key.contains('auto') ||
-        key.contains('moto') ||
-        key.contains('guida')) {
-      return Icons.directions_car_rounded;
-    }
-    if (key.contains('fuel') ||
-        key.contains('benzin') ||
-        key.contains('diesel') ||
-        key.contains('metano')) {
-      return Icons.local_gas_station_rounded;
-    }
-    if (key.contains('bank') ||
-        key.contains('banc') ||
-        key.contains('finanz') ||
-        key.contains('prestit') ||
-        key.contains('mutuo') ||
-        key.contains('intesasanpaolo') ||
-        key.contains('unicredit')) {
-      return Icons.account_balance_rounded;
-    }
-    if (key.contains('card') || key.contains('cart')) {
-      return Icons.credit_card_rounded;
-    }
-    if (key.contains('affitt') || key.contains('condomin')) {
-      return Icons.apartment_rounded;
-    }
-    if (key.contains('iliad') ||
-        key.contains('vodafone') ||
-        key.contains('tim') ||
-        key.contains('windtre') ||
-        key.contains('telecom') ||
-        key.contains('telef') ||
-        key.contains('mobile')) {
-      return Icons.smartphone_rounded;
-    }
-    if (key.contains('wifi') ||
-        key.contains('fibra') ||
-        key.contains('connession') ||
-        key.contains('internet')) {
-      return Icons.wifi_rounded;
-    }
-    if (key.contains('enel') ||
-        key.contains('a2a') ||
-        key.contains('edison') ||
-        key.contains('luce') ||
-        key.contains('gas') ||
-        key.contains('energi') ||
-        key.contains('bollett')) {
-      return Icons.bolt_rounded;
-    }
-    if (key.contains('assicur') || key.contains('polizz')) {
-      return Icons.health_and_safety_rounded;
-    }
-    if (key.contains('tass') ||
-        key.contains('tribut') ||
-        key.contains('impost') ||
-        key.contains('fisco')) {
-      return Icons.receipt_long_rounded;
-    }
-    if (key.contains('palestr') ||
-        key.contains('gym') ||
-        key.contains('fit') ||
-        key.contains('sport')) {
-      return Icons.fitness_center_rounded;
-    }
-    if (key.contains('scuol') ||
-        key.contains('universit') ||
-        key.contains('cors') ||
-        key.contains('retta')) {
-      return Icons.school_rounded;
+    const semanticRules = [
+      (['netflix', 'disney', 'dazn', 'stream', 'video', 'film', 'cinema'], Icons.tv_rounded),
+      (['music', 'musica', 'audio'], Icons.play_circle_outline_rounded),
+      (['telepass', 'car', 'auto', 'moto', 'guida'], Icons.directions_car_rounded),
+      (['fuel', 'benzin', 'diesel', 'metano'], Icons.local_gas_station_rounded),
+      (
+        ['bank', 'banc', 'finanz', 'prestit', 'mutuo', 'intesasanpaolo', 'unicredit'],
+        Icons.account_balance_rounded,
+      ),
+      (['card', 'cart'], Icons.credit_card_rounded),
+      (['affitt', 'condomin'], Icons.apartment_rounded),
+      (
+        ['iliad', 'vodafone', 'tim', 'windtre', 'telecom', 'telef', 'mobile'],
+        Icons.smartphone_rounded,
+      ),
+      (['wifi', 'fibra', 'connession', 'internet'], Icons.wifi_rounded),
+      (['enel', 'a2a', 'edison', 'luce', 'gas', 'energi', 'bollett'], Icons.bolt_rounded),
+      (['assicur', 'polizz'], Icons.health_and_safety_rounded),
+      (['tass', 'tribut', 'impost', 'fisco'], Icons.receipt_long_rounded),
+      (['palestr', 'gym', 'fit', 'sport'], Icons.fitness_center_rounded),
+      (['scuol', 'universit', 'cors', 'retta'], Icons.school_rounded),
+    ];
+
+    for (final (keywords, icon) in semanticRules) {
+      if (keywords.any(key.contains)) return icon;
     }
     return null;
   }

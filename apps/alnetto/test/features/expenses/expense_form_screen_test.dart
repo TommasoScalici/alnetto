@@ -1,3 +1,4 @@
+import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/features/expenses/presentation/screens/expense_form_screen.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/cadence_day_strip.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/duration_plan_section.dart';
@@ -316,22 +317,39 @@ void main() {
     });
 
     testWidgets('displays smart suggestions when typing title and applies on tap', (tester) async {
-      await tester.pumpAlNetto(store: store, clock: fakeClock, child: const ExpenseFormScreen());
+      await tester.pumpAlNetto(
+        store: store,
+        clock: fakeClock,
+        overrides: [
+          currentProfileProvider.overrideWith((ref) => Stream.value(kFixtureUserProfilePro)),
+        ],
+        child: const ExpenseFormScreen(),
+      );
 
       final titleField = find.byKey(const Key('expense_form_title_text_field'));
       await tester.ensureVisible(titleField);
 
-      // Initially no suggestions
-      expect(find.text('Suggerimenti smart'), findsNothing);
+      // Initially no smart suggestion chip
+      final netflixChipFinder = find.byKey(const Key('smart_suggestion_chip_Netflix'));
+      expect(netflixChipFinder, findsNothing);
 
       // Type 'Netflix'
       await tester.enterText(titleField, 'Netflix');
       await tester.pumpAndSettle();
 
-      // Suggestions strip appears with 'Netflix' chip
-      expect(find.text('Suggerimenti smart'), findsOneWidget);
-      final netflixChipFinder = find.byKey(const Key('smart_suggestion_chip_Netflix'));
+      // Verify on-device autofill selected 'Abbonamenti' primary category
+      final subscriptionsCard = tester.widget<Material>(
+        find.byKey(Key('system_category_${SystemCategories.subscriptions.id.value}')),
+      );
+      final theme = Theme.of(tester.element(titleField));
+      expect(subscriptionsCard.color, equals(theme.colorScheme.secondaryContainer));
+
+      // Suggestions appear inside the tags section with spark icon
       expect(netflixChipFinder, findsOneWidget);
+      expect(
+        find.descendant(of: netflixChipFinder, matching: find.byIcon(Icons.auto_awesome_rounded)),
+        findsOneWidget,
+      );
 
       // Tap suggestion chip
       await tester.tap(netflixChipFinder);

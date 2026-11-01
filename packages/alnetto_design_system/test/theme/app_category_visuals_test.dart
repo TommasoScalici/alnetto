@@ -20,6 +20,9 @@ void main() {
       expect(AppCategoryIcons.resolve('restaurant'), Icons.restaurant_rounded);
       expect(AppCategoryIcons.resolve('play_circle'), Icons.play_circle_outline_rounded);
       expect(AppCategoryIcons.resolve('star'), Icons.star_rounded);
+      expect(AppCategoryIcons.resolve('water_drop'), Icons.water_drop_rounded);
+      expect(AppCategoryIcons.resolve('solar_power'), Icons.solar_power_rounded);
+      expect(AppCategoryIcons.resolve('router'), Icons.router_rounded);
       expect(AppCategoryIcons.resolve('category'), Icons.category_rounded);
     });
 
@@ -35,6 +38,9 @@ void main() {
       expect(AppCategoryIcons.resolve('steam'), FontAwesomeIcons.steam.data);
       expect(AppCategoryIcons.resolve('youtube'), FontAwesomeIcons.youtube.data);
       expect(AppCategoryIcons.resolve('github'), FontAwesomeIcons.github.data);
+      expect(AppCategoryIcons.resolve('strava'), FontAwesomeIcons.strava.data);
+      expect(AppCategoryIcons.resolve('app_store'), FontAwesomeIcons.appStore.data);
+      expect(AppCategoryIcons.resolve('google_play'), FontAwesomeIcons.googlePlay.data);
     });
 
     test('resolves semantic domain fallbacks for unmapped brand/category keywords', () {

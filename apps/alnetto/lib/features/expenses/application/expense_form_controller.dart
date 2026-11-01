@@ -19,6 +19,7 @@ class ExpenseFormController extends _$ExpenseFormController {
     final expenseRepo = ref.watch(expenseRepositoryProvider);
     final budgetRepo = ref.watch(budgetRepositoryProvider);
     final clock = ref.watch(clockProvider);
+    ref.watch(currentProfileProvider);
 
     final categories = await categoryRepo.getCategories(includeHidden: false);
 
@@ -55,7 +56,8 @@ class ExpenseFormController extends _$ExpenseFormController {
 
   Future<void> _fetchSuggestions(String title, {String? languageCode}) async {
     if (!ref.mounted) return;
-    if (title.trim().length < 2) {
+    final trimmed = title.trim();
+    if (trimmed.length < 2) {
       final current = state.asData?.value;
       if (current != null && current.suggestions.isNotEmpty) {
         state = AsyncData(current.copyWith(suggestions: const []));
@@ -64,31 +66,46 @@ class ExpenseFormController extends _$ExpenseFormController {
     }
 
     final categorizer = ref.read(smartCategorizerProvider);
-    final suggestions = await categorizer.suggest(title: title, languageCode: languageCode);
+    final suggestions = await categorizer.suggest(title: trimmed, languageCode: languageCode);
     if (!ref.mounted) return;
 
     final current = state.asData?.value;
-    if (current != null && current.title == title) {
-      state = AsyncData(current.copyWith(suggestions: suggestions));
+    if (current == null || current.title != title) return;
+
+    // Smart Autofill: automatically select primary category if high confidence and not manually locked
+    var updatedPrimary = current.primaryCategoryId;
+    if (!current.hasUserManuallySelectedPrimaryCategory && suggestions.isNotEmpty) {
+      final top = suggestions.first;
+      if (top.confidence >= 0.80 &&
+          current.availableCategories.any((c) => c.id == top.primaryCategoryId)) {
+        updatedPrimary = top.primaryCategoryId;
+      }
     }
+
+    final isPro = ref.read(currentProfileProvider).value?.tier.isPro ?? false;
+    final effectiveSuggestions = isPro ? suggestions : const <CategorySuggestion>[];
+
+    state = AsyncData(
+      current.copyWith(primaryCategoryId: updatedPrimary, suggestions: effectiveSuggestions),
+    );
   }
 
-  /// Applies a smart categorization suggestion by aligning primary category
-  /// and assigning or creating the suggested secondary tag.
+  /// Applies a smart categorization suggestion by assigning or toggling
+  /// the suggested secondary tag.
   Future<void> applySuggestion(CategorySuggestion suggestion) async {
     final current = state.asData?.value;
     if (current == null) return;
 
-    setPrimaryCategory(suggestion.primaryCategoryId);
+    if (!current.hasUserManuallySelectedPrimaryCategory) {
+      setPrimaryCategory(suggestion.primaryCategoryId, isManual: false);
+    }
 
     final existingTag = current.availableCategories
         .where((c) => !c.isSystem && c.name.toLowerCase() == suggestion.suggestedTag.toLowerCase())
         .firstOrNull;
 
     if (existingTag != null) {
-      if (!current.secondaryCategoryIds.contains(existingTag.id)) {
-        toggleSecondaryCategory(existingTag.id);
-      }
+      toggleSecondaryCategory(existingTag.id);
     } else {
       await createAndSelectSecondaryCategory(
         name: suggestion.suggestedTag,
@@ -121,14 +138,7 @@ class ExpenseFormController extends _$ExpenseFormController {
 
     final DateTime updatedStartDate;
     switch (recurrence) {
-      case Monthly(:final dayOfMonth):
-        final clamped = CalendarUtils.clampDayOfMonth(
-          current.startDate.year,
-          current.startDate.month,
-          dayOfMonth,
-        );
-        updatedStartDate = DateTime(current.startDate.year, current.startDate.month, clamped);
-      case EveryNMonths(:final dayOfMonth):
+      case Monthly(:final dayOfMonth) || EveryNMonths(:final dayOfMonth):
         final clamped = CalendarUtils.clampDayOfMonth(
           current.startDate.year,
           current.startDate.month,
@@ -159,14 +169,8 @@ class ExpenseFormController extends _$ExpenseFormController {
 
   /// Sets the expense duration to terminated with scheduled installments.
   void setDurationTerminated({int defaultInstallments = 12}) {
-    final current = state.asData?.value;
-    if (current == null) return;
-    if (current.endDate != null) return;
-    final endDate = current.recurrence.calculateEndDate(
-      startDate: current.startDate,
-      installments: defaultInstallments,
-    );
-    state = AsyncData(current.copyWith(endDate: endDate));
+    if (state.asData?.value.endDate != null) return;
+    setInstallmentsCount(defaultInstallments);
   }
 
   /// Updates the target number of installments and adjusts the end date accordingly.
@@ -185,16 +189,14 @@ class ExpenseFormController extends _$ExpenseFormController {
     final current = state.asData?.value;
     if (current == null || dayOfMonth < 1 || dayOfMonth > 31) return;
 
-    final Recurrence updatedRecurrence;
-    switch (current.recurrence) {
-      case Monthly():
-        updatedRecurrence = Monthly(dayOfMonth);
-      case EveryNMonths(:final intervalMonths):
-        updatedRecurrence = EveryNMonths(intervalMonths: intervalMonths, dayOfMonth: dayOfMonth);
-      case Weekly():
-      case Yearly():
-        updatedRecurrence = Monthly(dayOfMonth);
-    }
+    final updatedRecurrence = switch (current.recurrence) {
+      Monthly() => Monthly(dayOfMonth),
+      EveryNMonths(:final intervalMonths) => EveryNMonths(
+        intervalMonths: intervalMonths,
+        dayOfMonth: dayOfMonth,
+      ),
+      Weekly() || Yearly() => Monthly(dayOfMonth),
+    };
 
     final clampedDay = CalendarUtils.clampDayOfMonth(
       current.startDate.year,
@@ -237,12 +239,17 @@ class ExpenseFormController extends _$ExpenseFormController {
   /// Sets the mandatory primary category.
   ///
   /// If the selected category was in secondary categories, it is removed from them.
-  void setPrimaryCategory(CategoryId id) {
+  void setPrimaryCategory(CategoryId id, {bool isManual = true}) {
     final current = state.asData?.value;
     if (current == null) return;
     final updatedSecondary = current.secondaryCategoryIds.where((catId) => catId != id).toSet();
     state = AsyncData(
-      current.copyWith(primaryCategoryId: id, secondaryCategoryIds: updatedSecondary),
+      current.copyWith(
+        primaryCategoryId: id,
+        secondaryCategoryIds: updatedSecondary,
+        hasUserManuallySelectedPrimaryCategory:
+            isManual || current.hasUserManuallySelectedPrimaryCategory,
+      ),
     );
   }
 
@@ -299,20 +306,15 @@ class ExpenseFormController extends _$ExpenseFormController {
     if (current == null) return;
     final normalizedDate = CalendarUtils.dateOnly(date);
 
-    final Recurrence updatedRecurrence;
-    switch (current.recurrence) {
-      case Monthly():
-        updatedRecurrence = Monthly(normalizedDate.day);
-      case EveryNMonths(:final intervalMonths):
-        updatedRecurrence = EveryNMonths(
-          intervalMonths: intervalMonths,
-          dayOfMonth: normalizedDate.day,
-        );
-      case Weekly():
-        updatedRecurrence = Weekly(normalizedDate.weekday);
-      case Yearly():
-        updatedRecurrence = Yearly(month: normalizedDate.month, dayOfMonth: normalizedDate.day);
-    }
+    final updatedRecurrence = switch (current.recurrence) {
+      Monthly() => Monthly(normalizedDate.day),
+      EveryNMonths(:final intervalMonths) => EveryNMonths(
+        intervalMonths: intervalMonths,
+        dayOfMonth: normalizedDate.day,
+      ),
+      Weekly() => Weekly(normalizedDate.weekday),
+      Yearly() => Yearly(month: normalizedDate.month, dayOfMonth: normalizedDate.day),
+    };
 
     _updateCadence(recurrence: updatedRecurrence, startDate: normalizedDate);
   }

@@ -98,8 +98,20 @@ SmartCategorizer smartCategorizer(Ref ref) {
     expenseRepository: ref.watch(expenseRepositoryProvider),
     categoryRepository: ref.watch(categoryRepositoryProvider),
   );
-  final cloud = GeminiSmartCategorizer();
+  final isPro = ref.watch(currentProfileProvider).value?.tier.isPro ?? false;
+  final cloud = isPro ? GeminiSmartCategorizer() : const _NoOpSmartCategorizer();
   return CascadingSmartCategorizer(localCategorizer: local, cloudCategorizer: cloud);
+}
+
+final class _NoOpSmartCategorizer implements SmartCategorizer {
+  const _NoOpSmartCategorizer();
+
+  @override
+  Future<List<CategorySuggestion>> suggest({
+    required String title,
+    String? languageCode,
+    int limit = 3,
+  }) async => const [];
 }
 
 /// Provider exposing the platform [NotificationService] adapter for upcoming alerts.
