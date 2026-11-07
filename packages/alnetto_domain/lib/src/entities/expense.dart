@@ -5,6 +5,7 @@ import 'package:alnetto_domain/src/recurrence/recurrence.dart';
 import 'package:alnetto_domain/src/time/calendar_utils.dart';
 import 'package:meta/meta.dart';
 
+export 'package:alnetto_domain/src/entities/expense_cash_flow.dart';
 export 'package:alnetto_domain/src/entities/expense_collection.dart';
 
 /// Immutable domain entity representing a recurring expense.
@@ -12,12 +13,13 @@ export 'package:alnetto_domain/src/entities/expense_collection.dart';
 final class Expense {
   /// Creates a validated [Expense].
   ///
-  /// Normalizes [startDate] and optional [endDate] to date-only at midnight.
+  /// Normalizes [startDate], optional [endDate], and optional [lastBilledDate] to date-only at midnight.
   /// Throws [ArgumentError] if:
   /// - [title] is blank
   /// - [amount] is not strictly positive
   /// - [categoryIds] is empty or contains duplicate categories
-  /// - [endDate] is before [startDate].
+  /// - [endDate] is before [startDate]
+  /// - [lastBilledAmount] has mismatched currency or is negative.
   new({
     required this.id,
     required this.title,
@@ -28,10 +30,16 @@ final class Expense {
     DateTime? endDate,
     this.isPaused = false,
     this.reminderEnabled = true,
+    this.isVariableAmount = false,
+    this.lastBilledAmount,
+    DateTime? lastBilledDate,
     String? notes,
   }) : categoryIds = List.unmodifiable(categoryIds),
        startDate = CalendarUtils.dateOnly(startDate),
        endDate = endDate != null ? CalendarUtils.dateOnly(endDate, asUtc: startDate.isUtc) : null,
+       lastBilledDate = lastBilledDate != null
+           ? CalendarUtils.dateOnly(lastBilledDate, asUtc: startDate.isUtc)
+           : null,
        notes = (notes != null && notes.trim().isNotEmpty) ? notes.trim() : null {
     if (title.trim().isEmpty) {
       throw ArgumentError.value(title, 'title', 'Expense title cannot be empty.');
@@ -60,6 +68,22 @@ final class Expense {
         'Expense end date cannot be before start date.',
       );
     }
+    if (lastBilledAmount != null) {
+      if (lastBilledAmount!.currency != amount.currency) {
+        throw ArgumentError.value(
+          lastBilledAmount,
+          'lastBilledAmount',
+          'lastBilledAmount currency must match expense amount currency.',
+        );
+      }
+      if (lastBilledAmount!.isNegative) {
+        throw ArgumentError.value(
+          lastBilledAmount,
+          'lastBilledAmount',
+          'lastBilledAmount cannot be negative.',
+        );
+      }
+    }
   }
 
   /// Creates an [Expense] without runtime validation for fixtures and seed data.
@@ -73,6 +97,9 @@ final class Expense {
     this.endDate,
     this.isPaused = false,
     this.reminderEnabled = true,
+    this.isVariableAmount = false,
+    this.lastBilledAmount,
+    this.lastBilledDate,
     this.notes,
   }) : assert(title != '', 'Expense title cannot be empty.');
 
@@ -117,6 +144,15 @@ final class Expense {
 
   /// Indicates whether upcoming deadline notifications are enabled for this specific expense.
   final bool reminderEnabled;
+
+  /// Whether the recurring expense has a variable/floating amount (e.g. utility bills).
+  final bool isVariableAmount;
+
+  /// Optional amount of the last received bill.
+  final Money? lastBilledAmount;
+
+  /// Optional date of the last received bill (normalized to midnight).
+  final DateTime? lastBilledDate;
 
   /// Optional free-text notes or contract details.
   final String? notes;
@@ -211,102 +247,6 @@ final class Expense {
   /// Whether this recurring expense follows a non-monthly cadence (e.g. [EveryNMonths] or [Yearly]).
   bool get isNonMonthly => recurrence is EveryNMonths || recurrence is Yearly;
 
-  /// Number of scheduled billing occurrences falling strictly within [month] (1-12) of [year].
-  ///
-  /// Returns `0` if [isPaused] is `true`, or if [year]/[month] falls entirely before [startDate]
-  /// or after [endDate].
-  int occurrencesInMonth(int year, int month) {
-    if (month < 1 || month > 12) {
-      throw ArgumentError.value(month, 'month', 'Month must be between 1 and 12.');
-    }
-    if (isPaused) {
-      return 0;
-    }
-
-    final isUtc = startDate.isUtc;
-    final monthStart = isUtc ? DateTime.utc(year, month) : DateTime(year, month);
-    final lastDay = CalendarUtils.daysInMonth(year, month);
-    final monthEnd = isUtc ? DateTime.utc(year, month, lastDay) : DateTime(year, month, lastDay);
-
-    if (monthEnd.isBefore(startDate) || (endDate != null && monthStart.isAfter(endDate!))) {
-      return 0;
-    }
-
-    final effectiveStart = startDate.isAfter(monthStart) ? startDate : monthStart;
-    final effectiveEnd = (endDate != null && endDate!.isBefore(monthEnd)) ? endDate! : monthEnd;
-    if (effectiveEnd.isBefore(effectiveStart)) {
-      return 0;
-    }
-
-    final firstDue = nextDueDate(from: effectiveStart, includeToday: true);
-    if (firstDue == null || firstDue.isAfter(effectiveEnd)) {
-      return 0;
-    }
-
-    return switch (recurrence) {
-      Weekly() => 1 + (effectiveEnd.difference(firstDue).inDays ~/ 7),
-      Monthly() || EveryNMonths() || Yearly() => 1,
-    };
-  }
-
-  /// Total actual cash outflow billed in [month] (1-12) of [year].
-  Money cashOutflowInMonth(int year, int month) {
-    final count = occurrencesInMonth(year, month);
-    return count == 0 ? Money.zero(amount.currency) : amount * count;
-  }
-
-  /// Number of scheduled billing occurrences falling strictly within the month of [date]
-  /// on or prior to [date].
-  ///
-  /// Returns `0` if [isPaused] is `true`, or if [date] falls before [startDate]
-  /// or after [endDate].
-  int occurrencesDebitedInMonth(DateTime date) {
-    if (isPaused) {
-      return 0;
-    }
-
-    final isUtc = startDate.isUtc;
-    final normalizedDate = CalendarUtils.dateOnly(date, asUtc: isUtc);
-    final monthStart = isUtc
-        ? DateTime.utc(normalizedDate.year, normalizedDate.month)
-        : DateTime(normalizedDate.year, normalizedDate.month);
-
-    if (normalizedDate.isBefore(startDate) || (endDate != null && monthStart.isAfter(endDate!))) {
-      return 0;
-    }
-
-    final effectiveStart = startDate.isAfter(monthStart) ? startDate : monthStart;
-    final effectiveEnd = (endDate != null && endDate!.isBefore(normalizedDate))
-        ? endDate!
-        : normalizedDate;
-    if (effectiveEnd.isBefore(effectiveStart)) {
-      return 0;
-    }
-
-    final firstDue = nextDueDate(from: effectiveStart, includeToday: true);
-    if (firstDue == null || firstDue.isAfter(effectiveEnd)) {
-      return 0;
-    }
-
-    return switch (recurrence) {
-      Weekly() => 1 + (effectiveEnd.difference(firstDue).inDays ~/ 7),
-      Monthly() || EveryNMonths() || Yearly() => 1,
-    };
-  }
-
-  /// Total actual cash outflow billed in the month of [date] on or prior to [date].
-  Money cashDebitedInMonth(DateTime date) {
-    final count = occurrencesDebitedInMonth(date);
-    return count == 0 ? Money.zero(amount.currency) : amount * count;
-  }
-
-  /// Total scheduled cash outflow in the month of [date] remaining pending debit after [date].
-  Money cashRemainingInMonth(DateTime date) {
-    final total = cashOutflowInMonth(date.year, date.month);
-    final debited = cashDebitedInMonth(date);
-    return total - debited;
-  }
-
   /// Creates a modified copy of this [Expense].
   Expense copyWith({
     ExpenseId? id,
@@ -318,10 +258,19 @@ final class Expense {
     Object? endDate = _sentinel,
     bool? isPaused,
     bool? reminderEnabled,
+    bool? isVariableAmount,
+    Object? lastBilledAmount = _sentinel,
+    Object? lastBilledDate = _sentinel,
     Object? notes = _sentinel,
   }) {
     final effectiveEndDate = identical(endDate, _sentinel) ? this.endDate : endDate as DateTime?;
     final effectiveNotes = identical(notes, _sentinel) ? this.notes : notes as String?;
+    final effectiveLastBilledAmount = identical(lastBilledAmount, _sentinel)
+        ? this.lastBilledAmount
+        : lastBilledAmount as Money?;
+    final effectiveLastBilledDate = identical(lastBilledDate, _sentinel)
+        ? this.lastBilledDate
+        : lastBilledDate as DateTime?;
 
     return Expense(
       id: id ?? this.id,
@@ -333,6 +282,9 @@ final class Expense {
       endDate: effectiveEndDate,
       isPaused: isPaused ?? this.isPaused,
       reminderEnabled: reminderEnabled ?? this.reminderEnabled,
+      isVariableAmount: isVariableAmount ?? this.isVariableAmount,
+      lastBilledAmount: effectiveLastBilledAmount,
+      lastBilledDate: effectiveLastBilledDate,
       notes: effectiveNotes,
     );
   }
@@ -366,6 +318,9 @@ final class Expense {
           endDate == other.endDate &&
           isPaused == other.isPaused &&
           reminderEnabled == other.reminderEnabled &&
+          isVariableAmount == other.isVariableAmount &&
+          lastBilledAmount == other.lastBilledAmount &&
+          lastBilledDate == other.lastBilledDate &&
           notes == other.notes;
 
   @override
@@ -379,6 +334,9 @@ final class Expense {
     endDate,
     isPaused,
     reminderEnabled,
+    isVariableAmount,
+    lastBilledAmount,
+    lastBilledDate,
     notes,
   );
 
@@ -386,5 +344,7 @@ final class Expense {
   String toString() =>
       'Expense(id: $id, title: $title, amount: $amount, recurrence: $recurrence, '
       'categoryIds: $categoryIds, startDate: $startDate, endDate: $endDate, '
-      'isPaused: $isPaused, reminderEnabled: $reminderEnabled, notes: $notes)';
+      'isPaused: $isPaused, reminderEnabled: $reminderEnabled, '
+      'isVariableAmount: $isVariableAmount, lastBilledAmount: $lastBilledAmount, '
+      'lastBilledDate: $lastBilledDate, notes: $notes)';
 }

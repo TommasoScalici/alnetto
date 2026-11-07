@@ -1,0 +1,139 @@
+import 'package:alnetto_domain/src/entities/expense.dart';
+import 'package:alnetto_domain/src/money/money.dart';
+import 'package:alnetto_domain/src/recurrence/recurrence.dart';
+import 'package:alnetto_domain/src/time/calendar_utils.dart';
+
+/// Extension providing actual cash-flow and billing schedule calculations on [Expense].
+extension ExpenseCashFlowX on Expense {
+  /// Number of scheduled billing occurrences falling strictly within [month] (1-12) of [year].
+  ///
+  /// Returns `0` if [isPaused] is `true`, or if [year]/[month] falls entirely before [startDate]
+  /// or after [endDate].
+  int occurrencesInMonth(int year, int month) {
+    if (month < 1 || month > 12) {
+      throw ArgumentError.value(month, 'month', 'Month must be between 1 and 12.');
+    }
+    if (isPaused) {
+      return 0;
+    }
+
+    final isUtc = startDate.isUtc;
+    final monthStart = isUtc ? DateTime.utc(year, month) : DateTime(year, month);
+    final lastDay = CalendarUtils.daysInMonth(year, month);
+    final monthEnd = isUtc ? DateTime.utc(year, month, lastDay) : DateTime(year, month, lastDay);
+
+    if (monthEnd.isBefore(startDate) || (endDate != null && monthStart.isAfter(endDate!))) {
+      return 0;
+    }
+
+    final effectiveStart = startDate.isAfter(monthStart) ? startDate : monthStart;
+    final effectiveEnd = (endDate != null && endDate!.isBefore(monthEnd)) ? endDate! : monthEnd;
+    if (effectiveEnd.isBefore(effectiveStart)) {
+      return 0;
+    }
+
+    final firstDue = nextDueDate(from: effectiveStart, includeToday: true);
+    if (firstDue == null || firstDue.isAfter(effectiveEnd)) {
+      return 0;
+    }
+
+    return switch (recurrence) {
+      Weekly() => 1 + (effectiveEnd.difference(firstDue).inDays ~/ 7),
+      Monthly() || EveryNMonths() || Yearly() => 1,
+    };
+  }
+
+  /// Total actual cash outflow billed in [month] (1-12) of [year].
+  ///
+  /// For floating/variable expenses ([isVariableAmount] is `true`), if a bill was recorded
+  /// for this specific month ([hasBillForMonth]), uses [lastBilledAmount] instead of the estimated
+  /// reference [amount].
+  Money cashOutflowInMonth(int year, int month) {
+    final count = occurrencesInMonth(year, month);
+    if (count == 0) return Money.zero(amount.currency);
+
+    if (isVariableAmount && hasBillForMonth(year, month) && lastBilledAmount != null) {
+      // In variable recurring bills, the actual bill replaces the reference estimate
+      // for the primary occurrence. Any additional occurrences in the same month (if weekly)
+      // utilize the reference estimate.
+      final billedOccurrenceAmount = lastBilledAmount!;
+      if (count == 1) {
+        return billedOccurrenceAmount;
+      }
+      return billedOccurrenceAmount + (amount * (count - 1));
+    }
+
+    return amount * count;
+  }
+
+  /// Number of scheduled billing occurrences falling strictly within the month of [date]
+  /// on or prior to [date].
+  ///
+  /// Returns `0` if [isPaused] is `true`, or if [date] falls before [startDate]
+  /// or after [endDate].
+  int occurrencesDebitedInMonth(DateTime date) {
+    if (isPaused) {
+      return 0;
+    }
+
+    final isUtc = startDate.isUtc;
+    final normalizedDate = CalendarUtils.dateOnly(date, asUtc: isUtc);
+    final monthStart = isUtc
+        ? DateTime.utc(normalizedDate.year, normalizedDate.month)
+        : DateTime(normalizedDate.year, normalizedDate.month);
+
+    if (normalizedDate.isBefore(startDate) || (endDate != null && monthStart.isAfter(endDate!))) {
+      return 0;
+    }
+
+    final effectiveStart = startDate.isAfter(monthStart) ? startDate : monthStart;
+    final effectiveEnd = (endDate != null && endDate!.isBefore(normalizedDate))
+        ? endDate!
+        : normalizedDate;
+    if (effectiveEnd.isBefore(effectiveStart)) {
+      return 0;
+    }
+
+    final firstDue = nextDueDate(from: effectiveStart, includeToday: true);
+    if (firstDue == null || firstDue.isAfter(effectiveEnd)) {
+      return 0;
+    }
+
+    return switch (recurrence) {
+      Weekly() => 1 + (effectiveEnd.difference(firstDue).inDays ~/ 7),
+      Monthly() || EveryNMonths() || Yearly() => 1,
+    };
+  }
+
+  /// Total actual cash outflow billed in the month of [date] on or prior to [date].
+  ///
+  /// For floating/variable expenses ([isVariableAmount] is `true`), if a bill was recorded
+  /// for this specific month, uses [lastBilledAmount] instead of the estimated reference [amount].
+  Money cashDebitedInMonth(DateTime date) {
+    final count = occurrencesDebitedInMonth(date);
+    if (count == 0) return Money.zero(amount.currency);
+
+    if (isVariableAmount && hasBillForMonth(date.year, date.month) && lastBilledAmount != null) {
+      final billedOccurrenceAmount = lastBilledAmount!;
+      if (count == 1) {
+        return billedOccurrenceAmount;
+      }
+      return billedOccurrenceAmount + (amount * (count - 1));
+    }
+
+    return amount * count;
+  }
+
+  /// Total scheduled cash outflow in the month of [date] remaining pending debit after [date].
+  Money cashRemainingInMonth(DateTime date) {
+    final total = cashOutflowInMonth(date.year, date.month);
+    final debited = cashDebitedInMonth(date);
+    return total - debited;
+  }
+
+  /// Checks whether an actual bill has been recorded for the given [year] and [month].
+  bool hasBillForMonth(int year, int month) {
+    if (lastBilledDate == null) return false;
+    return lastBilledDate!.year == year && lastBilledDate!.month == month;
+  }
+}

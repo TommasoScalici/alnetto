@@ -161,6 +161,24 @@ Widget previewExpenseTileLoan(BuildContext context, PreviewVariant variant) {
   );
 }
 
+/// Preview of [AnExpenseTile] for variable utility bill.
+@AlNettoPreview(name: 'AnExpenseTile — Variable Utility Bill', group: 'Expenses')
+Widget previewExpenseTileVariable(BuildContext context, PreviewVariant variant) {
+  return AlNettoPreviewWrapper(
+    variant: variant,
+    child: AnExpenseTile(
+      expense: kFixtureExpenseElectricityVariable,
+      subtitleText: 'Utenze • Bolletta bimestrale',
+      variableAmountLabel: 'Importo variabile',
+      lastBilledLabel: 'Ultima: 112,50 €',
+      periodSuffix: '/ bimestre',
+      categoryIconKey: 'bolt',
+      categoryColorKey: 'amber',
+      onTap: () {},
+    ),
+  );
+}
+
 /// Preview of [AnExpenseTile] for paused subscription.
 @AlNettoPreview(name: 'AnExpenseTile — Paused Subscription', group: 'Expenses')
 Widget previewExpenseTilePaused(BuildContext context, PreviewVariant variant) {

@@ -27,6 +27,9 @@ abstract final class ExpenseMapper {
       endDate: Value(DateMapper.toNullableDateString(expense.endDate)),
       isPaused: Value(expense.isPaused ? 1 : 0),
       reminderEnabled: Value(expense.reminderEnabled ? 1 : 0),
+      isVariableAmount: Value(expense.isVariableAmount ? 1 : 0),
+      lastBilledAmountMinorUnits: Value(expense.lastBilledAmount?.minorUnits),
+      lastBilledDate: Value(DateMapper.toNullableDateString(expense.lastBilledDate)),
       notes: Value(expense.notes),
       createdAt: Value(timestamp),
       updatedAt: Value(timestamp),
@@ -57,6 +60,9 @@ abstract final class ExpenseMapper {
       endDate: Value(DateMapper.toNullableDateString(expense.endDate)),
       isPaused: Value(expense.isPaused ? 1 : 0),
       reminderEnabled: Value(expense.reminderEnabled ? 1 : 0),
+      isVariableAmount: Value(expense.isVariableAmount ? 1 : 0),
+      lastBilledAmountMinorUnits: Value(expense.lastBilledAmount?.minorUnits),
+      lastBilledDate: Value(DateMapper.toNullableDateString(expense.lastBilledDate)),
       notes: Value(expense.notes),
       createdAt: existingCreatedAt != null ? Value(existingCreatedAt) : const Value.absent(),
       updatedAt: Value(updateTimestamp),
@@ -103,6 +109,10 @@ abstract final class ExpenseMapper {
       final startDate = DateMapper.fromDateString(row.startDate);
       final endDate = DateMapper.fromNullableDateString(row.endDate);
       final mappedCategoryIds = categoryIds.map(CategoryId.new).toList();
+      final lastBilledAmount = row.lastBilledAmountMinorUnits != null
+          ? MoneyMapper.fromRowData(row.lastBilledAmountMinorUnits!, row.currencyCode)
+          : null;
+      final lastBilledDate = DateMapper.fromNullableDateString(row.lastBilledDate);
 
       return Expense(
         id: ExpenseId(row.id),
@@ -114,6 +124,9 @@ abstract final class ExpenseMapper {
         endDate: endDate,
         isPaused: row.isPaused == 1,
         reminderEnabled: row.reminderEnabled == 1,
+        isVariableAmount: row.isVariableAmount == 1,
+        lastBilledAmount: lastBilledAmount,
+        lastBilledDate: lastBilledDate,
         notes: row.notes,
       );
       // ignore: avoid_catching_errors, Domain constructors throw ArgumentError on invariant violations.

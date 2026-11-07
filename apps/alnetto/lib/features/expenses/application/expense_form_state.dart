@@ -19,6 +19,9 @@ final class ExpenseFormState {
     this.notes,
     this.isPaused = false,
     this.reminderEnabled = true,
+    this.isVariableAmount = false,
+    this.lastBilledAmount,
+    this.lastBilledDate,
     this.availableCategories = const [],
     this.suggestions = const [],
     this.hasUserManuallySelectedPrimaryCategory = false,
@@ -64,6 +67,9 @@ final class ExpenseFormState {
       notes: expense.notes,
       isPaused: expense.isPaused,
       reminderEnabled: expense.reminderEnabled,
+      isVariableAmount: expense.isVariableAmount,
+      lastBilledAmount: expense.lastBilledAmount,
+      lastBilledDate: expense.lastBilledDate,
       availableCategories: categories,
       hasUserManuallySelectedPrimaryCategory: true,
     );
@@ -106,6 +112,15 @@ final class ExpenseFormState {
 
   /// Whether deadline reminders are enabled for this expense.
   final bool reminderEnabled;
+
+  /// Whether the recurring expense has a variable / floating amount (e.g. utility bills).
+  final bool isVariableAmount;
+
+  /// The amount of the last received bill, if recorded.
+  final Money? lastBilledAmount;
+
+  /// The date of the last received bill, if recorded.
+  final DateTime? lastBilledDate;
 
   /// All selectable categories from persistence.
   final List<Category> availableCategories;
@@ -215,6 +230,9 @@ final class ExpenseFormState {
     Object? notes = _sentinel,
     bool? isPaused,
     bool? reminderEnabled,
+    bool? isVariableAmount,
+    Object? lastBilledAmount = _sentinel,
+    Object? lastBilledDate = _sentinel,
     List<Category>? availableCategories,
     List<CategorySuggestion>? suggestions,
     bool? hasUserManuallySelectedPrimaryCategory,
@@ -237,6 +255,13 @@ final class ExpenseFormState {
       notes: identical(notes, _sentinel) ? this.notes : notes as String?,
       isPaused: isPaused ?? this.isPaused,
       reminderEnabled: reminderEnabled ?? this.reminderEnabled,
+      isVariableAmount: isVariableAmount ?? this.isVariableAmount,
+      lastBilledAmount: identical(lastBilledAmount, _sentinel)
+          ? this.lastBilledAmount
+          : lastBilledAmount as Money?,
+      lastBilledDate: identical(lastBilledDate, _sentinel)
+          ? this.lastBilledDate
+          : lastBilledDate as DateTime?,
       availableCategories: availableCategories ?? this.availableCategories,
       suggestions: suggestions ?? this.suggestions,
       hasUserManuallySelectedPrimaryCategory:

@@ -12,6 +12,7 @@ class HeroAmountField extends StatelessWidget {
     required this.onChanged,
     required this.onPresetSelected,
     this.currency = Currency.eur,
+    this.label,
     this.errorText,
     super.key,
   });
@@ -27,6 +28,9 @@ class HeroAmountField extends StatelessWidget {
 
   /// Callback when a quick preset chip is tapped.
   final ValueChanged<String> onPresetSelected;
+
+  /// Optional custom label overriding the default label.
+  final String? label;
 
   /// Optional validation error text.
   final String? errorText;
@@ -59,7 +63,7 @@ class HeroAmountField extends StatelessWidget {
           child: Column(
             children: [
               Text(
-                l10n.expenseFormAmountLabel,
+                label ?? l10n.expenseFormAmountLabel,
                 style: textTheme.labelMedium?.copyWith(
                   color: hasError ? colorScheme.error : colorScheme.onSurfaceVariant,
                   fontWeight: FontWeight.w600,

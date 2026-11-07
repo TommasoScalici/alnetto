@@ -1100,13 +1100,37 @@
   "@expenseDetailTotalContractAmountLabel": {
     "description": "Etichetta per l'ammontare complessivo dell'impegno contrattuale rateale"
   },
+  "expenseDetailUpdateBillAction": "Aggiorna ultima bolletta",
+  "@expenseDetailUpdateBillAction": {
+    "description": "Pulsante per registrare l'ultima bolletta ricevuta per una spesa a importo variabile"
+  },
   "expenseDetailValidityPeriodLabel": "Periodo di validità contrattuale",
   "@expenseDetailValidityPeriodLabel": {
     "description": "Etichetta per l'intervallo temporale tra data inizio e data fine della spesa"
   },
+  "expenseDetailVariableBillSubtitle": "Il budget mensile adotta la stima media, mentre il flusso di cassa contabilizza la bolletta effettiva.",
+  "@expenseDetailVariableBillSubtitle": {
+    "description": "Spiegazione della differenza tra stima di budget e bolletta effettiva nella scheda di dettaglio"
+  },
+  "expenseDetailVariableBillTitle": "Spesa a importo variabile",
+  "@expenseDetailVariableBillTitle": {
+    "description": "Titolo della sezione dedicata alla gestione delle bollette a importo flottante"
+  },
+  "expenseDetailVariableLastBillLabel": "Ultima bolletta registrata",
+  "@expenseDetailVariableLastBillLabel": {
+    "description": "Etichetta per l'importo e la data dell'ultima bolletta registrata"
+  },
+  "expenseDetailVariableNoBillLabel": "Nessuna bolletta registrata per questo periodo",
+  "@expenseDetailVariableNoBillLabel": {
+    "description": "Testo mostrato quando non è ancora stata registrata alcuna bolletta recente per la spesa variabile"
+  },
   "expenseFormAddSecondaryTagAction": "Nuovo tag",
   "@expenseFormAddSecondaryTagAction": {
     "description": "Pulsante per creare al volo un nuovo tag o categoria secondaria nel form spesa"
+  },
+  "expenseFormAmountEstimateLabel": "Stima media di riferimento",
+  "@expenseFormAmountEstimateLabel": {
+    "description": "Etichetta del campo importo quando la spesa o utenza è contrassegnata come variabile"
   },
   "expenseFormAmountHint": "0,00 €",
   "@expenseFormAmountHint": {
@@ -1334,6 +1358,14 @@
   "@expenseFormUpdatedToast": {
     "description": "Messaggio di conferma visualizzato via SnackBar dopo aver modificato una spesa"
   },
+  "expenseFormVariableAmountHint": "L'importo inserito è la media per il budget mensile. Potrai aggiornare le bollette effettive per tracciare il cashflow reale.",
+  "@expenseFormVariableAmountHint": {
+    "description": "Testo informativo sotto l'opzione spesa o utenza variabile nel form di inserimento"
+  },
+  "expenseFormVariableAmountLabel": "Spesa o utenza a importo variabile",
+  "@expenseFormVariableAmountLabel": {
+    "description": "Etichetta dell'opzione switch per indicare se una spesa o bolletta ha importi variabili"
+  },
   "expenseFormYearsPlural": "{count, plural, =1{1 anno} other{{count} anni}}",
   "@expenseFormYearsPlural": {
     "description": "Numero di anni in formato plurale ICU",
@@ -1343,6 +1375,20 @@
         "example": "5"
       }
     }
+  },
+  "expenseTileLastBilledBadge": "Ultima: {amount}",
+  "@expenseTileLastBilledBadge": {
+    "description": "Badge informativo nella card spesa che mostra l'importo dell'ultima bolletta registrata",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "94,50 €"
+      }
+    }
+  },
+  "expenseTileVariableBadge": "Variabile",
+  "@expenseTileVariableBadge": {
+    "description": "Badge informativo che evidenzia una spesa o utenza a importo variabile nella lista spese"
   },
   "expensesCountBadge": "{count, plural, =0{Nessuna spesa} =1{1 spesa} other{{count} spese}}",
   "@expensesCountBadge": {
@@ -1997,6 +2043,30 @@
   "profileTopBarThemeTooltip": "Cambia tema (Chiaro/Scuro)",
   "@profileTopBarThemeTooltip": {
     "description": "Tooltip per l'icona del tema nell'App Bar"
+  },
+  "quickUpdateBillAmountLabel": "Importo effettivo bolletta",
+  "@quickUpdateBillAmountLabel": {
+    "description": "Etichetta del campo di input dell'importo effettivo nel foglio di registrazione bolletta"
+  },
+  "quickUpdateBillDateLabel": "Data di emissione o addebito",
+  "@quickUpdateBillDateLabel": {
+    "description": "Etichetta del selettore data nel foglio di registrazione rapida bolletta"
+  },
+  "quickUpdateBillSaveAction": "Salva bolletta",
+  "@quickUpdateBillSaveAction": {
+    "description": "Pulsante di conferma nel foglio di aggiornamento rapido dell'ultima bolletta"
+  },
+  "quickUpdateBillSavedToast": "Bolletta registrata con successo",
+  "@quickUpdateBillSavedToast": {
+    "description": "Messaggio toast di conferma dopo la registrazione dell'ultima bolletta"
+  },
+  "quickUpdateBillSubtitle": "Inserisci l'importo effettivo della bolletta per aggiornare il flusso di cassa del mese corrispondente.",
+  "@quickUpdateBillSubtitle": {
+    "description": "Descrizione esplicativa nel foglio modale di aggiornamento bolletta"
+  },
+  "quickUpdateBillTitle": "Registra bolletta ricevuta",
+  "@quickUpdateBillTitle": {
+    "description": "Titolo del foglio modale per registrare una bolletta effettiva"
   },
   "settingsAccountGoogleSyncTooltip": "La sincronizzazione cloud sarà disponibile nei prossimi aggiornamenti.",
   "@settingsAccountGoogleSyncTooltip": {

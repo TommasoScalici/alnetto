@@ -276,6 +276,27 @@ class ExpenseFormController extends _$ExpenseFormController {
     state = AsyncData(current.copyWith(reminderEnabled: enabled));
   }
 
+  /// Sets whether the expense has a variable / floating bill amount.
+  void setVariableAmount({required bool isVariable}) {
+    final current = state.asData?.value;
+    if (current == null) return;
+    state = AsyncData(current.copyWith(isVariableAmount: isVariable));
+  }
+
+  /// Sets the recorded amount for the latest bill.
+  void setLastBilledAmount(Money? amount) {
+    final current = state.asData?.value;
+    if (current == null) return;
+    state = AsyncData(current.copyWith(lastBilledAmount: amount));
+  }
+
+  /// Sets the recorded date for the latest bill.
+  void setLastBilledDate(DateTime? date) {
+    final current = state.asData?.value;
+    if (current == null) return;
+    state = AsyncData(current.copyWith(lastBilledDate: date));
+  }
+
   /// Validates and commits the expense form to persistence.
   ///
   /// Returns `true` if saved successfully, `false` otherwise.
@@ -316,6 +337,9 @@ class ExpenseFormController extends _$ExpenseFormController {
         notes: current.notes,
         isPaused: current.isPaused,
         reminderEnabled: current.reminderEnabled,
+        isVariableAmount: current.isVariableAmount,
+        lastBilledAmount: current.lastBilledAmount,
+        lastBilledDate: current.lastBilledDate,
       );
 
       await repo.saveExpense(expense);

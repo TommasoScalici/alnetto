@@ -7,6 +7,7 @@ import 'package:alnetto/features/expenses/presentation/widgets/expense_detail_ca
 import 'package:alnetto/features/expenses/presentation/widgets/expense_detail_hero_card.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/expense_detail_installment_card.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/expense_detail_reminder_card.dart';
+import 'package:alnetto/features/expenses/presentation/widgets/expense_detail_variable_card.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -141,6 +142,21 @@ class _ExpenseDetailBody extends ConsumerWidget {
           ExpenseDetailCategoriesSection(state: state),
           const SizedBox(height: AppSpacing.lg),
           ExpenseDetailRecurrenceCard(state: state, locale: locale, l10n: l10n),
+          if (state.expense.isVariableAmount) ...[
+            const SizedBox(height: AppSpacing.lg),
+            ExpenseDetailVariableCard(
+              state: state,
+              onBillUpdated: ({required amount, required date}) async {
+                await ref
+                    .read(expenseDetailControllerProvider(expenseId).notifier)
+                    .updateLastBill(amount: amount, date: date);
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context)
+                      .showSnackBar(SnackBar(content: Text(l10n.quickUpdateBillSavedToast)));
+                }
+              },
+            ),
+          ],
           const SizedBox(height: AppSpacing.lg),
           ExpenseDetailReminderCard(
             reminderEnabled: state.expense.reminderEnabled,

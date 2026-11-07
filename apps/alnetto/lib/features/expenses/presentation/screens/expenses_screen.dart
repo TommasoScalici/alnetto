@@ -169,6 +169,10 @@ class _ExpensesContent extends ConsumerWidget {
       secondaryCategoryLabels: secondaryCats
           .map((c) => c.localizedName(l10n))
           .toList(growable: false),
+      variableAmountLabel: expense.isVariableAmount ? l10n.expenseTileVariableBadge : null,
+      lastBilledLabel: expense.isVariableAmount && expense.lastBilledAmount != null
+          ? l10n.expenseTileLastBilledBadge(CurrencyFormatter.format(expense.lastBilledAmount!))
+          : null,
       periodSuffix: periodSuffix,
       installmentStatusText: installmentStatusText,
       installmentProgress: installmentProgress,

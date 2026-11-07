@@ -22,7 +22,7 @@ class AppDatabase extends _$AppDatabase {
   factory inMemory() => AppDatabase(NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -48,6 +48,11 @@ class AppDatabase extends _$AppDatabase {
       from4To5: (m, schema) async {
         await m.addColumn(schema.categories, schema.categories.isHidden);
         await m.addColumn(schema.userProfiles, schema.userProfiles.dashboardDisplayMode);
+      },
+      from5To6: (m, schema) async {
+        await m.addColumn(schema.expenses, schema.expenses.isVariableAmount);
+        await m.addColumn(schema.expenses, schema.expenses.lastBilledAmountMinorUnits);
+        await m.addColumn(schema.expenses, schema.expenses.lastBilledDate);
       },
     ),
     beforeOpen: (details) async {

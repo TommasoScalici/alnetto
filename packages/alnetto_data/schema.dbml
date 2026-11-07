@@ -51,6 +51,9 @@ Table expenses {
   end_date text [null, note: 'ISO-8601 calendar date YYYY-MM-DD, CHECK(end_date >= start_date)']
   is_paused integer [not null, default: 0, note: 'Boolean flag: 0 (active) or 1 (paused). CHECK(is_paused IN (0,1))']
   reminder_enabled integer [not null, default: 1, note: 'Boolean flag: 1 (enabled) or 0 (disabled). CHECK(reminder_enabled IN (0,1))']
+  is_variable_amount integer [not null, default: 0, note: 'Boolean flag: 0 (fixed) or 1 (floating/variable). CHECK(is_variable_amount IN (0,1))']
+  last_billed_amount_minor_units integer [null, note: 'Amount of last received bill in minor units (cents). CHECK(last_billed_amount_minor_units IS NULL OR last_billed_amount_minor_units >= 0)']
+  last_billed_date text [null, note: 'ISO-8601 calendar date YYYY-MM-DD of last received bill']
   notes text [null, note: 'Optional free-text user notes or contract details']
   
   created_at text [not null, note: 'ISO-8601 timestamp']

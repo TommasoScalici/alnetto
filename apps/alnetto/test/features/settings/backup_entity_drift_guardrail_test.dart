@@ -107,7 +107,7 @@ void main() {
       expect(decoded.effectiveTo, equals(budget.effectiveTo));
     });
 
-    test('Expense round-trips recurrence, pause status, and notes', () {
+    test('Expense round-trips recurrence, pause status, notes, and floating bill fields', () {
       final expense = Expense(
         id: const ExpenseId.fromTrusted('exp-guardrail'),
         title: 'Mutuo Casa',
@@ -118,6 +118,9 @@ void main() {
         endDate: now.add(const Duration(days: 3650)),
         isPaused: true,
         reminderEnabled: false,
+        isVariableAmount: true,
+        lastBilledAmount: const Money.fromCents(82500),
+        lastBilledDate: now,
         notes: 'Tasso fisso 20 anni',
       );
 
@@ -133,6 +136,9 @@ void main() {
       expect(decoded.endDate, equals(expense.endDate));
       expect(decoded.isPaused, isTrue);
       expect(decoded.reminderEnabled, isFalse);
+      expect(decoded.isVariableAmount, isTrue);
+      expect(decoded.lastBilledAmount, equals(const Money.fromCents(82500)));
+      expect(decoded.lastBilledDate, equals(DateTime.utc(2026, 10, 26)));
       expect(decoded.notes, equals(expense.notes));
     });
   });

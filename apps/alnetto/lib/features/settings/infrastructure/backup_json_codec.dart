@@ -237,6 +237,14 @@ abstract final class BackupJsonCodec {
     'notes': e.notes,
     'isPaused': e.isPaused,
     'reminderEnabled': e.reminderEnabled,
+    'isVariableAmount': e.isVariableAmount,
+    'lastBilledAmount': e.lastBilledAmount != null
+        ? {
+            'minorUnits': e.lastBilledAmount!.minorUnits,
+            'currency': e.lastBilledAmount!.currency.code,
+          }
+        : null,
+    'lastBilledDate': e.lastBilledDate?.toIso8601String(),
   };
 
   /// Decodes a domain [Expense] from a JSON map.
@@ -254,6 +262,19 @@ abstract final class BackupJsonCodec {
     final notes = item['notes'] as String?;
     final isPaused = item['isPaused'] as bool? ?? false;
     final reminderEnabled = item['reminderEnabled'] as bool? ?? true;
+    final isVariableAmount = item['isVariableAmount'] as bool? ?? false;
+
+    Money? lastBilledAmount;
+    if (item['lastBilledAmount'] is Map<String, dynamic>) {
+      final map = item['lastBilledAmount'] as Map<String, dynamic>;
+      final minorUnits = map['minorUnits'] as int?;
+      final code = map['currency'] as String? ?? 'EUR';
+      if (minorUnits != null && minorUnits >= 0) {
+        lastBilledAmount = Money.fromCents(minorUnits, Currency.tryFromCode(code) ?? Currency.eur);
+      }
+    }
+    final lastBilledDateStr = item['lastBilledDate'] as String?;
+    final lastBilledDate = lastBilledDateStr != null ? DateTime.tryParse(lastBilledDateStr) : null;
 
     if (id == null || id.trim().isEmpty) {
       throw const FormatException('Expense is missing a valid id');
@@ -296,6 +317,9 @@ abstract final class BackupJsonCodec {
       notes: notes,
       isPaused: isPaused,
       reminderEnabled: reminderEnabled,
+      isVariableAmount: isVariableAmount,
+      lastBilledAmount: lastBilledAmount,
+      lastBilledDate: lastBilledDate,
     );
   }
 

@@ -230,6 +230,31 @@ A differenza della Dashboard interna all'applicazione — dove l'utente può alt
 - **Stabilità e Serenità sul Launcher**: Il widget sulla schermata Home dello smartphone ha lo scopo primario di trasmettere serenità e immediatezza cognitiva. Mostrare una cifra che subisce sbalzi improvvisi ed estremi da un mese all'altro (ad esempio da 400 € a 1.200 € per via di una polizza semestrale o del bollo auto concentrati in un dato mese) disorienterebbe l'utente sul launcher del telefono.
 - **Invarianza dello Snapshot Finanziario**: La metrica *Al Netto per te* (`Safe to Spend`) e l'indicatore di impegno del reddito (`SafeToSpendStatus`) sincronizzati in `HomeWidgetSnapshot` riflettono rigorosamente il tenore di spesa fisso normalizzato ($\text{totalMonthly} = \sum \text{monthlyEquivalent}$), garantendo coerenza, prevedibilità e stabilità visiva continua.
 
+---
+
+## 10. Gestione Spese e Utenze a Importo Flottante (Floating / Variable Bills)
+
+Le utenze domestiche (luce, gas, acqua, telefonia a consumo) presentano importi che variano a ogni ciclo di fatturazione, ma condividono una cadenza temporale periodica prevedibile (mensile, bimestrale, trimestrale).
+
+Per conciliare la pianificazione previsionale con il tracciamento puntuale del conto corrente, AlNetto adotta un **modello a doppio ruolo** all'interno dell'entità `Expense`:
+
+### 10.1 Struttura e Invarianti di Dominio
+- **`isVariableAmount: bool`** (default: `false`): Flag di dominio che contrassegna l'utenza o spesa come avente importi variabili/flottanti.
+- **`amount: Money` (Stima media di riferimento)**: Rappresenta la baseline previsionale stimata dell'addebito. Viene utilizzata per calcolare il `monthlyEquivalent` sia in vista Spalmato che nella pianificazione del budget annuale.
+- **`lastBilledAmount: Money?` (Ultima bolletta registrata)**: L'importo monetario effettivo dell'ultima bolletta ricevuta e pagata/in scadenza. Deve condividere la medesima `Currency` dell'entità e non può essere negativo (`ArgumentError`).
+- **`lastBilledDate: DateTime?` (Data di riferimento bolletta)**: Normalizzata a sola data (`CalendarUtils.dateOnly`), indica la data di emissione o addebito della bolletta registrata.
+
+### 10.2 Regole di Calcolo tra Competenza e Flusso di Cassa
+1. **Accrual / Spalmato (`monthlyEquivalent`)**:
+   Rimane ancorato deterministicamente alla stima media `amount`. In questo modo, l'indicatore *Al Netto per te* e il margine di spesa non subiscono distorsioni o picchi artificiali tra un mese di conguaglio e uno ordinario.
+2. **Cashflow / Cassa (`cashOutflowInMonth` & `cashDebitedInMonth`)**:
+   Il domain aggregate verifica se per il mese/anno analizzato è stata registrata una bolletta effettiva tramite `hasBillForMonth(year, month)`.
+   - Se `true`: il flusso di cassa reale adotta `lastBilledAmount!`.
+   - Se `false`: il flusso di cassa adotta la stima media `amount` come fallback prudenziale.
+3. **Persistenza, Backup e Sincronizzazione Cloud**:
+   La triade `(isVariableAmount, lastBilledAmount, lastBilledDate)` è integrata in Drift SQLite schema v6, codificata nel backup JSON con retrocompatibilità per vecchi snapshot, e sincronizzata in Firestore su `FirestoreExpenseMapper`.
+
+
 
 
 

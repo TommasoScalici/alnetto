@@ -105,9 +105,27 @@ void main() {
         expect(kFixtureExpenseExpiredService.isActiveAt(kFixtureReferenceDate), isFalse);
       });
 
+      test('kFixtureExpenseElectricityVariable reflects floating bill properties', () {
+        expect(kFixtureExpenseElectricityVariable.isVariableAmount, isTrue);
+        expect(
+          kFixtureExpenseElectricityVariable.lastBilledAmount,
+          equals(const Money.fromCents(11250)),
+        );
+        expect(kFixtureExpenseElectricityVariable.hasBillForMonth(2026, 11), isTrue);
+        expect(
+          kFixtureExpenseElectricityVariable.cashOutflowInMonth(2026, 11),
+          equals(const Money.fromCents(11250)),
+        );
+        // Non-billed month falls back to estimated amount (85.00 EUR)
+        expect(
+          kFixtureExpenseElectricityVariable.cashOutflowInMonth(2026, 12),
+          equals(const Money.fromCents(8500)),
+        );
+      });
+
       test('kFixtureActiveExpenses and kFixtureAllExpenses are unmodifiable', () {
         expect(kFixtureActiveExpenses.length, equals(6));
-        expect(kFixtureAllExpenses.length, equals(8));
+        expect(kFixtureAllExpenses.length, equals(9));
 
         expect(
           () => kFixtureActiveExpenses.add(kFixtureExpensePausedSpotify),

@@ -8,8 +8,10 @@ import 'package:alnetto/features/expenses/application/expense_form_state.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/cadence_day_strip.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/duration_plan_section.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/expense_form_card.dart';
+import 'package:alnetto/features/expenses/presentation/widgets/expense_notes_card.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/expense_reminder_card.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/expense_title_category_card.dart';
+import 'package:alnetto/features/expenses/presentation/widgets/expense_variable_amount_card.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/hero_amount_field.dart';
 import 'package:alnetto/features/settings/presentation/widgets/category_editor_dialog.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
@@ -143,6 +145,7 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
                   HeroAmountField(
                     controller: _amountController,
                     currency: formState.currency,
+                    label: formState.isVariableAmount ? l10n.expenseFormAmountEstimateLabel : null,
                     onChanged: (val) => _onAmountChanged(val, notifier),
                     onPresetSelected: (val) {
                       _amountController.text = val;
@@ -168,6 +171,11 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
                     onPrimaryCategoryChanged: notifier.setPrimaryCategory,
                     onSecondaryCategoryToggled: notifier.toggleSecondaryCategory,
                     onAddSecondaryTagPressed: () => _openNewCategoryDialog(context, notifier),
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  ExpenseVariableAmountCard(
+                    isVariableAmount: formState.isVariableAmount,
+                    onVariableAmountToggled: (val) => notifier.setVariableAmount(isVariable: val),
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   ExpenseFormCard(
@@ -198,19 +206,7 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.lg),
-                  ExpenseFormCard(
-                    child: TextFormField(
-                      key: const Key('expense_form_notes_text_field'),
-                      controller: _notesController,
-                      maxLines: 2,
-                      decoration: InputDecoration(
-                        labelText: l10n.expenseFormNotesLabel,
-                        hintText: l10n.expenseFormNotesHint,
-                        border: const OutlineInputBorder(),
-                      ),
-                      onChanged: notifier.setNotes,
-                    ),
-                  ),
+                  ExpenseNotesCard(controller: _notesController, onChanged: notifier.setNotes),
                   const SizedBox(height: AppSpacing.lg),
                   ExpenseReminderCard(
                     reminderEnabled: formState.reminderEnabled,

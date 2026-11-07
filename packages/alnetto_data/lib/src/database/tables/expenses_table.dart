@@ -79,6 +79,22 @@ class Expenses extends Table {
       .named('reminder_enabled')
       .customConstraint('NOT NULL DEFAULT 1 CHECK(reminder_enabled IN (0, 1))')();
 
+  /// Boolean flag: 0 (fixed amount) or 1 (floating/variable bill).
+  IntColumn get isVariableAmount => integer()
+      .named('is_variable_amount')
+      .customConstraint('NOT NULL DEFAULT 0 CHECK(is_variable_amount IN (0, 1))')();
+
+  /// Optional amount of the last received bill in integer minor units (cents).
+  IntColumn get lastBilledAmountMinorUnits => integer()
+      .named('last_billed_amount_minor_units')
+      .nullable()
+      .customConstraint(
+        'CHECK(last_billed_amount_minor_units IS NULL OR last_billed_amount_minor_units >= 0)',
+      )();
+
+  /// Optional calendar date of the last received bill in ISO-8601 format (YYYY-MM-DD).
+  TextColumn get lastBilledDate => text().named('last_billed_date').nullable()();
+
   /// Optional free-text user notes or contract details.
   TextColumn get notes => text().nullable()();
 

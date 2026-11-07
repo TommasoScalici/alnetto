@@ -1100,13 +1100,37 @@
   "@expenseDetailTotalContractAmountLabel": {
     "description": "Label for total financial commitment across all installments"
   },
+  "expenseDetailUpdateBillAction": "Update latest bill",
+  "@expenseDetailUpdateBillAction": {
+    "description": "Button to record the latest received bill for a variable recurring expense"
+  },
   "expenseDetailValidityPeriodLabel": "Contract validity period",
   "@expenseDetailValidityPeriodLabel": {
     "description": "Label for the date span between contract start and end"
   },
+  "expenseDetailVariableBillSubtitle": "Monthly budget uses the average estimate, while cashflow reflects the actual bill.",
+  "@expenseDetailVariableBillSubtitle": {
+    "description": "Explanation of budget estimate vs actual bill cashflow in expense details"
+  },
+  "expenseDetailVariableBillTitle": "Variable amount expense",
+  "@expenseDetailVariableBillTitle": {
+    "description": "Title of the card managing floating or variable utility bills in expense detail"
+  },
+  "expenseDetailVariableLastBillLabel": "Latest recorded bill",
+  "@expenseDetailVariableLastBillLabel": {
+    "description": "Label for amount and date of the latest recorded bill"
+  },
+  "expenseDetailVariableNoBillLabel": "No bill recorded for this period",
+  "@expenseDetailVariableNoBillLabel": {
+    "description": "Text displayed when no recent bill has been recorded for a variable expense"
+  },
   "expenseFormAddSecondaryTagAction": "New tag",
   "@expenseFormAddSecondaryTagAction": {
     "description": "Action button to quickly create a new tag or secondary category in the expense form"
+  },
+  "expenseFormAmountEstimateLabel": "Reference average estimate",
+  "@expenseFormAmountEstimateLabel": {
+    "description": "Label of the amount field when the expense or utility is marked as variable"
   },
   "expenseFormAmountHint": "€0.00",
   "@expenseFormAmountHint": {
@@ -1334,6 +1358,14 @@
   "@expenseFormUpdatedToast": {
     "description": "Confirmation message shown in SnackBar after editing an expense"
   },
+  "expenseFormVariableAmountHint": "The entered amount serves as a budget average. You can update actual bills to track real cashflow.",
+  "@expenseFormVariableAmountHint": {
+    "description": "Informational hint under the variable amount toggle in the expense form"
+  },
+  "expenseFormVariableAmountLabel": "Variable amount or floating bill",
+  "@expenseFormVariableAmountLabel": {
+    "description": "Label of the switch option indicating whether an expense or bill has variable amounts"
+  },
   "expenseFormYearsPlural": "{count, plural, =1{1 year} other{{count} years}}",
   "@expenseFormYearsPlural": {
     "description": "ICU plural for count of years",
@@ -1343,6 +1375,20 @@
         "example": "5"
       }
     }
+  },
+  "expenseTileLastBilledBadge": "Last: {amount}",
+  "@expenseTileLastBilledBadge": {
+    "description": "Informational badge in expense tile showing the amount of the latest recorded bill",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "€94.50"
+      }
+    }
+  },
+  "expenseTileVariableBadge": "Variable",
+  "@expenseTileVariableBadge": {
+    "description": "Informational badge highlighting a variable amount expense in the expenses list"
   },
   "expensesCountBadge": "{count, plural, =0{No expenses} =1{1 expense} other{{count} expenses}}",
   "@expensesCountBadge": {
@@ -1997,6 +2043,30 @@
   "profileTopBarThemeTooltip": "Toggle theme (Light/Dark)",
   "@profileTopBarThemeTooltip": {
     "description": "Tooltip per l'icona del tema nell'App Bar"
+  },
+  "quickUpdateBillAmountLabel": "Actual bill amount",
+  "@quickUpdateBillAmountLabel": {
+    "description": "Label for the actual bill amount input field in the quick update sheet"
+  },
+  "quickUpdateBillDateLabel": "Billing or debit date",
+  "@quickUpdateBillDateLabel": {
+    "description": "Label for the date picker in the quick update bill bottom sheet"
+  },
+  "quickUpdateBillSaveAction": "Save bill",
+  "@quickUpdateBillSaveAction": {
+    "description": "Confirmation button in the quick update bill bottom sheet"
+  },
+  "quickUpdateBillSavedToast": "Bill recorded successfully",
+  "@quickUpdateBillSavedToast": {
+    "description": "Toast message displayed after recording the latest bill"
+  },
+  "quickUpdateBillSubtitle": "Enter the actual bill amount to update cashflow for the corresponding month.",
+  "@quickUpdateBillSubtitle": {
+    "description": "Explanatory description in the modal bottom sheet for updating bills"
+  },
+  "quickUpdateBillTitle": "Record received bill",
+  "@quickUpdateBillTitle": {
+    "description": "Title of the modal bottom sheet for recording an actual bill"
   },
   "settingsAccountGoogleSyncTooltip": "Cloud synchronization will be available in upcoming updates.",
   "@settingsAccountGoogleSyncTooltip": {

@@ -1,11 +1,11 @@
 import 'package:alnetto_design_system/src/formatters/currency_formatter.dart';
-import 'package:alnetto_design_system/src/theme/app_category_visuals.dart';
 import 'package:alnetto_design_system/src/theme/app_theme_extensions.dart';
 import 'package:alnetto_design_system/src/tokens/app_opacity.dart';
 import 'package:alnetto_design_system/src/tokens/app_radii.dart';
 import 'package:alnetto_design_system/src/tokens/app_spacing.dart';
 import 'package:alnetto_design_system/src/tokens/app_typography.dart';
 import 'package:alnetto_design_system/src/widgets/an_amount_text.dart';
+import 'package:alnetto_design_system/src/widgets/expense_tile_installment_section.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter/material.dart';
 
@@ -19,6 +19,8 @@ class AnExpenseTile extends StatelessWidget {
     this.categoryIconKey,
     this.categoryColorKey,
     this.secondaryCategoryLabels = const <String>[],
+    this.variableAmountLabel,
+    this.lastBilledLabel,
     this.periodSuffix,
     this.installmentStatusText,
     this.installmentTrailingText,
@@ -42,6 +44,12 @@ class AnExpenseTile extends StatelessWidget {
 
   /// Optional localized labels for atomic secondary category tags (e.g. `['Mutuo']`).
   final List<String> secondaryCategoryLabels;
+
+  /// Optional localized label for variable amount badge (e.g. 'Variabile' / 'Flottante').
+  final String? variableAmountLabel;
+
+  /// Optional localized description of last received bill (e.g. 'Ultima bolletta: € 115,00').
+  final String? lastBilledLabel;
 
   /// Periodicity suffix for the amount (e.g. '/ mese').
   final String? periodSuffix;
@@ -77,10 +85,13 @@ class AnExpenseTile extends StatelessWidget {
     final tagsSuffix = secondaryCategoryLabels.isEmpty
         ? ''
         : ', ${secondaryCategoryLabels.join(', ')}';
+    final variableSuffix = expense.isVariableAmount && variableAmountLabel != null
+        ? ', $variableAmountLabel'
+        : '';
 
     final effectiveSemantics =
         semanticsLabel ??
-        '${expense.title}, $subtitleText$tagsSuffix, '
+        '${expense.title}, $subtitleText$tagsSuffix$variableSuffix, '
             '${CurrencyFormatter.formatSemantics(expense.amount, unitSuffix: periodSuffix)}'
             '${expense.isPaused ? ', in pausa' : ''}'
             '${installmentStatusText != null ? ', $installmentStatusText' : ''}';
@@ -139,12 +150,34 @@ class AnExpenseTile extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    if (secondaryCategoryLabels.isNotEmpty) ...[
+                    if (secondaryCategoryLabels.isNotEmpty ||
+                        (expense.isVariableAmount && variableAmountLabel != null)) ...[
                       AppSpacing.gapVXs,
                       Wrap(
                         spacing: AppSpacing.xs,
                         runSpacing: AppSpacing.xs,
                         children: [
+                          if (expense.isVariableAmount && variableAmountLabel != null)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.sm,
+                                vertical: AppSpacing.xxs,
+                              ),
+                              decoration: BoxDecoration(
+                                color: c.secondaryContainer,
+                                borderRadius: AppRadii.brSm,
+                                border: Border.all(
+                                  color: c.secondary.withValues(alpha: AppOpacity.cardBorder),
+                                ),
+                              ),
+                              child: Text(
+                                lastBilledLabel ?? variableAmountLabel!,
+                                style: context.text.labelSmall?.copyWith(
+                                  color: c.onSecondaryContainer,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
                           for (final label in secondaryCategoryLabels)
                             Container(
                               padding: const EdgeInsets.symmetric(
@@ -173,7 +206,7 @@ class AnExpenseTile extends StatelessWidget {
           ),
           if (_hasInstallmentSection) ...[
             AppSpacing.gapVMd,
-            _InstallmentSection(
+            ExpenseTileInstallmentSection(
               colors: colors,
               progress: installmentProgress,
               statusText: installmentStatusText,
@@ -199,52 +232,4 @@ class AnExpenseTile extends StatelessWidget {
       ),
     );
   }
-}
-
-class _InstallmentSection extends StatelessWidget {
-  const new({required this.colors, this.progress, this.statusText, this.trailingText});
-  final CategoryColorPair colors;
-  final double? progress;
-  final String? statusText;
-  final String? trailingText;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      if (progress != null) ...[
-        ClipRRect(
-          borderRadius: AppRadii.brFull,
-          child: LinearProgressIndicator(
-            value: progress!.clamp(0, 1),
-            minHeight: AppSpacing.progressThin,
-            backgroundColor: context.colors.surfaceContainerHighest,
-            valueColor: AlwaysStoppedAnimation<Color>(colors.foreground),
-          ),
-        ),
-        AppSpacing.gapVXs,
-      ],
-      Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          if (statusText != null)
-            Expanded(
-              child: Text(
-                statusText!,
-                style: context.text.labelSmall?.copyWith(color: context.colors.onSurfaceVariant),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            )
-          else
-            const SizedBox.shrink(),
-          if (trailingText != null)
-            Text(
-              trailingText!,
-              style: context.text.labelSmall?.tabular.copyWith(fontWeight: FontWeight.w600),
-            ),
-        ],
-      ),
-    ],
-  );
 }

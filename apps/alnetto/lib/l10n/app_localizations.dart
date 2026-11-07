@@ -1389,17 +1389,53 @@ abstract class AppLocalizations {
   /// **'Totale impegno contrattuale'**
   String get expenseDetailTotalContractAmountLabel;
 
+  /// Pulsante per registrare l'ultima bolletta ricevuta per una spesa a importo variabile
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiorna ultima bolletta'**
+  String get expenseDetailUpdateBillAction;
+
   /// Etichetta per l'intervallo temporale tra data inizio e data fine della spesa
   ///
   /// In it, this message translates to:
   /// **'Periodo di validità contrattuale'**
   String get expenseDetailValidityPeriodLabel;
 
+  /// Spiegazione della differenza tra stima di budget e bolletta effettiva nella scheda di dettaglio
+  ///
+  /// In it, this message translates to:
+  /// **'Il budget mensile adotta la stima media, mentre il flusso di cassa contabilizza la bolletta effettiva.'**
+  String get expenseDetailVariableBillSubtitle;
+
+  /// Titolo della sezione dedicata alla gestione delle bollette a importo flottante
+  ///
+  /// In it, this message translates to:
+  /// **'Spesa a importo variabile'**
+  String get expenseDetailVariableBillTitle;
+
+  /// Etichetta per l'importo e la data dell'ultima bolletta registrata
+  ///
+  /// In it, this message translates to:
+  /// **'Ultima bolletta registrata'**
+  String get expenseDetailVariableLastBillLabel;
+
+  /// Testo mostrato quando non è ancora stata registrata alcuna bolletta recente per la spesa variabile
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna bolletta registrata per questo periodo'**
+  String get expenseDetailVariableNoBillLabel;
+
   /// Pulsante per creare al volo un nuovo tag o categoria secondaria nel form spesa
   ///
   /// In it, this message translates to:
   /// **'Nuovo tag'**
   String get expenseFormAddSecondaryTagAction;
+
+  /// Etichetta del campo importo quando la spesa o utenza è contrassegnata come variabile
+  ///
+  /// In it, this message translates to:
+  /// **'Stima media di riferimento'**
+  String get expenseFormAmountEstimateLabel;
 
   /// Testo di esempio nel campo di input importo della spesa
   ///
@@ -1731,11 +1767,35 @@ abstract class AppLocalizations {
   /// **'Spesa aggiornata con successo'**
   String get expenseFormUpdatedToast;
 
+  /// Testo informativo sotto l'opzione spesa o utenza variabile nel form di inserimento
+  ///
+  /// In it, this message translates to:
+  /// **'L\'importo inserito è la media per il budget mensile. Potrai aggiornare le bollette effettive per tracciare il cashflow reale.'**
+  String get expenseFormVariableAmountHint;
+
+  /// Etichetta dell'opzione switch per indicare se una spesa o bolletta ha importi variabili
+  ///
+  /// In it, this message translates to:
+  /// **'Spesa o utenza a importo variabile'**
+  String get expenseFormVariableAmountLabel;
+
   /// Numero di anni in formato plurale ICU
   ///
   /// In it, this message translates to:
   /// **'{count, plural, =1{1 anno} other{{count} anni}}'**
   String expenseFormYearsPlural(int count);
+
+  /// Badge informativo nella card spesa che mostra l'importo dell'ultima bolletta registrata
+  ///
+  /// In it, this message translates to:
+  /// **'Ultima: {amount}'**
+  String expenseTileLastBilledBadge(String amount);
+
+  /// Badge informativo che evidenzia una spesa o utenza a importo variabile nella lista spese
+  ///
+  /// In it, this message translates to:
+  /// **'Variabile'**
+  String get expenseTileVariableBadge;
 
   /// Badge conteggio spese filtrate con supporto plurale ICU
   ///
@@ -2504,6 +2564,42 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Cambia tema (Chiaro/Scuro)'**
   String get profileTopBarThemeTooltip;
+
+  /// Etichetta del campo di input dell'importo effettivo nel foglio di registrazione bolletta
+  ///
+  /// In it, this message translates to:
+  /// **'Importo effettivo bolletta'**
+  String get quickUpdateBillAmountLabel;
+
+  /// Etichetta del selettore data nel foglio di registrazione rapida bolletta
+  ///
+  /// In it, this message translates to:
+  /// **'Data di emissione o addebito'**
+  String get quickUpdateBillDateLabel;
+
+  /// Pulsante di conferma nel foglio di aggiornamento rapido dell'ultima bolletta
+  ///
+  /// In it, this message translates to:
+  /// **'Salva bolletta'**
+  String get quickUpdateBillSaveAction;
+
+  /// Messaggio toast di conferma dopo la registrazione dell'ultima bolletta
+  ///
+  /// In it, this message translates to:
+  /// **'Bolletta registrata con successo'**
+  String get quickUpdateBillSavedToast;
+
+  /// Descrizione esplicativa nel foglio modale di aggiornamento bolletta
+  ///
+  /// In it, this message translates to:
+  /// **'Inserisci l\'importo effettivo della bolletta per aggiornare il flusso di cassa del mese corrispondente.'**
+  String get quickUpdateBillSubtitle;
+
+  /// Titolo del foglio modale per registrare una bolletta effettiva
+  ///
+  /// In it, this message translates to:
+  /// **'Registra bolletta ricevuta'**
+  String get quickUpdateBillTitle;
 
   /// Messaggio informativo sul pulsante di sincronizzazione Google in arrivo
   ///

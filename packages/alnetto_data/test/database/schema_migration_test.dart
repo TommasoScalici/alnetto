@@ -121,12 +121,28 @@ void main() {
       await db.close();
     });
 
-    test('AppDatabase matches dumped schema v5 and satisfies PRAGMA integrity_check', () async {
+    test('migration from v5 to v6 adds is_variable_amount, last_billed_amount_minor_units, and last_billed_date to expenses', () async {
+      final connection = await verifier.startAt(5);
+      final db = AppDatabase(connection);
+
+      await verifier.migrateAndValidate(db, 6);
+
+      final expenseColumns = await db.customSelect('PRAGMA table_info(expenses);').get();
+      final expenseColNames = expenseColumns.map((r) => r.data['name'] as String).toSet();
+      expect(
+        expenseColNames,
+        containsAll(['is_variable_amount', 'last_billed_amount_minor_units', 'last_billed_date']),
+      );
+
+      await db.close();
+    });
+
+    test('AppDatabase matches dumped schema v6 and satisfies PRAGMA integrity_check', () async {
       final db = AppDatabase(NativeDatabase.memory());
       addTearDown(db.close);
 
-      // Verify that code-defined AppDatabase creates exact schema matching v5 snapshot
-      await verifier.migrateAndValidate(db, 5);
+      // Verify that code-defined AppDatabase creates exact schema matching v6 snapshot
+      await verifier.migrateAndValidate(db, 6);
 
       // Verify PRAGMA foreign_keys = ON
       final fkPragma = await db.customSelect('PRAGMA foreign_keys;').getSingle();
@@ -143,7 +159,7 @@ void main() {
     });
 
     test('GeneratedHelper reports valid schema versions', () {
-      expect(GeneratedHelper.versions, equals([1, 2, 3, 4, 5]));
+      expect(GeneratedHelper.versions, equals([1, 2, 3, 4, 5, 6]));
     });
   });
 }

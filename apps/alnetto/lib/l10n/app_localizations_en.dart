@@ -803,10 +803,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expenseDetailTotalContractAmountLabel => 'Total contract commitment';
 
   @override
+  String get expenseDetailUpdateBillAction => 'Update latest bill';
+
+  @override
   String get expenseDetailValidityPeriodLabel => 'Contract validity period';
 
   @override
+  String get expenseDetailVariableBillSubtitle =>
+      'Monthly budget uses the average estimate, while cashflow reflects the actual bill.';
+
+  @override
+  String get expenseDetailVariableBillTitle => 'Variable amount expense';
+
+  @override
+  String get expenseDetailVariableLastBillLabel => 'Latest recorded bill';
+
+  @override
+  String get expenseDetailVariableNoBillLabel => 'No bill recorded for this period';
+
+  @override
   String get expenseFormAddSecondaryTagAction => 'New tag';
+
+  @override
+  String get expenseFormAmountEstimateLabel => 'Reference average estimate';
 
   @override
   String get expenseFormAmountHint => '€0.00';
@@ -984,6 +1003,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expenseFormUpdatedToast => 'Expense updated successfully';
 
   @override
+  String get expenseFormVariableAmountHint =>
+      'The entered amount serves as a budget average. You can update actual bills to track real cashflow.';
+
+  @override
+  String get expenseFormVariableAmountLabel => 'Variable amount or floating bill';
+
+  @override
   String expenseFormYearsPlural(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -993,6 +1019,14 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String expenseTileLastBilledBadge(String amount) {
+    return 'Last: $amount';
+  }
+
+  @override
+  String get expenseTileVariableBadge => 'Variable';
 
   @override
   String expensesCountBadge(int count) {
@@ -1475,6 +1509,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileTopBarThemeTooltip => 'Toggle theme (Light/Dark)';
+
+  @override
+  String get quickUpdateBillAmountLabel => 'Actual bill amount';
+
+  @override
+  String get quickUpdateBillDateLabel => 'Billing or debit date';
+
+  @override
+  String get quickUpdateBillSaveAction => 'Save bill';
+
+  @override
+  String get quickUpdateBillSavedToast => 'Bill recorded successfully';
+
+  @override
+  String get quickUpdateBillSubtitle =>
+      'Enter the actual bill amount to update cashflow for the corresponding month.';
+
+  @override
+  String get quickUpdateBillTitle => 'Record received bill';
 
   @override
   String get settingsAccountGoogleSyncTooltip =>

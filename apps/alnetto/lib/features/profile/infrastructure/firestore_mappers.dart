@@ -26,6 +26,11 @@ abstract final class FirestoreExpenseMapper {
       'end_date': expense.endDate != null ? _toDateString(expense.endDate!) : null,
       'is_paused': expense.isPaused,
       'reminder_enabled': expense.reminderEnabled,
+      'is_variable_amount': expense.isVariableAmount,
+      'last_billed_amount_minor_units': expense.lastBilledAmount?.minorUnits,
+      'last_billed_date': expense.lastBilledDate != null
+          ? _toDateString(expense.lastBilledDate!)
+          : null,
       'notes': expense.notes,
       'created_at': nowIso,
       'updated_at': nowIso,
@@ -49,6 +54,15 @@ abstract final class FirestoreExpenseMapper {
     final rawEndDate = data['end_date'] as String?;
     final endDate = rawEndDate != null ? DateTime.parse('${rawEndDate}T00:00:00.000Z') : null;
 
+    final rawLastBilledAmount = data['last_billed_amount_minor_units'] as int?;
+    final lastBilledAmount = rawLastBilledAmount != null
+        ? Money.fromCents(rawLastBilledAmount, currency)
+        : null;
+    final rawLastBilledDate = data['last_billed_date'] as String?;
+    final lastBilledDate = rawLastBilledDate != null
+        ? DateTime.parse('${rawLastBilledDate}T00:00:00.000Z')
+        : null;
+
     return Expense(
       id: ExpenseId(data['id'] as String),
       title: data['title'] as String? ?? 'Spesa',
@@ -59,6 +73,9 @@ abstract final class FirestoreExpenseMapper {
       endDate: endDate,
       isPaused: data['is_paused'] as bool? ?? false,
       reminderEnabled: data['reminder_enabled'] as bool? ?? true,
+      isVariableAmount: data['is_variable_amount'] as bool? ?? false,
+      lastBilledAmount: lastBilledAmount,
+      lastBilledDate: lastBilledDate,
       notes: data['notes'] as String?,
     );
   }

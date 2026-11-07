@@ -59,6 +59,7 @@ void main() {
         startDate: '2026-01-01',
         isPaused: 0,
         reminderEnabled: 1,
+        isVariableAmount: 0,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-10-15T12:00:00.000Z',
       );
@@ -81,6 +82,7 @@ void main() {
         startDate: '2026-01-01',
         isPaused: 0,
         reminderEnabled: 1,
+        isVariableAmount: 0,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-10-15T12:00:00.000Z',
       );
@@ -112,6 +114,9 @@ void main() {
           endDate: companion.endDate.value,
           isPaused: companion.isPaused.value,
           reminderEnabled: companion.reminderEnabled.value,
+          isVariableAmount: companion.isVariableAmount.value,
+          lastBilledAmountMinorUnits: companion.lastBilledAmountMinorUnits.value,
+          lastBilledDate: companion.lastBilledDate.value,
           notes: companion.notes.value,
           createdAt: companion.createdAt.value,
           updatedAt: companion.updatedAt.value,
@@ -124,6 +129,9 @@ void main() {
 
         expect(restored, equals(fixture));
         expect(restored.isPaused, fixture.isPaused);
+        expect(restored.isVariableAmount, fixture.isVariableAmount);
+        expect(restored.lastBilledAmount, fixture.lastBilledAmount);
+        expect(restored.lastBilledDate, fixture.lastBilledDate);
         expect(
           restored.endDate != null ? DateMapper.toDateString(restored.endDate!) : null,
           fixture.endDate != null ? DateMapper.toDateString(fixture.endDate!) : null,
@@ -149,6 +157,9 @@ void main() {
         endDate: companion.endDate.value,
         isPaused: companion.isPaused.value,
         reminderEnabled: companion.reminderEnabled.value,
+        isVariableAmount: companion.isVariableAmount.value,
+        lastBilledAmountMinorUnits: companion.lastBilledAmountMinorUnits.value,
+        lastBilledDate: companion.lastBilledDate.value,
         notes: companion.notes.value,
         createdAt: companion.createdAt.value,
         updatedAt: companion.updatedAt.value,
@@ -174,6 +185,7 @@ void main() {
         startDate: '2026-01-01',
         isPaused: 0,
         reminderEnabled: 1,
+        isVariableAmount: 0,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-10-15T12:00:00.000Z',
       );
@@ -205,6 +217,7 @@ void main() {
         startDate: '2026-01-01',
         isPaused: 0,
         reminderEnabled: 1,
+        isVariableAmount: 0,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-10-15T12:00:00.000Z',
       );
@@ -226,6 +239,7 @@ void main() {
         startDate: '2026-01-01',
         isPaused: 0,
         reminderEnabled: 1,
+        isVariableAmount: 0,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-10-15T12:00:00.000Z',
       );
@@ -247,6 +261,7 @@ void main() {
         startDate: '2026-01-01',
         isPaused: 0,
         reminderEnabled: 1,
+        isVariableAmount: 0,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-10-15T12:00:00.000Z',
       );
@@ -269,6 +284,7 @@ void main() {
         endDate: '2026-05-01',
         isPaused: 0,
         reminderEnabled: 1,
+        isVariableAmount: 0,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-10-15T12:00:00.000Z',
       );

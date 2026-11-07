@@ -807,10 +807,29 @@ class AppLocalizationsIt extends AppLocalizations {
   String get expenseDetailTotalContractAmountLabel => 'Totale impegno contrattuale';
 
   @override
+  String get expenseDetailUpdateBillAction => 'Aggiorna ultima bolletta';
+
+  @override
   String get expenseDetailValidityPeriodLabel => 'Periodo di validità contrattuale';
 
   @override
+  String get expenseDetailVariableBillSubtitle =>
+      'Il budget mensile adotta la stima media, mentre il flusso di cassa contabilizza la bolletta effettiva.';
+
+  @override
+  String get expenseDetailVariableBillTitle => 'Spesa a importo variabile';
+
+  @override
+  String get expenseDetailVariableLastBillLabel => 'Ultima bolletta registrata';
+
+  @override
+  String get expenseDetailVariableNoBillLabel => 'Nessuna bolletta registrata per questo periodo';
+
+  @override
   String get expenseFormAddSecondaryTagAction => 'Nuovo tag';
+
+  @override
+  String get expenseFormAmountEstimateLabel => 'Stima media di riferimento';
 
   @override
   String get expenseFormAmountHint => '0,00 €';
@@ -989,6 +1008,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get expenseFormUpdatedToast => 'Spesa aggiornata con successo';
 
   @override
+  String get expenseFormVariableAmountHint =>
+      'L\'importo inserito è la media per il budget mensile. Potrai aggiornare le bollette effettive per tracciare il cashflow reale.';
+
+  @override
+  String get expenseFormVariableAmountLabel => 'Spesa o utenza a importo variabile';
+
+  @override
   String expenseFormYearsPlural(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -998,6 +1024,14 @@ class AppLocalizationsIt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String expenseTileLastBilledBadge(String amount) {
+    return 'Ultima: $amount';
+  }
+
+  @override
+  String get expenseTileVariableBadge => 'Variabile';
 
   @override
   String expensesCountBadge(int count) {
@@ -1483,6 +1517,25 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get profileTopBarThemeTooltip => 'Cambia tema (Chiaro/Scuro)';
+
+  @override
+  String get quickUpdateBillAmountLabel => 'Importo effettivo bolletta';
+
+  @override
+  String get quickUpdateBillDateLabel => 'Data di emissione o addebito';
+
+  @override
+  String get quickUpdateBillSaveAction => 'Salva bolletta';
+
+  @override
+  String get quickUpdateBillSavedToast => 'Bolletta registrata con successo';
+
+  @override
+  String get quickUpdateBillSubtitle =>
+      'Inserisci l\'importo effettivo della bolletta per aggiornare il flusso di cassa del mese corrispondente.';
+
+  @override
+  String get quickUpdateBillTitle => 'Registra bolletta ricevuta';
 
   @override
   String get settingsAccountGoogleSyncTooltip =>
