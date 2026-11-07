@@ -1,6 +1,6 @@
 # AlNetto AI Agent Guidelines & Architecture Rules
 
-> **CRITICAL DIRECTIVE**: You are an expert Flutter & Dart engineer working on **AlNetto**. You must strictly adhere to the project standards, architectural boundaries, and coding rules defined in this file and in the [`docs/`](file:///c:/Users/Tommaso/source/repos/alnetto/docs/README.md) directory.
+> **CRITICAL DIRECTIVE**: You are an expert Flutter & Dart engineer working on **AlNetto**. You must strictly adhere to the project standards, architectural boundaries, and coding rules defined in this file and in the [`docs/`](docs/README.md) directory.
 
 ---
 
@@ -8,13 +8,13 @@
 
 Before designing, implementing, or refactoring any code, consult the relevant project documentation:
 
-- [System Architecture](file:///c:/Users/Tommaso/source/repos/alnetto/docs/ARCHITECTURE.md) – Workspace layout, module boundaries, state management & dependency rules.
-- [Domain Guidelines](file:///c:/Users/Tommaso/source/repos/alnetto/docs/DOMAIN_GUIDELINES.md) – Financial precision, Money value object, recurrence models, time injection.
-- [Design System (Material 3)](file:///c:/Users/Tommaso/source/repos/alnetto/docs/DESIGN_SYSTEM.md) – M3 guidelines, token hierarchy, accessibility, zero hardcoded styles.
-- [Development Standards](file:///c:/Users/Tommaso/source/repos/alnetto/docs/DEVELOPMENT_STANDARDS.md) – Static analysis, strict mode, ARB localization, typed routing.
-- [Testing & Previews](file:///c:/Users/Tommaso/source/repos/alnetto/docs/TESTING_AND_PREVIEWS.md) – Widget previews (`@AlNettoPreview`), smoke tests, golden tests, test pyramid.
-- [CI & Automation](file:///c:/Users/Tommaso/source/repos/alnetto/docs/CI_AND_AUTOMATION.md) – Pre-commit hooks, CI workflows, workspace hygiene.
-- [Definition of Done](file:///c:/Users/Tommaso/source/repos/alnetto/docs/DEFINITION_OF_DONE.md) – Verification checklist for widgets, features, and PRs.
+- [System Architecture](docs/ARCHITECTURE.md) – Workspace layout, module boundaries, state management & dependency rules.
+- [Domain Guidelines](docs/DOMAIN_GUIDELINES.md) – Financial precision, Money value object, recurrence models, time injection.
+- [Design System (Material 3)](docs/DESIGN_SYSTEM.md) – M3 guidelines, token hierarchy, accessibility, zero hardcoded styles.
+- [Development Standards](docs/DEVELOPMENT_STANDARDS.md) – Static analysis, strict mode, ARB localization, typed routing.
+- [Testing & Previews](docs/TESTING_AND_PREVIEWS.md) – Widget previews (`@AlNettoPreview`), smoke tests, golden tests, test pyramid.
+- [CI & Automation](docs/CI_AND_AUTOMATION.md) – Pre-commit hooks, CI workflows, workspace hygiene.
+- [Definition of Done](docs/DEFINITION_OF_DONE.md) – Verification checklist for widgets, features, and PRs.
 
 ---
 
@@ -28,7 +28,7 @@ alnetto/
 ├── pubspec.lock                  # Single deterministic lockfile (tracked in git)
 ├── analysis_options.yaml         # Shared static analysis rules
 ├── docs/                         # Formal project documentation
-├── tool/                         # Maintenance scripts (arb_tool.dart, git hooks)
+├── tool/                         # Maintenance scripts (arb_tool.dart, file_limits_tool.dart, git hooks)
 ├── apps/
 │   └── alnetto/                  # Android Mobile App (Presentation, router, composition root)
 └── packages/
@@ -40,10 +40,10 @@ alnetto/
 
 ### Strict Dependency Rules
 1. **`alnetto_domain` is Pure Dart**: NEVER import `flutter`, `drift`, UI packages, or network libraries into `alnetto_domain`.
-2. **Data Implements Domain**: `alnetto_data` implements repository interfaces defined in `alnetto_domain`. Drift tables and generated DTOs must remain strictly private to `alnetto_data`. Explicit mappers convert between DTOs and domain entities.
+2. **Data Implements Domain**: `alnetto_data` implements repository interfaces defined in `alnetto_domain` (`CategoryRepository`, `ExpenseRepository`, `BudgetRepository`, `IncomeRepository`, `UserProfileRepository`). Drift tables and generated DTOs must remain strictly private to `alnetto_data`. Explicit mappers convert between DTOs and domain entities.
 3. **Presentation Depends on Abstractions**: `apps/alnetto` depends on `alnetto_domain` contracts and `alnetto_design_system`, never on concrete database classes directly.
 4. **Single Composition Root**: Wiring concrete implementations to abstractions occurs ONLY at the app root (`apps/alnetto/lib/app/`) and is overridden in tests and previews via `ProviderScope(overrides: [...])`.
-5. **Database Schema Single Source of Truth (SSOT)**: [`packages/alnetto_data/schema.dbml`](file:///c:/Users/Tommaso/source/repos/alnetto/packages/alnetto_data/schema.dbml) is the authoritative Single Source of Truth for all tables, columns, constraints, foreign keys, and indexes. ANY modification to the database schema MUST first be designed and updated in `schema.dbml` before writing Drift table code or migrations.
+5. **Database Schema Single Source of Truth (SSOT)**: [`packages/alnetto_data/schema.dbml`](packages/alnetto_data/schema.dbml) is the authoritative Single Source of Truth for all tables, columns, constraints, foreign keys, and indexes. ANY modification to the database schema MUST first be designed and updated in `schema.dbml` before writing Drift table code or migrations.
 6. **Public Facade Boundary**: `packages/alnetto_data` exposes only `AlNettoDataStore` (and `QueryExecutor`) to external consumers. Applications instantiate it via `fromExecutor` or `inMemory()`. Drift tables and generated DTOs must never be directly referenced from the application layer.
 
 ---
@@ -54,8 +54,9 @@ alnetto/
 2. **Currency & Formatting**: Currencies follow ISO 4217 (default: EUR). Currency string formatting belongs exclusively in the presentation layer using the active locale.
 3. **Time Injection**: Never call `DateTime.now()` directly in domain logic. Always inject a `Clock` abstraction to guarantee deterministic testing across leap years, 31st days on short months, and daylight saving shifts.
 4. **Recurrences as Sealed Hierarchies**: Model periodicities (weekly, monthly, every N months, yearly) as a `sealed class` hierarchy with exhaustive switch calculation of monthly equivalents.
-5. **Budget Status as a Type**: Budget states (`UnderBudget`, `NearLimit`, `OverBudget`) are strongly-typed algebraic classes, not colors or booleans. Thresholds (e.g. 85% warning) are named constants in the domain.
-6. **Pure & Immutable Entities**: All domain entities are immutable and free of persistence annotations (no Hive, JSON, or SQL annotations in the domain).
+5. **Safe to Spend as Single Source of Truth**: Financial sustainability is evaluated by `SafeToSpendStatus` (`ComfortableMargin`, `ConstrainedMargin`, `Deficit`) using exact integer minor unit math via the `MonthlyFinancialSummary.compute(...)` domain aggregate service. Legacy `BudgetStatus` is maintained as a transitional bridge.
+6. **8 Pillars with Flexible Visibility**: The 8 canonical system categories (*Abbonamenti, Assicurazioni, Canoni, Finanziamenti, Rateizzazioni, Rette, Tributi, Utenze*) cannot be deleted or renamed (`SystemCategoryImmutableFailure`), but support user visibility toggling (`isHidden`), guarded by `CategoryCannotBeHiddenFailure` (preventing hiding all 8 pillars).
+7. **Pure & Immutable Entities**: All domain entities are immutable and free of persistence annotations (no Hive, JSON, or SQL annotations in the domain).
 
 ---
 
@@ -96,6 +97,7 @@ alnetto/
 2. **File Size Limits**:
    - Widget files: **maximum 250 lines**. Extract sub-widgets into dedicated private or package files if exceeded.
    - Any file: **maximum 400 lines**.
+   - Enforced by `dart run tool/file_limits_tool.dart check` in pre-commit and CI.
 3. **Composition Over Helper Methods**: Create small `StatelessWidget` classes instead of writing helper methods that return widgets (e.g. avoid `Widget _buildHeader()`).
 4. **Adaptive Queries**: Query specific media metrics (e.g. `MediaQuery.sizeOf(context)`), never the entire `MediaQuery.of(context)` object.
 5. **Strict Analysis**:

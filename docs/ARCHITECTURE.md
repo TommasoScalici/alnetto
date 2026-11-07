@@ -15,7 +15,7 @@ L'architettura del software si fonda su cinque principi operativi:
    - *Liskov Substitution & Interface Segregation*: Interfacce ridotte al minimo indispensabile (`abstract interface class`), introdotte solo dove serve un punto di sostituzione per test o implementazioni multiple.
    - *Dependency Inversion*: Il dominio non conosce né il framework Flutter né il motore di persistenza.
 3. **DRY**: Un solo builder unificato per il tema, un unico Composition Root configurabile, fixture condivise tra test e anteprime visive.
-4. **YAGNI**: Nessuna sincronizzazione cloud, analytics o backend finché non sono espressamente richiesti. Nessuna interfaccia superflua per classi pure prive di I/O.
+4. **YAGNI & Privacy-First**: Nessuna dipendenza, servizio cloud o telemetria esterna viene introdotta senza una reale necessità di prodotto. Funzionalità cloud opzionali (Google SSO, Firestore Cloud Sync, Crashlytics, Analytics) operano con paradigma Local-First, opt-in e segregazione crittografica rigorosa, lasciando il controllo primario dei dati finanziari al database SQLite locale in sandbox.
 5. **KISS**: Privilegiare le soluzioni standard e comprovate della piattaforma rispetto a librerie esterne complesse o esoteriche.
 
 > [!IMPORTANT]
@@ -36,7 +36,7 @@ Il progetto è organizzato come monorepo gestito tramite **Dart Pub Workspace** 
 - **`packages/alnetto_data/`**: Implementazione della persistenza tramite SQLite (`drift`) e preferenze di sistema. Gestisce tabelle, migrazioni di schema, DTO e mapper di conversione da/verso il dominio.
 - **`packages/alnetto_design_system/`**: Libreria visiva Material Design 3. Espone token (colori, spaziature, tipografia, raggi, durate), component theme, widget riutilizzabili e wrapper per le preview.
 - **`packages/alnetto_lints/`**: Plugin dell'analyzer Dart per vietare stili hardcoded e violazioni delle convenzioni di progetto.
-- **`tool/`**: Script Dart di manutenzione (validazione e ordinamento ARB, verifiche pre-commit).
+- **`tool/`**: Script Dart di manutenzione (validazione e ordinamento ARB `tool/arb_tool.dart`, guardrail di conformità sui limiti di riga `tool/file_limits_tool.dart`, gestione What's New `tool/whatsnew_tool.dart`, sincronizzazione store `tool/play_store_tool.dart` e git hook pre-commit).
 - **`.github/workflows/`**: Pipeline di CI (formattazione, analisi statica, localizzazioni, test) e di rilascio verso il Play Store (vedi [CI_AND_AUTOMATION.md](CI_AND_AUTOMATION.md)).
 
 ### 2.2 Direzione delle Dipendenze
@@ -101,23 +101,30 @@ All'interno dell'applicazione (`apps/alnetto/lib/`), il codice è organizzato pe
 ## 6. Persistenza Locale e Dati
 
 - **Motore di Persistenza**: SQLite tramite `drift`.
-- **Query Reattive**: Tutte le collezioni di dati sono esposte come stream reattivi tipizzati. I repository espongono le sole astrazioni del dominio (`CategoryRepository`, `BudgetRepository`, `ExpenseRepository`).
-- **Aggregazioni nel Dominio (Decisione D6)**: La persistenza gestisce la memorizzazione atomica e le query filtrate (start/end date, stati attivi), mentre i calcoli di aggregazione finanziaria (equivalenti mensili, ripartizione per categoria, esposizione per tag) risiedono nelle estensioni pure di `alnetto_domain`. Ciò garantisce che le regole contabili (arrotondamento `halfUp` sui centesimi, gestione spese in pausa, anni bisestili) non vengano duplicate in dialetto SQL, prevenendo divergenze di calcolo.
+- **Query Reattive**: Tutte le collezioni di dati sono esposte come stream reattivi tipizzati. I repository espongono le astrazioni del dominio (`CategoryRepository`, `ExpenseRepository`, `BudgetRepository`, `IncomeRepository`, `UserProfileRepository`).
+- **Aggregazioni nel Dominio (Decisione D6)**: La persistenza gestisce la memorizzazione atomica e le query filtrate (start/end date, stati attivi), mentre i calcoli di aggregazione finanziaria (equivalenti mensili, ripartizione per categoria, esposizione per tag, Safe to Spend via `MonthlyFinancialSummary`) risiedono nelle estensioni e nei servizi puri di `alnetto_domain`. Ciò garantisce che le regole contabili (arrotondamento `halfUp` sui centesimi, gestione spese in pausa, anni bisestili) non vengano duplicate in dialetto SQL, prevenendo divergenze di calcolo.
 - **Facade Pubblica (`AlNettoDataStore`)**: Il pacchetto `alnetto_data` espone una singola facciata pubblica `AlNettoDataStore`, costruibile tramite:
   - `AlNettoDataStore.fromExecutor(QueryExecutor executor)` per la connessione di produzione al file SQLite su disco.
   - `AlNettoDataStore.inMemory()` per test d'integrazione, smoke test e widget preview in totale isolamento.
   La facciata incapsula il database interno `AppDatabase` e ne gestisce il ciclo di vita atomico tramite `close()`. Espone i repository fortemente tipizzati: `categories`, `expenses`, `budgets`, `profiles`, `incomes` e `transferService`.
 - **Composition Root & Privacy dei Dati**: In `apps/alnetto/lib/app/bootstrap.dart`, l'esecutore Drift viene inizializzato tramite `driftDatabase(name: 'alnetto')`, che posiziona il database nella sandbox privata dell'applicazione su Android. Il file manifest disabilita esplicitamente l'Auto Backup di sistema (`android:allowBackup="false"`), garantendo che i dati finanziari in modalità Guest non vengano caricati in chiaro su Google Drive senza il consenso dell'utente. L'iniezione dei repository nell'albero dei widget avviene tramite Riverpod nel `ProviderScope`.
 - **Single Source of Truth dello Schema (`schema.dbml`)**:
-  Il file [`packages/alnetto_data/schema.dbml`](file:///c:/Users/Tommaso/source/repos/alnetto/packages/alnetto_data/schema.dbml) (in formato standard DBML) è la **Single Source of Truth (SSOT)** dell'intero schema relazionale di AlNetto (tabelle, colonne, vincoli, indici, chiavi esterne e regole `ON DELETE`).
+  Il file [`packages/alnetto_data/schema.dbml`](../packages/alnetto_data/schema.dbml) (in formato standard DBML) è la **Single Source of Truth (SSOT)** dell'intero schema relazionale di AlNetto (tabelle, colonne, vincoli, indici, chiavi esterne e regole `ON DELETE`).
   **Regola Tassativa**: Qualsiasi modifica, aggiunta o migrazione dello schema del database DEVE essere prima formalizzata e aggiornata in `schema.dbml` e solo successivamente implementata nelle tabelle Drift o nelle strategie di migrazione.
-- **Migrazioni Testate e Procedura di Evoluzione dello Schema**:
-  Lo schema del database è versionato e protetto da snapshot storici (`packages/alnetto_data/drift_schemas/`). Ogni nuova migrazione deve essere validata da test automatizzati che verificano la trasformazione dei dati tra versioni successive dello schema (`test/database/schema_migration_test.dart`).
+- **Migrazioni Testate ed Evoluzione dello Schema (v1 $\rightarrow$ v5)**:
+  Lo schema del database è versionato e protetto da snapshot storici (`packages/alnetto_data/drift_schemas/`). Ogni nuova migrazione è validata da test automatizzati che verificano la trasformazione dei dati tra versioni successive dello schema (`test/database/schema_migration_test.dart`).
+  
+  Cronologia evolutiva delle versioni di schema:
+  - **v1**: Schema iniziale (`categories`, `expenses`, `budgets`).
+  - **v2**: Aggiunta della tabella `user_profiles` per le impostazioni e lo stipendio base (`monthly_income_cents`).
+  - **v3**: Creazione di indici ottimizzati (`idx_expenses_title`, `idx_expenses_category`) per accelerare le query storiche.
+  - **v4**: Visibilità flessibile dei pilastri con la colonna `is_hidden` (DEFAULT FALSE) su `categories`.
+  - **v5**: Modalità di visualizzazione Dashboard persistita (`dashboard_display_mode` su `user_profiles`) e nuova tabella `monthly_income_overrides` per supportare stipendi variabili mese per mese.
 
   **Procedura operativa per future migrazioni (vN $\rightarrow$ vN+1)**:
-  1. **SSOT Update**: Aggiornare [`schema.dbml`](file:///c:/Users/Tommaso/source/repos/alnetto/packages/alnetto_data/schema.dbml) con le nuove tabelle, colonne, indici o vincoli.
+  1. **SSOT Update**: Aggiornare [`schema.dbml`](../packages/alnetto_data/schema.dbml) con le nuove tabelle, colonne, indici o vincoli.
   2. **Tabelle Drift**: Aggiornare o creare le classi `Table` corrispondenti in `packages/alnetto_data/lib/src/database/tables/`.
-  3. **Incremento Versione**: Incrementare `schemaVersion` in [`AppDatabase`](file:///c:/Users/Tommaso/source/repos/alnetto/packages/alnetto_data/lib/src/database/app_database.dart).
+  3. **Incremento Versione**: Incrementare `schemaVersion` in [`AppDatabase`](../packages/alnetto_data/lib/src/database/app_database.dart).
   4. **Snapshot dello Schema**: Eseguire il dump della nuova versione:
      ```bash
      dart run drift_dev schema dump lib/src/database/app_database.dart drift_schemas/drift_schema_v<N+1>.json
@@ -131,21 +138,27 @@ All'interno dell'applicazione (`apps/alnetto/lib/`), il codice è organizzato pe
      ```bash
      dart run drift_dev schema generate drift_schemas/ test/generated_migrations/
      ```
-  7. **Test di Validazione & Integrità Dati**: Aggiungere i test in [`schema_migration_test.dart`](file:///c:/Users/Tommaso/source/repos/alnetto/packages/alnetto_data/test/database/schema_migration_test.dart) verificando sia la corrispondenza dello schema (`verifier.migrateAndValidate(db, N+1)`) sia l'integrità dei dati pre-esistenti (`testWithDataIntegrity`).
+  7. **Test di Validazione & Integrità Dati**: Aggiungere i test in [`schema_migration_test.dart`](../packages/alnetto_data/test/database/schema_migration_test.dart) verificando sia la corrispondenza dello schema (`verifier.migrateAndValidate(db, N+1)`) sia l'integrità dei dati pre-esistenti (`testWithDataIntegrity`).
 - **Rappresentazione Temporale e Numerica**:
-  - I valori monetari sono persistiti come numeri interi rappresentanti centesimi.
+  - I valori monetari sono persistiti categoricamente come numeri interi rappresentanti centesimi (`cents`). Vietato l'uso di `double`.
   - Le date e i timestamp sono memorizzati in formato ISO-8601 o epoch UTC, con fuso orario chiaramente definito.
 - **Preferenze Applicative Semplici**: Gestite tramite archiviazione asincrona delle preferenze di sistema, con chiavi definite come costanti o enum strongly-typed (nessuna stringa letterale dispersa nel codice).
-- **Backup Manuale Privacy-First**: L'app offre funzionalità di esportazione e importazione completa dell'archivio in formati standard aperti (JSON/CSV) senza alcuna trasmissione a server remoti.
+- **Backup Manuale Privacy-First e Cloud Sync Parity**:
+  - **Backup JSON v2**: L'archivio di backup include la serializzazione completa di profili utente (`UserProfileBackupDto`), stipendio base, modalità display preferita, override mensili (`MonthlyIncomeOverrideBackupDto`), categorie primarie e secondarie (con stato `isHidden`), spese ricorrenti e budget legacy. La struttura garantisce retrocompatibilità con i file di backup v1 (dove profilo e override sono opzionali con fallback deterministico).
+  - **Cloud Sync Parity (Firestore)**: La sincronizzazione remota per utenti autenticati riflette specularmente tutte le entità locali: collezioni per profili utente, categorie (con sincronizzazione bidirezionale di `is_hidden`) e sub-collezione `income_overrides` per documento utente con risoluzione dei conflitti basata su timestamp di aggiornamento.
 
-### 6.1 Tassonomia a 8 Pilastri e Immutabilità di Sistema
+### 6.1 Tassonomia a 8 Pilastri e Visibilità Flessibile
 
 L'architettura distingue categoricamente le **Categorie Primarie** (i pilastri di sistema) dai **Tag Secondari**:
 - **8 Pilastri di Sistema**: Rappresentano la natura contrattuale del flusso finanziario (*Abbonamenti, Assicurazioni, Canoni, Finanziamenti, Rateizzazioni, Rette, Tributi, Utenze*). Sono costanti canoniche del dominio, memorizzate e visualizzate in rigoroso **ordine alfabetico**.
-- **Immutabilità Garantita a Doppio Livello**:
+- **Immutabilità Strutturale Garantita a Doppio Livello**:
   1. *Livello UI*: Le categorie primarie espongono badge informativo e sottotitolo esplicativo; i controlli di modifica ed eliminazione sono inibiti.
-  2. *Livello Repository/Dominio*: Qualsiasi tentativo programmatico di eliminare o alterare un pilastro di sistema solleva un `SystemCategoryImmutableFailure`.
-- **Seeding e Migrazione Idempotente**: `ensureDefaultCategoriesSeeded` verifica la presenza di ciascuno degli 8 pilastri all'avvio, garantendo che sia le nuove installazioni sia gli upgrade da versioni precedenti abbiano sempre disponibili tutti gli 8 pilastri senza alterare i dati o i tag preesistenti.
+  2. *Livello Repository/Dominio*: Qualsiasi tentativo programmatico di eliminare o alterare nome o natura di un pilastro di sistema solleva un `SystemCategoryImmutableFailure`.
+- **Visibilità Flessibile dei Pilastri (`isHidden`)**:
+  - Gli utenti possono nascondere uno o più pilastri non pertinenti alla propria gestione (es. chi non ha *Rateizzazioni* o *Rette*) tramite le azioni `hideCategory` e `unhideCategory`.
+  - **Regola di Integrità Minima**: È vietato nascondere tutti gli 8 pilastri contemporaneamente; il sistema solleva `CategoryCannotBeHiddenFailure` se l'utente tenta di nascondere l'ultimo pilastro attivo rimasto.
+  - I pilastri nascosti sono automaticamente esclusi dai selettori del form di spesa e dai motori di categorizzazione/autofill (`includeHidden: false`), rimanendo visibili nella schermata di gestione categorie per eventuale ripristino.
+- **Seeding e Migrazione Idempotente**: `ensureDefaultCategoriesSeeded` verifica la presenza di ciascuno degli 8 pilastri all'avvio, garantendo che sia le nuove installazioni sia gli upgrade da versioni precedenti abbiano sempre disponibili tutti gli 8 pilastri senza alterare i dati, i tag o lo stato di visibilità preesistente.
 
 ---
 
@@ -249,10 +262,17 @@ Per eliminare l'attrito di inserimento manuale delle categorie e dei tag seconda
    - **Output Strutturato**: Gemini restituisce un payload JSON rigidamente validato (schema JSON con il pilastro primario e un array di massimo 3 tag secondari con relative `iconKey` e `colorKey`).
    - In caso di assenza di rete o timeout (1.5s), il sistema applica un fallback silenzioso senza interrompere il flusso utente.
 
-### 10.3 Espansione del Dominio Icone (Material + Brand Icons)
-Il dominio dei visual di categoria ([`AppCategoryVisuals`](file:///c:/Users/Tommaso/source/repos/alnetto/packages/alnetto_design_system/lib/src/theme/app_category_visuals.dart)) include sia icone standard Material 3 sia **icone vettoriali brandizzate** (*Spotify, Netflix, Amazon, Apple, Google, PayPal, banche, ecc.*), risolvendo le chiavi stringa con una gerarchia di fallback a due livelli: Brand specifico $\rightarrow$ Icona di categoria di dominio $\rightarrow$ Default generico.
+### 10.3 Smart Autofill On-Device ed Esperienza Form Spesa
+Per azzerare la frizione di inserimento manuale, la schermata di creazione/modifica spesa integra un meccanismo di **Smart Autofill On-Device reattivo**:
+- **Pre-selezione Automatica 0ms**: Mentre l'utente digita il titolo della spesa, l'algoritmo euristico locale (Tier 1 e Tier 2) valuta la confidenza. Se lo score raggiunge o supera la soglia di confidenza ($\ge 0.80$), il corrispondente pilastro primario viene preselezionato istantaneamente.
+- **Protezione della Scelta Esplicita dell'Utente (`hasUserManuallySelectedPrimaryCategory`)**: Se l'utente seleziona o tocca manualmente un pilastro differente, il form memorizza la preferenza esplicita e disabilita ulteriori sovrascritture automatiche da parte dell'autofill durante la digitazione successiva per quella sessione di inserimento.
+- **Integrazione dei Tag Secondari con Badge Smart**: I tag suggeriti (sia dall'euristica on-device sia dall'AI remota) compaiono direttamente nella sezione dei tag secondari. I suggerimenti generati dall'AI sono contrassegnati da un'icona scintilla (*sparkle*) per differenziarli visivamente dai tag personalizzati già creati dall'utente.
+- **Esclusione Rigorosa delle Categorie Nascoste**: Tutti i motori di categorizzazione e suggerimento operano filtrando a monte le categorie disabilitate dall'utente (`includeHidden: false`), garantendo che nessun pilastro nascosto venga proposto o autofillato.
 
-### 10.4 Azzeramento della Frizione da Primo Inserimento
+### 10.4 Espansione del Dominio Icone (Material + Brand Icons)
+Il dominio dei visual di categoria ([`AppCategoryVisuals`](../packages/alnetto_design_system/lib/src/theme/app_category_visuals.dart)) include una ricca dotazione di icone Material 3 e **icone vettoriali brandizzate** (*Spotify, Netflix, Amazon, Apple, Google, PayPal, DAZN, Telepass, banche, utilities, ecc.*), risolvendo le chiavi stringa con una gerarchia di fallback a due livelli: Brand specifico $\rightarrow$ Icona di categoria di dominio $\rightarrow$ Default generico.
+
+### 10.5 Azzeramento della Frizione da Primo Inserimento
 Nella schermata di creazione spesa, la sezione dei tag secondari è sempre attiva e consente:
 - L'aggiunta immediata di nuovi tag tramite pulsante inline `+ Nuovo Tag` (senza dover abbandonare il form per recarsi nelle impostazioni).
 - L'accettazione con un singolo tocco dei tag predittivi suggeriti dal motore di categorizzazione, con creazione automatica in background se non ancora presenti nel database.

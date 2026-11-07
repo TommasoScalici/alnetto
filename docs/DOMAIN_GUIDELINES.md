@@ -58,16 +58,27 @@ Tutti i calcoli basati sulle scadenze e sui calendari devono essere verificati d
 
 ---
 
-## 4. Stato del Budget e Soglie di Allerta
+## 4. Stato del Margine di Spesa e Soglie di Allerta (`SafeToSpendStatus` & `BudgetStatus`)
 
-### 4.1 Lo Stato del Budget è un Tipo
-La condizione del budget (rispetto alla somma delle spese fisse nel periodo) non è un semplice colore o un flag booleano, ma uno stato semantico tipizzato appartenente a una gerarchia chiusa:
-- **Sotto Budget (`UnderBudget`)**: Espone l'ammontare esatto del margine economico rimanente.
-- **In Prossimità della Soglia (`NearLimit`)**: Attivato quando il totale impegna una percentuale critica del budget. Espone la quota residua prima del superamento.
-- **Budget Superato (`OverBudget`)**: Espone l'ammontare esatto dell'esubero e del deficit.
+### 4.1 La Condizione Finanziaria è un Tipo Algebrico Sigillato
+La condizione della capacità di spesa rispetto al reddito e alle spese fisse non è un semplice colore o un flag booleano, ma uno stato semantico fortemente tipizzato appartenente a una gerarchia algebrica sigillata (`sealed class SafeToSpendStatus`):
+- **Margine Confortevole (`ComfortableMargin`)**:
+  - Attivato quando il totale delle spese fisse impegna una percentuale strettamente inferiore alla soglia di attenzione (default: 85% dell'entrata effettiva).
+  - Espone l'ammontare esatto del margine discrezionale disponibile (`safeToSpend`).
+- **Margine Ristretto (`ConstrainedMargin`)**:
+  - Attivato quando le spese fisse impegnano tra l'85% e il 100% dell'entrata effettiva.
+  - Segnala una zona di potenziale tensione finanziaria prima dell'erosione totale del risparmio mensile. Espone la quota residua prima del pareggio o disavanzo.
+- **Disavanzo / Deficit (`Deficit`)**:
+  - Attivato quando le spese fisse programmate superano rigorosamente l'entrata effettiva ($\text{TotalExpenses} > \text{EffectiveIncome}$).
+  - Espone l'ammontare esatto dell'esubero/deficit da colmare.
 
-### 4.2 Costanti con Nome
-Le soglie percentuali per il calcolo dello stato (es. rapporto di allerta prefissato all'85% del totale) sono definite come costanti con nome all'interno del dominio e non possono essere duplicate o ridefinite nei widget dell'interfaccia grafica.
+### 4.2 Precisione Aritmetica delle Soglie (Integer Minor Units)
+Per prevenire qualsiasi instabilità o errore di arrotondamento legato ai numeri in virgola mobile (`double`), il calcolo della soglia di allerta in `SafeToSpendStatus.calculate` adotta confronti basati direttamente su unità minori intere (centesimi):
+$$\text{warningThresholdMinorUnits} = \text{round}(\text{effectiveIncome.minorUnits} \times \text{warningThreshold})$$
+Il confronto $\text{totalExpenses.minorUnits} \ge \text{warningThresholdMinorUnits}$ opera quindi esclusivamente tra interi (`int`), garantendo un determinismo matematico assoluto in ogni valuta e su ogni piattaforma.
+
+### 4.3 Coesistenza con il Modello Legacy `BudgetStatus`
+Per garantire retrocompatibilità trasparente durante la transizione da AlNetto v1.x (modello a tetto artificiale di spesa) ad AlNetto v2.0 (modello "Safe to Spend" / "Al Netto per te"), il dominio mantiene parallelamente la gerarchia `sealed class BudgetStatus` (`UnderBudget`, `NearLimit`, `OverBudget`). Quando l'utente non ha ancora configurato uno stipendio base o un override, il sistema adotta l'eventuale `Budget` legacy come benchmark di fallback.
 
 ---
 
@@ -75,7 +86,7 @@ Le soglie percentuali per il calcolo dello stato (es. rapporto di allerta prefis
 
 - **Zero Dipendenze da Framework**: Le classi del dominio non contengono annotazioni di mapping di database, serializzatori JSON o riferimenti a librerie esterne di persistenza.
 - **Immutabilità Completa**: Tutte le entità sono immutabili e supportano la clonazione controllata (`copyWith`).
-- **Identificatori Tipizzati**: Gli ID delle entità (spesa, categoria, budget) hanno tipi dedicati (Value Object IDs) e non sono stringhe generiche intercambiabili.
+- **Identificatori Tipizzati**: Gli ID delle entità (spesa, categoria, budget, profilo, override) hanno tipi dedicati (Value Object IDs) e non sono stringhe generiche intercambiabili.
 - **Rappresentazione Visiva Agnostica**: Gli attributi grafici delle entità (es. icone e colori delle categorie) sono modellati tramite chiavi semantiche di tipo stringa (`iconKey`, `colorKey`). Il dominio resta al 100% agnostico rispetto a Flutter (`IconData`, `Color`), garantendo totale purezza e portabilità.
 - **Validazione degli Invarianti nei Costruttori**: Gli invarianti di entità e value object (es. importi non negativi dove richiesto, giorni del mese validi 1-31, valute coerenti) sono verificati direttamente nei costruttori e nei factory method. Eventuali violazioni generano eccezioni tipizzate di dominio (`DomainException` / `ArgumentError`), garantendo che qualsiasi istanza in memoria sia matematicamente e logicamente valida fin dalla sua creazione.
 
@@ -86,13 +97,20 @@ Le soglie percentuali per il calcolo dello stato (es. rapporto di allerta prefis
 
 ## 6. Contratti dei Repository di Dominio
 
-Le interfacce di repository (`CategoryRepository`, `BudgetRepository`, `ExpenseRepository`) risiedono nel modulo `alnetto_domain` e definiscono i seguenti vincoli semantici e comportamentali:
+Le interfacce dei repository risiedono nel modulo puro `alnetto_domain` e definiscono i seguenti contratti formali:
+- **`CategoryRepository`**: Gestione del catalogo delle categorie primarie (8 pilastri) e dei tag secondari. Supporta l'osservazione reattiva con filtro (`watchCategories({bool includeHidden = true})`), il mascheramento dei pilastri (`hideCategory(id)`, `unhideCategory(id)`) e la protezione da integrità referenziale (`CategoryCannotBeHiddenFailure`, `CategoryInUseFailure`).
+- **`ExpenseRepository`**: Ciclo di vita delle spese fisse ricorrenti (`watchExpenses`, `getExpenseById`, `saveExpense`, `deleteExpense`), transazioni atomiche con tabelle ponte e filtraggio temporale.
+- **`IncomeRepository`**: Gestione persistente delle entrate mensili (stipendio base ricorrente `watchBaseIncome`/`setBaseIncome` e override puntuali per mese solare `watchOverrides`/`setOverride`/`deleteOverride`).
+- **`UserProfileRepository`**: Gestione del profilo utente locale (`watchProfile`, `saveProfile`, `deleteProfile`), inclusa la persistenza della modalità di visualizzazione della dashboard (`dashboardDisplayMode`).
+- **`BudgetRepository`**: Contratto legacy di gestione del budget tetto mensile (`watchCurrentBudget`, `getCurrentBudget`, `setBudget`, `deleteBudget`), mantenuto come bridge di transizione.
 
-- **Reattività via Stream**: Le operazioni di osservazione (`watchCategories`, `watchExpenses`, `watchCurrentBudget`) emettono immediatamente uno snapshot iniziale e ri-emettono nuovi dati immutabili a ogni mutazione sottostante.
-- **Idempotenza delle Cancellazioni**: I metodi `deleteCategory`, `deleteExpense` e `deleteBudget` sono strettamente idempotenti. La cancellazione di un ID inesistente completa con successo senza sollevare eccezioni.
+### 6.1 Vincoli Semantici e Comportamentali Comuni
+- **Reattività via Stream**: Le operazioni di osservazione (`watch*`) emettono immediatamente uno snapshot iniziale e ri-emettono nuovi dati immutabili a ogni mutazione sottostante.
+- **Idempotenza delle Cancellazioni**: I metodi di eliminazione sono strettamente idempotenti. La cancellazione di un ID inesistente completa con successo senza sollevare eccezioni.
 - **Integrità Referenziale Applicativa**:
-  - Il tentativo di eliminare una categoria attivamente referenziata da una o più spese solleva un `AppFailureException` con `CategoryInUseFailure`.
-  - Il tentativo di salvare una spesa associata a un ID di categoria inesistente solleva un `AppFailureException` con `EntityNotFoundFailure`.
+  - Il tentativo di eliminare una categoria attivamente referenziata da una o più spese solleva `CategoryInUseFailure`.
+  - Il tentativo di nascondere un pilastro di sistema associato a spese attive solleva `CategoryCannotBeHiddenFailure`.
+  - Il tentativo di salvare una spesa associata a un ID di categoria inesistente solleva `EntityNotFoundFailure`.
 - **Atomicità delle Transazioni (ACID)**: Il salvataggio di spese composite con tabelle ponte (`ExpenseCategories`) viene eseguito in un'unica transazione atomica; in caso di errore viene eseguito il rollback totale, garantendo zero righe orfane o parziali.
 - **Ordinamento Deterministico**: Tutte le letture di collezioni restituiscono liste ordinate in modo stabile e predicibile (es. per titolo o nome ascendente con spareggio per ID).
 - **Confinamento degli Errori**: Nessuna eccezione tecnica a basso livello (es. `SqliteException`) può attraversare i confini del repository; tutti gli errori sono mappati sistematicamente in tipi della gerarchia algebrica `sealed class AppFailure`.
@@ -106,7 +124,7 @@ La classificazione delle spese in AlNetto si fonda sulla rigorosa separazione or
 ```text
 Spesa Ricorrente
  ├── Categoria Primaria (HOW - 100% Partizione Matematica)
- │    └── Uno degli 8 Pilastri di Sistema Immutabili
+ │    └── Uno degli 8 Pilastri di Sistema (con visibilità configurabile)
  └── Categorie Secondarie / Tag (WHAT - Esposizione Trasversale)
       └── 0..N Tag Tematici Personalizzabili dall'Utente
 ```
@@ -114,11 +132,11 @@ Spesa Ricorrente
 ### 7.1 Categoria Primaria: Il "COME" (Veicolo Finanziario)
 La categoria primaria definisce il rapporto contrattuale o il veicolo economico con cui il denaro esce.
 - **Partizione Matematica al 100%**: Ogni spesa ha esattamente una categoria primaria. La somma delle quote delle categorie primarie coincide esattamente con il totale complessivo delle uscite (`sum(share) == total`).
-- **Immutabilità di Sistema**: Le categorie primarie sono esclusivamente gli **8 Pilastri di Sistema**. Sono pre-seedate, non modificabili e non eliminabili dall'utente.
+- **Definizione Immutabile nel Codice**: Le categorie primarie sono esclusivamente gli **8 Pilastri di Sistema**. Sono pre-seedate e i loro identificatori, nomi canonici, icone e colori predefiniti non possono essere alterati o eliminati.
 - **Divieto di Nomi Composti**: Ogni pilastro ha un nome rigorosamente atomico (es. *Canoni*, non *"Canoni & Noleggi"*; *Tributi*, non *"Tasse & Tributi"*).
 
-### 7.2 Iscrizione degli 8 Pilastri di Sistema
-Tutti gli 8 pilastri sono memorizzati e presentati in **ordine alfabetico assoluto**:
+### 7.2 Iscrizione degli 8 Pilastri e Flessibilità di Visibilità (`isHidden`)
+Gli 8 pilastri sono memorizzati e presentati in **ordine alfabetico assoluto**:
 
 | # | Nome Italiano | Nome Inglese | Identificatore | Icon Key | Color Key | Descrizione / Ambito Applicativo |
 | :-: | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -131,6 +149,13 @@ Tutti gli 8 pilastri sono memorizzati e presentati in **ordine alfabetico assolu
 | 7 | **Tributi** | Taxes | `cat-taxes` | `receipt_long` | `slate` | Tasse periodiche, bollo auto, imposte e quote ordini/albi |
 | 8 | **Utenze** | Utilities | `cat-utilities` | `bolt` | `cyan` | Forniture energetiche, acqua, telefonia, fibra e condominio |
 
+#### 7.2.1 Disabilitazione dei Pilastri Non Utilizzati
+Pur mantenendo la loro definizione immutabile nel database, l'utente ha la facoltà di **disattivare/nascondere i pilastri non pertinenti al proprio stile di vita** (es. disattivare *Rette* se non si hanno figli a carico, o *Canoni* se si vive in casa di proprietà):
+- **Stato `isHidden`**: Il flag booleano `isHidden` (default: `false`, memorizzato come intero `0/1` in SQLite) traccia se il pilastro è attivo o disattivato.
+- **Guardrail di Integrità (`CategoryCannotBeHiddenFailure`)**: Un pilastro **NON può essere disattivato** se esistono spese attive collegate ad esso. Il repository solleva un'eccezione tipizzata bloccante che impedisce la disattivazione e restituisce il conteggio esatto delle spese collegate da riassegnare o eliminare preventivamente.
+- **Filtro nel Flusso di Inserimento**: I form di spesa interrogano il repository con `includeHidden: false`, evitando di proporre pilastri disattivati durante la creazione o modifica delle spese.
+- **Filtro nei Motori di Suggerimento**: Sia l'euristica locale (`LocalSmartCategorizer`) sia l'AI cloud escludono categoricamente i pilastri disattivati dai suggerimenti predittivi e dall'autofill on-device.
+
 ### 7.3 Categorie Secondarie: Il "COSA" (Ambito Tematico)
 Le categorie secondarie rappresentano i tag tematici di appartenenza della spesa (es. *Casa*, *Auto*, *Famiglia*, *Lavoro*, *Tech*, *Salute*, *Hobby*):
 - **Personalizzazione Libera**: L'utente può creare, rinominare, cambiare icona/colore ed eliminare liberamente le categorie secondarie (tag).
@@ -139,12 +164,12 @@ Le categorie secondarie rappresentano i tag tematici di appartenenza della spesa
 
 ---
 
-## 8. Modello Entrate & "Al Netto per te" (Safe to Spend)
+## 8. Modello Entrate, "Al Netto per te" & Domain Service `MonthlyFinancialSummary`
 
 ### 8.1 Risoluzione dell'Entrata Effettiva Mensile
-L'entrate di un mese solare (`YearMonth`) è modellata tramite l'aggregato `MonthlyIncome`, che implementa la seguente regola di precedenza contabile:
+L'entrata di un mese solare (`YearMonth`) è modellata tramite l'aggregato `MonthlyIncome`, che implementa la seguente regola di precedenza contabile:
 
-$$\text{EffectiveIncome} = \text{Override} \ ?? \ \text{BaseMonthlyIncome} \ ?? \ \text{Money.zero}()$$
+$$\text{EffectiveIncome} = \text{Override} \ ?? \ \text{BaseMonthlyIncome} \ ?? \ \text{LegacyBudgetLimit} \ ?? \ \text{Money.zero}()$$
 
 - **Stipendio Base (`BaseMonthlyIncome`)**: Salario o introito mensile ricorrente predefinito memorizzato nel profilo utente (`user_profiles.base_monthly_income_minor_units`).
 - **Override Mensile Puntuale (`MonthlyIncomeOverride`)**: Sovrascrittura puntuale per uno specifico mese/anno (es. tredicesima, bonus straordinario, ferie non retribuite o provvigioni variabili) con data e note esplicative.
@@ -155,17 +180,27 @@ Il KPI cardine dell'applicazione non è un semplice limite di spesa artificiale 
 
 $$\text{SafeToSpend} = \text{EffectiveIncome} - \text{TotalMonthlyExpenses}$$
 
-Lo stato algebrico risultante `SafeToSpendStatus` è fortemente tipizzato:
-- **Margine Confortevole (`ComfortableMargin`)**: Il rapporto tra uscite fisse ed entrata effettiva è inferiore alla soglia di guardia (default: 85%). L'utente dispone di ampio margine per spese voluttuarie e risparmio.
-- **Margine Ristretto (`ConstrainedMargin`)**: Il totale delle spese fisse impegna tra l'85% e il 100% dell'entrata effettiva. Espone il margine residuo critico.
-- **Disavanzo / Deficit (`Deficit`)**: Le spese fisse programmate superano rigorosamente l'entrata effettiva ($\text{TotalMonthlyExpenses} > \text{EffectiveIncome}$). Espone il disavanzo netto da coprire.
+### 8.3 Domain Aggregate Service: `MonthlyFinancialSummary`
+Tutti i calcoli mensili sono centralizzati in un unico servizio puro e aggregato di dominio: `MonthlyFinancialSummary`.
 
-### 8.3 Contratto del Repository `IncomeRepository`
-Le entrate sono persistite e osservate tramite il contratto `IncomeRepository`:
-- `Stream<Money?> watchBaseIncome()` e `Future<void> setBaseIncome(Money? income)`
-- `Stream<MonthlyIncomeOverride?> watchOverride(YearMonth ym)` e `Future<void> setOverride(MonthlyIncomeOverride override)`
-- `Future<void> deleteOverride(YearMonth ym)` (idempotente)
-- `Stream<MonthlyIncome> watchMonthlyIncome(YearMonth ym)` che emette reattivamente l'aggregato composto combinando lo stream dello stipendio base e quello dell'override specifico.
+Il factory method deterministico `MonthlyFinancialSummary.compute(...)` riceve:
+- `expenses`: Collezione delle spese da valutare.
+- `mode`: Prospettiva attiva (`DashboardDisplayMode.accrual` vs `DashboardDisplayMode.cashFlow`).
+- `evalDate`: Data di valutazione per determinare addebiti trascorsi e residui.
+- `income`: Entrata mensile aggregata opzionale (`MonthlyIncome`).
+- `legacyBudget`: Budget legacy opzionale di fallback.
+- `warningThreshold`: Soglia di attenzione (default: 85%).
+
+E restituisce un'istanza immutabile contenente:
+- `totalExpenses`: Totale delle spese fisse nel mese (ammortizzato in Accrual, effettivo in CashFlow).
+- `debitedExpenses`: Quota già addebitata alla data di riferimento.
+- `remainingExpenses`: Quota ancora da addebitare nel mese.
+- `safeToSpend`: Capacità di spesa netta ("Al Netto per te").
+- `safeToSpendStatus`: Stato tipizzato (`ComfortableMargin`, `ConstrainedMargin`, `Deficit`).
+- `committedRatio`: Rapporto tra spese fisse e reddito (0.0 .. 2.0).
+- `debitedRatio`: Progresso degli addebiti nel mese (0.0 .. 1.0).
+
+Questo aggregato funge da **Single Source of Truth** per il calcolo finanziario mensile: `DashboardController`, `HomeWidgetSyncCoordinator` e la schermata Analytics delegano direttamente a esso, garantendo il pieno rispetto del principio DRY e l'assoluta parità contabile tra schermate interne e widget di sistema.
 
 ---
 
@@ -184,10 +219,13 @@ Al fine di evitare il disorientamento cognitivo dell'utente causato da grandi us
 
 ### 9.2 Tracciamento del Progresso degli Addebiti
 Il calcolo degli importi addebitati e residui nel mese si adatta deterministicamente alla modalità attiva:
-- In modalità **Spalmato**, `debitedThisMonth` cumula l'equivalente mensile delle spese il cui giorno di addebito è già trascorso nel mese.
-- In modalità **Cassa Mese**, `cashDebitedThisMonth` cumula l'esborso reale delle uscite effettivamente già addebitate sul conto alla data di riferimento (`occurrencesDebitedInMonth * amount`), garantendo perfetta corrispondenza tra contabilità e saldo bancario.
+- In modalità **Spalmato**, `debitedExpenses` cumula l'equivalente mensile delle spese il cui giorno di addebito è già trascorso nel mese.
+- In modalità **Cassa Mese**, `debitedExpenses` cumula l'esborso reale delle uscite effettivamente già addebitate sul conto alla data di riferimento (`occurrencesDebitedInMonth * amount`), garantendo perfetta corrispondenza tra contabilità e saldo bancario.
 
-### 9.3 Home Screen Widget: Adozione Esclusiva della Prospettiva Spalmato (Accrual)
+### 9.3 Persistenza della Preferenza nel Profilo Utente
+La modalità di visualizzazione attiva selezionata dall'utente (`accrual` vs `cashFlow`) è **persistita in modo durevole** nel database SQLite all'interno della tabella `user_profiles` (`dashboard_display_mode`). All'avvio dell'applicazione o dopo un riavvio, la dashboard ripristina fedelmente l'ultima modalità scelta dall'utente senza costringerlo a riselezionarla a ogni apertura.
+
+### 9.4 Home Screen Widget: Adozione Esclusiva della Prospettiva Spalmato (Accrual)
 A differenza della Dashboard interna all'applicazione — dove l'utente può alternare liberamente tra Spalmato e Cassa Mese tramite il selettore contestuale — l'**Home Screen Widget Android (Jetpack Glance)** adotta intenzionalmente e in modo esclusivo la sola prospettiva **Spalmato / Accrual (`monthlyEquivalent`)**:
 - **Stabilità e Serenità sul Launcher**: Il widget sulla schermata Home dello smartphone ha lo scopo primario di trasmettere serenità e immediatezza cognitiva. Mostrare una cifra che subisce sbalzi improvvisi ed estremi da un mese all'altro (ad esempio da 400 € a 1.200 € per via di una polizza semestrale o del bollo auto concentrati in un dato mese) disorienterebbe l'utente sul launcher del telefono.
 - **Invarianza dello Snapshot Finanziario**: La metrica *Al Netto per te* (`Safe to Spend`) e l'indicatore di impegno del reddito (`SafeToSpendStatus`) sincronizzati in `HomeWidgetSnapshot` riflettono rigorosamente il tenore di spesa fisso normalizzato ($\text{totalMonthly} = \sum \text{monthlyEquivalent}$), garantendo coerenza, prevedibilità e stabilità visiva continua.
