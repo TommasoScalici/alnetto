@@ -66,30 +66,30 @@ class SettingsThemeSelectorCard extends StatelessWidget {
   }
 }
 
-/// Card presenting current budget configuration status and action triggers.
-class SettingsBudgetCard extends StatelessWidget {
-  /// Creates a [SettingsBudgetCard].
-  const SettingsBudgetCard({
+/// Card presenting current baseline salary / income configuration status and action triggers.
+class SettingsIncomeCard extends StatelessWidget {
+  /// Creates a [SettingsIncomeCard].
+  const SettingsIncomeCard({
     required this.state,
     required this.onConfigurePressed,
     required this.onRemovePressed,
     super.key,
   });
 
-  /// The settings state containing budget limits.
+  /// The settings state containing base income.
   final SettingsState state;
 
-  /// Callback to configure or edit the budget limit.
+  /// Callback to configure or edit the base income.
   final VoidCallback onConfigurePressed;
 
-  /// Callback to prompt removal of the budget limit.
+  /// Callback to prompt removal of the base income.
   final VoidCallback onRemovePressed;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final benchmark = state.effectiveBenchmark;
+    final income = state.baseIncome;
 
     return Card(
       elevation: 0,
@@ -106,14 +106,14 @@ class SettingsBudgetCard extends StatelessWidget {
                   width: AppSpacing.badgeLg,
                   height: AppSpacing.badgeLg,
                   decoration: BoxDecoration(
-                    color: benchmark != null
+                    color: income != null
                         ? theme.colorScheme.primaryContainer
                         : theme.colorScheme.surfaceContainerHighest,
                     borderRadius: AppRadii.brSm,
                   ),
                   child: Icon(
                     Icons.account_balance_wallet_outlined,
-                    color: benchmark != null
+                    color: income != null
                         ? theme.colorScheme.onPrimaryContainer
                         : theme.colorScheme.onSurfaceVariant,
                     size: AppSpacing.iconLg,
@@ -125,14 +125,14 @@ class SettingsBudgetCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        benchmark != null
-                            ? l10n.settingsBudgetConfigured(CurrencyFormatter.format(benchmark))
-                            : l10n.settingsBudgetNotConfigured,
+                        income != null
+                            ? l10n.settingsIncomeConfigured(CurrencyFormatter.format(income))
+                            : l10n.settingsIncomeNotConfigured,
                         style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
                       ),
-                      if (benchmark == null)
+                      if (income == null)
                         Text(
-                          l10n.dashboardNoBudgetDescription,
+                          l10n.dashboardNoIncomeDescription,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant,
                           ),
@@ -146,14 +146,14 @@ class SettingsBudgetCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                if (benchmark != null) ...[
+                if (income != null) ...[
                   TextButton(
                     onPressed: onRemovePressed,
                     style: TextButton.styleFrom(
                       foregroundColor: theme.colorScheme.error,
                       minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.buttonHeightMd),
                     ),
-                    child: Text(l10n.settingsBudgetRemoveAction),
+                    child: Text(l10n.settingsIncomeRemoveAction),
                   ),
                   const SizedBox(width: AppSpacing.xs),
                   FilledButton.tonal(
@@ -161,7 +161,7 @@ class SettingsBudgetCard extends StatelessWidget {
                     style: FilledButton.styleFrom(
                       minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.buttonHeightMd),
                     ),
-                    child: Text(l10n.settingsBudgetEditAction),
+                    child: Text(l10n.settingsIncomeEditAction),
                   ),
                 ] else
                   FilledButton(
@@ -169,7 +169,7 @@ class SettingsBudgetCard extends StatelessWidget {
                     style: FilledButton.styleFrom(
                       minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.buttonHeightMd),
                     ),
-                    child: Text(l10n.dashboardSetBudgetAction),
+                    child: Text(l10n.dashboardSetIncomeAction),
                   ),
               ],
             ),

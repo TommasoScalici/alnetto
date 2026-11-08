@@ -91,7 +91,7 @@ final class ExpenseFormState {
   /// Raw text input for the expense monetary amount.
   final String amountText;
 
-  /// Currency for this recurring expense amount (defaults to EUR or inherited from active budget).
+  /// Currency for this recurring expense amount (defaults to EUR or inherited from base income).
   final Currency currency;
 
   /// Recurrence rule defining how frequently the expense repeats.

@@ -16,10 +16,7 @@ class DashboardSummaryCard extends StatelessWidget {
     super.key,
     this.monthlyIncome,
     this.safeToSpendStatus,
-    this.activeBudget,
-    this.budgetStatus,
     this.onEditIncomePressed,
-    this.onSetBudgetPressed,
   });
 
   /// Currently active calculation and display perspective.
@@ -40,17 +37,8 @@ class DashboardSummaryCard extends StatelessWidget {
   /// Evaluated "Safe to Spend" status.
   final SafeToSpendStatus? safeToSpendStatus;
 
-  /// Currently configured monthly budget (legacy bridge).
-  final Budget? activeBudget;
-
-  /// Evaluated budget health status (legacy bridge).
-  final BudgetStatus? budgetStatus;
-
   /// Callback when user taps to edit or override monthly income.
   final VoidCallback? onEditIncomePressed;
-
-  /// Callback when user taps CTA to set or edit budget limit.
-  final VoidCallback? onSetBudgetPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -61,7 +49,7 @@ class DashboardSummaryCard extends StatelessWidget {
 
     final effectiveIncome = monthlyIncome?.hasIncome == true
         ? monthlyIncome!.effectiveIncome
-        : activeBudget?.monthlyLimit;
+        : null;
 
     final safeToSpend =
         safeToSpendStatus?.safeToSpend ??
@@ -110,7 +98,7 @@ class DashboardSummaryCard extends StatelessWidget {
                         )
                       else
                         TextButton.icon(
-                          onPressed: onEditIncomePressed ?? onSetBudgetPressed,
+                          onPressed: onEditIncomePressed,
                           icon: const Icon(Icons.add_circle_outline, size: AppSpacing.iconSm),
                           label: Text(l10n.dashboardSetIncomeAction),
                         ),
@@ -132,7 +120,7 @@ class DashboardSummaryCard extends StatelessWidget {
                   child: IncomeKpiTile(
                     income: effectiveIncome,
                     isOverridden: monthlyIncome?.isOverridden ?? false,
-                    onTap: onEditIncomePressed ?? onSetBudgetPressed,
+                    onTap: onEditIncomePressed,
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),

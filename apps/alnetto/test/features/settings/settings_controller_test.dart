@@ -10,55 +10,47 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('SettingsState Unit Tests', () {
-    final budget = Budget(
-      id: const BudgetId.fromTrusted('bud-1'),
-      monthlyLimit: const Money.fromCents(100000),
-      effectiveFrom: kFixtureReferenceDate,
-    );
+    const baseIncome = Money.fromCents(100000);
 
-    test('exposes convenience getters hasBudget and categoryCount', () {
-      final stateWithBudget = SettingsState(
-        currentBudget: budget,
-        categories: const [kFixtureCategoryHousing],
+    test('exposes convenience getters hasBaseIncome and categoryCount', () {
+      const stateWithIncome = SettingsState(
+        baseIncome: baseIncome,
+        categories: [kFixtureCategoryHousing],
         themeMode: ThemeMode.system,
       );
 
-      expect(stateWithBudget.hasBudget, isTrue);
-      expect(stateWithBudget.categoryCount, equals(1));
+      expect(stateWithIncome.hasBaseIncome, isTrue);
+      expect(stateWithIncome.categoryCount, equals(1));
 
-      const stateWithoutBudget = SettingsState(
-        currentBudget: null,
-        categories: [],
-        themeMode: ThemeMode.dark,
-      );
+      const stateWithoutIncome = SettingsState(categories: [], themeMode: ThemeMode.dark);
 
-      expect(stateWithoutBudget.hasBudget, isFalse);
-      expect(stateWithoutBudget.categoryCount, equals(0));
+      expect(stateWithoutIncome.hasBaseIncome, isFalse);
+      expect(stateWithoutIncome.categoryCount, equals(0));
     });
 
     test('copyWith updates specified properties', () {
-      final state = SettingsState(
-        currentBudget: budget,
-        categories: const [kFixtureCategoryHousing],
+      const state = SettingsState(
+        baseIncome: baseIncome,
+        categories: [kFixtureCategoryHousing],
         themeMode: ThemeMode.system,
       );
 
-      final updated = state.copyWith(currentBudget: () => null, themeMode: ThemeMode.dark);
+      final updated = state.copyWith(baseIncome: () => null, themeMode: ThemeMode.dark);
 
-      expect(updated.hasBudget, isFalse);
+      expect(updated.hasBaseIncome, isFalse);
       expect(updated.themeMode, equals(ThemeMode.dark));
       expect(updated.categories, equals([kFixtureCategoryHousing]));
     });
 
     test('structural equality and hashCode', () {
-      final state1 = SettingsState(
-        currentBudget: budget,
-        categories: const [kFixtureCategoryHousing],
+      const state1 = SettingsState(
+        baseIncome: baseIncome,
+        categories: [kFixtureCategoryHousing],
         themeMode: ThemeMode.light,
       );
-      final state2 = SettingsState(
-        currentBudget: budget,
-        categories: const [kFixtureCategoryHousing],
+      const state2 = SettingsState(
+        baseIncome: baseIncome,
+        categories: [kFixtureCategoryHousing],
         themeMode: ThemeMode.light,
       );
 
@@ -94,32 +86,31 @@ void main() {
       return container;
     }
 
-    test('emits combined settings state with empty budget and categories initially', () async {
+    test('emits combined settings state with empty base income and categories initially', () async {
       final container = createContainer();
       final state = await container.read(settingsControllerProvider.future);
 
-      expect(state.currentBudget, isNull);
+      expect(state.baseIncome, isNull);
       expect(state.categories, isEmpty);
       expect(state.themeMode, equals(ThemeMode.system));
     });
 
-    test('saveBudget and deleteBudget persist reactively to store', () async {
+    test('saveBaseIncome and deleteBaseIncome persist reactively to store', () async {
       final container = createContainer();
       final controller = container.read(settingsControllerProvider.notifier);
       await container.read(settingsControllerProvider.future);
 
-      // Save initial budget
-      await controller.saveBudget(const Money.fromCents(120000));
+      // Save initial base income
+      await controller.saveBaseIncome(const Money.fromCents(120000));
       await pumpEventQueue();
 
-      final stateWithBudget = container.read(settingsControllerProvider).value!;
-      expect(stateWithBudget.currentBudget, isNotNull);
-      expect(stateWithBudget.currentBudget!.monthlyLimit, equals(const Money.fromCents(120000)));
+      final stateWithIncome = container.read(settingsControllerProvider).value!;
+      expect(stateWithIncome.baseIncome, equals(const Money.fromCents(120000)));
 
-      // Delete budget
-      await controller.deleteBudget();
-      final currentBudget = await store.budgets.getCurrentBudget();
-      expect(currentBudget, isNull);
+      // Delete base income
+      await controller.deleteBaseIncome();
+      final currentIncome = await store.incomes.getBaseIncome();
+      expect(currentIncome, isNull);
     });
 
     test('saveCategory creates new category and updates existing', () async {

@@ -1,5 +1,5 @@
 import 'package:alnetto_design_system/src/theme/app_theme_extensions.dart';
-import 'package:alnetto_design_system/src/theme/budget_status_visual.dart';
+import 'package:alnetto_design_system/src/theme/safe_to_spend_visual.dart';
 import 'package:alnetto_design_system/src/tokens/app_motion.dart';
 import 'package:alnetto_design_system/src/tokens/app_radii.dart';
 import 'package:alnetto_design_system/src/tokens/app_spacing.dart';
@@ -7,16 +7,16 @@ import 'package:alnetto_design_system/src/tokens/app_typography.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter/material.dart';
 
-/// Multimodal presentation widget displaying budget health and expense progress.
+/// Multimodal presentation widget displaying safe to spend health and expense progress.
 ///
 /// Complies with AlNetto accessibility guidelines (WCAG AA):
 /// - Combines semantic status colors + distinct iconography + descriptive text.
 /// - Never communicates status through color alone.
 /// - Animates progress transitions smoothly via [AppMotion.medium].
 /// - Pure leaf widget receiving data and labels as parameters.
-class AnBudgetGauge extends StatelessWidget {
-  /// Creates an [AnBudgetGauge] widget.
-  const new({
+class AnSafeToSpendGauge extends StatelessWidget {
+  /// Creates an [AnSafeToSpendGauge] widget.
+  const AnSafeToSpendGauge({
     required this.status,
     required this.statusTitle,
     required this.statusSubtitle,
@@ -29,16 +29,16 @@ class AnBudgetGauge extends StatelessWidget {
     this.padding,
   });
 
-  /// The active [BudgetStatus] state (UnderBudget, NearLimit, OverBudget).
-  final BudgetStatus status;
+  /// The active [SafeToSpendStatus] state (ComfortableMargin, ConstrainedMargin, Deficit).
+  final SafeToSpendStatus status;
 
-  /// Primary status title (e.g. 'Budget Mensile' or 'Budget').
+  /// Primary status title (e.g. 'Al Netto per te').
   final String statusTitle;
 
-  /// Secondary explanatory subtitle (e.g. 'Sotto controllo (59% del budget)').
+  /// Secondary explanatory subtitle (e.g. 'Margine confortevole (43% del reddito)').
   final String statusSubtitle;
 
-  /// Optional label preceding the progress ratio (e.g. 'Speso finora').
+  /// Optional label preceding the progress ratio (e.g. 'Spese fisse').
   final String? progressLabel;
 
   /// Optional formatted textual value for the progress (e.g. '1.485,50 € / 2.500,00 €').
@@ -60,7 +60,7 @@ class AnBudgetGauge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final visual = context.semantic.resolveBudgetStatus(status);
+    final visual = context.semantic.resolveSafeToSpendStatus(status);
     final ratio = (progressRatio ?? _calculateRatio(status)).clamp(0.0, 1.0);
 
     final effectiveSemantics =
@@ -94,20 +94,23 @@ class AnBudgetGauge extends StatelessWidget {
       (progressLabel != null && progressLabel!.trim().isNotEmpty) ||
       (progressValueText != null && progressValueText!.trim().isNotEmpty);
 
-  static double _calculateRatio(BudgetStatus status) {
+  static double _calculateRatio(SafeToSpendStatus status) {
     return switch (status) {
-      UnderBudget(:final totalExpenses, :final budgetLimit) =>
-        budgetLimit.isZero ? 0.0 : totalExpenses.minorUnits / budgetLimit.minorUnits,
-      NearLimit(:final committedRatio) => committedRatio,
-      OverBudget() => 1.0,
+      ComfortableMargin(:final committedRatio) => committedRatio,
+      ConstrainedMargin(:final committedRatio) => committedRatio,
+      Deficit() => 1.0,
     };
   }
 }
 
 class _GaugeHeaderRow extends StatelessWidget {
-  const new({required this.visual, required this.statusTitle, required this.statusSubtitle});
+  const _GaugeHeaderRow({
+    required this.visual,
+    required this.statusTitle,
+    required this.statusSubtitle,
+  });
 
-  final BudgetStatusVisual visual;
+  final SafeToSpendVisual visual;
   final String statusTitle;
   final String statusSubtitle;
 
@@ -144,9 +147,9 @@ class _GaugeHeaderRow extends StatelessWidget {
 }
 
 class _GaugeProgressBar extends StatelessWidget {
-  const new({required this.visual, required this.targetRatio});
+  const _GaugeProgressBar({required this.visual, required this.targetRatio});
 
-  final BudgetStatusVisual visual;
+  final SafeToSpendVisual visual;
   final double targetRatio;
 
   @override
@@ -186,7 +189,7 @@ class _GaugeProgressBar extends StatelessWidget {
 }
 
 class _GaugeMetricsRow extends StatelessWidget {
-  const new({this.progressLabel, this.progressValueText});
+  const _GaugeMetricsRow({this.progressLabel, this.progressValueText});
 
   final String? progressLabel;
   final String? progressValueText;

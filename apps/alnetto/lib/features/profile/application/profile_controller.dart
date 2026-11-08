@@ -298,7 +298,7 @@ class ProfileController extends _$ProfileController {
 
   /// Deletes account according to GDPR compliance.
   ///
-  /// If [clearLocalData] is true, purges all local expenses and custom budgets as well.
+  /// If [clearLocalData] is true, purges all local expenses, income overrides, and base income as well.
   Future<void> deleteAccountAndData({bool clearLocalData = false}) async {
     final repo = ref.read(userProfileRepositoryProvider);
     final clock = ref.read(clockProvider);
@@ -309,10 +309,11 @@ class ProfileController extends _$ProfileController {
       for (final exp in expenses) {
         await store.expenses.deleteExpense(exp.id);
       }
-      final currentBudget = await store.budgets.getCurrentBudget();
-      if (currentBudget != null) {
-        await store.budgets.deleteBudget(currentBudget.id);
+      final overrides = await store.incomes.getOverrides();
+      for (final o in overrides) {
+        await store.incomes.deleteOverride(o.yearMonth);
       }
+      await store.incomes.setBaseIncome(null);
       await ensureDefaultCategoriesSeeded(store.categories);
     }
 
@@ -328,7 +329,7 @@ class ProfileController extends _$ProfileController {
     _emitIfReady(clock);
   }
 
-  /// Wipes all local expenses, custom budgets and resets state for guest users.
+  /// Wipes all local expenses, income overrides, base income, and resets state for guest users.
   Future<void> clearLocalData() async {
     await deleteAccountAndData(clearLocalData: true);
   }

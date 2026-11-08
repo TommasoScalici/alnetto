@@ -34,10 +34,7 @@ class FirestoreCloudSyncService implements CloudSyncService {
     // 1. Sync custom categories first (foreign key prerequisites)
     await _syncCategories(userDoc: userDoc, now: now, lastSyncedAt: lastSyncedAt, batch: batch);
 
-    // 2. Sync budgets
-    await _syncBudgets(userDoc: userDoc, now: now, lastSyncedAt: lastSyncedAt, batch: batch);
-
-    // 3. Sync income overrides
+    // 2. Sync income overrides
     await _syncIncomeOverrides(
       userDoc: userDoc,
       now: now,
@@ -45,7 +42,7 @@ class FirestoreCloudSyncService implements CloudSyncService {
       batch: batch,
     );
 
-    // 4. Sync expenses
+    // 3. Sync expenses
     await _syncExpenses(userDoc: userDoc, now: now, lastSyncedAt: lastSyncedAt, batch: batch);
 
     // 5. Reconcile and update user profile root document
@@ -196,57 +193,6 @@ class FirestoreCloudSyncService implements CloudSyncService {
             // Category with active expenses cannot be hidden.
           }
         }
-      } else {
-        batch.update(doc.reference, _tombstone(now));
-      }
-    }
-  }
-
-  Future<void> _syncBudgets({
-    required DocumentReference<Map<String, dynamic>> userDoc,
-    required DateTime now,
-    required DateTime? lastSyncedAt,
-    required WriteBatch batch,
-  }) async {
-    final currentBudget = await dataStore.budgets.getCurrentBudget();
-    final remoteSnapshot = await userDoc.collection('budgets').get();
-    final remoteMap = {for (final doc in remoteSnapshot.docs) doc.id: doc};
-
-    if (currentBudget != null) {
-      final remoteDoc = remoteMap[currentBudget.id.value];
-      if (remoteDoc == null) {
-        final ref = userDoc.collection('budgets').doc(currentBudget.id.value);
-        batch.set(ref, FirestoreBudgetMapper.toFirestore(currentBudget, now: now));
-      } else {
-        final data = remoteDoc.data();
-        final remoteDeletedAt = _parseTimestamp(data['deleted_at']);
-        final remoteUpdatedAt = _parseTimestamp(data['updated_at']);
-
-        if (remoteDeletedAt != null) {
-          if (_isRemoteNewer(remoteUpdatedAt, lastSyncedAt)) {
-            await dataStore.budgets.deleteBudget(currentBudget.id);
-          } else {
-            batch.set(
-              remoteDoc.reference,
-              FirestoreBudgetMapper.toFirestore(currentBudget, now: now),
-            );
-          }
-        }
-      }
-    }
-
-    for (final doc in remoteSnapshot.docs) {
-      if (currentBudget != null && currentBudget.id.value == doc.id) continue;
-
-      final data = doc.data();
-      final remoteDeletedAt = _parseTimestamp(data['deleted_at']);
-      final remoteUpdatedAt = _parseTimestamp(data['updated_at']);
-
-      if (remoteDeletedAt != null) continue;
-
-      if (_isRemoteNewer(remoteUpdatedAt, lastSyncedAt)) {
-        final remoteBudget = FirestoreBudgetMapper.fromFirestore(data);
-        await dataStore.budgets.setBudget(remoteBudget);
       } else {
         batch.update(doc.reference, _tombstone(now));
       }

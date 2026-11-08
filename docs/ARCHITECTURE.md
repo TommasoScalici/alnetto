@@ -101,17 +101,17 @@ All'interno dell'applicazione (`apps/alnetto/lib/`), il codice è organizzato pe
 ## 6. Persistenza Locale e Dati
 
 - **Motore di Persistenza**: SQLite tramite `drift`.
-- **Query Reattive**: Tutte le collezioni di dati sono esposte come stream reattivi tipizzati. I repository espongono le astrazioni del dominio (`CategoryRepository`, `ExpenseRepository`, `BudgetRepository`, `IncomeRepository`, `UserProfileRepository`).
+- **Query Reattive**: Tutte le collezioni di dati sono esposte come stream reattivi tipizzati. I repository espongono le astrazioni del dominio (`CategoryRepository`, `ExpenseRepository`, `IncomeRepository`, `UserProfileRepository`).
 - **Aggregazioni nel Dominio (Decisione D6)**: La persistenza gestisce la memorizzazione atomica e le query filtrate (start/end date, stati attivi), mentre i calcoli di aggregazione finanziaria (equivalenti mensili, ripartizione per categoria, esposizione per tag, Safe to Spend via `MonthlyFinancialSummary`) risiedono nelle estensioni e nei servizi puri di `alnetto_domain`. Ciò garantisce che le regole contabili (arrotondamento `halfUp` sui centesimi, gestione spese in pausa, anni bisestili) non vengano duplicate in dialetto SQL, prevenendo divergenze di calcolo.
 - **Facade Pubblica (`AlNettoDataStore`)**: Il pacchetto `alnetto_data` espone una singola facciata pubblica `AlNettoDataStore`, costruibile tramite:
   - `AlNettoDataStore.fromExecutor(QueryExecutor executor)` per la connessione di produzione al file SQLite su disco.
   - `AlNettoDataStore.inMemory()` per test d'integrazione, smoke test e widget preview in totale isolamento.
-  La facciata incapsula il database interno `AppDatabase` e ne gestisce il ciclo di vita atomico tramite `close()`. Espone i repository fortemente tipizzati: `categories`, `expenses`, `budgets`, `profiles`, `incomes` e `transferService`.
+  La facciata incapsula il database interno `AppDatabase` e ne gestisce il ciclo di vita atomico tramite `close()`. Espone i repository fortemente tipizzati: `categories`, `expenses`, `profiles`, `incomes` e `transferService`.
 - **Composition Root & Privacy dei Dati**: In `apps/alnetto/lib/app/bootstrap.dart`, l'esecutore Drift viene inizializzato tramite `driftDatabase(name: 'alnetto')`, che posiziona il database nella sandbox privata dell'applicazione su Android. Il file manifest disabilita esplicitamente l'Auto Backup di sistema (`android:allowBackup="false"`), garantendo che i dati finanziari in modalità Guest non vengano caricati in chiaro su Google Drive senza il consenso dell'utente. L'iniezione dei repository nell'albero dei widget avviene tramite Riverpod nel `ProviderScope`.
 - **Single Source of Truth dello Schema (`schema.dbml`)**:
   Il file [`packages/alnetto_data/schema.dbml`](../packages/alnetto_data/schema.dbml) (in formato standard DBML) è la **Single Source of Truth (SSOT)** dell'intero schema relazionale di AlNetto (tabelle, colonne, vincoli, indici, chiavi esterne e regole `ON DELETE`).
   **Regola Tassativa**: Qualsiasi modifica, aggiunta o migrazione dello schema del database DEVE essere prima formalizzata e aggiornata in `schema.dbml` e solo successivamente implementata nelle tabelle Drift o nelle strategie di migrazione.
-- **Migrazioni Testate ed Evoluzione dello Schema (v1 $\rightarrow$ v5)**:
+- **Migrazioni Testate ed Evoluzione dello Schema (v1 $\rightarrow$ v8)**:
   Lo schema del database è versionato e protetto da snapshot storici (`packages/alnetto_data/drift_schemas/`). Ogni nuova migrazione è validata da test automatizzati che verificano la trasformazione dei dati tra versioni successive dello schema (`test/database/schema_migration_test.dart`).
   
   Cronologia evolutiva delle versioni di schema:
@@ -122,6 +122,7 @@ All'interno dell'applicazione (`apps/alnetto/lib/`), il codice è organizzato pe
   - **v5**: Modalità di visualizzazione Dashboard persistita (`dashboard_display_mode` su `user_profiles`) e nuova tabella `monthly_income_overrides` per supportare stipendi variabili mese per mese.
   - **v6**: Gestione spese e utenze a importo flottante con `is_variable_amount` (DEFAULT FALSE), `last_billed_amount_minor_units` e `last_billed_date` su `expenses`. Parità garantita in backup JSON e Firestore cloud sync.
   - **v7**: Ciclo di vita contrattuale e integrità storica con la colonna `previous_expense_id` su `expenses` e la nuova tabella `expense_pause_intervals` per la gestione formale delle sospensioni temporanee. Parità garantita in backup JSON e Firestore cloud sync.
+  - **v8**: Bonifica radicale del debito legacy con eliminazione completa della tabella `budgets` e dei relativi indici a favore del modello unificato basato su `MonthlyIncome` e "Al Netto per te".
 
   **Procedura operativa per future migrazioni (vN $\rightarrow$ vN+1)**:
   1. **SSOT Update**: Aggiornare [`schema.dbml`](../packages/alnetto_data/schema.dbml) con le nuove tabelle, colonne, indici o vincoli.
@@ -146,7 +147,7 @@ All'interno dell'applicazione (`apps/alnetto/lib/`), il codice è organizzato pe
   - Le date e i timestamp sono memorizzati in formato ISO-8601 o epoch UTC, con fuso orario chiaramente definito.
 - **Preferenze Applicative Semplici**: Gestite tramite archiviazione asincrona delle preferenze di sistema, con chiavi definite come costanti o enum strongly-typed (nessuna stringa letterale dispersa nel codice).
 - **Backup Manuale Privacy-First e Cloud Sync Parity**:
-  - **Backup JSON v2**: L'archivio di backup include la serializzazione completa di profili utente (`UserProfileBackupDto`), stipendio base, modalità display preferita, override mensili (`MonthlyIncomeOverrideBackupDto`), categorie primarie e secondarie (con stato `isHidden`), spese ricorrenti e budget legacy. La struttura garantisce retrocompatibilità con i file di backup v1 (dove profilo e override sono opzionali con fallback deterministico).
+  - **Backup JSON v2**: L'archivio di backup include la serializzazione completa di profili utente (`UserProfileBackupDto`), stipendio base, modalità display preferita, override mensili (`MonthlyIncomeOverrideBackupDto`), categorie primarie e secondarie (con stato `isHidden`), spese ricorrenti (incluse utenze flottanti e quote contrattuali) e intervalli di sospensione temporanea.
   - **Cloud Sync Parity (Firestore)**: La sincronizzazione remota per utenti autenticati riflette specularmente tutte le entità locali: collezioni per profili utente, categorie (con sincronizzazione bidirezionale di `is_hidden`) e sub-collezione `income_overrides` per documento utente con risoluzione dei conflitti basata su timestamp di aggiornamento.
 
 ### 6.1 Tassonomia a 8 Pilastri e Visibilità Flessibile
@@ -238,7 +239,7 @@ Per eliminare l'attrito di inserimento manuale delle categorie e dei tag seconda
        [ Tier 2: Dizionario Semantico Locale IT ] ─ (Match ≥85%) ─► [ Suggerimento Istantaneo 0ms ]
                      │ (Nessun match o confidenza bassa)
                      ▼
-       [ Tier 3: Cloud AI (Gemini Flash) ] ────► Utente PRO?
+       [ Tier 3: Cloud AI (Gemini Flash) ] ────► Connessione Online?
                      │                                │
                      ├────── (Sì: Online) ────────────┴──► [ Suggerimento Predittivo Remoto (JSON) ]
                      │

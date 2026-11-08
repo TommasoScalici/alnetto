@@ -15,10 +15,8 @@ class AnalyticsController extends _$AnalyticsController {
   int _selectedMonthIndex = 0;
   List<Expense>? _latestExpenses;
   List<Category>? _latestCategories;
-  Budget? _latestBudget;
   Money? _latestBaseIncome;
   List<MonthlyIncomeOverride>? _latestOverrides;
-  bool _budgetLoaded = false;
   bool _baseIncomeLoaded = false;
   bool _overridesLoaded = false;
 
@@ -26,7 +24,6 @@ class AnalyticsController extends _$AnalyticsController {
   Stream<AnalyticsState> build() {
     final expenseRepo = ref.watch(expenseRepositoryProvider);
     final categoryRepo = ref.watch(categoryRepositoryProvider);
-    final budgetRepo = ref.watch(budgetRepositoryProvider);
     final incomeRepo = ref.watch(incomeRepositoryProvider);
     final clock = ref.watch(clockProvider);
 
@@ -35,7 +32,6 @@ class AnalyticsController extends _$AnalyticsController {
     void emitIfReady() {
       if (_latestExpenses != null &&
           _latestCategories != null &&
-          _budgetLoaded &&
           _baseIncomeLoaded &&
           _overridesLoaded &&
           !streamController.isClosed) {
@@ -99,7 +95,6 @@ class AnalyticsController extends _$AnalyticsController {
         final currency =
             _latestBaseIncome?.currency ??
             _latestOverrides?.firstOrNull?.amount.currency ??
-            _latestBudget?.monthlyLimit.currency ??
             Currency.eur;
         final cashflow = CashflowProjectionCalculator.projectMonths(
           expenses: _latestExpenses!,
@@ -118,7 +113,6 @@ class AnalyticsController extends _$AnalyticsController {
             selectedCategoryId: _selectedCategoryId,
             selectedMonthIndex: _selectedMonthIndex,
             cashflowProjection: cashflow,
-            activeBudget: _latestBudget,
             baseIncome: _latestBaseIncome,
             incomeOverrides: overridesMap,
           ),
@@ -133,12 +127,6 @@ class AnalyticsController extends _$AnalyticsController {
 
     final subCategories = categoryRepo.watchCategories().listen((categories) {
       _latestCategories = categories;
-      emitIfReady();
-    }, onError: streamController.addError);
-
-    final subBudget = budgetRepo.watchCurrentBudget().listen((budget) {
-      _latestBudget = budget;
-      _budgetLoaded = true;
       emitIfReady();
     }, onError: streamController.addError);
 
@@ -157,7 +145,6 @@ class AnalyticsController extends _$AnalyticsController {
     ref.onDispose(() {
       unawaited(subExpenses.cancel());
       unawaited(subCategories.cancel());
-      unawaited(subBudget.cancel());
       unawaited(subBaseIncome.cancel());
       unawaited(subOverrides.cancel());
       unawaited(streamController.close());

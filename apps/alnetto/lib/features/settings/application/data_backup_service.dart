@@ -15,7 +15,6 @@ class BackupImportSummary {
   /// Creates a [BackupImportSummary].
   const BackupImportSummary({
     required this.categoriesCount,
-    required this.budgetsCount,
     required this.expensesCount,
     required this.exportedAt,
     this.incomeOverridesCount = 0,
@@ -23,9 +22,6 @@ class BackupImportSummary {
 
   /// Total categories successfully restored.
   final int categoriesCount;
-
-  /// Total budgets successfully restored.
-  final int budgetsCount;
 
   /// Total expenses successfully restored.
   final int expensesCount;
@@ -42,18 +38,16 @@ class BackupImportSummary {
       other is BackupImportSummary &&
           runtimeType == other.runtimeType &&
           categoriesCount == other.categoriesCount &&
-          budgetsCount == other.budgetsCount &&
           expensesCount == other.expensesCount &&
           incomeOverridesCount == other.incomeOverridesCount &&
           exportedAt == other.exportedAt;
 
   @override
-  int get hashCode =>
-      Object.hash(categoriesCount, budgetsCount, expensesCount, incomeOverridesCount, exportedAt);
+  int get hashCode => Object.hash(categoriesCount, expensesCount, incomeOverridesCount, exportedAt);
 
   @override
   String toString() =>
-      'BackupImportSummary(categories: $categoriesCount, budgets: $budgetsCount, expenses: $expensesCount, incomeOverrides: $incomeOverridesCount, exportedAt: $exportedAt)';
+      'BackupImportSummary(categories: $categoriesCount, expenses: $expensesCount, incomeOverrides: $incomeOverridesCount, exportedAt: $exportedAt)';
 }
 
 /// Service providing privacy-first local JSON export and schema-validated restore.
@@ -73,13 +67,12 @@ class DataBackupService {
   /// Application version descriptor.
   static const String appVersion = '1.6.0';
 
-  /// Serializes all categories, profile, income overrides, current budget, and expenses
+  /// Serializes all categories, profile, income overrides, and expenses
   /// into a formatted JSON string.
   Future<String> exportBackupJson() async {
     final categories = await store.categories.getCategories();
     final profile = await store.userProfiles.getProfile();
     final incomeOverrides = await store.incomes.getOverrides();
-    final currentBudget = await store.budgets.getCurrentBudget();
     final expenses = await store.expenses.getExpenses();
 
     final data = <String, dynamic>{
@@ -88,7 +81,6 @@ class DataBackupService {
       'exportedAt': clock.now().toUtc().toIso8601String(),
       if (profile != null) 'userProfile': BackupJsonCodec.encodeUserProfile(profile),
       'categories': categories.map(BackupJsonCodec.encodeCategory).toList(growable: false),
-      'budgets': [if (currentBudget != null) BackupJsonCodec.encodeBudget(currentBudget)],
       'expenses': expenses.map(BackupJsonCodec.encodeExpense).toList(growable: false),
       'incomeOverrides': incomeOverrides
           .map(BackupJsonCodec.encodeIncomeOverride)
@@ -122,7 +114,6 @@ class DataBackupService {
     }
 
     final rawCategories = raw['categories'] as List<dynamic>? ?? const [];
-    final rawBudgets = raw['budgets'] as List<dynamic>? ?? const [];
     final rawExpenses = raw['expenses'] as List<dynamic>? ?? const [];
     final rawOverrides = raw['incomeOverrides'] as List<dynamic>? ?? const [];
     final rawProfile = raw['userProfile'];
@@ -136,7 +127,6 @@ class DataBackupService {
     final parsedCategories = rawCategories
         .map(BackupJsonCodec.decodeCategory)
         .toList(growable: false);
-    final parsedBudgets = rawBudgets.map(BackupJsonCodec.decodeBudget).toList(growable: false);
     final parsedExpenses = rawExpenses.map(BackupJsonCodec.decodeExpense).toList(growable: false);
     final parsedOverrides = rawOverrides
         .map(BackupJsonCodec.decodeIncomeOverride)
@@ -164,11 +154,6 @@ class DataBackupService {
     final existingOverrides = await store.incomes.getOverrides();
     for (final o in existingOverrides) {
       await store.incomes.deleteOverride(o.yearMonth);
-    }
-
-    final currentBudget = await store.budgets.getCurrentBudget();
-    if (currentBudget != null) {
-      await store.budgets.deleteBudget(currentBudget.id);
     }
 
     final existingCategories = await store.categories.getCategories();
@@ -201,17 +186,10 @@ class DataBackupService {
       if (parsedProfile.baseMonthlyIncome != null) {
         await store.incomes.setBaseIncome(parsedProfile.baseMonthlyIncome);
       }
-    } else if (parsedBudgets.isNotEmpty) {
-      // Backward-compatible v1 backup: map legacy budget to base monthly income
-      await store.incomes.setBaseIncome(parsedBudgets.first.monthlyLimit);
     }
 
     for (final o in parsedOverrides) {
       await store.incomes.setOverride(o);
-    }
-
-    for (final b in parsedBudgets) {
-      await store.budgets.setBudget(b);
     }
 
     for (final exp in parsedExpenses) {
@@ -220,7 +198,6 @@ class DataBackupService {
 
     return BackupImportSummary(
       categoriesCount: parsedCategories.length,
-      budgetsCount: parsedBudgets.length,
       expensesCount: parsedExpenses.length,
       incomeOverridesCount: parsedOverrides.length,
       exportedAt: exportedAt,

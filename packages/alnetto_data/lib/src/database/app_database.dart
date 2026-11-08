@@ -1,5 +1,4 @@
 import 'package:alnetto_data/src/database/schema_versions.dart';
-import 'package:alnetto_data/src/database/tables/budgets_table.dart';
 import 'package:alnetto_data/src/database/tables/categories_table.dart';
 import 'package:alnetto_data/src/database/tables/expense_categories_table.dart';
 import 'package:alnetto_data/src/database/tables/expense_pause_intervals_table.dart';
@@ -17,7 +16,6 @@ part 'app_database.g.dart';
     Categories,
     Expenses,
     ExpenseCategories,
-    Budgets,
     UserProfiles,
     MonthlyIncomeOverrides,
     ExpensePauseIntervals,
@@ -31,7 +29,7 @@ class AppDatabase extends _$AppDatabase {
   factory inMemory() => AppDatabase(NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -68,6 +66,9 @@ class AppDatabase extends _$AppDatabase {
         await m.createIndex(schema.idxExpensesPreviousExpenseId);
         await m.createTable(schema.expensePauseIntervals);
         await m.createIndex(schema.idxPauseIntervalsExpenseId);
+      },
+      from7To8: (m, schema) async {
+        await m.drop(Schema7(database: schema.database).budgets);
       },
     ),
     beforeOpen: (details) async {

@@ -1,7 +1,6 @@
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/app/router/app_routes.dart';
 import 'package:alnetto/features/dashboard/application/dashboard_controller.dart';
-import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_budget_dialog.dart';
 import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_display_mode_toggle.dart';
 import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_insight_banner.dart';
 import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_month_capsule.dart';
@@ -65,8 +64,6 @@ class DashboardScreen extends ConsumerWidget {
                 displayMode: state.displayMode,
                 monthlyIncome: state.monthlyIncome,
                 safeToSpendStatus: state.safeToSpendStatus,
-                activeBudget: state.activeBudget,
-                budgetStatus: state.budgetStatus,
                 onEditIncomePressed: () => MonthlyIncomeOverrideSheet.show(
                   context: context,
                   yearMonth: YearMonth(state.referenceDate.year, state.referenceDate.month),
@@ -77,12 +74,6 @@ class DashboardScreen extends ConsumerWidget {
                       .setIncomeOverride(amount, notes: notes),
                   onResetToBase: () =>
                       ref.read(dashboardControllerProvider.notifier).deleteIncomeOverride(),
-                ),
-                onSetBudgetPressed: () => DashboardBudgetDialog.show(
-                  context,
-                  currentBudget: state.activeBudget?.monthlyLimit,
-                  onSave: (limit) =>
-                      ref.read(dashboardControllerProvider.notifier).setBudget(limit),
                 ),
               ),
               const SizedBox(height: AppSpacing.md),

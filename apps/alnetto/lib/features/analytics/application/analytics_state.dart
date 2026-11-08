@@ -67,7 +67,6 @@ final class AnalyticsState {
     this.selectedCategoryId,
     this.selectedMonthIndex = 0,
     List<MonthlyCashflowPoint> cashflowProjection = const [],
-    this.activeBudget,
     Money? baseIncome,
     Map<YearMonth, MonthlyIncomeOverride> incomeOverrides = const {},
     MonthlyIncome? monthlyIncome,
@@ -119,9 +118,6 @@ final class AnalyticsState {
   /// Projected 12-month series of cashflow points and Month-over-Month metrics.
   final List<MonthlyCashflowPoint> cashflowProjection;
 
-  /// Active monthly budget limit, or `null` if none is configured.
-  final Budget? activeBudget;
-
   /// The user's base recurring monthly income, if configured.
   final Money? baseIncome;
 
@@ -149,16 +145,13 @@ final class AnalyticsState {
   }
 
   /// Evaluated income benchmark for a specific [yearMonth], taking into account
-  /// month-specific overrides, base income, and finally fallback [activeBudget].
+  /// month-specific overrides and base income.
   Money? incomeForMonth(YearMonth yearMonth) {
     final override = incomeOverrides[yearMonth];
     if (override != null) {
       return override.amount;
     }
-    if (baseIncome != null) {
-      return baseIncome;
-    }
-    return activeBudget?.monthlyLimit;
+    return baseIncome;
   }
 
   /// Effective monthly income benchmark for the current reference month.
@@ -213,7 +206,6 @@ final class AnalyticsState {
     Object? selectedCategoryId = _sentinel,
     int? selectedMonthIndex,
     List<MonthlyCashflowPoint>? cashflowProjection,
-    Object? activeBudget = _sentinel,
     Object? baseIncome = _sentinel,
     Map<YearMonth, MonthlyIncomeOverride>? incomeOverrides,
     Object? monthlyIncome = _sentinel,
@@ -221,10 +213,6 @@ final class AnalyticsState {
     final effectiveSelectedCategory = identical(selectedCategoryId, _sentinel)
         ? this.selectedCategoryId
         : selectedCategoryId as CategoryId?;
-
-    final effectiveBudget = identical(activeBudget, _sentinel)
-        ? this.activeBudget
-        : activeBudget as Budget?;
 
     final resolvedMonthlyIncome = identical(monthlyIncome, _sentinel)
         ? null
@@ -252,7 +240,6 @@ final class AnalyticsState {
       selectedCategoryId: effectiveSelectedCategory,
       selectedMonthIndex: selectedMonthIndex ?? this.selectedMonthIndex,
       cashflowProjection: cashflowProjection ?? this.cashflowProjection,
-      activeBudget: effectiveBudget,
       baseIncome: effectiveBaseIncome,
       incomeOverrides: effectiveOverrides,
     );

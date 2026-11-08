@@ -14,7 +14,7 @@ abstract final class StoreSlideRegistry {
     headlineSelector: (l10n) => l10n.storeSlide1Headline,
     subtitleSelector: (l10n) => l10n.storeSlide1Subtitle,
     screenBuilder: (context, assetType) =>
-        previewDashboardUnderBudget(context, PreviewVariant.light),
+        previewDashboardComfortableMargin(context, PreviewVariant.light),
   );
 
   /// Slide 2: Interactive Donut Chart with selected pillar category breakdown.

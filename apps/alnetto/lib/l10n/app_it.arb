@@ -416,74 +416,6 @@
   "@dashboardBaseSalaryLabel": {
     "description": "Etichetta per lo stipendio base mensile configurato nelle impostazioni"
   },
-  "dashboardBudgetGaugeTitle": "Budget mensile",
-  "@dashboardBudgetGaugeTitle": {
-    "description": "Titolo primario visualizzato all'interno del widget AnBudgetGauge"
-  },
-  "dashboardBudgetProgressLabel": "Impegnato",
-  "@dashboardBudgetProgressLabel": {
-    "description": "Etichetta che precede il rapporto speso/budget nella barra di avanzamento"
-  },
-  "dashboardBudgetStatusControlled": "Sotto controllo ({percentage}%)",
-  "@dashboardBudgetStatusControlled": {
-    "description": "Stato budget sotto controllo con percentuale spesa",
-    "placeholders": {
-      "percentage": {
-        "type": "int",
-        "example": "59"
-      }
-    }
-  },
-  "dashboardBudgetStatusNear": "Attenzione: vicino al limite ({remaining} rimanenti)",
-  "@dashboardBudgetStatusNear": {
-    "description": "Sottotitolo per budget nello stato NearLimit (oltre 85%)",
-    "placeholders": {
-      "remaining": {
-        "type": "String",
-        "example": "45,00 €"
-      }
-    }
-  },
-  "dashboardBudgetStatusNearLimit": "Limite vicino ({percentage}%)",
-  "@dashboardBudgetStatusNearLimit": {
-    "description": "Stato budget vicino alla soglia di guardia con percentuale spesa",
-    "placeholders": {
-      "percentage": {
-        "type": "int",
-        "example": "88"
-      }
-    }
-  },
-  "dashboardBudgetStatusOver": "Sforato di {excess}",
-  "@dashboardBudgetStatusOver": {
-    "description": "Sottotitolo per budget nello stato OverBudget con eccedenza",
-    "placeholders": {
-      "excess": {
-        "type": "String",
-        "example": "120,00 €"
-      }
-    }
-  },
-  "dashboardBudgetStatusOverBudget": "Budget sforato (+{percentage}%)",
-  "@dashboardBudgetStatusOverBudget": {
-    "description": "Stato budget sforato con percentuale di eccedenza",
-    "placeholders": {
-      "percentage": {
-        "type": "int",
-        "example": "14"
-      }
-    }
-  },
-  "dashboardBudgetStatusUnder": "Nei limiti ({remaining} rimanenti)",
-  "@dashboardBudgetStatusUnder": {
-    "description": "Sottotitolo per budget nello stato UnderBudget con margine rimanente",
-    "placeholders": {
-      "remaining": {
-        "type": "String",
-        "example": "350,00 €"
-      }
-    }
-  },
   "dashboardCashFlowExpensesLabel": "Uscite del mese",
   "@dashboardCashFlowExpensesLabel": {
     "description": "Etichetta per il totale delle uscite di cassa programmate nel mese nella card riassuntiva"
@@ -710,27 +642,17 @@
   "@dashboardNetMarginLabel": {
     "description": "Etichetta del KPI per il margine economico disponibile rispetto al budget"
   },
-  "dashboardNetMarginOverBudget": "{amount} oltre il budget",
-  "@dashboardNetMarginOverBudget": {
-    "description": "Valore del margine in caso di superamento del budget",
-    "placeholders": {
-      "amount": {
-        "type": "String",
-        "example": "150,00 €"
-      }
-    }
-  },
   "dashboardNewExpenseFab": "Nuova spesa",
   "@dashboardNewExpenseFab": {
     "description": "Etichetta del Floating Action Button per creare una nuova spesa"
   },
-  "dashboardNoBudgetDescription": "Imposta una soglia mensile per tenere sotto controllo le tue uscite ricorrenti al netto.",
-  "@dashboardNoBudgetDescription": {
-    "description": "Descrizione del banner che invita l'utente a impostare un budget"
+  "dashboardNoIncomeDescription": "Imposta il tuo stipendio netto mensile per scoprire quanto ti resta Al Netto dopo le spese fisse.",
+  "@dashboardNoIncomeDescription": {
+    "description": "Descrizione del banner che invita l'utente a impostare lo stipendio mensile"
   },
-  "dashboardNoBudgetTitle": "Nessun budget impostato",
-  "@dashboardNoBudgetTitle": {
-    "description": "Titolo del banner promozionale che invita a configurare un budget mensile"
+  "dashboardNoIncomeTitle": "Nessun dato sulle entrate",
+  "@dashboardNoIncomeTitle": {
+    "description": "Titolo del banner promozionale che invita a configurare un'entrata mensile"
   },
   "dashboardPendingToDebit": "{amount} da addebitare",
   "@dashboardPendingToDebit": {
@@ -779,34 +701,6 @@
   "dashboardScheduledFixedExpensesTitle": "Uscite fisse programmate",
   "@dashboardScheduledFixedExpensesTitle": {
     "description": "Titolo primario dell'hero card di riepilogo delle spese ricorrenti della dashboard"
-  },
-  "dashboardSetBudgetAction": "Imposta budget",
-  "@dashboardSetBudgetAction": {
-    "description": "Pulsante di azione per aprire la finestra di impostazione del budget"
-  },
-  "dashboardSetBudgetAmountLabel": "Importo budget mensile",
-  "@dashboardSetBudgetAmountLabel": {
-    "description": "Etichetta del campo di testo per l'importo del budget"
-  },
-  "dashboardSetBudgetCancelAction": "Annulla",
-  "@dashboardSetBudgetCancelAction": {
-    "description": "Pulsante per chiudere il dialogo del budget senza salvare"
-  },
-  "dashboardSetBudgetDialogDescription": "Definisci la soglia massima mensile desiderata per le tue spese ricorrenti.",
-  "@dashboardSetBudgetDialogDescription": {
-    "description": "Descrizione guida all'interno del dialogo di impostazione del budget"
-  },
-  "dashboardSetBudgetDialogTitle": "Imposta budget mensile",
-  "@dashboardSetBudgetDialogTitle": {
-    "description": "Titolo del dialogo modale per impostare il limite del budget"
-  },
-  "dashboardSetBudgetInvalidAmount": "Inserisci un importo valido maggiore di zero.",
-  "@dashboardSetBudgetInvalidAmount": {
-    "description": "Messaggio di validazione quando l'importo inserito non è valido o minore o uguale a zero"
-  },
-  "dashboardSetBudgetSaveAction": "Salva budget",
-  "@dashboardSetBudgetSaveAction": {
-    "description": "Pulsante di conferma per salvare il budget impostato"
   },
   "dashboardSetIncomeAction": "Imposta stipendio",
   "@dashboardSetIncomeAction": {
@@ -862,7 +756,7 @@
   "@dataExportExcelTitle": {
     "description": "Titolo per l'opzione di esportazione in formato Excel o Fogli Google"
   },
-  "dataExportJsonSubtitle": "Fedeltà 100% di categorie, budget e spese per ripristino o trasferimento",
+  "dataExportJsonSubtitle": "Fedeltà 100% di categorie, profilo, entrate e spese per ripristino o trasferimento",
   "@dataExportJsonSubtitle": {
     "description": "Sottotitolo per l'opzione di backup completo in formato JSON"
   },
@@ -1188,7 +1082,7 @@
   "@expenseDetailValidityPeriodLabel": {
     "description": "Etichetta per l'intervallo temporale tra data inizio e data fine della spesa"
   },
-  "expenseDetailVariableBillSubtitle": "Il budget mensile adotta la stima media, mentre il flusso di cassa contabilizza la bolletta effettiva.",
+  "expenseDetailVariableBillSubtitle": "La disponibilità Al Netto adotta la stima media, mentre il flusso di cassa contabilizza la bolletta effettiva.",
   "@expenseDetailVariableBillSubtitle": {
     "description": "Spiegazione della differenza tra stima di budget e bolletta effettiva nella scheda di dettaglio"
   },
@@ -1228,7 +1122,7 @@
   "@expenseFormAmountTooHigh": {
     "description": "Messaggio di errore quando l'importo inserito supera la soglia massima consentita"
   },
-  "expenseFormContinuousInfoBanner": "Nessun termine finale. L'importo verrà conteggiato mensilmente nel budget fino a eventuale disattivazione manuale.",
+  "expenseFormContinuousInfoBanner": "Nessun termine finale. L'importo verrà conteggiato mensilmente nelle spese fisse fino a eventuale disattivazione manuale.",
   "@expenseFormContinuousInfoBanner": {
     "description": "Testo esplicativo per spese ad andamento continuativo senza scadenza finale"
   },
@@ -1438,7 +1332,7 @@
   "@expenseFormUpdatedToast": {
     "description": "Messaggio di conferma visualizzato via SnackBar dopo aver modificato una spesa"
   },
-  "expenseFormVariableAmountHint": "L'importo inserito è la media per il budget mensile. Potrai aggiornare le bollette effettive per tracciare il cashflow reale.",
+  "expenseFormVariableAmountHint": "L'importo inserito è la stima media mensile. Potrai aggiornare le bollette effettive per tracciare il cashflow reale.",
   "@expenseFormVariableAmountHint": {
     "description": "Testo informativo sotto l'opzione spesa o utenza variabile nel form di inserimento"
   },
@@ -1750,11 +1644,11 @@
   "@homeWidgetAddExpenseTooltip": {
     "description": "Tooltip del pulsante rapido per aggiungere una nuova spesa dal widget della schermata Home"
   },
-  "homeWidgetBudgetLabel": "Budget mensile",
+  "homeWidgetBudgetLabel": "Entrata mensile",
   "@homeWidgetBudgetLabel": {
     "description": "Etichetta del budget mensile visualizzata nel widget della schermata Home"
   },
-  "homeWidgetEmptyBudget": "Nessun budget impostato",
+  "homeWidgetEmptyBudget": "Nessuna entrata impostata",
   "@homeWidgetEmptyBudget": {
     "description": "Messaggio visualizzato nel widget della schermata Home quando non è ancora stato configurato un budget"
   },
@@ -1778,15 +1672,15 @@
   "@homeWidgetStatusNearLimit": {
     "description": "Etichetta di stato quando le spese superano la soglia di guardia del budget nel widget della schermata Home"
   },
-  "homeWidgetStatusNoBudget": "Nessun budget",
+  "homeWidgetStatusNoBudget": "Nessuna entrata",
   "@homeWidgetStatusNoBudget": {
     "description": "Etichetta di stato quando il budget non è impostato nel widget della schermata Home"
   },
-  "homeWidgetStatusOverBudget": "Budget superato",
+  "homeWidgetStatusOverBudget": "In disavanzo",
   "@homeWidgetStatusOverBudget": {
     "description": "Etichetta di stato quando le spese eccedono il budget mensile nel widget della schermata Home"
   },
-  "homeWidgetStatusUnderBudget": "Sotto controllo",
+  "homeWidgetStatusUnderBudget": "Nel limite",
   "@homeWidgetStatusUnderBudget": {
     "description": "Etichetta di stato quando le spese rientrano nel budget nel widget della schermata Home"
   },
@@ -1950,7 +1844,7 @@
   "@profileResetLocalDataAction": {
     "description": "Pulsante di conferma per azzerare i dati locali"
   },
-  "profileResetLocalDataDialogMessage": "Verranno eliminate definitivamente tutte le spese registrate, i budget e le categorie personalizzate da questo dispositivo. Questa azione non può essere annullata.",
+  "profileResetLocalDataDialogMessage": "Verranno eliminate definitivamente tutte le spese registrate, le entrate e le categorie personalizzate da questo dispositivo. Questa azione non può essere annullata.",
   "@profileResetLocalDataDialogMessage": {
     "description": "Messaggio informativo nel dialogo di conferma dell'azzeramento dati"
   },
@@ -1958,7 +1852,7 @@
   "@profileResetLocalDataDialogTitle": {
     "description": "Titolo del dialogo di conferma per l'azzeramento dei dati locali"
   },
-  "profileResetLocalDataSubtitle": "Cancella tutte le spese e i budget memorizzati sul dispositivo",
+  "profileResetLocalDataSubtitle": "Cancella tutte le spese e i dati finanziari memorizzati sul dispositivo",
   "@profileResetLocalDataSubtitle": {
     "description": "Sottotitolo descrittivo per l'azzeramento dei dati locali"
   },
@@ -2192,40 +2086,6 @@
   "@settingsBaseSalaryTitle": {
     "description": "Titolo della voce delle impostazioni per lo stipendio base mensile"
   },
-  "settingsBudgetConfigured": "Budget attivo: {amount}/mese",
-  "@settingsBudgetConfigured": {
-    "description": "Stato del budget impostato nelle impostazioni",
-    "placeholders": {
-      "amount": {
-        "type": "String",
-        "example": "€ 1.200,00"
-      }
-    }
-  },
-  "settingsBudgetEditAction": "Modifica",
-  "@settingsBudgetEditAction": {
-    "description": "Etichetta del pulsante per modificare il budget nelle impostazioni"
-  },
-  "settingsBudgetNotConfigured": "Nessun budget impostato",
-  "@settingsBudgetNotConfigured": {
-    "description": "Stato nelle impostazioni quando nessun budget è configurato"
-  },
-  "settingsBudgetRemoveAction": "Rimuovi",
-  "@settingsBudgetRemoveAction": {
-    "description": "Etichetta del pulsante per rimuovere il budget nelle impostazioni"
-  },
-  "settingsBudgetRemoveConfirmAction": "Rimuovi",
-  "@settingsBudgetRemoveConfirmAction": {
-    "description": "Pulsante di conferma rimozione del budget"
-  },
-  "settingsBudgetRemoveConfirmMessage": "Non avrai più una soglia mensile di riferimento nella dashboard.",
-  "@settingsBudgetRemoveConfirmMessage": {
-    "description": "Messaggio di conferma prima di rimuovere il budget"
-  },
-  "settingsBudgetRemoveConfirmTitle": "Rimuovere il budget?",
-  "@settingsBudgetRemoveConfirmTitle": {
-    "description": "Titolo del dialogo di conferma rimozione del budget"
-  },
   "settingsCategoriesSubtitle": "{count, plural, =1{1 categoria configurata} other{{count} categorie configurate}}",
   "@settingsCategoriesSubtitle": {
     "description": "Sottotitolo del riquadro categorie con conteggio plurale ICU",
@@ -2252,7 +2112,7 @@
   "@settingsExportDialogTitle": {
     "description": "Titolo del dialogo di esportazione del backup"
   },
-  "settingsExportSubtitle": "Salva una copia offline di spese, budget e categorie",
+  "settingsExportSubtitle": "Salva una copia offline di spese, entrate e categorie",
   "@settingsExportSubtitle": {
     "description": "Sottotitolo della voce per esportare il backup"
   },
@@ -2320,6 +2180,68 @@
   "@settingsImportTile": {
     "description": "Titolo della voce per importare il backup"
   },
+  "settingsIncomeConfigureAction": "Imposta stipendio",
+  "@settingsIncomeConfigureAction": {
+    "description": "Etichetta del pulsante per configurare lo stipendio base nelle impostazioni"
+  },
+  "settingsIncomeConfigured": "Stipendio base: {amount}/mese",
+  "@settingsIncomeConfigured": {
+    "description": "Stato dello stipendio base impostato nelle impostazioni",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "2.500,00 €"
+      }
+    }
+  },
+  "settingsIncomeEditAction": "Modifica",
+  "@settingsIncomeEditAction": {
+    "description": "Etichetta del pulsante per modificare lo stipendio base nelle impostazioni"
+  },
+  "settingsIncomeEditorAmountLabel": "Stipendio netto mensile",
+  "@settingsIncomeEditorAmountLabel": {
+    "description": "Etichetta del campo di testo per l'importo dello stipendio base"
+  },
+  "settingsIncomeEditorCancelAction": "Annulla",
+  "@settingsIncomeEditorCancelAction": {
+    "description": "Pulsante per chiudere il dialogo dello stipendio base senza salvare"
+  },
+  "settingsIncomeEditorDialogDescription": "Definisci il tuo stipendio mensile netto per calcolare automaticamente il tuo margine Al Netto.",
+  "@settingsIncomeEditorDialogDescription": {
+    "description": "Descrizione guida all'interno del dialogo di impostazione dello stipendio base"
+  },
+  "settingsIncomeEditorDialogTitle": "Imposta stipendio base",
+  "@settingsIncomeEditorDialogTitle": {
+    "description": "Titolo del dialogo modale per impostare lo stipendio base mensile"
+  },
+  "settingsIncomeEditorInvalidAmount": "Inserisci un importo valido maggiore di zero.",
+  "@settingsIncomeEditorInvalidAmount": {
+    "description": "Messaggio di validazione quando l'importo inserito non è valido o minore o uguale a zero"
+  },
+  "settingsIncomeEditorSaveAction": "Salva",
+  "@settingsIncomeEditorSaveAction": {
+    "description": "Pulsante di conferma per salvare lo stipendio base impostato"
+  },
+  "settingsIncomeNotConfigured": "Nessuno stipendio impostato",
+  "@settingsIncomeNotConfigured": {
+    "description": "Stato nelle impostazioni quando nessuno stipendio base è configurato"
+  },
+  "settingsIncomeRemoveAction": "Rimuovi",
+  "@settingsIncomeRemoveAction": {
+    "description": "Etichetta del pulsante per rimuovere lo stipendio base nelle impostazioni"
+  },
+  "settingsIncomeRemoveConfirmAction": "Rimuovi",
+  "@settingsIncomeRemoveConfirmAction": {
+    "description": "Pulsante di conferma rimozione dello stipendio base"
+  },
+  "settingsIncomeRemoveConfirmMessage": "Rimuovendo lo stipendio base, la disponibilità residua (Al Netto) non potrà più essere calcolata automaticamente.",
+  "@settingsIncomeRemoveConfirmMessage": {
+    "description": "Messaggio di conferma prima di rimuovere lo stipendio base"
+  },
+  "settingsIncomeRemoveConfirmTitle": "Rimuovere lo stipendio base?",
+  "@settingsIncomeRemoveConfirmTitle": {
+    "description": "Titolo del dialogo di conferma rimozione dello stipendio base"
+  },
   "settingsNotificationsDays0": "Stesso giorno",
   "@settingsNotificationsDays0": {
     "description": "Opzione per inviare la notifica il giorno stesso della scadenza"
@@ -2368,10 +2290,6 @@
   "@settingsSectionAccount": {
     "description": "Intestazione della sezione account e stato della sessione utente nelle impostazioni"
   },
-  "settingsSectionBudget": "Budget mensile",
-  "@settingsSectionBudget": {
-    "description": "Intestazione della sezione budget nelle impostazioni"
-  },
   "settingsSectionCategories": "Categorie",
   "@settingsSectionCategories": {
     "description": "Intestazione della sezione categorie nelle impostazioni"
@@ -2383,6 +2301,10 @@
   "settingsSectionGeneral": "Aspetto",
   "@settingsSectionGeneral": {
     "description": "Intestazione della sezione aspetto e preferenze grafiche nelle impostazioni"
+  },
+  "settingsSectionIncome": "Stipendio base",
+  "@settingsSectionIncome": {
+    "description": "Intestazione della sezione stipendio base nelle impostazioni"
   },
   "settingsSectionNotifications": "Notifiche & Promemoria",
   "@settingsSectionNotifications": {

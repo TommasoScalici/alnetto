@@ -90,23 +90,6 @@ void main() {
       expect(decoded.updatedAt, equals(override.updatedAt));
     });
 
-    test('Budget round-trips all limit and period fields', () {
-      final budget = Budget(
-        id: const BudgetId.fromTrusted('bud-guardrail'),
-        monthlyLimit: const Money.fromCents(145000),
-        effectiveFrom: now,
-        effectiveTo: now.add(const Duration(days: 365)),
-      );
-
-      final encoded = BackupJsonCodec.encodeBudget(budget);
-      final decoded = BackupJsonCodec.decodeBudget(encoded);
-
-      expect(decoded.id, equals(budget.id));
-      expect(decoded.monthlyLimit, equals(budget.monthlyLimit));
-      expect(decoded.effectiveFrom, equals(budget.effectiveFrom));
-      expect(decoded.effectiveTo, equals(budget.effectiveTo));
-    });
-
     test('Expense round-trips recurrence, pause status, notes, and floating bill fields', () {
       final expense = Expense(
         id: const ExpenseId.fromTrusted('exp-guardrail'),

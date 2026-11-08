@@ -59,33 +59,4 @@ void main() {
       expect(id1.compareTo(id3), isNegative);
     });
   });
-
-  group('BudgetId', () {
-    test('creates valid BudgetId', () {
-      final id = BudgetId('budget-123');
-      expect(id.value, 'budget-123');
-      expect(id.toString(), 'BudgetId(budget-123)');
-    });
-
-    test('throws ArgumentError on empty or whitespace string', () {
-      expect(() => BudgetId(''), throwsArgumentError);
-      expect(() => BudgetId('   '), throwsArgumentError);
-    });
-
-    test('supports trusted const constructor', () {
-      const id = BudgetId.fromTrusted('budget-trusted');
-      expect(id.value, 'budget-trusted');
-    });
-
-    test('supports equality, hashCode, and comparison', () {
-      final id1 = BudgetId('a');
-      final id2 = BudgetId('a');
-      final id3 = BudgetId('b');
-
-      expect(id1, equals(id2));
-      expect(id1.hashCode, equals(id2.hashCode));
-      expect(id1, isNot(equals(id3)));
-      expect(id1.compareTo(id3), isNegative);
-    });
-  });
 }

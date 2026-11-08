@@ -152,29 +152,4 @@ void main() {
       expect(reconstructed.updatedAt, equals(now));
     });
   });
-
-  group('FirestoreBudgetMapper Tests', () {
-    final now = DateTime.utc(2026, 10, 26, 14, 30);
-
-    test('serializes and deserializes budget accurately', () {
-      final budget = Budget(
-        id: const BudgetId.fromTrusted('bud-2026'),
-        monthlyLimit: const Money.fromCents(120000),
-        effectiveFrom: DateTime.utc(2026),
-        effectiveTo: DateTime.utc(2026, 12, 31),
-      );
-
-      final map = FirestoreBudgetMapper.toFirestore(budget, now: now);
-      expect(map['id'], equals('bud-2026'));
-      expect(map['monthly_limit_minor_units'], equals(120000));
-      expect(map['effective_from'], equals('2026-01-01'));
-      expect(map['effective_to'], equals('2026-12-31'));
-
-      final reconstructed = FirestoreBudgetMapper.fromFirestore(map);
-      expect(reconstructed.id, equals(budget.id));
-      expect(reconstructed.monthlyLimit, equals(budget.monthlyLimit));
-      expect(reconstructed.effectiveFrom, equals(budget.effectiveFrom));
-      expect(reconstructed.effectiveTo, equals(budget.effectiveTo));
-    });
-  });
 }

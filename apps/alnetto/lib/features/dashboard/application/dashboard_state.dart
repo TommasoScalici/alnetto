@@ -13,8 +13,6 @@ final class DashboardState {
     this.displayMode = DashboardDisplayMode.accrual,
     this.isCurrentMonth = true,
     this.monthlyIncome,
-    this.activeBudget,
-    this.budgetStatus,
     Money? totalMonthlyExpenses,
     Money? debitedThisMonth,
     Money? remainingThisMonth,
@@ -53,13 +51,6 @@ final class DashboardState {
 
   /// Evaluated monthly income aggregate (base salary and optional override).
   final MonthlyIncome? monthlyIncome;
-
-  /// Currently configured active budget limit, or `null` if none is configured yet.
-  final Budget? activeBudget;
-
-  /// Evaluated budget health status ([UnderBudget], [NearLimit], or [OverBudget]),
-  /// or `null` if [activeBudget] is not set.
-  final BudgetStatus? budgetStatus;
 
   /// Accrual mode: Normalized total monthly expenses across all active recurring contracts.
   final Money accrualTotalExpenses;
@@ -110,9 +101,6 @@ final class DashboardState {
   /// Lookup map of categories keyed by their [CategoryId] for fast O(1) resolution.
   final Map<CategoryId, Category> categoriesById;
 
-  /// Indicates whether the user has configured an active monthly budget.
-  bool get hasBudget => activeBudget != null;
-
   /// Indicates whether any recurring expenses exist in the system.
   bool get hasExpenses => allExpenses.isNotEmpty;
 
@@ -122,20 +110,14 @@ final class DashboardState {
   /// The next upcoming expense due relative to [referenceDate], or `null` if none.
   Expense? get nextUpcomingExpense => upcomingExpenses.isNotEmpty ? upcomingExpenses.first : null;
 
-  /// Net available budget margin or safe to spend amount in the active [displayMode].
-  Money? get availableMargin => safeToSpendStatus != null
-      ? safeToSpendStatus!.safeToSpend
-      : (activeBudget == null ? null : (activeBudget!.monthlyLimit - totalMonthlyExpenses));
-
   /// Net disposable spending capacity ("Al Netto per te") in the active [displayMode].
-  Money? get safeToSpend => safeToSpendStatus?.safeToSpend ?? availableMargin;
+  Money? get safeToSpend => safeToSpendStatus?.safeToSpend;
 
   /// Effective income evaluated for this month (override or base salary).
-  Money get effectiveIncome =>
-      monthlyIncome?.effectiveIncome ?? activeBudget?.monthlyLimit ?? const Money.zero();
+  Money get effectiveIncome => monthlyIncome?.effectiveIncome ?? const Money.zero();
 
-  /// Whether the user has configured an income or active budget.
-  bool get hasIncome => (monthlyIncome != null && monthlyIncome!.hasIncome) || hasBudget;
+  /// Whether the user has configured an active income.
+  bool get hasIncome => monthlyIncome != null && monthlyIncome!.hasIncome;
 
   /// Whether this month's income is explicitly overridden.
   bool get isIncomeOverridden => monthlyIncome?.isOverridden ?? false;
@@ -152,20 +134,6 @@ final class DashboardState {
     return (debitedThisMonth.minorUnits / totalMonthlyExpenses.minorUnits).clamp(0, 1).toDouble();
   }
 
-  /// Percentage of monthly budget consumed by total recurring expenses (0 to 100+).
-  int? get budgetSpentPercentage {
-    if (activeBudget == null || activeBudget!.monthlyLimit.isZero) return null;
-    return ((totalMonthlyExpenses.minorUnits / activeBudget!.monthlyLimit.minorUnits) * 100)
-        .round();
-  }
-
-  /// Percentage exceeding monthly budget (0 if under or at budget limit).
-  int? get budgetExcessPercentage {
-    if (activeBudget == null || activeBudget!.monthlyLimit.isZero) return null;
-    final pct = budgetSpentPercentage!;
-    return pct > 100 ? pct - 100 : 0;
-  }
-
   /// Resolves the primary category for the given [expense], falling back to `null` if not found.
   Category? primaryCategoryOf(Expense expense) => categoriesById[expense.primaryCategory];
 
@@ -176,7 +144,6 @@ final class DashboardState {
     DashboardDisplayMode? displayMode,
     MonthlyIncome? Function()? monthlyIncome,
     SafeToSpendStatus? Function()? safeToSpendStatus,
-    Budget? Function()? activeBudget,
     Money? totalMonthlyExpenses,
     Money? debitedThisMonth,
     Money? remainingThisMonth,
@@ -188,7 +155,6 @@ final class DashboardState {
     Money? cashFlowDebitedThisMonth,
     Money? cashFlowRemainingThisMonth,
     SafeToSpendStatus? Function()? cashFlowSafeToSpendStatus,
-    BudgetStatus? Function()? budgetStatus,
     List<Expense>? upcomingExpenses,
     List<Expense>? allExpenses,
     Map<CategoryId, Category>? categoriesById,
@@ -198,7 +164,6 @@ final class DashboardState {
       isCurrentMonth: isCurrentMonth ?? this.isCurrentMonth,
       displayMode: displayMode ?? this.displayMode,
       monthlyIncome: monthlyIncome != null ? monthlyIncome() : this.monthlyIncome,
-      activeBudget: activeBudget != null ? activeBudget() : this.activeBudget,
       accrualTotalExpenses:
           accrualTotalExpenses ?? totalMonthlyExpenses ?? this.accrualTotalExpenses,
       accrualDebitedThisMonth:
@@ -217,7 +182,6 @@ final class DashboardState {
       cashFlowSafeToSpendStatus: cashFlowSafeToSpendStatus != null
           ? cashFlowSafeToSpendStatus()
           : (safeToSpendStatus != null ? safeToSpendStatus() : this.cashFlowSafeToSpendStatus),
-      budgetStatus: budgetStatus != null ? budgetStatus() : this.budgetStatus,
       upcomingExpenses: upcomingExpenses ?? this.upcomingExpenses,
       allExpenses: allExpenses ?? this.allExpenses,
       categoriesById: categoriesById ?? this.categoriesById,
@@ -232,7 +196,6 @@ final class DashboardState {
     if (other.displayMode != displayMode) return false;
     if (other.isCurrentMonth != isCurrentMonth) return false;
     if (other.monthlyIncome != monthlyIncome) return false;
-    if (other.activeBudget != activeBudget) return false;
     if (other.accrualTotalExpenses != accrualTotalExpenses) return false;
     if (other.accrualDebitedThisMonth != accrualDebitedThisMonth) return false;
     if (other.accrualRemainingThisMonth != accrualRemainingThisMonth) return false;
@@ -241,7 +204,6 @@ final class DashboardState {
     if (other.cashFlowDebitedThisMonth != cashFlowDebitedThisMonth) return false;
     if (other.cashFlowRemainingThisMonth != cashFlowRemainingThisMonth) return false;
     if (other.cashFlowSafeToSpendStatus != cashFlowSafeToSpendStatus) return false;
-    if (other.budgetStatus != budgetStatus) return false;
     if (other.upcomingExpenses.length != upcomingExpenses.length) return false;
     for (var i = 0; i < upcomingExpenses.length; i++) {
       if (other.upcomingExpenses[i] != upcomingExpenses[i]) return false;
@@ -263,7 +225,6 @@ final class DashboardState {
     displayMode,
     isCurrentMonth,
     monthlyIncome,
-    activeBudget,
     accrualTotalExpenses,
     accrualDebitedThisMonth,
     accrualRemainingThisMonth,
@@ -272,7 +233,6 @@ final class DashboardState {
     cashFlowDebitedThisMonth,
     cashFlowRemainingThisMonth,
     cashFlowSafeToSpendStatus,
-    budgetStatus,
     Object.hashAll(upcomingExpenses),
     Object.hashAll(allExpenses),
     Object.hashAll(categoriesById.keys),

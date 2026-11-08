@@ -1,9 +1,9 @@
 import 'package:alnetto/features/settings/presentation/screens/categories_screen.dart';
 import 'package:alnetto/features/settings/presentation/screens/settings_screen.dart';
-import 'package:alnetto/features/settings/presentation/widgets/budget_editor_dialog.dart';
 import 'package:alnetto/features/settings/presentation/widgets/category_editor_dialog.dart';
 import 'package:alnetto/features/settings/presentation/widgets/data_export_bottom_sheet.dart';
 import 'package:alnetto/features/settings/presentation/widgets/data_import_bottom_sheet.dart';
+import 'package:alnetto/features/settings/presentation/widgets/income_editor_dialog.dart';
 import 'package:alnetto_data/alnetto_data.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter/material.dart';
@@ -25,7 +25,7 @@ void main() {
       await store.close();
     });
 
-    testWidgets('renders theme options, budget section, and categories', (tester) async {
+    testWidgets('renders theme options, income section, and categories', (tester) async {
       await store.categories.saveCategory(kFixtureCategoryHousing);
 
       await tester.pumpAlNetto(store: store, clock: fakeClock, child: const SettingsScreen());
@@ -36,9 +36,9 @@ void main() {
       expect(find.text('Chiaro'), findsOneWidget);
       expect(find.text('Scuro'), findsOneWidget);
       expect(find.text('Sistema'), findsOneWidget);
-      expect(find.text('Budget mensile'), findsOneWidget);
-      expect(find.text('Nessun budget impostato'), findsOneWidget);
-      expect(find.text('Imposta budget'), findsOneWidget);
+      expect(find.text('Stipendio base'), findsOneWidget);
+      expect(find.text('Nessuno stipendio impostato'), findsOneWidget);
+      expect(find.text('Imposta stipendio'), findsOneWidget);
       expect(find.text('Categorie'), findsOneWidget);
       expect(find.text('Gestione categorie'), findsOneWidget);
       expect(find.text('1 categoria configurata'), findsOneWidget);
@@ -55,20 +55,20 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('opens BudgetEditorDialog and saves budget', (tester) async {
+    testWidgets('opens IncomeEditorDialog and saves base income', (tester) async {
       await tester.pumpAlNetto(store: store, clock: fakeClock, child: const SettingsScreen());
 
-      await tester.tap(find.text('Imposta budget'));
+      await tester.tap(find.text('Imposta stipendio'));
       await tester.pumpAndSettle();
 
-      expect(find.byType(BudgetEditorDialog), findsOneWidget);
+      expect(find.byType(IncomeEditorDialog), findsOneWidget);
       await tester.enterText(find.byType(TextField), '1500');
-      await tester.tap(find.text('Salva budget'));
+      await tester.tap(find.text('Salva'));
       await tester.pumpAndSettle();
 
-      final current = await store.budgets.getCurrentBudget();
+      final current = await store.incomes.getBaseIncome();
       expect(current, isNotNull);
-      expect(current!.monthlyLimit, equals(const Money.fromCents(150000)));
+      expect(current, equals(const Money.fromCents(150000)));
     });
 
     testWidgets('opens DataExportBottomSheet from data backup card', (tester) async {

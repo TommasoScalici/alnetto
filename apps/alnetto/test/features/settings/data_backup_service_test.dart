@@ -24,12 +24,6 @@ void main() {
       colorKey: 'indigo',
     );
 
-    final budget = Budget(
-      id: const BudgetId.fromTrusted('bud-1'),
-      monthlyLimit: const Money.fromCents(120000),
-      effectiveFrom: kFixtureReferenceDate,
-    );
-
     final expWeekly = Expense(
       id: const ExpenseId.fromTrusted('exp-1'),
       title: 'Spesa Alimentare',
@@ -74,7 +68,6 @@ void main() {
 
       await store.categories.saveCategory(catCasa);
       await store.categories.saveCategory(catAuto);
-      await store.budgets.setBudget(budget);
       await store.incomes.setBaseIncome(const Money.fromCents(240000));
       await store.incomes.setOverride(overrideDec);
       await store.expenses.saveExpense(expWeekly);
@@ -109,13 +102,6 @@ void main() {
       expect(overrides, hasLength(1));
       expect((overrides.first as Map<String, dynamic>)['notes'], equals('Tredicesima'));
 
-      final budgets = map['budgets'] as List<dynamic>;
-      expect(budgets, hasLength(1));
-      final exportedBudget = budgets.first as Map<String, dynamic>;
-      final monthlyLimit = exportedBudget['monthlyLimit'] as Map<String, dynamic>;
-      expect(monthlyLimit['minorUnits'], equals(120000));
-      expect(monthlyLimit['currency'], equals('EUR'));
-
       final expenses = map['expenses'] as List<dynamic>;
       expect(expenses, hasLength(3));
     });
@@ -131,7 +117,6 @@ void main() {
       final summary = await targetService.importBackupJson(jsonString);
 
       expect(summary.categoriesCount, equals(2));
-      expect(summary.budgetsCount, equals(1));
       expect(summary.expensesCount, equals(3));
       expect(summary.incomeOverridesCount, equals(1));
       expect(summary.exportedAt, equals(kFixtureReferenceDate.toUtc()));
@@ -148,11 +133,6 @@ void main() {
       final restoredCategories = await targetStore.categories.getCategories();
       expect(restoredCategories, hasLength(2));
       expect(restoredCategories.map((c) => c.name), containsAll(['Casa', 'Auto']));
-
-      // Verify restored budget
-      final restoredBudget = await targetStore.budgets.getCurrentBudget();
-      expect(restoredBudget, isNotNull);
-      expect(restoredBudget!.monthlyLimit, equals(const Money.fromCents(120000)));
 
       // Verify restored expenses and specific recurrences
       final restoredExpenses = await targetStore.expenses.getExpenses();
@@ -176,37 +156,6 @@ void main() {
       final yearlyRecurrence = restoredYearly.recurrence as Yearly;
       expect(yearlyRecurrence.month, equals(5));
       expect(yearlyRecurrence.dayOfMonth, equals(31));
-    });
-
-    test('importBackupJson bridges legacy v1 budget to baseMonthlyIncome seamlessly', () async {
-      final legacyV1Json = jsonEncode({
-        'version': 1,
-        'appVersion': '1.5.0',
-        'exportedAt': kFixtureReferenceDate.toUtc().toIso8601String(),
-        'categories': [
-          {'id': 'cat-casa', 'name': 'Casa', 'iconKey': 'home', 'colorKey': 'emerald'},
-        ],
-        'budgets': [
-          {
-            'id': 'bud-legacy',
-            'monthlyLimit': {'minorUnits': 150000, 'currency': 'EUR'},
-            'effectiveFrom': kFixtureReferenceDate.toIso8601String(),
-          },
-        ],
-        'expenses': <Map<String, dynamic>>[],
-      });
-
-      final targetStore = AlNettoDataStore.inMemory(clock: fakeClock);
-      addTearDown(targetStore.close);
-      final targetService = DataBackupService(store: targetStore, clock: fakeClock);
-
-      final summary = await targetService.importBackupJson(legacyV1Json);
-
-      expect(summary.budgetsCount, equals(1));
-      expect(summary.incomeOverridesCount, equals(0));
-
-      final bridgedIncome = await targetStore.incomes.getBaseIncome();
-      expect(bridgedIncome, equals(const Money.fromCents(150000)));
     });
 
     test('throws FormatException on malformed JSON or unsupported version', () async {
@@ -263,13 +212,11 @@ void main() {
     test('summary structural equality and hashCode', () {
       final summary1 = BackupImportSummary(
         categoriesCount: 2,
-        budgetsCount: 1,
         expensesCount: 3,
         exportedAt: kFixtureReferenceDate,
       );
       final summary2 = BackupImportSummary(
         categoriesCount: 2,
-        budgetsCount: 1,
         expensesCount: 3,
         exportedAt: kFixtureReferenceDate,
       );

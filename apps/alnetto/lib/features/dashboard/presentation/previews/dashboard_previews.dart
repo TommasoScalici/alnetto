@@ -29,9 +29,9 @@ Widget previewDashboardEmpty(BuildContext context, PreviewVariant variant) {
   );
 }
 
-/// 2. Under budget state: standard expenses comfortably below generous budget.
-@AlNettoPreview(name: 'Dashboard — Under Budget', group: 'Dashboard')
-Widget previewDashboardUnderBudget(BuildContext context, PreviewVariant variant) {
+/// 2. Comfortable margin state: standard expenses comfortably below generous income.
+@AlNettoPreview(name: 'Dashboard — Comfortable Margin', group: 'Dashboard')
+Widget previewDashboardComfortableMargin(BuildContext context, PreviewVariant variant) {
   final effectiveLocale = Localizations.maybeLocaleOf(context) ?? const Locale('it');
   final isIt = effectiveLocale.languageCode == 'it';
   final active = buildRealisticExpenses(isIt: isIt);
@@ -39,11 +39,6 @@ Widget previewDashboardUnderBudget(BuildContext context, PreviewVariant variant)
   final totalMonthly = active.totalMonthlyEquivalent();
   final debited = active.debitedThisMonthAt(kFixtureReferenceDate);
   final remaining = active.remainingThisMonthAt(kFixtureReferenceDate);
-  final budget = Budget.fromTrusted(
-    id: const BudgetId.fromTrusted('bgt-store-realistic'),
-    monthlyLimit: const Money.fromCents(240000),
-    effectiveFrom: DateTime(2026),
-  );
   final monthlyIncome = MonthlyIncome(
     yearMonth: YearMonth(2026, 11),
     baseIncome: const Money.fromCents(240000),
@@ -52,20 +47,14 @@ Widget previewDashboardUnderBudget(BuildContext context, PreviewVariant variant)
     totalExpenses: totalMonthly,
     effectiveIncome: monthlyIncome.effectiveIncome,
   );
-  final status = BudgetStatus.calculate(
-    totalExpenses: totalMonthly,
-    budgetLimit: budget.monthlyLimit,
-  );
 
   final state = DashboardState(
     referenceDate: kFixtureReferenceDate,
     monthlyIncome: monthlyIncome,
     safeToSpendStatus: safeStatus,
-    activeBudget: budget,
     totalMonthlyExpenses: totalMonthly,
     debitedThisMonth: debited,
     remainingThisMonth: remaining,
-    budgetStatus: status,
     upcomingExpenses: active,
     allExpenses: active,
     categoriesById: {for (final c in kFixtureCategories) c.id: c},
@@ -78,9 +67,9 @@ Widget previewDashboardUnderBudget(BuildContext context, PreviewVariant variant)
   );
 }
 
-/// 3. Near limit state: expenses exceed 85% warning threshold.
-@AlNettoPreview(name: 'Dashboard — Near Limit Warning', group: 'Dashboard')
-Widget previewDashboardNearLimit(BuildContext context, PreviewVariant variant) {
+/// 3. Constrained margin state: expenses exceed 85% warning threshold.
+@AlNettoPreview(name: 'Dashboard — Constrained Margin', group: 'Dashboard')
+Widget previewDashboardConstrainedMargin(BuildContext context, PreviewVariant variant) {
   final effectiveLocale = Localizations.maybeLocaleOf(context) ?? const Locale('it');
   final isIt = effectiveLocale.languageCode == 'it';
   final active = localizeExpenses(kFixtureActiveExpenses, isIt: isIt);
@@ -89,11 +78,6 @@ Widget previewDashboardNearLimit(BuildContext context, PreviewVariant variant) {
   final totalMonthly = active.totalMonthlyEquivalent();
   final debited = active.debitedThisMonthAt(kFixtureReferenceDate);
   final remaining = active.remainingThisMonthAt(kFixtureReferenceDate);
-  final budget = Budget(
-    id: const BudgetId.fromTrusted('bgt-near'),
-    monthlyLimit: const Money.fromCents(210000),
-    effectiveFrom: DateTime(2026),
-  );
   final monthlyIncome = MonthlyIncome(
     yearMonth: YearMonth(2026, 11),
     baseIncome: const Money.fromCents(210000),
@@ -102,20 +86,14 @@ Widget previewDashboardNearLimit(BuildContext context, PreviewVariant variant) {
     totalExpenses: totalMonthly,
     effectiveIncome: monthlyIncome.effectiveIncome,
   );
-  final status = BudgetStatus.calculate(
-    totalExpenses: totalMonthly,
-    budgetLimit: budget.monthlyLimit,
-  );
 
   final state = DashboardState(
     referenceDate: kFixtureReferenceDate,
     monthlyIncome: monthlyIncome,
     safeToSpendStatus: safeStatus,
-    activeBudget: budget,
     totalMonthlyExpenses: totalMonthly,
     debitedThisMonth: debited,
     remainingThisMonth: remaining,
-    budgetStatus: status,
     upcomingExpenses: active,
     allExpenses: all,
     categoriesById: {for (final c in kFixtureCategories) c.id: c},
@@ -128,9 +106,9 @@ Widget previewDashboardNearLimit(BuildContext context, PreviewVariant variant) {
   );
 }
 
-/// 4. Over budget state: expenses exceed tight budget.
-@AlNettoPreview(name: 'Dashboard — Over Budget', group: 'Dashboard')
-Widget previewDashboardOverBudget(BuildContext context, PreviewVariant variant) {
+/// 4. Deficit state: expenses exceed income.
+@AlNettoPreview(name: 'Dashboard — Deficit', group: 'Dashboard')
+Widget previewDashboardDeficit(BuildContext context, PreviewVariant variant) {
   final effectiveLocale = Localizations.maybeLocaleOf(context) ?? const Locale('it');
   final isIt = effectiveLocale.languageCode == 'it';
   final active = localizeExpenses(kFixtureActiveExpenses, isIt: isIt);
@@ -139,29 +117,22 @@ Widget previewDashboardOverBudget(BuildContext context, PreviewVariant variant) 
   final totalMonthly = active.totalMonthlyEquivalent();
   final debited = active.debitedThisMonthAt(kFixtureReferenceDate);
   final remaining = active.remainingThisMonthAt(kFixtureReferenceDate);
-  final budget = kFixtureBudgetTight;
   final monthlyIncome = MonthlyIncome(
     yearMonth: YearMonth(2026, 11),
-    baseIncome: budget.monthlyLimit,
+    baseIncome: const Money.fromCents(100000),
   );
   final safeStatus = SafeToSpendStatus.calculate(
     totalExpenses: totalMonthly,
     effectiveIncome: monthlyIncome.effectiveIncome,
-  );
-  final status = BudgetStatus.calculate(
-    totalExpenses: totalMonthly,
-    budgetLimit: budget.monthlyLimit,
   );
 
   final state = DashboardState(
     referenceDate: kFixtureReferenceDate,
     monthlyIncome: monthlyIncome,
     safeToSpendStatus: safeStatus,
-    activeBudget: budget,
     totalMonthlyExpenses: totalMonthly,
     debitedThisMonth: debited,
     remainingThisMonth: remaining,
-    budgetStatus: status,
     upcomingExpenses: active,
     allExpenses: all,
     categoriesById: {for (final c in kFixtureCategories) c.id: c},

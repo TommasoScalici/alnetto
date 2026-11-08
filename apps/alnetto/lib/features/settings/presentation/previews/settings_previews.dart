@@ -62,11 +62,11 @@ class _StaticSettingsController extends SettingsController {
   Stream<SettingsState> build() => _stream;
 }
 
-/// Settings screen populated with monthly budget and pre-seeded categories.
-@AlNettoPreview(name: 'Settings — Populated with Budget', group: 'Settings')
+/// Settings screen populated with monthly base income and pre-seeded categories.
+@AlNettoPreview(name: 'Settings — Populated with Income', group: 'Settings')
 Widget previewSettingsPopulated(BuildContext context, PreviewVariant variant) {
-  final state = SettingsState(
-    currentBudget: kFixtureBudgetNormal,
+  const state = SettingsState(
+    baseIncome: Money.fromCents(250000),
     categories: kFixtureCategories,
     themeMode: ThemeMode.system,
   );
@@ -79,14 +79,10 @@ Widget previewSettingsPopulated(BuildContext context, PreviewVariant variant) {
   );
 }
 
-/// Settings screen without an active budget limit configured.
-@AlNettoPreview(name: 'Settings — No Budget Configured', group: 'Settings')
+/// Settings screen without an active base income limit configured.
+@AlNettoPreview(name: 'Settings — No Income Configured', group: 'Settings')
 Widget previewSettingsNoBudget(BuildContext context, PreviewVariant variant) {
-  const state = SettingsState(
-    currentBudget: null,
-    categories: kFixtureCategories,
-    themeMode: ThemeMode.light,
-  );
+  const state = SettingsState(categories: kFixtureCategories, themeMode: ThemeMode.light);
 
   return _buildSettingsPreviewApp(
     context: context,
@@ -105,7 +101,7 @@ Widget previewCategoriesPopulated(BuildContext context, PreviewVariant variant) 
   ];
 
   final state = SettingsState(
-    currentBudget: kFixtureBudgetNormal,
+    baseIncome: const Money.fromCents(250000),
     categories: categoriesWithDisabledPillar,
     themeMode: ThemeMode.system,
   );
@@ -121,11 +117,7 @@ Widget previewCategoriesPopulated(BuildContext context, PreviewVariant variant) 
 /// Categories management screen in an empty state.
 @AlNettoPreview(name: 'Categories — Empty State', group: 'Settings')
 Widget previewCategoriesEmpty(BuildContext context, PreviewVariant variant) {
-  const state = SettingsState(
-    currentBudget: null,
-    categories: <Category>[],
-    themeMode: ThemeMode.system,
-  );
+  const state = SettingsState(categories: <Category>[], themeMode: ThemeMode.system);
 
   return _buildSettingsPreviewApp(
     context: context,
@@ -138,11 +130,7 @@ Widget previewCategoriesEmpty(BuildContext context, PreviewVariant variant) {
 /// Notifications settings card in active enabled state.
 @AlNettoPreview(name: 'Settings — Notifications Card (Enabled)', group: 'Settings')
 Widget previewSettingsNotificationsCardEnabled(BuildContext context, PreviewVariant variant) {
-  const state = SettingsState(
-    currentBudget: null,
-    categories: kFixtureCategories,
-    themeMode: ThemeMode.system,
-  );
+  const state = SettingsState(categories: kFixtureCategories, themeMode: ThemeMode.system);
 
   return _buildSettingsPreviewApp(
     context: context,
@@ -170,11 +158,7 @@ Widget previewSettingsNotificationsCardEnabled(BuildContext context, PreviewVari
 /// Notifications settings card in disabled state.
 @AlNettoPreview(name: 'Settings — Notifications Card (Disabled)', group: 'Settings')
 Widget previewSettingsNotificationsCardDisabled(BuildContext context, PreviewVariant variant) {
-  const state = SettingsState(
-    currentBudget: null,
-    categories: kFixtureCategories,
-    themeMode: ThemeMode.system,
-  );
+  const state = SettingsState(categories: kFixtureCategories, themeMode: ThemeMode.system);
 
   return _buildSettingsPreviewApp(
     context: context,

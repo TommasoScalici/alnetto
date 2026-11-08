@@ -63,15 +63,12 @@ abstract final class ExportTableGenerator {
     final expenses = await store.expenses.getExpenses();
     final categories = await store.categories.getCategories();
     final categoryNameById = {for (final c in categories) c.id: c.name};
-    final budget = await store.budgets.getCurrentBudget();
     final monthlyIncome = await store.incomes.getMonthlyIncome(YearMonth.fromDateTime(now));
 
     final monthlyTotal = expenses.totalMonthlyEquivalent();
     final annualTotal = monthlyTotal * 12;
 
-    final effectiveIncome = monthlyIncome.hasIncome
-        ? monthlyIncome.effectiveIncome
-        : budget?.monthlyLimit;
+    final effectiveIncome = monthlyIncome.hasIncome ? monthlyIncome.effectiveIncome : null;
     final safeToSpend = effectiveIncome != null ? (effectiveIncome - monthlyTotal) : null;
 
     // Tab 1: Summary KPI sheet
@@ -92,13 +89,6 @@ abstract final class ExportTableGenerator {
           '${(safeToSpend.minorUnits / 100).toStringAsFixed(2)} EUR'
         else
           'Not calculated',
-      ],
-      [
-        'Active Budget Cap (Legacy)',
-        if (budget != null)
-          '${(budget.monthlyLimit.minorUnits / 100).toStringAsFixed(2)} EUR'
-        else
-          'None',
       ],
       ['', ''],
       ['Category Breakdown', 'Monthly Cost (EUR)', 'Active Expenses'],

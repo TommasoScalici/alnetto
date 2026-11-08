@@ -52,13 +52,8 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      // Save budget and expense
-      final budget = Budget(
-        id: const BudgetId.fromTrusted('b1'),
-        monthlyLimit: const Money.fromCents(150000), // 1.500,00 €
-        effectiveFrom: DateTime(2026, 10),
-      );
-      await store.budgets.setBudget(budget);
+      // Save base income and expense
+      await store.incomes.setBaseIncome(const Money.fromCents(150000)); // 1.500,00 €
 
       final expense = Expense(
         id: const ExpenseId.fromTrusted('e1'),
@@ -78,7 +73,7 @@ void main() {
       expect(snapshot.hasBudget, isTrue);
       expect(snapshot.hasExpenses, isTrue);
       expect(snapshot.budgetStatus, 'under_budget');
-      expect(snapshot.budgetStatusLabel, 'Sotto controllo');
+      expect(snapshot.budgetStatusLabel, 'Nel limite');
       expect(snapshot.spentPercentage, 8); // 120 / 1500 = 8%
       expect(snapshot.hasNextUpcomingExpense, isTrue);
       expect(snapshot.nextExpenseTitle, 'Luce & Gas');

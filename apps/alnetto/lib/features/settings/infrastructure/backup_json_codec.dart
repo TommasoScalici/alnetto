@@ -179,52 +179,6 @@ abstract final class BackupJsonCodec {
     );
   }
 
-  /// Encodes a domain [Budget] to a JSON-compatible map.
-  static Map<String, dynamic> encodeBudget(Budget b) => {
-    'id': b.id.value,
-    'monthlyLimit': {
-      'minorUnits': b.monthlyLimit.minorUnits,
-      'currency': b.monthlyLimit.currency.code,
-    },
-    'effectiveFrom': b.effectiveFrom.toIso8601String(),
-    'effectiveTo': b.effectiveTo?.toIso8601String(),
-  };
-
-  /// Decodes a domain [Budget] from a JSON map.
-  static Budget decodeBudget(dynamic item) {
-    if (item is! Map<String, dynamic>) {
-      throw const FormatException('Budget entry must be a JSON object');
-    }
-    final id = item['id'] as String?;
-    final limitMap = item['monthlyLimit'] as Map<String, dynamic>?;
-    final effectiveFromStr = item['effectiveFrom'] as String?;
-    final effectiveToStr = item['effectiveTo'] as String?;
-
-    if (id == null || id.trim().isEmpty) {
-      throw const FormatException('Budget is missing a valid id');
-    }
-    if (limitMap == null) {
-      throw const FormatException('Budget is missing monthlyLimit map');
-    }
-    final minorUnits = limitMap['minorUnits'] as int?;
-    final currencyCode = limitMap['currency'] as String? ?? 'EUR';
-    if (minorUnits == null || minorUnits <= 0) {
-      throw const FormatException('Budget monthlyLimit must be positive');
-    }
-
-    final effectiveFrom = DateTime.tryParse(effectiveFromStr ?? '');
-    if (effectiveFrom == null) {
-      throw const FormatException('Budget has invalid effectiveFrom date');
-    }
-
-    return Budget(
-      id: BudgetId(id),
-      monthlyLimit: Money.fromCents(minorUnits, Currency.tryFromCode(currencyCode) ?? Currency.eur),
-      effectiveFrom: effectiveFrom,
-      effectiveTo: effectiveToStr != null ? DateTime.tryParse(effectiveToStr) : null,
-    );
-  }
-
   /// Encodes a domain [Expense] to a JSON-compatible map.
   static Map<String, dynamic> encodeExpense(Expense e) => {
     'id': e.id.value,

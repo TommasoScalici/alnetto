@@ -319,42 +319,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardBaseSalaryLabel => 'Base salary';
 
   @override
-  String get dashboardBudgetGaugeTitle => 'Monthly budget';
-
-  @override
-  String get dashboardBudgetProgressLabel => 'Committed';
-
-  @override
-  String dashboardBudgetStatusControlled(int percentage) {
-    return 'On track ($percentage%)';
-  }
-
-  @override
-  String dashboardBudgetStatusNear(String remaining) {
-    return 'Warning: near limit ($remaining remaining)';
-  }
-
-  @override
-  String dashboardBudgetStatusNearLimit(int percentage) {
-    return 'Near limit ($percentage%)';
-  }
-
-  @override
-  String dashboardBudgetStatusOver(String excess) {
-    return 'Over budget by $excess';
-  }
-
-  @override
-  String dashboardBudgetStatusOverBudget(int percentage) {
-    return 'Over budget (+$percentage%)';
-  }
-
-  @override
-  String dashboardBudgetStatusUnder(String remaining) {
-    return 'On track ($remaining remaining)';
-  }
-
-  @override
   String get dashboardCashFlowExpensesLabel => 'Month\'s outflow';
 
   @override
@@ -493,19 +457,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardNetMarginLabel => 'Net margin';
 
   @override
-  String dashboardNetMarginOverBudget(String amount) {
-    return '$amount over budget';
-  }
-
-  @override
   String get dashboardNewExpenseFab => 'New expense';
 
   @override
-  String get dashboardNoBudgetDescription =>
-      'Set a monthly limit to keep your recurring expenses under control.';
+  String get dashboardNoIncomeDescription =>
+      'Set your net monthly income to discover your Safe to Spend margin after fixed commitments.';
 
   @override
-  String get dashboardNoBudgetTitle => 'No budget set';
+  String get dashboardNoIncomeTitle => 'No income configured';
 
   @override
   String dashboardPendingToDebit(String amount) {
@@ -537,28 +496,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashboardScheduledFixedExpensesTitle => 'Scheduled fixed expenses';
-
-  @override
-  String get dashboardSetBudgetAction => 'Set budget';
-
-  @override
-  String get dashboardSetBudgetAmountLabel => 'Monthly budget amount';
-
-  @override
-  String get dashboardSetBudgetCancelAction => 'Cancel';
-
-  @override
-  String get dashboardSetBudgetDialogDescription =>
-      'Define your preferred monthly limit for recurring expenses.';
-
-  @override
-  String get dashboardSetBudgetDialogTitle => 'Set monthly budget';
-
-  @override
-  String get dashboardSetBudgetInvalidAmount => 'Enter a valid amount greater than zero.';
-
-  @override
-  String get dashboardSetBudgetSaveAction => 'Save budget';
 
   @override
   String get dashboardSetIncomeAction => 'Set salary';
@@ -609,7 +546,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dataExportJsonSubtitle =>
-      '100% fidelity for categories, budget, and expenses for restore or transfer';
+      '100% fidelity for categories, profile, incomes, and expenses for restore or transfer';
 
   @override
   String get dataExportJsonTitle => 'Full AlNetto backup (.json)';
@@ -875,7 +812,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get expenseDetailVariableBillSubtitle =>
-      'Monthly budget uses the average estimate, while cashflow reflects the actual bill.';
+      'Safe to Spend uses the average estimate, while cashflow reflects the actual bill.';
 
   @override
   String get expenseDetailVariableBillTitle => 'Variable amount expense';
@@ -906,7 +843,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get expenseFormContinuousInfoBanner =>
-      'No planned end date. The expense will be included in the monthly budget until manually cancelled.';
+      'No planned end date. The expense will be included in monthly fixed commitments until manually cancelled.';
 
   @override
   String get expenseFormContinuousYearlyCostLabel => 'Estimated annual cost';
@@ -1069,7 +1006,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get expenseFormVariableAmountHint =>
-      'The entered amount serves as a budget average. You can update actual bills to track real cashflow.';
+      'The entered amount serves as a monthly estimate. You can update actual bills to track real cashflow.';
 
   @override
   String get expenseFormVariableAmountLabel => 'Variable amount or floating bill';
@@ -1281,10 +1218,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeWidgetAddExpenseTooltip => 'Add expense';
 
   @override
-  String get homeWidgetBudgetLabel => 'Monthly budget';
+  String get homeWidgetBudgetLabel => 'Monthly income';
 
   @override
-  String get homeWidgetEmptyBudget => 'No budget set';
+  String get homeWidgetEmptyBudget => 'No income configured';
 
   @override
   String get homeWidgetEmptyExpenses => 'No active expenses';
@@ -1302,13 +1239,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeWidgetStatusNearLimit => 'Near limit';
 
   @override
-  String get homeWidgetStatusNoBudget => 'No budget';
+  String get homeWidgetStatusNoBudget => 'No income';
 
   @override
-  String get homeWidgetStatusOverBudget => 'Over budget';
+  String get homeWidgetStatusOverBudget => 'Deficit';
 
   @override
-  String get homeWidgetStatusUnderBudget => 'Under budget';
+  String get homeWidgetStatusUnderBudget => 'Within limit';
 
   @override
   String get incomeOverrideAmountHint => '0.00 €';
@@ -1430,14 +1367,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileResetLocalDataDialogMessage =>
-      'All recorded expenses, budgets, and custom categories will be permanently deleted from this device. This action cannot be undone.';
+      'All recorded expenses, income data, and custom categories will be permanently removed from this device. This action cannot be undone.';
 
   @override
   String get profileResetLocalDataDialogTitle => 'Reset all local data?';
 
   @override
   String get profileResetLocalDataSubtitle =>
-      'Clear all expenses and budgets stored on this device';
+      'Wipe all expenses and financial data stored on this device';
 
   @override
   String get profileResetLocalDataSuccessSnackbar => 'All local data has been reset.';
@@ -1631,30 +1568,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsBaseSalaryTitle => 'Base Monthly Salary';
 
   @override
-  String settingsBudgetConfigured(String amount) {
-    return 'Active budget: $amount/month';
-  }
-
-  @override
-  String get settingsBudgetEditAction => 'Edit';
-
-  @override
-  String get settingsBudgetNotConfigured => 'No budget set';
-
-  @override
-  String get settingsBudgetRemoveAction => 'Remove';
-
-  @override
-  String get settingsBudgetRemoveConfirmAction => 'Remove';
-
-  @override
-  String get settingsBudgetRemoveConfirmMessage =>
-      'You will no longer have a reference monthly limit on the dashboard.';
-
-  @override
-  String get settingsBudgetRemoveConfirmTitle => 'Remove budget?';
-
-  @override
   String settingsCategoriesSubtitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1679,7 +1592,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsExportDialogTitle => 'Exported JSON Backup';
 
   @override
-  String get settingsExportSubtitle => 'Save an offline copy of expenses, budget, and categories';
+  String get settingsExportSubtitle => 'Save an offline copy of expenses, incomes, and categories';
 
   @override
   String get settingsExportSuccess => 'Backup exported and copied to clipboard!';
@@ -1735,6 +1648,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsImportTile => 'Restore from JSON backup';
 
   @override
+  String get settingsIncomeConfigureAction => 'Set base income';
+
+  @override
+  String settingsIncomeConfigured(String amount) {
+    return 'Base income: $amount/month';
+  }
+
+  @override
+  String get settingsIncomeEditAction => 'Edit';
+
+  @override
+  String get settingsIncomeEditorAmountLabel => 'Net monthly income';
+
+  @override
+  String get settingsIncomeEditorCancelAction => 'Cancel';
+
+  @override
+  String get settingsIncomeEditorDialogDescription =>
+      'Define your net monthly income to automatically calculate your Safe to Spend margin.';
+
+  @override
+  String get settingsIncomeEditorDialogTitle => 'Set base income';
+
+  @override
+  String get settingsIncomeEditorInvalidAmount => 'Enter a valid amount greater than zero.';
+
+  @override
+  String get settingsIncomeEditorSaveAction => 'Save';
+
+  @override
+  String get settingsIncomeNotConfigured => 'No base income configured';
+
+  @override
+  String get settingsIncomeRemoveAction => 'Remove';
+
+  @override
+  String get settingsIncomeRemoveConfirmAction => 'Remove';
+
+  @override
+  String get settingsIncomeRemoveConfirmMessage =>
+      'Removing base income means your Safe to Spend margin will no longer be calculated automatically.';
+
+  @override
+  String get settingsIncomeRemoveConfirmTitle => 'Remove base income?';
+
+  @override
   String get settingsNotificationsDays0 => 'Same day';
 
   @override
@@ -1773,9 +1732,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSectionAccount => 'Account & Session';
 
   @override
-  String get settingsSectionBudget => 'Monthly budget';
-
-  @override
   String get settingsSectionCategories => 'Categories';
 
   @override
@@ -1783,6 +1739,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSectionGeneral => 'Appearance';
+
+  @override
+  String get settingsSectionIncome => 'Base income';
 
   @override
   String get settingsSectionNotifications => 'Notifications & Reminders';

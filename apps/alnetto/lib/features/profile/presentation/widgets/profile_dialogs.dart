@@ -56,7 +56,7 @@ Future<bool?> showDeleteAccountConfirmationDialog(BuildContext context) {
   );
 }
 
-/// Shows a confirmation dialog for resetting all local expenses and budgets.
+/// Shows a confirmation dialog for resetting all local expenses and financial data.
 Future<bool?> showResetLocalDataConfirmationDialog(BuildContext context) {
   final l10n = context.l10n;
   final colorScheme = Theme.of(context).colorScheme;

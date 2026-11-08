@@ -1,7 +1,6 @@
 /// Internal barrel file for data layer mappers.
 library;
 
-export 'budget_mapper.dart';
 export 'category_mapper.dart';
 export 'date_mapper.dart';
 export 'expense_mapper.dart';

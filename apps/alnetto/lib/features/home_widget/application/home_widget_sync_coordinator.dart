@@ -16,7 +16,6 @@ part 'home_widget_sync_coordinator.g.dart';
 class HomeWidgetSyncCoordinator extends _$HomeWidgetSyncCoordinator {
   StreamSubscription<Uri?>? _clickSubscription;
 
-  Budget? _latestBudget;
   MonthlyIncome? _latestMonthlyIncome;
   List<Expense>? _latestExpenses;
 
@@ -32,11 +31,6 @@ class HomeWidgetSyncCoordinator extends _$HomeWidgetSyncCoordinator {
 
     unawaited(_checkInitialLaunch(homeWidgetService));
 
-    ref.listen(currentBudgetProvider, (previous, next) {
-      _latestBudget = next.value;
-      unawaited(syncHomeWidget());
-    });
-
     ref.listen(currentMonthlyIncomeProvider, (previous, next) {
       _latestMonthlyIncome = next.value;
       unawaited(syncHomeWidget());
@@ -47,7 +41,6 @@ class HomeWidgetSyncCoordinator extends _$HomeWidgetSyncCoordinator {
       unawaited(syncHomeWidget());
     });
 
-    _latestBudget = ref.watch(currentBudgetProvider).value;
     _latestMonthlyIncome = ref.watch(currentMonthlyIncomeProvider).value;
     _latestExpenses = ref.watch(expensesStreamProvider).value;
     if (_latestExpenses != null) {
@@ -104,7 +97,6 @@ class HomeWidgetSyncCoordinator extends _$HomeWidgetSyncCoordinator {
   /// Evaluates domain data and pushes a fresh [HomeWidgetSnapshot] to the platform service.
   Future<void> syncHomeWidget({
     List<Expense>? expensesOverride,
-    Budget? budgetOverride,
     MonthlyIncome? monthlyIncomeOverride,
     String? localeOverride,
   }) async {
@@ -127,22 +119,15 @@ class HomeWidgetSyncCoordinator extends _$HomeWidgetSyncCoordinator {
         _latestMonthlyIncome ??
         await ref.read(incomeRepositoryProvider).getMonthlyIncome(ym);
 
-    final budget =
-        budgetOverride ??
-        _latestBudget ??
-        await ref.read(budgetRepositoryProvider).getCurrentBudget();
-
     final summary = MonthlyFinancialSummary.compute(
       expenses: expenses,
       mode: DashboardDisplayMode.accrual,
       evalDate: now,
       income: monthlyIncome,
-      legacyBudget: budget,
     );
 
     final totalMonthly = summary.totalExpenses;
     final safeToSpendStatus = summary.safeToSpendStatus;
-    final budgetStatus = summary.legacyBudgetStatus;
 
     final candidateExpenses = [
       for (final e in expenses)
@@ -163,8 +148,6 @@ class HomeWidgetSyncCoordinator extends _$HomeWidgetSyncCoordinator {
       locale: localeCode,
       l10n: l10n,
       now: now,
-      activeBudget: budget,
-      budgetStatus: budgetStatus,
       monthlyIncome: monthlyIncome,
       safeToSpendStatus: safeToSpendStatus,
       nextExpense: nextExpense,

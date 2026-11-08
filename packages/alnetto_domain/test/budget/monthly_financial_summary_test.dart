@@ -81,27 +81,7 @@ void main() {
       expect(summary.safeToSpendStatus, isA<ComfortableMargin>());
     });
 
-    test('falls back to legacy Budget when MonthlyIncome is absent or zero', () {
-      final budget = Budget(
-        id: const BudgetId.fromTrusted('bud-1'),
-        monthlyLimit: const Money.fromCents(100000), // 1.000 EUR
-        effectiveFrom: DateTime(2026),
-      );
-
-      final summary = MonthlyFinancialSummary.compute(
-        expenses: expenses,
-        mode: DashboardDisplayMode.accrual,
-        evalDate: evalDate,
-        legacyBudget: budget,
-      );
-
-      expect(summary.benchmarkIncome, equals(const Money.fromCents(100000)));
-      expect(summary.safeToSpend, equals(const Money.fromCents(30000)));
-      expect(summary.safeToSpendStatus, isA<ComfortableMargin>());
-      expect(summary.legacyBudgetStatus, isA<UnderBudget>());
-    });
-
-    test('computes cleanly without income or budget configured', () {
+    test('computes cleanly without income configured', () {
       final summary = MonthlyFinancialSummary.compute(
         expenses: expenses,
         mode: DashboardDisplayMode.accrual,
@@ -112,7 +92,6 @@ void main() {
       expect(summary.benchmarkIncome, isNull);
       expect(summary.safeToSpend, isNull);
       expect(summary.safeToSpendStatus, isNull);
-      expect(summary.legacyBudgetStatus, isNull);
       expect(summary.committedRatio, isNull);
       expect(summary.hasIncome, isFalse);
     });

@@ -40,16 +40,12 @@ final class HomeWidgetSnapshot {
     required String locale,
     required AppLocalizations l10n,
     required DateTime now,
-    Budget? activeBudget,
-    BudgetStatus? budgetStatus,
     MonthlyIncome? monthlyIncome,
     SafeToSpendStatus? safeToSpendStatus,
     Expense? nextExpense,
   }) {
     final hasEffectiveIncome = monthlyIncome != null && monthlyIncome.hasIncome;
-    final benchmarkAmount = hasEffectiveIncome
-        ? monthlyIncome.effectiveIncome
-        : activeBudget?.monthlyLimit;
+    final benchmarkAmount = hasEffectiveIncome ? monthlyIncome.effectiveIncome : null;
     final hasBudgetOrIncome = benchmarkAmount != null;
 
     final currencySymbol = totalMonthlyExpenses.currency.symbol;
@@ -89,20 +85,8 @@ final class HomeWidgetSnapshot {
             statusLabel = l10n.homeWidgetStatusOverBudget;
         }
       } else {
-        switch (budgetStatus) {
-          case UnderBudget():
-            statusKey = 'under_budget';
-            statusLabel = l10n.homeWidgetStatusUnderBudget;
-          case NearLimit():
-            statusKey = 'near_limit';
-            statusLabel = l10n.homeWidgetStatusNearLimit;
-          case OverBudget():
-            statusKey = 'over_budget';
-            statusLabel = l10n.homeWidgetStatusOverBudget;
-          case null:
-            statusKey = 'no_budget';
-            statusLabel = l10n.homeWidgetStatusNoBudget;
-        }
+        statusKey = 'no_budget';
+        statusLabel = l10n.homeWidgetStatusNoBudget;
       }
     } else {
       remainingFormatted = totalFormatted;

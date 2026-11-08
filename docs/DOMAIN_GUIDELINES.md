@@ -58,7 +58,7 @@ Tutti i calcoli basati sulle scadenze e sui calendari devono essere verificati d
 
 ---
 
-## 4. Stato del Margine di Spesa e Soglie di Allerta (`SafeToSpendStatus` & `BudgetStatus`)
+## 4. Stato del Margine di Spesa e Soglie di Allerta (`SafeToSpendStatus`)
 
 ### 4.1 La Condizione Finanziaria è un Tipo Algebrico Sigillato
 La condizione della capacità di spesa rispetto al reddito e alle spese fisse non è un semplice colore o un flag booleano, ma uno stato semantico fortemente tipizzato appartenente a una gerarchia algebrica sigillata (`sealed class SafeToSpendStatus`):
@@ -77,16 +77,13 @@ Per prevenire qualsiasi instabilità o errore di arrotondamento legato ai numeri
 $$\text{warningThresholdMinorUnits} = \text{round}(\text{effectiveIncome.minorUnits} \times \text{warningThreshold})$$
 Il confronto $\text{totalExpenses.minorUnits} \ge \text{warningThresholdMinorUnits}$ opera quindi esclusivamente tra interi (`int`), garantendo un determinismo matematico assoluto in ogni valuta e su ogni piattaforma.
 
-### 4.3 Coesistenza con il Modello Legacy `BudgetStatus`
-Per garantire retrocompatibilità trasparente durante la transizione da AlNetto v1.x (modello a tetto artificiale di spesa) ad AlNetto v2.0 (modello "Safe to Spend" / "Al Netto per te"), il dominio mantiene parallelamente la gerarchia `sealed class BudgetStatus` (`UnderBudget`, `NearLimit`, `OverBudget`). Quando l'utente non ha ancora configurato uno stipendio base o un override, il sistema adotta l'eventuale `Budget` legacy come benchmark di fallback.
-
 ---
 
 ## 5. Purezza e Immutabilità delle Entità
 
 - **Zero Dipendenze da Framework**: Le classi del dominio non contengono annotazioni di mapping di database, serializzatori JSON o riferimenti a librerie esterne di persistenza.
 - **Immutabilità Completa**: Tutte le entità sono immutabili e supportano la clonazione controllata (`copyWith`).
-- **Identificatori Tipizzati**: Gli ID delle entità (spesa, categoria, budget, profilo, override) hanno tipi dedicati (Value Object IDs) e non sono stringhe generiche intercambiabili.
+- **Identificatori Tipizzati**: Gli ID delle entità (spesa, categoria, profilo, override, intervallo di pausa) hanno tipi dedicati (Value Object IDs) e non sono stringhe generiche intercambiabili.
 - **Rappresentazione Visiva Agnostica**: Gli attributi grafici delle entità (es. icone e colori delle categorie) sono modellati tramite chiavi semantiche di tipo stringa (`iconKey`, `colorKey`). Il dominio resta al 100% agnostico rispetto a Flutter (`IconData`, `Color`), garantendo totale purezza e portabilità.
 - **Validazione degli Invarianti nei Costruttori**: Gli invarianti di entità e value object (es. importi non negativi dove richiesto, giorni del mese validi 1-31, valute coerenti) sono verificati direttamente nei costruttori e nei factory method. Eventuali violazioni generano eccezioni tipizzate di dominio (`DomainException` / `ArgumentError`), garantendo che qualsiasi istanza in memoria sia matematicamente e logicamente valida fin dalla sua creazione.
 
@@ -102,7 +99,6 @@ Le interfacce dei repository risiedono nel modulo puro `alnetto_domain` e defini
 - **`ExpenseRepository`**: Ciclo di vita delle spese fisse ricorrenti (`watchExpenses`, `getExpenseById`, `saveExpense`, `deleteExpense`), transazioni atomiche con tabelle ponte e filtraggio temporale.
 - **`IncomeRepository`**: Gestione persistente delle entrate mensili (stipendio base ricorrente `watchBaseIncome`/`setBaseIncome` e override puntuali per mese solare `watchOverrides`/`setOverride`/`deleteOverride`).
 - **`UserProfileRepository`**: Gestione del profilo utente locale (`watchProfile`, `saveProfile`, `deleteProfile`), inclusa la persistenza della modalità di visualizzazione della dashboard (`dashboardDisplayMode`).
-- **`BudgetRepository`**: Contratto legacy di gestione del budget tetto mensile (`watchCurrentBudget`, `getCurrentBudget`, `setBudget`, `deleteBudget`), mantenuto come bridge di transizione.
 
 ### 6.1 Vincoli Semantici e Comportamentali Comuni
 - **Reattività via Stream**: Le operazioni di osservazione (`watch*`) emettono immediatamente uno snapshot iniziale e ri-emettono nuovi dati immutabili a ogni mutazione sottostante.
@@ -169,7 +165,7 @@ Le categorie secondarie rappresentano i tag tematici di appartenenza della spesa
 ### 8.1 Risoluzione dell'Entrata Effettiva Mensile
 L'entrata di un mese solare (`YearMonth`) è modellata tramite l'aggregato `MonthlyIncome`, che implementa la seguente regola di precedenza contabile:
 
-$$\text{EffectiveIncome} = \text{Override} \ ?? \ \text{BaseMonthlyIncome} \ ?? \ \text{LegacyBudgetLimit} \ ?? \ \text{Money.zero}()$$
+$$\text{EffectiveIncome} = \text{Override} \ ?? \ \text{BaseMonthlyIncome} \ ?? \ \text{Money.zero}()$$
 
 - **Stipendio Base (`BaseMonthlyIncome`)**: Salario o introito mensile ricorrente predefinito memorizzato nel profilo utente (`user_profiles.base_monthly_income_minor_units`).
 - **Override Mensile Puntuale (`MonthlyIncomeOverride`)**: Sovrascrittura puntuale per uno specifico mese/anno (es. tredicesima, bonus straordinario, ferie non retribuite o provvigioni variabili) con data e note esplicative.
@@ -188,7 +184,6 @@ Il factory method deterministico `MonthlyFinancialSummary.compute(...)` riceve:
 - `mode`: Prospettiva attiva (`DashboardDisplayMode.accrual` vs `DashboardDisplayMode.cashFlow`).
 - `evalDate`: Data di valutazione per determinare addebiti trascorsi e residui.
 - `income`: Entrata mensile aggregata opzionale (`MonthlyIncome`).
-- `legacyBudget`: Budget legacy opzionale di fallback.
 - `warningThreshold`: Soglia di attenzione (default: 85%).
 
 E restituisce un'istanza immutabile contenente:

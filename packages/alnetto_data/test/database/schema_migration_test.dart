@@ -166,12 +166,26 @@ void main() {
       await db.close();
     });
 
-    test('AppDatabase matches dumped schema v7 and satisfies PRAGMA integrity_check', () async {
+    test('migration from v7 to v8 drops budgets table cleanly', () async {
+      final connection = await verifier.startAt(7);
+      final db = AppDatabase(connection);
+
+      await verifier.migrateAndValidate(db, 8);
+
+      final tables = await db
+          .customSelect("SELECT name FROM sqlite_master WHERE type='table' AND name='budgets';")
+          .get();
+      expect(tables, isEmpty);
+
+      await db.close();
+    });
+
+    test('AppDatabase matches dumped schema v8 and satisfies PRAGMA integrity_check', () async {
       final db = AppDatabase(NativeDatabase.memory());
       addTearDown(db.close);
 
-      // Verify that code-defined AppDatabase creates exact schema matching v7 snapshot
-      await verifier.migrateAndValidate(db, 7);
+      // Verify that code-defined AppDatabase creates exact schema matching v8 snapshot
+      await verifier.migrateAndValidate(db, 8);
 
       // Verify PRAGMA foreign_keys = ON
       final fkPragma = await db.customSelect('PRAGMA foreign_keys;').getSingle();
@@ -188,7 +202,7 @@ void main() {
     });
 
     test('GeneratedHelper reports valid schema versions', () {
-      expect(GeneratedHelper.versions, equals([1, 2, 3, 4, 5, 6, 7]));
+      expect(GeneratedHelper.versions, equals([1, 2, 3, 4, 5, 6, 7, 8]));
     });
   });
 }

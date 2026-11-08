@@ -40,7 +40,7 @@ alnetto/
 
 ### Strict Dependency Rules
 1. **`alnetto_domain` is Pure Dart**: NEVER import `flutter`, `drift`, UI packages, or network libraries into `alnetto_domain`.
-2. **Data Implements Domain**: `alnetto_data` implements repository interfaces defined in `alnetto_domain` (`CategoryRepository`, `ExpenseRepository`, `BudgetRepository`, `IncomeRepository`, `UserProfileRepository`). Drift tables and generated DTOs must remain strictly private to `alnetto_data`. Explicit mappers convert between DTOs and domain entities.
+2. **Data Implements Domain**: `alnetto_data` implements repository interfaces defined in `alnetto_domain` (`CategoryRepository`, `ExpenseRepository`, `IncomeRepository`, `UserProfileRepository`). Drift tables and generated DTOs must remain strictly private to `alnetto_data`. Explicit mappers convert between DTOs and domain entities.
 3. **Presentation Depends on Abstractions**: `apps/alnetto` depends on `alnetto_domain` contracts and `alnetto_design_system`, never on concrete database classes directly.
 4. **Single Composition Root**: Wiring concrete implementations to abstractions occurs ONLY at the app root (`apps/alnetto/lib/app/`) and is overridden in tests and previews via `ProviderScope(overrides: [...])`.
 5. **Database Schema Single Source of Truth (SSOT)**: [`packages/alnetto_data/schema.dbml`](packages/alnetto_data/schema.dbml) is the authoritative Single Source of Truth for all tables, columns, constraints, foreign keys, and indexes. ANY modification to the database schema MUST first be designed and updated in `schema.dbml` before writing Drift table code or migrations.
@@ -54,7 +54,7 @@ alnetto/
 2. **Currency & Formatting**: Currencies follow ISO 4217 (default: EUR). Currency string formatting belongs exclusively in the presentation layer using the active locale.
 3. **Time Injection**: Never call `DateTime.now()` directly in domain logic. Always inject a `Clock` abstraction to guarantee deterministic testing across leap years, 31st days on short months, and daylight saving shifts.
 4. **Recurrences as Sealed Hierarchies**: Model periodicities (weekly, monthly, every N months, yearly) as a `sealed class` hierarchy with exhaustive switch calculation of monthly equivalents.
-5. **Safe to Spend as Single Source of Truth**: Financial sustainability is evaluated by `SafeToSpendStatus` (`ComfortableMargin`, `ConstrainedMargin`, `Deficit`) using exact integer minor unit math via the `MonthlyFinancialSummary.compute(...)` domain aggregate service. Legacy `BudgetStatus` is maintained as a transitional bridge.
+5. **Safe to Spend as Single Source of Truth**: Financial sustainability is evaluated by `SafeToSpendStatus` (`ComfortableMargin`, `ConstrainedMargin`, `Deficit`) using exact integer minor unit math via the `MonthlyFinancialSummary.compute(...)` domain aggregate service.
 6. **8 Pillars with Flexible Visibility**: The 8 canonical system categories (*Abbonamenti, Assicurazioni, Canoni, Finanziamenti, Rateizzazioni, Rette, Tributi, Utenze*) cannot be deleted or renamed (`SystemCategoryImmutableFailure`), but support user visibility toggling (`isHidden`), guarded by `CategoryCannotBeHiddenFailure` (preventing hiding all 8 pillars).
 7. **Pure & Immutable Entities**: All domain entities are immutable and free of persistence annotations (no Hive, JSON, or SQL annotations in the domain).
 

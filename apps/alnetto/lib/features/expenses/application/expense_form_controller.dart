@@ -18,7 +18,7 @@ class ExpenseFormController extends _$ExpenseFormController {
   Future<ExpenseFormState> build(String? expenseId) async {
     final categoryRepo = ref.watch(categoryRepositoryProvider);
     final expenseRepo = ref.watch(expenseRepositoryProvider);
-    final budgetRepo = ref.watch(budgetRepositoryProvider);
+    final incomeRepo = ref.watch(incomeRepositoryProvider);
     final clock = ref.watch(clockProvider);
     ref.watch(currentProfileProvider);
 
@@ -32,10 +32,10 @@ class ExpenseFormController extends _$ExpenseFormController {
       return ExpenseFormState.fromExpense(expense: expense, categories: categories);
     }
 
-    final activeBudget = await budgetRepo.getCurrentBudget();
+    final baseIncome = await incomeRepo.getBaseIncome();
     return ExpenseFormState.initial(
       today: CalendarUtils.dateOnly(clock.now()),
-      currency: activeBudget?.monthlyLimit.currency ?? Currency.eur,
+      currency: baseIncome?.currency ?? Currency.eur,
       categories: categories,
     );
   }

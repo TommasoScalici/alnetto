@@ -597,54 +597,6 @@ abstract class AppLocalizations {
   /// **'Stipendio base'**
   String get dashboardBaseSalaryLabel;
 
-  /// Titolo primario visualizzato all'interno del widget AnBudgetGauge
-  ///
-  /// In it, this message translates to:
-  /// **'Budget mensile'**
-  String get dashboardBudgetGaugeTitle;
-
-  /// Etichetta che precede il rapporto speso/budget nella barra di avanzamento
-  ///
-  /// In it, this message translates to:
-  /// **'Impegnato'**
-  String get dashboardBudgetProgressLabel;
-
-  /// Stato budget sotto controllo con percentuale spesa
-  ///
-  /// In it, this message translates to:
-  /// **'Sotto controllo ({percentage}%)'**
-  String dashboardBudgetStatusControlled(int percentage);
-
-  /// Sottotitolo per budget nello stato NearLimit (oltre 85%)
-  ///
-  /// In it, this message translates to:
-  /// **'Attenzione: vicino al limite ({remaining} rimanenti)'**
-  String dashboardBudgetStatusNear(String remaining);
-
-  /// Stato budget vicino alla soglia di guardia con percentuale spesa
-  ///
-  /// In it, this message translates to:
-  /// **'Limite vicino ({percentage}%)'**
-  String dashboardBudgetStatusNearLimit(int percentage);
-
-  /// Sottotitolo per budget nello stato OverBudget con eccedenza
-  ///
-  /// In it, this message translates to:
-  /// **'Sforato di {excess}'**
-  String dashboardBudgetStatusOver(String excess);
-
-  /// Stato budget sforato con percentuale di eccedenza
-  ///
-  /// In it, this message translates to:
-  /// **'Budget sforato (+{percentage}%)'**
-  String dashboardBudgetStatusOverBudget(int percentage);
-
-  /// Sottotitolo per budget nello stato UnderBudget con margine rimanente
-  ///
-  /// In it, this message translates to:
-  /// **'Nei limiti ({remaining} rimanenti)'**
-  String dashboardBudgetStatusUnder(String remaining);
-
   /// Etichetta per il totale delle uscite di cassa programmate nel mese nella card riassuntiva
   ///
   /// In it, this message translates to:
@@ -891,29 +843,23 @@ abstract class AppLocalizations {
   /// **'Margine netto'**
   String get dashboardNetMarginLabel;
 
-  /// Valore del margine in caso di superamento del budget
-  ///
-  /// In it, this message translates to:
-  /// **'{amount} oltre il budget'**
-  String dashboardNetMarginOverBudget(String amount);
-
   /// Etichetta del Floating Action Button per creare una nuova spesa
   ///
   /// In it, this message translates to:
   /// **'Nuova spesa'**
   String get dashboardNewExpenseFab;
 
-  /// Descrizione del banner che invita l'utente a impostare un budget
+  /// Descrizione del banner che invita l'utente a impostare lo stipendio mensile
   ///
   /// In it, this message translates to:
-  /// **'Imposta una soglia mensile per tenere sotto controllo le tue uscite ricorrenti al netto.'**
-  String get dashboardNoBudgetDescription;
+  /// **'Imposta il tuo stipendio netto mensile per scoprire quanto ti resta Al Netto dopo le spese fisse.'**
+  String get dashboardNoIncomeDescription;
 
-  /// Titolo del banner promozionale che invita a configurare un budget mensile
+  /// Titolo del banner promozionale che invita a configurare un'entrata mensile
   ///
   /// In it, this message translates to:
-  /// **'Nessun budget impostato'**
-  String get dashboardNoBudgetTitle;
+  /// **'Nessun dato sulle entrate'**
+  String get dashboardNoIncomeTitle;
 
   /// Valore delle uscite ancora pendenti di addebito nel mese
   ///
@@ -968,48 +914,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Uscite fisse programmate'**
   String get dashboardScheduledFixedExpensesTitle;
-
-  /// Pulsante di azione per aprire la finestra di impostazione del budget
-  ///
-  /// In it, this message translates to:
-  /// **'Imposta budget'**
-  String get dashboardSetBudgetAction;
-
-  /// Etichetta del campo di testo per l'importo del budget
-  ///
-  /// In it, this message translates to:
-  /// **'Importo budget mensile'**
-  String get dashboardSetBudgetAmountLabel;
-
-  /// Pulsante per chiudere il dialogo del budget senza salvare
-  ///
-  /// In it, this message translates to:
-  /// **'Annulla'**
-  String get dashboardSetBudgetCancelAction;
-
-  /// Descrizione guida all'interno del dialogo di impostazione del budget
-  ///
-  /// In it, this message translates to:
-  /// **'Definisci la soglia massima mensile desiderata per le tue spese ricorrenti.'**
-  String get dashboardSetBudgetDialogDescription;
-
-  /// Titolo del dialogo modale per impostare il limite del budget
-  ///
-  /// In it, this message translates to:
-  /// **'Imposta budget mensile'**
-  String get dashboardSetBudgetDialogTitle;
-
-  /// Messaggio di validazione quando l'importo inserito non è valido o minore o uguale a zero
-  ///
-  /// In it, this message translates to:
-  /// **'Inserisci un importo valido maggiore di zero.'**
-  String get dashboardSetBudgetInvalidAmount;
-
-  /// Pulsante di conferma per salvare il budget impostato
-  ///
-  /// In it, this message translates to:
-  /// **'Salva budget'**
-  String get dashboardSetBudgetSaveAction;
 
   /// Azione che invita l'utente a configurare lo stipendio per abilitare il calcolo Safe to Spend
   ///
@@ -1086,7 +990,7 @@ abstract class AppLocalizations {
   /// Sottotitolo per l'opzione di backup completo in formato JSON
   ///
   /// In it, this message translates to:
-  /// **'Fedeltà 100% di categorie, budget e spese per ripristino o trasferimento'**
+  /// **'Fedeltà 100% di categorie, profilo, entrate e spese per ripristino o trasferimento'**
   String get dataExportJsonSubtitle;
 
   /// Titolo per l'opzione di backup completo in formato JSON
@@ -1524,7 +1428,7 @@ abstract class AppLocalizations {
   /// Spiegazione della differenza tra stima di budget e bolletta effettiva nella scheda di dettaglio
   ///
   /// In it, this message translates to:
-  /// **'Il budget mensile adotta la stima media, mentre il flusso di cassa contabilizza la bolletta effettiva.'**
+  /// **'La disponibilità Al Netto adotta la stima media, mentre il flusso di cassa contabilizza la bolletta effettiva.'**
   String get expenseDetailVariableBillSubtitle;
 
   /// Titolo della sezione dedicata alla gestione delle bollette a importo flottante
@@ -1584,7 +1488,7 @@ abstract class AppLocalizations {
   /// Testo esplicativo per spese ad andamento continuativo senza scadenza finale
   ///
   /// In it, this message translates to:
-  /// **'Nessun termine finale. L\'importo verrà conteggiato mensilmente nel budget fino a eventuale disattivazione manuale.'**
+  /// **'Nessun termine finale. L\'importo verrà conteggiato mensilmente nelle spese fisse fino a eventuale disattivazione manuale.'**
   String get expenseFormContinuousInfoBanner;
 
   /// Etichetta per il costo annuale stimato di una spesa continuativa
@@ -1890,7 +1794,7 @@ abstract class AppLocalizations {
   /// Testo informativo sotto l'opzione spesa o utenza variabile nel form di inserimento
   ///
   /// In it, this message translates to:
-  /// **'L\'importo inserito è la media per il budget mensile. Potrai aggiornare le bollette effettive per tracciare il cashflow reale.'**
+  /// **'L\'importo inserito è la stima media mensile. Potrai aggiornare le bollette effettive per tracciare il cashflow reale.'**
   String get expenseFormVariableAmountHint;
 
   /// Etichetta dell'opzione switch per indicare se una spesa o bolletta ha importi variabili
@@ -2190,13 +2094,13 @@ abstract class AppLocalizations {
   /// Etichetta del budget mensile visualizzata nel widget della schermata Home
   ///
   /// In it, this message translates to:
-  /// **'Budget mensile'**
+  /// **'Entrata mensile'**
   String get homeWidgetBudgetLabel;
 
   /// Messaggio visualizzato nel widget della schermata Home quando non è ancora stato configurato un budget
   ///
   /// In it, this message translates to:
-  /// **'Nessun budget impostato'**
+  /// **'Nessuna entrata impostata'**
   String get homeWidgetEmptyBudget;
 
   /// Messaggio visualizzato nel widget della schermata Home quando non sono presenti spese ricorrenti
@@ -2232,19 +2136,19 @@ abstract class AppLocalizations {
   /// Etichetta di stato quando il budget non è impostato nel widget della schermata Home
   ///
   /// In it, this message translates to:
-  /// **'Nessun budget'**
+  /// **'Nessuna entrata'**
   String get homeWidgetStatusNoBudget;
 
   /// Etichetta di stato quando le spese eccedono il budget mensile nel widget della schermata Home
   ///
   /// In it, this message translates to:
-  /// **'Budget superato'**
+  /// **'In disavanzo'**
   String get homeWidgetStatusOverBudget;
 
   /// Etichetta di stato quando le spese rientrano nel budget nel widget della schermata Home
   ///
   /// In it, this message translates to:
-  /// **'Sotto controllo'**
+  /// **'Nel limite'**
   String get homeWidgetStatusUnderBudget;
 
   /// Testo segnaposto per il campo importo dell'override mensile
@@ -2454,7 +2358,7 @@ abstract class AppLocalizations {
   /// Messaggio informativo nel dialogo di conferma dell'azzeramento dati
   ///
   /// In it, this message translates to:
-  /// **'Verranno eliminate definitivamente tutte le spese registrate, i budget e le categorie personalizzate da questo dispositivo. Questa azione non può essere annullata.'**
+  /// **'Verranno eliminate definitivamente tutte le spese registrate, le entrate e le categorie personalizzate da questo dispositivo. Questa azione non può essere annullata.'**
   String get profileResetLocalDataDialogMessage;
 
   /// Titolo del dialogo di conferma per l'azzeramento dei dati locali
@@ -2466,7 +2370,7 @@ abstract class AppLocalizations {
   /// Sottotitolo descrittivo per l'azzeramento dei dati locali
   ///
   /// In it, this message translates to:
-  /// **'Cancella tutte le spese e i budget memorizzati sul dispositivo'**
+  /// **'Cancella tutte le spese e i dati finanziari memorizzati sul dispositivo'**
   String get profileResetLocalDataSubtitle;
 
   /// Notifica mostrata dopo l'azzeramento dei dati locali
@@ -2787,48 +2691,6 @@ abstract class AppLocalizations {
   /// **'Stipendio Base Mensile'**
   String get settingsBaseSalaryTitle;
 
-  /// Stato del budget impostato nelle impostazioni
-  ///
-  /// In it, this message translates to:
-  /// **'Budget attivo: {amount}/mese'**
-  String settingsBudgetConfigured(String amount);
-
-  /// Etichetta del pulsante per modificare il budget nelle impostazioni
-  ///
-  /// In it, this message translates to:
-  /// **'Modifica'**
-  String get settingsBudgetEditAction;
-
-  /// Stato nelle impostazioni quando nessun budget è configurato
-  ///
-  /// In it, this message translates to:
-  /// **'Nessun budget impostato'**
-  String get settingsBudgetNotConfigured;
-
-  /// Etichetta del pulsante per rimuovere il budget nelle impostazioni
-  ///
-  /// In it, this message translates to:
-  /// **'Rimuovi'**
-  String get settingsBudgetRemoveAction;
-
-  /// Pulsante di conferma rimozione del budget
-  ///
-  /// In it, this message translates to:
-  /// **'Rimuovi'**
-  String get settingsBudgetRemoveConfirmAction;
-
-  /// Messaggio di conferma prima di rimuovere il budget
-  ///
-  /// In it, this message translates to:
-  /// **'Non avrai più una soglia mensile di riferimento nella dashboard.'**
-  String get settingsBudgetRemoveConfirmMessage;
-
-  /// Titolo del dialogo di conferma rimozione del budget
-  ///
-  /// In it, this message translates to:
-  /// **'Rimuovere il budget?'**
-  String get settingsBudgetRemoveConfirmTitle;
-
   /// Sottotitolo del riquadro categorie con conteggio plurale ICU
   ///
   /// In it, this message translates to:
@@ -2862,7 +2724,7 @@ abstract class AppLocalizations {
   /// Sottotitolo della voce per esportare il backup
   ///
   /// In it, this message translates to:
-  /// **'Salva una copia offline di spese, budget e categorie'**
+  /// **'Salva una copia offline di spese, entrate e categorie'**
   String get settingsExportSubtitle;
 
   /// Messaggio di conferma avvenuta esportazione del backup
@@ -2937,6 +2799,90 @@ abstract class AppLocalizations {
   /// **'Ripristina da backup JSON'**
   String get settingsImportTile;
 
+  /// Etichetta del pulsante per configurare lo stipendio base nelle impostazioni
+  ///
+  /// In it, this message translates to:
+  /// **'Imposta stipendio'**
+  String get settingsIncomeConfigureAction;
+
+  /// Stato dello stipendio base impostato nelle impostazioni
+  ///
+  /// In it, this message translates to:
+  /// **'Stipendio base: {amount}/mese'**
+  String settingsIncomeConfigured(String amount);
+
+  /// Etichetta del pulsante per modificare lo stipendio base nelle impostazioni
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica'**
+  String get settingsIncomeEditAction;
+
+  /// Etichetta del campo di testo per l'importo dello stipendio base
+  ///
+  /// In it, this message translates to:
+  /// **'Stipendio netto mensile'**
+  String get settingsIncomeEditorAmountLabel;
+
+  /// Pulsante per chiudere il dialogo dello stipendio base senza salvare
+  ///
+  /// In it, this message translates to:
+  /// **'Annulla'**
+  String get settingsIncomeEditorCancelAction;
+
+  /// Descrizione guida all'interno del dialogo di impostazione dello stipendio base
+  ///
+  /// In it, this message translates to:
+  /// **'Definisci il tuo stipendio mensile netto per calcolare automaticamente il tuo margine Al Netto.'**
+  String get settingsIncomeEditorDialogDescription;
+
+  /// Titolo del dialogo modale per impostare lo stipendio base mensile
+  ///
+  /// In it, this message translates to:
+  /// **'Imposta stipendio base'**
+  String get settingsIncomeEditorDialogTitle;
+
+  /// Messaggio di validazione quando l'importo inserito non è valido o minore o uguale a zero
+  ///
+  /// In it, this message translates to:
+  /// **'Inserisci un importo valido maggiore di zero.'**
+  String get settingsIncomeEditorInvalidAmount;
+
+  /// Pulsante di conferma per salvare lo stipendio base impostato
+  ///
+  /// In it, this message translates to:
+  /// **'Salva'**
+  String get settingsIncomeEditorSaveAction;
+
+  /// Stato nelle impostazioni quando nessuno stipendio base è configurato
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuno stipendio impostato'**
+  String get settingsIncomeNotConfigured;
+
+  /// Etichetta del pulsante per rimuovere lo stipendio base nelle impostazioni
+  ///
+  /// In it, this message translates to:
+  /// **'Rimuovi'**
+  String get settingsIncomeRemoveAction;
+
+  /// Pulsante di conferma rimozione dello stipendio base
+  ///
+  /// In it, this message translates to:
+  /// **'Rimuovi'**
+  String get settingsIncomeRemoveConfirmAction;
+
+  /// Messaggio di conferma prima di rimuovere lo stipendio base
+  ///
+  /// In it, this message translates to:
+  /// **'Rimuovendo lo stipendio base, la disponibilità residua (Al Netto) non potrà più essere calcolata automaticamente.'**
+  String get settingsIncomeRemoveConfirmMessage;
+
+  /// Titolo del dialogo di conferma rimozione dello stipendio base
+  ///
+  /// In it, this message translates to:
+  /// **'Rimuovere lo stipendio base?'**
+  String get settingsIncomeRemoveConfirmTitle;
+
   /// Opzione per inviare la notifica il giorno stesso della scadenza
   ///
   /// In it, this message translates to:
@@ -3009,12 +2955,6 @@ abstract class AppLocalizations {
   /// **'Account & Sessione'**
   String get settingsSectionAccount;
 
-  /// Intestazione della sezione budget nelle impostazioni
-  ///
-  /// In it, this message translates to:
-  /// **'Budget mensile'**
-  String get settingsSectionBudget;
-
   /// Intestazione della sezione categorie nelle impostazioni
   ///
   /// In it, this message translates to:
@@ -3032,6 +2972,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Aspetto'**
   String get settingsSectionGeneral;
+
+  /// Intestazione della sezione stipendio base nelle impostazioni
+  ///
+  /// In it, this message translates to:
+  /// **'Stipendio base'**
+  String get settingsSectionIncome;
 
   /// Titolo della sezione delle notifiche nella schermata Impostazioni
   ///

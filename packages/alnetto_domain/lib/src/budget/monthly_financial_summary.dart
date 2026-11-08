@@ -1,7 +1,5 @@
-import 'package:alnetto_domain/src/budget/budget_status.dart';
 import 'package:alnetto_domain/src/budget/dashboard_display_mode.dart';
 import 'package:alnetto_domain/src/budget/safe_to_spend_status.dart';
-import 'package:alnetto_domain/src/entities/budget.dart';
 import 'package:alnetto_domain/src/entities/expense.dart';
 import 'package:alnetto_domain/src/entities/monthly_income.dart';
 import 'package:alnetto_domain/src/money/currency.dart';
@@ -21,7 +19,6 @@ final class MonthlyFinancialSummary {
     this.benchmarkIncome,
     this.safeToSpend,
     this.safeToSpendStatus,
-    this.legacyBudgetStatus,
     this.committedRatio,
   });
 
@@ -31,13 +28,12 @@ final class MonthlyFinancialSummary {
     required DashboardDisplayMode mode,
     required DateTime evalDate,
     MonthlyIncome? income,
-    Budget? legacyBudget,
     Currency fallbackCurrency = Currency.eur,
     double warningThreshold = SafeToSpendStatus.defaultWarningThreshold,
   }) {
     final currency = income?.hasIncome == true
         ? income!.effectiveIncome.currency
-        : (legacyBudget?.monthlyLimit.currency ?? fallbackCurrency);
+        : fallbackCurrency;
 
     // Filter active expenses at evalDate
     final activeExpenses = [
@@ -63,12 +59,9 @@ final class MonthlyFinancialSummary {
       remaining = activeExpenses.cashRemainingThisMonthAt(evalDate, currency: currency);
     }
 
-    final benchmark = income?.hasIncome == true
-        ? income!.effectiveIncome
-        : legacyBudget?.monthlyLimit;
+    final benchmark = income?.hasIncome == true ? income!.effectiveIncome : null;
 
     SafeToSpendStatus? safeStatus;
-    BudgetStatus? budgetStatus;
     Money? safeToSpend;
     double? committedRatio;
 
@@ -78,7 +71,6 @@ final class MonthlyFinancialSummary {
         effectiveIncome: benchmark,
         warningThreshold: warningThreshold,
       );
-      budgetStatus = BudgetStatus.calculate(totalExpenses: total, budgetLimit: benchmark);
       safeToSpend = safeStatus.safeToSpend;
       if (benchmark.isPositive) {
         committedRatio = (total.minorUnits / benchmark.minorUnits).clamp(0, 2);
@@ -93,7 +85,6 @@ final class MonthlyFinancialSummary {
       benchmarkIncome: benchmark,
       safeToSpend: safeToSpend,
       safeToSpendStatus: safeStatus,
-      legacyBudgetStatus: budgetStatus,
       committedRatio: committedRatio,
     );
   }
@@ -119,9 +110,6 @@ final class MonthlyFinancialSummary {
   /// Strongly-typed "Safe to Spend" status ([ComfortableMargin], [ConstrainedMargin], [Deficit]).
   final SafeToSpendStatus? safeToSpendStatus;
 
-  /// Legacy [BudgetStatus] evaluation for backward compatibility with pre-Phase 4 widgets.
-  final BudgetStatus? legacyBudgetStatus;
-
   /// Fraction of benchmark income committed to recurring expenses (0.0 to 1.0+), or `null`.
   final double? committedRatio;
 
@@ -146,7 +134,6 @@ final class MonthlyFinancialSummary {
           benchmarkIncome == other.benchmarkIncome &&
           safeToSpend == other.safeToSpend &&
           safeToSpendStatus == other.safeToSpendStatus &&
-          legacyBudgetStatus == other.legacyBudgetStatus &&
           committedRatio == other.committedRatio;
 
   @override
@@ -158,7 +145,6 @@ final class MonthlyFinancialSummary {
     benchmarkIncome,
     safeToSpend,
     safeToSpendStatus,
-    legacyBudgetStatus,
     committedRatio,
   );
 

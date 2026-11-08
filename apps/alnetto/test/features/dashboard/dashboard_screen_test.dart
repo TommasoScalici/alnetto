@@ -95,27 +95,21 @@ void main() {
       final totalMonthly = kFixtureActiveExpenses.totalMonthlyEquivalent();
       final debited = kFixtureActiveExpenses.debitedThisMonthAt(kFixtureReferenceDate);
       final remaining = kFixtureActiveExpenses.remainingThisMonthAt(kFixtureReferenceDate);
-      final budget = kFixtureBudgetGenerous;
-      final status = BudgetStatus.calculate(
-        totalExpenses: totalMonthly,
-        budgetLimit: budget.monthlyLimit,
-      );
+      const baseIncome = Money.fromCents(250000);
       final ym = YearMonth(kFixtureReferenceDate.year, kFixtureReferenceDate.month);
-      final income = MonthlyIncome(yearMonth: ym, baseIncome: budget.monthlyLimit);
+      final income = MonthlyIncome(yearMonth: ym, baseIncome: baseIncome);
       final safeStatus = SafeToSpendStatus.calculate(
         totalExpenses: totalMonthly,
-        effectiveIncome: budget.monthlyLimit,
+        effectiveIncome: baseIncome,
       );
 
       final state = DashboardState(
         referenceDate: kFixtureReferenceDate,
-        activeBudget: budget,
         monthlyIncome: income,
         safeToSpendStatus: safeStatus,
         totalMonthlyExpenses: totalMonthly,
         debitedThisMonth: debited,
         remainingThisMonth: remaining,
-        budgetStatus: status,
         upcomingExpenses: kFixtureActiveExpenses,
         allExpenses: kFixtureAllExpenses,
         categoriesById: {for (final c in kFixtureCategories) c.id: c},
@@ -148,28 +142,22 @@ void main() {
       final totalMonthly = kFixtureActiveExpenses.totalMonthlyEquivalent();
       final debited = kFixtureActiveExpenses.debitedThisMonthAt(kFixtureReferenceDate);
       final remaining = kFixtureActiveExpenses.remainingThisMonthAt(kFixtureReferenceDate);
-      final budget = kFixtureBudgetTight;
-      final status = BudgetStatus.calculate(
-        totalExpenses: totalMonthly,
-        budgetLimit: budget.monthlyLimit,
-      );
+      const baseIncome = Money.fromCents(100000);
       final ym = YearMonth(kFixtureReferenceDate.year, kFixtureReferenceDate.month);
-      final income = MonthlyIncome(yearMonth: ym, baseIncome: budget.monthlyLimit);
+      final income = MonthlyIncome(yearMonth: ym, baseIncome: baseIncome);
 
       final safeStatus = SafeToSpendStatus.calculate(
         totalExpenses: totalMonthly,
-        effectiveIncome: budget.monthlyLimit,
+        effectiveIncome: baseIncome,
       );
 
       final state = DashboardState(
         referenceDate: kFixtureReferenceDate,
-        activeBudget: budget,
         monthlyIncome: income,
         safeToSpendStatus: safeStatus,
         totalMonthlyExpenses: totalMonthly,
         debitedThisMonth: debited,
         remainingThisMonth: remaining,
-        budgetStatus: status,
         upcomingExpenses: kFixtureActiveExpenses,
         allExpenses: kFixtureAllExpenses,
         categoriesById: {for (final c in kFixtureCategories) c.id: c},
@@ -208,28 +196,22 @@ void main() {
       final totalMonthly = kFixtureActiveExpenses.totalMonthlyEquivalent();
       final debited = kFixtureActiveExpenses.debitedThisMonthAt(kFixtureReferenceDate);
       final remaining = kFixtureActiveExpenses.remainingThisMonthAt(kFixtureReferenceDate);
-      final budget = kFixtureBudgetGenerous;
-      final status = BudgetStatus.calculate(
-        totalExpenses: totalMonthly,
-        budgetLimit: budget.monthlyLimit,
-      );
+      const baseIncome = Money.fromCents(250000);
       final ym = YearMonth(kFixtureReferenceDate.year, kFixtureReferenceDate.month);
-      final income = MonthlyIncome(yearMonth: ym, baseIncome: budget.monthlyLimit);
+      final income = MonthlyIncome(yearMonth: ym, baseIncome: baseIncome);
 
       final safeStatus = SafeToSpendStatus.calculate(
         totalExpenses: totalMonthly,
-        effectiveIncome: budget.monthlyLimit,
+        effectiveIncome: baseIncome,
       );
 
       final state = DashboardState(
         referenceDate: kFixtureReferenceDate,
-        activeBudget: budget,
         monthlyIncome: income,
         safeToSpendStatus: safeStatus,
         totalMonthlyExpenses: totalMonthly,
         debitedThisMonth: debited,
         remainingThisMonth: remaining,
-        budgetStatus: status,
         upcomingExpenses: kFixtureActiveExpenses,
         allExpenses: kFixtureAllExpenses,
         categoriesById: {for (final c in kFixtureCategories) c.id: c},

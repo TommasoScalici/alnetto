@@ -29,12 +29,6 @@ CategoryRepository categoryRepository(Ref ref) {
   return ref.watch(dataStoreProvider).categories;
 }
 
-/// Provider exposing the domain [BudgetRepository] contract.
-@Riverpod(keepAlive: true)
-BudgetRepository budgetRepository(Ref ref) {
-  return ref.watch(dataStoreProvider).budgets;
-}
-
 /// Provider exposing the domain [ExpenseRepository] contract.
 @Riverpod(keepAlive: true)
 ExpenseRepository expenseRepository(Ref ref) {
@@ -71,12 +65,6 @@ Stream<MonthlyIncome> currentMonthlyIncome(Ref ref) {
   final clock = ref.watch(clockProvider);
   final ym = YearMonth.fromDateTime(clock.now());
   return ref.watch(incomeRepositoryProvider).watchMonthlyIncome(ym);
-}
-
-/// Stream provider emitting updates to the currently active [Budget].
-@Riverpod(keepAlive: true)
-Stream<Budget?> currentBudget(Ref ref) {
-  return ref.watch(budgetRepositoryProvider).watchCurrentBudget();
 }
 
 /// Stream provider emitting updates to the full list of [Expense] entities.

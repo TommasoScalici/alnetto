@@ -3,41 +3,41 @@ import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter/material.dart';
 
-/// Material 3 modal dialog to create or edit a monthly budget limit.
-class BudgetEditorDialog extends StatefulWidget {
-  /// Creates a [BudgetEditorDialog].
-  const BudgetEditorDialog({
+/// Material 3 modal dialog to configure or update the base monthly salary.
+class IncomeEditorDialog extends StatefulWidget {
+  /// Creates an [IncomeEditorDialog].
+  const IncomeEditorDialog({
     required this.onSave,
     super.key,
-    this.currentBudget,
+    this.currentIncome,
     this.currency,
     this.onDelete,
   });
 
-  /// Currently configured budget limit, or `null` if none.
-  final Money? currentBudget;
+  /// Currently configured base income, or `null` if none.
+  final Money? currentIncome;
 
-  /// Currency for the budget, falling back to [currentBudget] currency or [Currency.eur].
+  /// Currency for the income, falling back to [currentIncome] currency or [Currency.eur].
   final Currency? currency;
 
-  /// Callback invoked when a valid budget amount is confirmed.
+  /// Callback invoked when a valid income amount is confirmed.
   final ValueChanged<Money> onSave;
 
-  /// Optional callback to delete the existing budget.
+  /// Optional callback to delete the existing base income.
   final VoidCallback? onDelete;
 
   /// Displays the dialog in a Material 3 alert dialog.
   static Future<void> show(
     BuildContext context, {
     required ValueChanged<Money> onSave,
-    Money? currentBudget,
+    Money? currentIncome,
     Currency? currency,
     VoidCallback? onDelete,
   }) {
     return showDialog<void>(
       context: context,
-      builder: (ctx) => BudgetEditorDialog(
-        currentBudget: currentBudget,
+      builder: (ctx) => IncomeEditorDialog(
+        currentIncome: currentIncome,
         currency: currency,
         onSave: onSave,
         onDelete: onDelete,
@@ -46,20 +46,20 @@ class BudgetEditorDialog extends StatefulWidget {
   }
 
   @override
-  State<BudgetEditorDialog> createState() => _BudgetEditorDialogState();
+  State<IncomeEditorDialog> createState() => _IncomeEditorDialogState();
 }
 
-class _BudgetEditorDialogState extends State<BudgetEditorDialog> {
+class _IncomeEditorDialogState extends State<IncomeEditorDialog> {
   late final TextEditingController _controller;
   String? _errorText;
 
-  Currency get _currency => widget.currency ?? widget.currentBudget?.currency ?? Currency.eur;
+  Currency get _currency => widget.currency ?? widget.currentIncome?.currency ?? Currency.eur;
 
   @override
   void initState() {
     super.initState();
-    final initialEuros = widget.currentBudget != null
-        ? CurrencyFormatter.format(widget.currentBudget!, includeSymbol: false)
+    final initialEuros = widget.currentIncome != null
+        ? CurrencyFormatter.format(widget.currentIncome!, includeSymbol: false)
         : '';
     _controller = TextEditingController(text: initialEuros);
   }
@@ -76,7 +76,7 @@ class _BudgetEditorDialogState extends State<BudgetEditorDialog> {
 
     if (money == null || !money.isPositive) {
       setState(() {
-        _errorText = context.l10n.dashboardSetBudgetInvalidAmount;
+        _errorText = context.l10n.settingsIncomeEditorInvalidAmount;
       });
       return;
     }
@@ -92,14 +92,14 @@ class _BudgetEditorDialogState extends State<BudgetEditorDialog> {
 
     return AlertDialog(
       shape: const RoundedRectangleBorder(borderRadius: AppRadii.brLg),
-      title: Text(l10n.dashboardSetBudgetDialogTitle),
+      title: Text(l10n.settingsIncomeEditorDialogTitle),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              l10n.dashboardSetBudgetDialogDescription,
+              l10n.settingsIncomeEditorDialogDescription,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -107,13 +107,14 @@ class _BudgetEditorDialogState extends State<BudgetEditorDialog> {
             const SizedBox(height: AppSpacing.md),
             TextField(
               controller: _controller,
-              autofocus: true,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              autofocus: true,
               decoration: InputDecoration(
-                labelText: l10n.dashboardSetBudgetAmountLabel,
+                labelText: l10n.settingsIncomeEditorAmountLabel,
+                hintText: '2.500,00',
                 prefixText: '${_currency.symbol} ',
                 errorText: _errorText,
-                border: const OutlineInputBorder(borderRadius: AppRadii.brMd),
+                border: const OutlineInputBorder(borderRadius: AppRadii.brSm),
               ),
               onSubmitted: (_) => _submit(),
             ),
@@ -131,21 +132,21 @@ class _BudgetEditorDialogState extends State<BudgetEditorDialog> {
               foregroundColor: theme.colorScheme.error,
               minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.buttonHeightMd),
             ),
-            child: Text(l10n.settingsBudgetRemoveAction),
+            child: Text(l10n.settingsIncomeRemoveAction),
           ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
           style: TextButton.styleFrom(
             minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.buttonHeightMd),
           ),
-          child: Text(l10n.dashboardSetBudgetCancelAction),
+          child: Text(l10n.settingsIncomeEditorCancelAction),
         ),
         FilledButton(
           onPressed: _submit,
           style: FilledButton.styleFrom(
             minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.buttonHeightMd),
           ),
-          child: Text(l10n.dashboardSetBudgetSaveAction),
+          child: Text(l10n.settingsIncomeEditorSaveAction),
         ),
       ],
     );

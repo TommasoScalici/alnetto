@@ -22,19 +22,19 @@ final List<PreviewEntry> kAppPreviewCatalog = List.unmodifiable([
     builder: previewDashboardEmpty,
   ),
   const PreviewEntry(
-    name: 'Dashboard — Under Budget',
+    name: 'Dashboard — Comfortable Margin',
     category: 'Dashboard',
-    builder: previewDashboardUnderBudget,
+    builder: previewDashboardComfortableMargin,
   ),
   const PreviewEntry(
-    name: 'Dashboard — Near Limit Warning',
+    name: 'Dashboard — Constrained Margin',
     category: 'Dashboard',
-    builder: previewDashboardNearLimit,
+    builder: previewDashboardConstrainedMargin,
   ),
   const PreviewEntry(
-    name: 'Dashboard — Over Budget',
+    name: 'Dashboard — Deficit',
     category: 'Dashboard',
-    builder: previewDashboardOverBudget,
+    builder: previewDashboardDeficit,
   ),
   const PreviewEntry(
     name: 'Dashboard — Error Failure',
@@ -133,12 +133,12 @@ final List<PreviewEntry> kAppPreviewCatalog = List.unmodifiable([
 
   // Settings
   const PreviewEntry(
-    name: 'Settings — Populated with Budget',
+    name: 'Settings — Populated with Income',
     category: 'Settings',
     builder: previewSettingsPopulated,
   ),
   const PreviewEntry(
-    name: 'Settings — No Budget Configured',
+    name: 'Settings — No Income Configured',
     category: 'Settings',
     builder: previewSettingsNoBudget,
   ),

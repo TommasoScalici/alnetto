@@ -37,22 +37,22 @@ void main() {
         await tester.tap(find.byIcon(Icons.settings_outlined));
         await tester.pumpAndSettle();
 
-        expect(find.text('Imposta budget'), findsOneWidget);
-        await tester.ensureVisible(find.text('Imposta budget'));
+        expect(find.text('Imposta stipendio'), findsOneWidget);
+        await tester.ensureVisible(find.text('Imposta stipendio'));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Imposta budget'));
-        await tester.pumpAndSettle();
-
-        // Enter budget 500,00 €
-        final budgetField = find.byType(TextField).first;
-        await tester.enterText(budgetField, '500');
-        await tester.tap(find.text('Salva budget'));
+        await tester.tap(find.text('Imposta stipendio'));
         await tester.pumpAndSettle();
 
-        // Verify budget persisted in database
-        final savedBudget = await store.budgets.getCurrentBudget();
-        expect(savedBudget, isNotNull);
-        expect(savedBudget!.monthlyLimit, equals(const Money.fromCents(50000)));
+        // Enter base income 500,00 €
+        final incomeField = find.byType(TextField).first;
+        await tester.enterText(incomeField, '500');
+        await tester.tap(find.text('Salva'));
+        await tester.pumpAndSettle();
+
+        // Verify base income persisted in database
+        final savedIncome = await store.incomes.getBaseIncome();
+        expect(savedIncome, isNotNull);
+        expect(savedIncome, equals(const Money.fromCents(50000)));
 
         // 3. Return to Dashboard and verify DashboardSummaryCard appears with ComfortableMargin
         await tester.tap(find.byIcon(Icons.dashboard_outlined));

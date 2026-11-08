@@ -1,4 +1,3 @@
-import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_budget_dialog.dart';
 import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_insight_banner.dart';
 import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_month_capsule.dart';
 import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_summary_card.dart';
@@ -226,48 +225,6 @@ void main() {
 
       expect(find.text('Rata Auto'), findsOneWidget);
       expect(find.text('Rata 5 di 24'), findsOneWidget);
-    });
-  });
-
-  group('DashboardBudgetDialog', () {
-    testWidgets('validates input and triggers onSave with Money cents', (tester) async {
-      Money? savedMoney;
-
-      await tester.pumpAlNetto(
-        child: Builder(
-          builder: (context) => ElevatedButton(
-            onPressed: () => DashboardBudgetDialog.show(
-              context,
-              currentBudget: const Money.fromCents(120000),
-              onSave: (money) => savedMoney = money,
-            ),
-            child: const Text('Apri Dialog'),
-          ),
-        ),
-      );
-
-      // Open dialog
-      await tester.tap(find.text('Apri Dialog'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Imposta budget mensile'), findsOneWidget);
-      expect(find.text('1200.00'), findsOneWidget);
-
-      // Test invalid input
-      await tester.enterText(find.byType(TextField), '-50');
-      await tester.tap(find.text('Salva budget'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Inserisci un importo valido maggiore di zero.'), findsOneWidget);
-      expect(savedMoney, isNull);
-
-      // Test valid input: 1500,50
-      await tester.enterText(find.byType(TextField), '1500,50');
-      await tester.tap(find.text('Salva budget'));
-      await tester.pumpAndSettle();
-
-      expect(savedMoney, equals(const Money.fromCents(150050)));
-      expect(find.byType(DashboardBudgetDialog), findsNothing);
     });
   });
 }
