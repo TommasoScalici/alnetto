@@ -30,17 +30,15 @@ void main() {
       recurrence: Monthly(15),
       categoryIds: [SystemCategories.subscriptions.id, catSvagoTag.id],
       startDate: DateTime(2026, 3),
-      notes: 'Rinnovabile automaticamente',
     );
 
     setUp(() async {
       fakeClock = FakeClock(DateTime(2026, 6, 15));
       store = AlNettoDataStore.inMemory(clock: fakeClock);
 
-      for (final cat in SystemCategories.all) {
+      for (final cat in [...SystemCategories.all, catSvagoTag]) {
         await store.categories.saveCategory(cat);
       }
-      await store.categories.saveCategory(catSvagoTag);
       await store.expenses.saveExpense(existingExpense);
     });
 
@@ -97,12 +95,50 @@ void main() {
       await tester.tap(find.byKey(const Key('expense_form_save_app_bar_button')));
       await tester.pumpAndSettle();
 
+      // Disambiguation sheet appears because contract started in a past month
+      expect(find.text('Modifica condizioni contrattuali'), findsOneWidget);
+      await tester.tap(find.text('Correggi un errore'));
+      await tester.pumpAndSettle();
+
       final updated = await store.expenses.getExpenseById(
         const ExpenseId.fromTrusted('exp-spotify'),
       );
-      expect(updated, isNotNull);
-      expect(updated!.amount, equals(const Money.fromCents(1999)));
+      expect(updated?.amount, equals(const Money.fromCents(1999)));
     });
+
+    testWidgets(
+      'modifying past expense amount with contract succession creates successor expense',
+      (tester) async {
+        await tester.pumpAlNetto(
+          store: store,
+          clock: fakeClock,
+          child: const ExpenseFormScreen(expenseId: 'exp-spotify'),
+        );
+
+        final amountFinder = find.byKey(const Key('expense_form_amount_text_field'));
+        await tester.enterText(amountFinder, '21,99');
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byKey(const Key('expense_form_save_app_bar_button')));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Modifica condizioni contrattuali'), findsOneWidget);
+        await tester.tap(find.text('Nuova tariffa da oggi (Consigliato)'));
+        await tester.pumpAndSettle();
+
+        final all = await store.expenses.getExpenses();
+        expect(all, hasLength(2));
+
+        final retired = all.firstWhere((e) => e.id.value == 'exp-spotify');
+        expect(retired.endDate, isNotNull);
+        expect(retired.amount, equals(const Money.fromCents(1799)));
+
+        final successor = all.firstWhere((e) => e.id.value != 'exp-spotify');
+        expect(successor.previousExpenseId, equals(retired.id));
+        expect(successor.amount, equals(const Money.fromCents(2199)));
+        expect(successor.startDate, equals(DateTime(fakeClock.now().year, fakeClock.now().month)));
+      },
+    );
 
     testWidgets('toggles recurrence cadences and displays contextual selectors', (tester) async {
       await tester.pumpAlNetto(store: store, clock: fakeClock, child: const ExpenseFormScreen());

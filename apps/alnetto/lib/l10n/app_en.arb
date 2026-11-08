@@ -384,6 +384,30 @@
   "@commonClose": {
     "description": "Etichetta generica per chiudere un foglio modale o una vista"
   },
+  "contractChangeFixTypoSubtitle": "Retroactively corrects a typo or entry error.",
+  "@contractChangeFixTypoSubtitle": {
+    "description": "Subtitle for typo fix option in contract change sheet"
+  },
+  "contractChangeFixTypoTitle": "Fix an error",
+  "@contractChangeFixTypoTitle": {
+    "description": "Title for typo fix option in contract change sheet"
+  },
+  "contractChangeNewRateSubtitle": "Keeps past history intact to the cent. The new rate takes effect from the 1st of the current month.",
+  "@contractChangeNewRateSubtitle": {
+    "description": "Subtitle for new rate forward-looking option in contract change sheet"
+  },
+  "contractChangeNewRateTitle": "New rate from today (Recommended)",
+  "@contractChangeNewRateTitle": {
+    "description": "Title for new rate forward-looking option in contract change sheet"
+  },
+  "contractChangeSheetSubtitle": "You modified the financial terms of an expense with consolidated past deadlines.",
+  "@contractChangeSheetSubtitle": {
+    "description": "Subtitle for contract change intent disambiguation sheet"
+  },
+  "contractChangeSheetTitle": "Update contract terms",
+  "@contractChangeSheetTitle": {
+    "description": "Title for contract change intent disambiguation sheet"
+  },
   "dashboardAddFirstExpenseAction": "Add first expense",
   "@dashboardAddFirstExpenseAction": {
     "description": "Button to create the first expense from the empty state"
@@ -982,6 +1006,18 @@
   "@expenseDetailDeleteConfirmTitle": {
     "description": "Title of the delete confirmation dialog"
   },
+  "expenseDetailDeletePermanentConfirm": "Delete permanently",
+  "@expenseDetailDeletePermanentConfirm": {
+    "description": "Button label to confirm destructive permanent deletion of an expense"
+  },
+  "expenseDetailDeleteWarningMessage": "Warning: deleting this expense will permanently erase all data and charts from past months. If you only cancelled the service, use 'Terminate contract' instead.",
+  "@expenseDetailDeleteWarningMessage": {
+    "description": "Danger warning message in permanent deletion confirmation dialog"
+  },
+  "expenseDetailDeleteWarningTitle": "Permanent deletion",
+  "@expenseDetailDeleteWarningTitle": {
+    "description": "Title for permanent deletion warning dialog"
+  },
   "expenseDetailDeletedToast": "Expense deleted",
   "@expenseDetailDeletedToast": {
     "description": "Toast message displayed via SnackBar after deleting the expense"
@@ -1033,6 +1069,30 @@
   "expenseDetailPauseAction": "Pause expense",
   "@expenseDetailPauseAction": {
     "description": "Button to temporarily pause an active expense"
+  },
+  "expenseDetailPauseConfirm": "Confirm pause",
+  "@expenseDetailPauseConfirm": {
+    "description": "Confirmation button to pause an expense"
+  },
+  "expenseDetailPauseDateLabel": "Resumption date (optional)",
+  "@expenseDetailPauseDateLabel": {
+    "description": "Label for scheduled resumption date picker"
+  },
+  "expenseDetailPauseIndefinite": "Indefinitely",
+  "@expenseDetailPauseIndefinite": {
+    "description": "Option to pause expense indefinitely"
+  },
+  "expenseDetailPauseScheduled": "Until a specific date",
+  "@expenseDetailPauseScheduled": {
+    "description": "Option to pause expense until a scheduled date"
+  },
+  "expenseDetailPauseSheetSubtitle": "Suspends future payments without erasing the record of months when the expense was active and paid.",
+  "@expenseDetailPauseSheetSubtitle": {
+    "description": "Subtitle for modal sheet to pause an expense"
+  },
+  "expenseDetailPauseSheetTitle": "Pause expense",
+  "@expenseDetailPauseSheetTitle": {
+    "description": "Title for modal sheet to pause an expense"
   },
   "expenseDetailPausedBanner": "Expense is paused: excluded from upcoming due dates and calculations.",
   "@expenseDetailPausedBanner": {
@@ -1091,6 +1151,26 @@
   "expenseDetailSingleChargeLabel": "Single charge",
   "@expenseDetailSingleChargeLabel": {
     "description": "Label for the nominal amount debited per cycle"
+  },
+  "expenseDetailTerminateAction": "Terminate contract",
+  "@expenseDetailTerminateAction": {
+    "description": "Action to cancel or terminate a contract while preserving history"
+  },
+  "expenseDetailTerminateConfirm": "Terminate contract",
+  "@expenseDetailTerminateConfirm": {
+    "description": "Confirmation button to terminate and archive a contract"
+  },
+  "expenseDetailTerminateDialogMessage": "The expense will be archived: it will no longer be counted in current or future expenses, but past months' history will be fully preserved.",
+  "@expenseDetailTerminateDialogMessage": {
+    "description": "Explanatory message in contract termination dialog"
+  },
+  "expenseDetailTerminateDialogTitle": "Terminate this contract?",
+  "@expenseDetailTerminateDialogTitle": {
+    "description": "Title for contract termination dialog"
+  },
+  "expenseDetailTerminatedToast": "Contract terminated and archived",
+  "@expenseDetailTerminatedToast": {
+    "description": "Toast message shown when a contract is terminated"
   },
   "expenseDetailTitle": "Expense details",
   "@expenseDetailTitle": {
@@ -1375,6 +1455,10 @@
         "example": "5"
       }
     }
+  },
+  "expenseTileEndedBadge": "Ended",
+  "@expenseTileEndedBadge": {
+    "description": "Badge shown on tiles for ended or expired contracts"
   },
   "expenseTileLastBilledBadge": "Last: {amount}",
   "@expenseTileLastBilledBadge": {

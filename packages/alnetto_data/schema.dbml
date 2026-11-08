@@ -55,6 +55,7 @@ Table expenses {
   last_billed_amount_minor_units integer [null, note: 'Amount of last received bill in minor units (cents). CHECK(last_billed_amount_minor_units IS NULL OR last_billed_amount_minor_units >= 0)']
   last_billed_date text [null, note: 'ISO-8601 calendar date YYYY-MM-DD of last received bill']
   notes text [null, note: 'Optional free-text user notes or contract details']
+  previous_expense_id text [null, note: 'FK -> expenses.id ON DELETE SET NULL, links contract succession lineage']
   
   created_at text [not null, note: 'ISO-8601 timestamp']
   updated_at text [not null, note: 'ISO-8601 timestamp']
@@ -62,6 +63,7 @@ Table expenses {
   indexes {
     start_date [name: 'idx_expenses_start_date']
     title [name: 'idx_expenses_title', note: 'Fast lookup and Tier 1 historical memory smart categorization']
+    previous_expense_id [name: 'idx_expenses_previous_expense_id']
   }
 }
 
@@ -138,7 +140,24 @@ Table monthly_income_overrides {
 }
 
 // ----------------------------------------------------------------------------
+// Expense Pause Intervals (Temporal Contract Integrity)
+// ----------------------------------------------------------------------------
+Table expense_pause_intervals {
+  id text [pk, note: 'UUID v4 identifier']
+  expense_id text [not null, note: 'FK -> expenses.id ON DELETE CASCADE']
+  paused_from text [not null, note: 'ISO-8601 calendar date YYYY-MM-DD']
+  paused_until text [null, note: 'ISO-8601 calendar date YYYY-MM-DD, null if indefinite active pause']
+  created_at text [not null, note: 'ISO-8601 timestamp']
+
+  indexes {
+    expense_id [name: 'idx_pause_intervals_expense_id']
+  }
+}
+
+// ----------------------------------------------------------------------------
 // Foreign Key Relationships Documentation
 // ----------------------------------------------------------------------------
 Ref: expense_categories.expense_id > expenses.id [delete: cascade]
 Ref: expense_categories.category_id > categories.id [delete: restrict]
+Ref: expense_pause_intervals.expense_id > expenses.id [delete: cascade]
+Ref: expenses.previous_expense_id > expenses.id [delete: set null]

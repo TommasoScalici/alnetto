@@ -122,6 +122,16 @@ void main() {
         lastBilledAmount: const Money.fromCents(82500),
         lastBilledDate: now,
         notes: 'Tasso fisso 20 anni',
+        previousExpenseId: const ExpenseId.fromTrusted('exp-loan-v1'),
+        pauseIntervals: [
+          ExpensePauseInterval(
+            id: const ExpensePauseIntervalId.fromTrusted('pi-guardrail'),
+            expenseId: const ExpenseId.fromTrusted('exp-guardrail'),
+            pausedFrom: now,
+            pausedUntil: now.add(const Duration(days: 60)),
+            createdAt: now,
+          ),
+        ],
       );
 
       final encoded = BackupJsonCodec.encodeExpense(expense);
@@ -140,6 +150,12 @@ void main() {
       expect(decoded.lastBilledAmount, equals(const Money.fromCents(82500)));
       expect(decoded.lastBilledDate, equals(DateTime.utc(2026, 10, 26)));
       expect(decoded.notes, equals(expense.notes));
+      expect(decoded.previousExpenseId, equals(const ExpenseId.fromTrusted('exp-loan-v1')));
+      expect(decoded.pauseIntervals.length, 1);
+      expect(
+        decoded.pauseIntervals.first.id,
+        equals(const ExpensePauseIntervalId.fromTrusted('pi-guardrail')),
+      );
     });
   });
 }

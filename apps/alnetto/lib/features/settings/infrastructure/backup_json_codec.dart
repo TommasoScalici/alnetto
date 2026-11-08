@@ -245,6 +245,16 @@ abstract final class BackupJsonCodec {
           }
         : null,
     'lastBilledDate': e.lastBilledDate?.toIso8601String(),
+    'previousExpenseId': e.previousExpenseId?.value,
+    'pauseIntervals': [
+      for (final p in e.pauseIntervals)
+        {
+          'id': p.id.value,
+          'pausedFrom': p.pausedFrom.toIso8601String(),
+          'pausedUntil': p.pausedUntil?.toIso8601String(),
+          'createdAt': p.createdAt.toIso8601String(),
+        },
+    ],
   };
 
   /// Decodes a domain [Expense] from a JSON map.
@@ -275,6 +285,9 @@ abstract final class BackupJsonCodec {
     }
     final lastBilledDateStr = item['lastBilledDate'] as String?;
     final lastBilledDate = lastBilledDateStr != null ? DateTime.tryParse(lastBilledDateStr) : null;
+    final prevId = item['previousExpenseId'] as String?;
+    final previousExpenseId = prevId != null && prevId.trim().isNotEmpty ? ExpenseId(prevId) : null;
+    final pauseIntervals = _decodePauseIntervals(item['pauseIntervals'], id);
 
     if (id == null || id.trim().isEmpty) {
       throw const FormatException('Expense is missing a valid id');
@@ -320,6 +333,8 @@ abstract final class BackupJsonCodec {
       isVariableAmount: isVariableAmount,
       lastBilledAmount: lastBilledAmount,
       lastBilledDate: lastBilledDate,
+      pauseIntervals: pauseIntervals,
+      previousExpenseId: previousExpenseId,
     );
   }
 
@@ -357,5 +372,25 @@ abstract final class BackupJsonCodec {
       ),
       _ => throw FormatException('Unsupported recurrence type: $type'),
     };
+  }
+
+  static List<ExpensePauseInterval> _decodePauseIntervals(dynamic rawList, String? expenseId) {
+    if (rawList is! List<dynamic> || expenseId == null) return const [];
+    return [
+      for (final raw in rawList)
+        if (raw is Map<String, dynamic> && raw['id'] is String && raw['pausedFrom'] is String)
+          if (DateTime.tryParse(raw['pausedFrom'] as String) case final fromDate?)
+            ExpensePauseInterval(
+              id: ExpensePauseIntervalId(raw['id'] as String),
+              expenseId: ExpenseId(expenseId),
+              pausedFrom: fromDate,
+              pausedUntil: raw['pausedUntil'] is String
+                  ? DateTime.tryParse(raw['pausedUntil'] as String)
+                  : null,
+              createdAt: raw['createdAt'] is String
+                  ? DateTime.tryParse(raw['createdAt'] as String) ?? fromDate
+                  : fromDate,
+            ),
+    ];
   }
 }

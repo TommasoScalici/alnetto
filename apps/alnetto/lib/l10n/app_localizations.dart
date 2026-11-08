@@ -549,6 +549,42 @@ abstract class AppLocalizations {
   /// **'Chiudi'**
   String get commonClose;
 
+  /// Sottotitolo opzione correzione refuso nel foglio di modifica contrattuale
+  ///
+  /// In it, this message translates to:
+  /// **'Rettifica retroattivamente un refuso o un errore di digitazione.'**
+  String get contractChangeFixTypoSubtitle;
+
+  /// Titolo opzione correzione refuso nel foglio di modifica contrattuale
+  ///
+  /// In it, this message translates to:
+  /// **'Correggi un errore'**
+  String get contractChangeFixTypoTitle;
+
+  /// Sottotitolo opzione nuova tariffa da oggi nel foglio di modifica contrattuale
+  ///
+  /// In it, this message translates to:
+  /// **'Conserva lo storico passato intatto al centesimo. La nuova tariffa decorre dal 1° del mese corrente.'**
+  String get contractChangeNewRateSubtitle;
+
+  /// Titolo opzione nuova tariffa da oggi nel foglio di modifica contrattuale
+  ///
+  /// In it, this message translates to:
+  /// **'Nuova tariffa da oggi (Consigliato)'**
+  String get contractChangeNewRateTitle;
+
+  /// Sottotitolo del foglio di disambiguazione modifica contrattuale
+  ///
+  /// In it, this message translates to:
+  /// **'Hai modificato le condizioni finanziarie di una spesa con scadenze pregresse consolidate.'**
+  String get contractChangeSheetSubtitle;
+
+  /// Titolo del foglio di disambiguazione modifica contrattuale
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica condizioni contrattuali'**
+  String get contractChangeSheetTitle;
+
   /// Pulsante per creare la prima spesa dallo stato vuoto
   ///
   /// In it, this message translates to:
@@ -1227,6 +1263,24 @@ abstract class AppLocalizations {
   /// **'Eliminare spesa?'**
   String get expenseDetailDeleteConfirmTitle;
 
+  /// Etichetta del pulsante per confermare l'eliminazione definitiva e distruttiva di una spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Elimina definitivamente'**
+  String get expenseDetailDeletePermanentConfirm;
+
+  /// Messaggio di avviso di pericolo nel dialogo di eliminazione definitiva
+  ///
+  /// In it, this message translates to:
+  /// **'Attenzione: eliminare questa spesa cancellerà per sempre tutti i dati e i grafici dei mesi passati. Se hai solo disdetto il servizio, usa invece \'Termina contratto\'.'**
+  String get expenseDetailDeleteWarningMessage;
+
+  /// Titolo del dialogo di avviso per eliminazione definitiva
+  ///
+  /// In it, this message translates to:
+  /// **'Eliminazione definitiva'**
+  String get expenseDetailDeleteWarningTitle;
+
   /// Messaggio di conferma visualizzato via SnackBar dopo l'eliminazione della spesa
   ///
   /// In it, this message translates to:
@@ -1305,6 +1359,42 @@ abstract class AppLocalizations {
   /// **'Metti in pausa'**
   String get expenseDetailPauseAction;
 
+  /// Pulsante di conferma per mettere in pausa una spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Conferma pausa'**
+  String get expenseDetailPauseConfirm;
+
+  /// Etichetta per selezionare la data di riattivazione programmata
+  ///
+  /// In it, this message translates to:
+  /// **'Data di riattivazione (opzionale)'**
+  String get expenseDetailPauseDateLabel;
+
+  /// Opzione per mettere in pausa a tempo indeterminato
+  ///
+  /// In it, this message translates to:
+  /// **'A tempo indeterminato'**
+  String get expenseDetailPauseIndefinite;
+
+  /// Opzione per mettere in pausa fino a una data programmata
+  ///
+  /// In it, this message translates to:
+  /// **'Fino a una data specifica'**
+  String get expenseDetailPauseScheduled;
+
+  /// Sottotitolo del foglio modale per mettere in pausa una spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Sospende i pagamenti futuri senza cancellare la memoria dei mesi in cui la spesa era attiva ed è stata pagata.'**
+  String get expenseDetailPauseSheetSubtitle;
+
+  /// Titolo del foglio modale per mettere in pausa una spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Metti in pausa spesa'**
+  String get expenseDetailPauseSheetTitle;
+
   /// Banner informativo visualizzato quando la spesa è in pausa
   ///
   /// In it, this message translates to:
@@ -1376,6 +1466,36 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Singolo addebito'**
   String get expenseDetailSingleChargeLabel;
+
+  /// Azione per disdire o terminare un contratto preservando lo storico
+  ///
+  /// In it, this message translates to:
+  /// **'Termina contratto'**
+  String get expenseDetailTerminateAction;
+
+  /// Pulsante di conferma per terminare e archiviare un contratto
+  ///
+  /// In it, this message translates to:
+  /// **'Termina contratto'**
+  String get expenseDetailTerminateConfirm;
+
+  /// Messaggio esplicativo nel dialogo di disdetta e archiviazione del contratto
+  ///
+  /// In it, this message translates to:
+  /// **'La spesa verrà archiviata: non sarà più conteggiata nelle uscite correnti o future, ma lo storico dei mesi passati rimarrà perfettamente conservato.'**
+  String get expenseDetailTerminateDialogMessage;
+
+  /// Titolo del dialogo di disdetta e archiviazione del contratto
+  ///
+  /// In it, this message translates to:
+  /// **'Vuoi terminare questo contratto?'**
+  String get expenseDetailTerminateDialogTitle;
+
+  /// Messaggio toast mostrato al termine del contratto
+  ///
+  /// In it, this message translates to:
+  /// **'Contratto terminato e archiviato'**
+  String get expenseDetailTerminatedToast;
 
   /// Titolo dell'app bar nella schermata di dettaglio spesa
   ///
@@ -1784,6 +1904,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{count, plural, =1{1 anno} other{{count} anni}}'**
   String expenseFormYearsPlural(int count);
+
+  /// Badge mostrato nei tile per contratti terminati o scaduti
+  ///
+  /// In it, this message translates to:
+  /// **'Terminato'**
+  String get expenseTileEndedBadge;
 
   /// Badge informativo nella card spesa che mostra l'importo dell'ultima bolletta registrata
   ///

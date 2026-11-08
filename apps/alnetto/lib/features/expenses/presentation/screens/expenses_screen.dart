@@ -173,6 +173,8 @@ class _ExpensesContent extends ConsumerWidget {
       lastBilledLabel: expense.isVariableAmount && expense.lastBilledAmount != null
           ? l10n.expenseTileLastBilledBadge(CurrencyFormatter.format(expense.lastBilledAmount!))
           : null,
+      isEnded: expense.isEndedAt(state.now),
+      endedBadgeLabel: l10n.expenseTileEndedBadge,
       periodSuffix: periodSuffix,
       installmentStatusText: installmentStatusText,
       installmentProgress: installmentProgress,

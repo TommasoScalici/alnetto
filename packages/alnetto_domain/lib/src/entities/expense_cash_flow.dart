@@ -7,13 +7,13 @@ import 'package:alnetto_domain/src/time/calendar_utils.dart';
 extension ExpenseCashFlowX on Expense {
   /// Number of scheduled billing occurrences falling strictly within [month] (1-12) of [year].
   ///
-  /// Returns `0` if [isPaused] is `true`, or if [year]/[month] falls entirely before [startDate]
-  /// or after [endDate].
+  /// Returns `0` if paused for the evaluated schedule, or if [year]/[month] falls entirely
+  /// before [startDate] or after [endDate].
   int occurrencesInMonth(int year, int month) {
     if (month < 1 || month > 12) {
       throw ArgumentError.value(month, 'month', 'Month must be between 1 and 12.');
     }
-    if (isPaused) {
+    if (pauseIntervals.isEmpty && isPaused) {
       return 0;
     }
 
@@ -38,8 +38,8 @@ extension ExpenseCashFlowX on Expense {
     }
 
     return switch (recurrence) {
-      Weekly() => 1 + (effectiveEnd.difference(firstDue).inDays ~/ 7),
-      Monthly() || EveryNMonths() || Yearly() => 1,
+      Weekly() => _countActiveWeeklyOccurrences(firstDue, effectiveEnd),
+      Monthly() || EveryNMonths() || Yearly() => isPausedAt(firstDue) ? 0 : 1,
     };
   }
 
@@ -69,10 +69,10 @@ extension ExpenseCashFlowX on Expense {
   /// Number of scheduled billing occurrences falling strictly within the month of [date]
   /// on or prior to [date].
   ///
-  /// Returns `0` if [isPaused] is `true`, or if [date] falls before [startDate]
+  /// Returns `0` if paused for the evaluated schedule, or if [date] falls before [startDate]
   /// or after [endDate].
   int occurrencesDebitedInMonth(DateTime date) {
-    if (isPaused) {
+    if (pauseIntervals.isEmpty && isPaused) {
       return 0;
     }
 
@@ -100,8 +100,8 @@ extension ExpenseCashFlowX on Expense {
     }
 
     return switch (recurrence) {
-      Weekly() => 1 + (effectiveEnd.difference(firstDue).inDays ~/ 7),
-      Monthly() || EveryNMonths() || Yearly() => 1,
+      Weekly() => _countActiveWeeklyOccurrences(firstDue, effectiveEnd),
+      Monthly() || EveryNMonths() || Yearly() => isPausedAt(firstDue) ? 0 : 1,
     };
   }
 
@@ -135,5 +135,17 @@ extension ExpenseCashFlowX on Expense {
   bool hasBillForMonth(int year, int month) {
     if (lastBilledDate == null) return false;
     return lastBilledDate!.year == year && lastBilledDate!.month == month;
+  }
+
+  int _countActiveWeeklyOccurrences(DateTime from, DateTime to) {
+    var count = 0;
+    var current = from;
+    while (!current.isAfter(to)) {
+      if (!isPausedAt(current)) {
+        count++;
+      }
+      current = current.add(const Duration(days: 7));
+    }
+    return count;
   }
 }

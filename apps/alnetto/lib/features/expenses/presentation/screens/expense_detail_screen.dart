@@ -6,6 +6,7 @@ import 'package:alnetto/features/expenses/application/expense_detail_state.dart'
 import 'package:alnetto/features/expenses/presentation/widgets/expense_detail_cards.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/expense_detail_hero_card.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/expense_detail_installment_card.dart';
+import 'package:alnetto/features/expenses/presentation/widgets/expense_detail_lifecycle_actions.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/expense_detail_reminder_card.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/expense_detail_variable_card.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
@@ -82,14 +83,14 @@ class ExpenseDetailScreen extends ConsumerWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(l10n.expenseDetailDeleteConfirmTitle),
-        content: Text(l10n.expenseDetailDeleteConfirmMessage),
+        title: Text(l10n.expenseDetailDeleteWarningTitle),
+        content: Text(l10n.expenseDetailDeleteWarningMessage),
         actions: [
           TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(l10n.commonCancel)),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: theme.colorScheme.error),
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(l10n.expenseDetailDeleteConfirmAction),
+            child: Text(l10n.expenseDetailDeletePermanentConfirm),
           ),
         ],
       ),
@@ -182,21 +183,7 @@ class _ExpenseDetailBody extends ConsumerWidget {
             ExpenseDetailNotesCard(notes: state.notes!),
           ],
           const SizedBox(height: AppSpacing.xl),
-          FilledButton.tonalIcon(
-            onPressed: () async {
-              await ref.read(expenseDetailControllerProvider(expenseId).notifier).togglePause();
-              if (context.mounted) {
-                final msg = state.isPaused
-                    ? l10n.expenseDetailResumedToast
-                    : l10n.expenseDetailPausedToast;
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
-              }
-            },
-            icon: Icon(state.isPaused ? Icons.play_arrow_rounded : Icons.pause_rounded),
-            label: Text(
-              state.isPaused ? l10n.expenseDetailResumeAction : l10n.expenseDetailPauseAction,
-            ),
-          ),
+          ExpenseDetailLifecycleActions(state: state, expenseId: expenseId),
           const SizedBox(height: AppSpacing.xxl),
         ],
       ),

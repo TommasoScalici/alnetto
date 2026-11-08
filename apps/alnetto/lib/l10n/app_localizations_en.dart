@@ -293,6 +293,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonClose => 'Close';
 
   @override
+  String get contractChangeFixTypoSubtitle => 'Retroactively corrects a typo or entry error.';
+
+  @override
+  String get contractChangeFixTypoTitle => 'Fix an error';
+
+  @override
+  String get contractChangeNewRateSubtitle =>
+      'Keeps past history intact to the cent. The new rate takes effect from the 1st of the current month.';
+
+  @override
+  String get contractChangeNewRateTitle => 'New rate from today (Recommended)';
+
+  @override
+  String get contractChangeSheetSubtitle =>
+      'You modified the financial terms of an expense with consolidated past deadlines.';
+
+  @override
+  String get contractChangeSheetTitle => 'Update contract terms';
+
+  @override
   String get dashboardAddFirstExpenseAction => 'Add first expense';
 
   @override
@@ -711,6 +731,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expenseDetailDeleteConfirmTitle => 'Delete expense?';
 
   @override
+  String get expenseDetailDeletePermanentConfirm => 'Delete permanently';
+
+  @override
+  String get expenseDetailDeleteWarningMessage =>
+      'Warning: deleting this expense will permanently erase all data and charts from past months. If you only cancelled the service, use \'Terminate contract\' instead.';
+
+  @override
+  String get expenseDetailDeleteWarningTitle => 'Permanent deletion';
+
+  @override
   String get expenseDetailDeletedToast => 'Expense deleted';
 
   @override
@@ -749,6 +779,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get expenseDetailPauseAction => 'Pause expense';
+
+  @override
+  String get expenseDetailPauseConfirm => 'Confirm pause';
+
+  @override
+  String get expenseDetailPauseDateLabel => 'Resumption date (optional)';
+
+  @override
+  String get expenseDetailPauseIndefinite => 'Indefinitely';
+
+  @override
+  String get expenseDetailPauseScheduled => 'Until a specific date';
+
+  @override
+  String get expenseDetailPauseSheetSubtitle =>
+      'Suspends future payments without erasing the record of months when the expense was active and paid.';
+
+  @override
+  String get expenseDetailPauseSheetTitle => 'Pause expense';
 
   @override
   String get expenseDetailPausedBanner =>
@@ -795,6 +844,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get expenseDetailSingleChargeLabel => 'Single charge';
+
+  @override
+  String get expenseDetailTerminateAction => 'Terminate contract';
+
+  @override
+  String get expenseDetailTerminateConfirm => 'Terminate contract';
+
+  @override
+  String get expenseDetailTerminateDialogMessage =>
+      'The expense will be archived: it will no longer be counted in current or future expenses, but past months\' history will be fully preserved.';
+
+  @override
+  String get expenseDetailTerminateDialogTitle => 'Terminate this contract?';
+
+  @override
+  String get expenseDetailTerminatedToast => 'Contract terminated and archived';
 
   @override
   String get expenseDetailTitle => 'Expense details';
@@ -1019,6 +1084,9 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get expenseTileEndedBadge => 'Ended';
 
   @override
   String expenseTileLastBilledBadge(String amount) {

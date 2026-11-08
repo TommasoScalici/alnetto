@@ -96,6 +96,15 @@ final class DriftExpenseRepository implements ExpenseRepository {
           for (final bridge in ExpenseMapper.toBridgeCompanions(expense)) {
             await _db.into(_db.expenseCategories).insert(bridge);
           }
+
+          // 4. Atomically replace pause intervals
+          await (_db.delete(
+            _db.expensePauseIntervals,
+          )..where((tbl) => tbl.expenseId.equals(expense.id.value))).go();
+
+          for (final interval in ExpenseMapper.toPauseIntervalCompanions(expense)) {
+            await _db.into(_db.expensePauseIntervals).insert(interval);
+          }
         });
       },
     );
@@ -122,10 +131,15 @@ final class DriftExpenseRepository implements ExpenseRepository {
         _db.expenseCategories,
         _db.expenseCategories.expenseId.equalsExp(_db.expenses.id),
       ),
+      leftOuterJoin(
+        _db.expensePauseIntervals,
+        _db.expensePauseIntervals.expenseId.equalsExp(_db.expenses.id),
+      ),
     ])..orderBy([
       OrderingTerm(expression: _db.expenses.title.collate(Collate.noCase)),
       OrderingTerm(expression: _db.expenses.id),
       OrderingTerm(expression: _db.expenseCategories.orderIndex),
+      OrderingTerm(expression: _db.expensePauseIntervals.pausedFrom),
     ]);
   }
 
@@ -133,24 +147,39 @@ final class DriftExpenseRepository implements ExpenseRepository {
     final expenseMap =
         <
           String,
-          ({db.Expense expenseRow, List<({String categoryId, int orderIndex})> categories})
+          ({
+            db.Expense expenseRow,
+            List<({String categoryId, int orderIndex})> categories,
+            Map<String, db.ExpensePauseInterval> pauseIntervals,
+          })
         >{};
     final orderedExpenseIds = <String>[];
 
     for (final row in rows) {
       final exp = row.readTable(_db.expenses);
       final bridge = row.readTableOrNull(_db.expenseCategories);
+      final pause = row.readTableOrNull(_db.expensePauseIntervals);
 
       if (!expenseMap.containsKey(exp.id)) {
-        expenseMap[exp.id] = (expenseRow: exp, categories: []);
+        expenseMap[exp.id] = (
+          expenseRow: exp,
+          categories: [],
+          pauseIntervals: <String, db.ExpensePauseInterval>{},
+        );
         orderedExpenseIds.add(exp.id);
       }
 
       if (bridge != null) {
-        expenseMap[exp.id]!.categories.add((
-          categoryId: bridge.categoryId,
-          orderIndex: bridge.orderIndex,
-        ));
+        if (!expenseMap[exp.id]!.categories.any((c) => c.categoryId == bridge.categoryId)) {
+          expenseMap[exp.id]!.categories.add((
+            categoryId: bridge.categoryId,
+            orderIndex: bridge.orderIndex,
+          ));
+        }
+      }
+
+      if (pause != null) {
+        expenseMap[exp.id]!.pauseIntervals[pause.id] = pause;
       }
     }
 
@@ -159,8 +188,16 @@ final class DriftExpenseRepository implements ExpenseRepository {
       final entry = expenseMap[id]!;
       entry.categories.sort((a, b) => a.orderIndex.compareTo(b.orderIndex));
       final categoryIds = entry.categories.map((c) => c.categoryId).toList();
+      final pauseIntervalRows = entry.pauseIntervals.values.toList()
+        ..sort((a, b) => a.pausedFrom.compareTo(b.pausedFrom));
 
-      expenses.add(ExpenseMapper.toDomain(row: entry.expenseRow, categoryIds: categoryIds));
+      expenses.add(
+        ExpenseMapper.toDomain(
+          row: entry.expenseRow,
+          categoryIds: categoryIds,
+          pauseIntervalRows: pauseIntervalRows,
+        ),
+      );
     }
 
     return List.unmodifiable(expenses);

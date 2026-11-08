@@ -2,6 +2,7 @@ import 'package:alnetto_data/src/database/schema_versions.dart';
 import 'package:alnetto_data/src/database/tables/budgets_table.dart';
 import 'package:alnetto_data/src/database/tables/categories_table.dart';
 import 'package:alnetto_data/src/database/tables/expense_categories_table.dart';
+import 'package:alnetto_data/src/database/tables/expense_pause_intervals_table.dart';
 import 'package:alnetto_data/src/database/tables/expenses_table.dart';
 import 'package:alnetto_data/src/database/tables/monthly_income_overrides_table.dart';
 import 'package:alnetto_data/src/database/tables/user_profiles_table.dart';
@@ -12,7 +13,15 @@ part 'app_database.g.dart';
 
 /// Drift SQLite database implementation for AlNetto.
 @DriftDatabase(
-  tables: [Categories, Expenses, ExpenseCategories, Budgets, UserProfiles, MonthlyIncomeOverrides],
+  tables: [
+    Categories,
+    Expenses,
+    ExpenseCategories,
+    Budgets,
+    UserProfiles,
+    MonthlyIncomeOverrides,
+    ExpensePauseIntervals,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   /// Creates an in-memory or file-backed database using the injected [e].
@@ -22,7 +31,7 @@ class AppDatabase extends _$AppDatabase {
   factory inMemory() => AppDatabase(NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -53,6 +62,12 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(schema.expenses, schema.expenses.isVariableAmount);
         await m.addColumn(schema.expenses, schema.expenses.lastBilledAmountMinorUnits);
         await m.addColumn(schema.expenses, schema.expenses.lastBilledDate);
+      },
+      from6To7: (m, schema) async {
+        await m.addColumn(schema.expenses, schema.expenses.previousExpenseId);
+        await m.createIndex(schema.idxExpensesPreviousExpenseId);
+        await m.createTable(schema.expensePauseIntervals);
+        await m.createIndex(schema.idxPauseIntervalsExpenseId);
       },
     ),
     beforeOpen: (details) async {

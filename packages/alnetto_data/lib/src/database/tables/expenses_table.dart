@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 /// Expenses persistence table definition matching schema.dbml.
 @TableIndex(name: 'idx_expenses_start_date', columns: {#startDate})
 @TableIndex(name: 'idx_expenses_title', columns: {#title})
+@TableIndex(name: 'idx_expenses_previous_expense_id', columns: {#previousExpenseId})
 class Expenses extends Table {
   @override
   String get tableName => 'expenses';
@@ -97,6 +98,12 @@ class Expenses extends Table {
 
   /// Optional free-text user notes or contract details.
   TextColumn get notes => text().nullable()();
+
+  /// Optional identifier linking to the predecessor contract in a contract succession chain.
+  TextColumn get previousExpenseId => text()
+      .named('previous_expense_id')
+      .nullable()
+      .references(Expenses, #id, onDelete: KeyAction.setNull)();
 
   /// ISO-8601 creation timestamp.
   TextColumn get createdAt => text().named('created_at')();

@@ -33,8 +33,11 @@ final class ExpenseDetailState {
   /// Recurrence periodicity rule.
   Recurrence get recurrence => expense.recurrence;
 
-  /// Whether the expense is temporarily suspended.
-  bool get isPaused => expense.isPaused;
+  /// Whether the expense is temporarily suspended at [now].
+  bool get isPaused => expense.isPausedAt(now);
+
+  /// Whether the expense contract has reached its termination date on or before [now].
+  bool get isEnded => expense.isEndedAt(now);
 
   /// Contract start date.
   DateTime get startDate => expense.startDate;

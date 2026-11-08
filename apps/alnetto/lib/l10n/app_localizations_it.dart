@@ -297,6 +297,27 @@ class AppLocalizationsIt extends AppLocalizations {
   String get commonClose => 'Chiudi';
 
   @override
+  String get contractChangeFixTypoSubtitle =>
+      'Rettifica retroattivamente un refuso o un errore di digitazione.';
+
+  @override
+  String get contractChangeFixTypoTitle => 'Correggi un errore';
+
+  @override
+  String get contractChangeNewRateSubtitle =>
+      'Conserva lo storico passato intatto al centesimo. La nuova tariffa decorre dal 1° del mese corrente.';
+
+  @override
+  String get contractChangeNewRateTitle => 'Nuova tariffa da oggi (Consigliato)';
+
+  @override
+  String get contractChangeSheetSubtitle =>
+      'Hai modificato le condizioni finanziarie di una spesa con scadenze pregresse consolidate.';
+
+  @override
+  String get contractChangeSheetTitle => 'Modifica condizioni contrattuali';
+
+  @override
   String get dashboardAddFirstExpenseAction => 'Aggiungi prima spesa';
 
   @override
@@ -715,6 +736,16 @@ class AppLocalizationsIt extends AppLocalizations {
   String get expenseDetailDeleteConfirmTitle => 'Eliminare spesa?';
 
   @override
+  String get expenseDetailDeletePermanentConfirm => 'Elimina definitivamente';
+
+  @override
+  String get expenseDetailDeleteWarningMessage =>
+      'Attenzione: eliminare questa spesa cancellerà per sempre tutti i dati e i grafici dei mesi passati. Se hai solo disdetto il servizio, usa invece \'Termina contratto\'.';
+
+  @override
+  String get expenseDetailDeleteWarningTitle => 'Eliminazione definitiva';
+
+  @override
   String get expenseDetailDeletedToast => 'Spesa eliminata';
 
   @override
@@ -753,6 +784,25 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get expenseDetailPauseAction => 'Metti in pausa';
+
+  @override
+  String get expenseDetailPauseConfirm => 'Conferma pausa';
+
+  @override
+  String get expenseDetailPauseDateLabel => 'Data di riattivazione (opzionale)';
+
+  @override
+  String get expenseDetailPauseIndefinite => 'A tempo indeterminato';
+
+  @override
+  String get expenseDetailPauseScheduled => 'Fino a una data specifica';
+
+  @override
+  String get expenseDetailPauseSheetSubtitle =>
+      'Sospende i pagamenti futuri senza cancellare la memoria dei mesi in cui la spesa era attiva ed è stata pagata.';
+
+  @override
+  String get expenseDetailPauseSheetTitle => 'Metti in pausa spesa';
 
   @override
   String get expenseDetailPausedBanner =>
@@ -799,6 +849,22 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get expenseDetailSingleChargeLabel => 'Singolo addebito';
+
+  @override
+  String get expenseDetailTerminateAction => 'Termina contratto';
+
+  @override
+  String get expenseDetailTerminateConfirm => 'Termina contratto';
+
+  @override
+  String get expenseDetailTerminateDialogMessage =>
+      'La spesa verrà archiviata: non sarà più conteggiata nelle uscite correnti o future, ma lo storico dei mesi passati rimarrà perfettamente conservato.';
+
+  @override
+  String get expenseDetailTerminateDialogTitle => 'Vuoi terminare questo contratto?';
+
+  @override
+  String get expenseDetailTerminatedToast => 'Contratto terminato e archiviato';
 
   @override
   String get expenseDetailTitle => 'Dettaglio spesa';
@@ -1024,6 +1090,9 @@ class AppLocalizationsIt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get expenseTileEndedBadge => 'Terminato';
 
   @override
   String expenseTileLastBilledBadge(String amount) {

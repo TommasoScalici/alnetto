@@ -145,6 +145,8 @@ class _UpcomingExpenseItem extends StatelessWidget {
       lastBilledLabel: expense.isVariableAmount && expense.lastBilledAmount != null
           ? l10n.expenseTileLastBilledBadge(CurrencyFormatter.format(expense.lastBilledAmount!))
           : null,
+      isEnded: expense.isEndedAt(referenceDate),
+      endedBadgeLabel: l10n.expenseTileEndedBadge,
       periodSuffix: periodSuffix,
       installmentStatusText: installmentStatusText,
       installmentTrailingText: installmentTrailingText,

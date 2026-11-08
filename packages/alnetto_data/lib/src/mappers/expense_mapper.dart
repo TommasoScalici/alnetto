@@ -31,6 +31,7 @@ abstract final class ExpenseMapper {
       lastBilledAmountMinorUnits: Value(expense.lastBilledAmount?.minorUnits),
       lastBilledDate: Value(DateMapper.toNullableDateString(expense.lastBilledDate)),
       notes: Value(expense.notes),
+      previousExpenseId: Value(expense.previousExpenseId?.value),
       createdAt: Value(timestamp),
       updatedAt: Value(timestamp),
     );
@@ -64,6 +65,7 @@ abstract final class ExpenseMapper {
       lastBilledAmountMinorUnits: Value(expense.lastBilledAmount?.minorUnits),
       lastBilledDate: Value(DateMapper.toNullableDateString(expense.lastBilledDate)),
       notes: Value(expense.notes),
+      previousExpenseId: Value(expense.previousExpenseId?.value),
       createdAt: existingCreatedAt != null ? Value(existingCreatedAt) : const Value.absent(),
       updatedAt: Value(updateTimestamp),
     );
@@ -83,11 +85,29 @@ abstract final class ExpenseMapper {
     ];
   }
 
+  /// Generates the list of companions for `expense_pause_intervals`.
+  static List<db.ExpensePauseIntervalsCompanion> toPauseIntervalCompanions(Expense expense) {
+    return [
+      for (final interval in expense.pauseIntervals)
+        db.ExpensePauseIntervalsCompanion(
+          id: Value(interval.id.value),
+          expenseId: Value(expense.id.value),
+          pausedFrom: Value(DateMapper.toDateString(interval.pausedFrom)),
+          pausedUntil: Value(DateMapper.toNullableDateString(interval.pausedUntil)),
+          createdAt: Value(DateMapper.toTimestampString(interval.createdAt)),
+        ),
+    ];
+  }
+
   /// Maps a Drift [db.Expense] row and its ordered [categoryIds] to a validated domain [Expense].
   ///
   /// Enforces defense in depth: validates non-empty categories, uniqueness,
   /// positive amount, date ranges, and domain invariants via validating constructors.
-  static Expense toDomain({required db.Expense row, required List<String> categoryIds}) {
+  static Expense toDomain({
+    required db.Expense row,
+    required List<String> categoryIds,
+    List<db.ExpensePauseInterval> pauseIntervalRows = const [],
+  }) {
     if (categoryIds.isEmpty) {
       throw const AppFailureException(
         StorageFailure(
@@ -113,6 +133,19 @@ abstract final class ExpenseMapper {
           ? MoneyMapper.fromRowData(row.lastBilledAmountMinorUnits!, row.currencyCode)
           : null;
       final lastBilledDate = DateMapper.fromNullableDateString(row.lastBilledDate);
+      final pauseIntervals = [
+        for (final p in pauseIntervalRows)
+          ExpensePauseInterval(
+            id: ExpensePauseIntervalId(p.id),
+            expenseId: ExpenseId(p.expenseId),
+            pausedFrom: DateMapper.fromDateString(p.pausedFrom),
+            pausedUntil: DateMapper.fromNullableDateString(p.pausedUntil),
+            createdAt: DateMapper.fromTimestampString(p.createdAt),
+          ),
+      ];
+      final previousExpenseId = row.previousExpenseId != null
+          ? ExpenseId(row.previousExpenseId!)
+          : null;
 
       return Expense(
         id: ExpenseId(row.id),
@@ -128,6 +161,8 @@ abstract final class ExpenseMapper {
         lastBilledAmount: lastBilledAmount,
         lastBilledDate: lastBilledDate,
         notes: row.notes,
+        pauseIntervals: pauseIntervals,
+        previousExpenseId: previousExpenseId,
       );
       // ignore: avoid_catching_errors, Domain constructors throw ArgumentError on invariant violations.
     } on ArgumentError catch (e) {

@@ -1,0 +1,203 @@
+import 'package:alnetto_domain/alnetto_domain.dart';
+import 'package:test/test.dart';
+
+void main() {
+  group('ExpensePauseInterval Entity', () {
+    final id = ExpensePauseIntervalId('pi-1');
+    final expenseId = ExpenseId('exp-1');
+
+    test('validates date boundaries (pausedUntil cannot precede pausedFrom)', () {
+      expect(
+        () => ExpensePauseInterval(
+          id: id,
+          expenseId: expenseId,
+          pausedFrom: DateTime(2026, 6),
+          pausedUntil: DateTime(2026, 5, 31),
+          createdAt: DateTime(2026, 6),
+        ),
+        throwsArgumentError,
+      );
+    });
+
+    test('correctly evaluates isPausedAt within window and boundaries', () {
+      final interval = ExpensePauseInterval(
+        id: id,
+        expenseId: expenseId,
+        pausedFrom: DateTime(2026, 6),
+        pausedUntil: DateTime(2026, 7, 31),
+        createdAt: DateTime(2026, 6),
+      );
+
+      expect(interval.isIndefinite, isFalse);
+      expect(interval.isClosed, isTrue);
+
+      expect(interval.isPausedAt(DateTime(2026, 5, 31)), isFalse);
+      expect(interval.isPausedAt(DateTime(2026, 6)), isTrue);
+      expect(interval.isPausedAt(DateTime(2026, 6, 15)), isTrue);
+      expect(interval.isPausedAt(DateTime(2026, 7, 31)), isTrue);
+      expect(interval.isPausedAt(DateTime(2026, 8)), isFalse);
+    });
+
+    test('handles indefinite pause interval correctly', () {
+      final interval = ExpensePauseInterval(
+        id: id,
+        expenseId: expenseId,
+        pausedFrom: DateTime(2026, 6),
+        createdAt: DateTime(2026, 6),
+      );
+
+      expect(interval.isIndefinite, isTrue);
+      expect(interval.isClosed, isFalse);
+      expect(interval.isPausedAt(DateTime(2026, 5, 31)), isFalse);
+      expect(interval.isPausedAt(DateTime(2026, 6)), isTrue);
+      expect(interval.isPausedAt(DateTime(2027)), isTrue);
+    });
+
+    test('supports equality, copyWith and toString', () {
+      final interval = ExpensePauseInterval(
+        id: id,
+        expenseId: expenseId,
+        pausedFrom: DateTime(2026, 6),
+        createdAt: DateTime(2026, 6),
+      );
+
+      final copy = interval.copyWith(pausedUntil: () => DateTime(2026, 8, 31));
+      expect(copy.pausedUntil, DateTime(2026, 8, 31));
+      expect(interval == copy, isFalse);
+      expect(interval.hashCode, isNotNull);
+      expect(interval.toString(), contains('ExpensePauseInterval'));
+    });
+  });
+
+  group('Expense Contract Succession', () {
+    final oldExpense = Expense(
+      id: ExpenseId('exp-streaming'),
+      title: 'Streamify',
+      amount: const Money.fromCents(999),
+      recurrence: const Monthly.fromTrusted(1),
+      categoryIds: [CategoryId('cat-sub')],
+      startDate: DateTime(2025),
+    );
+
+    test('retires prior contract and creates new linked successor', () {
+      final result = ContractSuccession.execute(
+        oldExpense: oldExpense,
+        effectiveDate: DateTime(2026, 3),
+        newAmount: const Money.fromCents(1499),
+        newExpenseId: ExpenseId('exp-streaming-v2'),
+      );
+
+      // 1. Old expense retired at end of previous month
+      expect(result.retiredExpense.endDate, DateTime(2026, 2, 28));
+      expect(result.retiredExpense.amount, const Money.fromCents(999));
+
+      // 2. Successor starts on effective date
+      expect(result.newExpense.id, ExpenseId('exp-streaming-v2'));
+      expect(result.newExpense.previousExpenseId, oldExpense.id);
+      expect(result.newExpense.startDate, DateTime(2026, 3));
+      expect(result.newExpense.amount, const Money.fromCents(1499));
+      expect(result.newExpense.recurrence, oldExpense.recurrence);
+      expect(result.newExpense.categoryIds, oldExpense.categoryIds);
+    });
+
+    test('throws ArgumentError if effectiveDate is on or before oldExpense.startDate', () {
+      expect(
+        () => ContractSuccession.execute(
+          oldExpense: oldExpense,
+          effectiveDate: DateTime(2024, 12, 31),
+          newAmount: const Money.fromCents(1499),
+          newExpenseId: ExpenseId('exp-v2'),
+        ),
+        throwsArgumentError,
+      );
+    });
+  });
+
+  group('Expense Lifecycle Methods & Temporal Cashflow', () {
+    test('pauseAt, resumeAt and terminateAt update state cleanly', () {
+      final base = Expense(
+        id: ExpenseId('exp-gym'),
+        title: 'Gym',
+        amount: const Money.fromCents(5000),
+        recurrence: const Monthly.fromTrusted(5),
+        categoryIds: [CategoryId('cat-wellness')],
+        startDate: DateTime(2026),
+      );
+
+      // Pause from June 1st
+      final paused = base.pauseAt(
+        DateTime(2026, 6),
+        intervalId: ExpensePauseIntervalId('pi-summer'),
+        createdAt: DateTime(2026, 6),
+      );
+
+      expect(paused.isPaused, isTrue);
+      expect(paused.pauseIntervals.length, 1);
+      expect(paused.isPausedAt(DateTime(2026, 6, 5)), isTrue);
+      expect(paused.isPausedAt(DateTime(2026, 5, 5)), isFalse);
+
+      // Resume on September 1st
+      final resumed = paused.resumeAt(DateTime(2026, 9));
+      expect(resumed.isPaused, isFalse);
+      expect(resumed.pauseIntervals.length, 1);
+      expect(resumed.pauseIntervals.first.pausedUntil, DateTime(2026, 9));
+      expect(resumed.isPausedAt(DateTime(2026, 9, 5)), isFalse);
+
+      // Terminate at end of 2026
+      final terminated = resumed.terminateAt(DateTime(2026, 12, 31));
+      expect(terminated.endDate, DateTime(2026, 12, 31));
+      expect(terminated.isEndedAt(DateTime(2027)), isTrue);
+    });
+
+    test('temporal cash flow honors pause intervals without altering past months', () {
+      final seasonalExpense = Expense(
+        id: ExpenseId('exp-seasonal'),
+        title: 'Seasonal Subscription',
+        amount: const Money.fromCents(3000),
+        recurrence: const Monthly.fromTrusted(10),
+        categoryIds: [CategoryId('cat-sub')],
+        startDate: DateTime(2026),
+        pauseIntervals: [
+          ExpensePauseInterval(
+            id: ExpensePauseIntervalId('pi-1'),
+            expenseId: ExpenseId('exp-seasonal'),
+            pausedFrom: DateTime(2026, 6),
+            pausedUntil: DateTime(2026, 8, 31),
+            createdAt: DateTime(2026, 6),
+          ),
+        ],
+      );
+
+      // Active months before pause: May 2026
+      expect(seasonalExpense.occurrencesInMonth(2026, 5), 1);
+      expect(seasonalExpense.cashOutflowInMonth(2026, 5), const Money.fromCents(3000));
+
+      // Paused months: June, July, August 2026
+      expect(seasonalExpense.occurrencesInMonth(2026, 6), 0);
+      expect(seasonalExpense.cashOutflowInMonth(2026, 6), const Money.zero());
+      expect(seasonalExpense.occurrencesInMonth(2026, 7), 0);
+      expect(seasonalExpense.occurrencesInMonth(2026, 8), 0);
+
+      // Resumed month: September 2026
+      expect(seasonalExpense.occurrencesInMonth(2026, 9), 1);
+      expect(seasonalExpense.cashOutflowInMonth(2026, 9), const Money.fromCents(3000));
+    });
+
+    test('installments extension calculates progress and amounts accurately', () {
+      final loan = Expense(
+        id: ExpenseId('exp-car-loan'),
+        title: 'Car Loan',
+        amount: const Money.fromCents(20000),
+        recurrence: const Monthly.fromTrusted(15),
+        categoryIds: [CategoryId('cat-auto')],
+        startDate: DateTime(2026),
+        endDate: DateTime(2026, 10, 15),
+      );
+
+      expect(loan.totalInstallments, 10);
+      expect(loan.totalContractAmount, const Money.fromCents(200000));
+      expect(loan.completedInstallmentsAt(DateTime(2026, 5, 20)), 5);
+      expect(loan.installmentProgressAt(DateTime(2026, 5, 20)), 0.5);
+    });
+  });
+}

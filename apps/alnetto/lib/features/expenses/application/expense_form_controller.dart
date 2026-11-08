@@ -299,8 +299,12 @@ class ExpenseFormController extends _$ExpenseFormController {
 
   /// Validates and commits the expense form to persistence.
   ///
+  /// When [contractIntent] is [ContractChangeIntent.newRateFromToday] and the original contract
+  /// was active in prior months, contract succession is executed to preserve closed historical
+  /// accounting periods.
+  ///
   /// Returns `true` if saved successfully, `false` otherwise.
-  Future<bool> saveExpense() async {
+  Future<bool> saveExpense({ContractChangeIntent? contractIntent}) async {
     final current = state.asData?.value;
     if (current == null || !current.isValid) {
       return false;
@@ -316,33 +320,66 @@ class ExpenseFormController extends _$ExpenseFormController {
       if (primary == null) return false;
 
       final categoryIds = [primary, ...current.secondaryCategoryIds.where((id) => id != primary)];
+      final now = clock.now();
+      final effectiveDate = DateTime(now.year, now.month);
 
-      final ExpenseId id;
-      if (current.expenseId != null) {
-        id = ExpenseId(current.expenseId!);
-      } else {
-        final timestamp = clock.now().microsecondsSinceEpoch;
+      if (contractIntent == ContractChangeIntent.newRateFromToday &&
+          current.originalExpense != null &&
+          effectiveDate.isAfter(current.originalExpense!.startDate)) {
+        final timestamp = now.microsecondsSinceEpoch;
         final counter = ++_newExpenseCounter;
-        id = ExpenseId('exp_${timestamp}_$counter');
+        final newId = ExpenseId('exp_${timestamp}_$counter');
+
+        final succession = ContractSuccession.execute(
+          oldExpense: current.originalExpense!,
+          effectiveDate: effectiveDate,
+          newAmount: current.parsedAmount!,
+          newRecurrence: current.recurrence,
+          newCategoryIds: categoryIds,
+          newExpenseId: newId,
+        );
+
+        final finalizedNewExpense = succession.newExpense.copyWith(
+          title: current.title.trim(),
+          notes: current.notes,
+          reminderEnabled: current.reminderEnabled,
+          isVariableAmount: current.isVariableAmount,
+          endDate: current.endDate,
+        );
+
+        await repo.saveExpense(succession.retiredExpense);
+        await repo.saveExpense(finalizedNewExpense);
+      } else {
+        final ExpenseId id;
+        if (current.expenseId != null) {
+          id = ExpenseId(current.expenseId!);
+        } else {
+          final timestamp = now.microsecondsSinceEpoch;
+          final counter = ++_newExpenseCounter;
+          id = ExpenseId('exp_${timestamp}_$counter');
+        }
+
+        final expense = Expense(
+          id: id,
+          title: current.title.trim(),
+          amount: current.parsedAmount!,
+          recurrence: current.recurrence,
+          categoryIds: categoryIds,
+          startDate: current.startDate,
+          endDate: current.endDate,
+          notes: current.notes,
+          isPaused: current.isPaused,
+          reminderEnabled: current.reminderEnabled,
+          isVariableAmount: current.isVariableAmount,
+          lastBilledAmount: current.lastBilledAmount,
+          lastBilledDate: current.lastBilledDate,
+          previousExpenseId: current.originalExpense?.previousExpenseId,
+          pauseIntervals: current.originalExpense?.pauseIntervals ?? const [],
+        );
+
+        await repo.saveExpense(expense);
       }
 
-      final expense = Expense(
-        id: id,
-        title: current.title.trim(),
-        amount: current.parsedAmount!,
-        recurrence: current.recurrence,
-        categoryIds: categoryIds,
-        startDate: current.startDate,
-        endDate: current.endDate,
-        notes: current.notes,
-        isPaused: current.isPaused,
-        reminderEnabled: current.reminderEnabled,
-        isVariableAmount: current.isVariableAmount,
-        lastBilledAmount: current.lastBilledAmount,
-        lastBilledDate: current.lastBilledDate,
-      );
-
-      await repo.saveExpense(expense);
       state = AsyncData(current.copyWith(isSubmitting: false));
       return true;
     } on Exception catch (e) {

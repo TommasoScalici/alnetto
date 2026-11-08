@@ -15,6 +15,7 @@ final class ExpenseFormState {
     required this.secondaryCategoryIds,
     required this.startDate,
     this.currency = Currency.eur,
+    this.originalExpense,
     this.endDate,
     this.notes,
     this.isPaused = false,
@@ -70,12 +71,16 @@ final class ExpenseFormState {
       isVariableAmount: expense.isVariableAmount,
       lastBilledAmount: expense.lastBilledAmount,
       lastBilledDate: expense.lastBilledDate,
+      originalExpense: expense,
       availableCategories: categories,
       hasUserManuallySelectedPrimaryCategory: true,
     );
   }
 
   static const Object _sentinel = Object();
+
+  /// Original expense entity before editing, or null if creating a new expense.
+  final Expense? originalExpense;
 
   /// Identifier of the expense if editing, or null if creating a new expense.
   final String? expenseId;
@@ -216,9 +221,31 @@ final class ExpenseFormState {
         : endDate;
   }
 
+  /// Determines whether modifying this expense requires user confirmation between
+  /// contract succession (keeping past months frozen) versus retroactive in-place edit.
+  bool requiresContractChangeConfirmation(DateTime now) {
+    final original = originalExpense;
+    if (original == null) return false;
+
+    // If the original contract started in the current month or future, changing it
+    // does not affect closed past accounting periods.
+    final startOfCurrentMonth = DateTime(now.year, now.month);
+    if (!original.startDate.isBefore(startOfCurrentMonth)) {
+      return false;
+    }
+
+    final amountChanged = parsedAmount != null && parsedAmount != original.amount;
+    final recurrenceChanged = recurrence != original.recurrence;
+    final categoryChanged =
+        primaryCategoryId != null && primaryCategoryId != original.primaryCategory;
+
+    return amountChanged || recurrenceChanged || categoryChanged;
+  }
+
   /// Creates a copy with selectively updated fields.
   ExpenseFormState copyWith({
     Object? expenseId = _sentinel,
+    Object? originalExpense = _sentinel,
     String? title,
     String? amountText,
     Currency? currency,
@@ -242,6 +269,9 @@ final class ExpenseFormState {
   }) {
     return ExpenseFormState(
       expenseId: identical(expenseId, _sentinel) ? this.expenseId : expenseId as String?,
+      originalExpense: identical(originalExpense, _sentinel)
+          ? this.originalExpense
+          : originalExpense as Expense?,
       title: title ?? this.title,
       amountText: amountText ?? this.amountText,
       currency: currency ?? this.currency,

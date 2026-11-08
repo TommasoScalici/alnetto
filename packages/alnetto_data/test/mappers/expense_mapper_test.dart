@@ -294,5 +294,68 @@ void main() {
         throwsA(isA<AppFailureException>()),
       );
     });
+
+    test('maps previousExpenseId and pauseIntervals correctly in round-trip', () {
+      final expenseWithHistory = Expense(
+        id: ExpenseId('exp-streaming-v2'),
+        title: 'Streamify 4K',
+        amount: const Money.fromCents(1499),
+        recurrence: const Monthly.fromTrusted(1),
+        categoryIds: [CategoryId('cat-sub')],
+        startDate: DateTime(2026, 3),
+        previousExpenseId: ExpenseId('exp-streaming-v1'),
+        pauseIntervals: [
+          ExpensePauseInterval(
+            id: ExpensePauseIntervalId('pi-vacation'),
+            expenseId: ExpenseId('exp-streaming-v2'),
+            pausedFrom: DateTime(2026, 7),
+            pausedUntil: DateTime(2026, 8, 31),
+            createdAt: DateTime.utc(2026, 7),
+          ),
+        ],
+      );
+
+      final companion = ExpenseMapper.toCompanion(expenseWithHistory, now: testNow);
+      expect(companion.previousExpenseId.value, 'exp-streaming-v1');
+
+      final pauseCompanions = ExpenseMapper.toPauseIntervalCompanions(expenseWithHistory);
+      expect(pauseCompanions.length, 1);
+      expect(pauseCompanions.first.id.value, 'pi-vacation');
+      expect(pauseCompanions.first.pausedFrom.value, '2026-07-01');
+      expect(pauseCompanions.first.pausedUntil.value, '2026-08-31');
+
+      final domain = ExpenseMapper.toDomain(
+        row: const db.Expense(
+          id: 'exp-streaming-v2',
+          title: 'Streamify 4K',
+          amountMinorUnits: 1499,
+          currencyCode: 'EUR',
+          recurrenceKind: 'monthly',
+          recurrenceDayOfMonth: 1,
+          startDate: '2026-03-01',
+          isPaused: 0,
+          reminderEnabled: 1,
+          isVariableAmount: 0,
+          previousExpenseId: 'exp-streaming-v1',
+          createdAt: '2026-03-01T00:00:00.000Z',
+          updatedAt: '2026-03-01T00:00:00.000Z',
+        ),
+        categoryIds: ['cat-sub'],
+        pauseIntervalRows: [
+          const db.ExpensePauseInterval(
+            id: 'pi-vacation',
+            expenseId: 'exp-streaming-v2',
+            pausedFrom: '2026-07-01',
+            pausedUntil: '2026-08-31',
+            createdAt: '2026-07-01T00:00:00.000Z',
+          ),
+        ],
+      );
+
+      expect(domain, equals(expenseWithHistory));
+      expect(domain.previousExpenseId, ExpenseId('exp-streaming-v1'));
+      expect(domain.pauseIntervals.length, 1);
+      expect(domain.pauseIntervals.first.id, ExpensePauseIntervalId('pi-vacation'));
+    });
   });
 }

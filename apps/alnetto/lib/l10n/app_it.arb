@@ -384,6 +384,30 @@
   "@commonClose": {
     "description": "Etichetta generica per chiudere un foglio modale o una vista"
   },
+  "contractChangeFixTypoSubtitle": "Rettifica retroattivamente un refuso o un errore di digitazione.",
+  "@contractChangeFixTypoSubtitle": {
+    "description": "Sottotitolo opzione correzione refuso nel foglio di modifica contrattuale"
+  },
+  "contractChangeFixTypoTitle": "Correggi un errore",
+  "@contractChangeFixTypoTitle": {
+    "description": "Titolo opzione correzione refuso nel foglio di modifica contrattuale"
+  },
+  "contractChangeNewRateSubtitle": "Conserva lo storico passato intatto al centesimo. La nuova tariffa decorre dal 1° del mese corrente.",
+  "@contractChangeNewRateSubtitle": {
+    "description": "Sottotitolo opzione nuova tariffa da oggi nel foglio di modifica contrattuale"
+  },
+  "contractChangeNewRateTitle": "Nuova tariffa da oggi (Consigliato)",
+  "@contractChangeNewRateTitle": {
+    "description": "Titolo opzione nuova tariffa da oggi nel foglio di modifica contrattuale"
+  },
+  "contractChangeSheetSubtitle": "Hai modificato le condizioni finanziarie di una spesa con scadenze pregresse consolidate.",
+  "@contractChangeSheetSubtitle": {
+    "description": "Sottotitolo del foglio di disambiguazione modifica contrattuale"
+  },
+  "contractChangeSheetTitle": "Modifica condizioni contrattuali",
+  "@contractChangeSheetTitle": {
+    "description": "Titolo del foglio di disambiguazione modifica contrattuale"
+  },
   "dashboardAddFirstExpenseAction": "Aggiungi prima spesa",
   "@dashboardAddFirstExpenseAction": {
     "description": "Pulsante per creare la prima spesa dallo stato vuoto"
@@ -982,6 +1006,18 @@
   "@expenseDetailDeleteConfirmTitle": {
     "description": "Titolo del dialogo di conferma eliminazione spesa"
   },
+  "expenseDetailDeletePermanentConfirm": "Elimina definitivamente",
+  "@expenseDetailDeletePermanentConfirm": {
+    "description": "Etichetta del pulsante per confermare l'eliminazione definitiva e distruttiva di una spesa"
+  },
+  "expenseDetailDeleteWarningMessage": "Attenzione: eliminare questa spesa cancellerà per sempre tutti i dati e i grafici dei mesi passati. Se hai solo disdetto il servizio, usa invece 'Termina contratto'.",
+  "@expenseDetailDeleteWarningMessage": {
+    "description": "Messaggio di avviso di pericolo nel dialogo di eliminazione definitiva"
+  },
+  "expenseDetailDeleteWarningTitle": "Eliminazione definitiva",
+  "@expenseDetailDeleteWarningTitle": {
+    "description": "Titolo del dialogo di avviso per eliminazione definitiva"
+  },
   "expenseDetailDeletedToast": "Spesa eliminata",
   "@expenseDetailDeletedToast": {
     "description": "Messaggio di conferma visualizzato via SnackBar dopo l'eliminazione della spesa"
@@ -1033,6 +1069,30 @@
   "expenseDetailPauseAction": "Metti in pausa",
   "@expenseDetailPauseAction": {
     "description": "Pulsante per sospendere temporaneamente una spesa attiva"
+  },
+  "expenseDetailPauseConfirm": "Conferma pausa",
+  "@expenseDetailPauseConfirm": {
+    "description": "Pulsante di conferma per mettere in pausa una spesa"
+  },
+  "expenseDetailPauseDateLabel": "Data di riattivazione (opzionale)",
+  "@expenseDetailPauseDateLabel": {
+    "description": "Etichetta per selezionare la data di riattivazione programmata"
+  },
+  "expenseDetailPauseIndefinite": "A tempo indeterminato",
+  "@expenseDetailPauseIndefinite": {
+    "description": "Opzione per mettere in pausa a tempo indeterminato"
+  },
+  "expenseDetailPauseScheduled": "Fino a una data specifica",
+  "@expenseDetailPauseScheduled": {
+    "description": "Opzione per mettere in pausa fino a una data programmata"
+  },
+  "expenseDetailPauseSheetSubtitle": "Sospende i pagamenti futuri senza cancellare la memoria dei mesi in cui la spesa era attiva ed è stata pagata.",
+  "@expenseDetailPauseSheetSubtitle": {
+    "description": "Sottotitolo del foglio modale per mettere in pausa una spesa"
+  },
+  "expenseDetailPauseSheetTitle": "Metti in pausa spesa",
+  "@expenseDetailPauseSheetTitle": {
+    "description": "Titolo del foglio modale per mettere in pausa una spesa"
   },
   "expenseDetailPausedBanner": "Spesa temporaneamente sospesa: non concorre al calcolo delle prossime scadenze.",
   "@expenseDetailPausedBanner": {
@@ -1091,6 +1151,26 @@
   "expenseDetailSingleChargeLabel": "Singolo addebito",
   "@expenseDetailSingleChargeLabel": {
     "description": "Etichetta per l'importo nominale pagato a ciascuna cadenza"
+  },
+  "expenseDetailTerminateAction": "Termina contratto",
+  "@expenseDetailTerminateAction": {
+    "description": "Azione per disdire o terminare un contratto preservando lo storico"
+  },
+  "expenseDetailTerminateConfirm": "Termina contratto",
+  "@expenseDetailTerminateConfirm": {
+    "description": "Pulsante di conferma per terminare e archiviare un contratto"
+  },
+  "expenseDetailTerminateDialogMessage": "La spesa verrà archiviata: non sarà più conteggiata nelle uscite correnti o future, ma lo storico dei mesi passati rimarrà perfettamente conservato.",
+  "@expenseDetailTerminateDialogMessage": {
+    "description": "Messaggio esplicativo nel dialogo di disdetta e archiviazione del contratto"
+  },
+  "expenseDetailTerminateDialogTitle": "Vuoi terminare questo contratto?",
+  "@expenseDetailTerminateDialogTitle": {
+    "description": "Titolo del dialogo di disdetta e archiviazione del contratto"
+  },
+  "expenseDetailTerminatedToast": "Contratto terminato e archiviato",
+  "@expenseDetailTerminatedToast": {
+    "description": "Messaggio toast mostrato al termine del contratto"
   },
   "expenseDetailTitle": "Dettaglio spesa",
   "@expenseDetailTitle": {
@@ -1375,6 +1455,10 @@
         "example": "5"
       }
     }
+  },
+  "expenseTileEndedBadge": "Terminato",
+  "@expenseTileEndedBadge": {
+    "description": "Badge mostrato nei tile per contratti terminati o scaduti"
   },
   "expenseTileLastBilledBadge": "Ultima: {amount}",
   "@expenseTileLastBilledBadge": {

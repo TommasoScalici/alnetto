@@ -121,6 +121,7 @@ All'interno dell'applicazione (`apps/alnetto/lib/`), il codice è organizzato pe
   - **v4**: Visibilità flessibile dei pilastri con la colonna `is_hidden` (DEFAULT FALSE) su `categories`.
   - **v5**: Modalità di visualizzazione Dashboard persistita (`dashboard_display_mode` su `user_profiles`) e nuova tabella `monthly_income_overrides` per supportare stipendi variabili mese per mese.
   - **v6**: Gestione spese e utenze a importo flottante con `is_variable_amount` (DEFAULT FALSE), `last_billed_amount_minor_units` e `last_billed_date` su `expenses`. Parità garantita in backup JSON e Firestore cloud sync.
+  - **v7**: Ciclo di vita contrattuale e integrità storica con la colonna `previous_expense_id` su `expenses` e la nuova tabella `expense_pause_intervals` per la gestione formale delle sospensioni temporanee. Parità garantita in backup JSON e Firestore cloud sync.
 
   **Procedura operativa per future migrazioni (vN $\rightarrow$ vN+1)**:
   1. **SSOT Update**: Aggiornare [`schema.dbml`](../packages/alnetto_data/schema.dbml) con le nuove tabelle, colonne, indici o vincoli.

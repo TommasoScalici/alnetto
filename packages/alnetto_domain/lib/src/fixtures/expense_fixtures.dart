@@ -148,6 +148,8 @@ Expense createFixtureExpense({
   bool isVariableAmount = false,
   Money? lastBilledAmount,
   DateTime? lastBilledDate,
+  List<ExpensePauseInterval> pauseIntervals = const [],
+  ExpenseId? previousExpenseId,
 }) {
   return Expense(
     id: id,
@@ -161,6 +163,8 @@ Expense createFixtureExpense({
     isVariableAmount: isVariableAmount,
     lastBilledAmount: lastBilledAmount,
     lastBilledDate: lastBilledDate,
+    pauseIntervals: pauseIntervals,
+    previousExpenseId: previousExpenseId,
   );
 }
 

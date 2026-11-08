@@ -6,6 +6,7 @@ import 'package:alnetto/app/router/app_routes.dart';
 import 'package:alnetto/features/expenses/application/expense_form_controller.dart';
 import 'package:alnetto/features/expenses/application/expense_form_state.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/cadence_day_strip.dart';
+import 'package:alnetto/features/expenses/presentation/widgets/contract_change_intent_sheet.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/duration_plan_section.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/expense_form_card.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/expense_notes_card.dart';
@@ -15,6 +16,7 @@ import 'package:alnetto/features/expenses/presentation/widgets/expense_variable_
 import 'package:alnetto/features/expenses/presentation/widgets/hero_amount_field.dart';
 import 'package:alnetto/features/settings/presentation/widgets/category_editor_dialog.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
+import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -69,27 +71,31 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
     if (_showValidationErrors) setState(() => _showValidationErrors = false);
   }
 
-  Future<void> _openNewCategoryDialog(BuildContext context, ExpenseFormController notifier) async {
-    await CategoryEditorDialog.show(
-      context,
-      onSave: ({required colorKey, required iconKey, required name}) {
-        unawaited(
+  Future<void> _openNewCategoryDialog(BuildContext context, ExpenseFormController notifier) =>
+      CategoryEditorDialog.show(
+        context,
+        onSave: ({required colorKey, required iconKey, required name}) => unawaited(
           notifier.createAndSelectSecondaryCategory(
             name: name,
             iconKey: iconKey,
             colorKey: colorKey,
           ),
-        );
-      },
-    );
-  }
+        ),
+      );
 
   Future<void> _submit(ExpenseFormController notifier, ExpenseFormState? formState) async {
     setState(() => _showValidationErrors = true);
     final isFormValid = _formKey.currentState?.validate() ?? false;
     final isAmountValid = formState?.isAmountValid ?? false;
-    if (!isFormValid || !isAmountValid) return;
-    final success = await notifier.saveExpense();
+    if (!isFormValid || !isAmountValid || formState == null) return;
+
+    ContractChangeIntent? contractIntent;
+    if (formState.requiresContractChangeConfirmation(ref.read(clockProvider).now())) {
+      contractIntent = await ContractChangeIntentSheet.show(context);
+      if (contractIntent == null) return;
+    }
+
+    final success = await notifier.saveExpense(contractIntent: contractIntent);
     if (success && mounted) {
       final toast = widget.expenseId == null
           ? context.l10n.expenseFormCreatedToast

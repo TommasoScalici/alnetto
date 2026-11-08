@@ -137,12 +137,41 @@ void main() {
       await db.close();
     });
 
-    test('AppDatabase matches dumped schema v6 and satisfies PRAGMA integrity_check', () async {
+    test('migration from v6 to v7 adds previous_expense_id to expenses and creates expense_pause_intervals', () async {
+      final connection = await verifier.startAt(6);
+      final db = AppDatabase(connection);
+
+      await verifier.migrateAndValidate(db, 7);
+
+      final expenseColumns = await db.customSelect('PRAGMA table_info(expenses);').get();
+      final expenseColNames = expenseColumns.map((r) => r.data['name'] as String).toSet();
+      expect(expenseColNames, contains('previous_expense_id'));
+
+      final tables = await db
+          .customSelect(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name='expense_pause_intervals';",
+          )
+          .get();
+      expect(tables, hasLength(1));
+
+      final pauseColumns = await db
+          .customSelect('PRAGMA table_info(expense_pause_intervals);')
+          .get();
+      final pauseColNames = pauseColumns.map((r) => r.data['name'] as String).toSet();
+      expect(
+        pauseColNames,
+        containsAll(['id', 'expense_id', 'paused_from', 'paused_until', 'created_at']),
+      );
+
+      await db.close();
+    });
+
+    test('AppDatabase matches dumped schema v7 and satisfies PRAGMA integrity_check', () async {
       final db = AppDatabase(NativeDatabase.memory());
       addTearDown(db.close);
 
-      // Verify that code-defined AppDatabase creates exact schema matching v6 snapshot
-      await verifier.migrateAndValidate(db, 6);
+      // Verify that code-defined AppDatabase creates exact schema matching v7 snapshot
+      await verifier.migrateAndValidate(db, 7);
 
       // Verify PRAGMA foreign_keys = ON
       final fkPragma = await db.customSelect('PRAGMA foreign_keys;').getSingle();
@@ -159,7 +188,7 @@ void main() {
     });
 
     test('GeneratedHelper reports valid schema versions', () {
-      expect(GeneratedHelper.versions, equals([1, 2, 3, 4, 5, 6]));
+      expect(GeneratedHelper.versions, equals([1, 2, 3, 4, 5, 6, 7]));
     });
   });
 }

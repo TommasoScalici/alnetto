@@ -32,6 +32,16 @@ abstract final class FirestoreExpenseMapper {
           ? _toDateString(expense.lastBilledDate!)
           : null,
       'notes': expense.notes,
+      'previous_expense_id': expense.previousExpenseId?.value,
+      'pause_intervals': [
+        for (final p in expense.pauseIntervals)
+          {
+            'id': p.id.value,
+            'paused_from': _toDateString(p.pausedFrom),
+            'paused_until': p.pausedUntil != null ? _toDateString(p.pausedUntil!) : null,
+            'created_at': p.createdAt.toUtc().toIso8601String(),
+          },
+      ],
       'created_at': nowIso,
       'updated_at': nowIso,
       'deleted_at': deletedAt?.toUtc().toIso8601String(),
@@ -63,6 +73,35 @@ abstract final class FirestoreExpenseMapper {
         ? DateTime.parse('${rawLastBilledDate}T00:00:00.000Z')
         : null;
 
+    final prevId = data['previous_expense_id'] as String?;
+    final previousExpenseId = prevId != null && prevId.trim().isNotEmpty ? ExpenseId(prevId) : null;
+
+    final rawIntervals = data['pause_intervals'] as List<dynamic>?;
+    final pauseIntervals = <ExpensePauseInterval>[];
+    if (rawIntervals != null) {
+      for (final raw in rawIntervals) {
+        if (raw is Map<String, dynamic>) {
+          final pId = raw['id'] as String?;
+          final pFrom = raw['paused_from'] as String?;
+          final pUntil = raw['paused_until'] as String?;
+          final pCreated = raw['created_at'] as String?;
+          if (pId != null && pFrom != null) {
+            pauseIntervals.add(
+              ExpensePauseInterval(
+                id: ExpensePauseIntervalId(pId),
+                expenseId: ExpenseId(data['id'] as String),
+                pausedFrom: DateTime.parse('${pFrom}T00:00:00.000Z'),
+                pausedUntil: pUntil != null ? DateTime.parse('${pUntil}T00:00:00.000Z') : null,
+                createdAt: pCreated != null
+                    ? DateTime.parse(pCreated)
+                    : DateTime.parse('${pFrom}T00:00:00.000Z'),
+              ),
+            );
+          }
+        }
+      }
+    }
+
     return Expense(
       id: ExpenseId(data['id'] as String),
       title: data['title'] as String? ?? 'Spesa',
@@ -77,6 +116,8 @@ abstract final class FirestoreExpenseMapper {
       lastBilledAmount: lastBilledAmount,
       lastBilledDate: lastBilledDate,
       notes: data['notes'] as String?,
+      pauseIntervals: pauseIntervals,
+      previousExpenseId: previousExpenseId,
     );
   }
 

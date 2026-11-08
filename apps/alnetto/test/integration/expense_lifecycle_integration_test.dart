@@ -118,10 +118,18 @@ void main() {
         // Verify on ExpenseDetailScreen
         expect(find.text('Dettaglio spesa'), findsOneWidget);
 
+        // Wait for prior snackbar to clear
+        await tester.pump(const Duration(seconds: 5));
+
         // Tap "Metti in pausa"
         await tester.scrollUntilVisible(find.text('Metti in pausa'), 200);
         await tester.pumpAndSettle();
         await tester.tap(find.text('Metti in pausa'));
+        await tester.pumpAndSettle();
+
+        // Confirm pause in ExpensePauseSheet
+        expect(find.text('Metti in pausa spesa'), findsOneWidget);
+        await tester.tap(find.text('Conferma pausa'));
         await tester.pumpAndSettle();
 
         // Verify paused status
@@ -134,8 +142,8 @@ void main() {
         await tester.pumpAndSettle();
 
         // Confirm deletion
-        expect(find.text('Eliminare spesa?'), findsOneWidget);
-        await tester.tap(find.widgetWithText(FilledButton, 'Elimina spesa'));
+        expect(find.text('Eliminazione definitiva'), findsOneWidget);
+        await tester.tap(find.widgetWithText(FilledButton, 'Elimina definitivamente'));
         await tester.pumpAndSettle();
 
         // Verify back on Expenses screen, now empty

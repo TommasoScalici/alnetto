@@ -5,6 +5,7 @@ import 'package:alnetto_design_system/src/tokens/app_radii.dart';
 import 'package:alnetto_design_system/src/tokens/app_spacing.dart';
 import 'package:alnetto_design_system/src/tokens/app_typography.dart';
 import 'package:alnetto_design_system/src/widgets/an_amount_text.dart';
+import 'package:alnetto_design_system/src/widgets/expense_tile_badge_section.dart';
 import 'package:alnetto_design_system/src/widgets/expense_tile_installment_section.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter/material.dart';
@@ -21,6 +22,8 @@ class AnExpenseTile extends StatelessWidget {
     this.secondaryCategoryLabels = const <String>[],
     this.variableAmountLabel,
     this.lastBilledLabel,
+    this.isEnded = false,
+    this.endedBadgeLabel,
     this.periodSuffix,
     this.installmentStatusText,
     this.installmentTrailingText,
@@ -50,6 +53,12 @@ class AnExpenseTile extends StatelessWidget {
 
   /// Optional localized description of last received bill (e.g. 'Ultima bolletta: € 115,00').
   final String? lastBilledLabel;
+
+  /// Whether the contract has ended.
+  final bool isEnded;
+
+  /// Optional badge label for terminated/archived contracts (e.g. 'Terminato').
+  final String? endedBadgeLabel;
 
   /// Periodicity suffix for the amount (e.g. '/ mese').
   final String? periodSuffix;
@@ -150,53 +159,14 @@ class AnExpenseTile extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    if (secondaryCategoryLabels.isNotEmpty ||
-                        (expense.isVariableAmount && variableAmountLabel != null)) ...[
-                      AppSpacing.gapVXs,
-                      Wrap(
-                        spacing: AppSpacing.xs,
-                        runSpacing: AppSpacing.xs,
-                        children: [
-                          if (expense.isVariableAmount && variableAmountLabel != null)
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.sm,
-                                vertical: AppSpacing.xxs,
-                              ),
-                              decoration: BoxDecoration(
-                                color: c.secondaryContainer,
-                                borderRadius: AppRadii.brSm,
-                                border: Border.all(
-                                  color: c.secondary.withValues(alpha: AppOpacity.cardBorder),
-                                ),
-                              ),
-                              child: Text(
-                                lastBilledLabel ?? variableAmountLabel!,
-                                style: context.text.labelSmall?.copyWith(
-                                  color: c.onSecondaryContainer,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          for (final label in secondaryCategoryLabels)
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.sm,
-                                vertical: AppSpacing.xxs,
-                              ),
-                              decoration: BoxDecoration(
-                                color: c.surfaceContainerHigh,
-                                borderRadius: AppRadii.brSm,
-                                border: Border.all(color: c.outlineVariant),
-                              ),
-                              child: Text(
-                                label,
-                                style: context.text.labelSmall?.copyWith(color: c.onSurfaceVariant),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ],
+                    ExpenseTileBadgeSection(
+                      isEnded: isEnded,
+                      endedBadgeLabel: endedBadgeLabel,
+                      isVariableAmount: expense.isVariableAmount,
+                      variableAmountLabel: variableAmountLabel,
+                      lastBilledLabel: lastBilledLabel,
+                      secondaryCategoryLabels: secondaryCategoryLabels,
+                    ),
                     if (isLargeText) ...[AppSpacing.gapVSm, amountWidget],
                   ],
                 ),
@@ -227,7 +197,10 @@ class AnExpenseTile extends StatelessWidget {
           onTap: onTap,
           onLongPress: onLongPress,
           borderRadius: AppRadii.brLg,
-          child: Opacity(opacity: expense.isPaused ? AppOpacity.disabled : 1, child: cardContent),
+          child: Opacity(
+            opacity: (expense.isPaused || isEnded) ? AppOpacity.disabled : 1,
+            child: cardContent,
+          ),
         ),
       ),
     );

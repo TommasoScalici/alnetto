@@ -254,6 +254,43 @@ Per conciliare la pianificazione previsionale con il tracciamento puntuale del c
 3. **Persistenza, Backup e Sincronizzazione Cloud**:
    La triade `(isVariableAmount, lastBilledAmount, lastBilledDate)` è integrata in Drift SQLite schema v6, codificata nel backup JSON con retrocompatibilità per vecchi snapshot, e sincronizzata in Firestore su `FirestoreExpenseMapper`.
 
+---
+
+## 11. Ciclo di Vita Contrattuale, Sospensioni Temporanee & Integrità Storica
+
+### 11.1 Il Principio dell'Integrità Storica Contabile
+In un sistema di gestione finanziaria rigoroso, le spese ricorrenti non sono semplici record mutabili a piacimento: rappresentano una serie temporale di impegni contrattuali e uscite di cassa distribuite nel tempo.
+Modificare retroattivamente le condizioni di un contratto (ad esempio un rincaro del canone internet o un aumento della rata del mutuo) comporterebbe la corruzione retroattiva dei bilanci dei mesi passati, alterando metriche consolidate, report di sostenibilità e proiezioni storiche.
+
+### 11.2 Successione Contrattuale (`ContractSuccession`)
+Quando l'utente modifica i parametri contrattuali fondamentali (`amount`, `recurrence` o `primaryCategory`) di una spesa la cui decorrenza precede il mese corrente (`startDate < DateTime(now.year, now.month, 1)`), il sistema presenta all'utente una scelta esplicita tramite `ContractChangeIntentSheet`:
+1. **Nuova tariffa da oggi (Consigliato - `ContractChangeIntent.newRateFromToday`)**:
+   - Esegue la successione contrattuale deterministica via `ContractSuccession.execute(...)`.
+   - Il contratto precedente viene ritirato e congelato impostando il suo `endDate` all'ultimo giorno del mese solare precedente (`DateTime(now.year, now.month, 0)`).
+   - Viene generato un nuovo contratto successore con `startDate` al 1° giorno del mese corrente, `previousExpenseId` collegato alla spesa ritirata e i nuovi termini contrattuali.
+   - Tutti i bilanci, i grafici storici e le analisi dei mesi passati restano fedeli al centesimo a quanto effettivamente addebitato all'epoca.
+2. **Correggi un errore (`ContractChangeIntent.fixTypo`)**:
+   - Riservato alla correzione retroattiva di refusi di digitazione o errori di configurazione iniziale.
+   - Aggiorna il contratto in-place mantenendo il medesimo `id` e aggiornando tutti i mesi coperti dalla decorrenza originale.
+
+### 11.3 Sospensioni Temporanee (`ExpensePauseInterval`)
+Per gestire interruzioni stagionali (es. sospensione estiva dell'abbonamento in palestra) o pause temporanee del servizio:
+- Ogni sospensione viene formalizzata come entità di dominio `ExpensePauseInterval(id, expenseId, pausedFrom, pausedUntil, createdAt)`.
+- **Indefinita o Programmata**: l'utente può sospendere a tempo indeterminato (fino a riattivazione manuale) o prefissare una data di riattivazione automatica.
+- **Impatto sul Flusso di Cassa**: il metodo `isPausedAt(date)` e l'aggregato `ExpenseCashFlowX` escludono le scadenze e azzerano le uscite previste per tutti i mesi inclusi nell'intervallo di sospensione, senza cancellare la memoria dei mesi attivi passati.
+- **Riattivazione (`resumeAt`)**: chiude gli intervalli di pausa aperti alla data corrente e ripristina la normale cadenza di fatturazione.
+
+### 11.4 Disdetta e Archiviazione vs Eliminazione Definitiva
+1. **Termina Contratto (`terminateAt(date)`)**:
+   - Imposta la data di scadenza contrattuale `endDate` alla data odierna (`CalendarUtils.dateOnly(now)`).
+   - Il contratto cessa immediatamente di concorrere alle uscite future e ai promemoria, ma rimane intatto nel database, conservando la cronologia contabile passata e le analisi storiche.
+   - Nella lista delle spese viene contrassegnato con il badge semantico *Terminata* e opacità visiva ridotta.
+2. **Eliminazione Definitiva (`deleteExpense(id)`)**:
+   - Operazione distruttiva di cancellazione fisica dal database locale SQLite e dalla sincronizzazione cloud.
+   - Riservata esclusivamente a inserimenti errati o spese fittizie.
+   - È protetta da un dialogo di avviso critico ad alta visibilità che spiega la perdita irrecuperabile dello storico e invita l'utente a preferire la disdetta del contratto.
+
+
 
 
 
