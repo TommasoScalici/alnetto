@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.10.0](https://github.com/TommasoScalici/alnetto/compare/alnetto-v1.9.0...alnetto-v1.10.0) (2026-11-08)
+
+
+### Features
+
+* Safe to Spend core overhaul and pre-release legacy cleanup (Phase 4) ([#45](https://github.com/TommasoScalici/alnetto/issues/45)) ([4f7b14a](https://github.com/TommasoScalici/alnetto/commit/4f7b14af72b44665bbe32873f9f08f2579e4596d))
+* **widget:** implement Android Home Screen Widget with Jetpack Glance and Riverpod sync ([#41](https://github.com/TommasoScalici/alnetto/issues/41)) ([d36b69c](https://github.com/TommasoScalici/alnetto/commit/d36b69cc8e18ff822dfbf621665e02d1ce0208b2))
+
 ## [1.9.0](https://github.com/TommasoScalici/alnetto/compare/alnetto-v1.8.0...alnetto-v1.9.0) (2026-10-29)
 
 
