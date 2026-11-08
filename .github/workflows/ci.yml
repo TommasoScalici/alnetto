@@ -10,6 +10,8 @@ on:
       - '.github/workflows/deploy.yml'
       - '.github/workflows/release-please.yml'
       - '.gitignore'
+      - '.release-please-manifest.json'
+      - 'CHANGELOG.md'
   pull_request:
     branches:
       - main
@@ -19,11 +21,13 @@ on:
       - '.github/workflows/deploy.yml'
       - '.github/workflows/release-please.yml'
       - '.gitignore'
+      - '.release-please-manifest.json'
+      - 'CHANGELOG.md'
   workflow_dispatch:
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: ${{ github.ref_name != 'main' }}
 
 jobs:
   validate:
@@ -31,8 +35,8 @@ jobs:
     timeout-minutes: 20
     # Skip CI on Release Please PRs and release commits (they only touch version/changelog)
     if: >-
-      !startsWith(github.head_ref, 'release-please--') &&
-      !startsWith(github.event.head_commit.message || '', 'chore(main): release')
+      (github.event_name != 'pull_request' || !startsWith(github.head_ref, 'release-please--')) &&
+      (github.event.head_commit == null || !startsWith(github.event.head_commit.message, 'chore(main): release'))
 
     steps:
       - name: Checkout repository
