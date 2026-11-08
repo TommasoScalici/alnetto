@@ -279,3 +279,43 @@ Il dominio dei visual di categoria ([`AppCategoryVisuals`](../packages/alnetto_d
 Nella schermata di creazione spesa, la sezione dei tag secondari è sempre attiva e consente:
 - L'aggiunta immediata di nuovi tag tramite pulsante inline `+ Nuovo Tag` (senza dover abbandonare il form per recarsi nelle impostazioni).
 - L'accettazione con un singolo tocco dei tag predittivi suggeriti dal motore di categorizzazione, con creazione automatica in background se non ancora presenti nel database.
+
+---
+
+## 11. Lifecycle Engagement & In-App Review (Google Play Core)
+
+Il sistema di engagement e recensioni in-app modella un flusso deterministico, non invasivo e rispettoso della privacy dell'utente basato sulle API native Google Play In-App Review (`package:in_app_review`).
+
+```mermaid
+flowchart TD
+    Trigger["Traguardo Raggiunto<br/>(10ª/25ª Spesa, Backup JSON, Mese Safe to Spend)"] --> Policy{"ReviewEligibilityPolicy<br/>Valutazione Criteri"}
+    Policy -- "hasManuallyRated == true" --> Muted["Inidoneo (Muto Permanente)"]
+    Policy -- "Prompt Count >= 3" --> Cap["Inidoneo (Tetto Lifetime 3)"]
+    Policy -- "Install Age < 7gg" --> Age["Inidoneo (Troppo Recente)"]
+    Policy -- "Cooldown < 60gg" --> Cool["Inidoneo (In Cooldown)"]
+    Policy -- "Milestone Già Completata" --> Done["Inidoneo (Single-Fire)"]
+    Policy -- "Tutti i Criteri Rispettati" --> Eligible["Idoneo"]
+    Eligible --> Avail{"InAppReview.isAvailable()"}
+    Avail -- "Sì" --> Prompt["Google Play In-App Review Prompt"]
+    Avail -- "No" --> Record["Registra Traguardo senza Prompt"]
+    Prompt --> Save["Aggiorna EngagementMetrics<br/>(promptCount++, lastPromptedAt = now)"]
+```
+
+### 11.1 Componenti del Motore
+1. **Dominio Puro (`features/engagement/domain/`)**:
+   - `ReviewMilestone`: Enum fortemente tipizzato (`tenthExpenseSaved`, `twentyFifthExpenseSaved`, `safeToSpendMonthClose`, `cleanBackupExported`).
+   - `EngagementMetrics`: Record immutabile dello storico utente (`firstOpenedAt`, `lastPromptedAt`, `promptCount`, `hasManuallyRated`, `completedMilestones`).
+   - `ReviewEligibilityPolicy`: Motore di decisione puro e deterministico che valida le soglie anti-spam:
+     - Ritardo minimo di utilizzo: almeno 7 giorni dalla prima apertura.
+     - Cooldown tra prompt consecutivi: almeno 60 giorni.
+     - Tetto massimo: al massimo 3 prompt automatici durante l'intera vita dell'installazione.
+     - Muting permanente: disabilitazione irreversibile di tutti i prompt automatici se l'utente ha toccato *"Valuta sul Play Store"* nel Profilo.
+2. **Infrastruttura (`features/engagement/infrastructure/`)**:
+   - `InAppReviewService`: Contratto applicativo astratto esposto via Riverpod provider.
+   - `PlatformInAppReviewService`: Implementazione concreta per Android Google Play Core con persistenza leggera su `SharedPreferences`.
+   - `FakeInAppReviewService`: Test fake in-memory per test unitari e widget test deterministici.
+3. **Punti di Integrazione & Trigger**:
+   - **Menu Profilo**: `ProfileBottomSheet` invoca `openStoreListing()`, aprendo direttamente la scheda dello store e impostando `hasManuallyRated = true`.
+   - **Salvataggio Spesa**: `ExpenseFormController` verifica la cardinalità totale delle spese al commit di una nuova voce invocando `checkExpenseMilestone` al 10° e 25° traguardo.
+   - **Esportazione Dati**: `DataExportImportService` valuta `cleanBackupExported` alla generazione e condivisione di un backup JSON completo.
+   - **Chiusura Mese**: `DashboardController` valuta `safeToSpendMonthClose` a partire dal 25° giorno del mese in presenza di spese attive e margine confortevole (`ComfortableMargin`).

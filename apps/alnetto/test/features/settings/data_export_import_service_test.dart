@@ -1,3 +1,5 @@
+import 'package:alnetto/features/engagement/domain/review_milestone.dart';
+import 'package:alnetto/features/engagement/infrastructure/fake_in_app_review_service.dart';
 import 'package:alnetto/features/settings/application/data_backup_service.dart';
 import 'package:alnetto/features/settings/application/data_export_import_service.dart';
 import 'package:alnetto/features/settings/domain/export_format.dart';
@@ -134,6 +136,25 @@ void main() {
 
         final allCategories = await store.categories.getCategories();
         expect(allCategories.any((c) => c.name == 'Fitness Custom Tag'), isTrue);
+      },
+    );
+
+    test(
+      'exportAndShare with json format requests review for cleanBackupExported milestone',
+      () async {
+        final fakeReview = FakeInAppReviewService();
+        final reviewService = DataExportImportService(
+          store: store,
+          clock: fixedClock,
+          fileTransfer: fileTransfer,
+          backupService: backupService,
+          inAppReviewService: fakeReview,
+        );
+
+        await reviewService.exportAndShare(ExportFormat.json);
+
+        expect(fileTransfer.sharedFiles.length, 1);
+        expect(fakeReview.requestedMilestones, contains(ReviewMilestone.cleanBackupExported));
       },
     );
   });

@@ -1,3 +1,6 @@
+import 'package:alnetto/features/engagement/infrastructure/fake_in_app_review_service.dart';
+import 'package:alnetto/features/engagement/infrastructure/in_app_review_service.dart';
+import 'package:alnetto/features/engagement/infrastructure/platform_in_app_review_service.dart';
 import 'package:alnetto/features/expenses/infrastructure/cascading_smart_categorizer.dart';
 import 'package:alnetto/features/expenses/infrastructure/gemini_smart_categorizer.dart';
 import 'package:alnetto/features/home_widget/data/home_widget_service.dart';
@@ -5,7 +8,9 @@ import 'package:alnetto/features/profile/infrastructure/network_connectivity_ser
 import 'package:alnetto/features/settings/infrastructure/notification_service.dart';
 import 'package:alnetto_data/alnetto_data.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
+import 'package:in_app_review/in_app_review.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 part 'providers.g.dart';
 
@@ -118,4 +123,25 @@ NetworkConnectivityService networkConnectivityService(Ref ref) {
 @Riverpod(keepAlive: true)
 HomeWidgetService homeWidgetService(Ref ref) {
   return FlutterHomeWidgetService();
+}
+
+/// Provider for the platform [SharedPreferences] instance.
+/// Defaults to null in tests and previews; overridden with [SharedPreferences.getInstance()] at app bootstrap.
+@Riverpod(keepAlive: true)
+SharedPreferences? sharedPreferences(Ref ref) => null;
+
+/// Provider exposing the [InAppReviewService] for user engagement and store reviews.
+/// Defaults to [FakeInAppReviewService] when [sharedPreferencesProvider] is null.
+@Riverpod(keepAlive: true)
+InAppReviewService inAppReviewService(Ref ref) {
+  final prefs = ref.watch(sharedPreferencesProvider);
+  final clock = ref.watch(clockProvider);
+  if (prefs != null) {
+    return PlatformInAppReviewService(
+      inAppReview: InAppReview.instance,
+      prefs: prefs,
+      clock: clock,
+    );
+  }
+  return FakeInAppReviewService(clock: clock);
 }

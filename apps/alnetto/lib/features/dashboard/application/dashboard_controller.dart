@@ -84,14 +84,26 @@ class DashboardController extends _$DashboardController {
         _hasCategories &&
         _controller != null &&
         !_controller!.isClosed) {
-      _controller!.add(
-        _computeState(
-          income: _latestIncome,
-          expenses: _latestExpenses,
-          categories: _latestCategories,
-          now: clock.now(),
-        ),
+      final now = clock.now();
+      final computed = _computeState(
+        income: _latestIncome,
+        expenses: _latestExpenses,
+        categories: _latestCategories,
+        now: now,
       );
+      _controller!.add(computed);
+
+      if (_selectedDate == null) {
+        unawaited(
+          ref
+              .read(inAppReviewServiceProvider)
+              .checkSafeToSpendMonthClose(
+                status: computed.accrualSafeToSpendStatus,
+                totalExpenses: computed.accrualTotalExpenses,
+                now: now,
+              ),
+        );
+      }
     }
   }
 

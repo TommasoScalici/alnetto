@@ -319,6 +319,7 @@ class ExpenseFormController extends _$ExpenseFormController {
       final primary = current.primaryCategoryId;
       if (primary == null) return false;
 
+      final isNewExpense = current.expenseId == null;
       final categoryIds = [primary, ...current.secondaryCategoryIds.where((id) => id != primary)];
       final now = clock.now();
       final effectiveDate = DateTime(now.year, now.month);
@@ -326,9 +327,7 @@ class ExpenseFormController extends _$ExpenseFormController {
       if (contractIntent == ContractChangeIntent.newRateFromToday &&
           current.originalExpense != null &&
           effectiveDate.isAfter(current.originalExpense!.startDate)) {
-        final timestamp = now.microsecondsSinceEpoch;
-        final counter = ++_newExpenseCounter;
-        final newId = ExpenseId('exp_${timestamp}_$counter');
+        final newId = ExpenseId('exp_${now.microsecondsSinceEpoch}_${++_newExpenseCounter}');
 
         final succession = ContractSuccession.execute(
           oldExpense: current.originalExpense!,
@@ -350,14 +349,9 @@ class ExpenseFormController extends _$ExpenseFormController {
         await repo.saveExpense(succession.retiredExpense);
         await repo.saveExpense(finalizedNewExpense);
       } else {
-        final ExpenseId id;
-        if (current.expenseId != null) {
-          id = ExpenseId(current.expenseId!);
-        } else {
-          final timestamp = now.microsecondsSinceEpoch;
-          final counter = ++_newExpenseCounter;
-          id = ExpenseId('exp_${timestamp}_$counter');
-        }
+        final id = current.expenseId != null
+            ? ExpenseId(current.expenseId!)
+            : ExpenseId('exp_${now.microsecondsSinceEpoch}_${++_newExpenseCounter}');
 
         final expense = Expense(
           id: id,
@@ -378,6 +372,11 @@ class ExpenseFormController extends _$ExpenseFormController {
         );
 
         await repo.saveExpense(expense);
+      }
+
+      if (isNewExpense) {
+        final totalExpenses = await repo.getExpenses();
+        await ref.read(inAppReviewServiceProvider).checkExpenseMilestone(totalExpenses.length);
       }
 
       state = AsyncData(current.copyWith(isSubmitting: false));
