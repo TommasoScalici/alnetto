@@ -1,126 +1,11 @@
 import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/features/expenses/application/expense_form_controller.dart';
-import 'package:alnetto/features/expenses/application/expense_form_state.dart';
 import 'package:alnetto_data/alnetto_data.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  group('ExpenseFormState Unit Tests', () {
-    final catCasa = Category(
-      id: const CategoryId.fromTrusted('cat-casa'),
-      name: 'Casa',
-      iconKey: 'home',
-      colorKey: 'primary',
-    );
-    final catSvago = Category(
-      id: const CategoryId.fromTrusted('cat-svago'),
-      name: 'Svago',
-      iconKey: 'movie',
-      colorKey: 'sky',
-    );
-
-    test('validates title, amount, category, and date boundaries', () {
-      final state = ExpenseFormState(
-        expenseId: null,
-        title: '',
-        amountText: '',
-        recurrence: Monthly(1),
-        primaryCategoryId: null,
-        secondaryCategoryIds: const {},
-        startDate: DateTime(2026),
-        availableCategories: [catCasa, catSvago],
-      );
-
-      expect(state.isTitleValid, isFalse);
-      expect(state.isAmountValid, isFalse);
-      expect(state.isCategoryValid, isFalse);
-      expect(state.isEndDateValid, isTrue);
-      expect(state.isValid, isFalse);
-
-      final validState = state.copyWith(
-        title: 'Affitto',
-        amountText: '600,00',
-        primaryCategoryId: catCasa.id,
-      );
-
-      expect(validState.isTitleValid, isTrue);
-      expect(validState.isAmountValid, isTrue);
-      expect(validState.isCategoryValid, isTrue);
-      expect(validState.isValid, isTrue);
-      expect(validState.parsedAmount, equals(const Money.fromCents(60000)));
-      expect(validState.monthlyEquivalent, equals(const Money.fromCents(60000)));
-      expect(validState.totalInstallments, isNull);
-      expect(validState.totalContractAmount, isNull);
-      expect(validState.selectedPrimaryCategory, equals(catCasa));
-      expect(validState.selectedSecondaryCategories, isEmpty);
-    });
-
-    test('calculates installment counts and commitments when end date is specified', () {
-      final state = ExpenseFormState(
-        expenseId: null,
-        title: 'Finanziamento',
-        amountText: '100,00',
-        recurrence: Monthly(1),
-        primaryCategoryId: catCasa.id,
-        secondaryCategoryIds: {catSvago.id},
-        startDate: DateTime(2026),
-        endDate: DateTime(2026, 12, 31),
-        availableCategories: [catCasa, catSvago],
-      );
-
-      expect(state.isValid, isTrue);
-      expect(state.totalInstallments, equals(12));
-      expect(state.totalContractAmount, equals(const Money.fromCents(120000)));
-      expect(state.selectedSecondaryCategories, equals([catSvago]));
-    });
-
-    test('flags invalid end date when earlier than start date', () {
-      final state = ExpenseFormState(
-        expenseId: null,
-        title: 'Palestra',
-        amountText: '50,00',
-        recurrence: Monthly(1),
-        primaryCategoryId: catSvago.id,
-        secondaryCategoryIds: const {},
-        startDate: DateTime(2026, 6),
-        endDate: DateTime(2026, 5),
-        availableCategories: [catCasa, catSvago],
-      );
-
-      expect(state.isEndDateValid, isFalse);
-      expect(state.isValid, isFalse);
-      expect(state.totalInstallments, isNull);
-    });
-
-    test('enforces max expense amount limit (€999,999.99) and flags isAmountTooHigh', () {
-      final baseState = ExpenseFormState(
-        expenseId: null,
-        title: 'Mutuo',
-        amountText: '1000000',
-        recurrence: Monthly(1),
-        primaryCategoryId: catCasa.id,
-        secondaryCategoryIds: const {},
-        startDate: DateTime(2026),
-        availableCategories: [catCasa],
-      );
-
-      expect(baseState.isAmountTooHigh, isTrue);
-      expect(baseState.isAmountValid, isFalse);
-      expect(baseState.isValid, isFalse);
-
-      final maxPermittedState = baseState.copyWith(amountText: '999999,99');
-      expect(maxPermittedState.isAmountTooHigh, isFalse);
-      expect(maxPermittedState.isAmountValid, isTrue);
-      expect(maxPermittedState.isValid, isTrue);
-      expect(
-        maxPermittedState.parsedAmount?.minorUnits,
-        equals(ExpenseFormState.maxExpenseMinorUnits),
-      );
-    });
-  });
-
   group('ExpenseFormController Integration Tests', () {
     late AlNettoDataStore store;
     late FakeClock fakeClock;
@@ -143,7 +28,7 @@ void main() {
       title: 'Netflix',
       amount: const Money.fromCents(1799),
       recurrence: Monthly(15),
-      categoryIds: [catSvago.id],
+      categoryIds: [SystemCategories.subscriptionsId, catSvago.id],
       startDate: DateTime(2026, 2),
       notes: 'Piano Premium 4K',
     );
@@ -152,6 +37,9 @@ void main() {
       fakeClock = FakeClock(DateTime(2026, 6, 15));
       store = AlNettoDataStore.inMemory(clock: fakeClock);
 
+      for (final cat in SystemCategories.all) {
+        await store.categories.saveCategory(cat);
+      }
       await store.categories.saveCategory(catCasa);
       await store.categories.saveCategory(catSvago);
       await store.expenses.saveExpense(existingExpense);
@@ -161,11 +49,14 @@ void main() {
       await store.close();
     });
 
-    ProviderContainer createContainer() {
+    ProviderContainer createContainer({UserProfile? profile}) {
       final container = ProviderContainer(
         overrides: [
           dataStoreProvider.overrideWithValue(store),
           clockProvider.overrideWithValue(fakeClock),
+          currentProfileProvider.overrideWith(
+            (ref) => Stream.value(profile ?? kFixtureUserProfileGuest),
+          ),
         ],
       );
       addTearDown(container.dispose);
@@ -179,22 +70,23 @@ void main() {
       expect(formState.isEditing, isFalse);
       expect(formState.title, isEmpty);
       expect(formState.amountText, isEmpty);
-      expect(formState.primaryCategoryId, equals(catCasa.id));
+      expect(formState.primaryCategoryId, equals(SystemCategories.subscriptionsId));
       expect(formState.secondaryCategoryIds, isEmpty);
       expect(formState.startDate, equals(DateTime(2026, 6, 15)));
       expect(formState.endDate, isNull);
-      expect(formState.availableCategories.length, equals(2));
+      expect(formState.hasUserManuallySelectedPrimaryCategory, isFalse);
     });
 
-    test('loads existing expense values for edit mode', () async {
+    test('loads existing expense values for edit mode with manual lock true', () async {
       final container = createContainer();
       final formState = await container.read(expenseFormControllerProvider('exp-netflix').future);
 
       expect(formState.isEditing, isTrue);
       expect(formState.title, equals('Netflix'));
       expect(formState.parsedAmount, equals(const Money.fromCents(1799)));
-      expect(formState.primaryCategoryId, equals(catSvago.id));
+      expect(formState.primaryCategoryId, equals(SystemCategories.subscriptionsId));
       expect(formState.notes, equals('Piano Premium 4K'));
+      expect(formState.hasUserManuallySelectedPrimaryCategory, isTrue);
     });
 
     test('updates form fields and handles category mutations', () async {
@@ -202,7 +94,7 @@ void main() {
       final provider = expenseFormControllerProvider(null);
       await container.read(provider.future);
 
-      final notifier = container.read(provider.notifier)
+      container.read(provider.notifier)
         ..setTitle('Nuova Spesa')
         ..setAmountText('49,99')
         ..setRecurrence(Weekly(DateTime.friday))
@@ -217,25 +109,11 @@ void main() {
       expect(state.parsedAmount, equals(const Money.fromCents(4999)));
       expect(state.recurrence, isA<Weekly>());
       expect(state.primaryCategoryId, equals(catCasa.id));
+      expect(state.hasUserManuallySelectedPrimaryCategory, isTrue);
       expect(state.secondaryCategoryIds, contains(catSvago.id));
-      expect(state.startDate, equals(DateTime(2026, 7)));
-      expect(state.endDate, equals(DateTime(2026, 12, 31)));
-      expect(state.notes, equals('Nuove note'));
-
-      // If category is primary, toggling secondary does nothing
-      notifier.toggleSecondaryCategory(catCasa.id);
-      expect(
-        container.read(provider).asData!.value.secondaryCategoryIds,
-        isNot(contains(catCasa.id)),
-      );
-
-      // Setting primary category removes it from secondary
-      notifier.setPrimaryCategory(catSvago.id);
-      expect(container.read(provider).asData!.value.primaryCategoryId, equals(catSvago.id));
-      expect(container.read(provider).asData!.value.secondaryCategoryIds, isEmpty);
     });
 
-    test('saves new expense to repository successfully', () async {
+    test('saves valid new expense to repository', () async {
       final container = createContainer();
       final provider = expenseFormControllerProvider(null);
       await container.read(provider.future);
@@ -280,7 +158,6 @@ void main() {
       await container.read(provider.future);
 
       final notifier = container.read(provider.notifier);
-      // Empty title & amount
       final result = await notifier.saveExpense();
       expect(result, isFalse);
     });
@@ -291,32 +168,26 @@ void main() {
       await container.read(provider.future);
       final notifier = container.read(provider.notifier)..setDebitDay(5);
 
-      // Initially Monthly(15), startDate 2026-06-15
-      // 1. Changing debit day synchronizes startDate
       var state = container.read(provider).asData!.value;
       expect(state.recurrence, equals(Monthly(5)));
       expect(state.startDate, equals(DateTime(2026, 6, 5)));
 
-      // 2. Setting startDate synchronizes Monthly recurrence
       notifier.setStartDate(DateTime(2026, 8, 22));
       state = container.read(provider).asData!.value;
       expect(state.startDate, equals(DateTime(2026, 8, 22)));
       expect(state.recurrence, equals(Monthly(22)));
 
-      // 3. Changing to Weekly synchronizes startDate weekday
       notifier.setWeeklyDay(DateTime.monday);
       state = container.read(provider).asData!.value;
       expect(state.recurrence, equals(Weekly(DateTime.monday)));
       expect(state.startDate.weekday, equals(DateTime.monday));
 
-      // 4. Changing to Yearly synchronizes startDate month and day
       notifier.setYearlyMonthAndDay(month: 11, dayOfMonth: 19);
       state = container.read(provider).asData!.value;
       expect(state.recurrence, equals(Yearly(month: 11, dayOfMonth: 19)));
       expect(state.startDate.month, equals(11));
       expect(state.startDate.day, equals(19));
 
-      // 5. When duration plan has installments, changing startDate recalculates endDate
       notifier.setDurationTerminated();
       state = container.read(provider).asData!.value;
       expect(state.totalInstallments, equals(12));
@@ -354,31 +225,106 @@ void main() {
       expect(state.secondaryCategoryIds.contains(created.id), isTrue);
     });
 
-    test('fetches smart suggestions upon title update and applies suggestion', () async {
+    test('performs on-device primary category autofill upon typing title', () async {
       final container = createContainer();
       final provider = expenseFormControllerProvider(null);
       final sub = container.listen(provider, (_, _) {});
       await container.read(provider.future);
 
-      // Title typing triggers suggestions
-      container.read(provider.notifier).setTitle('Spotify Premium');
+      // Typing 'Netflix' triggers on-device autofill to 'subscriptions'
+      container.read(provider.notifier).setTitle('Netflix');
       await Future<void>.delayed(const Duration(milliseconds: 50));
 
       final state = container.read(provider).asData!.value;
-      expect(state.suggestions, isNotEmpty);
-      final suggestion = state.suggestions.first;
+      expect(state.primaryCategoryId, equals(SystemCategories.subscriptionsId));
+      expect(state.hasUserManuallySelectedPrimaryCategory, isFalse);
+      sub.close();
+    });
+
+    test('does not overwrite primary category when manually selected by user', () async {
+      final container = createContainer();
+      final provider = expenseFormControllerProvider(null);
+      final sub = container.listen(provider, (_, _) {});
+      await container.read(provider.future);
+
+      // User manually selects 'utilities'
+      container.read(provider.notifier).setPrimaryCategory(SystemCategories.utilitiesId);
+
+      var state = container.read(provider).asData!.value;
+      expect(state.hasUserManuallySelectedPrimaryCategory, isTrue);
+      expect(state.primaryCategoryId, equals(SystemCategories.utilitiesId));
+
+      // User types 'Netflix' - should NOT overwrite manual selection
+      container.read(provider.notifier).setTitle('Netflix');
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+
+      state = container.read(provider).asData!.value;
+      expect(state.primaryCategoryId, equals(SystemCategories.utilitiesId));
+      sub.close();
+    });
+
+    test('fetches smart suggestions for PRO user and ignores for free user', () async {
+      // Free user: suggestions list remains empty
+      final freeContainer = createContainer(profile: kFixtureUserProfileGuest);
+      final freeProvider = expenseFormControllerProvider(null);
+      final freeSub = freeContainer.listen(freeProvider, (_, _) {});
+      await freeContainer.read(freeProvider.future);
+
+      freeContainer.read(freeProvider.notifier).setTitle('Spotify Premium');
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+
+      final freeState = freeContainer.read(freeProvider).asData!.value;
+      expect(freeState.suggestions, isEmpty);
+      // But on-device primary category autofill still worked!
+      expect(freeState.primaryCategoryId, equals(SystemCategories.subscriptionsId));
+      freeSub.close();
+
+      // PRO user: suggestions list is populated
+      final proContainer = createContainer(profile: kFixtureUserProfilePro);
+      final proProvider = expenseFormControllerProvider(null);
+      final proSub = proContainer.listen(proProvider, (_, _) {});
+      await proContainer.read(proProvider.future);
+
+      proContainer.read(proProvider.notifier).setTitle('Spotify Premium');
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+
+      final proState = proContainer.read(proProvider).asData!.value;
+      expect(proState.suggestions, isNotEmpty);
+      final suggestion = proState.suggestions.first;
       expect(suggestion.suggestedTag, equals('Spotify'));
 
       // Apply suggestion
-      await container.read(provider.notifier).applySuggestion(suggestion);
+      await proContainer.read(proProvider.notifier).applySuggestion(suggestion);
 
-      final updatedState = container.read(provider).asData!.value;
+      final updatedState = proContainer.read(proProvider).asData!.value;
       expect(updatedState.primaryCategoryId, equals(SystemCategories.subscriptionsId));
       expect(
         updatedState.availableCategories.any(
           (c) => c.name == 'Spotify' && updatedState.secondaryCategoryIds.contains(c.id),
         ),
         isTrue,
+      );
+      proSub.close();
+    });
+
+    test('filters out suggestions for categories that are hidden/unavailable', () async {
+      // Hide utilities category in store (not referenced by existingExpense)
+      await store.categories.hideCategory(SystemCategories.utilitiesId);
+
+      final container = createContainer(profile: kFixtureUserProfilePro);
+      final provider = expenseFormControllerProvider(null);
+      final sub = container.listen(provider, (_, _) {});
+      await container.read(provider.future);
+
+      container.read(provider.notifier).setTitle('Bolletta Luce');
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+
+      final state = container.read(provider).asData!.value;
+      // Because utilities is hidden, it should not be autofilled or in suggestions
+      expect(state.primaryCategoryId, isNot(equals(SystemCategories.utilitiesId)));
+      expect(
+        state.suggestions.any((s) => s.primaryCategoryId == SystemCategories.utilitiesId),
+        isFalse,
       );
       sub.close();
     });

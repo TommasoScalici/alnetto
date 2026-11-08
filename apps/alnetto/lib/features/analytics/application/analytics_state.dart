@@ -67,10 +67,27 @@ final class AnalyticsState {
     this.selectedCategoryId,
     this.selectedMonthIndex = 0,
     List<MonthlyCashflowPoint> cashflowProjection = const [],
-    this.activeBudget,
+    Money? baseIncome,
+    Map<YearMonth, MonthlyIncomeOverride> incomeOverrides = const {},
+    MonthlyIncome? monthlyIncome,
   }) : primaryCategoryBreakdown = List.unmodifiable(primaryCategoryBreakdown),
        tagExposureBreakdown = List.unmodifiable(tagExposureBreakdown),
-       cashflowProjection = List.unmodifiable(cashflowProjection);
+       cashflowProjection = List.unmodifiable(cashflowProjection),
+       baseIncome = baseIncome ?? monthlyIncome?.baseIncome,
+       incomeOverrides = Map.unmodifiable(_mergeOverrides(incomeOverrides, monthlyIncome));
+
+  static Map<YearMonth, MonthlyIncomeOverride> _mergeOverrides(
+    Map<YearMonth, MonthlyIncomeOverride> overrides,
+    MonthlyIncome? income,
+  ) {
+    final override = income?.incomeOverride;
+    if (override == null) {
+      return overrides;
+    }
+    final merged = Map<YearMonth, MonthlyIncomeOverride>.of(overrides);
+    merged[income!.yearMonth] = override;
+    return merged;
+  }
 
   static const Object _sentinel = Object();
 
@@ -101,8 +118,51 @@ final class AnalyticsState {
   /// Projected 12-month series of cashflow points and Month-over-Month metrics.
   final List<MonthlyCashflowPoint> cashflowProjection;
 
-  /// Active monthly budget limit, or `null` if none is configured.
-  final Budget? activeBudget;
+  /// The user's base recurring monthly income, if configured.
+  final Money? baseIncome;
+
+  /// Specific month overrides mapped by [YearMonth].
+  final Map<YearMonth, MonthlyIncomeOverride> incomeOverrides;
+
+  /// Evaluated monthly income aggregate for the current reference month ([now]).
+  MonthlyIncome? get monthlyIncome {
+    if (baseIncome == null && incomeOverrides.isEmpty) return null;
+    final ym = YearMonth.fromDateTime(now);
+    return MonthlyIncome(
+      yearMonth: ym,
+      baseIncome: baseIncome,
+      incomeOverride: incomeOverrides[ym],
+    );
+  }
+
+  /// Evaluated monthly income for any specific [yearMonth].
+  MonthlyIncome monthlyIncomeFor(YearMonth yearMonth) {
+    return MonthlyIncome(
+      yearMonth: yearMonth,
+      baseIncome: baseIncome,
+      incomeOverride: incomeOverrides[yearMonth],
+    );
+  }
+
+  /// Evaluated income benchmark for a specific [yearMonth], taking into account
+  /// month-specific overrides and base income.
+  Money? incomeForMonth(YearMonth yearMonth) {
+    final override = incomeOverrides[yearMonth];
+    if (override != null) {
+      return override.amount;
+    }
+    return baseIncome;
+  }
+
+  /// Effective monthly income benchmark for the current reference month.
+  Money? get effectiveIncome => incomeForMonth(YearMonth.fromDateTime(now));
+
+  /// Effective income benchmark for the currently selected month in [cashflowProjection].
+  Money? get selectedMonthIncome {
+    final point = selectedCashflowPoint;
+    if (point == null) return effectiveIncome;
+    return incomeForMonth(YearMonth(point.year, point.month));
+  }
 
   /// Active breakdown list according to [mode].
   List<CategoryShare> get activeBreakdown => switch (mode) {
@@ -146,15 +206,29 @@ final class AnalyticsState {
     Object? selectedCategoryId = _sentinel,
     int? selectedMonthIndex,
     List<MonthlyCashflowPoint>? cashflowProjection,
-    Object? activeBudget = _sentinel,
+    Object? baseIncome = _sentinel,
+    Map<YearMonth, MonthlyIncomeOverride>? incomeOverrides,
+    Object? monthlyIncome = _sentinel,
   }) {
     final effectiveSelectedCategory = identical(selectedCategoryId, _sentinel)
         ? this.selectedCategoryId
         : selectedCategoryId as CategoryId?;
 
-    final effectiveBudget = identical(activeBudget, _sentinel)
-        ? this.activeBudget
-        : activeBudget as Budget?;
+    final resolvedMonthlyIncome = identical(monthlyIncome, _sentinel)
+        ? null
+        : monthlyIncome as MonthlyIncome?;
+
+    final effectiveBaseIncome = identical(baseIncome, _sentinel)
+        ? (identical(monthlyIncome, _sentinel)
+              ? this.baseIncome
+              : resolvedMonthlyIncome?.baseIncome)
+        : baseIncome as Money?;
+
+    final effectiveOverrides =
+        incomeOverrides ??
+        (identical(monthlyIncome, _sentinel)
+            ? this.incomeOverrides
+            : _mergeOverrides(const {}, resolvedMonthlyIncome));
 
     return AnalyticsState(
       totalMonthly: totalMonthly ?? this.totalMonthly,
@@ -166,7 +240,8 @@ final class AnalyticsState {
       selectedCategoryId: effectiveSelectedCategory,
       selectedMonthIndex: selectedMonthIndex ?? this.selectedMonthIndex,
       cashflowProjection: cashflowProjection ?? this.cashflowProjection,
-      activeBudget: effectiveBudget,
+      baseIncome: effectiveBaseIncome,
+      incomeOverrides: effectiveOverrides,
     );
   }
 }

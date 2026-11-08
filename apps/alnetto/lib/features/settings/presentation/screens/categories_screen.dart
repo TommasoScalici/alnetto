@@ -28,6 +28,48 @@ class CategoriesScreen extends ConsumerWidget {
     );
   }
 
+  Future<void> _togglePillar(BuildContext context, WidgetRef ref, Category category) async {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+
+    try {
+      await ref.read(settingsControllerProvider.notifier).toggleCategoryHidden(category);
+    } on AppFailureException catch (e) {
+      if (context.mounted) {
+        if (e.failure is CategoryCannotBeHiddenFailure) {
+          final count = (e.failure as CategoryCannotBeHiddenFailure).activeExpenseCount ?? 1;
+          await showDialog<void>(
+            context: context,
+            builder: (ctx) => AlertDialog(
+              shape: const RoundedRectangleBorder(borderRadius: AppRadii.brLg),
+              icon: Icon(
+                Icons.warning_amber_rounded,
+                color: theme.colorScheme.error,
+                size: AppSpacing.iconXl,
+              ),
+              title: Text(l10n.categoriesPillarCannotBeHiddenTitle),
+              content: Text(l10n.categoriesPillarCannotBeHiddenMessage(count)),
+              actions: [
+                FilledButton(
+                  onPressed: () => Navigator.of(ctx).pop(),
+                  child: Text(l10n.commonClose),
+                ),
+              ],
+            ),
+          );
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(context.localizeFailure(e.failure)),
+              behavior: SnackBarBehavior.floating,
+              backgroundColor: theme.colorScheme.error,
+            ),
+          );
+        }
+      }
+    }
+  }
+
   Future<void> _confirmDelete(BuildContext context, WidgetRef ref, Category category) async {
     final l10n = context.l10n;
     final theme = Theme.of(context);
@@ -128,7 +170,10 @@ class CategoriesScreen extends ConsumerWidget {
               ),
               const SizedBox(height: AppSpacing.xs),
               for (final category in systemCategories) ...[
-                SystemCategoryTile(category: category),
+                SystemCategoryTile(
+                  category: category,
+                  onToggleVisibility: (_) => _togglePillar(context, ref, category),
+                ),
                 const SizedBox(height: AppSpacing.xs),
               ],
               const SizedBox(height: AppSpacing.md),

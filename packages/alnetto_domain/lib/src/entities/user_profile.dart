@@ -1,4 +1,6 @@
+import 'package:alnetto_domain/src/budget/dashboard_display_mode.dart';
 import 'package:alnetto_domain/src/ids/user_profile_id.dart';
+import 'package:alnetto_domain/src/money/money.dart';
 import 'package:meta/meta.dart';
 
 /// Subscription tier for an AlNetto user account.
@@ -41,9 +43,11 @@ final class UserProfile {
     this.reminderDaysBefore = 1,
     this.reminderHour = 9,
     this.reminderMinute = 0,
+    this.dashboardDisplayMode = DashboardDisplayMode.accrual,
     this.email,
     this.displayName,
     this.photoUrl,
+    this.baseMonthlyIncome,
     this.lastSyncedAt,
   });
 
@@ -56,6 +60,8 @@ final class UserProfile {
     int reminderDaysBefore = 1,
     int reminderHour = 9,
     int reminderMinute = 0,
+    DashboardDisplayMode dashboardDisplayMode = DashboardDisplayMode.accrual,
+    Money? baseMonthlyIncome,
   }) {
     return UserProfile(
       id: id,
@@ -67,6 +73,8 @@ final class UserProfile {
       reminderDaysBefore: reminderDaysBefore,
       reminderHour: reminderHour,
       reminderMinute: reminderMinute,
+      dashboardDisplayMode: dashboardDisplayMode,
+      baseMonthlyIncome: baseMonthlyIncome,
       createdAt: now,
       updatedAt: now,
     );
@@ -108,6 +116,12 @@ final class UserProfile {
   /// Minute of the hour (0..59) when the notification should be triggered.
   final int reminderMinute;
 
+  /// Preferred calculation and display perspective for the dashboard.
+  final DashboardDisplayMode dashboardDisplayMode;
+
+  /// Default baseline monthly salary / income configured for this profile.
+  final Money? baseMonthlyIncome;
+
   /// Monotonic timestamp of the last successful cloud synchronization.
   final DateTime? lastSyncedAt;
 
@@ -134,6 +148,9 @@ final class UserProfile {
     int? reminderDaysBefore,
     int? reminderHour,
     int? reminderMinute,
+    DashboardDisplayMode? dashboardDisplayMode,
+    Money? baseMonthlyIncome,
+    bool clearBaseMonthlyIncome = false,
     DateTime? lastSyncedAt,
     bool clearLastSyncedAt = false,
     DateTime? createdAt,
@@ -152,6 +169,10 @@ final class UserProfile {
       reminderDaysBefore: reminderDaysBefore ?? this.reminderDaysBefore,
       reminderHour: reminderHour ?? this.reminderHour,
       reminderMinute: reminderMinute ?? this.reminderMinute,
+      dashboardDisplayMode: dashboardDisplayMode ?? this.dashboardDisplayMode,
+      baseMonthlyIncome: clearBaseMonthlyIncome
+          ? null
+          : (baseMonthlyIncome ?? this.baseMonthlyIncome),
       lastSyncedAt: clearLastSyncedAt ? null : (lastSyncedAt ?? this.lastSyncedAt),
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -174,6 +195,8 @@ final class UserProfile {
           reminderDaysBefore == other.reminderDaysBefore &&
           reminderHour == other.reminderHour &&
           reminderMinute == other.reminderMinute &&
+          dashboardDisplayMode == other.dashboardDisplayMode &&
+          baseMonthlyIncome == other.baseMonthlyIncome &&
           lastSyncedAt == other.lastSyncedAt &&
           createdAt == other.createdAt &&
           updatedAt == other.updatedAt;
@@ -192,6 +215,8 @@ final class UserProfile {
     reminderDaysBefore,
     reminderHour,
     reminderMinute,
+    dashboardDisplayMode,
+    baseMonthlyIncome,
     lastSyncedAt,
     createdAt,
     updatedAt,
@@ -199,5 +224,5 @@ final class UserProfile {
 
   @override
   String toString() =>
-      'UserProfile(id: $id, email: $email, isGuest: $isGuest, tier: $tier, cloudSync: $cloudSyncEnabled, notifications: $notificationsEnabled)';
+      'UserProfile(id: $id, email: $email, isGuest: $isGuest, tier: $tier, mode: $dashboardDisplayMode, baseIncome: $baseMonthlyIncome, cloudSync: $cloudSyncEnabled, notifications: $notificationsEnabled)';
 }

@@ -208,6 +208,30 @@ void main() {
       expect(semanticsFinder, findsOneWidget);
     });
 
+    testWidgets('renders variable amount badge when expense is variable', (tester) async {
+      final expense = kFixtureExpenseElectricityVariable;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: Scaffold(
+            body: AnExpenseTile(
+              expense: expense,
+              subtitleText: 'Utenze • Bolletta bimestrale',
+              variableAmountLabel: 'Importo variabile',
+              lastBilledLabel: 'Ultima: 94,50 €',
+              periodSuffix: '/ bimestre',
+              categoryIconKey: 'bolt',
+              categoryColorKey: 'amber',
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('Bolletta Luce'), findsOneWidget);
+      expect(find.text('Ultima: 94,50 €'), findsOneWidget);
+    });
+
     testWidgets('supports 200% text scale without overflow', (tester) async {
       tester.view.physicalSize = const Size(800, 1200);
       tester.view.devicePixelRatio = 1;

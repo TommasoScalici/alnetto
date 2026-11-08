@@ -9,17 +9,16 @@ void main() {
     final fixedNow = DateTime(2026, 10, 15, 10);
     final l10n = lookupAppLocalizations(const Locale('it'));
 
-    test('creates snapshot under budget with active budget and next expense', () {
-      final budget = Budget(
-        id: const BudgetId.fromTrusted('b1'),
-        monthlyLimit: const Money.fromCents(200000), // 2.000,00 €
-        effectiveFrom: DateTime(2026, 10),
+    test('creates snapshot under budget with active income and next expense', () {
+      const income = MonthlyIncome(
+        yearMonth: YearMonth.fromTrusted(2026, 10),
+        baseIncome: Money.fromCents(200000), // 2.000,00 €
       );
 
       const totalMonthlyExpenses = Money.fromCents(76000); // 760,00 €
-      final budgetStatus = BudgetStatus.calculate(
+      final safeStatus = SafeToSpendStatus.calculate(
         totalExpenses: totalMonthlyExpenses,
-        budgetLimit: budget.monthlyLimit,
+        effectiveIncome: income.effectiveIncome,
       );
 
       final nextExpense = Expense(
@@ -37,8 +36,8 @@ void main() {
         locale: 'it',
         l10n: l10n,
         now: fixedNow,
-        activeBudget: budget,
-        budgetStatus: budgetStatus,
+        monthlyIncome: income,
+        safeToSpendStatus: safeStatus,
         nextExpense: nextExpense,
       );
 
@@ -47,7 +46,7 @@ void main() {
       expect(snapshot.spentRatio, closeTo(0.38, 0.01));
       expect(snapshot.spentPercentage, 38);
       expect(snapshot.budgetStatus, 'under_budget');
-      expect(snapshot.budgetStatusLabel, 'Sotto controllo');
+      expect(snapshot.budgetStatusLabel, 'Nel limite');
       expect(snapshot.hasNextUpcomingExpense, isTrue);
       expect(snapshot.nextExpenseTitle, 'Netflix');
       expect(snapshot.nextExpenseDueDateFormatted, 'Domani');
@@ -65,16 +64,15 @@ void main() {
     });
 
     test('creates snapshot near limit (>= 85%)', () {
-      final budget = Budget(
-        id: const BudgetId.fromTrusted('b1'),
-        monthlyLimit: const Money.fromCents(100000),
-        effectiveFrom: DateTime(2026, 10),
+      const income = MonthlyIncome(
+        yearMonth: YearMonth.fromTrusted(2026, 10),
+        baseIncome: Money.fromCents(100000),
       );
 
       const totalMonthlyExpenses = Money.fromCents(90000); // 90%
-      final budgetStatus = BudgetStatus.calculate(
+      final safeStatus = SafeToSpendStatus.calculate(
         totalExpenses: totalMonthlyExpenses,
-        budgetLimit: budget.monthlyLimit,
+        effectiveIncome: income.effectiveIncome,
       );
 
       final snapshot = HomeWidgetSnapshot.fromDomain(
@@ -83,8 +81,8 @@ void main() {
         locale: 'it',
         l10n: l10n,
         now: fixedNow,
-        activeBudget: budget,
-        budgetStatus: budgetStatus,
+        monthlyIncome: income,
+        safeToSpendStatus: safeStatus,
       );
 
       expect(snapshot.budgetStatus, 'near_limit');
@@ -96,16 +94,15 @@ void main() {
     });
 
     test('creates snapshot over budget (> 100%)', () {
-      final budget = Budget(
-        id: const BudgetId.fromTrusted('b1'),
-        monthlyLimit: const Money.fromCents(100000),
-        effectiveFrom: DateTime(2026, 10),
+      const income = MonthlyIncome(
+        yearMonth: YearMonth.fromTrusted(2026, 10),
+        baseIncome: Money.fromCents(100000),
       );
 
       const totalMonthlyExpenses = Money.fromCents(125000); // 125%
-      final budgetStatus = BudgetStatus.calculate(
+      final safeStatus = SafeToSpendStatus.calculate(
         totalExpenses: totalMonthlyExpenses,
-        budgetLimit: budget.monthlyLimit,
+        effectiveIncome: income.effectiveIncome,
       );
 
       final snapshot = HomeWidgetSnapshot.fromDomain(
@@ -114,12 +111,12 @@ void main() {
         locale: 'it',
         l10n: l10n,
         now: fixedNow,
-        activeBudget: budget,
-        budgetStatus: budgetStatus,
+        monthlyIncome: income,
+        safeToSpendStatus: safeStatus,
       );
 
       expect(snapshot.budgetStatus, 'over_budget');
-      expect(snapshot.budgetStatusLabel, 'Budget superato');
+      expect(snapshot.budgetStatusLabel, 'In disavanzo');
       expect(snapshot.spentPercentage, 125);
       expect(snapshot.spentRatio, 1.0); // clamped to 1.0
     });
@@ -140,7 +137,7 @@ void main() {
       expect(snapshot.spentRatio, 0.0);
       expect(snapshot.spentPercentage, 0);
       expect(snapshot.budgetStatus, 'no_budget');
-      expect(snapshot.budgetStatusLabel, 'Nessun budget');
+      expect(snapshot.budgetStatusLabel, 'Nessuna entrata');
 
       final data = snapshot.toWidgetData();
       expect(data['has_budget'], isFalse);

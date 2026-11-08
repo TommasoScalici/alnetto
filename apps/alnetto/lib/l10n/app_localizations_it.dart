@@ -154,6 +154,24 @@ class AppLocalizationsIt extends AppLocalizations {
   String get categoriesDeleteDialogTitle => 'Eliminare la categoria?';
 
   @override
+  String get categoriesHiddenBadge => 'Disattivato';
+
+  @override
+  String categoriesPillarCannotBeHiddenMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Questo pilastro non può essere disattivato perché è collegato a $count spese attive. Modifica o elimina le spese prima di disattivare il pilastro.',
+      one: 'Questo pilastro non può essere disattivato perché è collegato a 1 spesa attiva. Modifica la spesa o attendi il suo termine prima di disattivare il pilastro.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get categoriesPillarCannotBeHiddenTitle => 'Pilastro in uso';
+
+  @override
   String get categoriesScreenAddAction => 'Nuova categoria';
 
   @override
@@ -186,6 +204,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get categoriesSystemImmutableTooltip =>
       'Categoria di sistema predefinita (non modificabile)';
+
+  @override
+  String get categoriesToggleVisibilityTooltip =>
+      'Attiva o disattiva la visibilità di questo pilastro';
 
   @override
   String get categoryEditorCancelAction => 'Annulla';
@@ -275,43 +297,34 @@ class AppLocalizationsIt extends AppLocalizations {
   String get commonClose => 'Chiudi';
 
   @override
+  String get contractChangeFixTypoSubtitle =>
+      'Rettifica retroattivamente un refuso o un errore di digitazione.';
+
+  @override
+  String get contractChangeFixTypoTitle => 'Correggi un errore';
+
+  @override
+  String get contractChangeNewRateSubtitle =>
+      'Conserva lo storico passato intatto al centesimo. La nuova tariffa decorre dal 1° del mese corrente.';
+
+  @override
+  String get contractChangeNewRateTitle => 'Nuova tariffa da oggi (Consigliato)';
+
+  @override
+  String get contractChangeSheetSubtitle =>
+      'Hai modificato le condizioni finanziarie di una spesa con scadenze pregresse consolidate.';
+
+  @override
+  String get contractChangeSheetTitle => 'Modifica condizioni contrattuali';
+
+  @override
   String get dashboardAddFirstExpenseAction => 'Aggiungi prima spesa';
 
   @override
-  String get dashboardBudgetGaugeTitle => 'Budget mensile';
+  String get dashboardBaseSalaryLabel => 'Stipendio base';
 
   @override
-  String get dashboardBudgetProgressLabel => 'Impegnato';
-
-  @override
-  String dashboardBudgetStatusControlled(int percentage) {
-    return 'Sotto controllo ($percentage%)';
-  }
-
-  @override
-  String dashboardBudgetStatusNear(String remaining) {
-    return 'Attenzione: vicino al limite ($remaining rimanenti)';
-  }
-
-  @override
-  String dashboardBudgetStatusNearLimit(int percentage) {
-    return 'Limite vicino ($percentage%)';
-  }
-
-  @override
-  String dashboardBudgetStatusOver(String excess) {
-    return 'Sforato di $excess';
-  }
-
-  @override
-  String dashboardBudgetStatusOverBudget(int percentage) {
-    return 'Budget sforato (+$percentage%)';
-  }
-
-  @override
-  String dashboardBudgetStatusUnder(String remaining) {
-    return 'Nei limiti ($remaining rimanenti)';
-  }
+  String get dashboardCashFlowExpensesLabel => 'Uscite del mese';
 
   @override
   String get dashboardContinuousExpense => 'Spesa continuativa';
@@ -342,6 +355,9 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get dashboardDisplayModeA11yLabel => 'Modalità di calcolo dashboard';
+
+  @override
   String dashboardDueDateFormatted(String date) {
     return 'Addebito il $date';
   }
@@ -351,6 +367,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get dashboardDueDateTomorrow => 'Domani';
+
+  @override
+  String get dashboardEditIncomeAction => 'Modifica entrata';
 
   @override
   String get dashboardEmptyExpensesDescription =>
@@ -367,6 +386,12 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get dashboardFilterTooltip => 'Filtra per categoria (in arrivo)';
+
+  @override
+  String get dashboardFixedExpensesLabel => 'Costi fissi';
+
+  @override
+  String get dashboardIncomeOverrideBadge => 'Override';
 
   @override
   String get dashboardInsightAddFirst => 'Aggiungi la tua prima spesa per monitorare le scadenze.';
@@ -402,6 +427,18 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get dashboardModeAccrual => 'Spalmato (Media)';
+
+  @override
+  String get dashboardModeAccrualDescription => 'Media mensile normalizzata';
+
+  @override
+  String get dashboardModeCashFlow => 'Cassa Mese';
+
+  @override
+  String get dashboardModeCashFlowDescription => 'Esborso effettivo del mese';
+
+  @override
   String get dashboardMonthCapsuleCurrent => 'Torna al mese corrente';
 
   @override
@@ -409,6 +446,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get dashboardMonthCapsulePrev => 'Mese precedente';
+
+  @override
+  String get dashboardMonthlyIncomeLabel => 'Entrata Mese';
 
   @override
   String get dashboardMonthlyTotalLabel => 'Totale uscite fisse mensili';
@@ -422,19 +462,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dashboardNetMarginLabel => 'Margine netto';
 
   @override
-  String dashboardNetMarginOverBudget(String amount) {
-    return '$amount oltre il budget';
-  }
-
-  @override
   String get dashboardNewExpenseFab => 'Nuova spesa';
 
   @override
-  String get dashboardNoBudgetDescription =>
-      'Imposta una soglia mensile per tenere sotto controllo le tue uscite ricorrenti al netto.';
+  String get dashboardNoIncomeDescription =>
+      'Imposta il tuo stipendio netto mensile per scoprire quanto ti resta Al Netto dopo le spese fisse.';
 
   @override
-  String get dashboardNoBudgetTitle => 'Nessun budget impostato';
+  String get dashboardNoIncomeTitle => 'Nessun dato sulle entrate';
 
   @override
   String dashboardPendingToDebit(String amount) {
@@ -459,29 +494,25 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dashboardRemainingThisMonthLabel => 'Ancora da addebitare';
 
   @override
+  String get dashboardSafeToSpendSubtitle => 'Capienza di spesa libera';
+
+  @override
+  String get dashboardSafeToSpendTitle => 'Al Netto per te';
+
+  @override
   String get dashboardScheduledFixedExpensesTitle => 'Uscite fisse programmate';
 
   @override
-  String get dashboardSetBudgetAction => 'Imposta budget';
+  String get dashboardSetIncomeAction => 'Imposta stipendio';
 
   @override
-  String get dashboardSetBudgetAmountLabel => 'Importo budget mensile';
+  String get dashboardStatusComfortable => 'Nel limite';
 
   @override
-  String get dashboardSetBudgetCancelAction => 'Annulla';
+  String get dashboardStatusConstrained => 'Margine ridotto';
 
   @override
-  String get dashboardSetBudgetDialogDescription =>
-      'Definisci la soglia massima mensile desiderata per le tue spese ricorrenti.';
-
-  @override
-  String get dashboardSetBudgetDialogTitle => 'Imposta budget mensile';
-
-  @override
-  String get dashboardSetBudgetInvalidAmount => 'Inserisci un importo valido maggiore di zero.';
-
-  @override
-  String get dashboardSetBudgetSaveAction => 'Salva budget';
+  String get dashboardStatusDeficit => 'Disavanzo';
 
   @override
   String dashboardUpcomingCount(int count) {
@@ -520,7 +551,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get dataExportJsonSubtitle =>
-      'Fedeltà 100% di categorie, budget e spese per ripristino o trasferimento';
+      'Fedeltà 100% di categorie, profilo, entrate e spese per ripristino o trasferimento';
 
   @override
   String get dataExportJsonTitle => 'Backup completo AlNetto (.json)';
@@ -642,6 +673,16 @@ class AppLocalizationsIt extends AppLocalizations {
   String get expenseDetailDeleteConfirmTitle => 'Eliminare spesa?';
 
   @override
+  String get expenseDetailDeletePermanentConfirm => 'Elimina definitivamente';
+
+  @override
+  String get expenseDetailDeleteWarningMessage =>
+      'Attenzione: eliminare questa spesa cancellerà per sempre tutti i dati e i grafici dei mesi passati. Se hai solo disdetto il servizio, usa invece \'Termina contratto\'.';
+
+  @override
+  String get expenseDetailDeleteWarningTitle => 'Eliminazione definitiva';
+
+  @override
   String get expenseDetailDeletedToast => 'Spesa eliminata';
 
   @override
@@ -680,6 +721,25 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get expenseDetailPauseAction => 'Metti in pausa';
+
+  @override
+  String get expenseDetailPauseConfirm => 'Conferma pausa';
+
+  @override
+  String get expenseDetailPauseDateLabel => 'Data di riattivazione (opzionale)';
+
+  @override
+  String get expenseDetailPauseIndefinite => 'A tempo indeterminato';
+
+  @override
+  String get expenseDetailPauseScheduled => 'Fino a una data specifica';
+
+  @override
+  String get expenseDetailPauseSheetSubtitle =>
+      'Sospende i pagamenti futuri senza cancellare la memoria dei mesi in cui la spesa era attiva ed è stata pagata.';
+
+  @override
+  String get expenseDetailPauseSheetTitle => 'Metti in pausa spesa';
 
   @override
   String get expenseDetailPausedBanner =>
@@ -728,16 +788,51 @@ class AppLocalizationsIt extends AppLocalizations {
   String get expenseDetailSingleChargeLabel => 'Singolo addebito';
 
   @override
+  String get expenseDetailTerminateAction => 'Termina contratto';
+
+  @override
+  String get expenseDetailTerminateConfirm => 'Termina contratto';
+
+  @override
+  String get expenseDetailTerminateDialogMessage =>
+      'La spesa verrà archiviata: non sarà più conteggiata nelle uscite correnti o future, ma lo storico dei mesi passati rimarrà perfettamente conservato.';
+
+  @override
+  String get expenseDetailTerminateDialogTitle => 'Vuoi terminare questo contratto?';
+
+  @override
+  String get expenseDetailTerminatedToast => 'Contratto terminato e archiviato';
+
+  @override
   String get expenseDetailTitle => 'Dettaglio spesa';
 
   @override
   String get expenseDetailTotalContractAmountLabel => 'Totale impegno contrattuale';
 
   @override
+  String get expenseDetailUpdateBillAction => 'Aggiorna ultima bolletta';
+
+  @override
   String get expenseDetailValidityPeriodLabel => 'Periodo di validità contrattuale';
 
   @override
+  String get expenseDetailVariableBillSubtitle =>
+      'La disponibilità Al Netto adotta la stima media, mentre il flusso di cassa contabilizza la bolletta effettiva.';
+
+  @override
+  String get expenseDetailVariableBillTitle => 'Spesa a importo variabile';
+
+  @override
+  String get expenseDetailVariableLastBillLabel => 'Ultima bolletta registrata';
+
+  @override
+  String get expenseDetailVariableNoBillLabel => 'Nessuna bolletta registrata per questo periodo';
+
+  @override
   String get expenseFormAddSecondaryTagAction => 'Nuovo tag';
+
+  @override
+  String get expenseFormAmountEstimateLabel => 'Stima media di riferimento';
 
   @override
   String get expenseFormAmountHint => '0,00 €';
@@ -753,7 +848,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get expenseFormContinuousInfoBanner =>
-      'Nessun termine finale. L\'importo verrà conteggiato mensilmente nel budget fino a eventuale disattivazione manuale.';
+      'Nessun termine finale. L\'importo verrà conteggiato mensilmente nelle spese fisse fino a eventuale disattivazione manuale.';
 
   @override
   String get expenseFormContinuousYearlyCostLabel => 'Costo stimato annuo';
@@ -916,6 +1011,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get expenseFormUpdatedToast => 'Spesa aggiornata con successo';
 
   @override
+  String get expenseFormVariableAmountHint =>
+      'L\'importo inserito è la stima media mensile. Potrai aggiornare le bollette effettive per tracciare il cashflow reale.';
+
+  @override
+  String get expenseFormVariableAmountLabel => 'Spesa o utenza a importo variabile';
+
+  @override
   String expenseFormYearsPlural(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -925,6 +1027,17 @@ class AppLocalizationsIt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get expenseTileEndedBadge => 'Terminato';
+
+  @override
+  String expenseTileLastBilledBadge(String amount) {
+    return 'Ultima: $amount';
+  }
+
+  @override
+  String get expenseTileVariableBadge => 'Variabile';
 
   @override
   String expensesCountBadge(int count) {
@@ -1020,6 +1133,21 @@ class AppLocalizationsIt extends AppLocalizations {
   String get expensesSearchPlaceholder => 'Cerca per titolo o note...';
 
   @override
+  String get failureCategoryCannotBeHidden =>
+      'Impossibile disattivare la categoria: sono presenti spese attive collegate.';
+
+  @override
+  String failureCategoryCannotBeHiddenWithCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Impossibile disattivare la categoria: sono presenti $count spese attive collegate.',
+      one: 'Impossibile disattivare la categoria: è presente 1 spesa attiva collegata.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get failureCategoryInUse =>
       'Impossibile eliminare la categoria: è associata a una o più spese.';
 
@@ -1097,10 +1225,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get homeWidgetAddExpenseTooltip => 'Aggiungi spesa';
 
   @override
-  String get homeWidgetBudgetLabel => 'Budget mensile';
+  String get homeWidgetBudgetLabel => 'Entrata mensile';
 
   @override
-  String get homeWidgetEmptyBudget => 'Nessun budget impostato';
+  String get homeWidgetEmptyBudget => 'Nessuna entrata impostata';
 
   @override
   String get homeWidgetEmptyExpenses => 'Nessuna spesa attiva';
@@ -1118,13 +1246,48 @@ class AppLocalizationsIt extends AppLocalizations {
   String get homeWidgetStatusNearLimit => 'Vicino al limite';
 
   @override
-  String get homeWidgetStatusNoBudget => 'Nessun budget';
+  String get homeWidgetStatusNoBudget => 'Nessuna entrata';
 
   @override
-  String get homeWidgetStatusOverBudget => 'Budget superato';
+  String get homeWidgetStatusOverBudget => 'In disavanzo';
 
   @override
-  String get homeWidgetStatusUnderBudget => 'Sotto controllo';
+  String get homeWidgetStatusUnderBudget => 'Nel limite';
+
+  @override
+  String get incomeOverrideAmountHint => '0,00 €';
+
+  @override
+  String get incomeOverrideAmountLabel => 'Importo entrata mese';
+
+  @override
+  String incomeOverrideBaseInfo(String amount) {
+    return 'Stipendio base: $amount';
+  }
+
+  @override
+  String get incomeOverrideNoBaseInfo => 'Nessuno stipendio base configurato nelle impostazioni';
+
+  @override
+  String get incomeOverrideNotesHint => 'es. Tredicesima, premio di produzione';
+
+  @override
+  String get incomeOverrideNotesLabel => 'Note (facoltative)';
+
+  @override
+  String get incomeOverrideResetAction => 'Ripristina stipendio base';
+
+  @override
+  String get incomeOverrideSaveAction => 'Salva per questo mese';
+
+  @override
+  String get incomeOverrideSheetSubtitle =>
+      'Imposta un\'entrata eccezionale per questo mese (es. 13esima, premio, straordinari).';
+
+  @override
+  String incomeOverrideSheetTitle(String month) {
+    return 'Entrata di $month';
+  }
 
   @override
   String get navAnalytics => 'Analisi';
@@ -1211,14 +1374,14 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get profileResetLocalDataDialogMessage =>
-      'Verranno eliminate definitivamente tutte le spese registrate, i budget e le categorie personalizzate da questo dispositivo. Questa azione non può essere annullata.';
+      'Verranno eliminate definitivamente tutte le spese registrate, le entrate e le categorie personalizzate da questo dispositivo. Questa azione non può essere annullata.';
 
   @override
   String get profileResetLocalDataDialogTitle => 'Azzerare tutti i dati locali?';
 
   @override
   String get profileResetLocalDataSubtitle =>
-      'Cancella tutte le spese e i budget memorizzati sul dispositivo';
+      'Cancella tutte le spese e i dati finanziari memorizzati sul dispositivo';
 
   @override
   String get profileResetLocalDataSuccessSnackbar => 'Tutti i dati locali sono stati azzerati.';
@@ -1362,6 +1525,25 @@ class AppLocalizationsIt extends AppLocalizations {
   String get profileTopBarThemeTooltip => 'Cambia tema (Chiaro/Scuro)';
 
   @override
+  String get quickUpdateBillAmountLabel => 'Importo effettivo bolletta';
+
+  @override
+  String get quickUpdateBillDateLabel => 'Data di emissione o addebito';
+
+  @override
+  String get quickUpdateBillSaveAction => 'Salva bolletta';
+
+  @override
+  String get quickUpdateBillSavedToast => 'Bolletta registrata con successo';
+
+  @override
+  String get quickUpdateBillSubtitle =>
+      'Inserisci l\'importo effettivo della bolletta per aggiornare il flusso di cassa del mese corrispondente.';
+
+  @override
+  String get quickUpdateBillTitle => 'Registra bolletta ricevuta';
+
+  @override
   String get settingsAccountGoogleSyncTooltip =>
       'La sincronizzazione cloud sarà disponibile nei prossimi aggiornamenti.';
 
@@ -1383,28 +1565,18 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsAccountSignOutConfirmTitle => 'Conferma disconnessione';
 
   @override
-  String settingsBudgetConfigured(String amount) {
-    return 'Budget attivo: $amount/mese';
-  }
+  String get settingsBaseSalaryDialogMessage =>
+      'Inserisci il tuo stipendio mensile netto abituale per calcolare automaticamente la tua spesa libera.';
 
   @override
-  String get settingsBudgetEditAction => 'Modifica';
+  String get settingsBaseSalaryDialogTitle => 'Modifica Stipendio Base';
 
   @override
-  String get settingsBudgetNotConfigured => 'Nessun budget impostato';
+  String get settingsBaseSalarySubtitle =>
+      'Importo di riferimento per il calcolo di \'Al Netto per te\'';
 
   @override
-  String get settingsBudgetRemoveAction => 'Rimuovi';
-
-  @override
-  String get settingsBudgetRemoveConfirmAction => 'Rimuovi';
-
-  @override
-  String get settingsBudgetRemoveConfirmMessage =>
-      'Non avrai più una soglia mensile di riferimento nella dashboard.';
-
-  @override
-  String get settingsBudgetRemoveConfirmTitle => 'Rimuovere il budget?';
+  String get settingsBaseSalaryTitle => 'Stipendio Base Mensile';
 
   @override
   String settingsCategoriesSubtitle(int count) {
@@ -1431,7 +1603,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsExportDialogTitle => 'Backup JSON esportato';
 
   @override
-  String get settingsExportSubtitle => 'Salva una copia offline di spese, budget e categorie';
+  String get settingsExportSubtitle => 'Salva una copia offline di spese, entrate e categorie';
 
   @override
   String get settingsExportSuccess => 'Backup esportato e copiato negli appunti!';
@@ -1487,6 +1659,52 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsImportTile => 'Ripristina da backup JSON';
 
   @override
+  String get settingsIncomeConfigureAction => 'Imposta stipendio';
+
+  @override
+  String settingsIncomeConfigured(String amount) {
+    return 'Stipendio base: $amount/mese';
+  }
+
+  @override
+  String get settingsIncomeEditAction => 'Modifica';
+
+  @override
+  String get settingsIncomeEditorAmountLabel => 'Stipendio netto mensile';
+
+  @override
+  String get settingsIncomeEditorCancelAction => 'Annulla';
+
+  @override
+  String get settingsIncomeEditorDialogDescription =>
+      'Definisci il tuo stipendio mensile netto per calcolare automaticamente il tuo margine Al Netto.';
+
+  @override
+  String get settingsIncomeEditorDialogTitle => 'Imposta stipendio base';
+
+  @override
+  String get settingsIncomeEditorInvalidAmount => 'Inserisci un importo valido maggiore di zero.';
+
+  @override
+  String get settingsIncomeEditorSaveAction => 'Salva';
+
+  @override
+  String get settingsIncomeNotConfigured => 'Nessuno stipendio impostato';
+
+  @override
+  String get settingsIncomeRemoveAction => 'Rimuovi';
+
+  @override
+  String get settingsIncomeRemoveConfirmAction => 'Rimuovi';
+
+  @override
+  String get settingsIncomeRemoveConfirmMessage =>
+      'Rimuovendo lo stipendio base, la disponibilità residua (Al Netto) non potrà più essere calcolata automaticamente.';
+
+  @override
+  String get settingsIncomeRemoveConfirmTitle => 'Rimuovere lo stipendio base?';
+
+  @override
   String get settingsNotificationsDays0 => 'Stesso giorno';
 
   @override
@@ -1525,9 +1743,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsSectionAccount => 'Account & Sessione';
 
   @override
-  String get settingsSectionBudget => 'Budget mensile';
-
-  @override
   String get settingsSectionCategories => 'Categorie';
 
   @override
@@ -1535,6 +1750,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsSectionGeneral => 'Aspetto';
+
+  @override
+  String get settingsSectionIncome => 'Stipendio base';
 
   @override
   String get settingsSectionNotifications => 'Notifiche & Promemoria';
@@ -1631,54 +1849,54 @@ class AppLocalizationsIt extends AppLocalizations {
   String get storeSlide5Tag => 'WIDGET SCHERMATA HOME';
 
   @override
-  String get welcomeFeature1Category => 'Notifiche Smart';
+  String get welcomeFeature1Category => 'CAPIENZA REALE';
 
   @override
   String get welcomeFeature1Description =>
-      'Notifiche tempestive prima di ogni addebito per evitare more o pagamenti dimenticati.';
+      'Sottrai i costi fissi dal tuo stipendio e calcola all\'istante la tua quota di spesa libera, senza sensi di colpa.';
 
   @override
-  String get welcomeFeature1Title => 'Avvisi Scadenze Puntuali';
+  String get welcomeFeature1Title => 'Al Netto per te';
 
   @override
-  String get welcomeFeature2Category => 'Panoramica Mensile';
+  String get welcomeFeature2Category => 'ZERO SCONTRINI';
 
   @override
   String get welcomeFeature2Description =>
-      'Vista analitica chiara su mutui, utenze, abbonamenti e scadenze periodiche.';
+      'Dimentica la registrazione di scontrini e caffè. Monitora solo ciò che incide davvero: abbonamenti, bollette e rate.';
 
   @override
-  String get welcomeFeature2Title => 'Monitoraggio Spese Ricorrenti';
+  String get welcomeFeature2Title => 'Addio Tracciamento Quotidiano';
 
   @override
-  String get welcomeFeature3Category => 'Budgeting';
+  String get welcomeFeature3Category => 'DOPPIA PROSPETTIVA';
 
   @override
   String get welcomeFeature3Description =>
-      'Tieni sotto controllo la percentuale di reddito allocata alle uscite fisse mensili.';
+      'Spalma le spese annuali per una pianificazione stabile, o verifica l\'esborso effettivo per proteggere il conto corrente.';
 
   @override
-  String get welcomeFeature3Title => 'Supporto Gestione Budget';
+  String get welcomeFeature3Title => 'Spalmato o Cassa del Mese';
 
   @override
-  String get welcomeFeature4Category => 'Privacy Totale';
+  String get welcomeFeature4Category => 'CICLO CONTRATTUALE';
 
   @override
   String get welcomeFeature4Description =>
-      'Facoltativa e protetta: mantieni i dati al sicuro tra i tuoi device solo se lo desideri.';
+      'Avvisi puntuali prima dei pagamenti, pause stagionali senza perdere la memoria passata e disdette pulite.';
 
   @override
-  String get welcomeFeature4Title => 'Sincronizzazione Cifrata';
+  String get welcomeFeature4Title => 'Rinnovi, Sospensioni e Disdette';
 
   @override
-  String get welcomeFeature5Category => 'Ottimizzazione AI';
+  String get welcomeFeature5Category => 'PRIVACY ASSOLUTA';
 
   @override
   String get welcomeFeature5Description =>
-      'Suggerimenti intelligenti per ottimizzare rate, pianificazione e abbonamenti attivi.';
+      'I tuoi dati finanziari restano al sicuro sul tuo dispositivo. Sincronizzazione cloud facoltativa e protetta.';
 
   @override
-  String get welcomeFeature5Title => 'Consigli AI Personalizzati';
+  String get welcomeFeature5Title => '100% Locale e Offline-First';
 
   @override
   String get welcomeGoogleSignInAction => 'Continua con Google';
@@ -1691,11 +1909,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'I tuoi dati restano sul tuo dispositivo. Sincronizzazione cloud facoltativa';
 
   @override
-  String get welcomeHeroSubtitle =>
-      'Tieni traccia di mutui, utenze e scadenze mensili in un unico spazio trasparente.';
+  String get welcomeHeroSubtitle => 'Zero scontrini. Proteggi i tuoi costi fissi, goditi il resto.';
 
   @override
-  String get welcomeHeroTitle => 'Spese Fisse & Rate';
+  String get welcomeHeroTitle => 'Al Netto per te';
 
   @override
   String get welcomeKeyFeaturesTitle => 'Funzionalità Chiave';

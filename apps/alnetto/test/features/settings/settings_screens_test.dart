@@ -1,9 +1,9 @@
 import 'package:alnetto/features/settings/presentation/screens/categories_screen.dart';
 import 'package:alnetto/features/settings/presentation/screens/settings_screen.dart';
-import 'package:alnetto/features/settings/presentation/widgets/budget_editor_dialog.dart';
 import 'package:alnetto/features/settings/presentation/widgets/category_editor_dialog.dart';
 import 'package:alnetto/features/settings/presentation/widgets/data_export_bottom_sheet.dart';
 import 'package:alnetto/features/settings/presentation/widgets/data_import_bottom_sheet.dart';
+import 'package:alnetto/features/settings/presentation/widgets/income_editor_dialog.dart';
 import 'package:alnetto_data/alnetto_data.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter/material.dart';
@@ -25,7 +25,7 @@ void main() {
       await store.close();
     });
 
-    testWidgets('renders theme options, budget section, and categories', (tester) async {
+    testWidgets('renders theme options, income section, and categories', (tester) async {
       await store.categories.saveCategory(kFixtureCategoryHousing);
 
       await tester.pumpAlNetto(store: store, clock: fakeClock, child: const SettingsScreen());
@@ -36,9 +36,9 @@ void main() {
       expect(find.text('Chiaro'), findsOneWidget);
       expect(find.text('Scuro'), findsOneWidget);
       expect(find.text('Sistema'), findsOneWidget);
-      expect(find.text('Budget mensile'), findsOneWidget);
-      expect(find.text('Nessun budget impostato'), findsOneWidget);
-      expect(find.text('Imposta budget'), findsOneWidget);
+      expect(find.text('Stipendio base'), findsOneWidget);
+      expect(find.text('Nessuno stipendio impostato'), findsOneWidget);
+      expect(find.text('Imposta stipendio'), findsOneWidget);
       expect(find.text('Categorie'), findsOneWidget);
       expect(find.text('Gestione categorie'), findsOneWidget);
       expect(find.text('1 categoria configurata'), findsOneWidget);
@@ -55,20 +55,20 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('opens BudgetEditorDialog and saves budget', (tester) async {
+    testWidgets('opens IncomeEditorDialog and saves base income', (tester) async {
       await tester.pumpAlNetto(store: store, clock: fakeClock, child: const SettingsScreen());
 
-      await tester.tap(find.text('Imposta budget'));
+      await tester.tap(find.text('Imposta stipendio'));
       await tester.pumpAndSettle();
 
-      expect(find.byType(BudgetEditorDialog), findsOneWidget);
+      expect(find.byType(IncomeEditorDialog), findsOneWidget);
       await tester.enterText(find.byType(TextField), '1500');
-      await tester.tap(find.text('Salva budget'));
+      await tester.tap(find.text('Salva'));
       await tester.pumpAndSettle();
 
-      final current = await store.budgets.getCurrentBudget();
+      final current = await store.incomes.getBaseIncome();
       expect(current, isNotNull);
-      expect(current!.monthlyLimit, equals(const Money.fromCents(150000)));
+      expect(current, equals(const Money.fromCents(150000)));
     });
 
     testWidgets('opens DataExportBottomSheet from data backup card', (tester) async {
@@ -225,7 +225,7 @@ void main() {
       expect(find.textContaining('Impossibile eliminare la categoria'), findsOneWidget);
     });
 
-    testWidgets('renders immutable system categories with description, badge and lock icon', (
+    testWidgets('renders system categories with description, badge and visibility switch', (
       tester,
     ) async {
       await store.categories.saveCategory(SystemCategories.subscriptions);
@@ -239,10 +239,69 @@ void main() {
       expect(find.text('Canoni'), findsOneWidget);
       expect(find.text('Affitti di immobili, locazioni e noleggi a lungo termine'), findsOneWidget);
       expect(find.text('Sistema'), findsNWidgets(2));
-      expect(find.byIcon(Icons.lock_outline_rounded), findsNWidgets(2));
+      expect(find.byType(Switch), findsNWidgets(2));
       expect(find.byIcon(Icons.edit_outlined), findsNothing);
       expect(find.byIcon(Icons.delete_outline_rounded), findsNothing);
     });
+
+    testWidgets('toggles system pillar visibility off and on when no active expenses exist', (
+      tester,
+    ) async {
+      await store.categories.saveCategory(SystemCategories.subscriptions);
+
+      await tester.pumpAlNetto(store: store, clock: fakeClock, child: const CategoriesScreen());
+
+      expect(find.text('Disattivato'), findsNothing);
+
+      // Tap switch to disable pillar
+      await tester.tap(find.byType(Switch));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Disattivato'), findsOneWidget);
+      final categories = await store.categories.getCategories();
+      expect(categories.first.isHidden, isTrue);
+
+      // Tap switch again to re-enable pillar
+      await tester.tap(find.byType(Switch));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Disattivato'), findsNothing);
+      final reenabled = await store.categories.getCategories();
+      expect(reenabled.first.isHidden, isFalse);
+    });
+
+    testWidgets(
+      'shows alert dialog when attempting to disable a system pillar with active expenses',
+      (tester) async {
+        await store.categories.saveCategory(SystemCategories.subscriptions);
+        await store.expenses.saveExpense(
+          Expense(
+            id: const ExpenseId.fromTrusted('exp-sub-1'),
+            title: 'Netflix',
+            amount: const Money.fromCents(1299),
+            recurrence: Monthly(1),
+            categoryIds: const [SystemCategories.subscriptionsId],
+            startDate: kFixtureReferenceDate,
+          ),
+        );
+
+        await tester.pumpAlNetto(store: store, clock: fakeClock, child: const CategoriesScreen());
+
+        // Attempt to disable pillar
+        await tester.tap(find.byType(Switch));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Pilastro in uso'), findsOneWidget);
+        expect(find.textContaining('1 spesa attiva'), findsOneWidget);
+
+        await tester.tap(find.widgetWithText(FilledButton, 'Chiudi'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Pilastro in uso'), findsNothing);
+        final categories = await store.categories.getCategories();
+        expect(categories.first.isHidden, isFalse);
+      },
+    );
 
     testWidgets('supports 200% text scale without overflow', (tester) async {
       tester.platformDispatcher.textScaleFactorTestValue = 2.0;

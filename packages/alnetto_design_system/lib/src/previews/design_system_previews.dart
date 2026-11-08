@@ -3,10 +3,10 @@ import 'package:alnetto_design_system/src/previews/preview_variant.dart';
 import 'package:alnetto_design_system/src/previews/preview_wrapper.dart';
 import 'package:alnetto_design_system/src/widgets/an_amount_text.dart';
 import 'package:alnetto_design_system/src/widgets/an_brand_logo.dart';
-import 'package:alnetto_design_system/src/widgets/an_budget_gauge.dart';
 import 'package:alnetto_design_system/src/widgets/an_empty_state.dart';
 import 'package:alnetto_design_system/src/widgets/an_expense_tile.dart';
 import 'package:alnetto_design_system/src/widgets/an_google_logo.dart';
+import 'package:alnetto_design_system/src/widgets/an_safe_to_spend_gauge.dart';
 import 'package:alnetto_design_system/src/widgets/an_section_header.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter/material.dart';
@@ -38,68 +38,69 @@ Widget previewAmountTextEmphasized(BuildContext context, PreviewVariant variant)
 }
 
 // ============================================================================
-// AN_BUDGET_GAUGE PREVIEWS
+// AN_SAFE_TO_SPEND_GAUGE PREVIEWS
 // ============================================================================
 
-/// Preview of [AnBudgetGauge] under safe budget status.
-@AlNettoPreview(name: 'AnBudgetGauge — Under Budget (Safe)', group: 'Budget')
+/// Preview of [AnSafeToSpendGauge] under safe comfortable margin status.
+@AlNettoPreview(name: 'AnSafeToSpendGauge — Comfortable Margin (Safe)', group: 'Safe to Spend')
 Widget previewBudgetGaugeSafe(BuildContext context, PreviewVariant variant) {
-  const status = UnderBudget(
+  const status = ComfortableMargin(
     totalExpenses: Money.fromCents(85000),
-    budgetLimit: Money.fromCents(200000),
-    remainingMargin: Money.fromCents(115000),
+    effectiveIncome: Money.fromCents(200000),
+    safeToSpend: Money.fromCents(115000),
+    committedRatio: 0.425,
   );
 
   return AlNettoPreviewWrapper(
     variant: variant,
-    child: const AnBudgetGauge(
+    child: const AnSafeToSpendGauge(
       status: status,
-      statusTitle: 'Budget Mensile',
-      statusSubtitle: 'Sotto controllo (43% del budget)',
-      progressLabel: 'Speso finora',
+      statusTitle: 'Al Netto per te',
+      statusSubtitle: 'Margine confortevole (43% del reddito)',
+      progressLabel: 'Spese fisse',
       progressValueText: '850,00 € / 2.000,00 €',
     ),
   );
 }
 
-/// Preview of [AnBudgetGauge] near critical limit.
-@AlNettoPreview(name: 'AnBudgetGauge — Near Limit (Warning)', group: 'Budget')
+/// Preview of [AnSafeToSpendGauge] near critical limit.
+@AlNettoPreview(name: 'AnSafeToSpendGauge — Constrained Margin (Warning)', group: 'Safe to Spend')
 Widget previewBudgetGaugeWarning(BuildContext context, PreviewVariant variant) {
-  const status = NearLimit(
+  const status = ConstrainedMargin(
     totalExpenses: Money.fromCents(180000),
-    budgetLimit: Money.fromCents(200000),
-    remainingMargin: Money.fromCents(20000),
+    effectiveIncome: Money.fromCents(200000),
+    safeToSpend: Money.fromCents(20000),
     committedRatio: 0.90,
   );
 
   return AlNettoPreviewWrapper(
     variant: variant,
-    child: const AnBudgetGauge(
+    child: const AnSafeToSpendGauge(
       status: status,
-      statusTitle: 'Budget Mensile',
-      statusSubtitle: 'Attenzione: soglia critica (90% del budget)',
-      progressLabel: 'Speso finora',
+      statusTitle: 'Al Netto per te',
+      statusSubtitle: 'Attenzione: soglia critica (90% del reddito)',
+      progressLabel: 'Spese fisse',
       progressValueText: '1.800,00 € / 2.000,00 €',
     ),
   );
 }
 
-/// Preview of [AnBudgetGauge] over budget ceiling.
-@AlNettoPreview(name: 'AnBudgetGauge — Over Budget (Over)', group: 'Budget')
+/// Preview of [AnSafeToSpendGauge] over budget ceiling (deficit).
+@AlNettoPreview(name: 'AnSafeToSpendGauge — Deficit (Over)', group: 'Safe to Spend')
 Widget previewBudgetGaugeOver(BuildContext context, PreviewVariant variant) {
-  const status = OverBudget(
+  const status = Deficit(
     totalExpenses: Money.fromCents(225000),
-    budgetLimit: Money.fromCents(200000),
-    excess: Money.fromCents(25000),
+    effectiveIncome: Money.fromCents(200000),
+    deficit: Money.fromCents(25000),
   );
 
   return AlNettoPreviewWrapper(
     variant: variant,
-    child: const AnBudgetGauge(
+    child: const AnSafeToSpendGauge(
       status: status,
-      statusTitle: 'Budget Mensile',
-      statusSubtitle: 'Budget superato (+250,00 €)',
-      progressLabel: 'Speso finora',
+      statusTitle: 'Al Netto per te',
+      statusSubtitle: 'Disavanzo (+250,00 €)',
+      progressLabel: 'Spese fisse',
       progressValueText: '2.250,00 € / 2.000,00 €',
     ),
   );
@@ -155,6 +156,24 @@ Widget previewExpenseTileLoan(BuildContext context, PreviewVariant variant) {
       installmentTrailingText: '25%',
       installmentProgress: 0.25,
       categoryIconKey: 'directions_car',
+      categoryColorKey: 'amber',
+      onTap: () {},
+    ),
+  );
+}
+
+/// Preview of [AnExpenseTile] for variable utility bill.
+@AlNettoPreview(name: 'AnExpenseTile — Variable Utility Bill', group: 'Expenses')
+Widget previewExpenseTileVariable(BuildContext context, PreviewVariant variant) {
+  return AlNettoPreviewWrapper(
+    variant: variant,
+    child: AnExpenseTile(
+      expense: kFixtureExpenseElectricityVariable,
+      subtitleText: 'Utenze • Bolletta bimestrale',
+      variableAmountLabel: 'Importo variabile',
+      lastBilledLabel: 'Ultima: 112,50 €',
+      periodSuffix: '/ bimestre',
+      categoryIconKey: 'bolt',
       categoryColorKey: 'amber',
       onTap: () {},
     ),

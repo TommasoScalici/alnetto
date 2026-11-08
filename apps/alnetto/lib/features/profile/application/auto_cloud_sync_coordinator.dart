@@ -80,8 +80,8 @@ class AutoCloudSyncCoordinator extends _$AutoCloudSyncCoordinator {
       }
     });
 
-    // 3. Listen to budget changes
-    ref.listen(currentBudgetProvider, (previous, next) {
+    // 3. Listen to base income changes
+    ref.listen(currentBaseIncomeProvider, (previous, next) {
       if (previous != null && previous.hasValue && next.hasValue && previous.value != next.value) {
         _scheduleDebouncedSync();
       }

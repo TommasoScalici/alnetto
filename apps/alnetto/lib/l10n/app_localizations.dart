@@ -297,6 +297,24 @@ abstract class AppLocalizations {
   /// **'Eliminare la categoria?'**
   String get categoriesDeleteDialogTitle;
 
+  /// Badge che indica che un pilastro di sistema è stato disattivato dall'utente
+  ///
+  /// In it, this message translates to:
+  /// **'Disattivato'**
+  String get categoriesHiddenBadge;
+
+  /// Messaggio di dialogo mostrato quando l'utente tenta di disattivare un pilastro con spese attive collegate
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{Questo pilastro non può essere disattivato perché è collegato a 1 spesa attiva. Modifica la spesa o attendi il suo termine prima di disattivare il pilastro.} other{Questo pilastro non può essere disattivato perché è collegato a {count} spese attive. Modifica o elimina le spese prima di disattivare il pilastro.}}'**
+  String categoriesPillarCannotBeHiddenMessage(int count);
+
+  /// Titolo del dialogo informativo quando un pilastro non può essere disattivato
+  ///
+  /// In it, this message translates to:
+  /// **'Pilastro in uso'**
+  String get categoriesPillarCannotBeHiddenTitle;
+
   /// Pulsante di azione per aggiungere una nuova categoria
   ///
   /// In it, this message translates to:
@@ -356,6 +374,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Categoria di sistema predefinita (non modificabile)'**
   String get categoriesSystemImmutableTooltip;
+
+  /// Tooltip per il toggle di attivazione/disattivazione visibilità del pilastro di sistema
+  ///
+  /// In it, this message translates to:
+  /// **'Attiva o disattiva la visibilità di questo pilastro'**
+  String get categoriesToggleVisibilityTooltip;
 
   /// Pulsante per annullare l'editor della categoria
   ///
@@ -525,59 +549,59 @@ abstract class AppLocalizations {
   /// **'Chiudi'**
   String get commonClose;
 
+  /// Sottotitolo opzione correzione refuso nel foglio di modifica contrattuale
+  ///
+  /// In it, this message translates to:
+  /// **'Rettifica retroattivamente un refuso o un errore di digitazione.'**
+  String get contractChangeFixTypoSubtitle;
+
+  /// Titolo opzione correzione refuso nel foglio di modifica contrattuale
+  ///
+  /// In it, this message translates to:
+  /// **'Correggi un errore'**
+  String get contractChangeFixTypoTitle;
+
+  /// Sottotitolo opzione nuova tariffa da oggi nel foglio di modifica contrattuale
+  ///
+  /// In it, this message translates to:
+  /// **'Conserva lo storico passato intatto al centesimo. La nuova tariffa decorre dal 1° del mese corrente.'**
+  String get contractChangeNewRateSubtitle;
+
+  /// Titolo opzione nuova tariffa da oggi nel foglio di modifica contrattuale
+  ///
+  /// In it, this message translates to:
+  /// **'Nuova tariffa da oggi (Consigliato)'**
+  String get contractChangeNewRateTitle;
+
+  /// Sottotitolo del foglio di disambiguazione modifica contrattuale
+  ///
+  /// In it, this message translates to:
+  /// **'Hai modificato le condizioni finanziarie di una spesa con scadenze pregresse consolidate.'**
+  String get contractChangeSheetSubtitle;
+
+  /// Titolo del foglio di disambiguazione modifica contrattuale
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica condizioni contrattuali'**
+  String get contractChangeSheetTitle;
+
   /// Pulsante per creare la prima spesa dallo stato vuoto
   ///
   /// In it, this message translates to:
   /// **'Aggiungi prima spesa'**
   String get dashboardAddFirstExpenseAction;
 
-  /// Titolo primario visualizzato all'interno del widget AnBudgetGauge
+  /// Etichetta per lo stipendio base mensile configurato nelle impostazioni
   ///
   /// In it, this message translates to:
-  /// **'Budget mensile'**
-  String get dashboardBudgetGaugeTitle;
+  /// **'Stipendio base'**
+  String get dashboardBaseSalaryLabel;
 
-  /// Etichetta che precede il rapporto speso/budget nella barra di avanzamento
+  /// Etichetta per il totale delle uscite di cassa programmate nel mese nella card riassuntiva
   ///
   /// In it, this message translates to:
-  /// **'Impegnato'**
-  String get dashboardBudgetProgressLabel;
-
-  /// Stato budget sotto controllo con percentuale spesa
-  ///
-  /// In it, this message translates to:
-  /// **'Sotto controllo ({percentage}%)'**
-  String dashboardBudgetStatusControlled(int percentage);
-
-  /// Sottotitolo per budget nello stato NearLimit (oltre 85%)
-  ///
-  /// In it, this message translates to:
-  /// **'Attenzione: vicino al limite ({remaining} rimanenti)'**
-  String dashboardBudgetStatusNear(String remaining);
-
-  /// Stato budget vicino alla soglia di guardia con percentuale spesa
-  ///
-  /// In it, this message translates to:
-  /// **'Limite vicino ({percentage}%)'**
-  String dashboardBudgetStatusNearLimit(int percentage);
-
-  /// Sottotitolo per budget nello stato OverBudget con eccedenza
-  ///
-  /// In it, this message translates to:
-  /// **'Sforato di {excess}'**
-  String dashboardBudgetStatusOver(String excess);
-
-  /// Stato budget sforato con percentuale di eccedenza
-  ///
-  /// In it, this message translates to:
-  /// **'Budget sforato (+{percentage}%)'**
-  String dashboardBudgetStatusOverBudget(int percentage);
-
-  /// Sottotitolo per budget nello stato UnderBudget con margine rimanente
-  ///
-  /// In it, this message translates to:
-  /// **'Nei limiti ({remaining} rimanenti)'**
-  String dashboardBudgetStatusUnder(String remaining);
+  /// **'Uscite del mese'**
+  String get dashboardCashFlowExpensesLabel;
 
   /// Etichetta nella card di spesa per indicare una ricorrenza senza scadenza
   ///
@@ -627,6 +651,12 @@ abstract class AppLocalizations {
   /// **'{debited} di {total} ({percentage}%)'**
   String dashboardDebitsCompletionValue(String debited, String total, int percentage);
 
+  /// Etichetta di accessibilità per il selettore della modalità di calcolo nella dashboard
+  ///
+  /// In it, this message translates to:
+  /// **'Modalità di calcolo dashboard'**
+  String get dashboardDisplayModeA11yLabel;
+
   /// Data del prossimo addebito per una spesa ricorrente
   ///
   /// In it, this message translates to:
@@ -644,6 +674,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Domani'**
   String get dashboardDueDateTomorrow;
+
+  /// Azione per modificare o sovrascrivere l'entrata del mese
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica entrata'**
+  String get dashboardEditIncomeAction;
 
   /// Descrizione dello stato vuoto delle spese con invito all'inserimento
   ///
@@ -674,6 +710,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Filtra per categoria (in arrivo)'**
   String get dashboardFilterTooltip;
+
+  /// Etichetta del subtotale costi fissi ricorrenti mensili
+  ///
+  /// In it, this message translates to:
+  /// **'Costi fissi'**
+  String get dashboardFixedExpensesLabel;
+
+  /// Badge che indica che l'entrata del mese corrente è stata sovrascritta rispetto allo stipendio base
+  ///
+  /// In it, this message translates to:
+  /// **'Override'**
+  String get dashboardIncomeOverrideBadge;
 
   /// Sottotitolo del banner informativo quando non vi sono spese memorizzate
   ///
@@ -729,6 +777,30 @@ abstract class AppLocalizations {
   /// **'Rata {completed} di {total}'**
   String dashboardInstallmentProgress(int completed, int total);
 
+  /// Etichetta per la modalità di calcolo spalmato (media mensile normalizzata) nel selettore della dashboard
+  ///
+  /// In it, this message translates to:
+  /// **'Spalmato (Media)'**
+  String get dashboardModeAccrual;
+
+  /// Descrizione contestuale per la modalità spalmato
+  ///
+  /// In it, this message translates to:
+  /// **'Media mensile normalizzata'**
+  String get dashboardModeAccrualDescription;
+
+  /// Etichetta per la modalità di calcolo cassa mese (esborso effettivo nel mese solare) nel selettore della dashboard
+  ///
+  /// In it, this message translates to:
+  /// **'Cassa Mese'**
+  String get dashboardModeCashFlow;
+
+  /// Descrizione contestuale per la modalità cassa mese
+  ///
+  /// In it, this message translates to:
+  /// **'Esborso effettivo del mese'**
+  String get dashboardModeCashFlowDescription;
+
   /// Etichetta di accessibilità per tornare al mese odierno
   ///
   /// In it, this message translates to:
@@ -746,6 +818,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Mese precedente'**
   String get dashboardMonthCapsulePrev;
+
+  /// Etichetta della card o KPI per le entrate mensili
+  ///
+  /// In it, this message translates to:
+  /// **'Entrata Mese'**
+  String get dashboardMonthlyIncomeLabel;
 
   /// Etichetta per il totale mensile normalizzato delle uscite fisse nella card di riepilogo
   ///
@@ -765,29 +843,23 @@ abstract class AppLocalizations {
   /// **'Margine netto'**
   String get dashboardNetMarginLabel;
 
-  /// Valore del margine in caso di superamento del budget
-  ///
-  /// In it, this message translates to:
-  /// **'{amount} oltre il budget'**
-  String dashboardNetMarginOverBudget(String amount);
-
   /// Etichetta del Floating Action Button per creare una nuova spesa
   ///
   /// In it, this message translates to:
   /// **'Nuova spesa'**
   String get dashboardNewExpenseFab;
 
-  /// Descrizione del banner che invita l'utente a impostare un budget
+  /// Descrizione del banner che invita l'utente a impostare lo stipendio mensile
   ///
   /// In it, this message translates to:
-  /// **'Imposta una soglia mensile per tenere sotto controllo le tue uscite ricorrenti al netto.'**
-  String get dashboardNoBudgetDescription;
+  /// **'Imposta il tuo stipendio netto mensile per scoprire quanto ti resta Al Netto dopo le spese fisse.'**
+  String get dashboardNoIncomeDescription;
 
-  /// Titolo del banner promozionale che invita a configurare un budget mensile
+  /// Titolo del banner promozionale che invita a configurare un'entrata mensile
   ///
   /// In it, this message translates to:
-  /// **'Nessun budget impostato'**
-  String get dashboardNoBudgetTitle;
+  /// **'Nessun dato sulle entrate'**
+  String get dashboardNoIncomeTitle;
 
   /// Valore delle uscite ancora pendenti di addebito nel mese
   ///
@@ -825,53 +897,47 @@ abstract class AppLocalizations {
   /// **'Ancora da addebitare'**
   String get dashboardRemainingThisMonthLabel;
 
+  /// Sottotitolo descrittivo per la metrica Safe to Spend
+  ///
+  /// In it, this message translates to:
+  /// **'Capienza di spesa libera'**
+  String get dashboardSafeToSpendSubtitle;
+
+  /// Titolo principale dell'indicatore Safe to Spend nella dashboard
+  ///
+  /// In it, this message translates to:
+  /// **'Al Netto per te'**
+  String get dashboardSafeToSpendTitle;
+
   /// Titolo primario dell'hero card di riepilogo delle spese ricorrenti della dashboard
   ///
   /// In it, this message translates to:
   /// **'Uscite fisse programmate'**
   String get dashboardScheduledFixedExpensesTitle;
 
-  /// Pulsante di azione per aprire la finestra di impostazione del budget
+  /// Azione che invita l'utente a configurare lo stipendio per abilitare il calcolo Safe to Spend
   ///
   /// In it, this message translates to:
-  /// **'Imposta budget'**
-  String get dashboardSetBudgetAction;
+  /// **'Imposta stipendio'**
+  String get dashboardSetIncomeAction;
 
-  /// Etichetta del campo di testo per l'importo del budget
+  /// Stato positivo: margine di spesa libera ampio e uscite ricorrenti ampiamente entro le entrate
   ///
   /// In it, this message translates to:
-  /// **'Importo budget mensile'**
-  String get dashboardSetBudgetAmountLabel;
+  /// **'Nel limite'**
+  String get dashboardStatusComfortable;
 
-  /// Pulsante per chiudere il dialogo del budget senza salvare
+  /// Stato di attenzione: uscite ricorrenti vicine al limite delle entrate
   ///
   /// In it, this message translates to:
-  /// **'Annulla'**
-  String get dashboardSetBudgetCancelAction;
+  /// **'Margine ridotto'**
+  String get dashboardStatusConstrained;
 
-  /// Descrizione guida all'interno del dialogo di impostazione del budget
+  /// Stato critico: uscite ricorrenti superiori alle entrate mensili
   ///
   /// In it, this message translates to:
-  /// **'Definisci la soglia massima mensile desiderata per le tue spese ricorrenti.'**
-  String get dashboardSetBudgetDialogDescription;
-
-  /// Titolo del dialogo modale per impostare il limite del budget
-  ///
-  /// In it, this message translates to:
-  /// **'Imposta budget mensile'**
-  String get dashboardSetBudgetDialogTitle;
-
-  /// Messaggio di validazione quando l'importo inserito non è valido o minore o uguale a zero
-  ///
-  /// In it, this message translates to:
-  /// **'Inserisci un importo valido maggiore di zero.'**
-  String get dashboardSetBudgetInvalidAmount;
-
-  /// Pulsante di conferma per salvare il budget impostato
-  ///
-  /// In it, this message translates to:
-  /// **'Salva budget'**
-  String get dashboardSetBudgetSaveAction;
+  /// **'Disavanzo'**
+  String get dashboardStatusDeficit;
 
   /// Badge contatore del numero di spese ricorrenti in scadenza
   ///
@@ -924,7 +990,7 @@ abstract class AppLocalizations {
   /// Sottotitolo per l'opzione di backup completo in formato JSON
   ///
   /// In it, this message translates to:
-  /// **'Fedeltà 100% di categorie, budget e spese per ripristino o trasferimento'**
+  /// **'Fedeltà 100% di categorie, profilo, entrate e spese per ripristino o trasferimento'**
   String get dataExportJsonSubtitle;
 
   /// Titolo per l'opzione di backup completo in formato JSON
@@ -1101,6 +1167,24 @@ abstract class AppLocalizations {
   /// **'Eliminare spesa?'**
   String get expenseDetailDeleteConfirmTitle;
 
+  /// Etichetta del pulsante per confermare l'eliminazione definitiva e distruttiva di una spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Elimina definitivamente'**
+  String get expenseDetailDeletePermanentConfirm;
+
+  /// Messaggio di avviso di pericolo nel dialogo di eliminazione definitiva
+  ///
+  /// In it, this message translates to:
+  /// **'Attenzione: eliminare questa spesa cancellerà per sempre tutti i dati e i grafici dei mesi passati. Se hai solo disdetto il servizio, usa invece \'Termina contratto\'.'**
+  String get expenseDetailDeleteWarningMessage;
+
+  /// Titolo del dialogo di avviso per eliminazione definitiva
+  ///
+  /// In it, this message translates to:
+  /// **'Eliminazione definitiva'**
+  String get expenseDetailDeleteWarningTitle;
+
   /// Messaggio di conferma visualizzato via SnackBar dopo l'eliminazione della spesa
   ///
   /// In it, this message translates to:
@@ -1179,6 +1263,42 @@ abstract class AppLocalizations {
   /// **'Metti in pausa'**
   String get expenseDetailPauseAction;
 
+  /// Pulsante di conferma per mettere in pausa una spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Conferma pausa'**
+  String get expenseDetailPauseConfirm;
+
+  /// Etichetta per selezionare la data di riattivazione programmata
+  ///
+  /// In it, this message translates to:
+  /// **'Data di riattivazione (opzionale)'**
+  String get expenseDetailPauseDateLabel;
+
+  /// Opzione per mettere in pausa a tempo indeterminato
+  ///
+  /// In it, this message translates to:
+  /// **'A tempo indeterminato'**
+  String get expenseDetailPauseIndefinite;
+
+  /// Opzione per mettere in pausa fino a una data programmata
+  ///
+  /// In it, this message translates to:
+  /// **'Fino a una data specifica'**
+  String get expenseDetailPauseScheduled;
+
+  /// Sottotitolo del foglio modale per mettere in pausa una spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Sospende i pagamenti futuri senza cancellare la memoria dei mesi in cui la spesa era attiva ed è stata pagata.'**
+  String get expenseDetailPauseSheetSubtitle;
+
+  /// Titolo del foglio modale per mettere in pausa una spesa
+  ///
+  /// In it, this message translates to:
+  /// **'Metti in pausa spesa'**
+  String get expenseDetailPauseSheetTitle;
+
   /// Banner informativo visualizzato quando la spesa è in pausa
   ///
   /// In it, this message translates to:
@@ -1251,6 +1371,36 @@ abstract class AppLocalizations {
   /// **'Singolo addebito'**
   String get expenseDetailSingleChargeLabel;
 
+  /// Azione per disdire o terminare un contratto preservando lo storico
+  ///
+  /// In it, this message translates to:
+  /// **'Termina contratto'**
+  String get expenseDetailTerminateAction;
+
+  /// Pulsante di conferma per terminare e archiviare un contratto
+  ///
+  /// In it, this message translates to:
+  /// **'Termina contratto'**
+  String get expenseDetailTerminateConfirm;
+
+  /// Messaggio esplicativo nel dialogo di disdetta e archiviazione del contratto
+  ///
+  /// In it, this message translates to:
+  /// **'La spesa verrà archiviata: non sarà più conteggiata nelle uscite correnti o future, ma lo storico dei mesi passati rimarrà perfettamente conservato.'**
+  String get expenseDetailTerminateDialogMessage;
+
+  /// Titolo del dialogo di disdetta e archiviazione del contratto
+  ///
+  /// In it, this message translates to:
+  /// **'Vuoi terminare questo contratto?'**
+  String get expenseDetailTerminateDialogTitle;
+
+  /// Messaggio toast mostrato al termine del contratto
+  ///
+  /// In it, this message translates to:
+  /// **'Contratto terminato e archiviato'**
+  String get expenseDetailTerminatedToast;
+
   /// Titolo dell'app bar nella schermata di dettaglio spesa
   ///
   /// In it, this message translates to:
@@ -1263,17 +1413,53 @@ abstract class AppLocalizations {
   /// **'Totale impegno contrattuale'**
   String get expenseDetailTotalContractAmountLabel;
 
+  /// Pulsante per registrare l'ultima bolletta ricevuta per una spesa a importo variabile
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiorna ultima bolletta'**
+  String get expenseDetailUpdateBillAction;
+
   /// Etichetta per l'intervallo temporale tra data inizio e data fine della spesa
   ///
   /// In it, this message translates to:
   /// **'Periodo di validità contrattuale'**
   String get expenseDetailValidityPeriodLabel;
 
+  /// Spiegazione della differenza tra stima di budget e bolletta effettiva nella scheda di dettaglio
+  ///
+  /// In it, this message translates to:
+  /// **'La disponibilità Al Netto adotta la stima media, mentre il flusso di cassa contabilizza la bolletta effettiva.'**
+  String get expenseDetailVariableBillSubtitle;
+
+  /// Titolo della sezione dedicata alla gestione delle bollette a importo flottante
+  ///
+  /// In it, this message translates to:
+  /// **'Spesa a importo variabile'**
+  String get expenseDetailVariableBillTitle;
+
+  /// Etichetta per l'importo e la data dell'ultima bolletta registrata
+  ///
+  /// In it, this message translates to:
+  /// **'Ultima bolletta registrata'**
+  String get expenseDetailVariableLastBillLabel;
+
+  /// Testo mostrato quando non è ancora stata registrata alcuna bolletta recente per la spesa variabile
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna bolletta registrata per questo periodo'**
+  String get expenseDetailVariableNoBillLabel;
+
   /// Pulsante per creare al volo un nuovo tag o categoria secondaria nel form spesa
   ///
   /// In it, this message translates to:
   /// **'Nuovo tag'**
   String get expenseFormAddSecondaryTagAction;
+
+  /// Etichetta del campo importo quando la spesa o utenza è contrassegnata come variabile
+  ///
+  /// In it, this message translates to:
+  /// **'Stima media di riferimento'**
+  String get expenseFormAmountEstimateLabel;
 
   /// Testo di esempio nel campo di input importo della spesa
   ///
@@ -1302,7 +1488,7 @@ abstract class AppLocalizations {
   /// Testo esplicativo per spese ad andamento continuativo senza scadenza finale
   ///
   /// In it, this message translates to:
-  /// **'Nessun termine finale. L\'importo verrà conteggiato mensilmente nel budget fino a eventuale disattivazione manuale.'**
+  /// **'Nessun termine finale. L\'importo verrà conteggiato mensilmente nelle spese fisse fino a eventuale disattivazione manuale.'**
   String get expenseFormContinuousInfoBanner;
 
   /// Etichetta per il costo annuale stimato di una spesa continuativa
@@ -1605,11 +1791,41 @@ abstract class AppLocalizations {
   /// **'Spesa aggiornata con successo'**
   String get expenseFormUpdatedToast;
 
+  /// Testo informativo sotto l'opzione spesa o utenza variabile nel form di inserimento
+  ///
+  /// In it, this message translates to:
+  /// **'L\'importo inserito è la stima media mensile. Potrai aggiornare le bollette effettive per tracciare il cashflow reale.'**
+  String get expenseFormVariableAmountHint;
+
+  /// Etichetta dell'opzione switch per indicare se una spesa o bolletta ha importi variabili
+  ///
+  /// In it, this message translates to:
+  /// **'Spesa o utenza a importo variabile'**
+  String get expenseFormVariableAmountLabel;
+
   /// Numero di anni in formato plurale ICU
   ///
   /// In it, this message translates to:
   /// **'{count, plural, =1{1 anno} other{{count} anni}}'**
   String expenseFormYearsPlural(int count);
+
+  /// Badge mostrato nei tile per contratti terminati o scaduti
+  ///
+  /// In it, this message translates to:
+  /// **'Terminato'**
+  String get expenseTileEndedBadge;
+
+  /// Badge informativo nella card spesa che mostra l'importo dell'ultima bolletta registrata
+  ///
+  /// In it, this message translates to:
+  /// **'Ultima: {amount}'**
+  String expenseTileLastBilledBadge(String amount);
+
+  /// Badge informativo che evidenzia una spesa o utenza a importo variabile nella lista spese
+  ///
+  /// In it, this message translates to:
+  /// **'Variabile'**
+  String get expenseTileVariableBadge;
 
   /// Badge conteggio spese filtrate con supporto plurale ICU
   ///
@@ -1767,6 +1983,18 @@ abstract class AppLocalizations {
   /// **'Cerca per titolo o note...'**
   String get expensesSearchPlaceholder;
 
+  /// Messaggio di errore mostrato quando si tenta di disattivare una categoria con spese attive
+  ///
+  /// In it, this message translates to:
+  /// **'Impossibile disattivare la categoria: sono presenti spese attive collegate.'**
+  String get failureCategoryCannotBeHidden;
+
+  /// Messaggio di errore mostrato quando si tenta di disattivare una categoria con spese attive con conteggio
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{Impossibile disattivare la categoria: è presente 1 spesa attiva collegata.} other{Impossibile disattivare la categoria: sono presenti {count} spese attive collegate.}}'**
+  String failureCategoryCannotBeHiddenWithCount(int count);
+
   /// Messaggio di errore mostrato quando si tenta di eliminare una categoria ancora in uso
   ///
   /// In it, this message translates to:
@@ -1866,13 +2094,13 @@ abstract class AppLocalizations {
   /// Etichetta del budget mensile visualizzata nel widget della schermata Home
   ///
   /// In it, this message translates to:
-  /// **'Budget mensile'**
+  /// **'Entrata mensile'**
   String get homeWidgetBudgetLabel;
 
   /// Messaggio visualizzato nel widget della schermata Home quando non è ancora stato configurato un budget
   ///
   /// In it, this message translates to:
-  /// **'Nessun budget impostato'**
+  /// **'Nessuna entrata impostata'**
   String get homeWidgetEmptyBudget;
 
   /// Messaggio visualizzato nel widget della schermata Home quando non sono presenti spese ricorrenti
@@ -1908,20 +2136,80 @@ abstract class AppLocalizations {
   /// Etichetta di stato quando il budget non è impostato nel widget della schermata Home
   ///
   /// In it, this message translates to:
-  /// **'Nessun budget'**
+  /// **'Nessuna entrata'**
   String get homeWidgetStatusNoBudget;
 
   /// Etichetta di stato quando le spese eccedono il budget mensile nel widget della schermata Home
   ///
   /// In it, this message translates to:
-  /// **'Budget superato'**
+  /// **'In disavanzo'**
   String get homeWidgetStatusOverBudget;
 
   /// Etichetta di stato quando le spese rientrano nel budget nel widget della schermata Home
   ///
   /// In it, this message translates to:
-  /// **'Sotto controllo'**
+  /// **'Nel limite'**
   String get homeWidgetStatusUnderBudget;
+
+  /// Testo segnaposto per il campo importo dell'override mensile
+  ///
+  /// In it, this message translates to:
+  /// **'0,00 €'**
+  String get incomeOverrideAmountHint;
+
+  /// Etichetta del campo importo per l'override dell'entrata del mese
+  ///
+  /// In it, this message translates to:
+  /// **'Importo entrata mese'**
+  String get incomeOverrideAmountLabel;
+
+  /// Informazione sullo stipendio base configurato mostrata nel bottom sheet
+  ///
+  /// In it, this message translates to:
+  /// **'Stipendio base: {amount}'**
+  String incomeOverrideBaseInfo(String amount);
+
+  /// Avviso mostrato nel bottom sheet quando non è configurato uno stipendio base
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuno stipendio base configurato nelle impostazioni'**
+  String get incomeOverrideNoBaseInfo;
+
+  /// Testo segnaposto per le note dell'override entrata
+  ///
+  /// In it, this message translates to:
+  /// **'es. Tredicesima, premio di produzione'**
+  String get incomeOverrideNotesHint;
+
+  /// Etichetta per il campo note facoltative dell'override entrata
+  ///
+  /// In it, this message translates to:
+  /// **'Note (facoltative)'**
+  String get incomeOverrideNotesLabel;
+
+  /// Azione per rimuovere l'override del mese corrente e tornare allo stipendio base
+  ///
+  /// In it, this message translates to:
+  /// **'Ripristina stipendio base'**
+  String get incomeOverrideResetAction;
+
+  /// Pulsante di conferma per salvare l'override dell'entrata mensile
+  ///
+  /// In it, this message translates to:
+  /// **'Salva per questo mese'**
+  String get incomeOverrideSaveAction;
+
+  /// Sottotitolo descrittivo del bottom sheet di override entrata mensile
+  ///
+  /// In it, this message translates to:
+  /// **'Imposta un\'entrata eccezionale per questo mese (es. 13esima, premio, straordinari).'**
+  String get incomeOverrideSheetSubtitle;
+
+  /// Titolo del bottom sheet per sovrascrivere l'entrata del mese specificato
+  ///
+  /// In it, this message translates to:
+  /// **'Entrata di {month}'**
+  String incomeOverrideSheetTitle(String month);
 
   /// Etichetta della destinazione Analisi nella barra di navigazione
   ///
@@ -2070,7 +2358,7 @@ abstract class AppLocalizations {
   /// Messaggio informativo nel dialogo di conferma dell'azzeramento dati
   ///
   /// In it, this message translates to:
-  /// **'Verranno eliminate definitivamente tutte le spese registrate, i budget e le categorie personalizzate da questo dispositivo. Questa azione non può essere annullata.'**
+  /// **'Verranno eliminate definitivamente tutte le spese registrate, le entrate e le categorie personalizzate da questo dispositivo. Questa azione non può essere annullata.'**
   String get profileResetLocalDataDialogMessage;
 
   /// Titolo del dialogo di conferma per l'azzeramento dei dati locali
@@ -2082,7 +2370,7 @@ abstract class AppLocalizations {
   /// Sottotitolo descrittivo per l'azzeramento dei dati locali
   ///
   /// In it, this message translates to:
-  /// **'Cancella tutte le spese e i budget memorizzati sul dispositivo'**
+  /// **'Cancella tutte le spese e i dati finanziari memorizzati sul dispositivo'**
   String get profileResetLocalDataSubtitle;
 
   /// Notifica mostrata dopo l'azzeramento dei dati locali
@@ -2307,6 +2595,42 @@ abstract class AppLocalizations {
   /// **'Cambia tema (Chiaro/Scuro)'**
   String get profileTopBarThemeTooltip;
 
+  /// Etichetta del campo di input dell'importo effettivo nel foglio di registrazione bolletta
+  ///
+  /// In it, this message translates to:
+  /// **'Importo effettivo bolletta'**
+  String get quickUpdateBillAmountLabel;
+
+  /// Etichetta del selettore data nel foglio di registrazione rapida bolletta
+  ///
+  /// In it, this message translates to:
+  /// **'Data di emissione o addebito'**
+  String get quickUpdateBillDateLabel;
+
+  /// Pulsante di conferma nel foglio di aggiornamento rapido dell'ultima bolletta
+  ///
+  /// In it, this message translates to:
+  /// **'Salva bolletta'**
+  String get quickUpdateBillSaveAction;
+
+  /// Messaggio toast di conferma dopo la registrazione dell'ultima bolletta
+  ///
+  /// In it, this message translates to:
+  /// **'Bolletta registrata con successo'**
+  String get quickUpdateBillSavedToast;
+
+  /// Descrizione esplicativa nel foglio modale di aggiornamento bolletta
+  ///
+  /// In it, this message translates to:
+  /// **'Inserisci l\'importo effettivo della bolletta per aggiornare il flusso di cassa del mese corrispondente.'**
+  String get quickUpdateBillSubtitle;
+
+  /// Titolo del foglio modale per registrare una bolletta effettiva
+  ///
+  /// In it, this message translates to:
+  /// **'Registra bolletta ricevuta'**
+  String get quickUpdateBillTitle;
+
   /// Messaggio informativo sul pulsante di sincronizzazione Google in arrivo
   ///
   /// In it, this message translates to:
@@ -2343,47 +2667,29 @@ abstract class AppLocalizations {
   /// **'Conferma disconnessione'**
   String get settingsAccountSignOutConfirmTitle;
 
-  /// Stato del budget impostato nelle impostazioni
+  /// Descrizione esplicativa nel dialog di modifica dello stipendio base
   ///
   /// In it, this message translates to:
-  /// **'Budget attivo: {amount}/mese'**
-  String settingsBudgetConfigured(String amount);
+  /// **'Inserisci il tuo stipendio mensile netto abituale per calcolare automaticamente la tua spesa libera.'**
+  String get settingsBaseSalaryDialogMessage;
 
-  /// Etichetta del pulsante per modificare il budget nelle impostazioni
+  /// Titolo del dialog per modificare lo stipendio base mensile
   ///
   /// In it, this message translates to:
-  /// **'Modifica'**
-  String get settingsBudgetEditAction;
+  /// **'Modifica Stipendio Base'**
+  String get settingsBaseSalaryDialogTitle;
 
-  /// Stato nelle impostazioni quando nessun budget è configurato
+  /// Sottotitolo del riquadro delle impostazioni per lo stipendio base
   ///
   /// In it, this message translates to:
-  /// **'Nessun budget impostato'**
-  String get settingsBudgetNotConfigured;
+  /// **'Importo di riferimento per il calcolo di \'Al Netto per te\''**
+  String get settingsBaseSalarySubtitle;
 
-  /// Etichetta del pulsante per rimuovere il budget nelle impostazioni
+  /// Titolo della voce delle impostazioni per lo stipendio base mensile
   ///
   /// In it, this message translates to:
-  /// **'Rimuovi'**
-  String get settingsBudgetRemoveAction;
-
-  /// Pulsante di conferma rimozione del budget
-  ///
-  /// In it, this message translates to:
-  /// **'Rimuovi'**
-  String get settingsBudgetRemoveConfirmAction;
-
-  /// Messaggio di conferma prima di rimuovere il budget
-  ///
-  /// In it, this message translates to:
-  /// **'Non avrai più una soglia mensile di riferimento nella dashboard.'**
-  String get settingsBudgetRemoveConfirmMessage;
-
-  /// Titolo del dialogo di conferma rimozione del budget
-  ///
-  /// In it, this message translates to:
-  /// **'Rimuovere il budget?'**
-  String get settingsBudgetRemoveConfirmTitle;
+  /// **'Stipendio Base Mensile'**
+  String get settingsBaseSalaryTitle;
 
   /// Sottotitolo del riquadro categorie con conteggio plurale ICU
   ///
@@ -2418,7 +2724,7 @@ abstract class AppLocalizations {
   /// Sottotitolo della voce per esportare il backup
   ///
   /// In it, this message translates to:
-  /// **'Salva una copia offline di spese, budget e categorie'**
+  /// **'Salva una copia offline di spese, entrate e categorie'**
   String get settingsExportSubtitle;
 
   /// Messaggio di conferma avvenuta esportazione del backup
@@ -2493,6 +2799,90 @@ abstract class AppLocalizations {
   /// **'Ripristina da backup JSON'**
   String get settingsImportTile;
 
+  /// Etichetta del pulsante per configurare lo stipendio base nelle impostazioni
+  ///
+  /// In it, this message translates to:
+  /// **'Imposta stipendio'**
+  String get settingsIncomeConfigureAction;
+
+  /// Stato dello stipendio base impostato nelle impostazioni
+  ///
+  /// In it, this message translates to:
+  /// **'Stipendio base: {amount}/mese'**
+  String settingsIncomeConfigured(String amount);
+
+  /// Etichetta del pulsante per modificare lo stipendio base nelle impostazioni
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica'**
+  String get settingsIncomeEditAction;
+
+  /// Etichetta del campo di testo per l'importo dello stipendio base
+  ///
+  /// In it, this message translates to:
+  /// **'Stipendio netto mensile'**
+  String get settingsIncomeEditorAmountLabel;
+
+  /// Pulsante per chiudere il dialogo dello stipendio base senza salvare
+  ///
+  /// In it, this message translates to:
+  /// **'Annulla'**
+  String get settingsIncomeEditorCancelAction;
+
+  /// Descrizione guida all'interno del dialogo di impostazione dello stipendio base
+  ///
+  /// In it, this message translates to:
+  /// **'Definisci il tuo stipendio mensile netto per calcolare automaticamente il tuo margine Al Netto.'**
+  String get settingsIncomeEditorDialogDescription;
+
+  /// Titolo del dialogo modale per impostare lo stipendio base mensile
+  ///
+  /// In it, this message translates to:
+  /// **'Imposta stipendio base'**
+  String get settingsIncomeEditorDialogTitle;
+
+  /// Messaggio di validazione quando l'importo inserito non è valido o minore o uguale a zero
+  ///
+  /// In it, this message translates to:
+  /// **'Inserisci un importo valido maggiore di zero.'**
+  String get settingsIncomeEditorInvalidAmount;
+
+  /// Pulsante di conferma per salvare lo stipendio base impostato
+  ///
+  /// In it, this message translates to:
+  /// **'Salva'**
+  String get settingsIncomeEditorSaveAction;
+
+  /// Stato nelle impostazioni quando nessuno stipendio base è configurato
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuno stipendio impostato'**
+  String get settingsIncomeNotConfigured;
+
+  /// Etichetta del pulsante per rimuovere lo stipendio base nelle impostazioni
+  ///
+  /// In it, this message translates to:
+  /// **'Rimuovi'**
+  String get settingsIncomeRemoveAction;
+
+  /// Pulsante di conferma rimozione dello stipendio base
+  ///
+  /// In it, this message translates to:
+  /// **'Rimuovi'**
+  String get settingsIncomeRemoveConfirmAction;
+
+  /// Messaggio di conferma prima di rimuovere lo stipendio base
+  ///
+  /// In it, this message translates to:
+  /// **'Rimuovendo lo stipendio base, la disponibilità residua (Al Netto) non potrà più essere calcolata automaticamente.'**
+  String get settingsIncomeRemoveConfirmMessage;
+
+  /// Titolo del dialogo di conferma rimozione dello stipendio base
+  ///
+  /// In it, this message translates to:
+  /// **'Rimuovere lo stipendio base?'**
+  String get settingsIncomeRemoveConfirmTitle;
+
   /// Opzione per inviare la notifica il giorno stesso della scadenza
   ///
   /// In it, this message translates to:
@@ -2565,12 +2955,6 @@ abstract class AppLocalizations {
   /// **'Account & Sessione'**
   String get settingsSectionAccount;
 
-  /// Intestazione della sezione budget nelle impostazioni
-  ///
-  /// In it, this message translates to:
-  /// **'Budget mensile'**
-  String get settingsSectionBudget;
-
   /// Intestazione della sezione categorie nelle impostazioni
   ///
   /// In it, this message translates to:
@@ -2588,6 +2972,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Aspetto'**
   String get settingsSectionGeneral;
+
+  /// Intestazione della sezione stipendio base nelle impostazioni
+  ///
+  /// In it, this message translates to:
+  /// **'Stipendio base'**
+  String get settingsSectionIncome;
 
   /// Titolo della sezione delle notifiche nella schermata Impostazioni
   ///
@@ -2772,91 +3162,91 @@ abstract class AppLocalizations {
   /// Categoria della prima card del carosello di benvenuto
   ///
   /// In it, this message translates to:
-  /// **'Notifiche Smart'**
+  /// **'CAPIENZA REALE'**
   String get welcomeFeature1Category;
 
   /// Descrizione della prima card del carosello di benvenuto
   ///
   /// In it, this message translates to:
-  /// **'Notifiche tempestive prima di ogni addebito per evitare more o pagamenti dimenticati.'**
+  /// **'Sottrai i costi fissi dal tuo stipendio e calcola all\'istante la tua quota di spesa libera, senza sensi di colpa.'**
   String get welcomeFeature1Description;
 
   /// Titolo della prima card del carosello di benvenuto
   ///
   /// In it, this message translates to:
-  /// **'Avvisi Scadenze Puntuali'**
+  /// **'Al Netto per te'**
   String get welcomeFeature1Title;
 
   /// Categoria della seconda card del carosello di benvenuto
   ///
   /// In it, this message translates to:
-  /// **'Panoramica Mensile'**
+  /// **'ZERO SCONTRINI'**
   String get welcomeFeature2Category;
 
   /// Descrizione della seconda card del carosello di benvenuto
   ///
   /// In it, this message translates to:
-  /// **'Vista analitica chiara su mutui, utenze, abbonamenti e scadenze periodiche.'**
+  /// **'Dimentica la registrazione di scontrini e caffè. Monitora solo ciò che incide davvero: abbonamenti, bollette e rate.'**
   String get welcomeFeature2Description;
 
   /// Titolo della seconda card del carosello di benvenuto
   ///
   /// In it, this message translates to:
-  /// **'Monitoraggio Spese Ricorrenti'**
+  /// **'Addio Tracciamento Quotidiano'**
   String get welcomeFeature2Title;
 
   /// Categoria della terza card del carosello di benvenuto
   ///
   /// In it, this message translates to:
-  /// **'Budgeting'**
+  /// **'DOPPIA PROSPETTIVA'**
   String get welcomeFeature3Category;
 
   /// Descrizione della terza card del carosello di benvenuto
   ///
   /// In it, this message translates to:
-  /// **'Tieni sotto controllo la percentuale di reddito allocata alle uscite fisse mensili.'**
+  /// **'Spalma le spese annuali per una pianificazione stabile, o verifica l\'esborso effettivo per proteggere il conto corrente.'**
   String get welcomeFeature3Description;
 
   /// Titolo della terza card del carosello di benvenuto
   ///
   /// In it, this message translates to:
-  /// **'Supporto Gestione Budget'**
+  /// **'Spalmato o Cassa del Mese'**
   String get welcomeFeature3Title;
 
   /// Categoria della quarta card del carosello di benvenuto
   ///
   /// In it, this message translates to:
-  /// **'Privacy Totale'**
+  /// **'CICLO CONTRATTUALE'**
   String get welcomeFeature4Category;
 
   /// Descrizione della quarta card del carosello di benvenuto
   ///
   /// In it, this message translates to:
-  /// **'Facoltativa e protetta: mantieni i dati al sicuro tra i tuoi device solo se lo desideri.'**
+  /// **'Avvisi puntuali prima dei pagamenti, pause stagionali senza perdere la memoria passata e disdette pulite.'**
   String get welcomeFeature4Description;
 
   /// Titolo della quarta card del carosello di benvenuto
   ///
   /// In it, this message translates to:
-  /// **'Sincronizzazione Cifrata'**
+  /// **'Rinnovi, Sospensioni e Disdette'**
   String get welcomeFeature4Title;
 
   /// Categoria della quinta card del carosello di benvenuto
   ///
   /// In it, this message translates to:
-  /// **'Ottimizzazione AI'**
+  /// **'PRIVACY ASSOLUTA'**
   String get welcomeFeature5Category;
 
   /// Descrizione della quinta card del carosello di benvenuto
   ///
   /// In it, this message translates to:
-  /// **'Suggerimenti intelligenti per ottimizzare rate, pianificazione e abbonamenti attivi.'**
+  /// **'I tuoi dati finanziari restano al sicuro sul tuo dispositivo. Sincronizzazione cloud facoltativa e protetta.'**
   String get welcomeFeature5Description;
 
   /// Titolo della quinta card del carosello di benvenuto
   ///
   /// In it, this message translates to:
-  /// **'Consigli AI Personalizzati'**
+  /// **'100% Locale e Offline-First'**
   String get welcomeFeature5Title;
 
   /// Etichetta del pulsante di accesso tramite Google Identity SSO
@@ -2880,13 +3270,13 @@ abstract class AppLocalizations {
   /// Sottotitolo descrittivo nella schermata di benvenuto
   ///
   /// In it, this message translates to:
-  /// **'Tieni traccia di mutui, utenze e scadenze mensili in un unico spazio trasparente.'**
+  /// **'Zero scontrini. Proteggi i tuoi costi fissi, goditi il resto.'**
   String get welcomeHeroSubtitle;
 
   /// Titolo principale nella schermata di benvenuto
   ///
   /// In it, this message translates to:
-  /// **'Spese Fisse & Rate'**
+  /// **'Al Netto per te'**
   String get welcomeHeroTitle;
 
   /// Intestazione della sezione del carosello funzionalità nella schermata di benvenuto

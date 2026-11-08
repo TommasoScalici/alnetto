@@ -15,14 +15,16 @@ class AnalyticsController extends _$AnalyticsController {
   int _selectedMonthIndex = 0;
   List<Expense>? _latestExpenses;
   List<Category>? _latestCategories;
-  Budget? _latestBudget;
-  bool _budgetLoaded = false;
+  Money? _latestBaseIncome;
+  List<MonthlyIncomeOverride>? _latestOverrides;
+  bool _baseIncomeLoaded = false;
+  bool _overridesLoaded = false;
 
   @override
   Stream<AnalyticsState> build() {
     final expenseRepo = ref.watch(expenseRepositoryProvider);
     final categoryRepo = ref.watch(categoryRepositoryProvider);
-    final budgetRepo = ref.watch(budgetRepositoryProvider);
+    final incomeRepo = ref.watch(incomeRepositoryProvider);
     final clock = ref.watch(clockProvider);
 
     final streamController = StreamController<AnalyticsState>();
@@ -30,11 +32,13 @@ class AnalyticsController extends _$AnalyticsController {
     void emitIfReady() {
       if (_latestExpenses != null &&
           _latestCategories != null &&
-          _budgetLoaded &&
+          _baseIncomeLoaded &&
+          _overridesLoaded &&
           !streamController.isClosed) {
         final now = clock.now();
         final activeExpenses = _latestExpenses!.activeAt(now).toList(growable: false);
         final categoriesById = {for (final c in _latestCategories!) c.id: c};
+        final overridesMap = {for (final o in _latestOverrides!) o.yearMonth: o};
 
         final totalMonthly = activeExpenses.totalMonthlyEquivalent();
         final totalYearly = totalMonthly * 12;
@@ -88,7 +92,10 @@ class AnalyticsController extends _$AnalyticsController {
         tagShares.sort((a, b) => b.monthlyAmount.compareTo(a.monthlyAmount));
 
         // 3. Multi-month cashflow projection (12 months starting from now)
-        final currency = _latestBudget?.monthlyLimit.currency ?? Currency.eur;
+        final currency =
+            _latestBaseIncome?.currency ??
+            _latestOverrides?.firstOrNull?.amount.currency ??
+            Currency.eur;
         final cashflow = CashflowProjectionCalculator.projectMonths(
           expenses: _latestExpenses!,
           startMonth: now,
@@ -106,7 +113,8 @@ class AnalyticsController extends _$AnalyticsController {
             selectedCategoryId: _selectedCategoryId,
             selectedMonthIndex: _selectedMonthIndex,
             cashflowProjection: cashflow,
-            activeBudget: _latestBudget,
+            baseIncome: _latestBaseIncome,
+            incomeOverrides: overridesMap,
           ),
         );
       }
@@ -122,16 +130,23 @@ class AnalyticsController extends _$AnalyticsController {
       emitIfReady();
     }, onError: streamController.addError);
 
-    final subBudget = budgetRepo.watchCurrentBudget().listen((budget) {
-      _latestBudget = budget;
-      _budgetLoaded = true;
+    final subBaseIncome = incomeRepo.watchBaseIncome().listen((income) {
+      _latestBaseIncome = income;
+      _baseIncomeLoaded = true;
+      emitIfReady();
+    }, onError: streamController.addError);
+
+    final subOverrides = incomeRepo.watchOverrides().listen((overrides) {
+      _latestOverrides = overrides;
+      _overridesLoaded = true;
       emitIfReady();
     }, onError: streamController.addError);
 
     ref.onDispose(() {
       unawaited(subExpenses.cancel());
       unawaited(subCategories.cancel());
-      unawaited(subBudget.cancel());
+      unawaited(subBaseIncome.cancel());
+      unawaited(subOverrides.cancel());
       unawaited(streamController.close());
     });
 

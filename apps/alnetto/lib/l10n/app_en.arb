@@ -210,6 +210,24 @@
   "@categoriesDeleteDialogTitle": {
     "description": "Title of the category deletion dialog"
   },
+  "categoriesHiddenBadge": "Disabled",
+  "@categoriesHiddenBadge": {
+    "description": "Badge indicating that a system pillar category has been disabled by the user"
+  },
+  "categoriesPillarCannotBeHiddenMessage": "{count, plural, =1{This pillar cannot be disabled because 1 active expense is linked to it. Reassign or end the expense before disabling this pillar.} other{This pillar cannot be disabled because {count} active expenses are linked to it. Reassign or end the expenses before disabling this pillar.}}",
+  "@categoriesPillarCannotBeHiddenMessage": {
+    "description": "Dialog message shown when the user attempts to disable a system pillar with active linked expenses",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "categoriesPillarCannotBeHiddenTitle": "Pillar in Use",
+  "@categoriesPillarCannotBeHiddenTitle": {
+    "description": "Dialog title shown when a pillar cannot be disabled because active expenses are linked to it"
+  },
   "categoriesScreenAddAction": "New category",
   "@categoriesScreenAddAction": {
     "description": "Action button to add a new category"
@@ -249,6 +267,10 @@
   "categoriesSystemImmutableTooltip": "Predefined system category (read-only)",
   "@categoriesSystemImmutableTooltip": {
     "description": "Tooltip shown for system categories"
+  },
+  "categoriesToggleVisibilityTooltip": "Enable or disable visibility for this pillar",
+  "@categoriesToggleVisibilityTooltip": {
+    "description": "Tooltip for the switch toggling pillar category visibility"
   },
   "categoryEditorCancelAction": "Cancel",
   "@categoryEditorCancelAction": {
@@ -362,77 +384,41 @@
   "@commonClose": {
     "description": "Etichetta generica per chiudere un foglio modale o una vista"
   },
+  "contractChangeFixTypoSubtitle": "Retroactively corrects a typo or entry error.",
+  "@contractChangeFixTypoSubtitle": {
+    "description": "Subtitle for typo fix option in contract change sheet"
+  },
+  "contractChangeFixTypoTitle": "Fix an error",
+  "@contractChangeFixTypoTitle": {
+    "description": "Title for typo fix option in contract change sheet"
+  },
+  "contractChangeNewRateSubtitle": "Keeps past history intact to the cent. The new rate takes effect from the 1st of the current month.",
+  "@contractChangeNewRateSubtitle": {
+    "description": "Subtitle for new rate forward-looking option in contract change sheet"
+  },
+  "contractChangeNewRateTitle": "New rate from today (Recommended)",
+  "@contractChangeNewRateTitle": {
+    "description": "Title for new rate forward-looking option in contract change sheet"
+  },
+  "contractChangeSheetSubtitle": "You modified the financial terms of an expense with consolidated past deadlines.",
+  "@contractChangeSheetSubtitle": {
+    "description": "Subtitle for contract change intent disambiguation sheet"
+  },
+  "contractChangeSheetTitle": "Update contract terms",
+  "@contractChangeSheetTitle": {
+    "description": "Title for contract change intent disambiguation sheet"
+  },
   "dashboardAddFirstExpenseAction": "Add first expense",
   "@dashboardAddFirstExpenseAction": {
     "description": "Button to create the first expense from the empty state"
   },
-  "dashboardBudgetGaugeTitle": "Monthly budget",
-  "@dashboardBudgetGaugeTitle": {
-    "description": "Primary title displayed inside AnBudgetGauge"
+  "dashboardBaseSalaryLabel": "Base salary",
+  "@dashboardBaseSalaryLabel": {
+    "description": "Etichetta per lo stipendio base mensile configurato nelle impostazioni"
   },
-  "dashboardBudgetProgressLabel": "Committed",
-  "@dashboardBudgetProgressLabel": {
-    "description": "Label preceding spent/budget ratio in progress bar"
-  },
-  "dashboardBudgetStatusControlled": "On track ({percentage}%)",
-  "@dashboardBudgetStatusControlled": {
-    "description": "Budget on track status with percentage spent",
-    "placeholders": {
-      "percentage": {
-        "type": "int",
-        "example": "59"
-      }
-    }
-  },
-  "dashboardBudgetStatusNear": "Warning: near limit ({remaining} remaining)",
-  "@dashboardBudgetStatusNear": {
-    "description": "Subtitle for budget status in NearLimit state (over 85%)",
-    "placeholders": {
-      "remaining": {
-        "type": "String",
-        "example": "€45.00"
-      }
-    }
-  },
-  "dashboardBudgetStatusNearLimit": "Near limit ({percentage}%)",
-  "@dashboardBudgetStatusNearLimit": {
-    "description": "Budget near limit status with percentage spent",
-    "placeholders": {
-      "percentage": {
-        "type": "int",
-        "example": "88"
-      }
-    }
-  },
-  "dashboardBudgetStatusOver": "Over budget by {excess}",
-  "@dashboardBudgetStatusOver": {
-    "description": "Subtitle for budget status in OverBudget state with excess",
-    "placeholders": {
-      "excess": {
-        "type": "String",
-        "example": "€120.00"
-      }
-    }
-  },
-  "dashboardBudgetStatusOverBudget": "Over budget (+{percentage}%)",
-  "@dashboardBudgetStatusOverBudget": {
-    "description": "Budget over limit status with excess percentage",
-    "placeholders": {
-      "percentage": {
-        "type": "int",
-        "example": "14"
-      }
-    }
-  },
-  "dashboardBudgetStatusUnder": "On track ({remaining} remaining)",
-  "@dashboardBudgetStatusUnder": {
-    "description": "Subtitle for budget status in UnderBudget state with remaining margin",
-    "placeholders": {
-      "remaining": {
-        "type": "String",
-        "example": "€350.00"
-      }
-    }
+  "dashboardCashFlowExpensesLabel": "Month's outflow",
+  "@dashboardCashFlowExpensesLabel": {
+    "description": "Etichetta per il totale delle uscite di cassa programmate nel mese nella card riassuntiva"
   },
   "dashboardContinuousExpense": "Ongoing expense",
   "@dashboardContinuousExpense": {
@@ -486,6 +472,10 @@
       }
     }
   },
+  "dashboardDisplayModeA11yLabel": "Dashboard calculation mode",
+  "@dashboardDisplayModeA11yLabel": {
+    "description": "Etichetta di accessibilità per il selettore della modalità di calcolo nella dashboard"
+  },
   "dashboardDueDateFormatted": "Due on {date}",
   "@dashboardDueDateFormatted": {
     "description": "Date of next payment for a recurring expense",
@@ -503,6 +493,10 @@
   "dashboardDueDateTomorrow": "Tomorrow",
   "@dashboardDueDateTomorrow": {
     "description": "Indicator for an expense due tomorrow"
+  },
+  "dashboardEditIncomeAction": "Edit income",
+  "@dashboardEditIncomeAction": {
+    "description": "Azione per modificare o sovrascrivere l'entrata del mese"
   },
   "dashboardEmptyExpensesDescription": "Add your recurring subscriptions, bills, and fixed expenses to track your net income.",
   "@dashboardEmptyExpensesDescription": {
@@ -523,6 +517,14 @@
   "dashboardFilterTooltip": "Filter by category (coming soon)",
   "@dashboardFilterTooltip": {
     "description": "Tooltip for dashboard category filter action"
+  },
+  "dashboardFixedExpensesLabel": "Fixed expenses",
+  "@dashboardFixedExpensesLabel": {
+    "description": "Etichetta del subtotale costi fissi ricorrenti mensili"
+  },
+  "dashboardIncomeOverrideBadge": "Override",
+  "@dashboardIncomeOverrideBadge": {
+    "description": "Badge che indica che l'entrata del mese corrente è stata sovrascritta rispetto allo stipendio base"
   },
   "dashboardInsightAddFirst": "Add your first expense to track upcoming due dates.",
   "@dashboardInsightAddFirst": {
@@ -590,6 +592,22 @@
       }
     }
   },
+  "dashboardModeAccrual": "Amortized (Avg)",
+  "@dashboardModeAccrual": {
+    "description": "Etichetta per la modalità di calcolo spalmato (media mensile normalizzata) nel selettore della dashboard"
+  },
+  "dashboardModeAccrualDescription": "Normalized monthly average",
+  "@dashboardModeAccrualDescription": {
+    "description": "Descrizione contestuale per la modalità spalmato"
+  },
+  "dashboardModeCashFlow": "Monthly Cash",
+  "@dashboardModeCashFlow": {
+    "description": "Etichetta per la modalità di calcolo cassa mese (esborso effettivo nel mese solare) nel selettore della dashboard"
+  },
+  "dashboardModeCashFlowDescription": "Actual cash outflow this month",
+  "@dashboardModeCashFlowDescription": {
+    "description": "Descrizione contestuale per la modalità cassa mese"
+  },
   "dashboardMonthCapsuleCurrent": "Return to current month",
   "@dashboardMonthCapsuleCurrent": {
     "description": "Accessibility label to return to current month"
@@ -601,6 +619,10 @@
   "dashboardMonthCapsulePrev": "Previous month",
   "@dashboardMonthCapsulePrev": {
     "description": "Accessibility label for previous month button"
+  },
+  "dashboardMonthlyIncomeLabel": "Monthly Income",
+  "@dashboardMonthlyIncomeLabel": {
+    "description": "Etichetta della card o KPI per le entrate mensili"
   },
   "dashboardMonthlyTotalLabel": "Monthly recurring total",
   "@dashboardMonthlyTotalLabel": {
@@ -620,27 +642,17 @@
   "@dashboardNetMarginLabel": {
     "description": "KPI label for available budget margin"
   },
-  "dashboardNetMarginOverBudget": "{amount} over budget",
-  "@dashboardNetMarginOverBudget": {
-    "description": "Net margin value when exceeding budget",
-    "placeholders": {
-      "amount": {
-        "type": "String",
-        "example": "€150.00"
-      }
-    }
-  },
   "dashboardNewExpenseFab": "New expense",
   "@dashboardNewExpenseFab": {
     "description": "Floating Action Button label to create a new expense"
   },
-  "dashboardNoBudgetDescription": "Set a monthly limit to keep your recurring expenses under control.",
-  "@dashboardNoBudgetDescription": {
-    "description": "Description of promotional banner inviting user to set a monthly budget"
+  "dashboardNoIncomeDescription": "Set your net monthly income to discover your Safe to Spend margin after fixed commitments.",
+  "@dashboardNoIncomeDescription": {
+    "description": "Description of banner inviting user to configure monthly income"
   },
-  "dashboardNoBudgetTitle": "No budget set",
-  "@dashboardNoBudgetTitle": {
-    "description": "Title of promotional banner when no monthly budget is configured"
+  "dashboardNoIncomeTitle": "No income configured",
+  "@dashboardNoIncomeTitle": {
+    "description": "Title of promotional banner inviting user to configure monthly income"
   },
   "dashboardPendingToDebit": "{amount} pending debit",
   "@dashboardPendingToDebit": {
@@ -678,37 +690,33 @@
   "@dashboardRemainingThisMonthLabel": {
     "description": "Label for amount of expenses still pending debit this month"
   },
+  "dashboardSafeToSpendSubtitle": "Free spending capacity",
+  "@dashboardSafeToSpendSubtitle": {
+    "description": "Sottotitolo descrittivo per la metrica Safe to Spend"
+  },
+  "dashboardSafeToSpendTitle": "Safe to Spend",
+  "@dashboardSafeToSpendTitle": {
+    "description": "Titolo principale dell'indicatore Safe to Spend nella dashboard"
+  },
   "dashboardScheduledFixedExpensesTitle": "Scheduled fixed expenses",
   "@dashboardScheduledFixedExpensesTitle": {
     "description": "Primary header label of dashboard summary hero card"
   },
-  "dashboardSetBudgetAction": "Set budget",
-  "@dashboardSetBudgetAction": {
-    "description": "Action button to open monthly budget setup modal"
+  "dashboardSetIncomeAction": "Set salary",
+  "@dashboardSetIncomeAction": {
+    "description": "Azione che invita l'utente a configurare lo stipendio per abilitare il calcolo Safe to Spend"
   },
-  "dashboardSetBudgetAmountLabel": "Monthly budget amount",
-  "@dashboardSetBudgetAmountLabel": {
-    "description": "Text field label for monthly budget amount"
+  "dashboardStatusComfortable": "Under budget",
+  "@dashboardStatusComfortable": {
+    "description": "Stato positivo: margine di spesa libera ampio e uscite ricorrenti ampiamente entro le entrate"
   },
-  "dashboardSetBudgetCancelAction": "Cancel",
-  "@dashboardSetBudgetCancelAction": {
-    "description": "Button to cancel and close budget dialog without saving"
+  "dashboardStatusConstrained": "Near limit",
+  "@dashboardStatusConstrained": {
+    "description": "Stato di attenzione: uscite ricorrenti vicine al limite delle entrate"
   },
-  "dashboardSetBudgetDialogDescription": "Define your preferred monthly limit for recurring expenses.",
-  "@dashboardSetBudgetDialogDescription": {
-    "description": "Guiding description inside the monthly budget dialog"
-  },
-  "dashboardSetBudgetDialogTitle": "Set monthly budget",
-  "@dashboardSetBudgetDialogTitle": {
-    "description": "Modal dialog title for configuring monthly budget limit"
-  },
-  "dashboardSetBudgetInvalidAmount": "Enter a valid amount greater than zero.",
-  "@dashboardSetBudgetInvalidAmount": {
-    "description": "Validation message when entered amount is invalid or non-positive"
-  },
-  "dashboardSetBudgetSaveAction": "Save budget",
-  "@dashboardSetBudgetSaveAction": {
-    "description": "Confirmation button to save configured budget"
+  "dashboardStatusDeficit": "Over budget",
+  "@dashboardStatusDeficit": {
+    "description": "Stato critico: uscite ricorrenti superiori alle entrate mensili"
   },
   "dashboardUpcomingCount": "{count, plural, =0{No expenses} =1{1 expense} other{{count} expenses}}",
   "@dashboardUpcomingCount": {
@@ -748,7 +756,7 @@
   "@dataExportExcelTitle": {
     "description": "Title for the Excel / Google Sheets export option"
   },
-  "dataExportJsonSubtitle": "100% fidelity for categories, budget, and expenses for restore or transfer",
+  "dataExportJsonSubtitle": "100% fidelity for categories, profile, incomes, and expenses for restore or transfer",
   "@dataExportJsonSubtitle": {
     "description": "Subtitle for the full JSON backup option"
   },
@@ -892,6 +900,18 @@
   "@expenseDetailDeleteConfirmTitle": {
     "description": "Title of the delete confirmation dialog"
   },
+  "expenseDetailDeletePermanentConfirm": "Delete permanently",
+  "@expenseDetailDeletePermanentConfirm": {
+    "description": "Button label to confirm destructive permanent deletion of an expense"
+  },
+  "expenseDetailDeleteWarningMessage": "Warning: deleting this expense will permanently erase all data and charts from past months. If you only cancelled the service, use 'Terminate contract' instead.",
+  "@expenseDetailDeleteWarningMessage": {
+    "description": "Danger warning message in permanent deletion confirmation dialog"
+  },
+  "expenseDetailDeleteWarningTitle": "Permanent deletion",
+  "@expenseDetailDeleteWarningTitle": {
+    "description": "Title for permanent deletion warning dialog"
+  },
   "expenseDetailDeletedToast": "Expense deleted",
   "@expenseDetailDeletedToast": {
     "description": "Toast message displayed via SnackBar after deleting the expense"
@@ -943,6 +963,30 @@
   "expenseDetailPauseAction": "Pause expense",
   "@expenseDetailPauseAction": {
     "description": "Button to temporarily pause an active expense"
+  },
+  "expenseDetailPauseConfirm": "Confirm pause",
+  "@expenseDetailPauseConfirm": {
+    "description": "Confirmation button to pause an expense"
+  },
+  "expenseDetailPauseDateLabel": "Resumption date (optional)",
+  "@expenseDetailPauseDateLabel": {
+    "description": "Label for scheduled resumption date picker"
+  },
+  "expenseDetailPauseIndefinite": "Indefinitely",
+  "@expenseDetailPauseIndefinite": {
+    "description": "Option to pause expense indefinitely"
+  },
+  "expenseDetailPauseScheduled": "Until a specific date",
+  "@expenseDetailPauseScheduled": {
+    "description": "Option to pause expense until a scheduled date"
+  },
+  "expenseDetailPauseSheetSubtitle": "Suspends future payments without erasing the record of months when the expense was active and paid.",
+  "@expenseDetailPauseSheetSubtitle": {
+    "description": "Subtitle for modal sheet to pause an expense"
+  },
+  "expenseDetailPauseSheetTitle": "Pause expense",
+  "@expenseDetailPauseSheetTitle": {
+    "description": "Title for modal sheet to pause an expense"
   },
   "expenseDetailPausedBanner": "Expense is paused: excluded from upcoming due dates and calculations.",
   "@expenseDetailPausedBanner": {
@@ -1002,6 +1046,26 @@
   "@expenseDetailSingleChargeLabel": {
     "description": "Label for the nominal amount debited per cycle"
   },
+  "expenseDetailTerminateAction": "Terminate contract",
+  "@expenseDetailTerminateAction": {
+    "description": "Action to cancel or terminate a contract while preserving history"
+  },
+  "expenseDetailTerminateConfirm": "Terminate contract",
+  "@expenseDetailTerminateConfirm": {
+    "description": "Confirmation button to terminate and archive a contract"
+  },
+  "expenseDetailTerminateDialogMessage": "The expense will be archived: it will no longer be counted in current or future expenses, but past months' history will be fully preserved.",
+  "@expenseDetailTerminateDialogMessage": {
+    "description": "Explanatory message in contract termination dialog"
+  },
+  "expenseDetailTerminateDialogTitle": "Terminate this contract?",
+  "@expenseDetailTerminateDialogTitle": {
+    "description": "Title for contract termination dialog"
+  },
+  "expenseDetailTerminatedToast": "Contract terminated and archived",
+  "@expenseDetailTerminatedToast": {
+    "description": "Toast message shown when a contract is terminated"
+  },
   "expenseDetailTitle": "Expense details",
   "@expenseDetailTitle": {
     "description": "Title in app bar on expense details screen"
@@ -1010,13 +1074,37 @@
   "@expenseDetailTotalContractAmountLabel": {
     "description": "Label for total financial commitment across all installments"
   },
+  "expenseDetailUpdateBillAction": "Update latest bill",
+  "@expenseDetailUpdateBillAction": {
+    "description": "Button to record the latest received bill for a variable recurring expense"
+  },
   "expenseDetailValidityPeriodLabel": "Contract validity period",
   "@expenseDetailValidityPeriodLabel": {
     "description": "Label for the date span between contract start and end"
   },
+  "expenseDetailVariableBillSubtitle": "Safe to Spend uses the average estimate, while cashflow reflects the actual bill.",
+  "@expenseDetailVariableBillSubtitle": {
+    "description": "Explanation of budget estimate vs actual bill cashflow in expense details"
+  },
+  "expenseDetailVariableBillTitle": "Variable amount expense",
+  "@expenseDetailVariableBillTitle": {
+    "description": "Title of the card managing floating or variable utility bills in expense detail"
+  },
+  "expenseDetailVariableLastBillLabel": "Latest recorded bill",
+  "@expenseDetailVariableLastBillLabel": {
+    "description": "Label for amount and date of the latest recorded bill"
+  },
+  "expenseDetailVariableNoBillLabel": "No bill recorded for this period",
+  "@expenseDetailVariableNoBillLabel": {
+    "description": "Text displayed when no recent bill has been recorded for a variable expense"
+  },
   "expenseFormAddSecondaryTagAction": "New tag",
   "@expenseFormAddSecondaryTagAction": {
     "description": "Action button to quickly create a new tag or secondary category in the expense form"
+  },
+  "expenseFormAmountEstimateLabel": "Reference average estimate",
+  "@expenseFormAmountEstimateLabel": {
+    "description": "Label of the amount field when the expense or utility is marked as variable"
   },
   "expenseFormAmountHint": "€0.00",
   "@expenseFormAmountHint": {
@@ -1034,7 +1122,7 @@
   "@expenseFormAmountTooHigh": {
     "description": "Error message when entered amount exceeds the maximum allowable threshold"
   },
-  "expenseFormContinuousInfoBanner": "No planned end date. The expense will be included in the monthly budget until manually cancelled.",
+  "expenseFormContinuousInfoBanner": "No planned end date. The expense will be included in monthly fixed commitments until manually cancelled.",
   "@expenseFormContinuousInfoBanner": {
     "description": "Explaining note for continuous indefinite recurring expenses"
   },
@@ -1244,6 +1332,14 @@
   "@expenseFormUpdatedToast": {
     "description": "Confirmation message shown in SnackBar after editing an expense"
   },
+  "expenseFormVariableAmountHint": "The entered amount serves as a monthly estimate. You can update actual bills to track real cashflow.",
+  "@expenseFormVariableAmountHint": {
+    "description": "Informational hint under the variable amount toggle in the expense form"
+  },
+  "expenseFormVariableAmountLabel": "Variable amount or floating bill",
+  "@expenseFormVariableAmountLabel": {
+    "description": "Label of the switch option indicating whether an expense or bill has variable amounts"
+  },
   "expenseFormYearsPlural": "{count, plural, =1{1 year} other{{count} years}}",
   "@expenseFormYearsPlural": {
     "description": "ICU plural for count of years",
@@ -1253,6 +1349,24 @@
         "example": "5"
       }
     }
+  },
+  "expenseTileEndedBadge": "Ended",
+  "@expenseTileEndedBadge": {
+    "description": "Badge shown on tiles for ended or expired contracts"
+  },
+  "expenseTileLastBilledBadge": "Last: {amount}",
+  "@expenseTileLastBilledBadge": {
+    "description": "Informational badge in expense tile showing the amount of the latest recorded bill",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "€94.50"
+      }
+    }
+  },
+  "expenseTileVariableBadge": "Variable",
+  "@expenseTileVariableBadge": {
+    "description": "Informational badge highlighting a variable amount expense in the expenses list"
   },
   "expensesCountBadge": "{count, plural, =0{No expenses} =1{1 expense} other{{count} expenses}}",
   "@expensesCountBadge": {
@@ -1379,6 +1493,20 @@
   "expensesSearchPlaceholder": "Search by title or notes...",
   "@expensesSearchPlaceholder": {
     "description": "Placeholder for search field on expenses list screen"
+  },
+  "failureCategoryCannotBeHidden": "Cannot disable category: active expenses are linked to it.",
+  "@failureCategoryCannotBeHidden": {
+    "description": "Error message shown when attempting to disable a category with active expenses"
+  },
+  "failureCategoryCannotBeHiddenWithCount": "{count, plural, =1{Cannot disable category: 1 active expense is linked to it.} other{Cannot disable category: {count} active expenses are linked to it.}}",
+  "@failureCategoryCannotBeHiddenWithCount": {
+    "description": "Error message shown when attempting to disable a category with active expenses with count",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
   },
   "failureCategoryInUse": "Cannot delete category: it is associated with one or more expenses.",
   "@failureCategoryInUse": {
@@ -1516,11 +1644,11 @@
   "@homeWidgetAddExpenseTooltip": {
     "description": "Tooltip for the quick add expense button in the home screen widget"
   },
-  "homeWidgetBudgetLabel": "Monthly budget",
+  "homeWidgetBudgetLabel": "Monthly income",
   "@homeWidgetBudgetLabel": {
     "description": "Monthly budget label displayed in the home screen widget"
   },
-  "homeWidgetEmptyBudget": "No budget set",
+  "homeWidgetEmptyBudget": "No income configured",
   "@homeWidgetEmptyBudget": {
     "description": "Message displayed in the home screen widget when no monthly budget is configured"
   },
@@ -1544,17 +1672,69 @@
   "@homeWidgetStatusNearLimit": {
     "description": "Status label when expenses exceed warning threshold in the home screen widget"
   },
-  "homeWidgetStatusNoBudget": "No budget",
+  "homeWidgetStatusNoBudget": "No income",
   "@homeWidgetStatusNoBudget": {
     "description": "Status label when no budget is set in the home screen widget"
   },
-  "homeWidgetStatusOverBudget": "Over budget",
+  "homeWidgetStatusOverBudget": "Deficit",
   "@homeWidgetStatusOverBudget": {
     "description": "Status label when expenses exceed monthly budget in the home screen widget"
   },
-  "homeWidgetStatusUnderBudget": "Under budget",
+  "homeWidgetStatusUnderBudget": "Within limit",
   "@homeWidgetStatusUnderBudget": {
     "description": "Status label when expenses are within budget in the home screen widget"
+  },
+  "incomeOverrideAmountHint": "0.00 €",
+  "@incomeOverrideAmountHint": {
+    "description": "Testo segnaposto per il campo importo dell'override mensile"
+  },
+  "incomeOverrideAmountLabel": "Monthly income amount",
+  "@incomeOverrideAmountLabel": {
+    "description": "Etichetta del campo importo per l'override dell'entrata del mese"
+  },
+  "incomeOverrideBaseInfo": "Base salary: {amount}",
+  "@incomeOverrideBaseInfo": {
+    "description": "Informazione sullo stipendio base configurato mostrata nel bottom sheet",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "2,400.00 €"
+      }
+    }
+  },
+  "incomeOverrideNoBaseInfo": "No base salary configured in settings",
+  "@incomeOverrideNoBaseInfo": {
+    "description": "Avviso mostrato nel bottom sheet quando non è configurato uno stipendio base"
+  },
+  "incomeOverrideNotesHint": "e.g. 13th month salary, performance bonus",
+  "@incomeOverrideNotesHint": {
+    "description": "Testo segnaposto per le note dell'override entrata"
+  },
+  "incomeOverrideNotesLabel": "Notes (optional)",
+  "@incomeOverrideNotesLabel": {
+    "description": "Etichetta per il campo note facoltative dell'override entrata"
+  },
+  "incomeOverrideResetAction": "Reset to base salary",
+  "@incomeOverrideResetAction": {
+    "description": "Azione per rimuovere l'override del mese corrente e tornare allo stipendio base"
+  },
+  "incomeOverrideSaveAction": "Save for this month",
+  "@incomeOverrideSaveAction": {
+    "description": "Pulsante di conferma per salvare l'override dell'entrata mensile"
+  },
+  "incomeOverrideSheetSubtitle": "Set a one-time income for this month (e.g. 13th month salary, bonus, overtime).",
+  "@incomeOverrideSheetSubtitle": {
+    "description": "Sottotitolo descrittivo del bottom sheet di override entrata mensile"
+  },
+  "incomeOverrideSheetTitle": "Income for {month}",
+  "@incomeOverrideSheetTitle": {
+    "description": "Titolo del bottom sheet per sovrascrivere l'entrata del mese specificato",
+    "placeholders": {
+      "month": {
+        "type": "String",
+        "example": "November 2026"
+      }
+    }
   },
   "navAnalytics": "Analytics",
   "@navAnalytics": {
@@ -1664,7 +1844,7 @@
   "@profileResetLocalDataAction": {
     "description": "Pulsante di conferma per azzerare i dati locali"
   },
-  "profileResetLocalDataDialogMessage": "All recorded expenses, budgets, and custom categories will be permanently deleted from this device. This action cannot be undone.",
+  "profileResetLocalDataDialogMessage": "All recorded expenses, income data, and custom categories will be permanently removed from this device. This action cannot be undone.",
   "@profileResetLocalDataDialogMessage": {
     "description": "Messaggio informativo nel dialogo di conferma dell'azzeramento dati"
   },
@@ -1672,7 +1852,7 @@
   "@profileResetLocalDataDialogTitle": {
     "description": "Titolo del dialogo di conferma per l'azzeramento dei dati locali"
   },
-  "profileResetLocalDataSubtitle": "Clear all expenses and budgets stored on this device",
+  "profileResetLocalDataSubtitle": "Wipe all expenses and financial data stored on this device",
   "@profileResetLocalDataSubtitle": {
     "description": "Sottotitolo descrittivo per l'azzeramento dei dati locali"
   },
@@ -1842,6 +2022,30 @@
   "@profileTopBarThemeTooltip": {
     "description": "Tooltip per l'icona del tema nell'App Bar"
   },
+  "quickUpdateBillAmountLabel": "Actual bill amount",
+  "@quickUpdateBillAmountLabel": {
+    "description": "Label for the actual bill amount input field in the quick update sheet"
+  },
+  "quickUpdateBillDateLabel": "Billing or debit date",
+  "@quickUpdateBillDateLabel": {
+    "description": "Label for the date picker in the quick update bill bottom sheet"
+  },
+  "quickUpdateBillSaveAction": "Save bill",
+  "@quickUpdateBillSaveAction": {
+    "description": "Confirmation button in the quick update bill bottom sheet"
+  },
+  "quickUpdateBillSavedToast": "Bill recorded successfully",
+  "@quickUpdateBillSavedToast": {
+    "description": "Toast message displayed after recording the latest bill"
+  },
+  "quickUpdateBillSubtitle": "Enter the actual bill amount to update cashflow for the corresponding month.",
+  "@quickUpdateBillSubtitle": {
+    "description": "Explanatory description in the modal bottom sheet for updating bills"
+  },
+  "quickUpdateBillTitle": "Record received bill",
+  "@quickUpdateBillTitle": {
+    "description": "Title of the modal bottom sheet for recording an actual bill"
+  },
   "settingsAccountGoogleSyncTooltip": "Cloud synchronization will be available in upcoming updates.",
   "@settingsAccountGoogleSyncTooltip": {
     "description": "Informational tooltip on upcoming Google synchronization button"
@@ -1866,39 +2070,21 @@
   "@settingsAccountSignOutConfirmTitle": {
     "description": "Title of sign out confirmation dialog"
   },
-  "settingsBudgetConfigured": "Active budget: {amount}/month",
-  "@settingsBudgetConfigured": {
-    "description": "Active budget status shown in settings",
-    "placeholders": {
-      "amount": {
-        "type": "String",
-        "example": "€ 1,200.00"
-      }
-    }
+  "settingsBaseSalaryDialogMessage": "Enter your net monthly baseline salary to automatically compute your safe spending capacity.",
+  "@settingsBaseSalaryDialogMessage": {
+    "description": "Descrizione esplicativa nel dialog di modifica dello stipendio base"
   },
-  "settingsBudgetEditAction": "Edit",
-  "@settingsBudgetEditAction": {
-    "description": "Action button label to edit budget in settings"
+  "settingsBaseSalaryDialogTitle": "Edit Base Salary",
+  "@settingsBaseSalaryDialogTitle": {
+    "description": "Titolo del dialog per modificare lo stipendio base mensile"
   },
-  "settingsBudgetNotConfigured": "No budget set",
-  "@settingsBudgetNotConfigured": {
-    "description": "Status in settings when no budget is configured"
+  "settingsBaseSalarySubtitle": "Benchmark amount for 'Safe to Spend' calculation",
+  "@settingsBaseSalarySubtitle": {
+    "description": "Sottotitolo del riquadro delle impostazioni per lo stipendio base"
   },
-  "settingsBudgetRemoveAction": "Remove",
-  "@settingsBudgetRemoveAction": {
-    "description": "Action button label to remove budget in settings"
-  },
-  "settingsBudgetRemoveConfirmAction": "Remove",
-  "@settingsBudgetRemoveConfirmAction": {
-    "description": "Confirm button label for budget removal"
-  },
-  "settingsBudgetRemoveConfirmMessage": "You will no longer have a reference monthly limit on the dashboard.",
-  "@settingsBudgetRemoveConfirmMessage": {
-    "description": "Confirmation message before removing the budget"
-  },
-  "settingsBudgetRemoveConfirmTitle": "Remove budget?",
-  "@settingsBudgetRemoveConfirmTitle": {
-    "description": "Title of the budget removal confirmation dialog"
+  "settingsBaseSalaryTitle": "Base Monthly Salary",
+  "@settingsBaseSalaryTitle": {
+    "description": "Titolo della voce delle impostazioni per lo stipendio base mensile"
   },
   "settingsCategoriesSubtitle": "{count, plural, =1{1 category configured} other{{count} categories configured}}",
   "@settingsCategoriesSubtitle": {
@@ -1926,7 +2112,7 @@
   "@settingsExportDialogTitle": {
     "description": "Dialog title for exported backup"
   },
-  "settingsExportSubtitle": "Save an offline copy of expenses, budget, and categories",
+  "settingsExportSubtitle": "Save an offline copy of expenses, incomes, and categories",
   "@settingsExportSubtitle": {
     "description": "Subtitle of the tile to export backup"
   },
@@ -1994,6 +2180,68 @@
   "@settingsImportTile": {
     "description": "Title of the tile to import backup"
   },
+  "settingsIncomeConfigureAction": "Set base income",
+  "@settingsIncomeConfigureAction": {
+    "description": "Button action to configure base income in settings"
+  },
+  "settingsIncomeConfigured": "Base income: {amount}/month",
+  "@settingsIncomeConfigured": {
+    "description": "Configured base income status in settings",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "2.500,00 €"
+      }
+    }
+  },
+  "settingsIncomeEditAction": "Edit",
+  "@settingsIncomeEditAction": {
+    "description": "Button action to edit base income in settings"
+  },
+  "settingsIncomeEditorAmountLabel": "Net monthly income",
+  "@settingsIncomeEditorAmountLabel": {
+    "description": "Text field label for base income amount"
+  },
+  "settingsIncomeEditorCancelAction": "Cancel",
+  "@settingsIncomeEditorCancelAction": {
+    "description": "Button action to cancel base income editing"
+  },
+  "settingsIncomeEditorDialogDescription": "Define your net monthly income to automatically calculate your Safe to Spend margin.",
+  "@settingsIncomeEditorDialogDescription": {
+    "description": "Description inside base income editor dialog"
+  },
+  "settingsIncomeEditorDialogTitle": "Set base income",
+  "@settingsIncomeEditorDialogTitle": {
+    "description": "Modal dialog title for configuring base income"
+  },
+  "settingsIncomeEditorInvalidAmount": "Enter a valid amount greater than zero.",
+  "@settingsIncomeEditorInvalidAmount": {
+    "description": "Validation error when income amount is invalid or zero"
+  },
+  "settingsIncomeEditorSaveAction": "Save",
+  "@settingsIncomeEditorSaveAction": {
+    "description": "Button action to save base income"
+  },
+  "settingsIncomeNotConfigured": "No base income configured",
+  "@settingsIncomeNotConfigured": {
+    "description": "Status in settings when no base income is configured"
+  },
+  "settingsIncomeRemoveAction": "Remove",
+  "@settingsIncomeRemoveAction": {
+    "description": "Button action to remove base income in settings"
+  },
+  "settingsIncomeRemoveConfirmAction": "Remove",
+  "@settingsIncomeRemoveConfirmAction": {
+    "description": "Confirmation action to remove base income"
+  },
+  "settingsIncomeRemoveConfirmMessage": "Removing base income means your Safe to Spend margin will no longer be calculated automatically.",
+  "@settingsIncomeRemoveConfirmMessage": {
+    "description": "Confirmation message before removing base income"
+  },
+  "settingsIncomeRemoveConfirmTitle": "Remove base income?",
+  "@settingsIncomeRemoveConfirmTitle": {
+    "description": "Title of confirmation dialog before removing base income"
+  },
   "settingsNotificationsDays0": "Same day",
   "@settingsNotificationsDays0": {
     "description": "Option to deliver notification on the due date itself"
@@ -2042,10 +2290,6 @@
   "@settingsSectionAccount": {
     "description": "Header of account and user session section in settings"
   },
-  "settingsSectionBudget": "Monthly budget",
-  "@settingsSectionBudget": {
-    "description": "Header of the budget section in settings"
-  },
   "settingsSectionCategories": "Categories",
   "@settingsSectionCategories": {
     "description": "Header of the categories section in settings"
@@ -2057,6 +2301,10 @@
   "settingsSectionGeneral": "Appearance",
   "@settingsSectionGeneral": {
     "description": "Header of appearance preferences section in settings"
+  },
+  "settingsSectionIncome": "Base income",
+  "@settingsSectionIncome": {
+    "description": "Section header for base income settings"
   },
   "settingsSectionNotifications": "Notifications & Reminders",
   "@settingsSectionNotifications": {
@@ -2178,63 +2426,63 @@
   "@storeSlide5Tag": {
     "description": "Category tag for fifth store slide about the Android Glance widget"
   },
-  "welcomeFeature1Category": "Smart Notifications",
+  "welcomeFeature1Category": "SAFE TO SPEND",
   "@welcomeFeature1Category": {
     "description": "Category for the first carousel card on welcome screen"
   },
-  "welcomeFeature1Description": "Timely notifications before every charge to prevent late fees or forgotten payments.",
+  "welcomeFeature1Description": "Subtract fixed costs from your paycheck and instantly calculate your guilt-free spending money.",
   "@welcomeFeature1Description": {
     "description": "Description for the first carousel card on welcome screen"
   },
-  "welcomeFeature1Title": "Timely Due Date Alerts",
+  "welcomeFeature1Title": "Know What You Can Spend",
   "@welcomeFeature1Title": {
     "description": "Title for the first carousel card on welcome screen"
   },
-  "welcomeFeature2Category": "Monthly Overview",
+  "welcomeFeature2Category": "ZERO RECEIPTS",
   "@welcomeFeature2Category": {
     "description": "Category for the second carousel card on welcome screen"
   },
-  "welcomeFeature2Description": "Clear analytical view of mortgages, utilities, subscriptions, and periodic deadlines.",
+  "welcomeFeature2Description": "Forget logging receipts and daily coffees. Focus solely on what truly impacts your finances: subscriptions, bills, and loans.",
   "@welcomeFeature2Description": {
     "description": "Description for the second carousel card on welcome screen"
   },
-  "welcomeFeature2Title": "Recurring Expense Tracking",
+  "welcomeFeature2Title": "No Daily Receipt Logging",
   "@welcomeFeature2Title": {
     "description": "Title for the second carousel card on welcome screen"
   },
-  "welcomeFeature3Category": "Budgeting",
+  "welcomeFeature3Category": "DUAL PERSPECTIVE",
   "@welcomeFeature3Category": {
     "description": "Category for the third carousel card on welcome screen"
   },
-  "welcomeFeature3Description": "Keep the percentage of income allocated to fixed monthly outgoings under control.",
+  "welcomeFeature3Description": "Amortize annual bills for steady monthly budgeting, or inspect exact calendar debits to safeguard liquidity.",
   "@welcomeFeature3Description": {
     "description": "Description for the third carousel card on welcome screen"
   },
-  "welcomeFeature3Title": "Budget Management Support",
+  "welcomeFeature3Title": "Accrual vs Real Cashflow",
   "@welcomeFeature3Title": {
     "description": "Title for the third carousel card on welcome screen"
   },
-  "welcomeFeature4Category": "Total Privacy",
+  "welcomeFeature4Category": "CONTRACT LIFECYCLE",
   "@welcomeFeature4Category": {
     "description": "Category for the fourth carousel card on welcome screen"
   },
-  "welcomeFeature4Description": "Optional and protected: keep data safe across your devices only if you choose to.",
+  "welcomeFeature4Description": "Timely alerts before charges, seasonal pauses without erasing past history, and clean cancellations.",
   "@welcomeFeature4Description": {
     "description": "Description for the fourth carousel card on welcome screen"
   },
-  "welcomeFeature4Title": "Encrypted Synchronization",
+  "welcomeFeature4Title": "Renewals, Pauses & Cancellations",
   "@welcomeFeature4Title": {
     "description": "Title for the fourth carousel card on welcome screen"
   },
-  "welcomeFeature5Category": "AI Optimization",
+  "welcomeFeature5Category": "COMPLETE PRIVACY",
   "@welcomeFeature5Category": {
     "description": "Category for the fifth carousel card on welcome screen"
   },
-  "welcomeFeature5Description": "Smart tips to optimize installments, planning, and active subscriptions.",
+  "welcomeFeature5Description": "Your financial records stay secure on your device. Optional encrypted cloud synchronization.",
   "@welcomeFeature5Description": {
     "description": "Description for the fifth carousel card on welcome screen"
   },
-  "welcomeFeature5Title": "Personalized AI Insights",
+  "welcomeFeature5Title": "100% Local & Offline-First",
   "@welcomeFeature5Title": {
     "description": "Title for the fifth carousel card on welcome screen"
   },
@@ -2250,11 +2498,11 @@
   "@welcomeGuestFootnote": {
     "description": "Informational footnote under guest access"
   },
-  "welcomeHeroSubtitle": "Track loans, utilities, and monthly deadlines in a single transparent space.",
+  "welcomeHeroSubtitle": "Zero receipts. Protect your fixed costs, enjoy what's left.",
   "@welcomeHeroSubtitle": {
     "description": "Descriptive subtitle on welcome screen"
   },
-  "welcomeHeroTitle": "Fixed Expenses & Installments",
+  "welcomeHeroTitle": "Safe to Spend",
   "@welcomeHeroTitle": {
     "description": "Main title on welcome screen"
   },

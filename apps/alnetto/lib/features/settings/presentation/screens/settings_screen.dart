@@ -6,9 +6,9 @@ import 'package:alnetto/features/profile/presentation/widgets/alnetto_top_app_ba
 import 'package:alnetto/features/settings/application/reminder_sync_coordinator.dart';
 import 'package:alnetto/features/settings/application/settings_controller.dart';
 import 'package:alnetto/features/settings/application/settings_state.dart';
-import 'package:alnetto/features/settings/presentation/widgets/budget_editor_dialog.dart';
 import 'package:alnetto/features/settings/presentation/widgets/data_export_bottom_sheet.dart';
 import 'package:alnetto/features/settings/presentation/widgets/data_import_bottom_sheet.dart';
+import 'package:alnetto/features/settings/presentation/widgets/income_editor_dialog.dart';
 import 'package:alnetto/features/settings/presentation/widgets/settings_account_card.dart';
 import 'package:alnetto/features/settings/presentation/widgets/settings_cards.dart';
 import 'package:alnetto/features/settings/presentation/widgets/settings_data_backup_card.dart';
@@ -23,17 +23,17 @@ class SettingsScreen extends ConsumerWidget {
   /// Creates a [SettingsScreen].
   const SettingsScreen({super.key});
 
-  Future<void> _openBudgetEditor(BuildContext context, WidgetRef ref, SettingsState state) async {
-    await BudgetEditorDialog.show(
+  Future<void> _openIncomeEditor(BuildContext context, WidgetRef ref, SettingsState state) async {
+    await IncomeEditorDialog.show(
       context,
-      currentBudget: state.currentBudget?.monthlyLimit,
-      currency: state.currentBudget?.monthlyLimit.currency ?? Currency.eur,
-      onSave: (limit) => ref.read(settingsControllerProvider.notifier).saveBudget(limit),
-      onDelete: state.hasBudget ? () => _confirmDeleteBudget(context, ref) : null,
+      currentIncome: state.baseIncome,
+      currency: state.baseIncome?.currency ?? Currency.eur,
+      onSave: (income) => ref.read(settingsControllerProvider.notifier).saveBaseIncome(income),
+      onDelete: state.hasBaseIncome ? () => _confirmDeleteIncome(context, ref) : null,
     );
   }
 
-  Future<void> _confirmDeleteBudget(BuildContext context, WidgetRef ref) async {
+  Future<void> _confirmDeleteIncome(BuildContext context, WidgetRef ref) async {
     final l10n = context.l10n;
     final theme = Theme.of(context);
 
@@ -41,8 +41,8 @@ class SettingsScreen extends ConsumerWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: const RoundedRectangleBorder(borderRadius: AppRadii.brLg),
-        title: Text(l10n.settingsBudgetRemoveConfirmTitle),
-        content: Text(l10n.settingsBudgetRemoveConfirmMessage),
+        title: Text(l10n.settingsIncomeRemoveConfirmTitle),
+        content: Text(l10n.settingsIncomeRemoveConfirmMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
@@ -58,14 +58,14 @@ class SettingsScreen extends ConsumerWidget {
               foregroundColor: theme.colorScheme.onError,
               minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.buttonHeightMd),
             ),
-            child: Text(l10n.settingsBudgetRemoveConfirmAction),
+            child: Text(l10n.settingsIncomeRemoveConfirmAction),
           ),
         ],
       ),
     );
 
     if (confirmed == true) {
-      await ref.read(settingsControllerProvider.notifier).deleteBudget();
+      await ref.read(settingsControllerProvider.notifier).deleteBaseIncome();
     }
   }
 
@@ -132,12 +132,12 @@ class SettingsScreen extends ConsumerWidget {
                     .setReminderTime(hour: time.hour, minute: time.minute),
               ),
               const SizedBox(height: AppSpacing.xl),
-              AnSectionHeader(title: l10n.settingsSectionBudget),
+              AnSectionHeader(title: l10n.settingsSectionIncome),
               const SizedBox(height: AppSpacing.sm),
-              SettingsBudgetCard(
+              SettingsIncomeCard(
                 state: state,
-                onConfigurePressed: () => _openBudgetEditor(context, ref, state),
-                onRemovePressed: () => _confirmDeleteBudget(context, ref),
+                onConfigurePressed: () => _openIncomeEditor(context, ref, state),
+                onRemovePressed: () => _confirmDeleteIncome(context, ref),
               ),
               const SizedBox(height: AppSpacing.xl),
               AnSectionHeader(

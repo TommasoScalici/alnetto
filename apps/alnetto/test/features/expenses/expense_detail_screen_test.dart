@@ -33,6 +33,16 @@ class _FakeExpenseDetailController extends ExpenseDetailController {
   }
 
   @override
+  Future<void> pauseExpense({DateTime? until}) async {
+    onTogglePause?.call();
+  }
+
+  @override
+  Future<void> resumeExpense() async {
+    onTogglePause?.call();
+  }
+
+  @override
   Future<void> toggleReminder() async {
     onToggleReminder?.call();
   }
@@ -199,7 +209,11 @@ void main() {
 
       final pauseBtn = find.text('Metti in pausa');
       await tester.tap(pauseBtn);
-      await tester.pump();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Metti in pausa spesa'), findsOneWidget);
+      await tester.tap(find.text('Conferma pausa'));
+      await tester.pumpAndSettle();
 
       expect(pausedToggled, isTrue);
       expect(find.text('Spesa messa in pausa'), findsOneWidget);
@@ -263,9 +277,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(AlertDialog), findsOneWidget);
-      expect(find.text('Eliminare spesa?'), findsOneWidget);
+      expect(find.text('Eliminazione definitiva'), findsOneWidget);
 
-      final confirmBtn = find.text('Elimina spesa');
+      final confirmBtn = find.text('Elimina definitivamente');
       await tester.tap(confirmBtn);
       await tester.pump();
 

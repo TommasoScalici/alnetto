@@ -1,8 +1,8 @@
 import 'package:alnetto_design_system/src/tokens/app_spacing.dart';
 import 'package:alnetto_design_system/src/widgets/an_amount_text.dart';
-import 'package:alnetto_design_system/src/widgets/an_budget_gauge.dart';
 import 'package:alnetto_design_system/src/widgets/an_empty_state.dart';
 import 'package:alnetto_design_system/src/widgets/an_expense_tile.dart';
+import 'package:alnetto_design_system/src/widgets/an_safe_to_spend_gauge.dart';
 import 'package:alnetto_design_system/src/widgets/an_section_header.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter/material.dart';
@@ -14,10 +14,11 @@ class ShowcaseDomainWidgetsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const safeStatus = UnderBudget(
+    const safeStatus = ComfortableMargin(
       totalExpenses: Money.fromCents(148550),
-      budgetLimit: Money.fromCents(250000),
-      remainingMargin: Money.fromCents(101450),
+      effectiveIncome: Money.fromCents(250000),
+      safeToSpend: Money.fromCents(101450),
+      committedRatio: 0.59,
     );
 
     return Column(
@@ -41,10 +42,10 @@ class ShowcaseDomainWidgetsSection extends StatelessWidget {
                   suffixLabel: '/ mese',
                 ),
                 AppSpacing.gapVMd,
-                AnBudgetGauge(
+                AnSafeToSpendGauge(
                   status: safeStatus,
-                  statusTitle: 'Budget Mensile',
-                  statusSubtitle: 'Sotto controllo (59% del budget)',
+                  statusTitle: 'Al Netto per te',
+                  statusSubtitle: 'Margine confortevole (59% del reddito)',
                   progressLabel: 'Impegnato',
                   progressValueText: '1.485,50 € / 2.500,00 €',
                 ),

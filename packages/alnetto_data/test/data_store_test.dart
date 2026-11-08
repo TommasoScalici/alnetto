@@ -9,13 +9,13 @@ void main() {
       final store = AlNettoDataStore.inMemory();
 
       expect(store.categories, isA<CategoryRepository>());
-      expect(store.budgets, isA<BudgetRepository>());
       expect(store.expenses, isA<ExpenseRepository>());
+      expect(store.incomes, isA<IncomeRepository>());
       expect(store.userProfiles, isA<UserProfileRepository>());
 
       // Test basic operations across exposed repositories
       expect(await store.categories.getCategories(), isEmpty);
-      expect(await store.budgets.getCurrentBudget(), isNull);
+      expect(await store.incomes.getBaseIncome(), isNull);
       expect(await store.expenses.getExpenses(), isEmpty);
       expect(await store.userProfiles.getProfile(), isNull);
 
@@ -36,17 +36,20 @@ void main() {
       final clock = FakeClock(DateTime(2026, 5, 10));
       final store = AlNettoDataStore.fromExecutor(executor, clock: clock);
 
-      final budget = Budget(
-        id: const BudgetId.fromTrusted('bgt-store-test'),
-        monthlyLimit: const Money.fromCents(150000),
-        effectiveFrom: DateTime(2026, 5),
-      );
-      await store.budgets.setBudget(budget);
-      expect(await store.budgets.getCurrentBudget(), equals(budget));
+      const baseIncome = Money.fromCents(250000);
+      await store.incomes.setBaseIncome(baseIncome);
+      expect(await store.incomes.getBaseIncome(), equals(baseIncome));
 
-      // Advance clock past effectiveTo (when set) or verify clock injection
-      clock.current = DateTime(2026, 4);
-      expect(await store.budgets.getCurrentBudget(), isNull);
+      final override = MonthlyIncomeOverride(
+        id: const IncomeOverrideId.fromTrusted('ovr-store-test'),
+        yearMonth: YearMonth(2026, 5),
+        amount: const Money.fromCents(300000),
+        createdAt: DateTime(2026, 5),
+        updatedAt: DateTime(2026, 5),
+      );
+      await store.incomes.setOverride(override);
+      final monthly = await store.incomes.getMonthlyIncome(YearMonth(2026, 5));
+      expect(monthly.effectiveIncome, equals(const Money.fromCents(300000)));
 
       await store.close();
     });

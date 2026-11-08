@@ -15,12 +15,17 @@ final class ExpenseFormState {
     required this.secondaryCategoryIds,
     required this.startDate,
     this.currency = Currency.eur,
+    this.originalExpense,
     this.endDate,
     this.notes,
     this.isPaused = false,
     this.reminderEnabled = true,
+    this.isVariableAmount = false,
+    this.lastBilledAmount,
+    this.lastBilledDate,
     this.availableCategories = const [],
     this.suggestions = const [],
+    this.hasUserManuallySelectedPrimaryCategory = false,
     this.isAnalyzingTitle = false,
     this.isSubmitting = false,
     this.errorMessage,
@@ -63,11 +68,19 @@ final class ExpenseFormState {
       notes: expense.notes,
       isPaused: expense.isPaused,
       reminderEnabled: expense.reminderEnabled,
+      isVariableAmount: expense.isVariableAmount,
+      lastBilledAmount: expense.lastBilledAmount,
+      lastBilledDate: expense.lastBilledDate,
+      originalExpense: expense,
       availableCategories: categories,
+      hasUserManuallySelectedPrimaryCategory: true,
     );
   }
 
   static const Object _sentinel = Object();
+
+  /// Original expense entity before editing, or null if creating a new expense.
+  final Expense? originalExpense;
 
   /// Identifier of the expense if editing, or null if creating a new expense.
   final String? expenseId;
@@ -78,7 +91,7 @@ final class ExpenseFormState {
   /// Raw text input for the expense monetary amount.
   final String amountText;
 
-  /// Currency for this recurring expense amount (defaults to EUR or inherited from active budget).
+  /// Currency for this recurring expense amount (defaults to EUR or inherited from base income).
   final Currency currency;
 
   /// Recurrence rule defining how frequently the expense repeats.
@@ -105,11 +118,23 @@ final class ExpenseFormState {
   /// Whether deadline reminders are enabled for this expense.
   final bool reminderEnabled;
 
+  /// Whether the recurring expense has a variable / floating amount (e.g. utility bills).
+  final bool isVariableAmount;
+
+  /// The amount of the last received bill, if recorded.
+  final Money? lastBilledAmount;
+
+  /// The date of the last received bill, if recorded.
+  final DateTime? lastBilledDate;
+
   /// All selectable categories from persistence.
   final List<Category> availableCategories;
 
   /// List of smart categorization suggestions generated for the current title.
   final List<CategorySuggestion> suggestions;
+
+  /// Whether the user has explicitly selected a primary category, disabling automatic autofill overwrite.
+  final bool hasUserManuallySelectedPrimaryCategory;
 
   /// Whether title analysis is in progress.
   final bool isAnalyzingTitle;
@@ -196,9 +221,31 @@ final class ExpenseFormState {
         : endDate;
   }
 
+  /// Determines whether modifying this expense requires user confirmation between
+  /// contract succession (keeping past months frozen) versus retroactive in-place edit.
+  bool requiresContractChangeConfirmation(DateTime now) {
+    final original = originalExpense;
+    if (original == null) return false;
+
+    // If the original contract started in the current month or future, changing it
+    // does not affect closed past accounting periods.
+    final startOfCurrentMonth = DateTime(now.year, now.month);
+    if (!original.startDate.isBefore(startOfCurrentMonth)) {
+      return false;
+    }
+
+    final amountChanged = parsedAmount != null && parsedAmount != original.amount;
+    final recurrenceChanged = recurrence != original.recurrence;
+    final categoryChanged =
+        primaryCategoryId != null && primaryCategoryId != original.primaryCategory;
+
+    return amountChanged || recurrenceChanged || categoryChanged;
+  }
+
   /// Creates a copy with selectively updated fields.
   ExpenseFormState copyWith({
     Object? expenseId = _sentinel,
+    Object? originalExpense = _sentinel,
     String? title,
     String? amountText,
     Currency? currency,
@@ -210,14 +257,21 @@ final class ExpenseFormState {
     Object? notes = _sentinel,
     bool? isPaused,
     bool? reminderEnabled,
+    bool? isVariableAmount,
+    Object? lastBilledAmount = _sentinel,
+    Object? lastBilledDate = _sentinel,
     List<Category>? availableCategories,
     List<CategorySuggestion>? suggestions,
+    bool? hasUserManuallySelectedPrimaryCategory,
     bool? isAnalyzingTitle,
     bool? isSubmitting,
     Object? errorMessage = _sentinel,
   }) {
     return ExpenseFormState(
       expenseId: identical(expenseId, _sentinel) ? this.expenseId : expenseId as String?,
+      originalExpense: identical(originalExpense, _sentinel)
+          ? this.originalExpense
+          : originalExpense as Expense?,
       title: title ?? this.title,
       amountText: amountText ?? this.amountText,
       currency: currency ?? this.currency,
@@ -231,8 +285,17 @@ final class ExpenseFormState {
       notes: identical(notes, _sentinel) ? this.notes : notes as String?,
       isPaused: isPaused ?? this.isPaused,
       reminderEnabled: reminderEnabled ?? this.reminderEnabled,
+      isVariableAmount: isVariableAmount ?? this.isVariableAmount,
+      lastBilledAmount: identical(lastBilledAmount, _sentinel)
+          ? this.lastBilledAmount
+          : lastBilledAmount as Money?,
+      lastBilledDate: identical(lastBilledDate, _sentinel)
+          ? this.lastBilledDate
+          : lastBilledDate as DateTime?,
       availableCategories: availableCategories ?? this.availableCategories,
       suggestions: suggestions ?? this.suggestions,
+      hasUserManuallySelectedPrimaryCategory:
+          hasUserManuallySelectedPrimaryCategory ?? this.hasUserManuallySelectedPrimaryCategory,
       isAnalyzingTitle: isAnalyzingTitle ?? this.isAnalyzingTitle,
       isSubmitting: isSubmitting ?? this.isSubmitting,
       errorMessage: identical(errorMessage, _sentinel)

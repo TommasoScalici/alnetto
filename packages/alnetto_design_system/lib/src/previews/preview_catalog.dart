@@ -19,20 +19,20 @@ final List<PreviewEntry> kDesignSystemPreviewCatalog = List.unmodifiable([
     builder: previewAmountTextEmphasized,
   ),
 
-  // AnBudgetGauge
+  // AnSafeToSpendGauge
   const PreviewEntry(
-    name: 'AnBudgetGauge — Under Budget (Safe)',
-    category: 'Budget',
+    name: 'AnSafeToSpendGauge — Comfortable Margin (Safe)',
+    category: 'Safe to Spend',
     builder: previewBudgetGaugeSafe,
   ),
   const PreviewEntry(
-    name: 'AnBudgetGauge — Near Limit (Warning)',
-    category: 'Budget',
+    name: 'AnSafeToSpendGauge — Constrained Margin (Warning)',
+    category: 'Safe to Spend',
     builder: previewBudgetGaugeWarning,
   ),
   const PreviewEntry(
-    name: 'AnBudgetGauge — Over Budget (Over)',
-    category: 'Budget',
+    name: 'AnSafeToSpendGauge — Deficit (Over)',
+    category: 'Safe to Spend',
     builder: previewBudgetGaugeOver,
   ),
 
@@ -56,6 +56,11 @@ final List<PreviewEntry> kDesignSystemPreviewCatalog = List.unmodifiable([
     name: 'AnExpenseTile — Paused Subscription',
     category: 'Expenses',
     builder: previewExpenseTilePaused,
+  ),
+  const PreviewEntry(
+    name: 'AnExpenseTile — Variable Utility Bill',
+    category: 'Expenses',
+    builder: previewExpenseTileVariable,
   ),
 
   // AnEmptyState

@@ -33,7 +33,7 @@ class AnalyticsCashflowChartCard extends StatelessWidget {
       state.totalMonthly.minorUnits,
       (highest, p) => max(highest, p.actualOutflow.minorUnits),
     );
-    final effectiveMax = max(maxVal, state.activeBudget?.monthlyLimit.minorUnits ?? 0);
+    final effectiveMax = max(maxVal, state.effectiveIncome?.minorUnits ?? 0);
     final ceiling = effectiveMax > 0 ? effectiveMax : 1;
 
     final selectedPoint = state.selectedCashflowPoint;
@@ -76,8 +76,7 @@ class AnalyticsCashflowChartCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.md),
-            if (selectedPoint != null)
-              AnalyticsMomInspector(point: selectedPoint, activeBudget: state.activeBudget),
+            if (selectedPoint != null) AnalyticsMomInspector(point: selectedPoint),
           ],
         ),
       ),

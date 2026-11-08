@@ -7,13 +7,10 @@ import 'package:intl/intl.dart';
 /// Detailed inspector panel showing actual cashflow, MoM delta, and peak drivers.
 class AnalyticsMomInspector extends StatelessWidget {
   /// Creates an [AnalyticsMomInspector].
-  const AnalyticsMomInspector({required this.point, super.key, this.activeBudget});
+  const AnalyticsMomInspector({required this.point, super.key});
 
   /// The active cashflow point to inspect.
   final MonthlyCashflowPoint point;
-
-  /// Currently configured budget limit, if any.
-  final Budget? activeBudget;
 
   @override
   Widget build(BuildContext context) {

@@ -104,6 +104,19 @@ final Expense kFixtureExpenseLoan = Expense.fromTrusted(
   notes: 'Financing contract #AL-2026-99',
 );
 
+/// Variable electricity utility fixture (estimated 85.00 EUR/month, last bill 112.50 EUR).
+final Expense kFixtureExpenseElectricityVariable = Expense.fromTrusted(
+  id: const ExpenseId.fromTrusted('exp-electricity-var'),
+  title: 'Bolletta Luce',
+  amount: const Money.fromCents(8500),
+  recurrence: const Monthly.fromTrusted(15),
+  categoryIds: const [kFixtureCategoryIdHousing],
+  startDate: DateTime(2026),
+  isVariableAmount: true,
+  lastBilledAmount: const Money.fromCents(11250),
+  lastBilledDate: DateTime(2026, 11, 10),
+);
+
 /// Unmodifiable list of active standard expense fixtures.
 final List<Expense> kFixtureActiveExpenses = List.unmodifiable([
   kFixtureExpenseRent,
@@ -119,6 +132,7 @@ final List<Expense> kFixtureAllExpenses = List.unmodifiable([
   ...kFixtureActiveExpenses,
   kFixtureExpensePausedSpotify,
   kFixtureExpenseExpiredService,
+  kFixtureExpenseElectricityVariable,
 ]);
 
 /// Creates a customized [Expense] with sensible defaults for unit testing.
@@ -131,6 +145,11 @@ Expense createFixtureExpense({
   DateTime? startDate,
   DateTime? endDate,
   bool isPaused = false,
+  bool isVariableAmount = false,
+  Money? lastBilledAmount,
+  DateTime? lastBilledDate,
+  List<ExpensePauseInterval> pauseIntervals = const [],
+  ExpenseId? previousExpenseId,
 }) {
   return Expense(
     id: id,
@@ -141,6 +160,11 @@ Expense createFixtureExpense({
     startDate: startDate ?? DateTime(2026),
     endDate: endDate,
     isPaused: isPaused,
+    isVariableAmount: isVariableAmount,
+    lastBilledAmount: lastBilledAmount,
+    lastBilledDate: lastBilledDate,
+    pauseIntervals: pauseIntervals,
+    previousExpenseId: previousExpenseId,
   );
 }
 

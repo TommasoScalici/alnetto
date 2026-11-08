@@ -38,7 +38,7 @@ void main() {
       expect(state.referenceDate, equals(DateTime(2026, 6, 10)));
       expect(state.debitedThisMonth, equals(const Money.fromCents(65000)));
       expect(state.remainingThisMonth, equals(const Money.fromCents(0)));
-      expect(state.hasBudget, isFalse);
+      expect(state.hasIncome, isFalse);
       expect(state.hasExpenses, isTrue);
       expect(state.hasUpcomingExpenses, isTrue);
       expect(state.primaryCategoryOf(expense), equals(catCasa));
@@ -110,17 +110,16 @@ void main() {
       return container;
     }
 
-    test('initial state with no budget and no expenses', () async {
+    test('initial state with no income and no expenses', () async {
       final container = createContainer();
       final state = await container.read(dashboardControllerProvider.future);
 
       expect(state.referenceDate, equals(fakeClock.now()));
       expect(state.debitedThisMonth, equals(const Money.fromCents(0)));
       expect(state.remainingThisMonth, equals(const Money.fromCents(0)));
-      expect(state.activeBudget, isNull);
-      expect(state.hasBudget, isFalse);
+      expect(state.hasIncome, isFalse);
       expect(state.totalMonthlyExpenses, equals(const Money.fromCents(0)));
-      expect(state.budgetStatus, isNull);
+      expect(state.safeToSpendStatus, isNull);
       expect(state.upcomingExpenses, isEmpty);
       expect(state.allExpenses, isEmpty);
       expect(state.categoriesById.length, equals(2));
@@ -161,14 +160,9 @@ void main() {
       },
     );
 
-    test('computes UnderBudget status and normalized monthly equivalent correctly', () async {
-      // Set budget of 1000.00 EUR
-      final budget = Budget(
-        id: const BudgetId.fromTrusted('bgt-test'),
-        monthlyLimit: const Money.fromCents(100000),
-        effectiveFrom: DateTime(2026),
-      );
-      await store.budgets.setBudget(budget);
+    test('computes ComfortableMargin status and normalized monthly equivalent correctly', () async {
+      // Set base income of 1000.00 EUR
+      await store.incomes.setBaseIncome(const Money.fromCents(100000));
 
       // Add monthly expense 500.00 EUR (due day 15)
       final expMonthly = Expense(
@@ -184,21 +178,15 @@ void main() {
       final container = createContainer();
       final state = await container.read(dashboardControllerProvider.future);
 
-      expect(state.hasBudget, isTrue);
-      expect(state.activeBudget?.monthlyLimit, equals(const Money.fromCents(100000)));
+      expect(state.hasIncome, isTrue);
       expect(state.totalMonthlyExpenses, equals(const Money.fromCents(50000)));
-      expect(state.budgetStatus, isA<UnderBudget>());
+      expect(state.safeToSpendStatus, isA<ComfortableMargin>());
       expect(state.upcomingExpenses.length, equals(1));
       expect(state.upcomingExpenses.first.id, equals(expMonthly.id));
     });
 
-    test('computes NearLimit status when expenses hit 85% warning threshold', () async {
-      final budget = Budget(
-        id: const BudgetId.fromTrusted('bgt-test'),
-        monthlyLimit: const Money.fromCents(100000),
-        effectiveFrom: DateTime(2026),
-      );
-      await store.budgets.setBudget(budget);
+    test('computes ConstrainedMargin status when expenses hit 85% warning threshold', () async {
+      await store.incomes.setBaseIncome(const Money.fromCents(100000));
 
       // Add expense of 850.00 EUR
       await store.expenses.saveExpense(
@@ -214,16 +202,11 @@ void main() {
 
       final container = createContainer();
       final state = await container.read(dashboardControllerProvider.future);
-      expect(state.budgetStatus, isA<NearLimit>());
+      expect(state.safeToSpendStatus, isA<ConstrainedMargin>());
     });
 
-    test('computes OverBudget status when expenses exceed budget', () async {
-      final budget = Budget(
-        id: const BudgetId.fromTrusted('bgt-test'),
-        monthlyLimit: const Money.fromCents(100000),
-        effectiveFrom: DateTime(2026),
-      );
-      await store.budgets.setBudget(budget);
+    test('computes Deficit status when expenses exceed income', () async {
+      await store.incomes.setBaseIncome(const Money.fromCents(100000));
 
       // Add expense of 1200.00 EUR
       await store.expenses.saveExpense(
@@ -239,7 +222,7 @@ void main() {
 
       final container = createContainer();
       final state = await container.read(dashboardControllerProvider.future);
-      expect(state.budgetStatus, isA<OverBudget>());
+      expect(state.safeToSpendStatus, isA<Deficit>());
     });
 
     test('sorts upcoming expenses ascending by next due date', () async {
@@ -329,46 +312,33 @@ void main() {
       expect(state.upcomingExpenses.length, equals(1));
     });
 
-    test(
-      'setBudget, clearBudget, togglePauseExpense, deleteExpense actions mutate repository',
-      () async {
-        final container = createContainer();
-        final controller = container.read(dashboardControllerProvider.notifier);
+    test('togglePauseExpense, deleteExpense actions mutate repository', () async {
+      final container = createContainer();
+      final controller = container.read(dashboardControllerProvider.notifier);
 
-        // 1. setBudget
-        await controller.setBudget(const Money.fromCents(150000));
-        var currentBudget = await store.budgets.getCurrentBudget();
-        expect(currentBudget?.monthlyLimit, equals(const Money.fromCents(150000)));
+      // 1. togglePauseExpense
+      final exp = Expense(
+        id: const ExpenseId.fromTrusted('exp-toggle'),
+        title: 'Da pausare',
+        amount: const Money.fromCents(5000),
+        recurrence: Monthly(15),
+        categoryIds: [catCasa.id],
+        startDate: DateTime(2026),
+      );
+      await store.expenses.saveExpense(exp);
 
-        // 2. clearBudget
-        await controller.clearBudget();
-        currentBudget = await store.budgets.getCurrentBudget();
-        expect(currentBudget, isNull);
+      await controller.togglePauseExpense(exp.id);
+      var fetched = await store.expenses.getExpenseById(exp.id);
+      expect(fetched?.isPaused, isTrue);
 
-        // 3. togglePauseExpense
-        final exp = Expense(
-          id: const ExpenseId.fromTrusted('exp-toggle'),
-          title: 'Da pausare',
-          amount: const Money.fromCents(5000),
-          recurrence: Monthly(15),
-          categoryIds: [catCasa.id],
-          startDate: DateTime(2026),
-        );
-        await store.expenses.saveExpense(exp);
+      await controller.togglePauseExpense(exp.id);
+      fetched = await store.expenses.getExpenseById(exp.id);
+      expect(fetched?.isPaused, isFalse);
 
-        await controller.togglePauseExpense(exp.id);
-        var fetched = await store.expenses.getExpenseById(exp.id);
-        expect(fetched?.isPaused, isTrue);
-
-        await controller.togglePauseExpense(exp.id);
-        fetched = await store.expenses.getExpenseById(exp.id);
-        expect(fetched?.isPaused, isFalse);
-
-        // 4. deleteExpense
-        await controller.deleteExpense(exp.id);
-        fetched = await store.expenses.getExpenseById(exp.id);
-        expect(fetched, isNull);
-      },
-    );
+      // 2. deleteExpense
+      await controller.deleteExpense(exp.id);
+      fetched = await store.expenses.getExpenseById(exp.id);
+      expect(fetched, isNull);
+    });
   });
 }

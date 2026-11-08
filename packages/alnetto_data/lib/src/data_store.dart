@@ -1,7 +1,7 @@
 import 'package:alnetto_data/src/database/app_database.dart';
-import 'package:alnetto_data/src/repositories/drift_budget_repository.dart';
 import 'package:alnetto_data/src/repositories/drift_category_repository.dart';
 import 'package:alnetto_data/src/repositories/drift_expense_repository.dart';
+import 'package:alnetto_data/src/repositories/drift_income_repository.dart';
 import 'package:alnetto_data/src/repositories/drift_user_profile_repository.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:drift/drift.dart' show QueryExecutor;
@@ -10,8 +10,8 @@ import 'package:drift/drift.dart' show QueryExecutor;
 class AlNettoDataStore {
   new _(this._database, {Clock clock = const SystemClock()})
     : categories = DriftCategoryRepository(_database),
-      budgets = DriftBudgetRepository(_database, clock: clock),
       expenses = DriftExpenseRepository(_database),
+      incomes = DriftIncomeRepository(_database, clock: clock),
       userProfiles = DriftUserProfileRepository(_database, clock: clock);
 
   /// Creates a data store operating on the provided Drift [QueryExecutor].
@@ -31,11 +31,11 @@ class AlNettoDataStore {
   /// Repository for managing expense categories.
   final CategoryRepository categories;
 
-  /// Repository for managing monthly budgets.
-  final BudgetRepository budgets;
-
   /// Repository for managing recurring and fixed expenses.
   final ExpenseRepository expenses;
+
+  /// Repository for managing monthly income and overrides.
+  final IncomeRepository incomes;
 
   /// Repository for managing user profile and synchronization status.
   final UserProfileRepository userProfiles;

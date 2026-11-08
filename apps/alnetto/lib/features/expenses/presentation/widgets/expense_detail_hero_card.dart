@@ -75,7 +75,7 @@ class ExpenseDetailHeroCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  ' / mese',
+                  l10n.dashboardPeriodSuffixMonthly,
                   style: theme.textTheme.bodyMedium?.copyWith(color: colorScheme.onSurfaceVariant),
                 ),
               ],

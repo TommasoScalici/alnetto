@@ -61,6 +61,21 @@ class UserProfiles extends Table {
         'NOT NULL DEFAULT 0 CHECK(reminder_minute >= 0 AND reminder_minute <= 59)',
       )();
 
+  /// Default monthly base salary in integer minor units (nullable).
+  IntColumn get baseMonthlyIncomeMinorUnits => integer()
+      .named('base_monthly_income_minor_units')
+      .nullable()
+      .customConstraint(
+        'CHECK(base_monthly_income_minor_units IS NULL OR base_monthly_income_minor_units >= 0)',
+      )();
+
+  /// Dashboard view perspective preference: accrual | cashFlow.
+  TextColumn get dashboardDisplayMode => text()
+      .named('dashboard_display_mode')
+      .customConstraint(
+        "NOT NULL DEFAULT 'accrual' CHECK(dashboard_display_mode IN ('accrual', 'cashFlow'))",
+      )();
+
   /// RFC 3339 timestamp of last successful sync.
   TextColumn get lastSyncedAt => text().named('last_synced_at').nullable()();
 

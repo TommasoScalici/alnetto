@@ -59,39 +59,39 @@ class _WelcomeCarouselState extends State<WelcomeCarousel> {
     final l10n = context.l10n;
     return [
       WelcomeFeatureItem(
-        icon: Icons.notifications_active_outlined,
+        icon: Icons.account_balance_wallet_outlined,
         category: l10n.welcomeFeature1Category,
         title: l10n.welcomeFeature1Title,
         description: l10n.welcomeFeature1Description,
+        tint: WelcomeFeatureTint.safe,
+      ),
+      WelcomeFeatureItem(
+        icon: Icons.receipt_long_outlined,
+        category: l10n.welcomeFeature2Category,
+        title: l10n.welcomeFeature2Title,
+        description: l10n.welcomeFeature2Description,
         tint: WelcomeFeatureTint.primary,
       ),
       WelcomeFeatureItem(
         icon: Icons.calendar_month_outlined,
-        category: l10n.welcomeFeature2Category,
-        title: l10n.welcomeFeature2Title,
-        description: l10n.welcomeFeature2Description,
-        tint: WelcomeFeatureTint.tertiary,
-      ),
-      WelcomeFeatureItem(
-        icon: Icons.pie_chart_outline_rounded,
         category: l10n.welcomeFeature3Category,
         title: l10n.welcomeFeature3Title,
         description: l10n.welcomeFeature3Description,
-        tint: WelcomeFeatureTint.secondary,
+        tint: WelcomeFeatureTint.tertiary,
       ),
       WelcomeFeatureItem(
-        icon: Icons.cloud_sync_outlined,
+        icon: Icons.notifications_active_outlined,
         category: l10n.welcomeFeature4Category,
         title: l10n.welcomeFeature4Title,
         description: l10n.welcomeFeature4Description,
-        tint: WelcomeFeatureTint.safe,
+        tint: WelcomeFeatureTint.warning,
       ),
       WelcomeFeatureItem(
-        icon: Icons.auto_awesome_outlined,
+        icon: Icons.shield_outlined,
         category: l10n.welcomeFeature5Category,
         title: l10n.welcomeFeature5Title,
         description: l10n.welcomeFeature5Description,
-        tint: WelcomeFeatureTint.warning,
+        tint: WelcomeFeatureTint.secondary,
       ),
     ];
   }

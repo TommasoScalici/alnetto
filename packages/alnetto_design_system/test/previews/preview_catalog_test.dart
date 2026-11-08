@@ -18,7 +18,7 @@ void main() {
     test('provides categories and query helpers', () {
       final categories = kPreviewCategories;
       expect(categories, contains('Amount'));
-      expect(categories, contains('Budget'));
+      expect(categories, contains('Safe to Spend'));
       expect(categories, contains('Expenses'));
       expect(categories, contains('Empty State'));
       expect(categories, contains('Headers'));

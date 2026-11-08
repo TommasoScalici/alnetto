@@ -1,13 +1,15 @@
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/app/router/app_routes.dart';
 import 'package:alnetto/features/dashboard/application/dashboard_controller.dart';
-import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_budget_dialog.dart';
+import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_display_mode_toggle.dart';
 import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_insight_banner.dart';
 import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_month_capsule.dart';
 import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_summary_card.dart';
 import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_upcoming_list.dart';
+import 'package:alnetto/features/dashboard/presentation/widgets/monthly_income_override_sheet.dart';
 import 'package:alnetto/features/profile/presentation/widgets/alnetto_top_app_bar_actions.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
+import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -48,21 +50,30 @@ class DashboardScreen extends ConsumerWidget {
                 onResetToCurrentMonth: () =>
                     ref.read(dashboardControllerProvider.notifier).resetToCurrentMonth(),
               ),
+              const SizedBox(height: AppSpacing.sm),
+              DashboardDisplayModeToggle(
+                mode: state.displayMode,
+                onModeChanged: (mode) =>
+                    ref.read(dashboardControllerProvider.notifier).setDisplayMode(mode),
+              ),
               const SizedBox(height: AppSpacing.md),
               DashboardSummaryCard(
                 totalMonthlyExpenses: state.totalMonthlyExpenses,
                 debitedThisMonth: state.debitedThisMonth,
                 remainingThisMonth: state.remainingThisMonth,
-                activeBudget: state.activeBudget,
-                budgetStatus: state.budgetStatus,
-                onSetBudgetPressed: () => DashboardBudgetDialog.show(
-                  context,
-                  currentBudget: state.activeBudget?.monthlyLimit,
-                  currency:
-                      state.activeBudget?.monthlyLimit.currency ??
-                      state.totalMonthlyExpenses.currency,
-                  onSave: (limit) =>
-                      ref.read(dashboardControllerProvider.notifier).setBudget(limit),
+                displayMode: state.displayMode,
+                monthlyIncome: state.monthlyIncome,
+                safeToSpendStatus: state.safeToSpendStatus,
+                onEditIncomePressed: () => MonthlyIncomeOverrideSheet.show(
+                  context: context,
+                  yearMonth: YearMonth(state.referenceDate.year, state.referenceDate.month),
+                  baseIncome: state.monthlyIncome?.baseIncome,
+                  currentOverride: state.monthlyIncome?.incomeOverride,
+                  onSave: (amount, notes) => ref
+                      .read(dashboardControllerProvider.notifier)
+                      .setIncomeOverride(amount, notes: notes),
+                  onResetToBase: () =>
+                      ref.read(dashboardControllerProvider.notifier).deleteIncomeOverride(),
                 ),
               ),
               const SizedBox(height: AppSpacing.md),

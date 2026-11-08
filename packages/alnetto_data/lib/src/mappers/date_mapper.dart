@@ -67,4 +67,7 @@ abstract final class DateMapper {
 
   /// Formats a timestamp [DateTime] into an ISO-8601 UTC string.
   static String toTimestampString(DateTime timestamp) => timestamp.toUtc().toIso8601String();
+
+  /// Parses an ISO-8601 timestamp string into a [DateTime].
+  static DateTime fromTimestampString(String raw) => DateTime.parse(raw);
 }

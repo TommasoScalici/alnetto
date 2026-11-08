@@ -105,9 +105,27 @@ void main() {
         expect(kFixtureExpenseExpiredService.isActiveAt(kFixtureReferenceDate), isFalse);
       });
 
+      test('kFixtureExpenseElectricityVariable reflects floating bill properties', () {
+        expect(kFixtureExpenseElectricityVariable.isVariableAmount, isTrue);
+        expect(
+          kFixtureExpenseElectricityVariable.lastBilledAmount,
+          equals(const Money.fromCents(11250)),
+        );
+        expect(kFixtureExpenseElectricityVariable.hasBillForMonth(2026, 11), isTrue);
+        expect(
+          kFixtureExpenseElectricityVariable.cashOutflowInMonth(2026, 11),
+          equals(const Money.fromCents(11250)),
+        );
+        // Non-billed month falls back to estimated amount (85.00 EUR)
+        expect(
+          kFixtureExpenseElectricityVariable.cashOutflowInMonth(2026, 12),
+          equals(const Money.fromCents(8500)),
+        );
+      });
+
       test('kFixtureActiveExpenses and kFixtureAllExpenses are unmodifiable', () {
         expect(kFixtureActiveExpenses.length, equals(6));
-        expect(kFixtureAllExpenses.length, equals(8));
+        expect(kFixtureAllExpenses.length, equals(9));
 
         expect(
           () => kFixtureActiveExpenses.add(kFixtureExpensePausedSpotify),
@@ -124,14 +142,18 @@ void main() {
       });
     });
 
-    group('Budget Fixtures', () {
-      test('budget fixtures represent realistic test limits', () {
-        expect(kFixtureBudgetNormal.monthlyLimit, equals(const Money.fromCents(200000)));
-        expect(kFixtureBudgetTight.monthlyLimit, equals(const Money.fromCents(100000)));
-        expect(kFixtureBudgetGenerous.monthlyLimit, equals(const Money.fromCents(350000)));
-
-        expect(kFixtureBudgets.length, equals(3));
-        expect(() => kFixtureBudgets.add(kFixtureBudgetNormal), throwsUnsupportedError);
+    group('Income Fixtures', () {
+      test('income fixtures represent realistic test limits', () {
+        expect(IncomeFixtures.referenceBaseIncome, equals(const Money.fromCents(240000)));
+        expect(IncomeFixtures.referenceOverrideDec.amount, equals(const Money.fromCents(380000)));
+        expect(
+          IncomeFixtures.referenceMonthlyIncomeNov.effectiveIncome,
+          equals(const Money.fromCents(240000)),
+        );
+        expect(
+          IncomeFixtures.referenceMonthlyIncomeDec.effectiveIncome,
+          equals(const Money.fromCents(380000)),
+        );
       });
     });
 
@@ -154,15 +176,6 @@ void main() {
         expect(exp.isPaused, isTrue);
       });
 
-      test('createFixtureBudget generates customized valid budget', () {
-        final bgt = createFixtureBudget(
-          monthlyLimit: const Money.fromCents(50000),
-          effectiveTo: DateTime(2027),
-        );
-        expect(bgt.monthlyLimit, equals(const Money.fromCents(50000)));
-        expect(bgt.effectiveTo, equals(DateTime(2027)));
-      });
-
       test('createFixture repositories initialize pre-seeded instances', () async {
         final expRepo = createFixtureExpenseRepository();
         expect((await expRepo.getExpenses()).length, equals(kFixtureActiveExpenses.length));
@@ -172,9 +185,11 @@ void main() {
         expect((await catRepo.getCategories()).length, equals(kFixtureCategories.length));
         catRepo.dispose();
 
-        final bgtRepo = createFixtureBudgetRepository();
-        expect(await bgtRepo.getCurrentBudget(), equals(kFixtureBudgetNormal));
-        bgtRepo.dispose();
+        final incomeRepo = FakeIncomeRepository(
+          initialBaseIncome: IncomeFixtures.referenceBaseIncome,
+        );
+        expect(await incomeRepo.getBaseIncome(), equals(IncomeFixtures.referenceBaseIncome));
+        await incomeRepo.close();
       });
 
       test(

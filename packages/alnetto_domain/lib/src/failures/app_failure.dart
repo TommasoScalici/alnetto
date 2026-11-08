@@ -256,6 +256,33 @@ final class CategoryInUseFailure extends AppFailure {
   String toString() => 'CategoryInUseFailure($debugMessage)';
 }
 
+/// Failure occurring when attempting to hide a category that is still referenced by active expenses.
+final class CategoryCannotBeHiddenFailure extends AppFailure {
+  const new({required this.categoryId, this.activeExpenseCount});
+
+  final String categoryId;
+  final int? activeExpenseCount;
+
+  @override
+  String get debugMessage => activeExpenseCount != null
+      ? 'Category "$categoryId" cannot be hidden because it is referenced by $activeExpenseCount active expense(s).'
+      : 'Category "$categoryId" cannot be hidden because it is referenced by active expenses.';
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CategoryCannotBeHiddenFailure &&
+          runtimeType == other.runtimeType &&
+          categoryId == other.categoryId &&
+          activeExpenseCount == other.activeExpenseCount;
+
+  @override
+  int get hashCode => Object.hash(categoryId, activeExpenseCount);
+
+  @override
+  String toString() => 'CategoryCannotBeHiddenFailure($debugMessage)';
+}
+
 /// Failure occurring when attempting to delete or mutate an immutable system pillar category.
 final class SystemCategoryImmutableFailure extends AppFailure {
   const new({required this.categoryId});

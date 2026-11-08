@@ -242,34 +242,33 @@ void main() {
       );
     });
 
-    test('budgets table enforces limit >= 0 and effective_to >= effective_from', () async {
+    test('monthly_income_overrides table enforces amount >= 0 and unique year_month', () async {
       await db
-          .into(db.budgets)
+          .into(db.monthlyIncomeOverrides)
           .insert(
-            BudgetsCompanion.insert(
-              id: 'budget-2026',
-              monthlyLimitMinorUnits: 150000,
-              effectiveFrom: '2026-01-01',
-              effectiveTo: const Value('2026-12-31'),
+            MonthlyIncomeOverridesCompanion.insert(
+              id: 'ovr-2026-12',
+              yearMonth: '2026-12',
+              amountMinorUnits: 380000,
               createdAt: '2026-10-15T12:00:00.000Z',
               updatedAt: '2026-10-15T12:00:00.000Z',
             ),
           );
 
       final row = await (db.select(
-        db.budgets,
-      )..where((tbl) => tbl.id.equals('budget-2026'))).getSingle();
-      expect(row.monthlyLimitMinorUnits, 150000);
+        db.monthlyIncomeOverrides,
+      )..where((tbl) => tbl.id.equals('ovr-2026-12'))).getSingle();
+      expect(row.amountMinorUnits, 380000);
 
-      // Negative limit
+      // Negative amount
       expect(
         () => db
-            .into(db.budgets)
+            .into(db.monthlyIncomeOverrides)
             .insert(
-              BudgetsCompanion.insert(
-                id: 'budget-neg',
-                monthlyLimitMinorUnits: -10,
-                effectiveFrom: '2026-01-01',
+              MonthlyIncomeOverridesCompanion.insert(
+                id: 'ovr-neg',
+                yearMonth: '2027-01',
+                amountMinorUnits: -10,
                 createdAt: '2026-10-15T12:00:00.000Z',
                 updatedAt: '2026-10-15T12:00:00.000Z',
               ),
@@ -277,16 +276,15 @@ void main() {
         throwsA(isA<SqliteException>()),
       );
 
-      // Inverted date range
+      // Duplicate year_month
       expect(
         () => db
-            .into(db.budgets)
+            .into(db.monthlyIncomeOverrides)
             .insert(
-              BudgetsCompanion.insert(
-                id: 'budget-inv',
-                monthlyLimitMinorUnits: 50000,
-                effectiveFrom: '2026-05-01',
-                effectiveTo: const Value('2026-04-01'),
+              MonthlyIncomeOverridesCompanion.insert(
+                id: 'ovr-dup',
+                yearMonth: '2026-12',
+                amountMinorUnits: 400000,
                 createdAt: '2026-10-15T12:00:00.000Z',
                 updatedAt: '2026-10-15T12:00:00.000Z',
               ),

@@ -40,11 +40,14 @@ final class HomeWidgetSnapshot {
     required String locale,
     required AppLocalizations l10n,
     required DateTime now,
-    Budget? activeBudget,
-    BudgetStatus? budgetStatus,
+    MonthlyIncome? monthlyIncome,
+    SafeToSpendStatus? safeToSpendStatus,
     Expense? nextExpense,
   }) {
-    final hasBudget = activeBudget != null;
+    final hasEffectiveIncome = monthlyIncome != null && monthlyIncome.hasIncome;
+    final benchmarkAmount = hasEffectiveIncome ? monthlyIncome.effectiveIncome : null;
+    final hasBudgetOrIncome = benchmarkAmount != null;
+
     final currencySymbol = totalMonthlyExpenses.currency.symbol;
     final totalFormatted = CurrencyFormatter.format(totalMonthlyExpenses, locale: locale);
 
@@ -55,37 +58,35 @@ final class HomeWidgetSnapshot {
     final String statusKey;
     final String statusLabel;
 
-    if (activeBudget != null) {
-      final margin = activeBudget.monthlyLimit - totalMonthlyExpenses;
+    if (benchmarkAmount != null) {
+      final margin = benchmarkAmount - totalMonthlyExpenses;
       remainingFormatted = CurrencyFormatter.format(margin, locale: locale);
-      budgetLimitFormatted = CurrencyFormatter.format(activeBudget.monthlyLimit, locale: locale);
+      budgetLimitFormatted = CurrencyFormatter.format(benchmarkAmount, locale: locale);
 
-      if (activeBudget.monthlyLimit.isZero || activeBudget.monthlyLimit.isNegative) {
+      if (benchmarkAmount.isZero || benchmarkAmount.isNegative) {
         spentRatio = 1.0;
         spentPercentage = 100;
       } else {
-        spentRatio = (totalMonthlyExpenses.minorUnits / activeBudget.monthlyLimit.minorUnits).clamp(
-          0.0,
-          1.0,
-        );
-        spentPercentage =
-            ((totalMonthlyExpenses.minorUnits / activeBudget.monthlyLimit.minorUnits) * 100)
-                .round();
+        spentRatio = (totalMonthlyExpenses.minorUnits / benchmarkAmount.minorUnits).clamp(0.0, 1.0);
+        spentPercentage = ((totalMonthlyExpenses.minorUnits / benchmarkAmount.minorUnits) * 100)
+            .round();
       }
 
-      switch (budgetStatus) {
-        case UnderBudget():
-          statusKey = 'under_budget';
-          statusLabel = l10n.homeWidgetStatusUnderBudget;
-        case NearLimit():
-          statusKey = 'near_limit';
-          statusLabel = l10n.homeWidgetStatusNearLimit;
-        case OverBudget():
-          statusKey = 'over_budget';
-          statusLabel = l10n.homeWidgetStatusOverBudget;
-        case null:
-          statusKey = 'no_budget';
-          statusLabel = l10n.homeWidgetStatusNoBudget;
+      if (safeToSpendStatus != null) {
+        switch (safeToSpendStatus) {
+          case ComfortableMargin():
+            statusKey = 'under_budget';
+            statusLabel = l10n.homeWidgetStatusUnderBudget;
+          case ConstrainedMargin():
+            statusKey = 'near_limit';
+            statusLabel = l10n.homeWidgetStatusNearLimit;
+          case Deficit():
+            statusKey = 'over_budget';
+            statusLabel = l10n.homeWidgetStatusOverBudget;
+        }
+      } else {
+        statusKey = 'no_budget';
+        statusLabel = l10n.homeWidgetStatusNoBudget;
       }
     } else {
       remainingFormatted = totalFormatted;
@@ -129,7 +130,7 @@ final class HomeWidgetSnapshot {
     }
 
     return HomeWidgetSnapshot(
-      hasBudget: hasBudget,
+      hasBudget: hasBudgetOrIncome,
       hasExpenses: hasExpenses,
       remainingAmountFormatted: remainingFormatted,
       remainingLabel: l10n.homeWidgetRemainingLabel,

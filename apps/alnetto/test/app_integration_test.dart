@@ -40,11 +40,11 @@ void main() {
 
       // Verify repository providers resolve directly from dataStore
       final categoryRepo = container.read(categoryRepositoryProvider);
-      final budgetRepo = container.read(budgetRepositoryProvider);
+      final incomeRepo = container.read(incomeRepositoryProvider);
       final expenseRepo = container.read(expenseRepositoryProvider);
 
       expect(categoryRepo, isA<CategoryRepository>());
-      expect(budgetRepo, isA<BudgetRepository>());
+      expect(incomeRepo, isA<IncomeRepository>());
       expect(expenseRepo, isA<ExpenseRepository>());
 
       final fetchedCategories = await categoryRepo.getCategories();

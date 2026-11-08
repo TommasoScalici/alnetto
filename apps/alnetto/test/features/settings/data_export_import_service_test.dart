@@ -65,6 +65,9 @@ void main() {
       expect(xlsxBytes, isNotEmpty);
       final decodedSheets = XlsxWorkbookCodec.decode(xlsxBytes);
       expect(decodedSheets.length, 2); // Tab 1: Riepilogo, Tab 2: Spese Ricorrenti
+      final summarySheet = decodedSheets.firstWhere((s) => s.name == 'Riepilogo');
+      expect(summarySheet.rows.any((r) => r[0] == 'Monthly Income / Salary'), isTrue);
+      expect(summarySheet.rows.any((r) => r[0] == 'Safe to Spend'), isTrue);
 
       final tplCsv = await service.generateExportBytes(ExportFormat.templateCsv);
       expect(tplCsv, isNotEmpty);

@@ -8,7 +8,7 @@ void main() {
       expect(AlNettoDataStore, isNotNull);
       expect(AppDatabase, isNotNull);
       expect(DriftCategoryRepository, isNotNull);
-      expect(DriftBudgetRepository, isNotNull);
+      expect(DriftIncomeRepository, isNotNull);
       expect(DriftExpenseRepository, isNotNull);
     });
 

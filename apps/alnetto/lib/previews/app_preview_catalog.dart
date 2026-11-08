@@ -1,5 +1,7 @@
 import 'package:alnetto/features/analytics/presentation/previews/analytics_previews.dart';
 import 'package:alnetto/features/dashboard/presentation/previews/dashboard_previews.dart';
+import 'package:alnetto/features/dashboard/presentation/previews/display_mode_toggle_previews.dart';
+import 'package:alnetto/features/dashboard/presentation/previews/income_override_sheet_previews.dart';
 import 'package:alnetto/features/expenses/presentation/previews/expenses_previews.dart';
 import 'package:alnetto/features/onboarding/presentation/previews/welcome_previews.dart';
 import 'package:alnetto/features/profile/presentation/previews/profile_previews.dart';
@@ -20,24 +22,44 @@ final List<PreviewEntry> kAppPreviewCatalog = List.unmodifiable([
     builder: previewDashboardEmpty,
   ),
   const PreviewEntry(
-    name: 'Dashboard — Under Budget',
+    name: 'Dashboard — Comfortable Margin',
     category: 'Dashboard',
-    builder: previewDashboardUnderBudget,
+    builder: previewDashboardComfortableMargin,
   ),
   const PreviewEntry(
-    name: 'Dashboard — Near Limit Warning',
+    name: 'Dashboard — Constrained Margin',
     category: 'Dashboard',
-    builder: previewDashboardNearLimit,
+    builder: previewDashboardConstrainedMargin,
   ),
   const PreviewEntry(
-    name: 'Dashboard — Over Budget',
+    name: 'Dashboard — Deficit',
     category: 'Dashboard',
-    builder: previewDashboardOverBudget,
+    builder: previewDashboardDeficit,
   ),
   const PreviewEntry(
     name: 'Dashboard — Error Failure',
     category: 'Dashboard',
     builder: previewDashboardError,
+  ),
+  const PreviewEntry(
+    name: 'Display Mode Toggle — Accrual',
+    category: 'Dashboard',
+    builder: previewDisplayModeToggleAccrual,
+  ),
+  const PreviewEntry(
+    name: 'Display Mode Toggle — Cash Flow',
+    category: 'Dashboard',
+    builder: previewDisplayModeToggleCashFlow,
+  ),
+  const PreviewEntry(
+    name: 'Income Override Sheet — New',
+    category: 'Income',
+    builder: previewIncomeOverrideSheetNew,
+  ),
+  const PreviewEntry(
+    name: 'Income Override Sheet — Overridden',
+    category: 'Income',
+    builder: previewIncomeOverrideSheetOverridden,
   ),
 
   // Expenses
@@ -111,12 +133,12 @@ final List<PreviewEntry> kAppPreviewCatalog = List.unmodifiable([
 
   // Settings
   const PreviewEntry(
-    name: 'Settings — Populated with Budget',
+    name: 'Settings — Populated with Income',
     category: 'Settings',
     builder: previewSettingsPopulated,
   ),
   const PreviewEntry(
-    name: 'Settings — No Budget Configured',
+    name: 'Settings — No Income Configured',
     category: 'Settings',
     builder: previewSettingsNoBudget,
   ),

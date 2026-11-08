@@ -1,14 +1,12 @@
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/features/expenses/application/expense_form_state.dart';
-import 'package:alnetto/features/expenses/presentation/widgets/category_suggestions_strip.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/expense_form_card.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/system_category_grid.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter/material.dart';
 
-/// Card containing the title input field, smart category suggestion strip,
-/// and primary/secondary category selection grid.
+/// Card containing the title input field and primary/secondary category selection grid.
 class ExpenseTitleCategoryCard extends StatelessWidget {
   /// Creates an [ExpenseTitleCategoryCard].
   const ExpenseTitleCategoryCard({
@@ -63,21 +61,13 @@ class ExpenseTitleCategoryCard extends StatelessWidget {
             validator: (value) =>
                 (value == null || value.trim().isEmpty) ? l10n.expenseFormTitleRequired : null,
           ),
-          if (formState.suggestions.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.sm),
-            CategorySuggestionsStrip(
-              suggestions: formState.suggestions,
-              onSuggestionSelected: onSuggestionSelected,
-              selectedPrimaryCategoryId: formState.primaryCategoryId,
-              selectedSecondaryCategoryIds: formState.secondaryCategoryIds,
-              availableCategories: formState.availableCategories,
-            ),
-          ],
           const SizedBox(height: AppSpacing.md),
           SystemCategoryGrid(
             availableCategories: formState.availableCategories,
             primaryCategoryId: formState.primaryCategoryId,
             secondaryCategoryIds: formState.secondaryCategoryIds,
+            suggestions: formState.suggestions,
+            onSuggestionSelected: onSuggestionSelected,
             onPrimaryCategoryChanged: onPrimaryCategoryChanged,
             onSecondaryCategoryToggled: onSecondaryCategoryToggled,
             onAddSecondaryTagPressed: onAddSecondaryTagPressed,

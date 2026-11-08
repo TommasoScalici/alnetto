@@ -9,27 +9,27 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'settings_controller.g.dart';
 
-/// Controller coordinating application settings, budget limits, categories, and theme preferences.
+/// Controller coordinating application settings, base income, categories, and theme preferences.
 @riverpod
 class SettingsController extends _$SettingsController {
-  Budget? _latestBudget;
+  Money? _latestBaseIncome;
   List<Category>? _latestCategories;
-  bool _hasBudgetEmitted = false;
+  bool _hasBaseIncomeEmitted = false;
   bool _hasCategoriesEmitted = false;
 
   @override
   Stream<SettingsState> build() {
-    final budgetRepo = ref.watch(budgetRepositoryProvider);
+    final incomeRepo = ref.watch(incomeRepositoryProvider);
     final categoryRepo = ref.watch(categoryRepositoryProvider);
     final themeMode = ref.watch(appThemeModeControllerProvider);
 
     final streamController = StreamController<SettingsState>();
 
     void emitIfReady() {
-      if (_hasBudgetEmitted && _hasCategoriesEmitted && !streamController.isClosed) {
+      if (_hasBaseIncomeEmitted && _hasCategoriesEmitted && !streamController.isClosed) {
         streamController.add(
           SettingsState(
-            currentBudget: _latestBudget,
+            baseIncome: _latestBaseIncome,
             categories: List.unmodifiable(_latestCategories ?? const <Category>[]),
             themeMode: themeMode,
           ),
@@ -37,9 +37,9 @@ class SettingsController extends _$SettingsController {
       }
     }
 
-    final budgetSub = budgetRepo.watchCurrentBudget().listen((budget) {
-      _latestBudget = budget;
-      _hasBudgetEmitted = true;
+    final incomeSub = incomeRepo.watchBaseIncome().listen((income) {
+      _latestBaseIncome = income;
+      _hasBaseIncomeEmitted = true;
       emitIfReady();
     }, onError: streamController.addError);
 
@@ -50,7 +50,7 @@ class SettingsController extends _$SettingsController {
     }, onError: streamController.addError);
 
     ref.onDispose(() {
-      unawaited(budgetSub.cancel());
+      unawaited(incomeSub.cancel());
       unawaited(categorySub.cancel());
       unawaited(streamController.close());
     });
@@ -58,27 +58,15 @@ class SettingsController extends _$SettingsController {
     return streamController.stream;
   }
 
-  /// Sets or updates the monthly budget threshold.
-  Future<void> saveBudget(Money monthlyLimit) async {
-    final clock = ref.read(clockProvider);
-    final budgetRepo = ref.read(budgetRepositoryProvider);
-    final current = await budgetRepo.getCurrentBudget();
-
-    final budget = Budget(
-      id: current?.id ?? BudgetId('bud_${clock.now().microsecondsSinceEpoch}'),
-      monthlyLimit: monthlyLimit,
-      effectiveFrom: current?.effectiveFrom ?? clock.now(),
-    );
-    await budgetRepo.setBudget(budget);
+  /// Sets or updates the baseline monthly salary setting.
+  Future<void> saveBaseIncome(Money? income) async {
+    final incomeRepo = ref.read(incomeRepositoryProvider);
+    await incomeRepo.setBaseIncome(income);
   }
 
-  /// Deletes the currently active budget limit.
-  Future<void> deleteBudget() async {
-    final budgetRepo = ref.read(budgetRepositoryProvider);
-    final current = await budgetRepo.getCurrentBudget();
-    if (current != null) {
-      await budgetRepo.deleteBudget(current.id);
-    }
+  /// Deletes the currently configured baseline monthly salary.
+  Future<void> deleteBaseIncome() async {
+    await saveBaseIncome(null);
   }
 
   /// Saves or creates a category entity.
@@ -106,6 +94,19 @@ class SettingsController extends _$SettingsController {
   Future<void> deleteCategory(CategoryId id) async {
     final categoryRepo = ref.read(categoryRepositoryProvider);
     await categoryRepo.deleteCategory(id);
+  }
+
+  /// Toggles visibility for a category (hide/unhide).
+  ///
+  /// Throws [AppFailureException] wrapping [CategoryCannotBeHiddenFailure] if
+  /// attempting to hide a category that is referenced by active expenses.
+  Future<void> toggleCategoryHidden(Category category) async {
+    final categoryRepo = ref.read(categoryRepositoryProvider);
+    if (category.isHidden) {
+      await categoryRepo.unhideCategory(category.id);
+    } else {
+      await categoryRepo.hideCategory(category.id);
+    }
   }
 
   /// Changes the active theme mode.

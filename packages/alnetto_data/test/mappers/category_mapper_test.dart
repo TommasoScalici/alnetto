@@ -35,6 +35,7 @@ void main() {
         name: 'Housing',
         iconKey: 'home',
         colorKey: 'emerald',
+        isHidden: false,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-10-15T12:00:00.000Z',
       );
@@ -51,6 +52,7 @@ void main() {
           name: companion.name.value,
           iconKey: companion.iconKey.value,
           colorKey: companion.colorKey.value,
+          isHidden: companion.isHidden.value,
           createdAt: companion.createdAt.value,
           updatedAt: companion.updatedAt.value,
         );
@@ -66,6 +68,7 @@ void main() {
         name: '   ',
         iconKey: 'home',
         colorKey: 'emerald',
+        isHidden: false,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-10-15T12:00:00.000Z',
       );
@@ -92,6 +95,7 @@ void main() {
         name: 'Valid Name',
         iconKey: '',
         colorKey: 'emerald',
+        isHidden: false,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-10-15T12:00:00.000Z',
       );

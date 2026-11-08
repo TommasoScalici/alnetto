@@ -8,6 +8,7 @@ import 'package:alnetto/features/home_widget/data/fake_home_widget_service.dart'
 import 'package:alnetto/features/settings/infrastructure/notification_service.dart';
 import 'package:alnetto/main.dart';
 import 'package:alnetto_data/alnetto_data.dart';
+import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -51,13 +52,8 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      // Save budget and expense
-      final budget = Budget(
-        id: const BudgetId.fromTrusted('b1'),
-        monthlyLimit: const Money.fromCents(150000), // 1.500,00 €
-        effectiveFrom: DateTime(2026, 10),
-      );
-      await store.budgets.setBudget(budget);
+      // Save base income and expense
+      await store.incomes.setBaseIncome(const Money.fromCents(150000)); // 1.500,00 €
 
       final expense = Expense(
         id: const ExpenseId.fromTrusted('e1'),
@@ -77,11 +73,53 @@ void main() {
       expect(snapshot.hasBudget, isTrue);
       expect(snapshot.hasExpenses, isTrue);
       expect(snapshot.budgetStatus, 'under_budget');
-      expect(snapshot.budgetStatusLabel, 'Sotto controllo');
+      expect(snapshot.budgetStatusLabel, 'Nel limite');
       expect(snapshot.spentPercentage, 8); // 120 / 1500 = 8%
       expect(snapshot.hasNextUpcomingExpense, isTrue);
       expect(snapshot.nextExpenseTitle, 'Luce & Gas');
       expect(snapshot.nextExpenseId, 'e1');
+    });
+
+    test('synchronizes financial snapshot using effective income and SafeToSpend status', () async {
+      final container = ProviderContainer(
+        overrides: [
+          clockProvider.overrideWithValue(clock),
+          dataStoreProvider.overrideWithValue(store),
+          homeWidgetServiceProvider.overrideWithValue(fakeHomeWidget),
+          notificationServiceProvider.overrideWithValue(fakeNotifications),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      // Set base monthly salary: 2.000 €
+      await store.incomes.setBaseIncome(const Money.fromCents(200000));
+
+      final expense = Expense(
+        id: const ExpenseId.fromTrusted('e2'),
+        title: 'Affitto',
+        amount: const Money.fromCents(60000), // 600,00 €
+        recurrence: Monthly(1),
+        categoryIds: const [catId],
+        startDate: DateTime(2026),
+      );
+      await store.expenses.saveExpense(expense);
+
+      final coordinator = container.read(homeWidgetSyncCoordinatorProvider.notifier);
+      await coordinator.syncHomeWidget(localeOverride: 'it');
+
+      expect(fakeHomeWidget.latestSnapshot, isNotNull);
+      final snapshot = fakeHomeWidget.latestSnapshot!;
+      expect(snapshot.hasBudget, isTrue);
+      expect(
+        snapshot.budgetLimitFormatted,
+        CurrencyFormatter.format(const Money.fromCents(200000), locale: 'it'),
+      );
+      expect(
+        snapshot.remainingAmountFormatted,
+        CurrencyFormatter.format(const Money.fromCents(140000), locale: 'it'),
+      ); // 2000 - 600
+      expect(snapshot.spentPercentage, 30); // 600 / 2000 = 30%
+      expect(snapshot.budgetStatus, 'under_budget');
     });
 
     testWidgets('routes deep links from widget click stream', (tester) async {

@@ -16,7 +16,7 @@ part 'home_widget_sync_coordinator.g.dart';
 class HomeWidgetSyncCoordinator extends _$HomeWidgetSyncCoordinator {
   StreamSubscription<Uri?>? _clickSubscription;
 
-  Budget? _latestBudget;
+  MonthlyIncome? _latestMonthlyIncome;
   List<Expense>? _latestExpenses;
 
   @override
@@ -31,8 +31,8 @@ class HomeWidgetSyncCoordinator extends _$HomeWidgetSyncCoordinator {
 
     unawaited(_checkInitialLaunch(homeWidgetService));
 
-    ref.listen(currentBudgetProvider, (previous, next) {
-      _latestBudget = next.value;
+    ref.listen(currentMonthlyIncomeProvider, (previous, next) {
+      _latestMonthlyIncome = next.value;
       unawaited(syncHomeWidget());
     });
 
@@ -41,7 +41,7 @@ class HomeWidgetSyncCoordinator extends _$HomeWidgetSyncCoordinator {
       unawaited(syncHomeWidget());
     });
 
-    _latestBudget = ref.watch(currentBudgetProvider).value;
+    _latestMonthlyIncome = ref.watch(currentMonthlyIncomeProvider).value;
     _latestExpenses = ref.watch(expensesStreamProvider).value;
     if (_latestExpenses != null) {
       unawaited(syncHomeWidget());
@@ -97,7 +97,7 @@ class HomeWidgetSyncCoordinator extends _$HomeWidgetSyncCoordinator {
   /// Evaluates domain data and pushes a fresh [HomeWidgetSnapshot] to the platform service.
   Future<void> syncHomeWidget({
     List<Expense>? expensesOverride,
-    Budget? budgetOverride,
+    MonthlyIncome? monthlyIncomeOverride,
     String? localeOverride,
   }) async {
     final expenses =
@@ -108,34 +108,26 @@ class HomeWidgetSyncCoordinator extends _$HomeWidgetSyncCoordinator {
     final homeWidgetService = ref.read(homeWidgetServiceProvider);
     final clock = ref.read(clockProvider);
     final now = clock.now();
+    final ym = YearMonth.fromDateTime(now);
 
     final platformLocale = PlatformDispatcher.instance.locale;
     final localeCode = localeOverride ?? (platformLocale.languageCode == 'it' ? 'it' : 'en');
     final l10n = lookupAppLocalizations(Locale(localeCode));
 
-    final budget =
-        budgetOverride ??
-        _latestBudget ??
-        await ref.read(budgetRepositoryProvider).getCurrentBudget();
-    final currency = budget?.monthlyLimit.currency ?? Currency.eur;
+    final monthlyIncome =
+        monthlyIncomeOverride ??
+        _latestMonthlyIncome ??
+        await ref.read(incomeRepositoryProvider).getMonthlyIncome(ym);
 
-    final activeExpenses = [
-      for (final e in expenses)
-        if (e.isActiveAt(now)) e,
-    ];
-
-    final totalMonthly = activeExpenses.fold(
-      Money.zero(currency),
-      (sum, e) => sum + e.monthlyEquivalent,
+    final summary = MonthlyFinancialSummary.compute(
+      expenses: expenses,
+      mode: DashboardDisplayMode.accrual,
+      evalDate: now,
+      income: monthlyIncome,
     );
 
-    BudgetStatus? budgetStatus;
-    if (budget != null) {
-      budgetStatus = BudgetStatus.calculate(
-        totalExpenses: totalMonthly,
-        budgetLimit: budget.monthlyLimit,
-      );
-    }
+    final totalMonthly = summary.totalExpenses;
+    final safeToSpendStatus = summary.safeToSpendStatus;
 
     final candidateExpenses = [
       for (final e in expenses)
@@ -156,8 +148,8 @@ class HomeWidgetSyncCoordinator extends _$HomeWidgetSyncCoordinator {
       locale: localeCode,
       l10n: l10n,
       now: now,
-      activeBudget: budget,
-      budgetStatus: budgetStatus,
+      monthlyIncome: monthlyIncome,
+      safeToSpendStatus: safeToSpendStatus,
       nextExpense: nextExpense,
     );
 

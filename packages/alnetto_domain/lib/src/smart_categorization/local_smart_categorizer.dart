@@ -1,3 +1,5 @@
+import 'package:alnetto_domain/src/entities/category.dart';
+import 'package:alnetto_domain/src/ids/category_id.dart';
 import 'package:alnetto_domain/src/repositories/category_repository.dart';
 import 'package:alnetto_domain/src/repositories/expense_repository.dart';
 import 'package:alnetto_domain/src/smart_categorization/category_suggestion.dart';
@@ -39,15 +41,30 @@ final class LocalSmartCategorizer implements SmartCategorizer {
     final inputTokens = StringSimilarity.tokenize(trimmed);
     final suggestions = <CategorySuggestion>[];
 
+    var hiddenPrimaryIds = const <CategoryId>{};
+    var categoryMap = const <CategoryId, Category>{};
+
+    try {
+      final allCategories = await categoryRepository.getCategories();
+      categoryMap = {for (final c in allCategories) c.id: c};
+      hiddenPrimaryIds = {
+        for (final c in allCategories)
+          if (c.isHidden) c.id,
+      };
+    } on Exception catch (_) {
+      // Ignored
+    }
+
     // =========================================================================
     // Tier 1: User Historical Memory
     // =========================================================================
     try {
       final existingExpenses = await expenseRepository.getExpenses();
-      final allCategories = await categoryRepository.getCategories();
-      final categoryMap = {for (final c in allCategories) c.id: c};
 
       for (final expense in existingExpenses) {
+        final primary = expense.primaryCategory;
+        if (hiddenPrimaryIds.contains(primary)) continue;
+
         final expenseNormalized = StringSimilarity.normalize(expense.title);
         final similarity = StringSimilarity.normalizedSimilarity(
           normalizedInput,
@@ -55,7 +72,6 @@ final class LocalSmartCategorizer implements SmartCategorizer {
         );
 
         if (similarity >= 0.80) {
-          final primary = expense.primaryCategory;
           final secondaryId = expense.secondaryCategories.firstOrNull;
           final secondaryCat = secondaryId != null ? categoryMap[secondaryId] : null;
 
@@ -83,6 +99,8 @@ final class LocalSmartCategorizer implements SmartCategorizer {
     // Tier 2: Bundled Deterministic Semantic Taxonomy
     // =========================================================================
     for (final entry in taxonomy) {
+      if (hiddenPrimaryIds.contains(entry.primaryCategoryId)) continue;
+
       double bestScore = 0;
 
       for (final kw in entry.keywords) {

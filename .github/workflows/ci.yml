@@ -102,7 +102,8 @@ jobs:
 
       - name: Verify Drift schema snapshot
         run: |
-          dart run drift_dev schema dump lib/src/database/app_database.dart drift_schemas/drift_schema_v3.json
+          SCHEMA_VERSION=$(grep -oE 'schemaVersion => [0-9]+' lib/src/database/app_database.dart | grep -oE '[0-9]+')
+          dart run drift_dev schema dump lib/src/database/app_database.dart "drift_schemas/drift_schema_v${SCHEMA_VERSION}.json"
           git diff --exit-code drift_schemas/
         working-directory: packages/alnetto_data
 

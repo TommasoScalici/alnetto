@@ -67,12 +67,125 @@ void main() {
       await db.close();
     });
 
-    test('AppDatabase matches dumped schema v3 and satisfies PRAGMA integrity_check', () async {
+    test('migration from v3 to v4 adds base_monthly_income_minor_units and creates monthly_income_overrides', () async {
+      final connection = await verifier.startAt(3);
+      final db = AppDatabase(connection);
+
+      await verifier.migrateAndValidate(db, 4);
+
+      final profileColumns = await db.customSelect('PRAGMA table_info(user_profiles);').get();
+      final profileColNames = profileColumns.map((r) => r.data['name'] as String).toSet();
+      expect(profileColNames, contains('base_monthly_income_minor_units'));
+
+      final tables = await db
+          .customSelect(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name='monthly_income_overrides';",
+          )
+          .get();
+      expect(tables, hasLength(1));
+
+      final overrideColumns = await db
+          .customSelect('PRAGMA table_info(monthly_income_overrides);')
+          .get();
+      final overrideColNames = overrideColumns.map((r) => r.data['name'] as String).toSet();
+      expect(
+        overrideColNames,
+        containsAll([
+          'id',
+          'year_month',
+          'amount_minor_units',
+          'currency_code',
+          'notes',
+          'created_at',
+          'updated_at',
+        ]),
+      );
+
+      await db.close();
+    });
+
+    test('migration from v4 to v5 adds is_hidden to categories and dashboard_display_mode to user_profiles', () async {
+      final connection = await verifier.startAt(4);
+      final db = AppDatabase(connection);
+
+      await verifier.migrateAndValidate(db, 5);
+
+      final categoryColumns = await db.customSelect('PRAGMA table_info(categories);').get();
+      final categoryColNames = categoryColumns.map((r) => r.data['name'] as String).toSet();
+      expect(categoryColNames, contains('is_hidden'));
+
+      final profileColumns = await db.customSelect('PRAGMA table_info(user_profiles);').get();
+      final profileColNames = profileColumns.map((r) => r.data['name'] as String).toSet();
+      expect(profileColNames, contains('dashboard_display_mode'));
+
+      await db.close();
+    });
+
+    test('migration from v5 to v6 adds is_variable_amount, last_billed_amount_minor_units, and last_billed_date to expenses', () async {
+      final connection = await verifier.startAt(5);
+      final db = AppDatabase(connection);
+
+      await verifier.migrateAndValidate(db, 6);
+
+      final expenseColumns = await db.customSelect('PRAGMA table_info(expenses);').get();
+      final expenseColNames = expenseColumns.map((r) => r.data['name'] as String).toSet();
+      expect(
+        expenseColNames,
+        containsAll(['is_variable_amount', 'last_billed_amount_minor_units', 'last_billed_date']),
+      );
+
+      await db.close();
+    });
+
+    test('migration from v6 to v7 adds previous_expense_id to expenses and creates expense_pause_intervals', () async {
+      final connection = await verifier.startAt(6);
+      final db = AppDatabase(connection);
+
+      await verifier.migrateAndValidate(db, 7);
+
+      final expenseColumns = await db.customSelect('PRAGMA table_info(expenses);').get();
+      final expenseColNames = expenseColumns.map((r) => r.data['name'] as String).toSet();
+      expect(expenseColNames, contains('previous_expense_id'));
+
+      final tables = await db
+          .customSelect(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name='expense_pause_intervals';",
+          )
+          .get();
+      expect(tables, hasLength(1));
+
+      final pauseColumns = await db
+          .customSelect('PRAGMA table_info(expense_pause_intervals);')
+          .get();
+      final pauseColNames = pauseColumns.map((r) => r.data['name'] as String).toSet();
+      expect(
+        pauseColNames,
+        containsAll(['id', 'expense_id', 'paused_from', 'paused_until', 'created_at']),
+      );
+
+      await db.close();
+    });
+
+    test('migration from v7 to v8 drops budgets table cleanly', () async {
+      final connection = await verifier.startAt(7);
+      final db = AppDatabase(connection);
+
+      await verifier.migrateAndValidate(db, 8);
+
+      final tables = await db
+          .customSelect("SELECT name FROM sqlite_master WHERE type='table' AND name='budgets';")
+          .get();
+      expect(tables, isEmpty);
+
+      await db.close();
+    });
+
+    test('AppDatabase matches dumped schema v8 and satisfies PRAGMA integrity_check', () async {
       final db = AppDatabase(NativeDatabase.memory());
       addTearDown(db.close);
 
-      // Verify that code-defined AppDatabase creates exact schema matching v3 snapshot
-      await verifier.migrateAndValidate(db, 3);
+      // Verify that code-defined AppDatabase creates exact schema matching v8 snapshot
+      await verifier.migrateAndValidate(db, 8);
 
       // Verify PRAGMA foreign_keys = ON
       final fkPragma = await db.customSelect('PRAGMA foreign_keys;').getSingle();
@@ -89,7 +202,7 @@ void main() {
     });
 
     test('GeneratedHelper reports valid schema versions', () {
-      expect(GeneratedHelper.versions, equals([1, 2, 3]));
+      expect(GeneratedHelper.versions, equals([1, 2, 3, 4, 5, 6, 7, 8]));
     });
   });
 }

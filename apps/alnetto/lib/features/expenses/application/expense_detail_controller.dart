@@ -69,12 +69,50 @@ class ExpenseDetailController extends _$ExpenseDetailController {
     return controller.stream;
   }
 
-  /// Toggles the paused status of the current expense.
+  /// Toggles the paused status of the current expense using domain lifecycle methods.
   Future<void> togglePause() async {
     final exp = _latestExpense;
     if (exp == null) return;
+    final clock = ref.read(clockProvider);
+    if (exp.isPausedAt(clock.now())) {
+      await resumeExpense();
+    } else {
+      await pauseExpense();
+    }
+  }
+
+  /// Suspends the current expense as of today, optionally until [until].
+  Future<void> pauseExpense({DateTime? until}) async {
+    final exp = _latestExpense;
+    if (exp == null) return;
     final repo = ref.read(expenseRepositoryProvider);
-    final updated = exp.copyWith(isPaused: !exp.isPaused);
+    final clock = ref.read(clockProvider);
+    final updated = exp.pauseAt(
+      clock.now(),
+      until: until,
+      intervalId: ExpensePauseIntervalId('epi_${clock.now().microsecondsSinceEpoch}'),
+      createdAt: clock.now(),
+    );
+    await repo.saveExpense(updated);
+  }
+
+  /// Resumes the current paused expense as of today, closing active pause intervals.
+  Future<void> resumeExpense() async {
+    final exp = _latestExpense;
+    if (exp == null) return;
+    final repo = ref.read(expenseRepositoryProvider);
+    final clock = ref.read(clockProvider);
+    final updated = exp.resumeAt(clock.now());
+    await repo.saveExpense(updated);
+  }
+
+  /// Terminates the recurring contract as of today.
+  Future<void> terminateContract() async {
+    final exp = _latestExpense;
+    if (exp == null) return;
+    final repo = ref.read(expenseRepositoryProvider);
+    final clock = ref.read(clockProvider);
+    final updated = exp.terminateAt(clock.now());
     await repo.saveExpense(updated);
   }
 
@@ -84,6 +122,15 @@ class ExpenseDetailController extends _$ExpenseDetailController {
     if (exp == null) return;
     final repo = ref.read(expenseRepositoryProvider);
     final updated = exp.copyWith(reminderEnabled: !exp.reminderEnabled);
+    await repo.saveExpense(updated);
+  }
+
+  /// Records or updates the latest actual received bill for variable expenses.
+  Future<void> updateLastBill({required Money amount, required DateTime date}) async {
+    final exp = _latestExpense;
+    if (exp == null) return;
+    final repo = ref.read(expenseRepositoryProvider);
+    final updated = exp.copyWith(lastBilledAmount: amount, lastBilledDate: date);
     await repo.saveExpense(updated);
   }
 

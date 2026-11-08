@@ -31,37 +31,37 @@ void main() {
 
         // Verify initial dashboard rendered with empty state
         expect(find.text('Nessuna spesa registrata'), findsOneWidget);
-        expect(find.text('Imposta budget'), findsWidgets);
+        expect(find.text('Imposta stipendio'), findsWidgets);
 
         // 2. Navigate to Settings to configure a monthly budget
         await tester.tap(find.byIcon(Icons.settings_outlined));
         await tester.pumpAndSettle();
 
-        expect(find.text('Imposta budget'), findsOneWidget);
-        await tester.ensureVisible(find.text('Imposta budget'));
+        expect(find.text('Imposta stipendio'), findsOneWidget);
+        await tester.ensureVisible(find.text('Imposta stipendio'));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Imposta budget'));
-        await tester.pumpAndSettle();
-
-        // Enter budget 500,00 €
-        final budgetField = find.byType(TextField).first;
-        await tester.enterText(budgetField, '500');
-        await tester.tap(find.text('Salva budget'));
+        await tester.tap(find.text('Imposta stipendio'));
         await tester.pumpAndSettle();
 
-        // Verify budget persisted in database
-        final savedBudget = await store.budgets.getCurrentBudget();
-        expect(savedBudget, isNotNull);
-        expect(savedBudget!.monthlyLimit, equals(const Money.fromCents(50000)));
+        // Enter base income 500,00 €
+        final incomeField = find.byType(TextField).first;
+        await tester.enterText(incomeField, '500');
+        await tester.tap(find.text('Salva'));
+        await tester.pumpAndSettle();
 
-        // 3. Return to Dashboard and verify DashboardSummaryCard appears UnderBudget
+        // Verify base income persisted in database
+        final savedIncome = await store.incomes.getBaseIncome();
+        expect(savedIncome, isNotNull);
+        expect(savedIncome, equals(const Money.fromCents(50000)));
+
+        // 3. Return to Dashboard and verify DashboardSummaryCard appears with ComfortableMargin
         await tester.tap(find.byIcon(Icons.dashboard_outlined));
         await tester.pumpAndSettle();
 
-        expect(find.textContaining('Sotto controllo'), findsOneWidget);
+        expect(find.textContaining('Nel limite'), findsOneWidget);
 
         // 4. Navigate to Expenses tab and create a new expense
-        await tester.tap(find.byIcon(Icons.receipt_long_outlined));
+        await tester.tap(find.byIcon(Icons.receipt_long_outlined).last);
         await tester.pumpAndSettle();
 
         // Tap FAB to open new expense form
@@ -118,10 +118,18 @@ void main() {
         // Verify on ExpenseDetailScreen
         expect(find.text('Dettaglio spesa'), findsOneWidget);
 
+        // Wait for prior snackbar to clear
+        await tester.pump(const Duration(seconds: 5));
+
         // Tap "Metti in pausa"
         await tester.scrollUntilVisible(find.text('Metti in pausa'), 200);
         await tester.pumpAndSettle();
         await tester.tap(find.text('Metti in pausa'));
+        await tester.pumpAndSettle();
+
+        // Confirm pause in ExpensePauseSheet
+        expect(find.text('Metti in pausa spesa'), findsOneWidget);
+        await tester.tap(find.text('Conferma pausa'));
         await tester.pumpAndSettle();
 
         // Verify paused status
@@ -134,8 +142,8 @@ void main() {
         await tester.pumpAndSettle();
 
         // Confirm deletion
-        expect(find.text('Eliminare spesa?'), findsOneWidget);
-        await tester.tap(find.widgetWithText(FilledButton, 'Elimina spesa'));
+        expect(find.text('Eliminazione definitiva'), findsOneWidget);
+        await tester.tap(find.widgetWithText(FilledButton, 'Elimina definitivamente'));
         await tester.pumpAndSettle();
 
         // Verify back on Expenses screen, now empty

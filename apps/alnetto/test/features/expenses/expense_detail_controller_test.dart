@@ -177,6 +177,29 @@ void main() {
       expect(updatedState!.expense.reminderEnabled, isFalse);
     });
 
+    test('updateLastBill records actual bill and updates persistence store', () async {
+      final container = createContainer('exp-affitto');
+      await container.read(expenseDetailControllerProvider('exp-affitto').future);
+
+      const newAmount = Money.fromCents(64500);
+      final newDate = DateTime(2026, 6, 15);
+
+      await container
+          .read(expenseDetailControllerProvider('exp-affitto').notifier)
+          .updateLastBill(amount: newAmount, date: newDate);
+
+      final reloaded = await store.expenses.getExpenseById(expAffitto.id);
+      expect(reloaded!.lastBilledAmount, equals(newAmount));
+      expect(reloaded.lastBilledDate, equals(newDate));
+
+      await pumpEventQueue();
+      final updatedState = container
+          .read(expenseDetailControllerProvider('exp-affitto'))
+          .requireValue;
+      expect(updatedState!.expense.lastBilledAmount, equals(newAmount));
+      expect(updatedState.expense.lastBilledDate, equals(newDate));
+    });
+
     test('deleteExpense removes the expense from persistence store', () async {
       final container = createContainer('exp-affitto');
       await container.read(expenseDetailControllerProvider('exp-affitto').future);

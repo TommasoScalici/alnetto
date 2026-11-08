@@ -29,12 +29,6 @@ CategoryRepository categoryRepository(Ref ref) {
   return ref.watch(dataStoreProvider).categories;
 }
 
-/// Provider exposing the domain [BudgetRepository] contract.
-@Riverpod(keepAlive: true)
-BudgetRepository budgetRepository(Ref ref) {
-  return ref.watch(dataStoreProvider).budgets;
-}
-
 /// Provider exposing the domain [ExpenseRepository] contract.
 @Riverpod(keepAlive: true)
 ExpenseRepository expenseRepository(Ref ref) {
@@ -47,16 +41,30 @@ UserProfileRepository userProfileRepository(Ref ref) {
   return ref.watch(dataStoreProvider).userProfiles;
 }
 
+/// Provider exposing the domain [IncomeRepository] contract.
+@Riverpod(keepAlive: true)
+IncomeRepository incomeRepository(Ref ref) {
+  return ref.watch(dataStoreProvider).incomes;
+}
+
 /// Stream provider emitting updates to the active [UserProfile].
 @Riverpod(keepAlive: true)
 Stream<UserProfile?> currentProfile(Ref ref) {
   return ref.watch(userProfileRepositoryProvider).watchProfile();
 }
 
-/// Stream provider emitting updates to the currently active [Budget].
+/// Stream provider emitting updates to the persistent base monthly income.
 @Riverpod(keepAlive: true)
-Stream<Budget?> currentBudget(Ref ref) {
-  return ref.watch(budgetRepositoryProvider).watchCurrentBudget();
+Stream<Money?> currentBaseIncome(Ref ref) {
+  return ref.watch(incomeRepositoryProvider).watchBaseIncome();
+}
+
+/// Stream provider emitting updates to the evaluated [MonthlyIncome] for the active calendar month.
+@Riverpod(keepAlive: true)
+Stream<MonthlyIncome> currentMonthlyIncome(Ref ref) {
+  final clock = ref.watch(clockProvider);
+  final ym = YearMonth.fromDateTime(clock.now());
+  return ref.watch(incomeRepositoryProvider).watchMonthlyIncome(ym);
 }
 
 /// Stream provider emitting updates to the full list of [Expense] entities.
@@ -78,8 +86,20 @@ SmartCategorizer smartCategorizer(Ref ref) {
     expenseRepository: ref.watch(expenseRepositoryProvider),
     categoryRepository: ref.watch(categoryRepositoryProvider),
   );
-  final cloud = GeminiSmartCategorizer();
+  final isPro = ref.watch(currentProfileProvider).value?.tier.isPro ?? false;
+  final cloud = isPro ? GeminiSmartCategorizer() : const _NoOpSmartCategorizer();
   return CascadingSmartCategorizer(localCategorizer: local, cloudCategorizer: cloud);
+}
+
+final class _NoOpSmartCategorizer implements SmartCategorizer {
+  const _NoOpSmartCategorizer();
+
+  @override
+  Future<List<CategorySuggestion>> suggest({
+    required String title,
+    String? languageCode,
+    int limit = 3,
+  }) async => const [];
 }
 
 /// Provider exposing the platform [NotificationService] adapter for upcoming alerts.

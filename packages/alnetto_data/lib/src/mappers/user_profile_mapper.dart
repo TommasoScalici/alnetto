@@ -22,6 +22,8 @@ abstract final class UserProfileMapper {
       reminderDaysBefore: Value(profile.reminderDaysBefore),
       reminderHour: Value(profile.reminderHour),
       reminderMinute: Value(profile.reminderMinute),
+      baseMonthlyIncomeMinorUnits: Value(profile.baseMonthlyIncome?.minorUnits),
+      dashboardDisplayMode: Value(profile.dashboardDisplayMode.name),
       lastSyncedAt: Value(
         profile.lastSyncedAt != null ? DateMapper.toTimestampString(profile.lastSyncedAt!) : null,
       ),
@@ -51,6 +53,8 @@ abstract final class UserProfileMapper {
       reminderDaysBefore: Value(profile.reminderDaysBefore),
       reminderHour: Value(profile.reminderHour),
       reminderMinute: Value(profile.reminderMinute),
+      baseMonthlyIncomeMinorUnits: Value(profile.baseMonthlyIncome?.minorUnits),
+      dashboardDisplayMode: Value(profile.dashboardDisplayMode.name),
       lastSyncedAt: Value(
         profile.lastSyncedAt != null ? DateMapper.toTimestampString(profile.lastSyncedAt!) : null,
       ),
@@ -68,6 +72,10 @@ abstract final class UserProfileMapper {
       final updatedAt = DateTime.parse(row.updatedAt);
       final lastSyncedAt = row.lastSyncedAt != null ? DateTime.parse(row.lastSyncedAt!) : null;
 
+      final dashboardDisplayMode = row.dashboardDisplayMode == 'cashFlow'
+          ? DashboardDisplayMode.cashFlow
+          : DashboardDisplayMode.accrual;
+
       return UserProfile(
         id: UserProfileId.fromTrusted(row.id),
         email: row.email,
@@ -81,6 +89,10 @@ abstract final class UserProfileMapper {
         reminderDaysBefore: row.reminderDaysBefore,
         reminderHour: row.reminderHour,
         reminderMinute: row.reminderMinute,
+        dashboardDisplayMode: dashboardDisplayMode,
+        baseMonthlyIncome: row.baseMonthlyIncomeMinorUnits != null
+            ? Money.fromCents(row.baseMonthlyIncomeMinorUnits!)
+            : null,
         lastSyncedAt: lastSyncedAt,
         createdAt: createdAt,
         updatedAt: updatedAt,

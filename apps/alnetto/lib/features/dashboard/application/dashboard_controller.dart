@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:alnetto/app/providers.dart';
+import 'package:alnetto/features/dashboard/application/active_dashboard_display_mode.dart';
 import 'package:alnetto/features/dashboard/application/dashboard_state.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -11,29 +12,36 @@ part 'dashboard_controller.g.dart';
 @riverpod
 class DashboardController extends _$DashboardController {
   DateTime? _selectedDate;
-  Budget? _latestBudget;
+  DashboardDisplayMode _displayMode = DashboardDisplayMode.accrual;
+  MonthlyIncome? _latestIncome;
   List<Expense> _latestExpenses = const [];
   List<Category> _latestCategories = const [];
-  bool _hasBudget = false;
+  bool _hasIncome = false;
   bool _hasExpenses = false;
   bool _hasCategories = false;
   StreamController<DashboardState>? _controller;
+  StreamSubscription<MonthlyIncome>? _subIncome;
 
   @override
   Stream<DashboardState> build() {
-    final budgetRepo = ref.watch(budgetRepositoryProvider);
+    final incomeRepo = ref.watch(incomeRepositoryProvider);
     final expenseRepo = ref.watch(expenseRepositoryProvider);
     final categoryRepo = ref.watch(categoryRepositoryProvider);
     final clock = ref.watch(clockProvider);
+    final now = clock.now();
+
+    _displayMode = ref.read(activeDashboardDisplayModeProvider);
+    ref.listen<DashboardDisplayMode>(activeDashboardDisplayModeProvider, (previous, next) {
+      if (_displayMode != next) {
+        _displayMode = next;
+        _emitIfReady(clock);
+      }
+    });
 
     _controller = StreamController<DashboardState>();
     ref.onDispose(() => _controller?.close());
 
-    final subBudget = budgetRepo.watchCurrentBudget().listen((b) {
-      _latestBudget = b;
-      _hasBudget = true;
-      _emitIfReady(clock);
-    }, onError: _controller?.addError);
+    _subscribeToIncome(incomeRepo, _effectiveYearMonth(now), clock);
 
     final subExpenses = expenseRepo.watchExpenses().listen((e) {
       _latestExpenses = e;
@@ -48,7 +56,7 @@ class DashboardController extends _$DashboardController {
     }, onError: _controller?.addError);
 
     ref.onDispose(() {
-      unawaited(subBudget.cancel());
+      unawaited(_subIncome?.cancel());
       unawaited(subExpenses.cancel());
       unawaited(subCategories.cancel());
     });
@@ -56,15 +64,29 @@ class DashboardController extends _$DashboardController {
     return _controller!.stream;
   }
 
+  YearMonth _effectiveYearMonth(DateTime now) {
+    final effective = _effectiveDate(now);
+    return YearMonth(effective.year, effective.month);
+  }
+
+  void _subscribeToIncome(IncomeRepository repo, YearMonth ym, Clock clock) {
+    unawaited(_subIncome?.cancel());
+    _subIncome = repo.watchMonthlyIncome(ym).listen((income) {
+      _latestIncome = income;
+      _hasIncome = true;
+      _emitIfReady(clock);
+    }, onError: _controller?.addError);
+  }
+
   void _emitIfReady(Clock clock) {
-    if (_hasBudget &&
+    if (_hasIncome &&
         _hasExpenses &&
         _hasCategories &&
         _controller != null &&
         !_controller!.isClosed) {
       _controller!.add(
         _computeState(
-          budget: _latestBudget,
+          income: _latestIncome,
           expenses: _latestExpenses,
           categories: _latestCategories,
           now: clock.now(),
@@ -85,6 +107,7 @@ class DashboardController extends _$DashboardController {
     } else {
       _selectedDate = DateTime(prev.year, prev.month);
     }
+    _subscribeToIncome(ref.read(incomeRepositoryProvider), _effectiveYearMonth(now), clock);
     _emitIfReady(clock);
   }
 
@@ -98,6 +121,7 @@ class DashboardController extends _$DashboardController {
     } else {
       _selectedDate = DateTime(next.year, next.month);
     }
+    _subscribeToIncome(ref.read(incomeRepositoryProvider), _effectiveYearMonth(now), clock);
     _emitIfReady(clock);
   }
 
@@ -105,12 +129,18 @@ class DashboardController extends _$DashboardController {
   void resetToCurrentMonth() {
     _selectedDate = null;
     final clock = ref.read(clockProvider);
+    _subscribeToIncome(ref.read(incomeRepositoryProvider), _effectiveYearMonth(clock.now()), clock);
     _emitIfReady(clock);
+  }
+
+  /// Sets the calculation and display mode for the dashboard (accrual vs cashFlow).
+  void setDisplayMode(DashboardDisplayMode mode) {
+    unawaited(ref.read(activeDashboardDisplayModeProvider.notifier).setMode(mode));
   }
 
   /// Computes [DashboardState] deterministically from domain entity snapshots.
   DashboardState _computeState({
-    required Budget? budget,
+    required MonthlyIncome? income,
     required List<Expense> expenses,
     required List<Category> categories,
     required DateTime now,
@@ -132,28 +162,21 @@ class DashboardController extends _$DashboardController {
       }
     }
 
-    final currency = budget?.monthlyLimit.currency ?? Currency.eur;
-
-    // Filter active expenses: not paused, already started, not expired
-    final activeExpenses = [
-      for (final e in expenses)
-        if (e.isActiveAt(evalDate)) e,
-    ];
-
-    // Total monthly normalized cost
-    final totalMonthly = activeExpenses.fold(
-      Money.zero(currency),
-      (sum, e) => sum + e.monthlyEquivalent,
+    // 1. Accrual mode (Spalmato / Media)
+    final accrualSummary = MonthlyFinancialSummary.compute(
+      expenses: expenses,
+      mode: DashboardDisplayMode.accrual,
+      evalDate: evalDate,
+      income: income,
     );
 
-    // Calculate BudgetStatus if budget exists
-    BudgetStatus? budgetStatus;
-    if (budget != null) {
-      budgetStatus = BudgetStatus.calculate(
-        totalExpenses: totalMonthly,
-        budgetLimit: budget.monthlyLimit,
-      );
-    }
+    // 2. Cash flow mode (Cassa Mese / Esborso effettivo)
+    final cashFlowSummary = MonthlyFinancialSummary.compute(
+      expenses: expenses,
+      mode: DashboardDisplayMode.cashFlow,
+      evalDate: evalDate,
+      income: income,
+    );
 
     // Sort upcoming expenses by their next due date
     final candidateExpenses = [
@@ -168,50 +191,60 @@ class DashboardController extends _$DashboardController {
     ]..sort((a, b) => a.nextDueDate!.compareTo(b.nextDueDate!));
 
     final upcomingExpenses = [for (final item in sortedCandidates) item.expense];
-
-    // Map categories by ID
     final categoriesById = {for (final c in categories) c.id: c};
-
-    final debitedThisMonth = activeExpenses.debitedThisMonthAt(evalDate, currency: currency);
-    final remainingThisMonth = activeExpenses.remainingThisMonthAt(evalDate, currency: currency);
 
     return DashboardState(
       referenceDate: evalDate,
+      displayMode: _displayMode,
       isCurrentMonth: isCurrent,
-      activeBudget: budget,
-      totalMonthlyExpenses: totalMonthly,
-      debitedThisMonth: debitedThisMonth,
-      remainingThisMonth: remainingThisMonth,
-      budgetStatus: budgetStatus,
+      monthlyIncome: income,
+      accrualTotalExpenses: accrualSummary.totalExpenses,
+      accrualDebitedThisMonth: accrualSummary.debitedExpenses,
+      accrualRemainingThisMonth: accrualSummary.remainingExpenses,
+      accrualSafeToSpendStatus: accrualSummary.safeToSpendStatus,
+      cashFlowTotalExpenses: cashFlowSummary.totalExpenses,
+      cashFlowDebitedThisMonth: cashFlowSummary.debitedExpenses,
+      cashFlowRemainingThisMonth: cashFlowSummary.remainingExpenses,
+      cashFlowSafeToSpendStatus: cashFlowSummary.safeToSpendStatus,
       upcomingExpenses: upcomingExpenses,
       allExpenses: expenses,
       categoriesById: categoriesById,
     );
   }
 
-  /// Sets or updates the active monthly budget limit.
-  Future<void> setBudget(Money monthlyLimit) async {
-    final clock = ref.read(clockProvider);
-    final now = clock.now();
-    final budgetRepo = ref.read(budgetRepositoryProvider);
-
-    final current = await budgetRepo.getCurrentBudget();
-    final newBudget = Budget(
-      id: current?.id ?? BudgetId('bgt-${now.microsecondsSinceEpoch}'),
-      monthlyLimit: monthlyLimit,
-      effectiveFrom: current?.effectiveFrom ?? now,
-    );
-
-    await budgetRepo.setBudget(newBudget);
+  /// Sets or updates the persistent base monthly salary in user settings.
+  Future<void> setBaseIncome(Money? income) async {
+    final incomeRepo = ref.read(incomeRepositoryProvider);
+    await incomeRepo.setBaseIncome(income);
   }
 
-  /// Clears or deletes the active budget.
-  Future<void> clearBudget() async {
-    final budgetRepo = ref.read(budgetRepositoryProvider);
-    final current = await budgetRepo.getCurrentBudget();
-    if (current != null) {
-      await budgetRepo.deleteBudget(current.id);
-    }
+  /// Sets a one-time quick income override for the currently viewed calendar month.
+  Future<void> setIncomeOverride(Money amount, {String? notes}) async {
+    final clock = ref.read(clockProvider);
+    final now = clock.now();
+    final ym = _effectiveYearMonth(now);
+    final incomeRepo = ref.read(incomeRepositoryProvider);
+
+    final existing = await incomeRepo.getOverride(ym);
+    final override = MonthlyIncomeOverride(
+      id: existing?.id ?? IncomeOverrideId('ovr-${now.microsecondsSinceEpoch}'),
+      yearMonth: ym,
+      amount: amount,
+      notes: notes,
+      createdAt: existing?.createdAt ?? now,
+      updatedAt: now,
+    );
+
+    await incomeRepo.setOverride(override);
+  }
+
+  /// Removes the income override for the currently viewed calendar month,
+  /// reverting to the user's base monthly salary.
+  Future<void> deleteIncomeOverride() async {
+    final clock = ref.read(clockProvider);
+    final ym = _effectiveYearMonth(clock.now());
+    final incomeRepo = ref.read(incomeRepositoryProvider);
+    await incomeRepo.deleteOverride(ym);
   }
 
   /// Toggles the paused status of an expense.

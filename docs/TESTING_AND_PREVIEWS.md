@@ -10,7 +10,7 @@ La strategia di collaudo copre tutti i livelli architetturali con obiettivi di a
 
 | Livello | Ambito | Obiettivo e Criteri |
 |---|---|---|
-| **Unit (Dominio)** | `packages/alnetto_domain` | **Copertura ~100%**. Test a tabella su calcoli monetari, conversioni di ricorrenza, stati del budget e mapper. Esecuzione velocissima in puro Dart. |
+| **Unit (Dominio)** | `packages/alnetto_domain` | **Copertura ~100%**. Test a tabella su calcoli monetari, conversioni di ricorrenza, aggregato finanziario mensile (`MonthlyFinancialSummary`), stati di sostenibilità (`SafeToSpendStatus`), budget e mapper. Esecuzione velocissima in puro Dart. |
 | **Unit (Persistenza)** | `packages/alnetto_data` | Test su database SQLite in-memory, verifica delle query e collaudo obbligatorio di **tutte le migrazioni di schema**. |
 | **Application / State** | Notifier e Controller | Verifica di ogni transizione di stato tramite container isolati e override delle dipendenze. |
 | **Widget Test** | Componenti UI e Schermate | Verifica del comportamento interattivo, delle callback e della corretta resa dello stato usando implementazioni fake. |
@@ -27,7 +27,7 @@ La strategia di collaudo copre tutti i livelli architetturali con obiettivi di a
 3. **Helper Unico per l'Ambiente di Test (`pumpAlNetto`)**: L'albero dei widget per i test è predisposto da un unico helper centralizzato (`pumpAlNetto(tester, child, overrides: [...])`) che riutilizza la struttura del Composition Root applicativo applicando override specifici. È vietato ricreare elenchi di provider duplicati nei singoli file di test.
 4. **Verifiche di Accessibilità Automatizzate**: I test UI degli screen verificano obbligatoriamente le linee guida di accessibilità della piattaforma Android tramite `meetsGuideline(androidTapTargetGuideline)`, `textContrastGuideline` e `labeledTapTargetGuideline`.
 5. **Determinismo Temporale**: Tutti i test legati a date, scadenze e scorrimento del tempo utilizzano un'astrazione dell'orologio configurabile e date fisse definite nelle fixture.
-6. **Suite di Contract Test Condivisa**: I contratti dei repository (`CategoryRepository`, `BudgetRepository`, `ExpenseRepository`) sono collaudati tramite una suite di contract test riusabile esportata da `alnetto_domain/testing.dart`. La medesima suite viene eseguita in parallelo sia sulle implementazioni in-memory del dominio (`Fake*Repository`) sia sui repository SQLite (`Drift*Repository`), garantendo perfetta parità semantica su ordinamento deterministico, reattività degli stream, transazioni e idempotenza.
+6. **Suite di Contract Test Condivisa**: I contratti di tutti i repository (`CategoryRepository`, `ExpenseRepository`, `IncomeRepository`, `UserProfileRepository`) sono collaudati tramite una suite di contract test riusabile esportata da `alnetto_domain/testing.dart`. La medesima suite viene eseguita in parallelo sia sulle implementazioni in-memory del dominio (`Fake*Repository`) sia sui repository SQLite (`Drift*Repository`), garantendo perfetta parità semantica su ordinamento deterministico, reattività degli stream, transazioni e idempotenza.
 7. **Test di Migrazione e Integrità dello Schema**: Ogni evoluzione dello schema SQLite è vincolata a test di migrazione (`schema_migration_test.dart`) che sfruttano lo `SchemaVerifier` di Drift contro gli snapshot versionati in `drift_schemas/`. Si verifica inoltre che `PRAGMA integrity_check` e `PRAGMA foreign_key_check` siano privi di errori e che `PRAGMA foreign_keys = ON;` sia operativo al bootstrap.
 8. **Soglie di Copertura Minima**:
    - Modulo di Dominio (`alnetto_domain`): **>= 95%** (effettivo: 99.6%).
@@ -51,11 +51,12 @@ La configurazione dell'ambiente di anteprima (tema, localizzazione, wrapper con 
 ### 3.2 Copertura dei Componenti
 - **Ogni widget pubblico** deve possedere almeno una preview dedicata che ne mostri l'aspetto standard e le sue varianti grafiche.
 - **Ogni schermata (Screen)** deve possedere preview che coprano tutti gli stati significativi:
-  - Stato iniziale / vuoto (nessuna spesa presente)
-  - Stato normale (spese sotto controllo, sotto budget)
-  - Stato di allerta (prossimità al budget limite)
-  - Stato di sforamento (budget superato)
+  - Stato iniziale / vuoto (nessuna spesa presente, onboarding/primo accesso)
+  - Stato margine confortevole (`ComfortableMargin`, spesa sostenibile al di sotto dell'85% dell'entrata)
+  - Stato margine ristretto (`ConstrainedMargin`, soglia di attenzione tra 85% e 100%)
+  - Stato di deficit (`Deficit`, spese totali superiori all'entrata)
   - Stato di errore o fallimento caricamento
+  - Entrambe le prospettive di calcolo (Spalmato / Accrual e Cassa / Cash-flow) quando applicabile
 
 ### 3.3 Regola di Fedeltà delle Anteprime delle Schermate
 Le preview degli screen devono istanziare il **widget reale dello screen** iniettando dati tramite override delle dipendenze nel Composition Root. È severamente vietato ricostruire porzioni di layout o liste parallele ad hoc dentro il file di preview: l'anteprima deve riflettere fedelmente l'interfaccia di produzione per evitare divergenze non rilevate.

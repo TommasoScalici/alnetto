@@ -95,3 +95,16 @@ La manutenzione delle traduzioni è supportata da uno script automatico integrat
 - **Privacy Finanziaria nei Log**: È severamente vietato inviare a Firebase Crashlytics o Firebase Analytics qualsiasi dato riconducibile a importi monetari, categorie create dall'utente, nomi di fornitori, note di spesa o identificatori personali (PII).
 - **Testabilità e Isolamento**: I componenti della UI e le logiche di dominio non devono invocare direttamente i singleton di Firebase (`FirebaseCrashlytics.instance`, ecc.). L'inizializzazione risiede unicamente nel bootstrap applicativo (`apps/alnetto/lib/app/bootstrap.dart`). Nelle suite di test e nelle anteprime visive (`@AlNettoPreview`), l'app deve funzionare senza dipendere da servizi nativi di Google.
 - **Segnalazione di Errori Controllata**: Gli errori previsti di logica di dominio (es. violazione di vincoli di budget o formati non validi) sono modellati come tipi algebrici del dominio (`AppFailure`) e non devono essere registrati come eccezioni fatali su Crashlytics. Crashlytics deve ricevere unicamente crash nativi, eccezioni asincrone impreviste ed errori di framework non intercettati.
+
+---
+
+## 6. Limiti Dimensionali dei File e Tooling Automatizzato (`tool/file_limits_tool.dart`)
+
+Per preservare la leggibilità, l'atomicità architetturale e la manutenibilità del codice nel tempo, sono imposti tetti dimensionali rigorosi:
+- **File di Widget UI**: **massimo 250 righe**. Se un componente supera questa soglia, i sotto-widget devono essere estratti in widget dedicati privati o di package.
+- **Qualsiasi Altro File del Progetto**: **massimo 400 righe** (controller, servizi, repository, entità, test, script).
+
+La conformità è garantita da uno script dedicato:
+- **`dart run tool/file_limits_tool.dart check`**: Scansiona ricorsivamente tutti i sorgenti Dart del workspace (escludendo i file generati `.g.dart`, `.freezed.dart`, `.drift.dart`, ecc.) e termina con codice di errore bloccante (`exit code 1`) in caso di violazioni.
+- **`dart run tool/file_limits_tool.dart report`**: Genera un prospetto informativo sui file più lunghi del workspace con metrica del tasso di occupazione rispetto ai massimali.
+Lo script è invocato tassativamente dal git hook di pre-commit e verificato in CI.

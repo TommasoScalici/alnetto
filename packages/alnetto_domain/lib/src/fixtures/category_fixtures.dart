@@ -162,6 +162,15 @@ const List<Category> kFixtureSystemCategories = [
   kFixtureCategoryUtilities,
 ];
 
+/// System category fixture representing a hidden/disabled pillar (e.g. Care/Rette).
+const Category kFixtureCategoryCareHidden = Category.fromTrusted(
+  id: CategoryId.fromTrusted('cat-care'),
+  name: 'Rette',
+  iconKey: 'school',
+  colorKey: 'teal',
+  isHidden: true,
+);
+
 /// Unmodifiable list of standard category fixtures.
 const List<Category> kFixtureCategories = [
   kFixtureCategorySubscriptions,

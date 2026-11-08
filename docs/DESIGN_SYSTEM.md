@@ -26,12 +26,12 @@ Tutti i token risiedono all'interno del modulo `alnetto_design_system` e sono or
 - Vengono costruiti esclusivamente attingendo dalla palette primitiva privata, senza mai definire colori letterali isolati.
 
 ### 2.3 Colori Semantici di Dominio (`ThemeExtension`)
-I concetti finanziari dell'applicazione sono mappati tramite un'estensione dedicata del tema:
-- **`budgetSafe`**: Indica che il saldo spese si mantiene entro limiti di sicurezza.
-- **`budgetWarning`**: Evidenzia l'avvicinamento alla soglia critica del budget.
-- **`budgetOver`**: Segnala il superamento del tetto massimo di spesa.
+I concetti finanziari dell'applicazione sono mappati tramite l'estensione dedicata del tema `AppSemanticColors`, che riflette fedelmente gli stati di `SafeToSpendStatus`:
+- **`budgetSafe`**: Indica che la spesa fissa è pienamente sostenibile con margine confortevole (`SafeToSpendStatus.comfortableMargin`, impegno < 85% delle entrate).
+- **`budgetWarning`**: Evidenzia l'avvicinamento alla soglia critica (`SafeToSpendStatus.constrainedMargin`, impegno compreso tra 85% e 100%).
+- **`budgetOver`**: Segnala una situazione di disavanzo/deficit (`SafeToSpendStatus.deficit`, impegno > 100% delle entrate).
 - **`expense`**: Tono identificativo per uscite e addebiti ricorrenti.
-- **`income`**: Tono identificativo per entrate e capienza disponibile.
+- **`income`**: Tono identificativo per entrate mensili disponibili ("Al Netto per te").
 
 ### 2.4 Token di Spaziatura (`AppSpacing`)
 Tutti i distanziamenti, i margini e i padding seguono una scala uniforme a griglia di 4/8dp:
@@ -79,11 +79,16 @@ Gli 8 pilastri di sistema utilizzano abbinamenti iconografici e cromatici armoni
 | **Utenze** | `bolt` | `Icons.bolt_rounded` | `cyan` | Dark Cyan / Bright Cyan |
 
 ### 2.12 Iconografia Estesa & Brand Icons (`AppCategoryIcons`)
-Oltre alle icone di sistema Material 3, il sistema supporta icone vettoriali brandizzate (es. *Spotify, Netflix, Amazon, Apple, Google, PayPal, banche, utilities*) con risoluzione semantica e cascata di fallback:
+Oltre alle icone di sistema Material 3, il sistema supporta oltre 50 icone Material e icone vettoriali brandizzate (es. *Spotify, Netflix, Amazon, Apple, Google, PayPal, banche, utilities*) con risoluzione semantica e cascata di fallback:
 1. **Brand Glyph**: Se la chiave corrisponde a un marchio noto (es. `'spotify'`, `'brand_spotify'`), viene renderizzato il glifo vettoriale del brand.
 2. **Dominio Semantico Fallback**: Se la chiave è generica (es. musica o streaming), mappa sull'icona di categoria standard corrispondente (es. `Icons.play_circle_outline_rounded`).
 3. **Default Fallback**: Se la chiave non è riconosciuta, il resolver applica in modo sicuro `Icons.category_rounded`.
 Nei selettori grafici (`CategoryEditorDialog`), le icone sono suddivise in due sezioni tabulari distinte: *"Icone Generali"* e *"Brand & Servizi"*.
+
+### 2.13 Disposizione Ottimizzata dei Chip Pilastro (Form Spesa)
+Nella schermata di creazione e modifica spesa, i chip degli 8 pilastri primari sono disposti su una griglia ordinata a 4 colonne per 2 righe:
+- Per evitare troncamenti antiestetici nei titoli composti (es. *Canoni & Affitti*), il testo va a capo automaticamente dopo il carattere `&`.
+- Per le denominazioni più lunghe (*Abbonamenti*, *Finanziamenti*), la label adotta un ridimensionamento controllato (`BoxFit.scaleDown`) preservando l'integrità del font e rispettando la superficie di tocco minima di 48×48dp.
 
 ---
 

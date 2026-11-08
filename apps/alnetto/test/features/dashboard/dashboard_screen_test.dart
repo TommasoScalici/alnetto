@@ -1,12 +1,12 @@
 import 'package:alnetto/features/dashboard/application/dashboard_controller.dart';
 import 'package:alnetto/features/dashboard/application/dashboard_state.dart';
 import 'package:alnetto/features/dashboard/presentation/screens/dashboard_screen.dart';
-import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_budget_dialog.dart';
 import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_insight_banner.dart';
 import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_month_capsule.dart';
 import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_summary_card.dart';
 import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_summary_kpis.dart';
 import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_upcoming_list.dart';
+import 'package:alnetto/features/dashboard/presentation/widgets/monthly_income_override_sheet.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter/material.dart';
@@ -49,7 +49,7 @@ void main() {
       expect(find.text('Dashboard'), findsOneWidget);
       expect(find.byType(DashboardMonthCapsule), findsOneWidget);
       expect(find.byType(DashboardSummaryCard), findsOneWidget);
-      expect(find.text('Imposta budget'), findsOneWidget);
+      expect(find.widgetWithText(TextButton, 'Imposta stipendio'), findsOneWidget);
 
       expect(find.byType(DashboardInsightBanner), findsOneWidget);
       expect(find.byType(DashboardUpcomingList), findsOneWidget);
@@ -61,7 +61,9 @@ void main() {
       expect(find.text('Nuova spesa'), findsOneWidget);
     });
 
-    testWidgets('opens DashboardBudgetDialog when tapping Imposta budget CTA', (tester) async {
+    testWidgets('opens MonthlyIncomeOverrideSheet when tapping Imposta stipendio CTA', (
+      tester,
+    ) async {
       final state = DashboardState(
         referenceDate: kFixtureReferenceDate,
         totalMonthlyExpenses: const Money.fromCents(0),
@@ -81,30 +83,33 @@ void main() {
         ],
       );
 
-      await tester.tap(find.text('Imposta budget'));
+      await tester.tap(find.widgetWithText(TextButton, 'Imposta stipendio'));
       await tester.pumpAndSettle();
 
-      expect(find.byType(DashboardBudgetDialog), findsOneWidget);
-      expect(find.text('Imposta budget mensile'), findsOneWidget);
+      expect(find.byType(MonthlyIncomeOverrideSheet), findsOneWidget);
     });
 
-    testWidgets('renders underBudget state with gauge and upcoming expense tiles', (tester) async {
+    testWidgets('renders comfortable margin state with safe-to-spend and KPI tiles', (
+      tester,
+    ) async {
       final totalMonthly = kFixtureActiveExpenses.totalMonthlyEquivalent();
       final debited = kFixtureActiveExpenses.debitedThisMonthAt(kFixtureReferenceDate);
       final remaining = kFixtureActiveExpenses.remainingThisMonthAt(kFixtureReferenceDate);
-      final budget = kFixtureBudgetGenerous;
-      final status = BudgetStatus.calculate(
+      const baseIncome = Money.fromCents(250000);
+      final ym = YearMonth(kFixtureReferenceDate.year, kFixtureReferenceDate.month);
+      final income = MonthlyIncome(yearMonth: ym, baseIncome: baseIncome);
+      final safeStatus = SafeToSpendStatus.calculate(
         totalExpenses: totalMonthly,
-        budgetLimit: budget.monthlyLimit,
+        effectiveIncome: baseIncome,
       );
 
       final state = DashboardState(
         referenceDate: kFixtureReferenceDate,
-        activeBudget: budget,
+        monthlyIncome: income,
+        safeToSpendStatus: safeStatus,
         totalMonthlyExpenses: totalMonthly,
         debitedThisMonth: debited,
         remainingThisMonth: remaining,
-        budgetStatus: status,
         upcomingExpenses: kFixtureActiveExpenses,
         allExpenses: kFixtureAllExpenses,
         categoriesById: {for (final c in kFixtureCategories) c.id: c},
@@ -121,9 +126,11 @@ void main() {
 
       expect(find.byType(DashboardMonthCapsule), findsOneWidget);
       expect(find.byType(DashboardSummaryCard), findsOneWidget);
-      expect(find.byType(DashboardBudgetStatusKpi), findsOneWidget);
-      expect(find.text('Budget mensile'), findsOneWidget);
-      expect(find.textContaining('Sotto controllo'), findsOneWidget);
+      expect(find.byType(IncomeKpiTile), findsOneWidget);
+      expect(find.byType(FixedExpensesKpiTile), findsOneWidget);
+      expect(find.byType(DebitsProgressBar), findsOneWidget);
+      expect(find.text('AL NETTO PER TE'), findsOneWidget);
+      expect(find.text('Nel limite'), findsOneWidget);
 
       expect(find.byType(DashboardInsightBanner), findsOneWidget);
       expect(find.byType(AnSectionHeader), findsOneWidget);
@@ -131,23 +138,26 @@ void main() {
       expect(find.byType(AnExpenseTile), findsWidgets);
     });
 
-    testWidgets('renders nearLimit warning and overBudget status correctly', (tester) async {
+    testWidgets('renders deficit safe-to-spend status correctly', (tester) async {
       final totalMonthly = kFixtureActiveExpenses.totalMonthlyEquivalent();
       final debited = kFixtureActiveExpenses.debitedThisMonthAt(kFixtureReferenceDate);
       final remaining = kFixtureActiveExpenses.remainingThisMonthAt(kFixtureReferenceDate);
-      final budget = kFixtureBudgetTight;
-      final status = BudgetStatus.calculate(
+      const baseIncome = Money.fromCents(100000);
+      final ym = YearMonth(kFixtureReferenceDate.year, kFixtureReferenceDate.month);
+      final income = MonthlyIncome(yearMonth: ym, baseIncome: baseIncome);
+
+      final safeStatus = SafeToSpendStatus.calculate(
         totalExpenses: totalMonthly,
-        budgetLimit: budget.monthlyLimit,
+        effectiveIncome: baseIncome,
       );
 
       final state = DashboardState(
         referenceDate: kFixtureReferenceDate,
-        activeBudget: budget,
+        monthlyIncome: income,
+        safeToSpendStatus: safeStatus,
         totalMonthlyExpenses: totalMonthly,
         debitedThisMonth: debited,
         remainingThisMonth: remaining,
-        budgetStatus: status,
         upcomingExpenses: kFixtureActiveExpenses,
         allExpenses: kFixtureAllExpenses,
         categoriesById: {for (final c in kFixtureCategories) c.id: c},
@@ -162,8 +172,9 @@ void main() {
         ],
       );
 
-      expect(find.byType(DashboardBudgetStatusKpi), findsOneWidget);
-      expect(find.textContaining('Budget sforato'), findsOneWidget);
+      expect(find.byType(IncomeKpiTile), findsOneWidget);
+      expect(find.byType(FixedExpensesKpiTile), findsOneWidget);
+      expect(find.text('Disavanzo'), findsOneWidget);
     });
 
     testWidgets('renders error view on stream failure and allows reload', (tester) async {
@@ -185,19 +196,22 @@ void main() {
       final totalMonthly = kFixtureActiveExpenses.totalMonthlyEquivalent();
       final debited = kFixtureActiveExpenses.debitedThisMonthAt(kFixtureReferenceDate);
       final remaining = kFixtureActiveExpenses.remainingThisMonthAt(kFixtureReferenceDate);
-      final budget = kFixtureBudgetGenerous;
-      final status = BudgetStatus.calculate(
+      const baseIncome = Money.fromCents(250000);
+      final ym = YearMonth(kFixtureReferenceDate.year, kFixtureReferenceDate.month);
+      final income = MonthlyIncome(yearMonth: ym, baseIncome: baseIncome);
+
+      final safeStatus = SafeToSpendStatus.calculate(
         totalExpenses: totalMonthly,
-        budgetLimit: budget.monthlyLimit,
+        effectiveIncome: baseIncome,
       );
 
       final state = DashboardState(
         referenceDate: kFixtureReferenceDate,
-        activeBudget: budget,
+        monthlyIncome: income,
+        safeToSpendStatus: safeStatus,
         totalMonthlyExpenses: totalMonthly,
         debitedThisMonth: debited,
         remainingThisMonth: remaining,
-        budgetStatus: status,
         upcomingExpenses: kFixtureActiveExpenses,
         allExpenses: kFixtureAllExpenses,
         categoriesById: {for (final c in kFixtureCategories) c.id: c},

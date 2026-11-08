@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 /// Expenses persistence table definition matching schema.dbml.
 @TableIndex(name: 'idx_expenses_start_date', columns: {#startDate})
 @TableIndex(name: 'idx_expenses_title', columns: {#title})
+@TableIndex(name: 'idx_expenses_previous_expense_id', columns: {#previousExpenseId})
 class Expenses extends Table {
   @override
   String get tableName => 'expenses';
@@ -79,8 +80,30 @@ class Expenses extends Table {
       .named('reminder_enabled')
       .customConstraint('NOT NULL DEFAULT 1 CHECK(reminder_enabled IN (0, 1))')();
 
+  /// Boolean flag: 0 (fixed amount) or 1 (floating/variable bill).
+  IntColumn get isVariableAmount => integer()
+      .named('is_variable_amount')
+      .customConstraint('NOT NULL DEFAULT 0 CHECK(is_variable_amount IN (0, 1))')();
+
+  /// Optional amount of the last received bill in integer minor units (cents).
+  IntColumn get lastBilledAmountMinorUnits => integer()
+      .named('last_billed_amount_minor_units')
+      .nullable()
+      .customConstraint(
+        'CHECK(last_billed_amount_minor_units IS NULL OR last_billed_amount_minor_units >= 0)',
+      )();
+
+  /// Optional calendar date of the last received bill in ISO-8601 format (YYYY-MM-DD).
+  TextColumn get lastBilledDate => text().named('last_billed_date').nullable()();
+
   /// Optional free-text user notes or contract details.
   TextColumn get notes => text().nullable()();
+
+  /// Optional identifier linking to the predecessor contract in a contract succession chain.
+  TextColumn get previousExpenseId => text()
+      .named('previous_expense_id')
+      .nullable()
+      .references(Expenses, #id, onDelete: KeyAction.setNull)();
 
   /// ISO-8601 creation timestamp.
   TextColumn get createdAt => text().named('created_at')();

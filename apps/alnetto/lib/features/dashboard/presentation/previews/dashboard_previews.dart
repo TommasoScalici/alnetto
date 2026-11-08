@@ -1,80 +1,8 @@
-import 'package:alnetto/features/dashboard/application/dashboard_controller.dart';
 import 'package:alnetto/features/dashboard/application/dashboard_state.dart';
 import 'package:alnetto/features/dashboard/presentation/previews/dashboard_preview_helpers.dart';
-import 'package:alnetto/features/dashboard/presentation/screens/dashboard_screen.dart';
-import 'package:alnetto/l10n/app_localizations.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-// ============================================================================
-// PREVIEW HOST WIDGET
-// ============================================================================
-
-/// Host wrapper rendering the real [DashboardScreen] with an overridden controller.
-class DashboardPreviewHost extends StatelessWidget {
-  /// Creates a [DashboardPreviewHost].
-  const DashboardPreviewHost({
-    required this.variant,
-    required this.stateStream,
-    this.locale,
-    super.key,
-  });
-
-  /// The active preview variant (Light, Dark, 200% text scale).
-  final PreviewVariant variant;
-
-  /// The mock/fixture stream emitted by the preview controller.
-  final Stream<DashboardState> stateStream;
-
-  /// Explicit locale override, or inherited from context.
-  final Locale? locale;
-
-  @override
-  Widget build(BuildContext context) {
-    final themeMode = variant.brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light;
-    final effectiveLocale = locale ?? Localizations.maybeLocaleOf(context) ?? const Locale('it');
-
-    final container = ProviderContainer(
-      overrides: [
-        dashboardControllerProvider.overrideWith(() => _StaticDashboardController(stateStream)),
-      ],
-    );
-
-    return UncontrolledProviderScope(
-      container: container,
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light,
-        darkTheme: AppTheme.dark,
-        themeMode: themeMode,
-        locale: effectiveLocale,
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: MediaQuery(
-          data: MediaQuery.of(context)
-              .copyWith(textScaler: variant.textScaler, platformBrightness: variant.brightness),
-          child: const DashboardScreen(),
-        ),
-      ),
-    );
-  }
-}
-
-class _StaticDashboardController extends DashboardController {
-  _StaticDashboardController(this._stream);
-  final Stream<DashboardState> _stream;
-
-  @override
-  Stream<DashboardState> build() => _stream;
-}
 
 // ============================================================================
 // 5 MANDATORY PREVIEWS FOR DASHBOARD SCREEN
@@ -101,9 +29,9 @@ Widget previewDashboardEmpty(BuildContext context, PreviewVariant variant) {
   );
 }
 
-/// 2. Under budget state: standard expenses comfortably below generous budget.
-@AlNettoPreview(name: 'Dashboard — Under Budget', group: 'Dashboard')
-Widget previewDashboardUnderBudget(BuildContext context, PreviewVariant variant) {
+/// 2. Comfortable margin state: standard expenses comfortably below generous income.
+@AlNettoPreview(name: 'Dashboard — Comfortable Margin', group: 'Dashboard')
+Widget previewDashboardComfortableMargin(BuildContext context, PreviewVariant variant) {
   final effectiveLocale = Localizations.maybeLocaleOf(context) ?? const Locale('it');
   final isIt = effectiveLocale.languageCode == 'it';
   final active = buildRealisticExpenses(isIt: isIt);
@@ -111,23 +39,22 @@ Widget previewDashboardUnderBudget(BuildContext context, PreviewVariant variant)
   final totalMonthly = active.totalMonthlyEquivalent();
   final debited = active.debitedThisMonthAt(kFixtureReferenceDate);
   final remaining = active.remainingThisMonthAt(kFixtureReferenceDate);
-  final budget = Budget.fromTrusted(
-    id: const BudgetId.fromTrusted('bgt-store-realistic'),
-    monthlyLimit: const Money.fromCents(240000),
-    effectiveFrom: DateTime(2026),
+  final monthlyIncome = MonthlyIncome(
+    yearMonth: YearMonth(2026, 11),
+    baseIncome: const Money.fromCents(240000),
   );
-  final status = BudgetStatus.calculate(
+  final safeStatus = SafeToSpendStatus.calculate(
     totalExpenses: totalMonthly,
-    budgetLimit: budget.monthlyLimit,
+    effectiveIncome: monthlyIncome.effectiveIncome,
   );
 
   final state = DashboardState(
     referenceDate: kFixtureReferenceDate,
-    activeBudget: budget,
+    monthlyIncome: monthlyIncome,
+    safeToSpendStatus: safeStatus,
     totalMonthlyExpenses: totalMonthly,
     debitedThisMonth: debited,
     remainingThisMonth: remaining,
-    budgetStatus: status,
     upcomingExpenses: active,
     allExpenses: active,
     categoriesById: {for (final c in kFixtureCategories) c.id: c},
@@ -140,9 +67,9 @@ Widget previewDashboardUnderBudget(BuildContext context, PreviewVariant variant)
   );
 }
 
-/// 3. Near limit state: expenses exceed 85% warning threshold.
-@AlNettoPreview(name: 'Dashboard — Near Limit Warning', group: 'Dashboard')
-Widget previewDashboardNearLimit(BuildContext context, PreviewVariant variant) {
+/// 3. Constrained margin state: expenses exceed 85% warning threshold.
+@AlNettoPreview(name: 'Dashboard — Constrained Margin', group: 'Dashboard')
+Widget previewDashboardConstrainedMargin(BuildContext context, PreviewVariant variant) {
   final effectiveLocale = Localizations.maybeLocaleOf(context) ?? const Locale('it');
   final isIt = effectiveLocale.languageCode == 'it';
   final active = localizeExpenses(kFixtureActiveExpenses, isIt: isIt);
@@ -151,23 +78,22 @@ Widget previewDashboardNearLimit(BuildContext context, PreviewVariant variant) {
   final totalMonthly = active.totalMonthlyEquivalent();
   final debited = active.debitedThisMonthAt(kFixtureReferenceDate);
   final remaining = active.remainingThisMonthAt(kFixtureReferenceDate);
-  final budget = Budget(
-    id: const BudgetId.fromTrusted('bgt-near'),
-    monthlyLimit: const Money.fromCents(210000),
-    effectiveFrom: DateTime(2026),
+  final monthlyIncome = MonthlyIncome(
+    yearMonth: YearMonth(2026, 11),
+    baseIncome: const Money.fromCents(210000),
   );
-  final status = BudgetStatus.calculate(
+  final safeStatus = SafeToSpendStatus.calculate(
     totalExpenses: totalMonthly,
-    budgetLimit: budget.monthlyLimit,
+    effectiveIncome: monthlyIncome.effectiveIncome,
   );
 
   final state = DashboardState(
     referenceDate: kFixtureReferenceDate,
-    activeBudget: budget,
+    monthlyIncome: monthlyIncome,
+    safeToSpendStatus: safeStatus,
     totalMonthlyExpenses: totalMonthly,
     debitedThisMonth: debited,
     remainingThisMonth: remaining,
-    budgetStatus: status,
     upcomingExpenses: active,
     allExpenses: all,
     categoriesById: {for (final c in kFixtureCategories) c.id: c},
@@ -180,9 +106,9 @@ Widget previewDashboardNearLimit(BuildContext context, PreviewVariant variant) {
   );
 }
 
-/// 4. Over budget state: expenses exceed tight budget.
-@AlNettoPreview(name: 'Dashboard — Over Budget', group: 'Dashboard')
-Widget previewDashboardOverBudget(BuildContext context, PreviewVariant variant) {
+/// 4. Deficit state: expenses exceed income.
+@AlNettoPreview(name: 'Dashboard — Deficit', group: 'Dashboard')
+Widget previewDashboardDeficit(BuildContext context, PreviewVariant variant) {
   final effectiveLocale = Localizations.maybeLocaleOf(context) ?? const Locale('it');
   final isIt = effectiveLocale.languageCode == 'it';
   final active = localizeExpenses(kFixtureActiveExpenses, isIt: isIt);
@@ -191,19 +117,22 @@ Widget previewDashboardOverBudget(BuildContext context, PreviewVariant variant) 
   final totalMonthly = active.totalMonthlyEquivalent();
   final debited = active.debitedThisMonthAt(kFixtureReferenceDate);
   final remaining = active.remainingThisMonthAt(kFixtureReferenceDate);
-  final budget = kFixtureBudgetTight;
-  final status = BudgetStatus.calculate(
+  final monthlyIncome = MonthlyIncome(
+    yearMonth: YearMonth(2026, 11),
+    baseIncome: const Money.fromCents(100000),
+  );
+  final safeStatus = SafeToSpendStatus.calculate(
     totalExpenses: totalMonthly,
-    budgetLimit: budget.monthlyLimit,
+    effectiveIncome: monthlyIncome.effectiveIncome,
   );
 
   final state = DashboardState(
     referenceDate: kFixtureReferenceDate,
-    activeBudget: budget,
+    monthlyIncome: monthlyIncome,
+    safeToSpendStatus: safeStatus,
     totalMonthlyExpenses: totalMonthly,
     debitedThisMonth: debited,
     remainingThisMonth: remaining,
-    budgetStatus: status,
     upcomingExpenses: active,
     allExpenses: all,
     categoriesById: {for (final c in kFixtureCategories) c.id: c},

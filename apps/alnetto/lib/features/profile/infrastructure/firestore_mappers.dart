@@ -26,7 +26,22 @@ abstract final class FirestoreExpenseMapper {
       'end_date': expense.endDate != null ? _toDateString(expense.endDate!) : null,
       'is_paused': expense.isPaused,
       'reminder_enabled': expense.reminderEnabled,
+      'is_variable_amount': expense.isVariableAmount,
+      'last_billed_amount_minor_units': expense.lastBilledAmount?.minorUnits,
+      'last_billed_date': expense.lastBilledDate != null
+          ? _toDateString(expense.lastBilledDate!)
+          : null,
       'notes': expense.notes,
+      'previous_expense_id': expense.previousExpenseId?.value,
+      'pause_intervals': [
+        for (final p in expense.pauseIntervals)
+          {
+            'id': p.id.value,
+            'paused_from': _toDateString(p.pausedFrom),
+            'paused_until': p.pausedUntil != null ? _toDateString(p.pausedUntil!) : null,
+            'created_at': p.createdAt.toUtc().toIso8601String(),
+          },
+      ],
       'created_at': nowIso,
       'updated_at': nowIso,
       'deleted_at': deletedAt?.toUtc().toIso8601String(),
@@ -49,6 +64,44 @@ abstract final class FirestoreExpenseMapper {
     final rawEndDate = data['end_date'] as String?;
     final endDate = rawEndDate != null ? DateTime.parse('${rawEndDate}T00:00:00.000Z') : null;
 
+    final rawLastBilledAmount = data['last_billed_amount_minor_units'] as int?;
+    final lastBilledAmount = rawLastBilledAmount != null
+        ? Money.fromCents(rawLastBilledAmount, currency)
+        : null;
+    final rawLastBilledDate = data['last_billed_date'] as String?;
+    final lastBilledDate = rawLastBilledDate != null
+        ? DateTime.parse('${rawLastBilledDate}T00:00:00.000Z')
+        : null;
+
+    final prevId = data['previous_expense_id'] as String?;
+    final previousExpenseId = prevId != null && prevId.trim().isNotEmpty ? ExpenseId(prevId) : null;
+
+    final rawIntervals = data['pause_intervals'] as List<dynamic>?;
+    final pauseIntervals = <ExpensePauseInterval>[];
+    if (rawIntervals != null) {
+      for (final raw in rawIntervals) {
+        if (raw is Map<String, dynamic>) {
+          final pId = raw['id'] as String?;
+          final pFrom = raw['paused_from'] as String?;
+          final pUntil = raw['paused_until'] as String?;
+          final pCreated = raw['created_at'] as String?;
+          if (pId != null && pFrom != null) {
+            pauseIntervals.add(
+              ExpensePauseInterval(
+                id: ExpensePauseIntervalId(pId),
+                expenseId: ExpenseId(data['id'] as String),
+                pausedFrom: DateTime.parse('${pFrom}T00:00:00.000Z'),
+                pausedUntil: pUntil != null ? DateTime.parse('${pUntil}T00:00:00.000Z') : null,
+                createdAt: pCreated != null
+                    ? DateTime.parse(pCreated)
+                    : DateTime.parse('${pFrom}T00:00:00.000Z'),
+              ),
+            );
+          }
+        }
+      }
+    }
+
     return Expense(
       id: ExpenseId(data['id'] as String),
       title: data['title'] as String? ?? 'Spesa',
@@ -59,7 +112,12 @@ abstract final class FirestoreExpenseMapper {
       endDate: endDate,
       isPaused: data['is_paused'] as bool? ?? false,
       reminderEnabled: data['reminder_enabled'] as bool? ?? true,
+      isVariableAmount: data['is_variable_amount'] as bool? ?? false,
+      lastBilledAmount: lastBilledAmount,
+      lastBilledDate: lastBilledDate,
       notes: data['notes'] as String?,
+      pauseIntervals: pauseIntervals,
+      previousExpenseId: previousExpenseId,
     );
   }
 
@@ -123,7 +181,7 @@ abstract final class FirestoreExpenseMapper {
 
 /// Bidirectional serialization between [Category] entities and Firestore documents.
 abstract final class FirestoreCategoryMapper {
-  /// Converts custom [category] into a Firestore JSON map.
+  /// Converts [category] into a Firestore JSON map.
   static Map<String, dynamic> toFirestore(
     Category category, {
     required DateTime now,
@@ -135,6 +193,8 @@ abstract final class FirestoreCategoryMapper {
       'name': category.name,
       'icon_key': category.iconKey,
       'color_key': category.colorKey,
+      'is_hidden': category.isHidden,
+      'is_system': category.isSystem,
       'created_at': nowIso,
       'updated_at': nowIso,
       'deleted_at': deletedAt?.toUtc().toIso8601String(),
@@ -148,44 +208,46 @@ abstract final class FirestoreCategoryMapper {
       name: data['name'] as String,
       iconKey: data['icon_key'] as String,
       colorKey: data['color_key'] as String,
+      isHidden: data['is_hidden'] as bool? ?? false,
     );
   }
 }
 
-/// Bidirectional serialization between [Budget] entities and Firestore documents.
-abstract final class FirestoreBudgetMapper {
-  /// Converts [budget] into a Firestore JSON map.
+/// Bidirectional serialization between [MonthlyIncomeOverride] entities and Firestore documents.
+abstract final class FirestoreIncomeOverrideMapper {
+  /// Converts [override] into a Firestore JSON map.
   static Map<String, dynamic> toFirestore(
-    Budget budget, {
+    MonthlyIncomeOverride override, {
     required DateTime now,
     DateTime? deletedAt,
   }) {
-    final nowIso = now.toUtc().toIso8601String();
     return {
-      'id': budget.id.value,
-      'monthly_limit_minor_units': budget.monthlyLimit.minorUnits,
-      'currency_code': budget.monthlyLimit.currency.code,
-      'effective_from': budget.effectiveFrom.toIso8601String().substring(0, 10),
-      'effective_to': budget.effectiveTo?.toIso8601String().substring(0, 10),
-      'created_at': nowIso,
-      'updated_at': nowIso,
+      'id': override.id.value,
+      'year': override.yearMonth.year,
+      'month': override.yearMonth.month,
+      'amount_minor_units': override.amount.minorUnits,
+      'currency_code': override.amount.currency.code,
+      'notes': override.notes,
+      'created_at': override.createdAt.toUtc().toIso8601String(),
+      'updated_at': override.updatedAt.toUtc().toIso8601String(),
       'deleted_at': deletedAt?.toUtc().toIso8601String(),
     };
   }
 
-  /// Reconstitutes a [Budget] from a Firestore document [data] map.
-  static Budget fromFirestore(Map<String, dynamic> data) {
+  /// Reconstitutes a [MonthlyIncomeOverride] from a Firestore document [data] map.
+  static MonthlyIncomeOverride fromFirestore(Map<String, dynamic> data) {
     final currency = Currency.fromCode(data['currency_code'] as String? ?? 'EUR');
-    final monthlyLimit = Money.fromCents(data['monthly_limit_minor_units'] as int? ?? 0, currency);
-    final rawEffectiveTo = data['effective_to'] as String?;
+    final amount = Money.fromCents(data['amount_minor_units'] as int? ?? 0, currency);
+    final year = data['year'] as int;
+    final month = data['month'] as int;
 
-    return Budget(
-      id: BudgetId(data['id'] as String),
-      monthlyLimit: monthlyLimit,
-      effectiveFrom: DateTime.parse('${data['effective_from']}T00:00:00.000Z'),
-      effectiveTo: rawEffectiveTo != null
-          ? DateTime.parse('${rawEffectiveTo}T00:00:00.000Z')
-          : null,
+    return MonthlyIncomeOverride.fromTrusted(
+      id: IncomeOverrideId(data['id'] as String),
+      yearMonth: YearMonth(year, month),
+      amount: amount,
+      notes: data['notes'] as String?,
+      createdAt: DateTime.parse(data['created_at'] as String),
+      updatedAt: DateTime.parse(data['updated_at'] as String),
     );
   }
 }

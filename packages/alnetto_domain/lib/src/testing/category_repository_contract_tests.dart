@@ -218,5 +218,69 @@ void testCategoryRepositoryContract({
         seededRepo.dispose();
       }
     });
+
+    test('hideCategory hides a category and filters it when includeHidden is false', () async {
+      await repository.saveCategory(housingCategory);
+      await repository.saveCategory(subsCategory);
+
+      await repository.hideCategory(housingCategory.id);
+
+      final allCategories = await repository.getCategories();
+      expect(allCategories, hasLength(2));
+      final hiddenHousing = allCategories.firstWhere((c) => c.id == housingCategory.id);
+      expect(hiddenHousing.isHidden, isTrue);
+
+      final visibleCategories = await repository.getCategories(includeHidden: false);
+      expect(visibleCategories, equals([subsCategory]));
+    });
+
+    test('unhideCategory restores visibility for a hidden category', () async {
+      await repository.saveCategory(housingCategory);
+      await repository.hideCategory(housingCategory.id);
+
+      expect(await repository.getCategories(includeHidden: false), isEmpty);
+
+      await repository.unhideCategory(housingCategory.id);
+
+      final visible = await repository.getCategories(includeHidden: false);
+      expect(visible, equals([housingCategory]));
+      expect(visible.first.isHidden, isFalse);
+    });
+
+    test(
+      'hideCategory throws CategoryCannotBeHiddenFailure when referenced by active expenses',
+      () async {
+        final activeExpense = Expense(
+          id: const ExpenseId.fromTrusted('exp-active'),
+          title: 'Rent',
+          amount: const Money.fromCents(100000),
+          recurrence: Monthly(1),
+          categoryIds: [housingCategory.id],
+          startDate: DateTime(2020),
+        );
+
+        final guardedRepo = await createRepository(
+          initialCategories: [housingCategory],
+          expensesProvider: () => [activeExpense],
+        );
+
+        expect(
+          () => guardedRepo.hideCategory(housingCategory.id),
+          throwsA(
+            isA<AppFailureException>().having(
+              (e) => e.failure,
+              'failure',
+              isA<CategoryCannotBeHiddenFailure>()
+                  .having((f) => f.categoryId, 'categoryId', equals(housingCategory.id.value))
+                  .having((f) => f.activeExpenseCount, 'activeExpenseCount', equals(1)),
+            ),
+          ),
+        );
+
+        if (guardedRepo is FakeCategoryRepository) {
+          guardedRepo.dispose();
+        }
+      },
+    );
   });
 }

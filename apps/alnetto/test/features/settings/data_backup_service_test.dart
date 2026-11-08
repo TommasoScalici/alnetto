@@ -24,12 +24,6 @@ void main() {
       colorKey: 'indigo',
     );
 
-    final budget = Budget(
-      id: const BudgetId.fromTrusted('bud-1'),
-      monthlyLimit: const Money.fromCents(120000),
-      effectiveFrom: kFixtureReferenceDate,
-    );
-
     final expWeekly = Expense(
       id: const ExpenseId.fromTrusted('exp-1'),
       title: 'Spesa Alimentare',
@@ -58,6 +52,15 @@ void main() {
       startDate: kFixtureReferenceDate,
     );
 
+    final overrideDec = MonthlyIncomeOverride(
+      id: const IncomeOverrideId.fromTrusted('ovr-2026-12'),
+      yearMonth: const YearMonth.fromTrusted(2026, 12),
+      amount: const Money.fromCents(340000),
+      notes: 'Tredicesima',
+      createdAt: kFixtureReferenceDate,
+      updatedAt: kFixtureReferenceDate,
+    );
+
     setUp(() async {
       fakeClock = FakeClock(kFixtureReferenceDate);
       store = AlNettoDataStore.inMemory(clock: fakeClock);
@@ -65,7 +68,8 @@ void main() {
 
       await store.categories.saveCategory(catCasa);
       await store.categories.saveCategory(catAuto);
-      await store.budgets.setBudget(budget);
+      await store.incomes.setBaseIncome(const Money.fromCents(240000));
+      await store.incomes.setOverride(overrideDec);
       await store.expenses.saveExpense(expWeekly);
       await store.expenses.saveExpense(expEveryNMonths);
       await store.expenses.saveExpense(expYearly);
@@ -83,19 +87,20 @@ void main() {
       expect(decoded, isA<Map<String, dynamic>>());
       final map = decoded as Map<String, dynamic>;
 
-      expect(map['version'], equals(1));
+      expect(map['version'], equals(2));
       expect(map['appVersion'], equals('1.6.0'));
       expect(map['exportedAt'], equals(kFixtureReferenceDate.toUtc().toIso8601String()));
+
+      final profileMap = map['userProfile'] as Map<String, dynamic>;
+      final baseIncome = profileMap['baseMonthlyIncome'] as Map<String, dynamic>;
+      expect(baseIncome['minorUnits'], equals(240000));
 
       final categories = map['categories'] as List<dynamic>;
       expect(categories, hasLength(2));
 
-      final budgets = map['budgets'] as List<dynamic>;
-      expect(budgets, hasLength(1));
-      final exportedBudget = budgets.first as Map<String, dynamic>;
-      final monthlyLimit = exportedBudget['monthlyLimit'] as Map<String, dynamic>;
-      expect(monthlyLimit['minorUnits'], equals(120000));
-      expect(monthlyLimit['currency'], equals('EUR'));
+      final overrides = map['incomeOverrides'] as List<dynamic>;
+      expect(overrides, hasLength(1));
+      expect((overrides.first as Map<String, dynamic>)['notes'], equals('Tredicesima'));
 
       final expenses = map['expenses'] as List<dynamic>;
       expect(expenses, hasLength(3));
@@ -112,19 +117,22 @@ void main() {
       final summary = await targetService.importBackupJson(jsonString);
 
       expect(summary.categoriesCount, equals(2));
-      expect(summary.budgetsCount, equals(1));
       expect(summary.expensesCount, equals(3));
+      expect(summary.incomeOverridesCount, equals(1));
       expect(summary.exportedAt, equals(kFixtureReferenceDate.toUtc()));
+
+      // Verify restored income and overrides
+      final restoredBaseIncome = await targetStore.incomes.getBaseIncome();
+      expect(restoredBaseIncome, equals(const Money.fromCents(240000)));
+
+      final restoredOverrides = await targetStore.incomes.getOverrides();
+      expect(restoredOverrides, hasLength(1));
+      expect(restoredOverrides.first.amount, equals(const Money.fromCents(340000)));
 
       // Verify restored categories
       final restoredCategories = await targetStore.categories.getCategories();
       expect(restoredCategories, hasLength(2));
       expect(restoredCategories.map((c) => c.name), containsAll(['Casa', 'Auto']));
-
-      // Verify restored budget
-      final restoredBudget = await targetStore.budgets.getCurrentBudget();
-      expect(restoredBudget, isNotNull);
-      expect(restoredBudget!.monthlyLimit, equals(const Money.fromCents(120000)));
 
       // Verify restored expenses and specific recurrences
       final restoredExpenses = await targetStore.expenses.getExpenses();
@@ -204,13 +212,11 @@ void main() {
     test('summary structural equality and hashCode', () {
       final summary1 = BackupImportSummary(
         categoriesCount: 2,
-        budgetsCount: 1,
         expensesCount: 3,
         exportedAt: kFixtureReferenceDate,
       );
       final summary2 = BackupImportSummary(
         categoriesCount: 2,
-        budgetsCount: 1,
         expensesCount: 3,
         exportedAt: kFixtureReferenceDate,
       );
