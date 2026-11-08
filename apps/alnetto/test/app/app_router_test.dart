@@ -57,7 +57,7 @@ void main() {
       );
 
       expect(find.byType(WelcomeScreen), findsOneWidget);
-      expect(find.text('Spese Fisse & Rate'), findsOneWidget);
+      expect(find.text('Al Netto per te'), findsWidgets);
       expect(find.text('Accedi come Ospite'), findsOneWidget);
     });
 

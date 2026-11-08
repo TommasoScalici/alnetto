@@ -2504,63 +2504,63 @@
   "@storeSlide5Tag": {
     "description": "Category tag for fifth store slide about the Android Glance widget"
   },
-  "welcomeFeature1Category": "Smart Notifications",
+  "welcomeFeature1Category": "SAFE TO SPEND",
   "@welcomeFeature1Category": {
     "description": "Category for the first carousel card on welcome screen"
   },
-  "welcomeFeature1Description": "Timely notifications before every charge to prevent late fees or forgotten payments.",
+  "welcomeFeature1Description": "Subtract fixed costs from your paycheck and instantly calculate your guilt-free spending money.",
   "@welcomeFeature1Description": {
     "description": "Description for the first carousel card on welcome screen"
   },
-  "welcomeFeature1Title": "Timely Due Date Alerts",
+  "welcomeFeature1Title": "Know What You Can Spend",
   "@welcomeFeature1Title": {
     "description": "Title for the first carousel card on welcome screen"
   },
-  "welcomeFeature2Category": "Monthly Overview",
+  "welcomeFeature2Category": "ZERO RECEIPTS",
   "@welcomeFeature2Category": {
     "description": "Category for the second carousel card on welcome screen"
   },
-  "welcomeFeature2Description": "Clear analytical view of mortgages, utilities, subscriptions, and periodic deadlines.",
+  "welcomeFeature2Description": "Forget logging receipts and daily coffees. Focus solely on what truly impacts your finances: subscriptions, bills, and loans.",
   "@welcomeFeature2Description": {
     "description": "Description for the second carousel card on welcome screen"
   },
-  "welcomeFeature2Title": "Recurring Expense Tracking",
+  "welcomeFeature2Title": "No Daily Receipt Logging",
   "@welcomeFeature2Title": {
     "description": "Title for the second carousel card on welcome screen"
   },
-  "welcomeFeature3Category": "Budgeting",
+  "welcomeFeature3Category": "DUAL PERSPECTIVE",
   "@welcomeFeature3Category": {
     "description": "Category for the third carousel card on welcome screen"
   },
-  "welcomeFeature3Description": "Keep the percentage of income allocated to fixed monthly outgoings under control.",
+  "welcomeFeature3Description": "Amortize annual bills for steady monthly budgeting, or inspect exact calendar debits to safeguard liquidity.",
   "@welcomeFeature3Description": {
     "description": "Description for the third carousel card on welcome screen"
   },
-  "welcomeFeature3Title": "Budget Management Support",
+  "welcomeFeature3Title": "Accrual vs Real Cashflow",
   "@welcomeFeature3Title": {
     "description": "Title for the third carousel card on welcome screen"
   },
-  "welcomeFeature4Category": "Total Privacy",
+  "welcomeFeature4Category": "CONTRACT LIFECYCLE",
   "@welcomeFeature4Category": {
     "description": "Category for the fourth carousel card on welcome screen"
   },
-  "welcomeFeature4Description": "Optional and protected: keep data safe across your devices only if you choose to.",
+  "welcomeFeature4Description": "Timely alerts before charges, seasonal pauses without erasing past history, and clean cancellations.",
   "@welcomeFeature4Description": {
     "description": "Description for the fourth carousel card on welcome screen"
   },
-  "welcomeFeature4Title": "Encrypted Synchronization",
+  "welcomeFeature4Title": "Renewals, Pauses & Cancellations",
   "@welcomeFeature4Title": {
     "description": "Title for the fourth carousel card on welcome screen"
   },
-  "welcomeFeature5Category": "AI Optimization",
+  "welcomeFeature5Category": "COMPLETE PRIVACY",
   "@welcomeFeature5Category": {
     "description": "Category for the fifth carousel card on welcome screen"
   },
-  "welcomeFeature5Description": "Smart tips to optimize installments, planning, and active subscriptions.",
+  "welcomeFeature5Description": "Your financial records stay secure on your device. Optional encrypted cloud synchronization.",
   "@welcomeFeature5Description": {
     "description": "Description for the fifth carousel card on welcome screen"
   },
-  "welcomeFeature5Title": "Personalized AI Insights",
+  "welcomeFeature5Title": "100% Local & Offline-First",
   "@welcomeFeature5Title": {
     "description": "Title for the fifth carousel card on welcome screen"
   },
@@ -2576,11 +2576,11 @@
   "@welcomeGuestFootnote": {
     "description": "Informational footnote under guest access"
   },
-  "welcomeHeroSubtitle": "Track loans, utilities, and monthly deadlines in a single transparent space.",
+  "welcomeHeroSubtitle": "Zero receipts. Protect your fixed costs, enjoy what's left.",
   "@welcomeHeroSubtitle": {
     "description": "Descriptive subtitle on welcome screen"
   },
-  "welcomeHeroTitle": "Fixed Expenses & Installments",
+  "welcomeHeroTitle": "Safe to Spend",
   "@welcomeHeroTitle": {
     "description": "Main title on welcome screen"
   },

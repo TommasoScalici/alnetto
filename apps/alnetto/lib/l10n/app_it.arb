@@ -2504,63 +2504,63 @@
   "@storeSlide5Tag": {
     "description": "Tag di categoria per la quinta slide dello store sul widget Android Glance"
   },
-  "welcomeFeature1Category": "Notifiche Smart",
+  "welcomeFeature1Category": "CAPIENZA REALE",
   "@welcomeFeature1Category": {
     "description": "Categoria della prima card del carosello di benvenuto"
   },
-  "welcomeFeature1Description": "Notifiche tempestive prima di ogni addebito per evitare more o pagamenti dimenticati.",
+  "welcomeFeature1Description": "Sottrai i costi fissi dal tuo stipendio e calcola all'istante la tua quota di spesa libera, senza sensi di colpa.",
   "@welcomeFeature1Description": {
     "description": "Descrizione della prima card del carosello di benvenuto"
   },
-  "welcomeFeature1Title": "Avvisi Scadenze Puntuali",
+  "welcomeFeature1Title": "Al Netto per te",
   "@welcomeFeature1Title": {
     "description": "Titolo della prima card del carosello di benvenuto"
   },
-  "welcomeFeature2Category": "Panoramica Mensile",
+  "welcomeFeature2Category": "ZERO SCONTRINI",
   "@welcomeFeature2Category": {
     "description": "Categoria della seconda card del carosello di benvenuto"
   },
-  "welcomeFeature2Description": "Vista analitica chiara su mutui, utenze, abbonamenti e scadenze periodiche.",
+  "welcomeFeature2Description": "Dimentica la registrazione di scontrini e caffè. Monitora solo ciò che incide davvero: abbonamenti, bollette e rate.",
   "@welcomeFeature2Description": {
     "description": "Descrizione della seconda card del carosello di benvenuto"
   },
-  "welcomeFeature2Title": "Monitoraggio Spese Ricorrenti",
+  "welcomeFeature2Title": "Addio Tracciamento Quotidiano",
   "@welcomeFeature2Title": {
     "description": "Titolo della seconda card del carosello di benvenuto"
   },
-  "welcomeFeature3Category": "Budgeting",
+  "welcomeFeature3Category": "DOPPIA PROSPETTIVA",
   "@welcomeFeature3Category": {
     "description": "Categoria della terza card del carosello di benvenuto"
   },
-  "welcomeFeature3Description": "Tieni sotto controllo la percentuale di reddito allocata alle uscite fisse mensili.",
+  "welcomeFeature3Description": "Spalma le spese annuali per una pianificazione stabile, o verifica l'esborso effettivo per proteggere il conto corrente.",
   "@welcomeFeature3Description": {
     "description": "Descrizione della terza card del carosello di benvenuto"
   },
-  "welcomeFeature3Title": "Supporto Gestione Budget",
+  "welcomeFeature3Title": "Spalmato o Cassa del Mese",
   "@welcomeFeature3Title": {
     "description": "Titolo della terza card del carosello di benvenuto"
   },
-  "welcomeFeature4Category": "Privacy Totale",
+  "welcomeFeature4Category": "CICLO CONTRATTUALE",
   "@welcomeFeature4Category": {
     "description": "Categoria della quarta card del carosello di benvenuto"
   },
-  "welcomeFeature4Description": "Facoltativa e protetta: mantieni i dati al sicuro tra i tuoi device solo se lo desideri.",
+  "welcomeFeature4Description": "Avvisi puntuali prima dei pagamenti, pause stagionali senza perdere la memoria passata e disdette pulite.",
   "@welcomeFeature4Description": {
     "description": "Descrizione della quarta card del carosello di benvenuto"
   },
-  "welcomeFeature4Title": "Sincronizzazione Cifrata",
+  "welcomeFeature4Title": "Rinnovi, Sospensioni e Disdette",
   "@welcomeFeature4Title": {
     "description": "Titolo della quarta card del carosello di benvenuto"
   },
-  "welcomeFeature5Category": "Ottimizzazione AI",
+  "welcomeFeature5Category": "PRIVACY ASSOLUTA",
   "@welcomeFeature5Category": {
     "description": "Categoria della quinta card del carosello di benvenuto"
   },
-  "welcomeFeature5Description": "Suggerimenti intelligenti per ottimizzare rate, pianificazione e abbonamenti attivi.",
+  "welcomeFeature5Description": "I tuoi dati finanziari restano al sicuro sul tuo dispositivo. Sincronizzazione cloud facoltativa e protetta.",
   "@welcomeFeature5Description": {
     "description": "Descrizione della quinta card del carosello di benvenuto"
   },
-  "welcomeFeature5Title": "Consigli AI Personalizzati",
+  "welcomeFeature5Title": "100% Locale e Offline-First",
   "@welcomeFeature5Title": {
     "description": "Titolo della quinta card del carosello di benvenuto"
   },
@@ -2576,11 +2576,11 @@
   "@welcomeGuestFootnote": {
     "description": "Nota informativa sotto l'accesso come ospite"
   },
-  "welcomeHeroSubtitle": "Tieni traccia di mutui, utenze e scadenze mensili in un unico spazio trasparente.",
+  "welcomeHeroSubtitle": "Zero scontrini. Proteggi i tuoi costi fissi, goditi il resto.",
   "@welcomeHeroSubtitle": {
     "description": "Sottotitolo descrittivo nella schermata di benvenuto"
   },
-  "welcomeHeroTitle": "Spese Fisse & Rate",
+  "welcomeHeroTitle": "Al Netto per te",
   "@welcomeHeroTitle": {
     "description": "Titolo principale nella schermata di benvenuto"
   },

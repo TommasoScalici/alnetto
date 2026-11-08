@@ -20,11 +20,9 @@ void main() {
       expect(find.byType(WelcomeFooter), findsOneWidget);
       expect(find.byType(AnGoogleLogo), findsOneWidget);
 
-      expect(find.text('Spese Fisse & Rate'), findsOneWidget);
+      expect(find.text('Al Netto per te'), findsWidgets);
       expect(
-        find.text(
-          'Tieni traccia di mutui, utenze e scadenze mensili in un unico spazio trasparente.',
-        ),
+        find.text('Zero scontrini. Proteggi i tuoi costi fissi, goditi il resto.'),
         findsOneWidget,
       );
       expect(find.text('Funzionalità Chiave'), findsOneWidget);
@@ -85,8 +83,7 @@ void main() {
       await tester.pumpAlNetto(child: const WelcomeScreen());
 
       // First slide is visible
-      expect(find.text('NOTIFICHE SMART'), findsOneWidget);
-      expect(find.text('Avvisi Scadenze Puntuali'), findsOneWidget);
+      expect(find.text('CAPIENZA REALE'), findsOneWidget);
 
       // Tap next slide chevron
       final nextButton = find.byTooltip('Slide successiva');
@@ -95,8 +92,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // Second slide is visible
-      expect(find.text('PANORAMICA MENSILE'), findsOneWidget);
-      expect(find.text('Monitoraggio Spese Ricorrenti'), findsOneWidget);
+      expect(find.text('ZERO SCONTRINI'), findsOneWidget);
+      expect(find.text('Addio Tracciamento Quotidiano'), findsOneWidget);
 
       // Tap previous slide chevron
       final prevButton = find.byTooltip('Slide precedente');
@@ -105,19 +102,19 @@ void main() {
       await tester.pumpAndSettle();
 
       // Back to first slide
-      expect(find.text('NOTIFICHE SMART'), findsOneWidget);
+      expect(find.text('CAPIENZA REALE'), findsOneWidget);
     });
 
     testWidgets('automatically advances carousel slides after timer interval', (tester) async {
       await tester.pumpAlNetto(child: const WelcomeScreen());
 
-      expect(find.text('NOTIFICHE SMART'), findsOneWidget);
+      expect(find.text('CAPIENZA REALE'), findsOneWidget);
 
       // Advance by auto-scroll interval (4 seconds)
       await tester.pump(const Duration(seconds: 4));
       await tester.pumpAndSettle();
 
-      expect(find.text('PANORAMICA MENSILE'), findsOneWidget);
+      expect(find.text('ZERO SCONTRINI'), findsOneWidget);
     });
 
     testWidgets('triggers legal links when tapped', (tester) async {

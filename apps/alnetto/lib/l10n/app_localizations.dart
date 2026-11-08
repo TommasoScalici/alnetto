@@ -3216,91 +3216,91 @@ abstract class AppLocalizations {
   /// Categoria della prima card del carosello di benvenuto
   ///
   /// In it, this message translates to:
-  /// **'Notifiche Smart'**
+  /// **'CAPIENZA REALE'**
   String get welcomeFeature1Category;
 
   /// Descrizione della prima card del carosello di benvenuto
   ///
   /// In it, this message translates to:
-  /// **'Notifiche tempestive prima di ogni addebito per evitare more o pagamenti dimenticati.'**
+  /// **'Sottrai i costi fissi dal tuo stipendio e calcola all\'istante la tua quota di spesa libera, senza sensi di colpa.'**
   String get welcomeFeature1Description;
 
   /// Titolo della prima card del carosello di benvenuto
   ///
   /// In it, this message translates to:
-  /// **'Avvisi Scadenze Puntuali'**
+  /// **'Al Netto per te'**
   String get welcomeFeature1Title;
 
   /// Categoria della seconda card del carosello di benvenuto
   ///
   /// In it, this message translates to:
-  /// **'Panoramica Mensile'**
+  /// **'ZERO SCONTRINI'**
   String get welcomeFeature2Category;
 
   /// Descrizione della seconda card del carosello di benvenuto
   ///
   /// In it, this message translates to:
-  /// **'Vista analitica chiara su mutui, utenze, abbonamenti e scadenze periodiche.'**
+  /// **'Dimentica la registrazione di scontrini e caffè. Monitora solo ciò che incide davvero: abbonamenti, bollette e rate.'**
   String get welcomeFeature2Description;
 
   /// Titolo della seconda card del carosello di benvenuto
   ///
   /// In it, this message translates to:
-  /// **'Monitoraggio Spese Ricorrenti'**
+  /// **'Addio Tracciamento Quotidiano'**
   String get welcomeFeature2Title;
 
   /// Categoria della terza card del carosello di benvenuto
   ///
   /// In it, this message translates to:
-  /// **'Budgeting'**
+  /// **'DOPPIA PROSPETTIVA'**
   String get welcomeFeature3Category;
 
   /// Descrizione della terza card del carosello di benvenuto
   ///
   /// In it, this message translates to:
-  /// **'Tieni sotto controllo la percentuale di reddito allocata alle uscite fisse mensili.'**
+  /// **'Spalma le spese annuali per una pianificazione stabile, o verifica l\'esborso effettivo per proteggere il conto corrente.'**
   String get welcomeFeature3Description;
 
   /// Titolo della terza card del carosello di benvenuto
   ///
   /// In it, this message translates to:
-  /// **'Supporto Gestione Budget'**
+  /// **'Spalmato o Cassa del Mese'**
   String get welcomeFeature3Title;
 
   /// Categoria della quarta card del carosello di benvenuto
   ///
   /// In it, this message translates to:
-  /// **'Privacy Totale'**
+  /// **'CICLO CONTRATTUALE'**
   String get welcomeFeature4Category;
 
   /// Descrizione della quarta card del carosello di benvenuto
   ///
   /// In it, this message translates to:
-  /// **'Facoltativa e protetta: mantieni i dati al sicuro tra i tuoi device solo se lo desideri.'**
+  /// **'Avvisi puntuali prima dei pagamenti, pause stagionali senza perdere la memoria passata e disdette pulite.'**
   String get welcomeFeature4Description;
 
   /// Titolo della quarta card del carosello di benvenuto
   ///
   /// In it, this message translates to:
-  /// **'Sincronizzazione Cifrata'**
+  /// **'Rinnovi, Sospensioni e Disdette'**
   String get welcomeFeature4Title;
 
   /// Categoria della quinta card del carosello di benvenuto
   ///
   /// In it, this message translates to:
-  /// **'Ottimizzazione AI'**
+  /// **'PRIVACY ASSOLUTA'**
   String get welcomeFeature5Category;
 
   /// Descrizione della quinta card del carosello di benvenuto
   ///
   /// In it, this message translates to:
-  /// **'Suggerimenti intelligenti per ottimizzare rate, pianificazione e abbonamenti attivi.'**
+  /// **'I tuoi dati finanziari restano al sicuro sul tuo dispositivo. Sincronizzazione cloud facoltativa e protetta.'**
   String get welcomeFeature5Description;
 
   /// Titolo della quinta card del carosello di benvenuto
   ///
   /// In it, this message translates to:
-  /// **'Consigli AI Personalizzati'**
+  /// **'100% Locale e Offline-First'**
   String get welcomeFeature5Title;
 
   /// Etichetta del pulsante di accesso tramite Google Identity SSO
@@ -3324,13 +3324,13 @@ abstract class AppLocalizations {
   /// Sottotitolo descrittivo nella schermata di benvenuto
   ///
   /// In it, this message translates to:
-  /// **'Tieni traccia di mutui, utenze e scadenze mensili in un unico spazio trasparente.'**
+  /// **'Zero scontrini. Proteggi i tuoi costi fissi, goditi il resto.'**
   String get welcomeHeroSubtitle;
 
   /// Titolo principale nella schermata di benvenuto
   ///
   /// In it, this message translates to:
-  /// **'Spese Fisse & Rate'**
+  /// **'Al Netto per te'**
   String get welcomeHeroTitle;
 
   /// Intestazione della sezione del carosello funzionalità nella schermata di benvenuto

@@ -1890,54 +1890,54 @@ class AppLocalizationsIt extends AppLocalizations {
   String get storeSlide5Tag => 'WIDGET SCHERMATA HOME';
 
   @override
-  String get welcomeFeature1Category => 'Notifiche Smart';
+  String get welcomeFeature1Category => 'CAPIENZA REALE';
 
   @override
   String get welcomeFeature1Description =>
-      'Notifiche tempestive prima di ogni addebito per evitare more o pagamenti dimenticati.';
+      'Sottrai i costi fissi dal tuo stipendio e calcola all\'istante la tua quota di spesa libera, senza sensi di colpa.';
 
   @override
-  String get welcomeFeature1Title => 'Avvisi Scadenze Puntuali';
+  String get welcomeFeature1Title => 'Al Netto per te';
 
   @override
-  String get welcomeFeature2Category => 'Panoramica Mensile';
+  String get welcomeFeature2Category => 'ZERO SCONTRINI';
 
   @override
   String get welcomeFeature2Description =>
-      'Vista analitica chiara su mutui, utenze, abbonamenti e scadenze periodiche.';
+      'Dimentica la registrazione di scontrini e caffè. Monitora solo ciò che incide davvero: abbonamenti, bollette e rate.';
 
   @override
-  String get welcomeFeature2Title => 'Monitoraggio Spese Ricorrenti';
+  String get welcomeFeature2Title => 'Addio Tracciamento Quotidiano';
 
   @override
-  String get welcomeFeature3Category => 'Budgeting';
+  String get welcomeFeature3Category => 'DOPPIA PROSPETTIVA';
 
   @override
   String get welcomeFeature3Description =>
-      'Tieni sotto controllo la percentuale di reddito allocata alle uscite fisse mensili.';
+      'Spalma le spese annuali per una pianificazione stabile, o verifica l\'esborso effettivo per proteggere il conto corrente.';
 
   @override
-  String get welcomeFeature3Title => 'Supporto Gestione Budget';
+  String get welcomeFeature3Title => 'Spalmato o Cassa del Mese';
 
   @override
-  String get welcomeFeature4Category => 'Privacy Totale';
+  String get welcomeFeature4Category => 'CICLO CONTRATTUALE';
 
   @override
   String get welcomeFeature4Description =>
-      'Facoltativa e protetta: mantieni i dati al sicuro tra i tuoi device solo se lo desideri.';
+      'Avvisi puntuali prima dei pagamenti, pause stagionali senza perdere la memoria passata e disdette pulite.';
 
   @override
-  String get welcomeFeature4Title => 'Sincronizzazione Cifrata';
+  String get welcomeFeature4Title => 'Rinnovi, Sospensioni e Disdette';
 
   @override
-  String get welcomeFeature5Category => 'Ottimizzazione AI';
+  String get welcomeFeature5Category => 'PRIVACY ASSOLUTA';
 
   @override
   String get welcomeFeature5Description =>
-      'Suggerimenti intelligenti per ottimizzare rate, pianificazione e abbonamenti attivi.';
+      'I tuoi dati finanziari restano al sicuro sul tuo dispositivo. Sincronizzazione cloud facoltativa e protetta.';
 
   @override
-  String get welcomeFeature5Title => 'Consigli AI Personalizzati';
+  String get welcomeFeature5Title => '100% Locale e Offline-First';
 
   @override
   String get welcomeGoogleSignInAction => 'Continua con Google';
@@ -1950,11 +1950,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'I tuoi dati restano sul tuo dispositivo. Sincronizzazione cloud facoltativa';
 
   @override
-  String get welcomeHeroSubtitle =>
-      'Tieni traccia di mutui, utenze e scadenze mensili in un unico spazio trasparente.';
+  String get welcomeHeroSubtitle => 'Zero scontrini. Proteggi i tuoi costi fissi, goditi il resto.';
 
   @override
-  String get welcomeHeroTitle => 'Spese Fisse & Rate';
+  String get welcomeHeroTitle => 'Al Netto per te';
 
   @override
   String get welcomeKeyFeaturesTitle => 'Funzionalità Chiave';

@@ -1877,54 +1877,54 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeSlide5Tag => 'HOME SCREEN WIDGET';
 
   @override
-  String get welcomeFeature1Category => 'Smart Notifications';
+  String get welcomeFeature1Category => 'SAFE TO SPEND';
 
   @override
   String get welcomeFeature1Description =>
-      'Timely notifications before every charge to prevent late fees or forgotten payments.';
+      'Subtract fixed costs from your paycheck and instantly calculate your guilt-free spending money.';
 
   @override
-  String get welcomeFeature1Title => 'Timely Due Date Alerts';
+  String get welcomeFeature1Title => 'Know What You Can Spend';
 
   @override
-  String get welcomeFeature2Category => 'Monthly Overview';
+  String get welcomeFeature2Category => 'ZERO RECEIPTS';
 
   @override
   String get welcomeFeature2Description =>
-      'Clear analytical view of mortgages, utilities, subscriptions, and periodic deadlines.';
+      'Forget logging receipts and daily coffees. Focus solely on what truly impacts your finances: subscriptions, bills, and loans.';
 
   @override
-  String get welcomeFeature2Title => 'Recurring Expense Tracking';
+  String get welcomeFeature2Title => 'No Daily Receipt Logging';
 
   @override
-  String get welcomeFeature3Category => 'Budgeting';
+  String get welcomeFeature3Category => 'DUAL PERSPECTIVE';
 
   @override
   String get welcomeFeature3Description =>
-      'Keep the percentage of income allocated to fixed monthly outgoings under control.';
+      'Amortize annual bills for steady monthly budgeting, or inspect exact calendar debits to safeguard liquidity.';
 
   @override
-  String get welcomeFeature3Title => 'Budget Management Support';
+  String get welcomeFeature3Title => 'Accrual vs Real Cashflow';
 
   @override
-  String get welcomeFeature4Category => 'Total Privacy';
+  String get welcomeFeature4Category => 'CONTRACT LIFECYCLE';
 
   @override
   String get welcomeFeature4Description =>
-      'Optional and protected: keep data safe across your devices only if you choose to.';
+      'Timely alerts before charges, seasonal pauses without erasing past history, and clean cancellations.';
 
   @override
-  String get welcomeFeature4Title => 'Encrypted Synchronization';
+  String get welcomeFeature4Title => 'Renewals, Pauses & Cancellations';
 
   @override
-  String get welcomeFeature5Category => 'AI Optimization';
+  String get welcomeFeature5Category => 'COMPLETE PRIVACY';
 
   @override
   String get welcomeFeature5Description =>
-      'Smart tips to optimize installments, planning, and active subscriptions.';
+      'Your financial records stay secure on your device. Optional encrypted cloud synchronization.';
 
   @override
-  String get welcomeFeature5Title => 'Personalized AI Insights';
+  String get welcomeFeature5Title => '100% Local & Offline-First';
 
   @override
   String get welcomeGoogleSignInAction => 'Continue with Google';
@@ -1936,11 +1936,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get welcomeGuestFootnote => 'Your data stays on your device. Cloud sync is optional';
 
   @override
-  String get welcomeHeroSubtitle =>
-      'Track loans, utilities, and monthly deadlines in a single transparent space.';
+  String get welcomeHeroSubtitle => 'Zero receipts. Protect your fixed costs, enjoy what\'s left.';
 
   @override
-  String get welcomeHeroTitle => 'Fixed Expenses & Installments';
+  String get welcomeHeroTitle => 'Safe to Spend';
 
   @override
   String get welcomeKeyFeaturesTitle => 'Key Features';
