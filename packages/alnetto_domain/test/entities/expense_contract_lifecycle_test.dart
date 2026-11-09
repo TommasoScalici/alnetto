@@ -100,6 +100,40 @@ void main() {
       expect(result.newExpense.categoryIds, oldExpense.categoryIds);
     });
 
+    test('preserves EveryNMonths phase when renegotiated in an off-phase month', () {
+      final bimonthly = Expense(
+        id: ExpenseId('exp-power'),
+        title: 'Electricity',
+        amount: const Money.fromCents(12000),
+        recurrence: const EveryNMonths.fromTrusted(intervalMonths: 2, dayOfMonth: 10),
+        categoryIds: [CategoryId('cat-utilities')],
+        startDate: DateTime(2026, 1, 10), // Odd months: Jan, Mar, May...
+      );
+
+      // Renegotiation in February (off-phase month)
+      final result = ContractSuccession.execute(
+        oldExpense: bimonthly,
+        effectiveDate: DateTime(2026, 2),
+        newAmount: const Money.fromCents(15000),
+        newExpenseId: ExpenseId('exp-power-v2'),
+      );
+
+      // Retired ends at end of February
+      expect(result.retiredExpense.endDate, equals(DateTime(2026, 2, 28)));
+      // Successor starts March 1st (preserving odd-month phase)
+      expect(result.newExpense.startDate, equals(DateTime(2026, 3)));
+
+      // Old contract had January bill
+      expect(result.retiredExpense.occurrencesInMonth(2026, 1), 1);
+      expect(result.retiredExpense.occurrencesInMonth(2026, 2), 0);
+
+      // New contract bills in March and May (same phase!)
+      expect(result.newExpense.occurrencesInMonth(2026, 2), 0);
+      expect(result.newExpense.occurrencesInMonth(2026, 3), 1);
+      expect(result.newExpense.occurrencesInMonth(2026, 4), 0);
+      expect(result.newExpense.occurrencesInMonth(2026, 5), 1);
+    });
+
     test('throws ArgumentError if effectiveDate is on or before oldExpense.startDate', () {
       expect(
         () => ContractSuccession.execute(
@@ -150,27 +184,28 @@ void main() {
     });
 
     test('temporal cash flow honors pause intervals without altering past months', () {
-      final seasonalExpense = Expense(
+      final baseExpense = Expense(
         id: ExpenseId('exp-seasonal'),
         title: 'Seasonal Subscription',
         amount: const Money.fromCents(3000),
         recurrence: const Monthly.fromTrusted(10),
         categoryIds: [CategoryId('cat-sub')],
         startDate: DateTime(2026),
-        pauseIntervals: [
-          ExpensePauseInterval(
-            id: ExpensePauseIntervalId('pi-1'),
-            expenseId: ExpenseId('exp-seasonal'),
-            pausedFrom: DateTime(2026, 6),
-            pausedUntil: DateTime(2026, 8, 31),
-            createdAt: DateTime(2026, 6),
-          ),
-        ],
       );
+
+      final seasonalExpense = baseExpense.pauseAt(
+        DateTime(2026, 6),
+        until: DateTime(2026, 8, 31),
+        intervalId: ExpensePauseIntervalId('pi-1'),
+        createdAt: DateTime(2026, 6),
+      );
+
+      expect(seasonalExpense.isPaused, isTrue);
 
       // Active months before pause: May 2026
       expect(seasonalExpense.occurrencesInMonth(2026, 5), 1);
       expect(seasonalExpense.cashOutflowInMonth(2026, 5), const Money.fromCents(3000));
+      expect(seasonalExpense.nextDueDate(from: DateTime(2026, 5)), equals(DateTime(2026, 5, 10)));
 
       // Paused months: June, July, August 2026
       expect(seasonalExpense.occurrencesInMonth(2026, 6), 0);
@@ -178,9 +213,22 @@ void main() {
       expect(seasonalExpense.occurrencesInMonth(2026, 7), 0);
       expect(seasonalExpense.occurrencesInMonth(2026, 8), 0);
 
+      // Next due date from during pause jumps past pausedUntil
+      expect(seasonalExpense.nextDueDate(from: DateTime(2026, 6)), equals(DateTime(2026, 9, 10)));
+
       // Resumed month: September 2026
       expect(seasonalExpense.occurrencesInMonth(2026, 9), 1);
       expect(seasonalExpense.cashOutflowInMonth(2026, 9), const Money.fromCents(3000));
+      expect(seasonalExpense.nextDueDate(from: DateTime(2026, 9)), equals(DateTime(2026, 9, 10)));
+
+      // Indefinite pause
+      final indefiniteExpense = baseExpense.pauseAt(
+        DateTime(2026, 6),
+        intervalId: ExpensePauseIntervalId('pi-indef'),
+        createdAt: DateTime(2026, 6),
+      );
+      expect(indefiniteExpense.nextDueDate(from: DateTime(2026, 6)), isNull);
+      expect(indefiniteExpense.nextDueDate(from: DateTime(2026, 5)), equals(DateTime(2026, 5, 10)));
     });
 
     test('installments extension calculates progress and amounts accurately', () {

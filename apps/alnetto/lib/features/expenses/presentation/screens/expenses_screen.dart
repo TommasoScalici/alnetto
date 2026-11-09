@@ -152,10 +152,11 @@ class _ExpensesContent extends ConsumerWidget {
       Yearly() => l10n.dashboardPeriodSuffixYearly,
     };
 
+    final isEnded = expense.isEndedAt(state.now);
     String? installmentStatusText;
     double? installmentProgress;
     final total = expense.totalInstallments;
-    if (total != null) {
+    if (!isEnded && total != null) {
       final completed = expense.completedInstallmentsAt(state.now);
       installmentStatusText = l10n.expensesInstallmentProgress(completed, total);
       installmentProgress = expense.installmentProgressAt(state.now);
@@ -173,7 +174,8 @@ class _ExpensesContent extends ConsumerWidget {
       lastBilledLabel: expense.isVariableAmount && expense.lastBilledAmount != null
           ? l10n.expenseTileLastBilledBadge(CurrencyFormatter.format(expense.lastBilledAmount!))
           : null,
-      isEnded: expense.isEndedAt(state.now),
+      isEnded: isEnded,
+      isPaused: expense.isPausedAt(state.now),
       endedBadgeLabel: l10n.expenseTileEndedBadge,
       periodSuffix: periodSuffix,
       installmentStatusText: installmentStatusText,

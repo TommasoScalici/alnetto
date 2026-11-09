@@ -53,6 +53,7 @@ bool isExcludedFile(File file) {
   if (path.contains('/.dart_tool/')) return true;
   if (path.contains('/.git/')) return true;
   if (path.contains('/build/')) return true;
+  if (path.contains('/.widget_preview/')) return true;
   if (path.contains('/.system_generated/')) return true;
 
   return false;

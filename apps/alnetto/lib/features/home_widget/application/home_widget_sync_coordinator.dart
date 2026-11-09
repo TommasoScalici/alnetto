@@ -131,7 +131,7 @@ class HomeWidgetSyncCoordinator extends _$HomeWidgetSyncCoordinator {
 
     final candidateExpenses = [
       for (final e in expenses)
-        if (!e.isPaused && !e.isEndedAt(now))
+        if (!e.isPausedAt(now) && !e.isEndedAt(now))
           (expense: e, nextDueDate: e.nextDueDate(from: now, includeToday: true)),
     ];
 

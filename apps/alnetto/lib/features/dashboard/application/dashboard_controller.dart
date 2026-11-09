@@ -193,7 +193,7 @@ class DashboardController extends _$DashboardController {
     // Sort upcoming expenses by their next due date
     final candidateExpenses = [
       for (final e in expenses)
-        if (!e.isPaused && !e.isEndedAt(evalDate))
+        if (!e.isPausedAt(evalDate) && !e.isEndedAt(evalDate))
           (expense: e, nextDueDate: e.nextDueDate(from: evalDate, includeToday: true)),
     ];
 
@@ -259,12 +259,20 @@ class DashboardController extends _$DashboardController {
     await incomeRepo.deleteOverride(ym);
   }
 
-  /// Toggles the paused status of an expense.
+  /// Toggles the paused status of an expense using domain lifecycle methods.
   Future<void> togglePauseExpense(ExpenseId id) async {
     final expenseRepo = ref.read(expenseRepositoryProvider);
     final expense = await expenseRepo.getExpenseById(id);
     if (expense != null) {
-      final updated = expense.copyWith(isPaused: !expense.isPaused);
+      final clock = ref.read(clockProvider);
+      final now = clock.now();
+      final updated = expense.isPausedAt(now)
+          ? expense.resumeAt(now)
+          : expense.pauseAt(
+              now,
+              intervalId: ExpensePauseIntervalId('epi_${now.microsecondsSinceEpoch}'),
+              createdAt: now,
+            );
       await expenseRepo.saveExpense(updated);
     }
   }

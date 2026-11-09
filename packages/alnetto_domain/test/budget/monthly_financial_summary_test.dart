@@ -96,6 +96,52 @@ void main() {
       expect(summary.hasIncome, isFalse);
     });
 
+    test('computes cashFlow and accrual correctly when expenses start or end mid-month', () {
+      final expMidStart = Expense(
+        id: const ExpenseId.fromTrusted('exp-mid-start'),
+        title: 'New Service',
+        amount: const Money.fromCents(10000), // 100 EUR on the 20th
+        recurrence: const Monthly.fromTrusted(20),
+        categoryIds: const [CategoryId.fromTrusted('cat-subscriptions')],
+        startDate: DateTime(2026, 10, 15),
+      );
+
+      final expMidEnd = Expense(
+        id: const ExpenseId.fromTrusted('exp-mid-end'),
+        title: 'Old Loan',
+        amount: const Money.fromCents(20000), // 200 EUR on the 5th
+        recurrence: const Monthly.fromTrusted(5),
+        categoryIds: const [CategoryId.fromTrusted('cat-loans')],
+        startDate: DateTime(2025),
+        endDate: DateTime(2026, 10, 10),
+      );
+
+      final testExpenses = [expMidStart, expMidEnd];
+
+      // Case A: Evaluated at the 1st of the month (evalDate prior to expMidStart)
+      final earlyMonthSummary = MonthlyFinancialSummary.compute(
+        expenses: testExpenses,
+        mode: DashboardDisplayMode.cashFlow,
+        evalDate: DateTime(2026, 10),
+        income: monthlyIncome,
+      );
+      // Both mid-end (due 5th) and mid-start (due 20th) are scheduled in Oct -> 300 EUR total
+      expect(earlyMonthSummary.totalExpenses, equals(const Money.fromCents(30000)));
+      expect(earlyMonthSummary.debitedExpenses, equals(const Money.zero()));
+      expect(earlyMonthSummary.remainingExpenses, equals(const Money.fromCents(30000)));
+
+      // Case B: Evaluated at the 31st 23:59:59 (past month view, after expMidEnd has terminated)
+      final lateMonthSummary = MonthlyFinancialSummary.compute(
+        expenses: testExpenses,
+        mode: DashboardDisplayMode.cashFlow,
+        evalDate: DateTime(2026, 10, 31, 23, 59, 59),
+        income: monthlyIncome,
+      );
+      expect(lateMonthSummary.totalExpenses, equals(const Money.fromCents(30000)));
+      expect(lateMonthSummary.debitedExpenses, equals(const Money.fromCents(30000)));
+      expect(lateMonthSummary.remainingExpenses, equals(const Money.zero()));
+    });
+
     test('supports equality, hashCode, and toString contracts', () {
       final summary1 = MonthlyFinancialSummary.compute(
         expenses: expenses,

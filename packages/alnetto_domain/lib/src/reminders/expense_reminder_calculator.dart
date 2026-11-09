@@ -46,7 +46,7 @@ abstract final class ExpenseReminderCalculator {
     final reminders = <ScheduledExpenseReminder>[];
 
     for (final expense in expenses) {
-      if (!expense.reminderEnabled || expense.isPaused || expense.isEndedAt(now)) {
+      if (!expense.reminderEnabled || expense.isPausedAt(now) || expense.isEndedAt(now)) {
         continue;
       }
 

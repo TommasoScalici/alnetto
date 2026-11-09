@@ -48,15 +48,22 @@ abstract final class ContractSuccession {
       );
     }
 
+    final effectiveRecurrence = newRecurrence ?? oldExpense.recurrence;
+    final successorStartDate = _alignSuccessorStartDate(
+      normalizedEffective: normalizedEffective,
+      oldExpense: oldExpense,
+      effectiveRecurrence: effectiveRecurrence,
+    );
+
     final retiredEndDate = CalendarUtils.dateOnly(
-      normalizedEffective.subtract(const Duration(days: 1)),
+      successorStartDate.subtract(const Duration(days: 1)),
       asUtc: oldExpense.startDate.isUtc,
     );
 
     final retiredExpense = oldExpense.copyWith(endDate: retiredEndDate);
 
     final successorEndDate =
-        oldExpense.endDate != null && oldExpense.endDate!.isAfter(normalizedEffective)
+        oldExpense.endDate != null && oldExpense.endDate!.isAfter(successorStartDate)
         ? oldExpense.endDate
         : null;
 
@@ -64,9 +71,9 @@ abstract final class ContractSuccession {
       id: newExpenseId,
       title: oldExpense.title,
       amount: newAmount,
-      recurrence: newRecurrence ?? oldExpense.recurrence,
+      recurrence: effectiveRecurrence,
       categoryIds: newCategoryIds ?? oldExpense.categoryIds,
-      startDate: normalizedEffective,
+      startDate: successorStartDate,
       endDate: successorEndDate,
       reminderEnabled: oldExpense.reminderEnabled,
       isVariableAmount: oldExpense.isVariableAmount,
@@ -75,5 +82,31 @@ abstract final class ContractSuccession {
     );
 
     return (retiredExpense: retiredExpense, newExpense: newExpense);
+  }
+
+  static DateTime _alignSuccessorStartDate({
+    required DateTime normalizedEffective,
+    required Expense oldExpense,
+    required Recurrence effectiveRecurrence,
+  }) {
+    if (oldExpense.recurrence is EveryNMonths && effectiveRecurrence is EveryNMonths) {
+      final oldEveryN = oldExpense.recurrence as EveryNMonths;
+      final newEveryN = effectiveRecurrence;
+      if (oldEveryN.intervalMonths == newEveryN.intervalMonths) {
+        final nextDue = oldExpense.recurrence.nextDueDate(
+          from: normalizedEffective,
+          anchorDate: oldExpense.startDate,
+          includeToday: true,
+        );
+        final monthsDiff =
+            (nextDue.year - normalizedEffective.year) * 12 +
+            (nextDue.month - normalizedEffective.month);
+        if (monthsDiff % oldEveryN.intervalMonths != 0) {
+          final alignedMonth = DateTime(nextDue.year, nextDue.month);
+          return CalendarUtils.dateOnly(alignedMonth, asUtc: oldExpense.startDate.isUtc);
+        }
+      }
+    }
+    return normalizedEffective;
   }
 }
