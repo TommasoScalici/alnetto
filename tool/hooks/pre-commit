@@ -22,6 +22,9 @@ echo "==> [Pre-Commit] Verifying Drift schema snapshot..."
 SCHEMA_VERSION=$(grep -oE 'schemaVersion => [0-9]+' packages/alnetto_data/lib/src/database/app_database.dart | grep -oE '[0-9]+')
 (cd packages/alnetto_data && dart run drift_dev schema dump lib/src/database/app_database.dart "drift_schemas/drift_schema_v${SCHEMA_VERSION}.json" && git diff --exit-code drift_schemas/)
 
+echo "==> [Pre-Commit] Checking Database Schema SSOT (DBML vs Drift vs Docs)..."
+dart run tool/schema_ssot_tool.dart
+
 echo "==> [Pre-Commit] Running static analysis..."
 flutter analyze --fatal-infos
 

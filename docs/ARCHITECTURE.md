@@ -115,14 +115,14 @@ All'interno dell'applicazione (`apps/alnetto/lib/`), il codice è organizzato pe
   Lo schema del database è versionato e protetto da snapshot storici (`packages/alnetto_data/drift_schemas/`). Ogni nuova migrazione è validata da test automatizzati che verificano la trasformazione dei dati tra versioni successive dello schema (`test/database/schema_migration_test.dart`).
   
   Cronologia evolutiva delle versioni di schema:
-  - **v1**: Schema iniziale (`categories`, `expenses`, `budgets`).
-  - **v2**: Aggiunta della tabella `user_profiles` per le impostazioni e lo stipendio base (`monthly_income_cents`).
-  - **v3**: Creazione di indici ottimizzati (`idx_expenses_title`, `idx_expenses_category`) per accelerare le query storiche.
-  - **v4**: Visibilità flessibile dei pilastri con la colonna `is_hidden` (DEFAULT FALSE) su `categories`.
-  - **v5**: Modalità di visualizzazione Dashboard persistita (`dashboard_display_mode` su `user_profiles`) e nuova tabella `monthly_income_overrides` per supportare stipendi variabili mese per mese.
-  - **v6**: Gestione spese e utenze a importo flottante con `is_variable_amount` (DEFAULT FALSE), `last_billed_amount_minor_units` e `last_billed_date` su `expenses`. Parità garantita in backup JSON e Firestore cloud sync.
-  - **v7**: Ciclo di vita contrattuale e integrità storica con la colonna `previous_expense_id` su `expenses` e la nuova tabella `expense_pause_intervals` per la gestione formale delle sospensioni temporanee. Parità garantita in backup JSON e Firestore cloud sync.
-  - **v8**: Bonifica radicale del debito legacy con eliminazione completa della tabella `budgets` e dei relativi indici a favore del modello unificato basato su `MonthlyIncome` e "Al Netto per te".
+  - **v1**: Schema iniziale (`categories`, `expenses`, `expense_categories`, `budgets`).
+  - **v2**: Creazione della tabella `user_profiles` per le impostazioni utente e preferenze.
+  - **v3**: Notifiche e promemoria con aggiunta delle colonne `notifications_enabled`, `reminder_days_before`, `reminder_hour`, `reminder_minute` su `user_profiles` e `reminder_enabled` su `expenses`.
+  - **v4**: Stipendio base persistito con colonna `base_monthly_income_minor_units` su `user_profiles` e creazione della nuova tabella `monthly_income_overrides` (con indice `uniq_income_override_year_month`) per supportare stipendi variabili mese per mese.
+  - **v5**: Visibilità flessibile dei pilastri con la colonna `is_hidden` (DEFAULT 0) su `categories` e preferenza di prospettiva Dashboard persistita (`dashboard_display_mode` su `user_profiles`).
+  - **v6**: Gestione spese e utenze a importo flottante con `is_variable_amount` (DEFAULT 0), `last_billed_amount_minor_units` e `last_billed_date` su `expenses`. Parità garantita in backup JSON e Firestore cloud sync.
+  - **v7**: Ciclo di vita contrattuale e integrità temporale con la colonna `previous_expense_id` (e indice `idx_expenses_previous_expense_id`) su `expenses` e la nuova tabella `expense_pause_intervals` (con indice `idx_pause_intervals_expense_id`). Parità garantita in backup JSON e Firestore cloud sync.
+  - **v8**: Bonifica radicale del debito legacy con eliminazione definitiva della tabella `budgets` e dei relativi indici a favore del modello unificato basato su `MonthlyIncome` e "Al Netto per te".
 
   **Procedura operativa per future migrazioni (vN $\rightarrow$ vN+1)**:
   1. **SSOT Update**: Aggiornare [`schema.dbml`](../packages/alnetto_data/schema.dbml) con le nuove tabelle, colonne, indici o vincoli.

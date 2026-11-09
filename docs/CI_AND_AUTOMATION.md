@@ -16,7 +16,8 @@ La verifica della qualità del codice inizia sulla macchina dello sviluppatore p
   4. Verifica dei limiti di riga sui file del workspace (`dart run tool/file_limits_tool.dart check`).
   5. Generazione deterministica del codice tramite `build_runner` per `packages/alnetto_data` (Drift DTO/tabelle) e `apps/alnetto` (Riverpod providers).
   6. Verifica di allineamento dello snapshot dello schema del database (`drift_dev schema dump` con validazione `git diff --exit-code drift_schemas/`).
-  7. Analisi statica completa su tutto il workspace con segnalazione fatale di warning e info (`flutter analyze --fatal-infos`).
+  7. Validazione Single Source of Truth dello schema relazionale (`dart run tool/schema_ssot_tool.dart`).
+  8. Analisi statica completa su tutto il workspace con segnalazione fatale di warning e info (`flutter analyze --fatal-infos`).
 
 Se uno qualsiasi di questi controlli fallisce, il commit viene rifiutato.
 

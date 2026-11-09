@@ -111,6 +111,9 @@ jobs:
           git diff --exit-code drift_schemas/
         working-directory: packages/alnetto_data
 
+      - name: Verify Database Schema SSOT (DBML vs Drift vs Docs)
+        run: dart run tool/schema_ssot_tool.dart
+
       - name: Run static analysis
         run: flutter analyze --fatal-infos --fatal-warnings
 
