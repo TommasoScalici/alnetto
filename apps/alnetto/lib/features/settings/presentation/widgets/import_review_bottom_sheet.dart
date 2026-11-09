@@ -152,7 +152,7 @@ class _ImportReviewBottomSheetState extends State<ImportReviewBottomSheet> {
                           const SizedBox(height: AppSpacing.sm),
                           Text(
                             l10n.dataImportReviewTotalCommitment(
-                              '${(_selectedMonthlyTotal.minorUnits / 100).toStringAsFixed(2)} €',
+                              CurrencyFormatter.format(_selectedMonthlyTotal),
                             ),
                             style: theme.textTheme.titleSmall?.copyWith(
                               fontWeight: FontWeight.bold,
@@ -171,7 +171,10 @@ class _ImportReviewBottomSheetState extends State<ImportReviewBottomSheet> {
                     children: [
                       Expanded(
                         child: Text(
-                          '$_selectedCount / ${_candidates.length} selezionate',
+                          l10n.dataImportSelectedCandidatesCount(
+                            _selectedCount,
+                            _candidates.length,
+                          ),
                           style: theme.textTheme.labelMedium?.copyWith(
                             color: colorScheme.onSurfaceVariant,
                           ),
@@ -217,10 +220,13 @@ class _ImportReviewBottomSheetState extends State<ImportReviewBottomSheet> {
                       shape: const RoundedRectangleBorder(borderRadius: AppRadii.brMd),
                     ),
                     child: _isCommitting
-                        ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                        ? SizedBox(
+                            width: AppSpacing.iconMd,
+                            height: AppSpacing.iconMd,
+                            child: CircularProgressIndicator(
+                              strokeWidth: AppSpacing.borderThick,
+                              color: colorScheme.onPrimary,
+                            ),
                           )
                         : Text(l10n.dataImportReviewCommitAction(_selectedCount)),
                   ),

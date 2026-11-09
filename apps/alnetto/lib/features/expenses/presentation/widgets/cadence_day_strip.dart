@@ -30,6 +30,7 @@ class CadenceDayStrip extends StatelessWidget {
     required this.onWeeklyDayChanged,
     required this.onYearlyMonthAndDayChanged,
     this.startDate,
+    this.referenceDate,
     super.key,
   });
 
@@ -38,6 +39,9 @@ class CadenceDayStrip extends StatelessWidget {
 
   /// Optional active start date used to preserve day/month/weekday when switching modes.
   final DateTime? startDate;
+
+  /// Optional reference date used as fallback for temporal evaluation instead of calling now().
+  final DateTime? referenceDate;
 
   /// Callback when switching recurrence frequency mode.
   final ValueChanged<Recurrence> onRecurrenceChanged;
@@ -52,7 +56,7 @@ class CadenceDayStrip extends StatelessWidget {
   final void Function(int month, int day) onYearlyMonthAndDayChanged;
 
   void _selectMode(CadenceMode mode) {
-    final date = startDate ?? DateTime.now();
+    final date = startDate ?? referenceDate ?? DateTime(2026);
     switch (mode) {
       case CadenceMode.monthly:
         onRecurrenceChanged(Monthly(date.day));

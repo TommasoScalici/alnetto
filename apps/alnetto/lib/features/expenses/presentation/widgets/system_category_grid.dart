@@ -147,7 +147,10 @@ class SystemCategoryGrid extends StatelessWidget {
                 onTap: () => onPrimaryCategoryChanged(category.id),
                 borderRadius: const BorderRadius.all(AppRadii.radiusMd),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 2, vertical: AppSpacing.xs),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.xxs,
+                    vertical: AppSpacing.xs,
+                  ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [

@@ -112,7 +112,7 @@ class SystemCategoryTile extends StatelessWidget {
         ),
         subtitle: subtitle != null
             ? Padding(
-                padding: const EdgeInsets.only(top: AppSpacing.xs / 2),
+                padding: const EdgeInsets.only(top: AppSpacing.xxs),
                 child: Text(
                   subtitle,
                   style: theme.textTheme.bodySmall?.copyWith(

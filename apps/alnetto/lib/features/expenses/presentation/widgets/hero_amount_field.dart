@@ -103,7 +103,10 @@ class HeroAmountField extends StatelessWidget {
                           border: InputBorder.none,
                           isDense: true,
                           counterText: '',
-                          hintText: '0,00',
+                          hintText: CurrencyFormatter.format(
+                            const Money.zero(),
+                            includeSymbol: false,
+                          ),
                           hintStyle: textTheme.displaySmall?.copyWith(
                             color: colorScheme.outlineVariant,
                             fontWeight: FontWeight.bold,

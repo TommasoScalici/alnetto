@@ -1,32 +1,41 @@
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
+import 'package:alnetto/app/providers.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 /// Modal bottom sheet allowing users to pause an expense either indefinitely or until a scheduled date.
-class ExpensePauseSheet extends StatefulWidget {
+class ExpensePauseSheet extends ConsumerStatefulWidget {
   /// Creates an [ExpensePauseSheet].
-  const ExpensePauseSheet({super.key});
+  const ExpensePauseSheet({this.referenceDate, super.key});
+
+  /// Optional reference date for scheduled pause bounds.
+  final DateTime? referenceDate;
 
   /// Displays the modal sheet and returns the pause parameters, or null if dismissed.
-  static Future<({bool confirmed, DateTime? untilDate})?> show(BuildContext context) {
+  static Future<({bool confirmed, DateTime? untilDate})?> show(
+    BuildContext context, {
+    DateTime? referenceDate,
+  }) {
     return showModalBottomSheet<({bool confirmed, DateTime? untilDate})>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (ctx) => const ExpensePauseSheet(),
+      builder: (ctx) => ExpensePauseSheet(referenceDate: referenceDate),
     );
   }
 
   @override
-  State<ExpensePauseSheet> createState() => _ExpensePauseSheetState();
+  ConsumerState<ExpensePauseSheet> createState() => _ExpensePauseSheetState();
 }
 
-class _ExpensePauseSheetState extends State<ExpensePauseSheet> {
+class _ExpensePauseSheetState extends ConsumerState<ExpensePauseSheet> {
   bool _isScheduled = false;
   DateTime? _scheduledDate;
 
   Future<void> _pickDate() async {
-    final now = DateTime.now();
+    final now = widget.referenceDate ?? ref.read(clockProvider).now();
     final picked = await showDatePicker(
       context: context,
       initialDate: _scheduledDate ?? now.add(const Duration(days: 30)),
@@ -111,7 +120,8 @@ class _ExpensePauseSheetState extends State<ExpensePauseSheet> {
               icon: const Icon(Icons.calendar_today_rounded),
               label: Text(
                 _scheduledDate != null
-                    ? '${_scheduledDate!.day}/${_scheduledDate!.month}/${_scheduledDate!.year}'
+                    ? DateFormat.yMMMd(Localizations.localeOf(context).toString())
+                          .format(_scheduledDate!)
                     : l10n.expenseDetailPauseDateLabel,
               ),
             ),

@@ -129,9 +129,11 @@ class DataBackupService {
         .toList(growable: false);
     final parsedExpenses = rawExpenses.map(BackupJsonCodec.decodeExpense).toList(growable: false);
     final parsedOverrides = rawOverrides
-        .map(BackupJsonCodec.decodeIncomeOverride)
+        .map((o) => BackupJsonCodec.decodeIncomeOverride(o, clock: clock))
         .toList(growable: false);
-    final parsedProfile = rawProfile != null ? BackupJsonCodec.decodeUserProfile(rawProfile) : null;
+    final parsedProfile = rawProfile != null
+        ? BackupJsonCodec.decodeUserProfile(rawProfile, clock: clock)
+        : null;
 
     // Validate foreign keys in expenses
     final categoryIds = {for (final c in parsedCategories) c.id.value};

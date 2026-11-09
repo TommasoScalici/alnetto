@@ -293,6 +293,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonClose => 'Close';
 
   @override
+  String get commonDecrement => 'Decrement';
+
+  @override
+  String get commonIncrement => 'Increment';
+
+  @override
   String get contractChangeFixTypoSubtitle => 'Retroactively corrects a typo or entry error.';
 
   @override
@@ -632,6 +638,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dataImportSelectAll => 'Select all';
+
+  @override
+  String dataImportSelectedCandidatesCount(int selected, int total) {
+    return '$selected of $total selected';
+  }
 
   @override
   String get dataImportSubtitle =>

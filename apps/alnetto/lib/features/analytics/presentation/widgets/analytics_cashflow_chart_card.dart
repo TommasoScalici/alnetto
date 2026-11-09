@@ -150,7 +150,7 @@ class _CashflowBarColumn extends StatelessWidget {
                       width: double.infinity,
                       decoration: BoxDecoration(
                         color: barColor,
-                        borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+                        borderRadius: const BorderRadius.vertical(top: AppRadii.radiusXs),
                         border: isSelected
                             ? Border.all(
                                 color: point.isPeakMonth

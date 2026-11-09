@@ -66,7 +66,7 @@ abstract final class BackupJsonCodec {
   };
 
   /// Decodes a domain [UserProfile] from a JSON map.
-  static UserProfile decodeUserProfile(dynamic item) {
+  static UserProfile decodeUserProfile(dynamic item, {Clock clock = const SystemClock()}) {
     if (item is! Map<String, dynamic>) {
       throw const FormatException('UserProfile entry must be a JSON object');
     }
@@ -91,7 +91,7 @@ abstract final class BackupJsonCodec {
       orElse: () => DashboardDisplayMode.accrual,
     );
 
-    final createdAt = DateTime.tryParse(item['createdAt'] as String? ?? '') ?? DateTime.now();
+    final createdAt = DateTime.tryParse(item['createdAt'] as String? ?? '') ?? clock.now();
     final updatedAt = DateTime.tryParse(item['updatedAt'] as String? ?? '') ?? createdAt;
     final lastSyncedAt = DateTime.tryParse(item['lastSyncedAt'] as String? ?? '');
 
@@ -137,7 +137,10 @@ abstract final class BackupJsonCodec {
   };
 
   /// Decodes a domain [MonthlyIncomeOverride] from a JSON map.
-  static MonthlyIncomeOverride decodeIncomeOverride(dynamic item) {
+  static MonthlyIncomeOverride decodeIncomeOverride(
+    dynamic item, {
+    Clock clock = const SystemClock(),
+  }) {
     if (item is! Map<String, dynamic>) {
       throw const FormatException('IncomeOverride entry must be a JSON object');
     }
@@ -166,7 +169,7 @@ abstract final class BackupJsonCodec {
 
     final yearMonth = YearMonth.parse(yearMonthStr);
     final amount = Money.fromCents(minorUnits, Currency.tryFromCode(currencyCode) ?? Currency.eur);
-    final createdAt = DateTime.tryParse(createdAtStr ?? '') ?? DateTime.now();
+    final createdAt = DateTime.tryParse(createdAtStr ?? '') ?? clock.now();
     final updatedAt = DateTime.tryParse(updatedAtStr ?? '') ?? createdAt;
 
     return MonthlyIncomeOverride(

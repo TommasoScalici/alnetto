@@ -44,7 +44,7 @@ class ImportCandidateTile extends StatelessWidget {
           style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
         ),
         subtitle: Text(
-          '$catName • ${(candidate.amount.minorUnits / 100).toStringAsFixed(2)} €',
+          '$catName • ${CurrencyFormatter.format(candidate.amount)}',
           style: theme.textTheme.bodySmall?.copyWith(
             color: colorScheme.onSurfaceVariant,
             fontFeatures: const [FontFeature.tabularFigures()],
