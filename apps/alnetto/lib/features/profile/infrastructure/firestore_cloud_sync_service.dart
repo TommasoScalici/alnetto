@@ -295,6 +295,8 @@ class FirestoreCloudSyncService implements CloudSyncService {
             remoteUpdatedAt.isAfter(lastSyncedAt)) {
           final updatedExpense = FirestoreExpenseMapper.fromFirestore(data);
           await dataStore.expenses.saveExpense(updatedExpense);
+        } else {
+          batch.set(remoteDoc.reference, FirestoreExpenseMapper.toFirestore(expense, now: now));
         }
       }
     }

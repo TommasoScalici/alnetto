@@ -157,5 +157,67 @@ void main() {
         expect(fakeReview.requestedMilestones, contains(ReviewMilestone.cleanBackupExported));
       },
     );
+
+    test(
+      'parseIncomingFile detects full AlNetto JSON backup and restores 1:1 via restoreBackupJson',
+      () async {
+        // 1. Export JSON from populated store
+        final jsonBytes = await service.generateExportBytes(ExportFormat.json);
+
+        // 2. Parse incoming JSON file
+        final result = await service.parseIncomingFile(
+          fileName: 'alnetto_backup.json',
+          bytes: jsonBytes,
+          isProUser: false,
+        );
+
+        expect(result, isA<ImportParseBackupDetected>());
+        final backupDetected = result as ImportParseBackupDetected;
+        expect(backupDetected.version, equals(DataBackupService.currentSchemaVersion));
+        expect(backupDetected.expensesCount, equals(1));
+        expect(backupDetected.categoriesCount, equals(SystemCategories.all.length));
+
+        // 3. Create fresh target store and restore into it
+        final freshStore = AlNettoDataStore.inMemory();
+        addTearDown(freshStore.close);
+        final freshBackupService = DataBackupService(store: freshStore, clock: fixedClock);
+        final freshImportService = DataExportImportService(
+          store: freshStore,
+          clock: fixedClock,
+          fileTransfer: fileTransfer,
+          backupService: freshBackupService,
+        );
+
+        final summary = await freshImportService.restoreBackupJson(backupDetected.backupJson);
+        expect(summary.expensesCount, equals(1));
+        expect(summary.categoriesCount, equals(SystemCategories.all.length));
+
+        final restoredExpenses = await freshStore.expenses.getExpenses();
+        expect(restoredExpenses.length, equals(1));
+        expect(restoredExpenses.first.title, equals('Spotify Family Plan'));
+        expect(restoredExpenses.first.amount, equals(const Money.fromCents(1499)));
+      },
+    );
+
+    test('DeterministicTabularImportParser parses decimal Euros and explicit cents without double inaccuracies', () async {
+      const csvContent = '''
+title,amount,primary_category_id
+Netflix,15.50,cat-subscriptions
+Gym,45,cat-subscriptions
+Rent,"1.250,50",cat-leases
+''';
+      final result = await service.parseIncomingFile(
+        fileName: 'test.csv',
+        bytes: csvContent.codeUnits,
+        isProUser: false,
+      );
+
+      expect(result, isA<ImportParseSuccess>());
+      final success = result as ImportParseSuccess;
+      expect(success.candidates.length, equals(3));
+      expect(success.candidates[0].amount, equals(const Money.fromCents(1550)));
+      expect(success.candidates[1].amount, equals(const Money.fromCents(4500)));
+      expect(success.candidates[2].amount, equals(const Money.fromCents(125050)));
+    });
   });
 }

@@ -58,6 +58,53 @@ final class ImportParseProRequired extends ImportParseResult {
   int get hashCode => Object.hash(detectedRowsCount, reason);
 }
 
+/// Returned when an AlNetto full JSON backup is detected.
+final class ImportParseBackupDetected extends ImportParseResult {
+  /// Creates an [ImportParseBackupDetected].
+  const ImportParseBackupDetected({
+    required this.backupJson,
+    required this.version,
+    required this.expensesCount,
+    required this.categoriesCount,
+    this.hasProfile = false,
+    this.fileName,
+  });
+
+  /// The raw backup JSON payload.
+  final String backupJson;
+
+  /// Backup schema version.
+  final int version;
+
+  /// Total count of expenses included in the backup.
+  final int expensesCount;
+
+  /// Total count of categories included in the backup.
+  final int categoriesCount;
+
+  /// Whether the backup contains a user profile.
+  final bool hasProfile;
+
+  /// Optional file name or source label.
+  final String? fileName;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ImportParseBackupDetected &&
+          runtimeType == other.runtimeType &&
+          backupJson == other.backupJson &&
+          version == other.version &&
+          expensesCount == other.expensesCount &&
+          categoriesCount == other.categoriesCount &&
+          hasProfile == other.hasProfile &&
+          fileName == other.fileName;
+
+  @override
+  int get hashCode =>
+      Object.hash(backupJson, version, expensesCount, categoriesCount, hasProfile, fileName);
+}
+
 /// Returned when file parsing or conversion failed critically.
 final class ImportParseFailure extends ImportParseResult {
   /// Creates an [ImportParseFailure].

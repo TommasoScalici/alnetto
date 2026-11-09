@@ -337,5 +337,48 @@ void main() {
       );
       expect(targetLoans?.isHidden, isTrue);
     });
+
+    test(
+      'uploads locally modified existing expense to Firestore when remote is not newer',
+      () async {
+        final syncService = FirestoreCloudSyncService(
+          dataStore: dataStore,
+          firestore: fakeFirestore,
+          clock: fakeClock,
+        );
+        final profile = createTestProfile();
+
+        final expense = Expense(
+          id: const ExpenseId.fromTrusted('exp-gym-1'),
+          title: 'Palestra',
+          amount: const Money.fromCents(4500),
+          recurrence: Monthly(1),
+          categoryIds: const [SystemCategories.subscriptionsId],
+          startDate: baseTime,
+        );
+        await dataStore.expenses.saveExpense(expense);
+
+        // Initial sync
+        final firstSyncedAt = await syncService.sync(profile: profile);
+
+        // Advance clock and modify expense locally
+        fakeClock.advance(const Duration(hours: 2));
+        final updatedExpense = expense.copyWith(
+          amount: const Money.fromCents(5000),
+          notes: 'Prezzo aggiornato',
+        );
+        await dataStore.expenses.saveExpense(updatedExpense);
+
+        // Second sync with lastSyncedAt = firstSyncedAt
+        final profileAfterFirstSync = profile.copyWith(lastSyncedAt: firstSyncedAt);
+        await syncService.sync(profile: profileAfterFirstSync);
+
+        final userDoc = fakeFirestore.collection('users').doc('google-user-123');
+        final expenseDoc = await userDoc.collection('expenses').doc('exp-gym-1').get();
+        expect(expenseDoc.exists, isTrue);
+        expect(expenseDoc.data()?['amount_minor_units'], equals(5000));
+        expect(expenseDoc.data()?['notes'], equals('Prezzo aggiornato'));
+      },
+    );
   });
 }

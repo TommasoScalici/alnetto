@@ -6,7 +6,10 @@ import 'package:alnetto_domain/alnetto_domain.dart';
 /// Helper generating formatted tabular CSV and OpenXML Excel bytes for user exports and templates.
 abstract final class ExportTableGenerator {
   /// Generates RFC-4180 CSV bytes with UTF-8 BOM for all expenses in [store].
-  static Future<List<int>> generateCsvBytes(AlNettoDataStore store) async {
+  static Future<List<int>> generateCsvBytes({
+    required AlNettoDataStore store,
+    required DateTime now,
+  }) async {
     final expenses = await store.expenses.getExpenses();
     final categories = await store.categories.getCategories();
     final categoryNameById = {for (final c in categories) c.id: c.name};
@@ -47,7 +50,7 @@ abstract final class ExportTableGenerator {
         tags,
         exp.startDate.toIso8601String().substring(0, 10),
         exp.endDate?.toIso8601String().substring(0, 10) ?? '',
-        if (exp.isPaused) '1' else '0',
+        if (exp.isPausedAt(now)) '1' else '0',
         exp.notes ?? '',
       ]);
     }
@@ -65,7 +68,8 @@ abstract final class ExportTableGenerator {
     final categoryNameById = {for (final c in categories) c.id: c.name};
     final monthlyIncome = await store.incomes.getMonthlyIncome(YearMonth.fromDateTime(now));
 
-    final monthlyTotal = expenses.totalMonthlyEquivalent();
+    final activeExpenses = expenses.where((e) => !e.isEndedAt(now) && !e.isPausedAt(now)).toList();
+    final monthlyTotal = activeExpenses.totalMonthlyEquivalent();
     final annualTotal = monthlyTotal * 12;
 
     final effectiveIncome = monthlyIncome.hasIncome ? monthlyIncome.effectiveIncome : null;
@@ -95,7 +99,7 @@ abstract final class ExportTableGenerator {
     ];
 
     for (final pillar in SystemCategories.all) {
-      final pExpenses = expenses.where((e) => e.primaryCategory == pillar.id).toList();
+      final pExpenses = activeExpenses.where((e) => e.primaryCategory == pillar.id).toList();
       final pTotal = pExpenses.totalMonthlyEquivalent();
       summaryRows.add([
         pillar.name,
@@ -141,7 +145,7 @@ abstract final class ExportTableGenerator {
         tags,
         exp.startDate.toIso8601String().substring(0, 10),
         exp.endDate?.toIso8601String().substring(0, 10) ?? '',
-        if (exp.isPaused) '1' else '0',
+        if (exp.isPausedAt(now)) '1' else '0',
         exp.notes ?? '',
       ]);
     }

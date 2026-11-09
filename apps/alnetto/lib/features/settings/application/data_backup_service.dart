@@ -65,7 +65,7 @@ class DataBackupService {
   static const int currentSchemaVersion = 2;
 
   /// Application version descriptor.
-  static const String appVersion = '1.6.0';
+  static const String appVersion = '1.10.0';
 
   /// Serializes all categories, profile, income overrides, and expenses
   /// into a formatted JSON string.
