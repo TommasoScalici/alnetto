@@ -1,6 +1,8 @@
 import 'dart:convert';
 
 import 'package:alnetto/app/providers.dart';
+import 'package:alnetto/features/engagement/domain/review_milestone.dart';
+import 'package:alnetto/features/engagement/infrastructure/in_app_review_service.dart';
 import 'package:alnetto/features/expenses/infrastructure/gemini_smart_categorizer_config.dart';
 import 'package:alnetto/features/settings/application/data_backup_service.dart';
 import 'package:alnetto/features/settings/domain/export_format.dart';
@@ -32,12 +34,14 @@ DataExportImportService dataExportImportService(Ref ref) {
   final clock = ref.watch(clockProvider);
   final fileTransfer = ref.watch(fileTransferServiceProvider);
   final backupService = ref.watch(dataBackupServiceProvider);
+  final inAppReview = ref.watch(inAppReviewServiceProvider);
 
   return DataExportImportService(
     store: store,
     clock: clock,
     fileTransfer: fileTransfer,
     backupService: backupService,
+    inAppReviewService: inAppReview,
   );
 }
 
@@ -49,6 +53,7 @@ class DataExportImportService {
     required this.clock,
     required this.fileTransfer,
     required this.backupService,
+    this.inAppReviewService,
     DeterministicTabularImportParser? deterministicParser,
     GeminiTabularImportConverter? geminiConverter,
   }) : deterministicParser = deterministicParser ?? DeterministicTabularImportParser(clock: clock),
@@ -67,6 +72,9 @@ class DataExportImportService {
 
   /// JSON backup service.
   final DataBackupService backupService;
+
+  /// Optional in-app review engagement service.
+  final InAppReviewService? inAppReviewService;
 
   /// Fast deterministic tabular parser for standard exports and templates.
   final DeterministicTabularImportParser deterministicParser;
@@ -103,6 +111,12 @@ class DataExportImportService {
       mimeType: format.mimeType,
       subject: 'AlNetto Export ($dateStr)',
     );
+
+    if (format == ExportFormat.json) {
+      await inAppReviewService?.requestReviewIfEligible(
+        milestone: ReviewMilestone.cleanBackupExported,
+      );
+    }
   }
 
   /// Parses an incoming file payload into candidate expenses.

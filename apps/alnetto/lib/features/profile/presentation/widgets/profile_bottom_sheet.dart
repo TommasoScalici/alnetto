@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
+import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/features/profile/application/profile_controller.dart';
 import 'package:alnetto/features/profile/presentation/widgets/profile_account_section.dart';
 import 'package:alnetto/features/profile/presentation/widgets/profile_dialogs.dart';
@@ -118,8 +121,8 @@ class ProfileBottomSheet extends ConsumerWidget {
                           title: l10n.profileRateApp,
                           icon: Icons.star_outline_rounded,
                           onTap: () {
-                            ScaffoldMessenger.of(context)
-                                .showSnackBar(SnackBar(content: Text(l10n.profileRateApp)));
+                            Navigator.of(context).pop();
+                            unawaited(ref.read(inAppReviewServiceProvider).openStoreListing());
                           },
                         ),
                       ],

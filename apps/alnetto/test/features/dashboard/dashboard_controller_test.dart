@@ -1,6 +1,9 @@
 import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/features/dashboard/application/dashboard_controller.dart';
 import 'package:alnetto/features/dashboard/application/dashboard_state.dart';
+import 'package:alnetto/features/engagement/domain/review_milestone.dart';
+import 'package:alnetto/features/engagement/infrastructure/fake_in_app_review_service.dart';
+import 'package:alnetto/features/engagement/infrastructure/in_app_review_service.dart';
 import 'package:alnetto_data/alnetto_data.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -97,11 +100,12 @@ void main() {
       await store.close();
     });
 
-    ProviderContainer createContainer() {
+    ProviderContainer createContainer({InAppReviewService? reviewService}) {
       final container = ProviderContainer(
         overrides: [
           dataStoreProvider.overrideWithValue(store),
           clockProvider.overrideWithValue(fakeClock),
+          if (reviewService != null) inAppReviewServiceProvider.overrideWithValue(reviewService),
         ],
       );
       final sub = container.listen(dashboardControllerProvider, (_, _) {});
@@ -339,6 +343,28 @@ void main() {
       await controller.deleteExpense(exp.id);
       fetched = await store.expenses.getExpenseById(exp.id);
       expect(fetched, isNull);
+    });
+
+    test('evaluates safeToSpendMonthClose at end of month with comfortable margin', () async {
+      fakeClock.advance(const Duration(days: 16)); // Move from June 10 to June 26
+      await store.incomes.setBaseIncome(const Money.fromCents(200000));
+      await store.expenses.saveExpense(
+        Expense(
+          id: const ExpenseId.fromTrusted('exp-fixed'),
+          title: 'Internet Fibra',
+          amount: const Money.fromCents(3000),
+          recurrence: Monthly(1),
+          categoryIds: [catCasa.id],
+          startDate: DateTime(2026),
+        ),
+      );
+
+      final fakeReview = FakeInAppReviewService(clock: fakeClock);
+      final container = createContainer(reviewService: fakeReview);
+      final state = await container.read(dashboardControllerProvider.future);
+
+      expect(state.accrualSafeToSpendStatus, isA<ComfortableMargin>());
+      expect(fakeReview.requestedMilestones, contains(ReviewMilestone.safeToSpendMonthClose));
     });
   });
 }

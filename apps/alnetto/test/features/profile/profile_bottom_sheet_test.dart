@@ -1,3 +1,5 @@
+import 'package:alnetto/app/providers.dart';
+import 'package:alnetto/features/engagement/infrastructure/fake_in_app_review_service.dart';
 import 'package:alnetto/features/profile/application/profile_controller.dart';
 import 'package:alnetto/features/profile/application/profile_state.dart';
 import 'package:alnetto/features/profile/presentation/widgets/profile_bottom_sheet.dart';
@@ -239,6 +241,29 @@ void main() {
       final size = tester.getSize(closeButtonFinder);
       expect(size.width, greaterThanOrEqualTo(48));
       expect(size.height, greaterThanOrEqualTo(48));
+    });
+
+    testWidgets('tapping rate app invokes InAppReviewService.openStoreListing', (tester) async {
+      final fakeController = _FakeProfileController(
+        ProfileState(profile: guestProfile, totalExpensesCount: 5),
+      );
+      final fakeReview = FakeInAppReviewService();
+
+      await tester.pumpAlNetto(
+        overrides: [
+          profileControllerProvider.overrideWith(() => fakeController),
+          inAppReviewServiceProvider.overrideWithValue(fakeReview),
+        ],
+        child: const ProfileBottomSheet(),
+      );
+
+      final rateFinder = find.text('Valuta sul Play Store');
+      await tester.scrollUntilVisible(rateFinder, 50, scrollable: find.byType(Scrollable).first);
+      await tester.tap(rateFinder);
+      await tester.pumpAndSettle();
+
+      expect(fakeReview.openStoreListingCallCount, equals(1));
+      expect(fakeReview.metrics.hasManuallyRated, isTrue);
     });
   });
 }

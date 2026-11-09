@@ -1,4 +1,7 @@
 import 'package:alnetto/app/providers.dart';
+import 'package:alnetto/features/engagement/domain/review_milestone.dart';
+import 'package:alnetto/features/engagement/infrastructure/fake_in_app_review_service.dart';
+import 'package:alnetto/features/engagement/infrastructure/in_app_review_service.dart';
 import 'package:alnetto/features/expenses/application/expense_form_controller.dart';
 import 'package:alnetto_data/alnetto_data.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
@@ -49,7 +52,7 @@ void main() {
       await store.close();
     });
 
-    ProviderContainer createContainer({UserProfile? profile}) {
+    ProviderContainer createContainer({UserProfile? profile, InAppReviewService? reviewService}) {
       final container = ProviderContainer(
         overrides: [
           dataStoreProvider.overrideWithValue(store),
@@ -57,6 +60,7 @@ void main() {
           currentProfileProvider.overrideWith(
             (ref) => Stream.value(profile ?? kFixtureUserProfileGuest),
           ),
+          if (reviewService != null) inAppReviewServiceProvider.overrideWithValue(reviewService),
         ],
       );
       addTearDown(container.dispose);
@@ -326,6 +330,39 @@ void main() {
         state.suggestions.any((s) => s.primaryCategoryId == SystemCategories.utilitiesId),
         isFalse,
       );
+      sub.close();
+    });
+
+    test('saving 10th expense invokes checkExpenseMilestone', () async {
+      final fakeReview = FakeInAppReviewService(clock: fakeClock);
+      for (var i = 1; i <= 8; i++) {
+        await store.expenses.saveExpense(
+          Expense(
+            id: ExpenseId('exp-batch-$i'),
+            title: 'Expense $i',
+            amount: const Money.fromCents(1000),
+            recurrence: Monthly(i),
+            categoryIds: const [SystemCategories.subscriptionsId],
+            startDate: DateTime(2026),
+          ),
+        );
+      }
+      expect((await store.expenses.getExpenses()).length, equals(9));
+
+      final container = createContainer(reviewService: fakeReview);
+      final provider = expenseFormControllerProvider(null);
+      final sub = container.listen(provider, (_, _) {});
+      await container.read(provider.future);
+
+      final notifier = container.read(provider.notifier)
+        ..setTitle('Tenth Expense')
+        ..setAmountText('25.00')
+        ..setPrimaryCategory(SystemCategories.subscriptionsId);
+
+      final success = await notifier.saveExpense();
+      expect(success, isTrue);
+      expect((await store.expenses.getExpenses()).length, equals(10));
+      expect(fakeReview.requestedMilestones, contains(ReviewMilestone.tenthExpenseSaved));
       sub.close();
     });
   });
