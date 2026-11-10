@@ -549,6 +549,18 @@ abstract class AppLocalizations {
   /// **'Chiudi'**
   String get commonClose;
 
+  /// Tooltip di accessibilità per il pulsante di decremento numerico
+  ///
+  /// In it, this message translates to:
+  /// **'Decrementa'**
+  String get commonDecrement;
+
+  /// Tooltip di accessibilità per il pulsante di incremento numerico
+  ///
+  /// In it, this message translates to:
+  /// **'Incrementa'**
+  String get commonIncrement;
+
   /// Sottotitolo opzione correzione refuso nel foglio di modifica contrattuale
   ///
   /// In it, this message translates to:
@@ -1118,6 +1130,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Seleziona tutte'**
   String get dataImportSelectAll;
+
+  /// Contatore delle spese selezionate rispetto al totale delle candidate da importare
+  ///
+  /// In it, this message translates to:
+  /// **'{selected} su {total} selezionate'**
+  String dataImportSelectedCandidatesCount(int selected, int total);
 
   /// Sottotitolo del bottom sheet di importazione dati
   ///

@@ -57,9 +57,11 @@ abstract final class CashflowProjectionCalculator {
         final outflow = expense.cashOutflowInMonth(y, m);
         actualOutflow += outflow;
 
-        // An expense is active in this calendar month if not paused and its date range overlaps
+        // An expense is active in this calendar month if not fully paused and its date range overlaps
         final isAliveInMonth =
-            !expense.isPaused && !expense.isUpcomingAt(monthEnd) && !expense.isEndedAt(monthStart);
+            !(expense.isPausedAt(monthStart) && expense.isPausedAt(monthEnd)) &&
+            !expense.isUpcomingAt(monthEnd) &&
+            !expense.isEndedAt(monthStart);
 
         if (isAliveInMonth) {
           normalizedBaseline += expense.monthlyEquivalent;

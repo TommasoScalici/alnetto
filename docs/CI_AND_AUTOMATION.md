@@ -11,12 +11,15 @@ La verifica della qualità del codice inizia sulla macchina dello sviluppatore p
 - **Configurazione**: I repository locali puntano alla directory degli hook versionata (`tool/hooks/`).
 - **Hook di Pre-Commit**: Esegue in sequenza bloccante:
   1. Verifica della formattazione del codice (`dart format --set-exit-if-changed`).
-  2. Verifica dell'ordinamento alfabetico delle chiavi ARB (`arb_tool check`).
-  3. Validazione semantica delle traduzioni (`arb_tool validate`).
-  4. Verifica dei limiti di riga sui file del workspace (`dart run tool/file_limits_tool.dart check`).
+  2. Verifica dei limiti di riga sui file del workspace (`dart run tool/file_limits_tool.dart check`).
+  3. Verifica dell'ordinamento alfabetico delle chiavi ARB (`arb_tool check`).
+  4. Validazione semantica delle traduzioni (`arb_tool validate`).
   5. Generazione deterministica del codice tramite `build_runner` per `packages/alnetto_data` (Drift DTO/tabelle) e `apps/alnetto` (Riverpod providers).
   6. Verifica di allineamento dello snapshot dello schema del database (`drift_dev schema dump` con validazione `git diff --exit-code drift_schemas/`).
-  7. Analisi statica completa su tutto il workspace con segnalazione fatale di warning e info (`flutter analyze --fatal-infos`).
+  7. Validazione Single Source of Truth dello schema relazionale (`dart run tool/schema_ssot_tool.dart`).
+  8. Verifica di sincronizzazione atomica delle versioni dell'applicazione (`dart run tool/version_sync_tool.dart check`).
+  9. Validazione delle regole di lint architetturali, SOLID, DRY e token del Design System (`dart run tool/alnetto_lints_tool.dart`).
+  10. Analisi statica completa su tutto il workspace con segnalazione fatale di warning e info (`flutter analyze --fatal-infos`).
 
 Se uno qualsiasi di questi controlli fallisce, il commit viene rifiutato.
 
@@ -77,6 +80,9 @@ Il progetto fornisce tool nativi in Dart per la manutenzione del codice e la ges
 | :--- | :--- | :--- |
 | `arb_tool.dart` | `dart run tool/arb_tool.dart sort && check && validate` | Ordina e valida la completezza e la conformità sintattica dei file ARB multilingua. |
 | `file_limits_tool.dart` | `dart run tool/file_limits_tool.dart check` | Verifica il rispetto dei limiti di riga (<= 250 per i widget, <= 400 per qualsiasi file). |
+| `schema_ssot_tool.dart` | `dart run tool/schema_ssot_tool.dart check` | Valida che `schema.dbml`, il codice Drift e la documentazione architetturale siano sincronizzati al 100%. |
+| `version_sync_tool.dart` | `dart run tool/version_sync_tool.dart check` | Ispeziona e valida che `pubspec.yaml`, `release-please` e `DataBackupService` condividano la stessa versione. |
+| `alnetto_lints_tool.dart` | `dart run tool/alnetto_lints_tool.dart` | Esegue l'auditor deterministico delle 12 regole architetturali, SOLID, DRY e token del Design System. |
 | `store_assets_tool.dart` | `dart run tool/store_assets_tool.dart generate` | Renderizza in modalità headless 34 asset PNG ad alta risoluzione (banner, icone, screenshot). |
 | `store_assets_tool.dart` | `dart run tool/store_assets_tool.dart validate` | Verifica dimensioni e byte size di tutti gli asset grafici generati. |
 | `whatsnew_tool.dart` | `dart run tool/whatsnew_tool.dart validate` | Controlla il limite di 500 caratteri e la presenza di note per tutti i locale. |

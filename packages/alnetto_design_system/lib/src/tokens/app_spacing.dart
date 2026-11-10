@@ -76,6 +76,15 @@ abstract final class AppSpacing {
   /// Standard dialog internal padding (24.0 dp).
   static const EdgeInsets insetsDialog = EdgeInsets.all(xl);
 
+  /// Compact status badge pill padding (horizontal: 8.0 dp, vertical: 4.0 dp).
+  static const EdgeInsets insetsBadgePill = EdgeInsets.symmetric(horizontal: sm, vertical: xs);
+
+  /// Micro badge padding (horizontal: 4.0 dp, vertical: 1.0 dp).
+  static const EdgeInsets insetsBadgeMicro = EdgeInsets.symmetric(
+    horizontal: xs,
+    vertical: borderThin,
+  );
+
   // ===========================================================================
   // PRECOMPUTED SIZEDBOX GAP HELPERS (Square)
   // ===========================================================================

@@ -384,6 +384,14 @@
   "@commonClose": {
     "description": "Etichetta generica per chiudere un foglio modale o una vista"
   },
+  "commonDecrement": "Decrementa",
+  "@commonDecrement": {
+    "description": "Tooltip di accessibilità per il pulsante di decremento numerico"
+  },
+  "commonIncrement": "Incrementa",
+  "@commonIncrement": {
+    "description": "Tooltip di accessibilità per il pulsante di incremento numerico"
+  },
   "contractChangeFixTypoSubtitle": "Rettifica retroattivamente un refuso o un errore di digitazione.",
   "@contractChangeFixTypoSubtitle": {
     "description": "Sottotitolo opzione correzione refuso nel foglio di modifica contrattuale"
@@ -861,6 +869,20 @@
   "dataImportSelectAll": "Seleziona tutte",
   "@dataImportSelectAll": {
     "description": "Azione per selezionare tutte le spese candidate nella schermata di revisione"
+  },
+  "dataImportSelectedCandidatesCount": "{selected} su {total} selezionate",
+  "@dataImportSelectedCandidatesCount": {
+    "description": "Contatore delle spese selezionate rispetto al totale delle candidate da importare",
+    "placeholders": {
+      "selected": {
+        "type": "int",
+        "example": "3"
+      },
+      "total": {
+        "type": "int",
+        "example": "10"
+      }
+    }
   },
   "dataImportSubtitle": "Carica un backup AlNetto, un foglio standard o qualsiasi file Excel/CSV con l'AI",
   "@dataImportSubtitle": {

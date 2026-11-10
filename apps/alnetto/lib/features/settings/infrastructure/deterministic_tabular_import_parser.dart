@@ -28,11 +28,23 @@ final class DeterministicTabularImportParser {
 
     // Required columns check: must have title and amount
     final titleCol = colMap['title'] ?? colMap['titolo'];
-    final amountCol =
-        colMap['amount'] ??
-        colMap['importo'] ??
-        colMap['amount_cents'] ??
-        colMap['importo_centesimi'];
+    int? amountCol;
+    var isCentsCol = false;
+
+    if (colMap.containsKey('amount_cents')) {
+      amountCol = colMap['amount_cents'];
+      isCentsCol = true;
+    } else if (colMap.containsKey('importo_centesimi')) {
+      amountCol = colMap['importo_centesimi'];
+      isCentsCol = true;
+    } else if (colMap.containsKey('amount_minor_units')) {
+      amountCol = colMap['amount_minor_units'];
+      isCentsCol = true;
+    } else if (colMap.containsKey('amount')) {
+      amountCol = colMap['amount'];
+    } else if (colMap.containsKey('importo')) {
+      amountCol = colMap['importo'];
+    }
 
     if (titleCol == null || amountCol == null) {
       return null;
@@ -55,7 +67,7 @@ final class DeterministicTabularImportParser {
       final title = _getCell(row, titleCol).trim();
       if (title.isEmpty) continue;
 
-      final amount = _parseAmount(_getCell(row, amountCol));
+      final amount = _parseAmount(_getCell(row, amountCol), isCentsCol: isCentsCol);
       if (amount == null) continue;
 
       final startDate =
@@ -100,7 +112,7 @@ final class DeterministicTabularImportParser {
 
       candidates.add(
         ImportedExpenseCandidate(
-          id: 'candidate_${r}_${DateTime.now().microsecondsSinceEpoch}',
+          id: 'candidate_${r}_${clock.now().microsecondsSinceEpoch}',
           title: title,
           amount: amount,
           recurrence: recurrence,
@@ -185,22 +197,73 @@ final class DeterministicTabularImportParser {
     return null;
   }
 
-  Money? _parseAmount(String raw) {
+  Money? _parseAmount(String raw, {required bool isCentsCol}) {
     if (raw.isEmpty) return null;
     final cleaned = raw.replaceAll(RegExp(r'[^\d.,-]'), '').trim();
     if (cleaned.isEmpty) return null;
 
-    if (RegExp(r'^-?\d+$').hasMatch(cleaned)) {
-      final cents = int.tryParse(cleaned);
+    if (isCentsCol) {
+      final centsOnly = cleaned.replaceAll(RegExp(r'[^\d-]'), '');
+      final cents = int.tryParse(centsOnly);
       if (cents != null && cents > 0) return Money.fromCents(cents);
+      return null;
     }
 
-    final normalized = cleaned.replaceAll(',', '.');
-    final val = double.tryParse(normalized);
-    if (val == null || val <= 0) return null;
+    return _parseDecimalMoney(cleaned);
+  }
 
-    final cents = (val * 100).round();
-    return Money.fromCents(cents);
+  static Money? _parseDecimalMoney(String cleaned) {
+    final isNegative = cleaned.startsWith('-');
+    final signless = isNegative ? cleaned.substring(1) : cleaned;
+
+    final lastDot = signless.lastIndexOf('.');
+    final lastComma = signless.lastIndexOf(',');
+
+    String integerPart;
+    String decimalPart;
+
+    if (lastDot != -1 && lastComma != -1) {
+      if (lastDot > lastComma) {
+        integerPart = signless.substring(0, lastDot).replaceAll(',', '');
+        decimalPart = signless.substring(lastDot + 1);
+      } else {
+        integerPart = signless.substring(0, lastComma).replaceAll('.', '');
+        decimalPart = signless.substring(lastComma + 1);
+      }
+    } else if (lastComma != -1) {
+      final afterComma = signless.substring(lastComma + 1);
+      if (afterComma.length <= 2) {
+        integerPart = signless.substring(0, lastComma);
+        decimalPart = afterComma;
+      } else {
+        integerPart = signless.replaceAll(',', '');
+        decimalPart = '';
+      }
+    } else if (lastDot != -1) {
+      final afterDot = signless.substring(lastDot + 1);
+      if (afterDot.length <= 2) {
+        integerPart = signless.substring(0, lastDot);
+        decimalPart = afterDot;
+      } else {
+        integerPart = signless.replaceAll('.', '');
+        decimalPart = '';
+      }
+    } else {
+      integerPart = signless;
+      decimalPart = '';
+    }
+
+    final intUnits = int.tryParse(integerPart) ?? 0;
+    var centsPart = 0;
+    if (decimalPart.isNotEmpty) {
+      final padded = decimalPart.padRight(2, '0').substring(0, 2);
+      centsPart = int.tryParse(padded) ?? 0;
+    }
+
+    final totalMinorUnits = intUnits * 100 + centsPart;
+    if (totalMinorUnits <= 0) return null;
+
+    return Money.fromCents(isNegative ? -totalMinorUnits : totalMinorUnits);
   }
 
   Recurrence _parseRecurrence(List<String> row, Map<String, int> colMap, DateTime startDate) {

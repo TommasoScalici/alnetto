@@ -49,7 +49,7 @@ final class ExpenseDetailState {
   String? get notes => expense.notes;
 
   /// Whether this expense is a finite installment or loan plan.
-  bool get isInstallment => expense.endDate != null;
+  bool get isInstallment => !isEnded && expense.endDate != null;
 
   /// Total scheduled installment occurrences, or `null` if indefinite.
   int? get totalInstallments => expense.totalInstallments;

@@ -166,7 +166,7 @@ class _SafeToSpendStatusBadge extends StatelessWidget {
     };
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: AppSpacing.insetsBadgePill,
       decoration: BoxDecoration(
         color: visual.container,
         borderRadius: const BorderRadius.all(AppRadii.radiusSm),

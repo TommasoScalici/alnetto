@@ -131,3 +131,20 @@ alnetto/
    - `alnetto_domain`: **>= 95%** coverage.
    - Workspace total: **>= 80%** coverage (excluding generated files).
 8. **Prefer Fakes Over Mocks**: Use in-memory fake implementations for stateful services; reserve mocking for verifying specific external interactions.
+
+---
+
+## 9. Deterministic Quality Gates & Operational Skills
+
+1. **Workspace Quality Gate**: Every commit, pull request, and release must satisfy all 7 deterministic quality gates enforced by CLI tooling:
+   - File length limits: `dart run tool/file_limits_tool.dart check` (<= 250 lines for widgets, <= 400 lines general).
+   - ARB localization hygiene: `dart run tool/arb_tool.dart check` and `validate`.
+   - Workspace version synchronization: `dart run tool/version_sync_tool.dart check`.
+   - Relational database schema SSOT: `dart run tool/schema_ssot_tool.dart check`.
+   - Architectural & M3 lint auditor: `dart run tool/alnetto_lints_tool.dart` (12 deterministic rules).
+   - Strict static analysis: `flutter analyze --fatal-infos --fatal-warnings`.
+   - Automated test suite: `dart test test packages/*/test` and `flutter test`.
+2. **Operational Skills (`.agents/skills/`)**:
+   - `db-schema-migration`: Authoritative step-by-step workflow for database schema evolution using `schema.dbml` as SSOT.
+   - `workspace-quality-gate`: Pre-PR and pre-release verification procedure.
+   - `update-whatsnew`: Google Play Store release notes generator and validator (<= 500 characters).

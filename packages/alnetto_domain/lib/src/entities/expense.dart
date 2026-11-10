@@ -1,3 +1,4 @@
+import 'package:alnetto_domain/src/entities/expense_lifecycle.dart';
 import 'package:alnetto_domain/src/entities/expense_pause_interval.dart';
 import 'package:alnetto_domain/src/ids/category_id.dart';
 import 'package:alnetto_domain/src/ids/expense_id.dart';
@@ -178,10 +179,12 @@ final class Expense {
 
   /// Calculates the next due payment date strictly relative to [from].
   ///
-  /// Returns `null` if [isPaused] is `true` or if no due dates exist before or at [endDate].
+  /// Returns `null` if the expense is paused indefinitely or if no due dates exist before or at [endDate].
+  /// If a scheduled due date falls within a temporary pause interval with a defined resume date
+  /// ([ExpensePauseInterval.pausedUntil]), advances the calculation to find the first due date after the pause.
   /// When [from] precedes [startDate], the calculation starts from [startDate].
   DateTime? nextDueDate({required DateTime from, bool includeToday = false}) {
-    if (isPaused) {
+    if (pauseIntervals.isEmpty && isPaused) {
       return null;
     }
 
@@ -190,21 +193,49 @@ final class Expense {
       return null;
     }
 
-    final isPriorToStart = normalizedFrom.isBefore(startDate);
-    final effectiveFrom = isPriorToStart ? startDate : normalizedFrom;
-    final effectiveIncludeToday = isPriorToStart || includeToday;
+    var searchFrom = normalizedFrom;
+    var searchIncludeToday = includeToday;
 
-    final next = recurrence.nextDueDate(
-      from: effectiveFrom,
-      anchorDate: startDate,
-      includeToday: effectiveIncludeToday,
-    );
+    for (var i = 0; i < 50; i++) {
+      if (endDate != null && searchFrom.isAfter(endDate!)) {
+        return null;
+      }
 
-    if (endDate != null && next.isAfter(endDate!)) {
-      return null;
+      final isPriorToStart = searchFrom.isBefore(startDate);
+      final effectiveFrom = isPriorToStart ? startDate : searchFrom;
+      final effectiveIncludeToday = isPriorToStart || searchIncludeToday;
+
+      final candidate = recurrence.nextDueDate(
+        from: effectiveFrom,
+        anchorDate: startDate,
+        includeToday: effectiveIncludeToday,
+      );
+
+      if (endDate != null && candidate.isAfter(endDate!)) {
+        return null;
+      }
+
+      if (!isPausedAt(candidate)) {
+        return candidate;
+      }
+
+      final coveringInterval = pauseIntervals.cast<ExpensePauseInterval?>().firstWhere(
+        (interval) => interval != null && interval.isPausedAt(candidate),
+        orElse: () => null,
+      );
+
+      if (coveringInterval == null || coveringInterval.pausedUntil == null) {
+        return null;
+      }
+
+      searchFrom = CalendarUtils.dateOnly(
+        coveringInterval.pausedUntil!.add(const Duration(days: 1)),
+        asUtc: startDate.isUtc,
+      );
+      searchIncludeToday = true;
     }
 
-    return next;
+    return null;
   }
 
   /// Whether this recurring expense follows a non-monthly cadence (e.g. [EveryNMonths] or [Yearly]).

@@ -139,8 +139,6 @@ final class DriftCategoryRepository implements CategoryRepository {
           ])
           ..where(
             _db.expenseCategories.categoryId.equals(id.value) &
-                _db.expenses.isPaused.equals(0) &
-                _db.expenses.startDate.isSmallerOrEqualValue(nowIso) &
                 (_db.expenses.endDate.isNull() | _db.expenses.endDate.isBiggerOrEqualValue(nowIso)),
           );
 
@@ -149,6 +147,33 @@ final class DriftCategoryRepository implements CategoryRepository {
           throw AppFailureException(
             CategoryCannotBeHiddenFailure(categoryId: id.value, activeExpenseCount: activeCount),
           );
+        }
+
+        if (SystemCategories.isSystem(id)) {
+          final systemIds = SystemCategories.all.map((c) => c.id.value).toList();
+          final categoryCountExpr = _db.categories.id.count();
+          final totalQuery = _db.selectOnly(_db.categories)
+            ..addColumns([categoryCountExpr])
+            ..where(_db.categories.id.isIn(systemIds));
+          final totalSystem =
+              await totalQuery.map((row) => row.read(categoryCountExpr)).getSingle() ?? 0;
+
+          if (totalSystem > 1) {
+            final visibleQuery = _db.selectOnly(_db.categories)
+              ..addColumns([categoryCountExpr])
+              ..where(
+                _db.categories.id.isIn(systemIds) &
+                    _db.categories.isHidden.equals(false) &
+                    _db.categories.id.equals(id.value).not(),
+              );
+            final remainingVisible =
+                await visibleQuery.map((row) => row.read(categoryCountExpr)).getSingle() ?? 0;
+            if (remainingVisible == 0) {
+              throw AppFailureException(
+                CategoryCannotBeHiddenFailure(categoryId: id.value, activeExpenseCount: 0),
+              );
+            }
+          }
         }
 
         final updateTimestamp = DateMapper.toTimestampString(now);

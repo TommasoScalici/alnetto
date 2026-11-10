@@ -69,8 +69,8 @@ final class ExpensesFilterState {
     // 1. Lifecycle filter
     final matchesLifecycle = switch (lifecycleFilter) {
       ExpenseLifecycleFilter.all => true,
-      ExpenseLifecycleFilter.active => !expense.isPaused && !expense.isEndedAt(now),
-      ExpenseLifecycleFilter.paused => expense.isPaused && !expense.isEndedAt(now),
+      ExpenseLifecycleFilter.active => !expense.isPausedAt(now) && !expense.isEndedAt(now),
+      ExpenseLifecycleFilter.paused => expense.isPausedAt(now) && !expense.isEndedAt(now),
       ExpenseLifecycleFilter.ended => expense.isEndedAt(now),
     };
 

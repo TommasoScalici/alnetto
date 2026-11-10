@@ -88,7 +88,7 @@ void main() {
       final map = decoded as Map<String, dynamic>;
 
       expect(map['version'], equals(2));
-      expect(map['appVersion'], equals('1.6.0'));
+      expect(map['appVersion'], equals(DataBackupService.appVersion));
       expect(map['exportedAt'], equals(kFixtureReferenceDate.toUtc().toIso8601String()));
 
       final profileMap = map['userProfile'] as Map<String, dynamic>;

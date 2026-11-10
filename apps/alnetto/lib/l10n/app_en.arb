@@ -384,6 +384,14 @@
   "@commonClose": {
     "description": "Etichetta generica per chiudere un foglio modale o una vista"
   },
+  "commonDecrement": "Decrement",
+  "@commonDecrement": {
+    "description": "Accessibility tooltip for numeric decrement button"
+  },
+  "commonIncrement": "Increment",
+  "@commonIncrement": {
+    "description": "Accessibility tooltip for numeric increment button"
+  },
   "contractChangeFixTypoSubtitle": "Retroactively corrects a typo or entry error.",
   "@contractChangeFixTypoSubtitle": {
     "description": "Subtitle for typo fix option in contract change sheet"
@@ -861,6 +869,20 @@
   "dataImportSelectAll": "Select all",
   "@dataImportSelectAll": {
     "description": "Action to select all candidate expenses in the review sheet"
+  },
+  "dataImportSelectedCandidatesCount": "{selected} of {total} selected",
+  "@dataImportSelectedCandidatesCount": {
+    "description": "Counter of selected expenses compared to the total candidate expenses to import",
+    "placeholders": {
+      "selected": {
+        "type": "int",
+        "example": "3"
+      },
+      "total": {
+        "type": "int",
+        "example": "10"
+      }
+    }
   },
   "dataImportSubtitle": "Upload an AlNetto backup, a standard sheet, or any Excel/CSV with AI",
   "@dataImportSubtitle": {

@@ -282,5 +282,73 @@ void testCategoryRepositoryContract({
         }
       },
     );
+
+    test(
+      'hideCategory throws CategoryCannotBeHiddenFailure for paused or future expenses',
+      () async {
+        final pausedExpense = Expense(
+          id: const ExpenseId.fromTrusted('exp-paused'),
+          title: 'Paused Rent',
+          amount: const Money.fromCents(50000),
+          recurrence: Monthly(1),
+          categoryIds: [housingCategory.id],
+          startDate: DateTime(2020),
+          isPaused: true,
+        );
+
+        final repo = await createRepository(
+          initialCategories: [housingCategory],
+          expensesProvider: () => [pausedExpense],
+        );
+
+        expect(
+          () => repo.hideCategory(housingCategory.id),
+          throwsA(
+            isA<AppFailureException>().having(
+              (e) => e.failure,
+              'failure',
+              isA<CategoryCannotBeHiddenFailure>()
+                  .having((f) => f.categoryId, 'categoryId', equals(housingCategory.id.value))
+                  .having((f) => f.activeExpenseCount, 'activeExpenseCount', equals(1)),
+            ),
+          ),
+        );
+
+        if (repo is FakeCategoryRepository) {
+          repo.dispose();
+        }
+      },
+    );
+
+    test(
+      'hideCategory throws CategoryCannotBeHiddenFailure when hiding last visible system pillar',
+      () async {
+        const pillar1 = SystemCategories.subscriptions;
+        const pillar2 = SystemCategories.utilities;
+
+        final repo = await createRepository(initialCategories: [pillar1, pillar2]);
+
+        // Hiding pillar1 leaves pillar2 visible -> succeeds
+        await repo.hideCategory(pillar1.id);
+
+        // Hiding pillar2 would leave 0 system categories visible -> must fail
+        expect(
+          () => repo.hideCategory(pillar2.id),
+          throwsA(
+            isA<AppFailureException>().having(
+              (e) => e.failure,
+              'failure',
+              isA<CategoryCannotBeHiddenFailure>()
+                  .having((f) => f.categoryId, 'categoryId', equals(pillar2.id.value))
+                  .having((f) => f.activeExpenseCount, 'activeExpenseCount', equals(0)),
+            ),
+          ),
+        );
+
+        if (repo is FakeCategoryRepository) {
+          repo.dispose();
+        }
+      },
+    );
   });
 }

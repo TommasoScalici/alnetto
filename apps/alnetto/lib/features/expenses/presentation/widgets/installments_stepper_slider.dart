@@ -141,7 +141,7 @@ class _InstallmentsStepperSliderState extends State<InstallmentsStepperSlider> {
             IconButton.filledTonal(
               onPressed: _decrement,
               icon: const Icon(Icons.remove),
-              tooltip: 'Decrementa',
+              tooltip: l10n.commonDecrement,
             ),
             const SizedBox(width: AppSpacing.md),
             Material(
@@ -175,7 +175,7 @@ class _InstallmentsStepperSliderState extends State<InstallmentsStepperSlider> {
             IconButton.filledTonal(
               onPressed: _increment,
               icon: const Icon(Icons.add),
-              tooltip: 'Incrementa',
+              tooltip: l10n.commonIncrement,
             ),
           ],
         ),

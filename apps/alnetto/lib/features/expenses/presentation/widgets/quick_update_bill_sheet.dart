@@ -7,10 +7,13 @@ import 'package:intl/intl.dart';
 /// Modal bottom sheet for recording or updating the latest actual bill for a variable expense.
 class QuickUpdateBillSheet extends StatefulWidget {
   /// Creates a [QuickUpdateBillSheet].
-  const QuickUpdateBillSheet({required this.expense, required this.onSave, super.key});
+  const QuickUpdateBillSheet({required this.expense, required this.onSave, this.now, super.key});
 
   /// The variable expense being updated.
   final Expense expense;
+
+  /// Optional current reference date used for default date selection.
+  final DateTime? now;
 
   /// Callback executed when user confirms the bill update.
   final Future<void> Function({required Money amount, required DateTime date}) onSave;
@@ -20,6 +23,7 @@ class QuickUpdateBillSheet extends StatefulWidget {
     BuildContext context, {
     required Expense expense,
     required Future<void> Function({required Money amount, required DateTime date}) onSave,
+    DateTime? now,
   }) {
     return showModalBottomSheet<void>(
       context: context,
@@ -27,7 +31,7 @@ class QuickUpdateBillSheet extends StatefulWidget {
       useSafeArea: true,
       builder: (sheetContext) => Padding(
         padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(sheetContext).bottom),
-        child: QuickUpdateBillSheet(expense: expense, onSave: onSave),
+        child: QuickUpdateBillSheet(expense: expense, onSave: onSave, now: now),
       ),
     );
   }
@@ -49,7 +53,7 @@ class _QuickUpdateBillSheetState extends State<QuickUpdateBillSheet> {
     _amountController = TextEditingController(
       text: CurrencyFormatter.format(initialAmount, includeSymbol: false),
     );
-    _selectedDate = widget.expense.lastBilledDate ?? DateTime.now();
+    _selectedDate = widget.expense.lastBilledDate ?? widget.now ?? DateTime(2026);
   }
 
   @override

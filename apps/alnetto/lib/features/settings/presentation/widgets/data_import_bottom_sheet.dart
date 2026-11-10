@@ -6,8 +6,11 @@ import 'package:alnetto/features/profile/application/profile_controller.dart';
 import 'package:alnetto/features/settings/application/data_export_import_service.dart';
 import 'package:alnetto/features/settings/domain/export_format.dart';
 import 'package:alnetto/features/settings/domain/import_parse_result.dart';
+import 'package:alnetto/features/settings/presentation/widgets/backup_restore_confirm_dialog.dart';
 import 'package:alnetto/features/settings/presentation/widgets/data_export_bottom_sheet.dart';
+import 'package:alnetto/features/settings/presentation/widgets/data_import_paste_dialog.dart';
 import 'package:alnetto/features/settings/presentation/widgets/data_import_pro_banner.dart';
+import 'package:alnetto/features/settings/presentation/widgets/data_import_pro_gate_dialog.dart';
 import 'package:alnetto/features/settings/presentation/widgets/import_review_bottom_sheet.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:flutter/material.dart';
@@ -47,34 +50,7 @@ class _DataImportBottomSheetState extends ConsumerState<DataImportBottomSheet> {
   }
 
   Future<void> _handlePasteText() async {
-    final l10n = context.l10n;
-    final controller = TextEditingController();
-
-    final text = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.dataImportPasteTextAction),
-        content: TextField(
-          controller: controller,
-          maxLines: 6,
-          decoration: InputDecoration(
-            hintText: l10n.settingsImportDialogPlaceholder,
-            border: const OutlineInputBorder(borderRadius: AppRadii.brMd),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(l10n.settingsImportCancelAction),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(controller.text.trim()),
-            child: Text(l10n.settingsImportConfirmAction),
-          ),
-        ],
-      ),
-    );
-
+    final text = await DataImportPasteDialog.show(context);
     if (text != null && text.isNotEmpty && mounted) {
       await _processBytes('clipboard_import.csv', utf8.encode(text));
     }
@@ -96,6 +72,9 @@ class _DataImportBottomSheetState extends ConsumerState<DataImportBottomSheet> {
     setState(() => _isLoading = false);
 
     switch (result) {
+      case ImportParseBackupDetected(:final backupJson):
+        Navigator.of(context).pop();
+        await _promptBackupRestore(backupJson);
       case ImportParseSuccess(:final candidates, :final fileName):
         Navigator.of(context).pop();
         final count = await ImportReviewBottomSheet.show(
@@ -114,37 +93,50 @@ class _DataImportBottomSheetState extends ConsumerState<DataImportBottomSheet> {
     }
   }
 
-  void _showProGateDialog() {
+  Future<void> _promptBackupRestore(String backupJson) async {
     final l10n = context.l10n;
-    unawaited(
-      showDialog<void>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          shape: const RoundedRectangleBorder(borderRadius: AppRadii.brLg),
-          title: Row(
-            children: [
-              const Icon(Icons.workspace_premium_rounded, color: Colors.amber),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(child: Text(l10n.dataImportProGateTitle)),
-            ],
-          ),
-          content: Text(l10n.dataImportProGateMessage),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.of(ctx).pop();
-                Navigator.of(context).pop();
-                unawaited(
-                  ref
-                      .read(dataExportImportServiceProvider)
-                      .exportAndShare(ExportFormat.templateXlsx),
-                );
-              },
-              child: Text(l10n.dataExportDownloadTemplate),
+    final theme = Theme.of(context);
+
+    final confirmed = await BackupRestoreConfirmDialog.show(context);
+
+    if (confirmed == true && mounted) {
+      try {
+        final service = ref.read(dataExportImportServiceProvider);
+        final summary = await service.restoreBackupJson(backupJson);
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                l10n.settingsImportSuccess(summary.categoriesCount, summary.expensesCount),
+              ),
+              behavior: SnackBarBehavior.floating,
             ),
-            FilledButton(onPressed: () => Navigator.of(ctx).pop(), child: Text(l10n.commonClose)),
-          ],
-        ),
+          );
+        }
+      } on Object catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(l10n.settingsImportError(e.toString())),
+              backgroundColor: theme.colorScheme.error,
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        }
+      }
+    }
+  }
+
+  void _showProGateDialog() {
+    unawaited(
+      DataImportProGateDialog.show(
+        context,
+        onDownloadTemplate: () {
+          Navigator.of(context).pop();
+          unawaited(
+            ref.read(dataExportImportServiceProvider).exportAndShare(ExportFormat.templateXlsx),
+          );
+        },
       ),
     );
   }

@@ -111,7 +111,10 @@ class _IncomeEditorDialogState extends State<IncomeEditorDialog> {
               autofocus: true,
               decoration: InputDecoration(
                 labelText: l10n.settingsIncomeEditorAmountLabel,
-                hintText: '2.500,00',
+                hintText: CurrencyFormatter.format(
+                  Money.fromCents(250000, _currency),
+                  includeSymbol: false,
+                ),
                 prefixText: '${_currency.symbol} ',
                 errorText: _errorText,
                 border: const OutlineInputBorder(borderRadius: AppRadii.brSm),

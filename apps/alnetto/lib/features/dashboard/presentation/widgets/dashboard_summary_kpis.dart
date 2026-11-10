@@ -68,7 +68,7 @@ class IncomeKpiTile extends StatelessWidget {
                 ),
                 if (isOverridden)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                    padding: AppSpacing.insetsBadgeMicro,
                     decoration: BoxDecoration(
                       color: colorScheme.primaryContainer,
                       borderRadius: const BorderRadius.all(AppRadii.radiusSm),
@@ -77,7 +77,6 @@ class IncomeKpiTile extends StatelessWidget {
                       l10n.dashboardIncomeOverrideBadge,
                       style: textTheme.labelSmall?.copyWith(
                         color: colorScheme.onPrimaryContainer,
-                        fontSize: 9,
                         fontWeight: FontWeight.w700,
                       ),
                     ),

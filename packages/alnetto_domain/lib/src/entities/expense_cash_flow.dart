@@ -32,8 +32,12 @@ extension ExpenseCashFlowX on Expense {
       return 0;
     }
 
-    final firstDue = nextDueDate(from: effectiveStart, includeToday: true);
-    if (firstDue == null || firstDue.isAfter(effectiveEnd)) {
+    final firstDue = recurrence.nextDueDate(
+      from: effectiveStart,
+      anchorDate: startDate,
+      includeToday: true,
+    );
+    if (firstDue.isAfter(effectiveEnd)) {
       return 0;
     }
 
@@ -94,8 +98,12 @@ extension ExpenseCashFlowX on Expense {
       return 0;
     }
 
-    final firstDue = nextDueDate(from: effectiveStart, includeToday: true);
-    if (firstDue == null || firstDue.isAfter(effectiveEnd)) {
+    final firstDue = recurrence.nextDueDate(
+      from: effectiveStart,
+      anchorDate: startDate,
+      includeToday: true,
+    );
+    if (firstDue.isAfter(effectiveEnd)) {
       return 0;
     }
 

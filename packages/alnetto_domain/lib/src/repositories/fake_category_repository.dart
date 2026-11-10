@@ -103,13 +103,27 @@ final class FakeCategoryRepository implements CategoryRepository {
 
     if (expensesProvider != null) {
       final now = clock.now();
-      final activeCount = expensesProvider!()
-          .where((e) => e.hasCategory(id) && e.isActiveAt(now))
+      final nonEndedCount = expensesProvider!()
+          .where((e) => e.hasCategory(id) && !e.isEndedAt(now))
           .length;
-      if (activeCount > 0) {
+      if (nonEndedCount > 0) {
         throw AppFailureException(
-          CategoryCannotBeHiddenFailure(categoryId: id.value, activeExpenseCount: activeCount),
+          CategoryCannotBeHiddenFailure(categoryId: id.value, activeExpenseCount: nonEndedCount),
         );
+      }
+    }
+
+    if (SystemCategories.isSystem(id)) {
+      final totalSystem = _storage.values.where((c) => SystemCategories.isSystem(c.id)).length;
+      if (totalSystem > 1) {
+        final remainingVisibleSystem = _storage.values
+            .where((c) => SystemCategories.isSystem(c.id) && !c.isHidden && c.id != id)
+            .length;
+        if (remainingVisibleSystem == 0) {
+          throw AppFailureException(
+            CategoryCannotBeHiddenFailure(categoryId: id.value, activeExpenseCount: 0),
+          );
+        }
       }
     }
 

@@ -65,7 +65,7 @@ class DataBackupService {
   static const int currentSchemaVersion = 2;
 
   /// Application version descriptor.
-  static const String appVersion = '1.6.0';
+  static const String appVersion = '1.10.0';
 
   /// Serializes all categories, profile, income overrides, and expenses
   /// into a formatted JSON string.
@@ -129,9 +129,11 @@ class DataBackupService {
         .toList(growable: false);
     final parsedExpenses = rawExpenses.map(BackupJsonCodec.decodeExpense).toList(growable: false);
     final parsedOverrides = rawOverrides
-        .map(BackupJsonCodec.decodeIncomeOverride)
+        .map((o) => BackupJsonCodec.decodeIncomeOverride(o, clock: clock))
         .toList(growable: false);
-    final parsedProfile = rawProfile != null ? BackupJsonCodec.decodeUserProfile(rawProfile) : null;
+    final parsedProfile = rawProfile != null
+        ? BackupJsonCodec.decodeUserProfile(rawProfile, clock: clock)
+        : null;
 
     // Validate foreign keys in expenses
     final categoryIds = {for (final c in parsedCategories) c.id.value};

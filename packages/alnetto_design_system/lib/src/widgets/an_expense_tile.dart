@@ -23,6 +23,7 @@ class AnExpenseTile extends StatelessWidget {
     this.variableAmountLabel,
     this.lastBilledLabel,
     this.isEnded = false,
+    this.isPaused,
     this.endedBadgeLabel,
     this.periodSuffix,
     this.installmentStatusText,
@@ -56,6 +57,12 @@ class AnExpenseTile extends StatelessWidget {
 
   /// Whether the contract has ended.
   final bool isEnded;
+
+  /// Optional evaluated pause state. If omitted, defaults to `expense.isPaused`.
+  final bool? isPaused;
+
+  /// Effective paused state taking into account optional temporal evaluation.
+  bool get effectiveIsPaused => isPaused ?? expense.isPaused;
 
   /// Optional badge label for terminated/archived contracts (e.g. 'Terminato').
   final String? endedBadgeLabel;
@@ -102,7 +109,7 @@ class AnExpenseTile extends StatelessWidget {
         semanticsLabel ??
         '${expense.title}, $subtitleText$tagsSuffix$variableSuffix, '
             '${CurrencyFormatter.formatSemantics(expense.amount, unitSuffix: periodSuffix)}'
-            '${expense.isPaused ? ', in pausa' : ''}'
+            '${effectiveIsPaused ? ', in pausa' : ''}'
             '${installmentStatusText != null ? ', $installmentStatusText' : ''}';
 
     final amountWidget = AnAmountText(
@@ -198,7 +205,7 @@ class AnExpenseTile extends StatelessWidget {
           onLongPress: onLongPress,
           borderRadius: AppRadii.brLg,
           child: Opacity(
-            opacity: (expense.isPaused || isEnded) ? AppOpacity.disabled : 1,
+            opacity: (effectiveIsPaused || isEnded) ? AppOpacity.disabled : 1,
             child: cardContent,
           ),
         ),

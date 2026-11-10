@@ -93,10 +93,18 @@ class ExpensesListController extends _$ExpensesListController {
     _recomputeAndEmit();
   }
 
-  /// Toggles the paused status of the given [expense].
+  /// Toggles the paused status of the given [expense] using domain lifecycle methods.
   Future<void> togglePauseExpense(Expense expense) async {
     final repo = ref.read(expenseRepositoryProvider);
-    final updated = expense.copyWith(isPaused: !expense.isPaused);
+    final clock = ref.read(clockProvider);
+    final now = clock.now();
+    final updated = expense.isPausedAt(now)
+        ? expense.resumeAt(now)
+        : expense.pauseAt(
+            now,
+            intervalId: ExpensePauseIntervalId('epi_${now.microsecondsSinceEpoch}'),
+            createdAt: now,
+          );
     await repo.saveExpense(updated);
   }
 
