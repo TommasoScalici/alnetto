@@ -1,5 +1,5 @@
-AlNetto v1.9.0:
-- New interactive analytics: category donut chart, 12-month cashflow timeline, and peak analysis.
-- Customizable due date reminders to get timely alerts before every recurring charge.
-- User profile and automatic Google Cloud Sync, plus data export and import in Excel, CSV, and JSON.
-- Smart expense categorization with automatic merchant recognition and brand icons.
+AlNetto v1.11.0:
+- Enhanced accuracy and reliability for cashflow projections and paused expenses.
+- Seamless and secure financial backup restore directly from the app.
+- Faster and more resilient Google Cloud Sync and spreadsheet import.
+- Refined Material 3 design system for an even smoother user experience.
