@@ -44,36 +44,6 @@ class SystemCategoryGrid extends StatelessWidget {
   /// Optional callback when the user taps to create a new secondary category tag inline.
   final VoidCallback? onAddSecondaryTagPressed;
 
-  Widget _buildSmartSuggestionChip(BuildContext context, CategorySuggestion suggestion) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final isApplied = availableCategories.any(
-      (c) =>
-          secondaryCategoryIds.contains(c.id) &&
-          c.name.trim().toLowerCase() == suggestion.suggestedTag.trim().toLowerCase(),
-    );
-
-    return FilterChip(
-      key: Key('smart_suggestion_chip_${suggestion.suggestedTag}'),
-      avatar: Icon(AppCategoryIcons.resolve(suggestion.iconKey), size: AppSpacing.iconSm),
-      label: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(suggestion.suggestedTag),
-          const SizedBox(width: AppSpacing.xxs),
-          Icon(
-            Icons.auto_awesome_rounded,
-            size: 13,
-            color: isApplied ? colorScheme.primary : colorScheme.onSurfaceVariant,
-          ),
-        ],
-      ),
-      selected: isApplied,
-      onSelected: (_) => onSuggestionSelected?.call(suggestion),
-      selectedColor: colorScheme.secondaryContainer,
-      checkmarkColor: colorScheme.primary,
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -224,10 +194,57 @@ class SystemCategoryGrid extends StatelessWidget {
                 selected: secondaryCategoryIds.contains(cat.id),
                 onSelected: (_) => onSecondaryCategoryToggled(cat.id),
               ),
-            for (final s in novelSuggestions) _buildSmartSuggestionChip(context, s),
+            for (final s in novelSuggestions)
+              _SmartSuggestionChip(
+                suggestion: s,
+                isApplied: availableCategories.any(
+                  (c) =>
+                      secondaryCategoryIds.contains(c.id) &&
+                      c.name.trim().toLowerCase() == s.suggestedTag.trim().toLowerCase(),
+                ),
+                onSelected: onSuggestionSelected,
+              ),
           ],
         ),
       ],
+    );
+  }
+}
+
+class _SmartSuggestionChip extends StatelessWidget {
+  const _SmartSuggestionChip({
+    required this.suggestion,
+    required this.isApplied,
+    required this.onSelected,
+  });
+
+  final CategorySuggestion suggestion;
+  final bool isApplied;
+  final ValueChanged<CategorySuggestion>? onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return FilterChip(
+      key: Key('smart_suggestion_chip_${suggestion.suggestedTag}'),
+      avatar: Icon(AppCategoryIcons.resolve(suggestion.iconKey), size: AppSpacing.iconSm),
+      label: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(suggestion.suggestedTag),
+          const SizedBox(width: AppSpacing.xxs),
+          Icon(
+            Icons.auto_awesome_rounded,
+            size: AppSpacing.iconXs,
+            color: isApplied ? colorScheme.primary : colorScheme.onSurfaceVariant,
+          ),
+        ],
+      ),
+      selected: isApplied,
+      onSelected: (_) => onSelected?.call(suggestion),
+      selectedColor: colorScheme.secondaryContainer,
+      checkmarkColor: colorScheme.primary,
     );
   }
 }

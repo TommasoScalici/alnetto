@@ -90,17 +90,7 @@ List<Expense> localizeExpenses(List<Expense> original, {required bool isIt}) {
       .map((e) {
         final itTitle = italianTitles[e.id.value];
         if (itTitle == null) return e;
-        return Expense.fromTrusted(
-          id: e.id,
-          title: itTitle,
-          amount: e.amount,
-          recurrence: e.recurrence,
-          categoryIds: e.categoryIds,
-          startDate: e.startDate,
-          endDate: e.endDate,
-          notes: e.notes,
-          isPaused: e.isPaused,
-        );
+        return e.copyWith(title: itTitle);
       })
       .toList(growable: false);
 }

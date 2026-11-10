@@ -1,0 +1,95 @@
+---
+name: workspace-quality-gate
+description: >-
+  Executes and verifies AlNetto's complete deterministic quality gate before
+  pull requests, commits, or releases: file limits, ARB localization, version
+  synchronization, database schema SSOT, architectural & design system lints,
+  static analysis, and automated test suites.
+---
+
+# Workspace Quality Gate Verification
+
+This skill guides the agent and developers through AlNetto's comprehensive, deterministic quality gate. All checks must pass with zero warnings or errors before committing or opening a pull request.
+
+---
+
+## 1. Quality Gates Overview
+
+AlNetto enforces a strict, zero-dependency, deterministic verification pipeline:
+
+| Gate # | Name | Tool / Command | Verification Scope |
+| :---: | :--- | :--- | :--- |
+| **1** | **File Size Limits** | `dart run tool/file_limits_tool.dart check` | Max 250 lines for widget files, max 400 lines for any general file. |
+| **2** | **Localization Hygiene** | `dart run tool/arb_tool.dart sort && check && validate` | Alphabetical ordering, typed placeholders, mandatory descriptions in `.arb`. |
+| **3** | **Version Synchronization** | `dart run tool/version_sync_tool.dart check` | 100% alignment across `pubspec.yaml`, `release-please`, and `DataBackupService`. |
+| **4** | **Schema SSOT Integrity** | `dart run tool/schema_ssot_tool.dart check` | `schema.dbml`, Drift schema, and `docs/ARCHITECTURE.md` are in sync. |
+| **5** | **Architectural & M3 Lints** | `dart run tool/alnetto_lints_tool.dart` | 12 rules: tokens, composition, no direct DateTime.now, no double for money, etc. |
+| **6** | **Static Analysis** | `flutter analyze --fatal-infos --fatal-warnings` | `very_good_analysis` strict mode (no dynamic, strict inference, strict casts). |
+| **7** | **Test Suites & Coverage** | `dart test test packages/*/test` & `flutter test` | 100% passing tests, >= 95% domain coverage, >= 80% workspace total. |
+
+---
+
+## 2. Standard Execution Sequence
+
+Run the complete pipeline from repository root (`pwsh` on Windows or `bash` on Linux/macOS):
+
+```powershell
+# 1. Architectural File Limits
+dart run tool/file_limits_tool.dart check
+
+# 2. Localization Hygiene
+dart run tool/arb_tool.dart sort
+dart run tool/arb_tool.dart check
+dart run tool/arb_tool.dart validate
+
+# 3. Version Alignment Across Manifests and Code
+dart run tool/version_sync_tool.dart check
+
+# 4. Database Schema SSOT
+dart run tool/schema_ssot_tool.dart check
+
+# 5. Custom Architectural & Design System Lints
+dart run tool/alnetto_lints_tool.dart
+
+# 6. Static Analysis (Strict Mode)
+flutter analyze --fatal-infos --fatal-warnings
+
+# 7. Unit and Package Tests
+dart test test packages/alnetto_domain/test packages/alnetto_data/test packages/alnetto_lints/test
+```
+
+---
+
+## 3. Failure Remediation Guide
+
+### Gate 1: File Exceeds Line Limits
+- **Widget > 250 lines**: Extract sub-components into dedicated `StatelessWidget` files in the feature's `widgets/` folder.
+- **General File > 400 lines**: Split into cohesive application services, helper mappers, or value objects.
+
+### Gate 2: ARB Tool Fails
+- If unsorted: run `dart run tool/arb_tool.dart sort`.
+- If missing descriptions or untyped placeholders: add `@key.description` and define `placeholders` with `type` and `example`.
+
+### Gate 3: Version Sync Mismatch
+- Inspect versions: `dart run tool/version_sync_tool.dart inspect`.
+- Automatically synchronize all files to canonical version:
+  `dart run tool/version_sync_tool.dart sync`
+
+### Gate 4: Database Schema SSOT Fails
+- Refer to the `db-schema-migration` skill. Update `packages/alnetto_data/schema.dbml` or `docs/ARCHITECTURE.md` to ensure table and column names match Drift definitions.
+
+### Gate 5: Architectural Lint Violations
+- **`no_hardcoded_colors`**: Replace `Colors.*` with `Theme.of(context).colorScheme` or `AppSemanticColors`.
+- **`no_hardcoded_spacing_and_radii`**: Replace raw `EdgeInsets` or `BorderRadius.circular` with `AppSpacing.*` and `AppRadii.*`.
+- **`prefer_composition_over_helper_methods`**: Convert `Widget _buildHeader()` into a private or package `StatelessWidget`.
+- **`adaptive_media_query`**: Replace `MediaQuery.of(context).size` with `MediaQuery.sizeOf(context)`.
+- **`no_direct_datetime_now`**: Inject `Clock` or use `ref.watch(clockProvider)`.
+- **`no_double_for_money`**: Replace `double` with integer minor units wrapped in `Money`.
+- **`no_manual_minor_units_division`**: Use `CurrencyFormatter.format`.
+- **`no_raw_expense_is_paused_in_logic`**: Use `expense.isPausedAt(date)` or `expense.pausedUntil`.
+- **`no_hardcoded_text_literals`**: Move user-facing strings to `app_it.arb` and `app_en.arb`.
+
+### Gate 6 & 7: Static Analysis & Tests
+- Adhere strictly to English comments and strict typing.
+- Run `dart fix --apply` for mechanical fixes.
+- Run tests and verify assertions without mocking value objects or domain aggregates.

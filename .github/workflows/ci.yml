@@ -114,6 +114,12 @@ jobs:
       - name: Verify Database Schema SSOT (DBML vs Drift vs Docs)
         run: dart run tool/schema_ssot_tool.dart
 
+      - name: Verify Version Sync Across Workspace
+        run: dart run tool/version_sync_tool.dart check
+
+      - name: Run AlNetto architectural & design system lints
+        run: dart run tool/alnetto_lints_tool.dart
+
       - name: Run static analysis
         run: flutter analyze --fatal-infos --fatal-warnings
 

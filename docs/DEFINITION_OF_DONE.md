@@ -42,6 +42,9 @@ Questo documento definisce i criteri di accettazione e la checklist di conformit
 - [ ] **Formattazione Conforme**: `dart format` non produce alcuna modifica pendente.
 - [ ] **Limiti di Riga Rispettati**: `dart run tool/file_limits_tool.dart check` termina con successo (exit code 0).
 - [ ] **Localizzazioni Valide e Ordinate**: I comandi `arb_tool check` e `arb_tool validate` completano con successo (exit code 0).
+- [ ] **Sincronizzazione Atomica Versioni**: `dart run tool/version_sync_tool.dart check` conferma l'allineamento tra manifest e codice.
+- [ ] **Integrità SSOT Database**: `dart run tool/schema_ssot_tool.dart check` attesta la totale coerenza tra `schema.dbml`, codice Drift e documentazione.
+- [ ] **Linter Architetturale e Design System**: `dart run tool/alnetto_lints_tool.dart` termina con zero violazioni sulle 12 regole operative.
 - [ ] **Zero Errori di Analisi Statica**: `flutter analyze` termina con zero errori, zero warning e zero info non ammessi (`--fatal-infos --fatal-warnings`).
 - [ ] **Suite di Test Verde**: Tutti i test unitari, di persistenza, widget e di integrazione passano senza eccezioni.
 - [ ] **Soglie di Copertura Rispettate**: La copertura del codice rispetta le quote minime (>= 95% per il dominio, >= 80% globale).

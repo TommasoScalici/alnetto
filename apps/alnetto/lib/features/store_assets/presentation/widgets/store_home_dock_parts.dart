@@ -126,8 +126,8 @@ class HomeScreenDock extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
-            _buildDockIcon(Icons.call_rounded, const Color(0xFF1976D2)),
-            _buildDockIcon(Icons.chat_bubble_rounded, const Color(0xFF00897B)),
+            const _DockIcon(icon: Icons.call_rounded, color: Color(0xFF1976D2)),
+            const _DockIcon(icon: Icons.chat_bubble_rounded, color: Color(0xFF00897B)),
             // AlNetto App
             Container(
               width: 48,
@@ -148,8 +148,8 @@ class HomeScreenDock extends StatelessWidget {
                 child: AnBrandLogo(size: 48),
               ),
             ),
-            _buildDockIcon(Icons.language_rounded, const Color(0xFFF57C00)),
-            _buildDockIcon(Icons.camera_alt_rounded, const Color(0xFF455A64)),
+            const _DockIcon(icon: Icons.language_rounded, color: Color(0xFFF57C00)),
+            const _DockIcon(icon: Icons.camera_alt_rounded, color: Color(0xFF455A64)),
           ],
         ),
         const SizedBox(height: 14),
@@ -193,8 +193,16 @@ class HomeScreenDock extends StatelessWidget {
       ],
     );
   }
+}
 
-  Widget _buildDockIcon(IconData icon, Color color) {
+class _DockIcon extends StatelessWidget {
+  const _DockIcon({required this.icon, required this.color});
+
+  final IconData icon;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
       width: 48,
       height: 48,
