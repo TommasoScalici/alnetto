@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.11.0](https://github.com/TommasoScalici/alnetto/compare/alnetto-v1.10.0...alnetto-v1.11.0) (2026-11-10)
+
+
+### Features
+
+* **engagement:** implement in-app review lifecycle and milestone triggers (Phase 5) ([#47](https://github.com/TommasoScalici/alnetto/issues/47)) ([6c7d62d](https://github.com/TommasoScalici/alnetto/commit/6c7d62d9f4aa81f84258ce11a9a40477d71e3889))
+
+
+### Bug Fixes
+
+* **architecture:** complete architectural remediation and deterministic guardrails ([#49](https://github.com/TommasoScalici/alnetto/issues/49)) ([d6f28c3](https://github.com/TommasoScalici/alnetto/commit/d6f28c379f7078d83550dab309c358c86f7b5564))
+
 ## [1.10.0](https://github.com/TommasoScalici/alnetto/compare/alnetto-v1.9.0...alnetto-v1.10.0) (2026-11-08)
 
 
