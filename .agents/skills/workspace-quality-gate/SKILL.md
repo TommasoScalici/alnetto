@@ -21,7 +21,7 @@ AlNetto enforces a strict, zero-dependency, deterministic verification pipeline:
 | :---: | :--- | :--- | :--- |
 | **1** | **File Size Limits** | `dart run tool/file_limits_tool.dart check` | Max 250 lines for widget files, max 400 lines for any general file. |
 | **2** | **Localization Hygiene** | `dart run tool/arb_tool.dart sort && check && validate` | Alphabetical ordering, typed placeholders, mandatory descriptions in `.arb`. |
-| **3** | **Version Synchronization** | `dart run tool/version_sync_tool.dart check` | 100% alignment across `pubspec.yaml`, `release-please`, and `DataBackupService`. |
+| **3** | **Version Synchronization** | `dart run tool/version_sync_tool.dart check` | 100% alignment across `pubspec.yaml` and `DataBackupService`. |
 | **4** | **Schema SSOT Integrity** | `dart run tool/schema_ssot_tool.dart check` | `schema.dbml`, Drift schema, and `docs/ARCHITECTURE.md` are in sync. |
 | **5** | **Architectural & M3 Lints** | `dart run tool/alnetto_lints_tool.dart` | 12 rules: tokens, composition, no direct DateTime.now, no double for money, etc. |
 | **6** | **Static Analysis** | `flutter analyze --fatal-infos --fatal-warnings` | `very_good_analysis` strict mode (no dynamic, strict inference, strict casts). |

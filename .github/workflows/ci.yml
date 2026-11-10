@@ -8,10 +8,7 @@ on:
       - '**.md'
       - 'docs/**'
       - '.github/workflows/deploy.yml'
-      - '.github/workflows/release-please.yml'
       - '.gitignore'
-      - '.release-please-manifest.json'
-      - 'CHANGELOG.md'
   pull_request:
     branches:
       - main
@@ -19,24 +16,17 @@ on:
       - '**.md'
       - 'docs/**'
       - '.github/workflows/deploy.yml'
-      - '.github/workflows/release-please.yml'
       - '.gitignore'
-      - '.release-please-manifest.json'
-      - 'CHANGELOG.md'
   workflow_dispatch:
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
+  group: ci-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: ${{ github.ref_name != 'main' }}
 
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    # Skip CI on Release Please PRs and release commits (they only touch version/changelog)
-    if: >-
-      (github.event_name != 'pull_request' || !startsWith(github.head_ref, 'release-please--')) &&
-      (github.event.head_commit == null || !startsWith(github.event.head_commit.message, 'chore(main): release'))
+    timeout-minutes: 15
 
     steps:
       - name: Checkout repository
@@ -48,19 +38,8 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Verify toolchain versions
-        run: |
-          flutter --version
-          dart --version
-
       - name: Install dependencies
         run: flutter pub get
-
-      - name: Verify code formatting
-        run: dart format --set-exit-if-changed .
-
-      - name: Verify architectural file size limits
-        run: dart run tool/file_limits_tool.dart check
 
       - name: Configure Firebase credentials for CI
         env:
@@ -80,45 +59,36 @@ jobs:
             cp apps/alnetto/lib/firebase_options.example.dart apps/alnetto/lib/firebase_options.dart
           fi
 
-      - name: Audit localization (check sorting)
-        run: dart run tool/arb_tool.dart check
-
-      - name: Audit localization (validate metadata)
-        run: dart run tool/arb_tool.dart validate
-
-      - name: Validate store assets & metadata
-        run: dart run tool/store_assets_tool.dart validate
-
-      - name: Validate release notes (What's New)
-        run: dart run tool/whatsnew_tool.dart validate
-
-      - name: Generate localizations
-        run: flutter gen-l10n
-        working-directory: apps/alnetto
-
-      - name: Generate code (alnetto_data)
-        run: dart run build_runner build
-        working-directory: packages/alnetto_data
-
-      - name: Generate code (apps/alnetto)
-        run: dart run build_runner build
-        working-directory: apps/alnetto
-
-      - name: Verify Drift schema snapshot
+      - name: Run deterministic workspace quality gates
         run: |
-          SCHEMA_VERSION=$(grep -oE 'schemaVersion => [0-9]+' lib/src/database/app_database.dart | grep -oE '[0-9]+')
-          dart run drift_dev schema dump lib/src/database/app_database.dart "drift_schemas/drift_schema_v${SCHEMA_VERSION}.json"
-          git diff --exit-code drift_schemas/
-        working-directory: packages/alnetto_data
+          echo "==> Checking Dart formatting..."
+          dart format --output=none --set-exit-if-changed apps/alnetto/lib apps/alnetto/test packages test tool
 
-      - name: Verify Database Schema SSOT (DBML vs Drift vs Docs)
-        run: dart run tool/schema_ssot_tool.dart
+          echo "==> Checking architectural file size limits..."
+          dart run tool/file_limits_tool.dart check
 
-      - name: Verify Version Sync Across Workspace
-        run: dart run tool/version_sync_tool.dart check
+          echo "==> Auditing ARB localizations (sorting & metadata)..."
+          dart run tool/arb_tool.dart check
+          dart run tool/arb_tool.dart validate
 
-      - name: Run AlNetto architectural & design system lints
-        run: dart run tool/alnetto_lints_tool.dart
+          echo "==> Validating store assets & release notes..."
+          dart run tool/store_assets_tool.dart validate
+          dart run tool/whatsnew_tool.dart validate
+
+          echo "==> Verifying Database Schema SSOT (DBML vs Drift vs Docs)..."
+          dart run tool/schema_ssot_tool.dart check
+
+          echo "==> Verifying workspace version synchronization..."
+          dart run tool/version_sync_tool.dart check
+
+          echo "==> Running AlNetto architectural & design system lints..."
+          dart run tool/alnetto_lints_tool.dart
+
+      - name: Generate localizations & code
+        run: |
+          (cd apps/alnetto && flutter gen-l10n)
+          (cd packages/alnetto_data && dart run build_runner build --delete-conflicting-outputs)
+          (cd apps/alnetto && dart run build_runner build --delete-conflicting-outputs)
 
       - name: Run static analysis
         run: flutter analyze --fatal-infos --fatal-warnings
@@ -126,5 +96,5 @@ jobs:
       - name: Run unit tests (Dart packages)
         run: dart test test packages/alnetto_domain/test packages/alnetto_data/test packages/alnetto_lints/test
 
-      - name: Run application & UI tests with coverage
-        run: flutter test --coverage apps/alnetto/test packages/alnetto_design_system/test
+      - name: Run application & UI widget tests
+        run: flutter test --exclude-tags=store-assets apps/alnetto/test packages/alnetto_design_system/test

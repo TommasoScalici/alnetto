@@ -27,25 +27,30 @@ Se uno qualsiasi di questi controlli fallisce, il commit viene rifiutato.
 
 ## 2. Pipeline di Continuous Integration (GitHub Actions)
 
-Ogni push e pull request sul branch principale innesca la pipeline di validazione in ambiente Linux isolato.
-Per le convenzioni su branch, commit e la strategia di rilascio automatizzato tramite *Release Please*, consultare il [Git Workflow & Release Pipeline](GIT_WORKFLOW.md).
+Ogni push e pull request sul branch principale innesca la pipeline lineare `.github/workflows/ci.yml` in ambiente Linux isolato.
+Per le convenzioni su branch, commit e la strategia di rilascio deterministico, consultare il [Git Workflow & Release Pipeline](GIT_WORKFLOW.md).
 
 ### 2.1 Sequenza dei Passaggi di Verifica
-1. **Verifica Versione Toolchain**: L'ambiente CI utilizza la versione esatta dell'SDK Flutter e Dart dichiarata nel workspace root.
-2. **Risoluzione Centralizzata**: Risoluzione di tutte le dipendenze del monorepo con un'unica invocazione `flutter pub get` alla radice.
-3. **Controllo Formattazione**: Rispetto rigoroso dei canoni di formattazione senza modifiche automatiche in pipeline.
-4. **Audit delle Localizzazioni**: Esecuzione dei controlli di ordinamento e validazione completa delle risorse multilingua.
-5. **Generazione di Codice Deterministica**: Esecuzione dei generatori di codice per le traduzioni e per i modelli/database.
-6. **Analisi Statica Bloccante**: Esecuzione dell'analyzer con flag `--fatal-infos` e `--fatal-warnings`.
-7. **Suite di Test e Copertura**:
-   - Esecuzione immediata della suite di test unitari sul modulo di dominio (`dart test`).
-   - Esecuzione dei test applicativi e di persistenza con misurazione della copertura del codice (`flutter test --coverage`).
+1. **Risoluzione Centralizzata**: Risoluzione di tutte le dipendenze del monorepo con caching automatico tramite `flutter pub get`.
+2. **Quality Gate Deterministici Rapidi**: Esecuzione in un unico step veloce di:
+   - Formattazione (`dart format --output=none --set-exit-if-changed`)
+   - Limiti di riga (`file_limits_tool.dart check`)
+   - Audit localizzazioni ARB (`arb_tool.dart check` e `validate`)
+   - Validazione asset store e note di rilascio (`store_assets_tool.dart validate` e `whatsnew_tool.dart validate`)
+   - Validazione SSOT dello schema database (`schema_ssot_tool.dart check`)
+   - Sincronizzazione versione (`version_sync_tool.dart check`)
+   - Regole architetturali e M3 (`alnetto_lints_tool.dart`)
+3. **Generazione di Codice Deterministica**: Esecuzione di `flutter gen-l10n` e `build_runner build` per `packages/alnetto_data` e `apps/alnetto`.
+4. **Analisi Statica Bloccante**: Esecuzione dell'analyzer con flag `--fatal-infos` e `--fatal-warnings`.
+5. **Suite di Test Rapida**:
+   - Esecuzione dei test unitari sui pacchetti Dart (`dart test`).
+   - Esecuzione dei test applicativi e widget (`flutter test --exclude-tags=store-assets`), escludendo la rigenerazione massiva dei 32 screenshot PNG dello store (eseguita solo on-demand tramite `store_assets_tool.dart generate`).
 
 ---
 
 ## 3. Pipeline di Continuous Deployment (Google Play)
 
-La pubblicazione verso Google Play avviene tramite la workflow `.github/workflows/deploy.yml`, attivabile sia manualmente (`workflow_dispatch`) sia automaticamente al rilascio di un tag da parte di Release Please.
+La pubblicazione verso Google Play avviene tramite la workflow `.github/workflows/deploy.yml`, attivabile manualmente (`workflow_dispatch`) o alla pubblicazione di una GitHub Release.
 
 ### 3.1 Sequenza dei Passaggi di Deploy
 1. **Toolchain su Node 24**: GitHub Actions configurate con le versioni più recenti (`actions/checkout@v5`, `actions/setup-java@v5`, `subosito/flutter-action@v2`).
@@ -81,7 +86,7 @@ Il progetto fornisce tool nativi in Dart per la manutenzione del codice e la ges
 | `arb_tool.dart` | `dart run tool/arb_tool.dart sort && check && validate` | Ordina e valida la completezza e la conformità sintattica dei file ARB multilingua. |
 | `file_limits_tool.dart` | `dart run tool/file_limits_tool.dart check` | Verifica il rispetto dei limiti di riga (<= 250 per i widget, <= 400 per qualsiasi file). |
 | `schema_ssot_tool.dart` | `dart run tool/schema_ssot_tool.dart check` | Valida che `schema.dbml`, il codice Drift e la documentazione architetturale siano sincronizzati al 100%. |
-| `version_sync_tool.dart` | `dart run tool/version_sync_tool.dart check` | Ispeziona e valida che `pubspec.yaml`, `release-please` e `DataBackupService` condividano la stessa versione. |
+| `version_sync_tool.dart` | `dart run tool/version_sync_tool.dart check` | Ispeziona, imposta (`set <X.Y.Z>`) e valida che `pubspec.yaml` e `DataBackupService` condividano la stessa versione. |
 | `alnetto_lints_tool.dart` | `dart run tool/alnetto_lints_tool.dart` | Esegue l'auditor deterministico delle 12 regole architetturali, SOLID, DRY e token del Design System. |
 | `store_assets_tool.dart` | `dart run tool/store_assets_tool.dart generate` | Renderizza in modalità headless 34 asset PNG ad alta risoluzione (banner, icone, screenshot). |
 | `store_assets_tool.dart` | `dart run tool/store_assets_tool.dart validate` | Verifica dimensioni e byte size di tutti gli asset grafici generati. |

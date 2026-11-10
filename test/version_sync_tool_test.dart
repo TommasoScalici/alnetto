@@ -21,13 +21,6 @@ name: alnetto
 version: 1.12.0+42
 ''');
 
-      // Create .release-please-manifest.json
-      File('${tempDir.path}/.release-please-manifest.json').writeAsStringSync('''
-{
-  ".": "1.10.0"
-}
-''');
-
       // Create data_backup_service.dart
       File(
         '${tempDir.path}/apps/alnetto/lib/features/settings/application/data_backup_service.dart',
@@ -46,7 +39,6 @@ class DataBackupService {
       final status = VersionSyncTool.inspect(tempDir);
 
       expect(status.pubspecVersion, '1.12.0');
-      expect(status.manifestVersion, '1.10.0');
       expect(status.backupServiceVersion, '1.10.0');
       expect(status.isSynced, isFalse);
     });
@@ -69,11 +61,21 @@ class DataBackupService {
 
       final statusAfter = VersionSyncTool.inspect(tempDir);
       expect(statusAfter.isSynced, isTrue);
-      expect(statusAfter.manifestVersion, '1.12.0');
       expect(statusAfter.backupServiceVersion, '1.12.0');
 
       final err = StringBuffer();
       expect(VersionSyncTool.check(tempDir, out: out, err: err), isTrue);
+    });
+
+    test('setVersion atomically updates pubspec.yaml and DataBackupService', () {
+      final out = StringBuffer();
+
+      VersionSyncTool.setVersion(tempDir, 'v1.15.0', out: out);
+
+      final statusAfter = VersionSyncTool.inspect(tempDir);
+      expect(statusAfter.isSynced, isTrue);
+      expect(statusAfter.pubspecVersion, '1.15.0');
+      expect(statusAfter.backupServiceVersion, '1.15.0');
     });
 
     test('Real Workspace Integration: all version sources are 100% in sync', () {
@@ -83,8 +85,7 @@ class DataBackupService {
       expect(
         status.isSynced,
         isTrue,
-        reason:
-            'pubspec: ${status.pubspecVersion}, manifest: ${status.manifestVersion}, service: ${status.backupServiceVersion}',
+        reason: 'pubspec: ${status.pubspecVersion}, service: ${status.backupServiceVersion}',
       );
     });
   });

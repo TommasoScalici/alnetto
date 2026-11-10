@@ -2,28 +2,33 @@
 set -e
 
 echo "==> [Pre-Commit] Checking Dart format..."
-dart format --set-exit-if-changed apps/alnetto/lib apps/alnetto/test packages test tool
+dart format --output=none --set-exit-if-changed apps/alnetto/lib apps/alnetto/test packages test tool
 
 echo "==> [Pre-Commit] Checking architectural file length limits..."
 dart run tool/file_limits_tool.dart check
 
-echo "==> [Pre-Commit] Checking ARB sort..."
+echo "==> [Pre-Commit] Checking ARB sort & validating translations..."
 dart run tool/arb_tool.dart check
-
-echo "==> [Pre-Commit] Validating ARB translations..."
 dart run tool/arb_tool.dart validate
 
-echo "==> [Pre-Commit] Generating code (alnetto_data & apps/alnetto)..."
-(cd packages/alnetto_data && dart run build_runner build)
-(cd apps/alnetto && dart run build_runner build)
+if git diff --cached --name-only | grep -qE '^packages/alnetto_data/lib/'; then
+  echo "==> [Pre-Commit] Generating code (alnetto_data)..."
+  (cd packages/alnetto_data && dart run build_runner build --delete-conflicting-outputs)
+fi
 
+if git diff --cached --name-only | grep -qE '^apps/alnetto/lib/'; then
+  echo "==> [Pre-Commit] Generating code (apps/alnetto)..."
+  (cd apps/alnetto && dart run build_runner build --delete-conflicting-outputs)
+fi
 
-echo "==> [Pre-Commit] Verifying Drift schema snapshot..."
-SCHEMA_VERSION=$(grep -oE 'schemaVersion => [0-9]+' packages/alnetto_data/lib/src/database/app_database.dart | grep -oE '[0-9]+')
-(cd packages/alnetto_data && dart run drift_dev schema dump lib/src/database/app_database.dart "drift_schemas/drift_schema_v${SCHEMA_VERSION}.json" && git diff --exit-code drift_schemas/)
+if git diff --cached --name-only | grep -qE '^packages/alnetto_data/lib/src/database/'; then
+  echo "==> [Pre-Commit] Verifying Drift schema snapshot..."
+  SCHEMA_VERSION=$(grep -oE 'schemaVersion => [0-9]+' packages/alnetto_data/lib/src/database/app_database.dart | grep -oE '[0-9]+')
+  (cd packages/alnetto_data && dart run drift_dev schema dump lib/src/database/app_database.dart "drift_schemas/drift_schema_v${SCHEMA_VERSION}.json" && git diff --exit-code drift_schemas/)
+fi
 
 echo "==> [Pre-Commit] Checking Database Schema SSOT (DBML vs Drift vs Docs)..."
-dart run tool/schema_ssot_tool.dart
+dart run tool/schema_ssot_tool.dart check
 
 echo "==> [Pre-Commit] Verifying Version Sync Across Workspace..."
 dart run tool/version_sync_tool.dart check

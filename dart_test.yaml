@@ -1,0 +1,3 @@
+tags:
+  store-assets:
+    description: "Headless Play Store high-resolution PNG screenshot generator (run via tool/store_assets_tool.dart generate)"

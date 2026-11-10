@@ -5,29 +5,32 @@ import 'dart:io';
 final class VersionStatus {
   const VersionStatus({
     required this.pubspecVersion,
-    required this.manifestVersion,
     required this.backupServiceVersion,
+    this.manifestVersion,
   });
 
   /// The authoritative version defined in `apps/alnetto/pubspec.yaml`.
   final String pubspecVersion;
 
-  /// The version tracked in `.release-please-manifest.json`.
-  final String manifestVersion;
+  /// Optional version tracked in `.release-please-manifest.json` if present.
+  final String? manifestVersion;
 
   /// The constant `DataBackupService.appVersion` in `apps/alnetto/lib/...`.
   final String backupServiceVersion;
 
-  /// Whether all three targets are 100% identical.
-  bool get isSynced => pubspecVersion == manifestVersion && pubspecVersion == backupServiceVersion;
+  /// Whether all active version targets are 100% identical.
+  bool get isSynced =>
+      pubspecVersion == backupServiceVersion &&
+      (manifestVersion == null || pubspecVersion == manifestVersion);
 }
 
-/// Utility for inspecting, validating, and synchronizing version numbers across AlNetto.
+/// Utility for inspecting, validating, setting, and synchronizing version numbers across AlNetto.
 abstract final class VersionSyncTool {
   static final _pubspecVersionRegex = RegExp(
     r'^version:\s*([0-9]+\.[0-9]+\.[0-9]+)(\+[0-9]+)?',
     multiLine: true,
   );
+  static final _semverRegex = RegExp(r'^[0-9]+\.[0-9]+\.[0-9]+$');
   static final _backupServiceVersionRegex = RegExp("static const String appVersion = '([^']+)';");
 
   /// Inspects the current version status across the repository files.
@@ -46,9 +49,9 @@ abstract final class VersionSyncTool {
     }
     final canonicalVersion = pubspecMatch.group(1)!;
 
-    // 2. Read .release-please-manifest.json
+    // 2. Read optional .release-please-manifest.json if present
     final manifestFile = File('$rootPath/.release-please-manifest.json');
-    var manifestVersion = '';
+    String? manifestVersion;
     if (manifestFile.existsSync()) {
       final jsonMap = jsonDecode(manifestFile.readAsStringSync()) as Map<String, dynamic>;
       manifestVersion = (jsonMap['.'] as String?) ?? '';
@@ -88,11 +91,39 @@ abstract final class VersionSyncTool {
 
     error
       ..writeln('ERROR: Version mismatch detected across workspace!')
-      ..writeln('  - apps/alnetto/pubspec.yaml (SSOT): ${status.pubspecVersion}')
-      ..writeln('  - .release-please-manifest.json:   ${status.manifestVersion}')
+      ..writeln('  - apps/alnetto/pubspec.yaml (SSOT): ${status.pubspecVersion}');
+    if (status.manifestVersion != null) {
+      error.writeln('  - .release-please-manifest.json:   ${status.manifestVersion}');
+    }
+    error
       ..writeln('  - DataBackupService.appVersion:     ${status.backupServiceVersion}')
       ..writeln('Run "dart run tool/version_sync_tool.dart sync" to automatically align.');
     return false;
+  }
+
+  /// Sets a new semantic version in `apps/alnetto/pubspec.yaml` and synchronizes all targets.
+  static void setVersion(Directory root, String newVersion, {StringSink? out}) {
+    final normalized = newVersion.startsWith('v') ? newVersion.substring(1) : newVersion;
+    if (!_semverRegex.hasMatch(normalized)) {
+      throw ArgumentError('Invalid semantic version "$newVersion". Expected format: X.Y.Z');
+    }
+
+    final rootPath = root.path.replaceAll(r'\', '/');
+    final output = out ?? stdout;
+    final pubspecFile = File('$rootPath/apps/alnetto/pubspec.yaml');
+    if (!pubspecFile.existsSync()) {
+      throw StateError('Cannot locate ${pubspecFile.path}');
+    }
+
+    final pubspecContent = pubspecFile.readAsStringSync();
+    final updatedPubspec = pubspecContent.replaceFirstMapped(_pubspecVersionRegex, (match) {
+      final buildSuffix = match.group(2) ?? '';
+      return 'version: $normalized$buildSuffix';
+    });
+    pubspecFile.writeAsStringSync(updatedPubspec);
+    output.writeln('Updated apps/alnetto/pubspec.yaml -> $normalized');
+
+    sync(root, out: output);
   }
 
   /// Automatically synchronizes all version targets with `apps/alnetto/pubspec.yaml`.
@@ -102,7 +133,7 @@ abstract final class VersionSyncTool {
     final rootPath = root.path.replaceAll(r'\', '/');
     final output = out ?? stdout;
 
-    // 1. Update .release-please-manifest.json
+    // 1. Update .release-please-manifest.json if present
     final manifestFile = File('$rootPath/.release-please-manifest.json');
     if (manifestFile.existsSync()) {
       final jsonMap = jsonDecode(manifestFile.readAsStringSync()) as Map<String, dynamic>;
@@ -141,8 +172,15 @@ void main(List<String> args) {
     case 'sync':
       VersionSyncTool.sync(root);
       exit(0);
+    case 'set':
+      if (args.length < 2) {
+        stderr.writeln('Usage: dart run tool/version_sync_tool.dart set <X.Y.Z>');
+        exit(1);
+      }
+      VersionSyncTool.setVersion(root, args[1]);
+      exit(0);
     default:
-      stderr.writeln('Usage: dart run tool/version_sync_tool.dart <check|sync>');
+      stderr.writeln('Usage: dart run tool/version_sync_tool.dart <check|sync|set X.Y.Z>');
       exit(1);
   }
 }

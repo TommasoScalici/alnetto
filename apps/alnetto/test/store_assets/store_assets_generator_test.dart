@@ -1,3 +1,6 @@
+@Tags(['store-assets'])
+library;
+
 import 'package:alnetto/features/store_assets/domain/store_asset_dimensions.dart';
 import 'package:alnetto/features/store_assets/presentation/widgets/store_app_icon.dart';
 import 'package:alnetto/features/store_assets/presentation/widgets/store_feature_banner.dart';
