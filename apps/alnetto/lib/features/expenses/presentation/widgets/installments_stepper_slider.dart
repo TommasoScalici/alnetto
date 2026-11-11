@@ -1,6 +1,6 @@
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 enum _UnitMode { months, years }
 

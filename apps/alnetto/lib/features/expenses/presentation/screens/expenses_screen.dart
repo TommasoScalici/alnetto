@@ -7,8 +7,8 @@ import 'package:alnetto/features/expenses/presentation/widgets/expenses_list_vie
 import 'package:alnetto/features/expenses/presentation/widgets/expenses_summary_header.dart';
 import 'package:alnetto/features/profile/presentation/widgets/alnetto_top_app_bar_actions.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Screen listing recurring expenses with instant search, multi-category tags, and lifecycle filters.
 class ExpensesScreen extends ConsumerWidget {

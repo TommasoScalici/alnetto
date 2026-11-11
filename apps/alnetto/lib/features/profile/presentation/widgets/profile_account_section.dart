@@ -2,7 +2,7 @@ import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/features/profile/application/profile_state.dart';
 import 'package:alnetto/features/profile/presentation/widgets/profile_menu_section.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Menu section handling identity linking, signing out, or resetting account data.
 class ProfileAccountSection extends StatelessWidget {

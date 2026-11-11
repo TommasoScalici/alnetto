@@ -124,11 +124,13 @@ if (expense.isPaused) return 0;
 
       final violations = rule.checkFile(domainPath, '''
 import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:drift/drift.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 ''');
 
-      expect(violations, hasLength(3));
+      expect(violations, hasLength(5));
       expect(violations.every((v) => v.ruleId == 'domain_purity_guard'), isTrue);
     });
 

@@ -2,8 +2,7 @@ import 'package:alnetto/features/dashboard/presentation/widgets/monthly_income_o
 import 'package:alnetto/l10n/app_localizations.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Host wrapper for [MonthlyIncomeOverrideSheet] previews.
 class IncomeOverrideSheetPreviewHost extends StatelessWidget {
@@ -27,9 +26,7 @@ class IncomeOverrideSheetPreviewHost extends StatelessWidget {
       themeMode: themeMode,
       localizationsDelegates: const [
         AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(

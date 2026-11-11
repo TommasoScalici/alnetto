@@ -1,8 +1,8 @@
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Material 3 hero input container for the expense monetary amount with quick presets.
 class HeroAmountField extends StatelessWidget {

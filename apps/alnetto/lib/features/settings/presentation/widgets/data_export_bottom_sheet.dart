@@ -4,8 +4,8 @@ import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/features/settings/application/data_export_import_service.dart';
 import 'package:alnetto/features/settings/domain/export_format.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Modal bottom sheet allowing the user to export data as Excel (.xlsx), CSV (.csv),
 /// full JSON backup, or download blank standard templates.
@@ -110,36 +110,35 @@ class DataExportBottomSheet extends ConsumerWidget {
 
   void _showTemplateChoices(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    unawaited(
-      showModalBottomSheet<void>(
-        context: context,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: AppRadii.radiusLg),
-        ),
-        builder: (ctx) => SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ListTile(
-                  leading: const Icon(Icons.table_chart_rounded),
-                  title: Text(l10n.dataExportTemplateXlsx),
-                  onTap: () {
-                    Navigator.of(ctx).pop();
-                    unawaited(_handleExport(context, ref, ExportFormat.templateXlsx));
-                  },
-                ),
-                ListTile(
-                  leading: const Icon(Icons.description_rounded),
-                  title: Text(l10n.dataExportTemplateCsv),
-                  onTap: () {
-                    Navigator.of(ctx).pop();
-                    unawaited(_handleExport(context, ref, ExportFormat.templateCsv));
-                  },
-                ),
-              ],
-            ),
+
+    showModalBottomSheet<void>(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: AppRadii.radiusLg),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(Icons.table_chart_rounded),
+                title: Text(l10n.dataExportTemplateXlsx),
+                onTap: () {
+                  Navigator.of(ctx).pop();
+                  unawaited(_handleExport(context, ref, ExportFormat.templateXlsx));
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.description_rounded),
+                title: Text(l10n.dataExportTemplateCsv),
+                onTap: () {
+                  Navigator.of(ctx).pop();
+                  unawaited(_handleExport(context, ref, ExportFormat.templateCsv));
+                },
+              ),
+            ],
           ),
         ),
       ),

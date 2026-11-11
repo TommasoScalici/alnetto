@@ -15,8 +15,8 @@ import 'package:alnetto/features/settings/presentation/widgets/settings_data_bac
 import 'package:alnetto/features/settings/presentation/widgets/settings_notifications_card.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Screen for managing application preferences, budget, categories, backup, and account.
 class SettingsScreen extends ConsumerWidget {

@@ -1,7 +1,7 @@
 import 'package:alnetto_design_system/src/previews/preview_variant.dart';
 import 'package:alnetto_design_system/src/theme/app_theme.dart';
 import 'package:alnetto_design_system/src/tokens/app_spacing.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Isolated host environment widget for rendering AlNetto widget previews and test cases.
 ///

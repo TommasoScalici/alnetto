@@ -1,7 +1,7 @@
 import 'package:alnetto/features/store_assets/presentation/widgets/store_mockup_safe_card.dart';
 import 'package:alnetto/features/store_assets/presentation/widgets/store_mockup_screen_parts.dart';
 import 'package:alnetto/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Authentic smartphone device mockup composition rendered inside the store feature banner.
 ///

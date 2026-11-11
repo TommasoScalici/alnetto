@@ -1,7 +1,7 @@
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Screen displayed when navigating to an unrecognized route or on route error (404).
 class NotFoundScreen extends StatelessWidget {

@@ -8,8 +8,8 @@ import 'package:alnetto/features/analytics/presentation/widgets/analytics_overvi
 import 'package:alnetto/features/analytics/presentation/widgets/category_breakdown_tile.dart';
 import 'package:alnetto/features/profile/presentation/widgets/alnetto_top_app_bar_actions.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Screen displaying expense distribution analytics, category shares, and annual projections.
 class AnalyticsScreen extends ConsumerWidget {

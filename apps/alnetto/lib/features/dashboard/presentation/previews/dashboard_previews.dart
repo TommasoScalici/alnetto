@@ -2,7 +2,7 @@ import 'package:alnetto/features/dashboard/application/dashboard_state.dart';
 import 'package:alnetto/features/dashboard/presentation/previews/dashboard_preview_helpers.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // ============================================================================
 // 5 MANDATORY PREVIEWS FOR DASHBOARD SCREEN

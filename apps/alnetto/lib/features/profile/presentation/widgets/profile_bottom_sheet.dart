@@ -9,8 +9,8 @@ import 'package:alnetto/features/profile/presentation/widgets/profile_hero_card.
 import 'package:alnetto/features/profile/presentation/widgets/profile_menu_section.dart';
 import 'package:alnetto/features/settings/presentation/widgets/data_export_bottom_sheet.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Modal bottom sheet for viewing user profile, managing Cloud Sync, and app preferences.
 class ProfileBottomSheet extends ConsumerWidget {

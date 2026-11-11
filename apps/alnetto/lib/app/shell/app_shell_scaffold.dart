@@ -1,6 +1,6 @@
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Root shell scaffold hosting the persistent bottom [NavigationBar] across branches.
 class AppShellScaffold extends StatelessWidget {

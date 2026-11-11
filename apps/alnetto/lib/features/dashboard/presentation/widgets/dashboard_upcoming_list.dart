@@ -3,8 +3,8 @@ import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/l10n/app_localizations.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
-import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Material 3 upcoming expenses section displaying an empty state or a list of [AnExpenseTile]s.
 class DashboardUpcomingList extends StatelessWidget {

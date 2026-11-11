@@ -3,8 +3,8 @@ import 'package:alnetto/features/expenses/presentation/widgets/continuous_plan_b
 import 'package:alnetto/features/expenses/presentation/widgets/installments_stepper_slider.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
-import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Configures continuous vs fixed-term installment plans with date controls and commitment projections.
 class DurationPlanSection extends StatelessWidget {

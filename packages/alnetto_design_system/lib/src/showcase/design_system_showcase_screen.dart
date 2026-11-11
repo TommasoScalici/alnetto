@@ -3,7 +3,7 @@ import 'package:alnetto_design_system/src/showcase/showcase_sections.dart';
 import 'package:alnetto_design_system/src/theme/app_theme.dart';
 import 'package:alnetto_design_system/src/theme/app_theme_extensions.dart';
 import 'package:alnetto_design_system/src/tokens/app_spacing.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Interactive showcase screen for the AlNetto Material 3 Design System.
 ///

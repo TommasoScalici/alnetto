@@ -4,9 +4,9 @@ import 'dart:ui' as ui;
 import 'package:alnetto/features/store_assets/domain/store_asset_dimensions.dart';
 import 'package:alnetto/l10n/app_localizations.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Helper to render and capture Store Asset widgets into PNG files during tests.
 abstract final class StoreAssetCaptureHelper {
@@ -30,7 +30,10 @@ abstract final class StoreAssetCaptureHelper {
         debugShowCheckedModeBanner: false,
         theme: isDark ? AppTheme.dark : AppTheme.light,
         locale: locale,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           backgroundColor: Colors.transparent,

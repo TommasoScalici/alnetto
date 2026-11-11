@@ -1,7 +1,7 @@
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/day_of_month_strip.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Single-tap weekday selector (Monday to Sunday) for weekly recurrences.
 class WeekdayStrip extends StatelessWidget {

@@ -4,9 +4,9 @@ import 'package:alnetto/features/settings/application/settings_state.dart';
 import 'package:alnetto/features/settings/application/theme_mode_controller.dart';
 import 'package:alnetto_data/alnetto_data.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   group('SettingsState Unit Tests', () {

@@ -1,7 +1,7 @@
 import 'package:alnetto_design_system/src/theme/app_category_visuals.dart';
 import 'package:alnetto_design_system/src/theme/app_semantic_colors.dart';
 import 'package:alnetto_design_system/src/tokens/app_breakpoints.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Ergonomic extensions on [BuildContext] providing direct access to
 /// the AlNetto Design System tokens, active themes, and responsive metrics.

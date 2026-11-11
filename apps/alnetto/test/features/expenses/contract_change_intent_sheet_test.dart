@@ -1,7 +1,7 @@
 import 'package:alnetto/features/expenses/presentation/widgets/contract_change_intent_sheet.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/pump_alnetto.dart';
 

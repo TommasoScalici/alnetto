@@ -8,7 +8,7 @@ import 'package:alnetto_design_system/src/widgets/an_amount_text.dart';
 import 'package:alnetto_design_system/src/widgets/expense_tile_badge_section.dart';
 import 'package:alnetto_design_system/src/widgets/expense_tile_installment_section.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Material 3 recurring expense card component with atomic multi-category support.
 class AnExpenseTile extends StatelessWidget {

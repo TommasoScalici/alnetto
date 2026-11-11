@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The standard preview and visual regression variants defined in AlNetto testing guidelines.
 enum PreviewVariant {

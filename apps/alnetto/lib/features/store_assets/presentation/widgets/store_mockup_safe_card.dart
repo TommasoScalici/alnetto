@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Hero KPI card rendered inside the smartphone mockup showing the Safe to Spend budget status.
 class MockupSafeCard extends StatelessWidget {

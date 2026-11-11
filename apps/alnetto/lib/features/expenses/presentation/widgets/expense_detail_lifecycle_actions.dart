@@ -3,8 +3,8 @@ import 'package:alnetto/features/expenses/application/expense_detail_controller.
 import 'package:alnetto/features/expenses/application/expense_detail_state.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/expense_pause_sheet.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Section providing contractual suspension (pause/resume) and termination actions.
 class ExpenseDetailLifecycleActions extends ConsumerWidget {

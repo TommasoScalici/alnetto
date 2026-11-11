@@ -1,5 +1,5 @@
 import 'package:alnetto_design_system/alnetto_design_system.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The wide (4x2) Android Jetpack Glance widget card mockup.
 class HomeGlanceWideCard extends StatelessWidget {

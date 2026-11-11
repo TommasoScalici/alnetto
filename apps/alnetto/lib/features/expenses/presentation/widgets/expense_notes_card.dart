@@ -1,6 +1,6 @@
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/expense_form_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Form card providing a text input field for optional contractual notes.
 class ExpenseNotesCard extends StatelessWidget {

@@ -2,7 +2,7 @@ import 'package:alnetto/features/store_assets/domain/store_asset_dimensions.dart
 import 'package:alnetto/features/store_assets/domain/store_slide_spec.dart';
 import 'package:alnetto/features/store_assets/presentation/widgets/store_device_bezel.dart';
 import 'package:alnetto/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Full marketing frame canvas compositing a localized header and framed screen.
 class StoreScreenshotFrame extends StatelessWidget {

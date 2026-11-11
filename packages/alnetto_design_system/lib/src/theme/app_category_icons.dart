@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Resolves domain string icon keys into Material 3 or Brand [IconData] instances.
 abstract final class AppCategoryIcons {

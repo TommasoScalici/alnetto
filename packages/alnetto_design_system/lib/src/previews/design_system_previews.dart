@@ -9,7 +9,7 @@ import 'package:alnetto_design_system/src/widgets/an_google_logo.dart';
 import 'package:alnetto_design_system/src/widgets/an_safe_to_spend_gauge.dart';
 import 'package:alnetto_design_system/src/widgets/an_section_header.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // ============================================================================
 // AN_AMOUNT_TEXT PREVIEWS
