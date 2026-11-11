@@ -9,9 +9,8 @@ import 'package:alnetto/features/settings/application/reminder_sync_coordinator.
 import 'package:alnetto/features/settings/application/theme_mode_controller.dart';
 import 'package:alnetto/l10n/app_localizations.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> main() async {
@@ -58,9 +57,7 @@ class AlNettoApp extends ConsumerWidget {
       darkTheme: AppTheme.dark,
       localizationsDelegates: const [
         AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
     );

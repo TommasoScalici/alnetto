@@ -2,8 +2,8 @@ import 'package:alnetto/features/dashboard/presentation/widgets/monthly_income_o
 import 'package:alnetto/l10n/app_localizations.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   Widget buildTestableSheet({
@@ -15,7 +15,10 @@ void main() {
   }) {
     return MaterialApp(
       theme: AppTheme.light,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
       supportedLocales: AppLocalizations.supportedLocales,
       locale: const Locale('it'),
       home: Scaffold(

@@ -2,7 +2,7 @@ import 'package:alnetto/app/extensions/category_l10n_extension.dart';
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/features/analytics/application/analytics_state.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Hero summary card displaying recurring monthly total, annual projection, and top category.
 class AnalyticsOverviewCard extends StatelessWidget {

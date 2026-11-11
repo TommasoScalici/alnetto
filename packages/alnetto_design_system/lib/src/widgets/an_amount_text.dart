@@ -2,7 +2,7 @@ import 'package:alnetto_design_system/src/formatters/currency_formatter.dart';
 import 'package:alnetto_design_system/src/theme/app_theme_extensions.dart';
 import 'package:alnetto_design_system/src/tokens/app_typography.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Standardized Material 3 presentation widget for monetary amounts.
 ///

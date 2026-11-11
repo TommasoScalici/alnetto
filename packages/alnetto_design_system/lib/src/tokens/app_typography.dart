@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Extension on [TextStyle] allowing fluent application of tabular figures.
 extension TabularFiguresExtension on TextStyle {

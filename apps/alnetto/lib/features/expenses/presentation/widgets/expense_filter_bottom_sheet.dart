@@ -3,7 +3,7 @@ import 'package:alnetto/features/expenses/application/expenses_filter_state.dart
 import 'package:alnetto/features/expenses/presentation/widgets/expense_filter_category_chip.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Modal bottom sheet allowing users to filter expenses by lifecycle status,
 /// primary system categories, and secondary user tags.

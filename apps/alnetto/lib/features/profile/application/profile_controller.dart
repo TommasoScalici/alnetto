@@ -10,7 +10,7 @@ import 'package:alnetto/features/profile/infrastructure/cloud_sync_service.dart'
 import 'package:alnetto/features/profile/infrastructure/firestore_cloud_sync_service.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'profile_controller.g.dart';

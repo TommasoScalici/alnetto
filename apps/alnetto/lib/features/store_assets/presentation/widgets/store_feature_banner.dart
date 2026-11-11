@@ -1,7 +1,7 @@
 import 'package:alnetto/features/store_assets/presentation/widgets/store_feature_composition.dart';
 import 'package:alnetto/l10n/app_localizations.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 1024x500 Google Play Store promotional Feature Graphic banner ("Brand Hero").
 ///

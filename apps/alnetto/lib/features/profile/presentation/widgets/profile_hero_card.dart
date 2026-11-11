@@ -1,7 +1,7 @@
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/features/profile/application/profile_state.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Hero card showcasing the active user avatar, identity badge, and sync status banner.
 class ProfileHeroCard extends StatelessWidget {

@@ -1,7 +1,7 @@
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Material 3 modal dialog to configure or update the base monthly salary.
 class IncomeEditorDialog extends StatefulWidget {

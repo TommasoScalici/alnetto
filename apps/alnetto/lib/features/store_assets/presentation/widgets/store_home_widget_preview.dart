@@ -1,7 +1,7 @@
 import 'package:alnetto/features/store_assets/presentation/widgets/store_home_dock_parts.dart';
 import 'package:alnetto/features/store_assets/presentation/widgets/store_home_glance_cards.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Fullscreen Android Home Screen mock demonstrating the Jetpack Glance Widget.
 class StoreHomeWidgetPreview extends StatelessWidget {

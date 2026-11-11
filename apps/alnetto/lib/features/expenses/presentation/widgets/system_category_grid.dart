@@ -2,7 +2,7 @@ import 'package:alnetto/app/extensions/category_l10n_extension.dart';
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 4x2 compact grid for selecting the mandatory system pillar category,
 /// plus optional secondary tag filter chips and AI smart suggestion tags.

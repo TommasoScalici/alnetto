@@ -4,8 +4,8 @@ import 'package:alnetto/features/settings/domain/imported_expense_candidate.dart
 import 'package:alnetto/features/settings/presentation/widgets/import_candidate_tile.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Modal bottom sheet allowing the user to review, select, and confirm imported expenses.
 class ImportReviewBottomSheet extends StatefulWidget {

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Renders an authentic Material 3 flagship device bezel with virtual viewport scaling.
 class StoreDeviceBezel extends StatelessWidget {

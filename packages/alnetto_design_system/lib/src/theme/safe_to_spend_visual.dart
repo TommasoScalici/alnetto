@@ -1,6 +1,6 @@
 import 'package:alnetto_design_system/src/theme/app_semantic_colors.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Bundles the multimodal visual tokens (colors and icon) for a [SafeToSpendStatus].
 @immutable

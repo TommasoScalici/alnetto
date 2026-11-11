@@ -15,9 +15,9 @@ import 'package:alnetto/features/settings/presentation/screens/settings_screen.d
 import 'package:alnetto/main.dart';
 import 'package:alnetto_data/alnetto_data.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../helpers/pump_alnetto.dart';

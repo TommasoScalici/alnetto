@@ -1,5 +1,5 @@
 import 'package:alnetto_design_system/alnetto_design_system.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 512x512 High-Resolution App Icon canvas for Google Play Store.
 ///

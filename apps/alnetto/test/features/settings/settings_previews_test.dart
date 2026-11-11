@@ -1,7 +1,7 @@
 import 'package:alnetto/features/settings/presentation/previews/settings_previews.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   group('Settings Previews Smoke Tests', () {

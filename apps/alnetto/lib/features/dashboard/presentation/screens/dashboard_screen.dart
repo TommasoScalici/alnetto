@@ -10,8 +10,8 @@ import 'package:alnetto/features/dashboard/presentation/widgets/monthly_income_o
 import 'package:alnetto/features/profile/presentation/widgets/alnetto_top_app_bar_actions.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Main dashboard and monthly financial health overview screen.
 class DashboardScreen extends ConsumerWidget {

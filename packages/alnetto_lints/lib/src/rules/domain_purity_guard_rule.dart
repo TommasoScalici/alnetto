@@ -12,7 +12,7 @@ final class DomainPurityGuardRule extends LintRule {
       'Enforces domain purity: packages/alnetto_domain must not import flutter, drift, or infrastructure packages.';
 
   static final _forbiddenImportPattern = RegExp(
-    r"""import\s+['"]package:(flutter|drift|cloud_firestore|firebase_core|alnetto|alnetto_data|alnetto_design_system)/""",
+    r"""import\s+['"]package:(flutter|material_ui|cupertino_ui|drift|cloud_firestore|firebase_core|alnetto|alnetto_data|alnetto_design_system)/""",
   );
 
   @override

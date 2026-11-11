@@ -10,9 +10,9 @@ import 'package:alnetto/features/expenses/presentation/widgets/expense_detail_li
 import 'package:alnetto/features/expenses/presentation/widgets/expense_detail_reminder_card.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/expense_detail_variable_card.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Screen displaying complete recurrence breakdown, tags, and lifecycle actions for an expense.
 class ExpenseDetailScreen extends ConsumerWidget {

@@ -6,8 +6,8 @@ import 'package:alnetto/features/settings/presentation/widgets/category_editor_d
 import 'package:alnetto/features/settings/presentation/widgets/category_list_tiles.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Screen for managing system pillar categories and custom user tags.
 class CategoriesScreen extends ConsumerWidget {

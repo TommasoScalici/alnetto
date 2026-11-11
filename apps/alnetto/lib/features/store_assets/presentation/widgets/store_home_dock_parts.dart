@@ -1,5 +1,5 @@
 import 'package:alnetto_design_system/alnetto_design_system.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Top At A Glance header row showing date and ambient weather.
 class AtAGlanceHeader extends StatelessWidget {

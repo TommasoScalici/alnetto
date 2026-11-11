@@ -1,5 +1,5 @@
 import 'package:alnetto_design_system/alnetto_design_system.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Semantic color tint variant for feature highlight cards.
 enum WelcomeFeatureTint {

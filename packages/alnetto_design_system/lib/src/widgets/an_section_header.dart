@@ -2,7 +2,7 @@ import 'package:alnetto_design_system/src/theme/app_theme_extensions.dart';
 import 'package:alnetto_design_system/src/tokens/app_radii.dart';
 import 'package:alnetto_design_system/src/tokens/app_spacing.dart';
 import 'package:alnetto_design_system/src/tokens/app_typography.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Material 3 section header component with badge counter and action.
 ///

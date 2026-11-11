@@ -4,7 +4,7 @@ import 'package:alnetto/features/expenses/presentation/widgets/expense_form_card
 import 'package:alnetto/features/expenses/presentation/widgets/system_category_grid.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Card containing the title input field and primary/secondary category selection grid.
 class ExpenseTitleCategoryCard extends StatelessWidget {

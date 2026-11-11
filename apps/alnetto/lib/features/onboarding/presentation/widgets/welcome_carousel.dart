@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/features/onboarding/presentation/widgets/welcome_feature_card.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Interactive carousel displaying key application features and value propositions.
 class WelcomeCarousel extends StatefulWidget {

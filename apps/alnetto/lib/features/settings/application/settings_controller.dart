@@ -4,7 +4,7 @@ import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/features/settings/application/settings_state.dart';
 import 'package:alnetto/features/settings/application/theme_mode_controller.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'settings_controller.g.dart';

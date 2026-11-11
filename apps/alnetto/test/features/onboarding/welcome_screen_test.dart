@@ -4,8 +4,8 @@ import 'package:alnetto/features/onboarding/presentation/widgets/welcome_carouse
 import 'package:alnetto/features/onboarding/presentation/widgets/welcome_footer.dart';
 import 'package:alnetto/features/onboarding/presentation/widgets/welcome_header.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/pump_alnetto.dart';
 

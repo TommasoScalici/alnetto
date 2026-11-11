@@ -5,7 +5,7 @@ import 'package:alnetto_design_system/src/widgets/an_expense_tile.dart';
 import 'package:alnetto_design_system/src/widgets/an_safe_to_spend_gauge.dart';
 import 'package:alnetto_design_system/src/widgets/an_section_header.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Section showcasing AlNetto domain components (`An*` widgets).
 class ShowcaseDomainWidgetsSection extends StatelessWidget {

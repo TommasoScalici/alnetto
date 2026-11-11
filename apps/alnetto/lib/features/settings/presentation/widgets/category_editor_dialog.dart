@@ -3,7 +3,7 @@ import 'package:alnetto/features/settings/presentation/widgets/category_color_pi
 import 'package:alnetto/features/settings/presentation/widgets/category_icon_picker.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Callback signature for saving category modifications.
 typedef CategorySaveCallback = void Function({

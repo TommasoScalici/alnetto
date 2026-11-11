@@ -1,8 +1,8 @@
 import 'package:alnetto/features/expenses/application/expense_detail_state.dart';
 import 'package:alnetto/l10n/app_localizations.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
-import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Card showing next due date and validity period.
 class ExpenseDetailRecurrenceCard extends StatelessWidget {

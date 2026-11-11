@@ -1,8 +1,8 @@
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/l10n/app_localizations.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   group('AppFailureLocalizer', () {
@@ -252,7 +252,10 @@ void main() {
       await tester.pumpWidget(
         WidgetsApp(
           color: const Color(0xFF000000),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           locale: const Locale('it'),
           pageRouteBuilder: <T>(settings, builder) =>

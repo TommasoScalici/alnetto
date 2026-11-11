@@ -5,8 +5,8 @@ import 'package:alnetto/features/profile/application/profile_controller.dart';
 import 'package:alnetto/features/profile/application/profile_state.dart';
 import 'package:alnetto/features/profile/presentation/widgets/profile_bottom_sheet.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Top-right standard App Bar actions: Cloud Sync status, Theme switch, and Profile Avatar.
 class AlNettoTopAppBarActions extends ConsumerWidget {

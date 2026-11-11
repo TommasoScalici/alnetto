@@ -1,6 +1,6 @@
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter/foundation.dart' show listEquals;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Immutable state bundle representing settings preferences, base income, and categories.
 @immutable

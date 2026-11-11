@@ -4,7 +4,7 @@ import 'package:alnetto_design_system/src/tokens/app_opacity.dart';
 import 'package:alnetto_design_system/src/tokens/app_radii.dart';
 import 'package:alnetto_design_system/src/tokens/app_spacing.dart';
 import 'package:alnetto_design_system/src/tokens/app_typography.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Central theme builder for AlNetto.
 ///
@@ -42,6 +42,7 @@ abstract final class AppTheme {
       brightness: colorScheme.brightness,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: colorScheme.surface,
+      splashFactory: InkRipple.splashFactory,
       extensions: [semanticColors],
       textTheme: baseTextTheme,
 

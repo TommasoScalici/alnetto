@@ -1,5 +1,5 @@
 import 'package:alnetto_design_system/src/tokens/app_palette.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Material 3 [ColorScheme] definitions for AlNetto.
 ///

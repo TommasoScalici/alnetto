@@ -2,7 +2,7 @@ import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/app/router/app_routes.dart';
 import 'package:alnetto/features/settings/application/settings_state.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Card allowing selection between System, Light, and Dark theme modes.
 class SettingsThemeSelectorCard extends StatelessWidget {

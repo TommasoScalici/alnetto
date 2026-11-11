@@ -5,7 +5,7 @@ import 'package:alnetto/features/analytics/presentation/widgets/analytics_donut_
 import 'package:alnetto/features/analytics/presentation/widgets/analytics_donut_painter.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Interactive Material 3 Donut Chart card for category distribution.
 class AnalyticsDonutChartCard extends StatelessWidget {

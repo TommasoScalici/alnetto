@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Modal dialog presented when an import file requires Pro tier AI parsing.
 class DataImportProGateDialog extends StatelessWidget {

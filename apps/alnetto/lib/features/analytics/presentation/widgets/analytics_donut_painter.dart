@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:alnetto/features/analytics/application/analytics_state.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// CustomPainter rendering an interactive Material 3 donut ring for category shares.
 class AnalyticsDonutPainter extends CustomPainter {

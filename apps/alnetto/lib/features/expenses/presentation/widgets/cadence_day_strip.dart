@@ -3,7 +3,7 @@ import 'package:alnetto/features/expenses/presentation/widgets/day_of_month_stri
 import 'package:alnetto/features/expenses/presentation/widgets/weekday_and_yearly_strips.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Recurrence cadence mode for segmented selection.
 enum CadenceMode {

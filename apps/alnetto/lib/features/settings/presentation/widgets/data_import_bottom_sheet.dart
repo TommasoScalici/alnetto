@@ -13,8 +13,8 @@ import 'package:alnetto/features/settings/presentation/widgets/data_import_pro_b
 import 'package:alnetto/features/settings/presentation/widgets/data_import_pro_gate_dialog.dart';
 import 'package:alnetto/features/settings/presentation/widgets/import_review_bottom_sheet.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Modal bottom sheet allowing the user to select an import file or paste text.
 class DataImportBottomSheet extends ConsumerStatefulWidget {

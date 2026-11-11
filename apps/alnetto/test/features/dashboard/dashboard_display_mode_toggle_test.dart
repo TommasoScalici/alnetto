@@ -2,8 +2,8 @@ import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_displa
 import 'package:alnetto/l10n/app_localizations.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   Widget buildSubject({
@@ -13,7 +13,10 @@ void main() {
     return MaterialApp(
       theme: AppTheme.light,
       locale: const Locale('it'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: DashboardDisplayModeToggle(mode: mode, onModeChanged: onModeChanged),

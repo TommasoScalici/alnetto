@@ -8,8 +8,8 @@ import 'package:alnetto/features/profile/infrastructure/cloud_sync_service.dart'
 import 'package:alnetto/features/profile/infrastructure/network_connectivity_service.dart';
 import 'package:alnetto_data/alnetto_data.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 void main() {
