@@ -5,25 +5,31 @@ import 'package:alnetto/features/expenses/infrastructure/title_sanitizer.dart';
 import 'package:alnetto/features/settings/domain/import_parse_result.dart';
 import 'package:alnetto/features/settings/domain/imported_expense_candidate.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
-import 'package:google_generative_ai/google_generative_ai.dart';
+import 'package:firebase_ai/firebase_ai.dart';
+import 'package:firebase_core/firebase_core.dart';
 
-/// Cloud AI tabular import converter powered by Google Gemini 3.5 Flash-Lite.
+/// Cloud AI tabular import converter powered by Firebase AI Logic.
 ///
 /// Designed exclusively for PRO users, it converts arbitrary, unstandardized
 /// spreadsheets, bank exports, or competitor app data into canonical [ImportedExpenseCandidate]s.
 final class GeminiTabularImportConverter {
   /// Creates a [GeminiTabularImportConverter].
   GeminiTabularImportConverter({
-    String? apiKey,
     this.model,
+    this.textGenerator,
+    this.firebaseAi,
     this.categorizer,
     this.clock = const SystemClock(),
-  }) : _apiKey = apiKey ?? GeminiSmartCategorizerConfig.apiKey;
-
-  final String _apiKey;
+  });
 
   /// Optional injected generative model (for testing or custom environments).
   final GenerativeModel? model;
+
+  /// Optional custom text generator (for testing without network).
+  final Future<String?> Function(String prompt)? textGenerator;
+
+  /// Optional [FirebaseAI] client instance.
+  final FirebaseAI? firebaseAi;
 
   /// Optional categorizer for post-processing icon enrichment.
   final SmartCategorizer? categorizer;
@@ -53,6 +59,12 @@ Rules:
 
   GenerativeModel _resolveModel() {
     if (model != null) return model!;
+
+    final activeAi =
+        firebaseAi ??
+        (GeminiSmartCategorizerConfig.isAgentPlatform
+            ? FirebaseAI.agentPlatform(location: GeminiSmartCategorizerConfig.agentPlatformLocation)
+            : FirebaseAI.googleAI());
 
     final schema = Schema.array(
       description: 'Normalized recurring expenses extracted from spreadsheet',
@@ -85,19 +97,19 @@ Rules:
           'suggestedTag': Schema.string(description: 'Sub-category or brand name tag'),
           'notes': Schema.string(description: 'Additional notes, if any'),
         },
-        requiredProperties: [
-          'title',
-          'amountMinorUnits',
-          'currencyCode',
-          'recurrenceKind',
-          'primaryCategoryId',
+        optionalProperties: [
+          'dayOfMonth',
+          'weekday',
+          'intervalMonths',
+          'month',
+          'suggestedTag',
+          'notes',
         ],
       ),
     );
 
-    return GenerativeModel(
+    return activeAi.generativeModel(
       model: GeminiSmartCategorizerConfig.modelName,
-      apiKey: _apiKey,
       generationConfig: GenerationConfig(
         responseMimeType: 'application/json',
         responseSchema: schema,
@@ -122,8 +134,8 @@ Rules:
       );
     }
 
-    if (_apiKey.isEmpty && model == null) {
-      return const ImportParseFailure(errorMessage: 'Gemini AI API key is not configured.');
+    if (textGenerator == null && model == null && firebaseAi == null && Firebase.apps.isEmpty) {
+      return const ImportParseFailure(errorMessage: 'Firebase AI is not initialized.');
     }
 
     // Sanitize privacy and build compact text representation
@@ -135,16 +147,21 @@ Rules:
     }
 
     try {
-      final modelInstance = _resolveModel();
       final prompt =
           'Extract and normalize all recurring expenses from the following spreadsheet data:\n\n'
           '$buffer';
 
-      final response = await modelInstance
-          .generateContent([Content.text(prompt)])
-          .timeout(const Duration(seconds: 10));
+      final String? text;
+      if (textGenerator != null) {
+        text = await textGenerator!(prompt);
+      } else {
+        final modelInstance = _resolveModel();
+        final response = await modelInstance
+            .generateContent([Content.text(prompt)])
+            .timeout(const Duration(seconds: 10));
+        text = response.text;
+      }
 
-      final text = response.text;
       if (text == null || text.trim().isEmpty) {
         return const ImportParseFailure(errorMessage: 'Empty AI response received.');
       }

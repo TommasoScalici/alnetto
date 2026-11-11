@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/features/engagement/domain/review_milestone.dart';
 import 'package:alnetto/features/engagement/infrastructure/in_app_review_service.dart';
-import 'package:alnetto/features/expenses/infrastructure/gemini_smart_categorizer_config.dart';
 import 'package:alnetto/features/settings/application/data_backup_service.dart';
 import 'package:alnetto/features/settings/domain/export_format.dart';
 import 'package:alnetto/features/settings/domain/import_parse_result.dart';
@@ -58,9 +57,7 @@ class DataExportImportService {
     DeterministicTabularImportParser? deterministicParser,
     GeminiTabularImportConverter? geminiConverter,
   }) : deterministicParser = deterministicParser ?? DeterministicTabularImportParser(clock: clock),
-       geminiConverter =
-           geminiConverter ??
-           GeminiTabularImportConverter(apiKey: GeminiSmartCategorizerConfig.apiKey, clock: clock);
+       geminiConverter = geminiConverter ?? GeminiTabularImportConverter(clock: clock);
 
   /// SQLite data store.
   final AlNettoDataStore store;
