@@ -3,22 +3,26 @@ import 'dart:convert';
 import 'package:alnetto/features/expenses/infrastructure/gemini_smart_categorizer_config.dart';
 import 'package:alnetto/features/expenses/infrastructure/title_sanitizer.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
-import 'package:google_generative_ai/google_generative_ai.dart';
+import 'package:firebase_ai/firebase_ai.dart';
+import 'package:firebase_core/firebase_core.dart';
 
-/// Cloud AI implementation of [SmartCategorizer] powered by Google Gemini Flash.
+/// Cloud AI implementation of [SmartCategorizer] powered by Firebase AI Logic.
 ///
 /// Returns structured JSON predictions for expense categories and tags.
 /// Designed for PRO users, with comprehensive privacy sanitization, strict
 /// schema validation, request timeout guards, and silent fallback.
 final class GeminiSmartCategorizer implements SmartCategorizer {
   /// Creates a [GeminiSmartCategorizer].
-  GeminiSmartCategorizer({String? apiKey, this.model})
-    : _apiKey = apiKey ?? GeminiSmartCategorizerConfig.apiKey;
-
-  final String _apiKey;
+  GeminiSmartCategorizer({this.model, this.textGenerator, this.firebaseAi});
 
   /// Optional underlying generative model (injected in tests or custom setups).
   final GenerativeModel? model;
+
+  /// Optional custom text generator (for testing without network).
+  final Future<String?> Function(String prompt)? textGenerator;
+
+  /// Optional [FirebaseAI] client instance.
+  final FirebaseAI? firebaseAi;
 
   /// System instructions governing categorization constraints and valid category IDs.
   static const _systemInstruction = '''
@@ -39,6 +43,12 @@ If the title is completely incomprehensible, random, or not a recurring expense,
 
   GenerativeModel _resolveModel() {
     if (model != null) return model!;
+
+    final activeAi =
+        firebaseAi ??
+        (GeminiSmartCategorizerConfig.isAgentPlatform
+            ? FirebaseAI.agentPlatform(location: GeminiSmartCategorizerConfig.agentPlatformLocation)
+            : FirebaseAI.googleAI());
 
     final schema = Schema.array(
       description: 'List of predicted expense categories and tags',
@@ -68,19 +78,11 @@ If the title is completely incomprehensible, random, or not a recurring expense,
           ),
           'confidence': Schema.number(description: 'Confidence score between 0.0 and 1.0'),
         },
-        requiredProperties: [
-          'primaryCategoryId',
-          'suggestedTag',
-          'iconKey',
-          'colorKey',
-          'confidence',
-        ],
       ),
     );
 
-    return GenerativeModel(
+    return activeAi.generativeModel(
       model: GeminiSmartCategorizerConfig.modelName,
-      apiKey: _apiKey,
       generationConfig: GenerationConfig(
         responseMimeType: 'application/json',
         responseSchema: schema,
@@ -97,21 +99,30 @@ If the title is completely incomprehensible, random, or not a recurring expense,
     int limit = 3,
   }) async {
     final sanitized = TitleSanitizer.sanitize(title);
-    if (sanitized.length < 2 || _apiKey.isEmpty) {
+    if (sanitized.length < 2) {
+      return const [];
+    }
+
+    if (textGenerator == null && model == null && firebaseAi == null && Firebase.apps.isEmpty) {
       return const [];
     }
 
     try {
-      final model = _resolveModel();
       final prompt =
           'Categorize the following recurring expense title: "$sanitized"'
           '${languageCode != null ? ' (Target language: $languageCode)' : ''}';
 
-      final response = await model
-          .generateContent([Content.text(prompt)])
-          .timeout(GeminiSmartCategorizerConfig.requestTimeout);
+      final String? text;
+      if (textGenerator != null) {
+        text = await textGenerator!(prompt);
+      } else {
+        final modelInstance = _resolveModel();
+        final response = await modelInstance
+            .generateContent([Content.text(prompt)])
+            .timeout(GeminiSmartCategorizerConfig.requestTimeout);
+        text = response.text;
+      }
 
-      final text = response.text;
       if (text == null || text.trim().isEmpty) {
         return const [];
       }
