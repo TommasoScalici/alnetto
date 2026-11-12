@@ -260,8 +260,11 @@ final class DeterministicTabularImportParser {
       centsPart = int.tryParse(padded) ?? 0;
     }
 
+    const maxInt64 = 0x7FFFFFFFFFFFFFFF;
+    if (intUnits > (maxInt64 - centsPart) ~/ 100) return null;
+
     final totalMinorUnits = intUnits * 100 + centsPart;
-    if (totalMinorUnits <= 0) return null;
+    if (totalMinorUnits <= 0 || totalMinorUnits > Money.maxAllowedMinorUnits) return null;
 
     return Money.fromCents(isNegative ? -totalMinorUnits : totalMinorUnits);
   }

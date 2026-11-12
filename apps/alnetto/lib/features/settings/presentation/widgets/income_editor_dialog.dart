@@ -1,6 +1,7 @@
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Material 3 modal dialog to configure or update the base monthly salary.
@@ -81,6 +82,13 @@ class _IncomeEditorDialogState extends State<IncomeEditorDialog> {
       return;
     }
 
+    if (money.minorUnits > Money.maxAllowedMinorUnits) {
+      setState(() {
+        _errorText = context.l10n.expenseFormAmountTooHigh;
+      });
+      return;
+    }
+
     widget.onSave(money);
     Navigator.of(context).pop();
   }
@@ -109,6 +117,18 @@ class _IncomeEditorDialogState extends State<IncomeEditorDialog> {
               controller: _controller,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               autofocus: true,
+              maxLength: 10,
+              maxLengthEnforcement: MaxLengthEnforcement.enforced,
+              buildCounter: (
+                BuildContext context, {
+                required int currentLength,
+                required bool isFocused,
+                required int? maxLength,
+              }) => null,
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'[\d,\.]')),
+              ],
+              style: theme.textTheme.headlineSmall?.tabular.copyWith(fontWeight: FontWeight.w700),
               decoration: InputDecoration(
                 labelText: l10n.settingsIncomeEditorAmountLabel,
                 hintText: CurrencyFormatter.format(
@@ -119,6 +139,11 @@ class _IncomeEditorDialogState extends State<IncomeEditorDialog> {
                 errorText: _errorText,
                 border: const OutlineInputBorder(borderRadius: AppRadii.brSm),
               ),
+              onChanged: (_) {
+                if (_errorText != null) {
+                  setState(() => _errorText = null);
+                }
+              },
               onSubmitted: (_) => _submit(),
             ),
           ],

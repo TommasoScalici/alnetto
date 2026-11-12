@@ -2,7 +2,10 @@ import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/features/dashboard/presentation/widgets/monthly_income_override_parts.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+
+enum _AmountValidationStatus { empty, valid, invalid, tooHigh }
 
 /// Modal bottom sheet for configuring a one-time monthly income override.
 class MonthlyIncomeOverrideSheet extends StatefulWidget {
@@ -64,6 +67,7 @@ class _MonthlyIncomeOverrideSheetState extends State<MonthlyIncomeOverrideSheet>
   late final TextEditingController _amountController;
   late final TextEditingController _notesController;
   bool _isValid = false;
+  _AmountValidationStatus _amountStatus = _AmountValidationStatus.empty;
 
   @override
   void initState() {
@@ -88,16 +92,49 @@ class _MonthlyIncomeOverrideSheetState extends State<MonthlyIncomeOverrideSheet>
   Currency get _activeCurrency => widget.baseIncome?.currency ?? Currency.eur;
 
   void _validate() {
-    final parsed = CurrencyFormatter.tryParse(_amountController.text, currency: _activeCurrency);
-    final valid = parsed != null && !parsed.isNegative;
-    if (valid != _isValid) {
-      setState(() => _isValid = valid);
+    final rawText = _amountController.text.trim();
+    if (rawText.isEmpty) {
+      if (_isValid || _amountStatus != _AmountValidationStatus.empty) {
+        setState(() {
+          _isValid = false;
+          _amountStatus = _AmountValidationStatus.empty;
+        });
+      }
+      return;
+    }
+
+    final parsed = CurrencyFormatter.tryParse(rawText, currency: _activeCurrency);
+    if (parsed == null || parsed.isNegative) {
+      if (_isValid || _amountStatus != _AmountValidationStatus.invalid) {
+        setState(() {
+          _isValid = false;
+          _amountStatus = _AmountValidationStatus.invalid;
+        });
+      }
+      return;
+    }
+
+    if (parsed.minorUnits > Money.maxAllowedMinorUnits) {
+      if (_isValid || _amountStatus != _AmountValidationStatus.tooHigh) {
+        setState(() {
+          _isValid = false;
+          _amountStatus = _AmountValidationStatus.tooHigh;
+        });
+      }
+      return;
+    }
+
+    if (!_isValid || _amountStatus != _AmountValidationStatus.valid) {
+      setState(() {
+        _isValid = true;
+        _amountStatus = _AmountValidationStatus.valid;
+      });
     }
   }
 
   void _submit() {
     final parsed = CurrencyFormatter.tryParse(_amountController.text, currency: _activeCurrency);
-    if (parsed == null || parsed.isNegative) return;
+    if (parsed == null || parsed.isNegative || parsed.minorUnits > Money.maxAllowedMinorUnits) return;
 
     final notes = _notesController.text.trim();
     widget.onSave(parsed, notes.isNotEmpty ? notes : null);
@@ -112,6 +149,12 @@ class _MonthlyIncomeOverrideSheetState extends State<MonthlyIncomeOverrideSheet>
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).languageCode;
     final monthName = formatYearMonthLabel(widget.yearMonth, locale);
+
+    final amountErrorText = switch (_amountStatus) {
+      _AmountValidationStatus.tooHigh => l10n.expenseFormAmountTooHigh,
+      _AmountValidationStatus.invalid => l10n.expenseFormAmountInvalid,
+      _AmountValidationStatus.empty || _AmountValidationStatus.valid => null,
+    };
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(
@@ -139,11 +182,23 @@ class _MonthlyIncomeOverrideSheetState extends State<MonthlyIncomeOverrideSheet>
           TextField(
             controller: _amountController,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            maxLength: 10,
+            maxLengthEnforcement: MaxLengthEnforcement.enforced,
+            buildCounter: (
+              BuildContext context, {
+              required int currentLength,
+              required bool isFocused,
+              required int? maxLength,
+            }) => null,
+            inputFormatters: [
+              FilteringTextInputFormatter.allow(RegExp(r'[\d,\.]')),
+            ],
             style: textTheme.headlineSmall?.tabular.copyWith(fontWeight: FontWeight.w700),
             decoration: InputDecoration(
               labelText: l10n.incomeOverrideAmountLabel,
               hintText: l10n.incomeOverrideAmountHint,
               prefixIcon: const Icon(Icons.account_balance_wallet_outlined),
+              errorText: amountErrorText,
               border: const OutlineInputBorder(borderRadius: BorderRadius.all(AppRadii.radiusMd)),
             ),
           ),

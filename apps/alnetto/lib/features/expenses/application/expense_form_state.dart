@@ -155,7 +155,7 @@ final class ExpenseFormState {
   Money? get yearlyEstimatedCost => monthlyEquivalent != null ? monthlyEquivalent! * 12 : null;
 
   /// Maximum permitted single recurring expense amount in minor units (999,999.99 EUR = 99,999,999 cents).
-  static const int maxExpenseMinorUnits = 99999999;
+  static const int maxExpenseMinorUnits = Money.maxAllowedMinorUnits;
 
   /// Parsed monetary amount from [amountText].
   Money? get parsedAmount => CurrencyFormatter.tryParse(amountText, currency: currency);

@@ -1,6 +1,7 @@
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -78,7 +79,7 @@ class _QuickUpdateBillSheetState extends State<QuickUpdateBillSheet> {
     if (!_formKey.currentState!.validate()) return;
     final currency = widget.expense.amount.currency;
     final parsed = CurrencyFormatter.tryParse(_amountController.text, currency: currency);
-    if (parsed == null || !parsed.isPositive) return;
+    if (parsed == null || !parsed.isPositive || parsed.minorUnits > Money.maxAllowedMinorUnits) return;
 
     setState(() => _isSaving = true);
     await widget.onSave(amount: parsed, date: _selectedDate);
@@ -132,6 +133,18 @@ class _QuickUpdateBillSheetState extends State<QuickUpdateBillSheet> {
               key: const Key('quick_update_bill_amount_field'),
               controller: _amountController,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              maxLength: 10,
+              maxLengthEnforcement: MaxLengthEnforcement.enforced,
+              buildCounter: (
+                BuildContext context, {
+                required int currentLength,
+                required bool isFocused,
+                required int? maxLength,
+              }) => null,
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'[\d,\.]')),
+              ],
+              style: theme.textTheme.headlineSmall?.tabular.copyWith(fontWeight: FontWeight.w700),
               decoration: InputDecoration(
                 labelText: l10n.quickUpdateBillAmountLabel,
                 prefixText: '${currency.symbol} ',
@@ -141,6 +154,9 @@ class _QuickUpdateBillSheetState extends State<QuickUpdateBillSheet> {
                 final parsed = CurrencyFormatter.tryParse(val ?? '', currency: currency);
                 if (parsed == null || !parsed.isPositive) {
                   return l10n.expenseFormAmountInvalid;
+                }
+                if (parsed.minorUnits > Money.maxAllowedMinorUnits) {
+                  return l10n.expenseFormAmountTooHigh;
                 }
                 return null;
               },

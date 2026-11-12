@@ -15,6 +15,8 @@ void main() {
       const dollarZero = Money.zero(Currency.usd);
       expect(dollarZero.minorUnits, 0);
       expect(dollarZero.currency, Currency.usd);
+
+      expect(Money.maxAllowedMinorUnits, 99999999);
     });
 
     test('sign getters behave correctly', () {

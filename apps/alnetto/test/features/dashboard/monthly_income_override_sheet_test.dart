@@ -140,5 +140,29 @@ void main() {
 
       expect(resetCalled, isTrue);
     });
+
+    testWidgets('disables save button and displays error when amount exceeds maximum bound', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        buildTestableSheet(
+          yearMonth: YearMonth(2026, 11),
+          baseIncome: const Money.fromCents(200000),
+          onSave: (_, _) {},
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final textFields = find.byType(TextField);
+      await tester.enterText(textFields.first, '1000000'); // 1,000,000.00 EUR > 999,999.99 EUR
+      await tester.pumpAndSettle();
+
+      expect(find.text("L'importo massimo consentito è 999.999,99 €"), findsOneWidget);
+
+      final saveButton = tester.widget<FilledButton>(
+        find.widgetWithText(FilledButton, 'Salva per questo mese'),
+      );
+      expect(saveButton.onPressed, isNull);
+    });
   });
 }

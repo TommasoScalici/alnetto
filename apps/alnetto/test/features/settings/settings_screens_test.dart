@@ -71,6 +71,22 @@ void main() {
       expect(current, equals(const Money.fromCents(150000)));
     });
 
+    testWidgets('IncomeEditorDialog rejects amount exceeding maximum upper bound', (tester) async {
+      await tester.pumpAlNetto(store: store, clock: fakeClock, child: const SettingsScreen());
+
+      await tester.tap(find.text('Imposta stipendio'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(IncomeEditorDialog), findsOneWidget);
+      await tester.enterText(find.byType(TextField), '1000000');
+      await tester.tap(find.text('Salva'));
+      await tester.pumpAndSettle();
+
+      expect(find.text("L'importo massimo consentito è 999.999,99 €"), findsOneWidget);
+      final current = await store.incomes.getBaseIncome();
+      expect(current, isNull);
+    });
+
     testWidgets('opens DataExportBottomSheet from data backup card', (tester) async {
       await tester.pumpAlNetto(store: store, clock: fakeClock, child: const SettingsScreen());
 

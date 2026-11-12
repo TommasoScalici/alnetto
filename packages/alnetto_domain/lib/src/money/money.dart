@@ -18,6 +18,10 @@ final class Money implements Comparable<Money> {
   /// (defaults to [Currency.eur]).
   const new zero([Currency currency = Currency.eur]) : this.fromCents(0, currency);
 
+  /// The maximum allowable minor units for user-entered monetary amounts
+  /// across the application (999,999.99 EUR = 99,999,999 cents).
+  static const int maxAllowedMinorUnits = 99999999;
+
   /// The monetary amount in integer minor units (e.g. 1050 cents = 10.50 EUR).
   final int minorUnits;
 
