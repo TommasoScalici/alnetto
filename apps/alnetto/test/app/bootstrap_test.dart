@@ -81,5 +81,24 @@ void main() {
       expect(categories.length, equals(1));
       expect(categories.first.name, equals('Category One'));
     });
+
+    test('reconciles older system category names and icons while preserving isHidden', () async {
+      final oldCare = Category(
+        id: SystemCategories.care.id,
+        name: 'Salute & Cura',
+        iconKey: 'favorite',
+        colorKey: 'teal',
+        isHidden: true,
+      );
+      final repository = FakeCategoryRepository(initialCategories: [oldCare]);
+
+      await ensureDefaultCategoriesSeeded(repository);
+
+      final categories = await repository.getCategories();
+      final care = categories.firstWhere((c) => c.id == SystemCategories.care.id);
+      expect(care.name, equals('Rette'));
+      expect(care.iconKey, equals('school'));
+      expect(care.isHidden, isTrue);
+    });
   });
 }

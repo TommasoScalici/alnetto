@@ -312,9 +312,9 @@
   "@categoryEditorSaveAction": {
     "description": "Button label to save category"
   },
-  "categoryNameCare": "Health & Care",
+  "categoryNameCare": "Tuition & Care",
   "@categoryNameCare": {
-    "description": "Display name for the canonical Care and Health system category"
+    "description": "Display name for the canonical Tuition & Care system category"
   },
   "categoryNameInstallments": "Installments",
   "@categoryNameInstallments": {
@@ -336,9 +336,9 @@
   "@categoryNameSubscriptions": {
     "description": "Display name for the canonical Subscriptions system category"
   },
-  "categoryNameTaxes": "Taxes & Duties",
+  "categoryNameTaxes": "Taxes",
   "@categoryNameTaxes": {
-    "description": "Display name for the canonical Taxes and Duties system category"
+    "description": "Display name for the canonical Taxes system category"
   },
   "categoryNameUtilities": "Utilities",
   "@categoryNameUtilities": {

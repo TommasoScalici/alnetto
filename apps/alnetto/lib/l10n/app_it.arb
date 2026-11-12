@@ -312,9 +312,9 @@
   "@categoryEditorSaveAction": {
     "description": "Pulsante per salvare la categoria creata o modificata"
   },
-  "categoryNameCare": "Salute & Cura",
+  "categoryNameCare": "Rette",
   "@categoryNameCare": {
-    "description": "Nome visualizzato per la categoria di sistema Salute e Cura"
+    "description": "Nome visualizzato per la categoria di sistema Rette"
   },
   "categoryNameInstallments": "Rateizzazioni",
   "@categoryNameInstallments": {
@@ -336,9 +336,9 @@
   "@categoryNameSubscriptions": {
     "description": "Nome visualizzato per la categoria di sistema Abbonamenti"
   },
-  "categoryNameTaxes": "Tasse & Tributi",
+  "categoryNameTaxes": "Tributi",
   "@categoryNameTaxes": {
-    "description": "Nome visualizzato per la categoria di sistema Tasse e Tributi"
+    "description": "Nome visualizzato per la categoria di sistema Tributi"
   },
   "categoryNameUtilities": "Utenze",
   "@categoryNameUtilities": {

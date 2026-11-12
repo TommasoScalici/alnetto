@@ -110,7 +110,7 @@ abstract final class AppCategoryColors {
         foreground: semantic.categoryBlue,
         container: semantic.categoryBlueContainer,
       ),
-      'rose' || 'red' => CategoryColorPair(
+      'rose' || 'red' || 'pink' => CategoryColorPair(
         foreground: semantic.categoryRose,
         container: semantic.categoryRoseContainer,
       ),

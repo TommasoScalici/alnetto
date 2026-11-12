@@ -167,7 +167,12 @@ class DataBackupService {
 
     // 3. Persist imported entities
     for (final cat in parsedCategories) {
-      await store.categories.saveCategory(cat);
+      if (SystemCategories.isSystem(cat.id)) {
+        final canonical = SystemCategories.getById(cat.id)!;
+        await store.categories.saveCategory(canonical.copyWith(isHidden: cat.isHidden));
+      } else {
+        await store.categories.saveCategory(cat);
+      }
     }
 
     if (parsedProfile != null) {

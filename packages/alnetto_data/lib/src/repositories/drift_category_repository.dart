@@ -71,15 +71,18 @@ final class DriftCategoryRepository implements CategoryRepository {
             _db.categories,
           )..where((tbl) => tbl.id.equals(category.id.value))).getSingleOrNull();
 
-          if (existing != null) {
-            if (SystemCategories.isSystem(category.id) &&
-                (existing.name != category.name ||
-                    existing.iconKey != category.iconKey ||
-                    existing.colorKey != category.colorKey)) {
+          if (SystemCategories.isSystem(category.id)) {
+            final canonical = SystemCategories.getById(category.id)!;
+            if (category.name != canonical.name ||
+                category.iconKey != canonical.iconKey ||
+                category.colorKey != canonical.colorKey) {
               throw AppFailureException(
                 SystemCategoryImmutableFailure(categoryId: category.id.value),
               );
             }
+          }
+
+          if (existing != null) {
             final companion = CategoryMapper.toUpdateCompanion(
               category,
               now: now,

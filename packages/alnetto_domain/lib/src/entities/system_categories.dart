@@ -106,4 +106,13 @@ abstract final class SystemCategories {
 
   /// Returns `true` if raw [idValue] belongs to one of the 8 canonical system pillar categories.
   static bool isSystemId(String idValue) => stringIds.contains(idValue);
+
+  /// Resolves the canonical [Category] for a given system category [id],
+  /// or returns `null` if [id] is not a system category.
+  static Category? getById(CategoryId id) {
+    for (final c in all) {
+      if (c.id == id) return c;
+    }
+    return null;
+  }
 }

@@ -15,8 +15,8 @@ void main() {
       expect(SystemCategories.leases.localizedName(l10nIt), equals('Canoni'));
       expect(SystemCategories.loans.localizedName(l10nIt), equals('Finanziamenti'));
       expect(SystemCategories.installments.localizedName(l10nIt), equals('Rateizzazioni'));
-      expect(SystemCategories.care.localizedName(l10nIt), equals('Salute & Cura'));
-      expect(SystemCategories.taxes.localizedName(l10nIt), equals('Tasse & Tributi'));
+      expect(SystemCategories.care.localizedName(l10nIt), equals('Rette'));
+      expect(SystemCategories.taxes.localizedName(l10nIt), equals('Tributi'));
       expect(SystemCategories.utilities.localizedName(l10nIt), equals('Utenze'));
     });
 
@@ -26,8 +26,8 @@ void main() {
       expect(SystemCategories.leases.localizedName(l10nEn), equals('Leases'));
       expect(SystemCategories.loans.localizedName(l10nEn), equals('Loans'));
       expect(SystemCategories.installments.localizedName(l10nEn), equals('Installments'));
-      expect(SystemCategories.care.localizedName(l10nEn), equals('Health & Care'));
-      expect(SystemCategories.taxes.localizedName(l10nEn), equals('Taxes & Duties'));
+      expect(SystemCategories.care.localizedName(l10nEn), equals('Tuition & Care'));
+      expect(SystemCategories.taxes.localizedName(l10nEn), equals('Taxes'));
       expect(SystemCategories.utilities.localizedName(l10nEn), equals('Utilities'));
     });
 

@@ -64,5 +64,16 @@ void main() {
       expect(customCategory.isSystem, isFalse);
       expect(SystemCategories.subscriptions.isSystem, isTrue);
     });
+
+    test('getById resolves canonical category or returns null', () {
+      for (final pillar in SystemCategories.all) {
+        final resolved = SystemCategories.getById(pillar.id);
+        expect(resolved, isNotNull);
+        expect(resolved!.id, equals(pillar.id));
+        expect(resolved.name, equals(pillar.name));
+      }
+
+      expect(SystemCategories.getById(const CategoryId.fromTrusted('non-system')), isNull);
+    });
   });
 }
