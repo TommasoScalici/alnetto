@@ -137,7 +137,6 @@ class _IncomeEditorDialogState extends State<IncomeEditorDialog> {
                 ),
                 prefixText: '${_currency.symbol} ',
                 errorText: _errorText,
-                border: const OutlineInputBorder(borderRadius: AppRadii.brSm),
               ),
               onChanged: (_) {
                 if (_errorText != null) {

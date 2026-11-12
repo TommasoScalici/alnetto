@@ -25,7 +25,8 @@ class ExpenseNotesCard extends StatelessWidget {
         decoration: InputDecoration(
           labelText: l10n.expenseFormNotesLabel,
           hintText: l10n.expenseFormNotesHint,
-          border: const OutlineInputBorder(),
+          hintMaxLines: 2,
+          alignLabelWithHint: true,
         ),
         onChanged: onChanged,
       ),

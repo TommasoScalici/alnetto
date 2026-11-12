@@ -197,9 +197,12 @@ class _MonthlyIncomeOverrideSheetState extends State<MonthlyIncomeOverrideSheet>
             decoration: InputDecoration(
               labelText: l10n.incomeOverrideAmountLabel,
               hintText: l10n.incomeOverrideAmountHint,
+              hintStyle: textTheme.headlineSmall?.tabular.copyWith(
+                fontWeight: FontWeight.w700,
+                color: colorScheme.outline,
+              ),
               prefixIcon: const Icon(Icons.account_balance_wallet_outlined),
               errorText: amountErrorText,
-              border: const OutlineInputBorder(borderRadius: BorderRadius.all(AppRadii.radiusMd)),
             ),
           ),
           const SizedBox(height: AppSpacing.md),
@@ -210,7 +213,6 @@ class _MonthlyIncomeOverrideSheetState extends State<MonthlyIncomeOverrideSheet>
               labelText: l10n.incomeOverrideNotesLabel,
               hintText: l10n.incomeOverrideNotesHint,
               prefixIcon: const Icon(Icons.note_alt_outlined),
-              border: const OutlineInputBorder(borderRadius: BorderRadius.all(AppRadii.radiusMd)),
             ),
           ),
           const SizedBox(height: AppSpacing.lg),

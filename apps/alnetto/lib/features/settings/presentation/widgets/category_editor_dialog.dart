@@ -94,7 +94,6 @@ class _CategoryEditorDialogState extends State<CategoryEditorDialog> {
                   textCapitalization: TextCapitalization.sentences,
                   decoration: InputDecoration(
                     labelText: l10n.categoryEditorNameLabel,
-                    border: const OutlineInputBorder(borderRadius: AppRadii.brMd),
                   ),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {

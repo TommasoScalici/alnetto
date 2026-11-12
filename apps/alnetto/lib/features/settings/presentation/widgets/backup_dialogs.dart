@@ -162,8 +162,8 @@ class _ImportBackupDialogState extends State<ImportBackupDialog> {
                 autofocus: true,
                 decoration: InputDecoration(
                   hintText: l10n.settingsImportDialogPlaceholder,
+                  hintMaxLines: 6,
                   errorText: _errorText,
-                  border: const OutlineInputBorder(borderRadius: AppRadii.brMd),
                 ),
               ),
             ],

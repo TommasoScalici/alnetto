@@ -148,7 +148,6 @@ class _QuickUpdateBillSheetState extends State<QuickUpdateBillSheet> {
               decoration: InputDecoration(
                 labelText: l10n.quickUpdateBillAmountLabel,
                 prefixText: '${currency.symbol} ',
-                border: const OutlineInputBorder(),
               ),
               validator: (val) {
                 final parsed = CurrencyFormatter.tryParse(val ?? '', currency: currency);

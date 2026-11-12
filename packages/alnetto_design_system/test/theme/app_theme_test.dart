@@ -64,6 +64,22 @@ void main() {
           theme.inputDecorationTheme.fillColor,
           equals(AppColorSchemes.light.surfaceContainerHighest),
         );
+        expect(
+          theme.inputDecorationTheme.contentPadding,
+          equals(const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.lg)),
+        );
+        expect(
+          theme.inputDecorationTheme.labelStyle?.color,
+          equals(AppColorSchemes.light.onSurfaceVariant),
+        );
+        expect(
+          theme.inputDecorationTheme.floatingLabelStyle?.color,
+          equals(AppColorSchemes.light.primary),
+        );
+        expect(
+          theme.inputDecorationTheme.hintStyle?.color,
+          equals(AppColorSchemes.light.onSurfaceVariant),
+        );
       });
     });
 
