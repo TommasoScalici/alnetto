@@ -5,8 +5,6 @@ import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum _AmountValidationStatus { empty, valid, invalid, tooHigh }
-
 /// Modal bottom sheet for configuring a one-time monthly income override.
 class MonthlyIncomeOverrideSheet extends StatefulWidget {
   /// Creates a [MonthlyIncomeOverrideSheet].
@@ -67,7 +65,7 @@ class _MonthlyIncomeOverrideSheetState extends State<MonthlyIncomeOverrideSheet>
   late final TextEditingController _amountController;
   late final TextEditingController _notesController;
   bool _isValid = false;
-  _AmountValidationStatus _amountStatus = _AmountValidationStatus.empty;
+  AmountValidationStatus _amountStatus = AmountValidationStatus.empty;
 
   @override
   void initState() {
@@ -80,10 +78,13 @@ class _MonthlyIncomeOverrideSheetState extends State<MonthlyIncomeOverrideSheet>
     _notesController = TextEditingController(text: widget.currentOverride?.notes ?? '');
     _validate();
     _amountController.addListener(_validate);
+    _notesController.addListener(_validate);
   }
 
   @override
   void dispose() {
+    _amountController.removeListener(_validate);
+    _notesController.removeListener(_validate);
     _amountController.dispose();
     _notesController.dispose();
     super.dispose();
@@ -94,10 +95,10 @@ class _MonthlyIncomeOverrideSheetState extends State<MonthlyIncomeOverrideSheet>
   void _validate() {
     final rawText = _amountController.text.trim();
     if (rawText.isEmpty) {
-      if (_isValid || _amountStatus != _AmountValidationStatus.empty) {
+      if (_isValid || _amountStatus != AmountValidationStatus.empty) {
         setState(() {
           _isValid = false;
-          _amountStatus = _AmountValidationStatus.empty;
+          _amountStatus = AmountValidationStatus.empty;
         });
       }
       return;
@@ -105,36 +106,51 @@ class _MonthlyIncomeOverrideSheetState extends State<MonthlyIncomeOverrideSheet>
 
     final parsed = CurrencyFormatter.tryParse(rawText, currency: _activeCurrency);
     if (parsed == null || parsed.isNegative) {
-      if (_isValid || _amountStatus != _AmountValidationStatus.invalid) {
+      if (_isValid || _amountStatus != AmountValidationStatus.invalid) {
         setState(() {
           _isValid = false;
-          _amountStatus = _AmountValidationStatus.invalid;
+          _amountStatus = AmountValidationStatus.invalid;
         });
       }
       return;
     }
 
     if (parsed.minorUnits > Money.maxAllowedMinorUnits) {
-      if (_isValid || _amountStatus != _AmountValidationStatus.tooHigh) {
+      if (_isValid || _amountStatus != AmountValidationStatus.tooHigh) {
         setState(() {
           _isValid = false;
-          _amountStatus = _AmountValidationStatus.tooHigh;
+          _amountStatus = AmountValidationStatus.tooHigh;
         });
       }
       return;
     }
 
-    if (!_isValid || _amountStatus != _AmountValidationStatus.valid) {
+    final trimmedNotes = _notesController.text.trim();
+    final effectiveNotes = trimmedNotes.isNotEmpty ? trimmedNotes : null;
+
+    final equalsBaseIncome = widget.baseIncome != null && parsed == widget.baseIncome;
+    final unchangedOverride = widget.currentOverride != null &&
+        parsed == widget.currentOverride!.amount &&
+        effectiveNotes == widget.currentOverride!.notes;
+
+    final isSavable = !equalsBaseIncome && !unchangedOverride;
+
+    if (_isValid != isSavable || _amountStatus != AmountValidationStatus.valid) {
       setState(() {
-        _isValid = true;
-        _amountStatus = _AmountValidationStatus.valid;
+        _isValid = isSavable;
+        _amountStatus = AmountValidationStatus.valid;
       });
     }
   }
 
   void _submit() {
     final parsed = CurrencyFormatter.tryParse(_amountController.text, currency: _activeCurrency);
-    if (parsed == null || parsed.isNegative || parsed.minorUnits > Money.maxAllowedMinorUnits) return;
+    if (parsed == null ||
+        parsed.isNegative ||
+        parsed.minorUnits > Money.maxAllowedMinorUnits ||
+        (widget.baseIncome != null && parsed == widget.baseIncome)) {
+      return;
+    }
 
     final notes = _notesController.text.trim();
     widget.onSave(parsed, notes.isNotEmpty ? notes : null);
@@ -151,9 +167,9 @@ class _MonthlyIncomeOverrideSheetState extends State<MonthlyIncomeOverrideSheet>
     final monthName = formatYearMonthLabel(widget.yearMonth, locale);
 
     final amountErrorText = switch (_amountStatus) {
-      _AmountValidationStatus.tooHigh => l10n.expenseFormAmountTooHigh,
-      _AmountValidationStatus.invalid => l10n.expenseFormAmountInvalid,
-      _AmountValidationStatus.empty || _AmountValidationStatus.valid => null,
+      AmountValidationStatus.tooHigh => l10n.expenseFormAmountTooHigh,
+      AmountValidationStatus.invalid => l10n.expenseFormAmountInvalid,
+      AmountValidationStatus.empty || AmountValidationStatus.valid => null,
     };
 
     return SingleChildScrollView(
@@ -216,22 +232,12 @@ class _MonthlyIncomeOverrideSheetState extends State<MonthlyIncomeOverrideSheet>
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
-          FilledButton(
-            onPressed: _isValid ? _submit : null,
-            child: Text(l10n.incomeOverrideSaveAction),
+          MonthlyIncomeOverrideActions(
+            isValid: _isValid,
+            hasCurrentOverride: widget.currentOverride != null,
+            onSubmit: _submit,
+            onResetToBase: widget.onResetToBase,
           ),
-          if (widget.currentOverride != null && widget.onResetToBase != null) ...[
-            const SizedBox(height: AppSpacing.xs),
-            OutlinedButton(
-              onPressed: () {
-                widget.onResetToBase!();
-                Navigator.of(context).pop();
-              },
-              child: Text(l10n.incomeOverrideResetAction),
-            ),
-          ],
-          const SizedBox(height: AppSpacing.xxs),
-          TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.commonCancel)),
         ],
       ),
     );

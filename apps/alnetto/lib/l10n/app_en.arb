@@ -530,7 +530,7 @@
   "@dashboardFixedExpensesLabel": {
     "description": "Etichetta del subtotale costi fissi ricorrenti mensili"
   },
-  "dashboardIncomeOverrideBadge": "Override",
+  "dashboardIncomeOverrideBadge": "Modified",
   "@dashboardIncomeOverrideBadge": {
     "description": "Badge che indica che l'entrata del mese corrente è stata sovrascritta rispetto allo stipendio base"
   },

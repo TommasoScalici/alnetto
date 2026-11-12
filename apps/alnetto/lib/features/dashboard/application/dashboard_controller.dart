@@ -237,6 +237,12 @@ class DashboardController extends _$DashboardController {
     final ym = _effectiveYearMonth(now);
     final incomeRepo = ref.read(incomeRepositoryProvider);
 
+    final baseIncome = await incomeRepo.getBaseIncome();
+    if (baseIncome != null && amount == baseIncome && (notes == null || notes.trim().isEmpty)) {
+      await incomeRepo.deleteOverride(ym);
+      return;
+    }
+
     final existing = await incomeRepo.getOverride(ym);
     final override = MonthlyIncomeOverride(
       id: existing?.id ?? IncomeOverrideId('ovr-${now.microsecondsSinceEpoch}'),

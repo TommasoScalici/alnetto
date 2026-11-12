@@ -164,5 +164,87 @@ void main() {
       );
       expect(saveButton.onPressed, isNull);
     });
+
+    testWidgets('disables save button when entered amount equals base income', (tester) async {
+      await tester.pumpWidget(
+        buildTestableSheet(
+          yearMonth: YearMonth(2026, 11),
+          baseIncome: const Money.fromCents(200000),
+          onSave: (_, _) {},
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Initially pre-filled with base income (2.000,00), save button should be disabled
+      var saveButton = tester.widget<FilledButton>(
+        find.widgetWithText(FilledButton, 'Salva per questo mese'),
+      );
+      expect(saveButton.onPressed, isNull);
+
+      final textFields = find.byType(TextField);
+
+      // Typing a different amount enables save button
+      await tester.enterText(textFields.first, '2200');
+      await tester.pumpAndSettle();
+      saveButton = tester.widget<FilledButton>(
+        find.widgetWithText(FilledButton, 'Salva per questo mese'),
+      );
+      expect(saveButton.onPressed, isNotNull);
+
+      // Typing back the base income disables save button
+      await tester.enterText(textFields.first, '2.000,00');
+      await tester.pumpAndSettle();
+      saveButton = tester.widget<FilledButton>(
+        find.widgetWithText(FilledButton, 'Salva per questo mese'),
+      );
+      expect(saveButton.onPressed, isNull);
+    });
+
+    testWidgets('disables save button when existing override is unchanged, enables on notes change', (
+      tester,
+    ) async {
+      final override = MonthlyIncomeOverride(
+        id: const IncomeOverrideId.fromTrusted('ovr-1'),
+        yearMonth: YearMonth(2026, 11),
+        amount: const Money.fromCents(300000),
+        notes: 'Bonus',
+        createdAt: DateTime(2026, 11),
+        updatedAt: DateTime(2026, 11),
+      );
+
+      await tester.pumpWidget(
+        buildTestableSheet(
+          yearMonth: YearMonth(2026, 11),
+          baseIncome: const Money.fromCents(200000),
+          currentOverride: override,
+          onSave: (_, _) {},
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Initially unchanged, save button should be disabled
+      var saveButton = tester.widget<FilledButton>(
+        find.widgetWithText(FilledButton, 'Salva per questo mese'),
+      );
+      expect(saveButton.onPressed, isNull);
+
+      final textFields = find.byType(TextField);
+
+      // Modifying notes enables save button
+      await tester.enterText(textFields.last, 'Premio speciale');
+      await tester.pumpAndSettle();
+      saveButton = tester.widget<FilledButton>(
+        find.widgetWithText(FilledButton, 'Salva per questo mese'),
+      );
+      expect(saveButton.onPressed, isNotNull);
+
+      // Entering base income amount disables save button
+      await tester.enterText(textFields.first, '2.000,00');
+      await tester.pumpAndSettle();
+      saveButton = tester.widget<FilledButton>(
+        find.widgetWithText(FilledButton, 'Salva per questo mese'),
+      );
+      expect(saveButton.onPressed, isNull);
+    });
   });
 }

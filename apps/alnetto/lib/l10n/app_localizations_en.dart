@@ -392,7 +392,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardFixedExpensesLabel => 'Fixed expenses';
 
   @override
-  String get dashboardIncomeOverrideBadge => 'Override';
+  String get dashboardIncomeOverrideBadge => 'Modified';
 
   @override
   String get dashboardInsightAddFirst => 'Add your first expense to track upcoming due dates.';

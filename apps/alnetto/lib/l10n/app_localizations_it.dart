@@ -397,7 +397,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dashboardFixedExpensesLabel => 'Costi fissi';
 
   @override
-  String get dashboardIncomeOverrideBadge => 'Override';
+  String get dashboardIncomeOverrideBadge => 'Variata';
 
   @override
   String get dashboardInsightAddFirst => 'Aggiungi la tua prima spesa per monitorare le scadenze.';

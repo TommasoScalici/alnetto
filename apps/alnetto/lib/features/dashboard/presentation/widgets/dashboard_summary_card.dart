@@ -115,6 +115,7 @@ class DashboardSummaryCard extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.md),
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
                   child: IncomeKpiTile(
