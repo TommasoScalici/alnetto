@@ -129,7 +129,8 @@ class _MonthlyIncomeOverrideSheetState extends State<MonthlyIncomeOverrideSheet>
     final effectiveNotes = trimmedNotes.isNotEmpty ? trimmedNotes : null;
 
     final equalsBaseIncome = widget.baseIncome != null && parsed == widget.baseIncome;
-    final unchangedOverride = widget.currentOverride != null &&
+    final unchangedOverride =
+        widget.currentOverride != null &&
         parsed == widget.currentOverride!.amount &&
         effectiveNotes == widget.currentOverride!.notes;
 
@@ -201,21 +202,19 @@ class _MonthlyIncomeOverrideSheetState extends State<MonthlyIncomeOverrideSheet>
             maxLength: 10,
             maxLengthEnforcement: MaxLengthEnforcement.enforced,
             buildCounter: (
-              BuildContext context, {
-              required int currentLength,
-              required bool isFocused,
-              required int? maxLength,
+              context, {
+              required currentLength,
+              required isFocused,
+              required maxLength,
             }) => null,
-            inputFormatters: [
-              FilteringTextInputFormatter.allow(RegExp(r'[\d,\.]')),
-            ],
+            inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[\d,\.]'))],
             style: textTheme.headlineSmall?.tabular.copyWith(fontWeight: FontWeight.w700),
             decoration: InputDecoration(
               labelText: l10n.incomeOverrideAmountLabel,
               hintText: l10n.incomeOverrideAmountHint,
               hintStyle: textTheme.headlineSmall?.tabular.copyWith(
                 fontWeight: FontWeight.w700,
-                color: colorScheme.outline,
+                color: colorScheme.onSurfaceVariant,
               ),
               prefixIcon: const Icon(Icons.account_balance_wallet_outlined),
               errorText: amountErrorText,

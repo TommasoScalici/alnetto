@@ -44,7 +44,7 @@ class CategoryBreakdownTile extends StatelessWidget {
       selected: isSelected,
       child: Card(
         color: isSelected
-            ? visual.colors.container.withValues(alpha: 0.25)
+            ? visual.colors.container.withValues(alpha: AppOpacity.cardBorder)
             : theme.colorScheme.surfaceContainerLowest,
         elevation: 0,
         shape: RoundedRectangleBorder(

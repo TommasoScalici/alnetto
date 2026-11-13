@@ -46,6 +46,8 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
     required this.categoryPurpleContainer,
     required this.categoryTeal,
     required this.categoryTealContainer,
+    required this.categorySlate,
+    required this.categorySlateContainer,
   });
 
   // --- Financial Status: Budget Safe ---
@@ -93,6 +95,8 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
   final Color categoryPurpleContainer;
   final Color categoryTeal;
   final Color categoryTealContainer;
+  final Color categorySlate;
+  final Color categorySlateContainer;
 
   /// Semantic colors for the Light (*Material Tonal Dynamics*) theme.
   static const AppSemanticColors light = AppSemanticColors(
@@ -132,6 +136,8 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
     categoryPurpleContainer: AppPalette.categoryPurpleLightContainer,
     categoryTeal: AppPalette.categoryTealLight,
     categoryTealContainer: AppPalette.categoryTealLightContainer,
+    categorySlate: AppPalette.categorySlateLight,
+    categorySlateContainer: AppPalette.categorySlateLightContainer,
   );
 
   /// Semantic colors for the Dark (*Tonal Obsidian*) theme.
@@ -172,6 +178,8 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
     categoryPurpleContainer: AppPalette.categoryPurpleDarkContainer,
     categoryTeal: AppPalette.categoryTealDark,
     categoryTealContainer: AppPalette.categoryTealDarkContainer,
+    categorySlate: AppPalette.categorySlateDark,
+    categorySlateContainer: AppPalette.categorySlateDarkContainer,
   );
 
   @override
@@ -212,6 +220,8 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
     Color? categoryPurpleContainer,
     Color? categoryTeal,
     Color? categoryTealContainer,
+    Color? categorySlate,
+    Color? categorySlateContainer,
   }) {
     return AppSemanticColors(
       budgetSafe: budgetSafe ?? this.budgetSafe,
@@ -250,6 +260,8 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
       categoryPurpleContainer: categoryPurpleContainer ?? this.categoryPurpleContainer,
       categoryTeal: categoryTeal ?? this.categoryTeal,
       categoryTealContainer: categoryTealContainer ?? this.categoryTealContainer,
+      categorySlate: categorySlate ?? this.categorySlate,
+      categorySlateContainer: categorySlateContainer ?? this.categorySlateContainer,
     );
   }
 
@@ -294,6 +306,8 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
       categoryPurpleContainer: l(categoryPurpleContainer, other.categoryPurpleContainer),
       categoryTeal: l(categoryTeal, other.categoryTeal),
       categoryTealContainer: l(categoryTealContainer, other.categoryTealContainer),
+      categorySlate: l(categorySlate, other.categorySlate),
+      categorySlateContainer: l(categorySlateContainer, other.categorySlateContainer),
     );
   }
 
@@ -336,7 +350,9 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
         other.categoryPurple == categoryPurple &&
         other.categoryPurpleContainer == categoryPurpleContainer &&
         other.categoryTeal == categoryTeal &&
-        other.categoryTealContainer == categoryTealContainer;
+        other.categoryTealContainer == categoryTealContainer &&
+        other.categorySlate == categorySlate &&
+        other.categorySlateContainer == categorySlateContainer;
   }
 
   @override
@@ -377,5 +393,7 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
     categoryPurpleContainer,
     categoryTeal,
     categoryTealContainer,
+    categorySlate,
+    categorySlateContainer,
   ]);
 }

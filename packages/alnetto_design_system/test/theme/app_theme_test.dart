@@ -129,5 +129,42 @@ void main() {
       expect(find.text('Card Content'), findsOneWidget);
       expect(find.text('Action'), findsOneWidget);
     });
+
+    testWidgets('FilterChip resolves high-contrast foreground colors in Light theme', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: Scaffold(
+            body: Row(
+              children: [
+                FilterChip(label: const Text('Unselected Chip'), onSelected: (_) {}),
+                FilterChip(label: const Text('Selected Chip'), selected: true, onSelected: (_) {}),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      final unselectedRichText = tester.widget<RichText>(
+        find.descendant(
+          of: find.widgetWithText(FilterChip, 'Unselected Chip'),
+          matching: find.byType(RichText),
+        ),
+      );
+      final selectedRichText = tester.widget<RichText>(
+        find.descendant(
+          of: find.widgetWithText(FilterChip, 'Selected Chip'),
+          matching: find.byType(RichText),
+        ),
+      );
+
+      expect(unselectedRichText.text.style?.color, equals(AppColorSchemes.light.onSurface));
+      expect(
+        selectedRichText.text.style?.color,
+        equals(AppColorSchemes.light.onSecondaryContainer),
+      );
+    });
   });
 }

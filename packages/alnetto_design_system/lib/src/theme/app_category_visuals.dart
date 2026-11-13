@@ -1,6 +1,5 @@
 import 'package:alnetto_design_system/src/theme/app_category_icons.dart';
 import 'package:alnetto_design_system/src/theme/app_semantic_colors.dart';
-import 'package:alnetto_design_system/src/tokens/app_palette.dart';
 import 'package:material_ui/material_ui.dart';
 
 export 'package:alnetto_design_system/src/theme/app_category_icons.dart';
@@ -85,9 +84,6 @@ abstract final class AppCategoryColors {
     Brightness? brightness,
   }) {
     final normalized = colorKey?.trim().toLowerCase();
-    final isDark = (brightness != null)
-        ? brightness == Brightness.dark
-        : identical(semantic, AppSemanticColors.dark);
 
     return switch (normalized) {
       'emerald' || 'green' => CategoryColorPair(
@@ -123,8 +119,8 @@ abstract final class AppCategoryColors {
         container: semantic.categoryTealContainer,
       ),
       'slate' || 'gray' || 'grey' || _ => CategoryColorPair(
-        foreground: isDark ? AppPalette.darkSecondary : AppPalette.lightSecondary,
-        container: isDark ? AppPalette.darkSecondaryContainer : AppPalette.lightSecondaryContainer,
+        foreground: semantic.categorySlate,
+        container: semantic.categorySlateContainer,
       ),
     };
   }

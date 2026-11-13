@@ -192,7 +192,6 @@ class _IntervalMonthsSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
     const intervals = [2, 3, 4, 6];
 
     return Row(
@@ -201,10 +200,7 @@ class _IntervalMonthsSelector extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(right: AppSpacing.xs),
             child: FilterChip(
-              label: Text(
-                '$interval mesi',
-                style: textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w600),
-              ),
+              label: Text('$interval mesi'),
               selected: interval == intervalMonths,
               onSelected: (_) => onIntervalChanged(interval),
             ),

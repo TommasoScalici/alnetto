@@ -31,7 +31,6 @@ double contrastRatio(Color foreground, Color background) {
 void main() {
   group('WCAG 2.1 AA Contrast Ratio Tests', () {
     const minNormalText = 4.5; // WCAG AA for normal text (< 18pt or < 14pt bold)
-    const minLargeText = 3.0; // WCAG AA for large text (>= 18pt or >= 14pt bold) / UI components
 
     group('AppColorSchemes.light contrast compliance', () {
       const scheme = AppColorSchemes.light;
@@ -196,31 +195,54 @@ void main() {
         );
       });
 
-      test('Category tonal color pairs meet UI component contrast', () {
-        const expectedKeys = [
-          'emerald',
-          'indigo',
-          'amber',
-          'cyan',
-          'blue',
-          'rose',
-          'purple',
-          'teal',
-        ];
-
-        for (final key in expectedKeys) {
+      test('Category tonal color pairs meet WCAG AA normal text contrast across all 9 keys', () {
+        for (final key in AppCategoryColors.supportedKeys) {
           final lightPair = AppCategoryColors.resolve(key, brightness: Brightness.light);
           expect(
             contrastRatio(lightPair.foreground, lightPair.container),
-            greaterThanOrEqualTo(minLargeText),
-            reason: 'Light category $key fails minimum UI contrast',
+            greaterThanOrEqualTo(minNormalText),
+            reason: 'Light category $key fails WCAG AA normal text contrast (4.5:1)',
           );
 
           final darkPair = AppCategoryColors.resolve(key, brightness: Brightness.dark);
           expect(
             contrastRatio(darkPair.foreground, darkPair.container),
-            greaterThanOrEqualTo(minLargeText),
-            reason: 'Dark category $key fails minimum UI contrast',
+            greaterThanOrEqualTo(minNormalText),
+            reason: 'Dark category $key fails WCAG AA normal text contrast (4.5:1)',
+          );
+        }
+      });
+
+      test('ChipThemeData resolves high-contrast label colors in both Light and Dark themes', () {
+        for (final theme in [AppTheme.light, AppTheme.dark]) {
+          final labelColor = theme.chipTheme.labelStyle?.color;
+          expect(labelColor, isA<WidgetStateColor>());
+
+          final stateColor = labelColor! as WidgetStateColor;
+          final unselectedColor = stateColor.resolve(const <WidgetState>{});
+          final selectedColor = stateColor.resolve(const <WidgetState>{WidgetState.selected});
+          final disabledColor = stateColor.resolve(const <WidgetState>{WidgetState.disabled});
+
+          expect(unselectedColor, equals(theme.colorScheme.onSurface));
+          expect(selectedColor, equals(theme.colorScheme.onSecondaryContainer));
+          expect(
+            disabledColor,
+            equals(theme.colorScheme.onSurface.withValues(alpha: AppOpacity.disabled)),
+          );
+
+          expect(
+            contrastRatio(
+              unselectedColor,
+              theme.chipTheme.backgroundColor ?? theme.colorScheme.surface,
+            ),
+            greaterThanOrEqualTo(minNormalText),
+          );
+          expect(
+            contrastRatio(
+              selectedColor,
+              theme.chipTheme.selectedColor ?? theme.colorScheme.secondaryContainer,
+            ),
+            greaterThanOrEqualTo(minNormalText),
           );
         }
       });

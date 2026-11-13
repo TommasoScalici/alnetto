@@ -112,8 +112,8 @@ class _CashflowBarColumn extends StatelessWidget {
       barColor = point.isPeakMonth ? context.semantic.budgetWarning : theme.colorScheme.primary;
     } else {
       barColor = point.isPeakMonth
-          ? context.semantic.budgetWarningContainer
-          : theme.colorScheme.surfaceContainerHighest;
+          ? context.semantic.budgetWarning.withValues(alpha: AppOpacity.cardBorder)
+          : theme.colorScheme.primary.withValues(alpha: AppOpacity.cardBorder);
     }
 
     return Semantics(

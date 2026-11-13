@@ -287,7 +287,7 @@ abstract final class AppPalette {
   // ===========================================================================
 
   /// Emerald category tone (Light: deep emerald, Dark: bright mint).
-  static const Color categoryEmeraldLight = Color(0xFF006C47);
+  static const Color categoryEmeraldLight = Color(0xFF005F3E);
   static const Color categoryEmeraldLightContainer = Color(0xFF8EF7C0);
   static const Color categoryEmeraldDark = Color(0xFF72DAA6);
   static const Color categoryEmeraldDarkContainer = Color(0xFF005234);
@@ -299,40 +299,46 @@ abstract final class AppPalette {
   static const Color categoryIndigoDarkContainer = Color(0xFF381E72);
 
   /// Amber category tone (Light: rich ochre, Dark: warm gold).
-  static const Color categoryAmberLight = Color(0xFF7E5700);
+  static const Color categoryAmberLight = Color(0xFF6A4800);
   static const Color categoryAmberLightContainer = Color(0xFFFFDE9F);
   static const Color categoryAmberDark = Color(0xFFFABD00);
   static const Color categoryAmberDarkContainer = Color(0xFF5B3E00);
 
   /// Cyan category tone (Light: dark cyan, Dark: bright cyan).
-  static const Color categoryCyanLight = Color(0xFF006877);
+  static const Color categoryCyanLight = Color(0xFF005D6B);
   static const Color categoryCyanLightContainer = Color(0xFFA5EEFF);
   static const Color categoryCyanDark = Color(0xFF53D7F1);
   static const Color categoryCyanDarkContainer = Color(0xFF004E5A);
 
   /// Blue category tone (Light: classic cobalt, Dark: sky blue).
-  static const Color categoryBlueLight = Color(0xFF005FB0);
+  static const Color categoryBlueLight = Color(0xFF0055A1);
   static const Color categoryBlueLightContainer = Color(0xFFD4E3FF);
   static const Color categoryBlueDark = Color(0xFFA4C8FF);
   static const Color categoryBlueDarkContainer = Color(0xFF004787);
 
   /// Rose category tone (Light: deep berry rose, Dark: soft blush).
-  static const Color categoryRoseLight = Color(0xFF9C3F5E);
+  static const Color categoryRoseLight = Color(0xFF8C3151);
   static const Color categoryRoseLightContainer = Color(0xFFFFD9E2);
   static const Color categoryRoseDark = Color(0xFFFFB1C7);
   static const Color categoryRoseDarkContainer = Color(0xFF7D2746);
 
   /// Purple category tone (Light: plum violet, Dark: orchid purple).
-  static const Color categoryPurpleLight = Color(0xFF70528A);
+  static const Color categoryPurpleLight = Color(0xFF61457B);
   static const Color categoryPurpleLightContainer = Color(0xFFF2DAFF);
   static const Color categoryPurpleDark = Color(0xFFDABCF8);
   static const Color categoryPurpleDarkContainer = Color(0xFF573B70);
 
   /// Teal category tone (Light: deep pine teal, Dark: aquamarine).
-  static const Color categoryTealLight = Color(0xFF006A62);
+  static const Color categoryTealLight = Color(0xFF005E57);
   static const Color categoryTealLightContainer = Color(0xFF70F7E9);
   static const Color categoryTealDark = Color(0xFF4EDACD);
   static const Color categoryTealDarkContainer = Color(0xFF005049);
+
+  /// Slate category tone (Light: deep mineral slate, Dark: soft lavender-grey).
+  static const Color categorySlateLight = Color(0xFF4D465B);
+  static const Color categorySlateLightContainer = Color(0xFFE8DEF9);
+  static const Color categorySlateDark = Color(0xFFCCC2DC);
+  static const Color categorySlateDarkContainer = Color(0xFF4A4458);
 
   // ===========================================================================
   // UNIVERSAL SYSTEM PRIMITIVES

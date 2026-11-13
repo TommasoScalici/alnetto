@@ -202,7 +202,7 @@ class _ExpenseFilterBottomSheetState extends State<ExpenseFilterBottomSheet> {
                         child: Text(
                           l10n.expensesFilterNoSecondaryTags,
                           style: textTheme.bodySmall?.copyWith(
-                            color: colorScheme.outline,
+                            color: colorScheme.onSurfaceVariant,
                             fontStyle: FontStyle.italic,
                           ),
                         ),
