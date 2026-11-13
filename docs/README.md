@@ -25,7 +25,7 @@ Benvenuto nella documentazione ufficiale di **AlNetto**. Questa raccolta di guid
    Git hook locali in Dart puro con controllo limiti di riga, pipeline di Continuous Integration su GitHub Actions, tooling per lo store (generazione grafiche e What's New), organizzazione visiva dell'IDE e istruzioni per agenti AI.
 
 7. **[Git Workflow e Rilasci](GIT_WORKFLOW.md)**
-   Gestione dei branch (GitHub Flow), Conventional Commits, generazione automatica del Changelog (Release Please) e pipeline di deployment continuo verso il Play Store.
+   Gestione dei branch (GitHub Flow), Conventional Commits, gestione atomica delle versioni (`version_sync_tool.dart`) e pipeline di deployment continuo verso il Play Store.
 
 8. **[Definition of Done](DEFINITION_OF_DONE.md)**
    Checklist operativa di conformità per singoli widget, schermate, nuove feature, migrazioni di database, parità di backup/sync e pull request.

@@ -50,7 +50,7 @@ alnetto/
 
 ## 3. Financial Integrity & Domain Rules
 
-1. **NO `double` FOR MONEY**: Never use floating-point types (`double`) for currency amounts. Money is always represented in integer minor units (cents) via a dedicated value object.
+1. **NO `double` FOR MONEY**: Never use floating-point types (`double`) for currency amounts. Money is always represented in integer minor units (cents) via a dedicated value object, bounded deterministically up to **999,999.99 EUR** (`Money.maxAllowedMinorUnits = 99999999`).
 2. **Currency & Formatting**: Currencies follow ISO 4217 (default: EUR). Currency string formatting belongs exclusively in the presentation layer using the active locale.
 3. **Time Injection**: Never call `DateTime.now()` directly in domain logic. Always inject a `Clock` abstraction to guarantee deterministic testing across leap years, 31st days on short months, and daylight saving shifts.
 4. **Recurrences as Sealed Hierarchies**: Model periodicities (weekly, monthly, every N months, yearly) as a `sealed class` hierarchy with exhaustive switch calculation of monthly equivalents.
@@ -141,7 +141,7 @@ alnetto/
    - ARB localization hygiene: `dart run tool/arb_tool.dart check` and `validate`.
    - Workspace version synchronization: `dart run tool/version_sync_tool.dart check`.
    - Relational database schema SSOT: `dart run tool/schema_ssot_tool.dart check`.
-   - Architectural & M3 lint auditor: `dart run tool/alnetto_lints_tool.dart` (12 deterministic rules).
+   - Architectural & M3 lint auditor: `dart run tool/alnetto_lints_tool.dart` (16 deterministic rules).
    - Strict static analysis: `flutter analyze --fatal-infos --fatal-warnings`.
    - Automated test suite: `dart test test packages/*/test` and `flutter test`.
 2. **Operational Skills (`.agents/skills/`)**:

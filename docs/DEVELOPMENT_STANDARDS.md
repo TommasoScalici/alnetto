@@ -30,12 +30,10 @@ Oltre al ruleset base, sono attive regole bloccanti fondamentali per l'integrit�
 - **Divieto di disattivazione indiscriminata**: È tassativamente vietato disattivare la regola che proibisce parametri posizionali booleani (`avoid_positional_boolean_parameters`), in modo da prevenire firme ambigue o anti-pattern (es. passare flag booleani per variare stili o temi).
 
 ### 1.4 Regole di Lint Personalizzate (`alnetto_lints`)
-Il progetto include un plugin dell'analyzer (`alnetto_lints`) per verificare a tempo di compilazione i vincoli del design system:
-- **`no_hardcoded_color`**: Segnala come errore qualsiasi istanziazione diretta di colori al di fuori del modulo dei token.
-- **`no_hardcoded_spacing`**: Vieta l'uso di valori numerici letterali per padding, margini o dimensioni di distanziamento.
-- **`no_hardcoded_radius`**: Vieta l'uso di raggi di curvatura non definiti nella scala dei token.
-- **`no_hardcoded_text`**: Vieta la presenza di stringhe letterali nei widget di testo dell'applicazione di produzione.
-- **`no_font_size_literal`**: Vieta l'impostazione manuale di dimensioni del font nei widget.
+Il progetto include un auditore deterministico (`packages/alnetto_lints`) con **16 regole** che verificano i vincoli architetturali, di dominio, di test e del design system:
+- **Design System & UI**: `no_hardcoded_colors`, `no_hardcoded_spacing_and_radii` (inclusi `SizedBox` spaziatore), `no_hardcoded_text_literals`, `no_ad_hoc_input_borders`, `multiline_hint_max_lines`, `prefer_composition_over_helper_methods`, `adaptive_media_query`, `no_hardcoded_version_literals`.
+- **Dominio & Integrità Finanziaria**: `domain_purity_guard`, `no_double_for_money`, `no_manual_minor_units_division`, `no_direct_datetime_now`, `no_raw_expense_is_paused_in_logic`.
+- **Stato, Produzione & Test**: `no_mutable_controller_state`, `no_print_in_production`, `no_empty_test_groups`.
 
 ---
 
