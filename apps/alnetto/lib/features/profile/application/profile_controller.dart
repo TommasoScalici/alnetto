@@ -5,6 +5,8 @@ import 'package:alnetto/app/bootstrap.dart';
 import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/features/auth/application/auth_controller.dart';
 import 'package:alnetto/features/auth/domain/auth_state.dart';
+import 'package:alnetto/features/dashboard/application/dashboard_controller.dart';
+import 'package:alnetto/features/expenses/application/expenses_list_controller.dart';
 import 'package:alnetto/features/profile/application/profile_state.dart';
 import 'package:alnetto/features/profile/infrastructure/cloud_sync_service.dart';
 import 'package:alnetto/features/profile/infrastructure/firestore_cloud_sync_service.dart';
@@ -298,7 +300,9 @@ class ProfileController extends _$ProfileController {
 
   /// Deletes account according to GDPR compliance.
   ///
-  /// If [clearLocalData] is true, purges all local expenses, income overrides, and base income as well.
+  /// If [clearLocalData] is true, purges all local expenses, income overrides,
+  /// base income, and custom categories, restores all hidden system pillars,
+  /// and resets active Dashboard and Expenses list state.
   Future<void> deleteAccountAndData({bool clearLocalData = false}) async {
     final repo = ref.read(userProfileRepositoryProvider);
     final clock = ref.read(clockProvider);
@@ -314,6 +318,15 @@ class ProfileController extends _$ProfileController {
         await store.incomes.deleteOverride(o.yearMonth);
       }
       await store.incomes.setBaseIncome(null);
+
+      final categories = await store.categories.getCategories();
+      for (final category in categories) {
+        if (!SystemCategories.isSystem(category.id)) {
+          await store.categories.deleteCategory(category.id);
+        } else if (category.isHidden) {
+          await store.categories.unhideCategory(category.id);
+        }
+      }
       await ensureDefaultCategoriesSeeded(store.categories);
     }
 
@@ -327,9 +340,16 @@ class ProfileController extends _$ProfileController {
     _isOfflinePending = false;
     _syncError = null;
     _emitIfReady(clock);
+
+    if (clearLocalData) {
+      ref
+        ..invalidate(dashboardControllerProvider)
+        ..invalidate(expensesListControllerProvider);
+    }
   }
 
-  /// Wipes all local expenses, income overrides, base income, and resets state for guest users.
+  /// Wipes all local expenses, income overrides, base income, custom categories,
+  /// and resets state for guest users.
   Future<void> clearLocalData() async {
     await deleteAccountAndData(clearLocalData: true);
   }

@@ -376,6 +376,20 @@
   "@categorySubtitleUtilities": {
     "description": "Explaining subtitle for Utilities category"
   },
+  "commonActionCountdown": "{action} ({seconds}s)",
+  "@commonActionCountdown": {
+    "description": "Destructive button label with countdown timer before it becomes clickable",
+    "placeholders": {
+      "action": {
+        "example": "Reset data",
+        "type": "String"
+      },
+      "seconds": {
+        "example": "5",
+        "type": "int"
+      }
+    }
+  },
   "commonCancel": "Cancel",
   "@commonCancel": {
     "description": "Generic button label to cancel an action or dismiss a dialog"

@@ -441,10 +441,10 @@ abstract class AppLocalizations {
   /// **'Salva'**
   String get categoryEditorSaveAction;
 
-  /// Nome visualizzato per la categoria di sistema Salute e Cura
+  /// Nome visualizzato per la categoria di sistema Rette
   ///
   /// In it, this message translates to:
-  /// **'Salute & Cura'**
+  /// **'Rette'**
   String get categoryNameCare;
 
   /// Nome visualizzato per la categoria di sistema Rateizzazioni e BNPL
@@ -477,10 +477,10 @@ abstract class AppLocalizations {
   /// **'Abbonamenti'**
   String get categoryNameSubscriptions;
 
-  /// Nome visualizzato per la categoria di sistema Tasse e Tributi
+  /// Nome visualizzato per la categoria di sistema Tributi
   ///
   /// In it, this message translates to:
-  /// **'Tasse & Tributi'**
+  /// **'Tributi'**
   String get categoryNameTaxes;
 
   /// Nome visualizzato per la categoria di sistema Utenze e Bollette
@@ -536,6 +536,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Forniture energetiche, acqua, telefonia, fibra e condominio'**
   String get categorySubtitleUtilities;
+
+  /// Etichetta pulsante distruttivo con conto alla rovescia prima che diventi cliccabile
+  ///
+  /// In it, this message translates to:
+  /// **'{action} ({seconds}s)'**
+  String commonActionCountdown(String action, int seconds);
 
   /// Etichetta generica del pulsante per annullare un'operazione o chiudere un dialogo
   ///
@@ -732,7 +738,7 @@ abstract class AppLocalizations {
   /// Badge che indica che l'entrata del mese corrente è stata sovrascritta rispetto allo stipendio base
   ///
   /// In it, this message translates to:
-  /// **'Override'**
+  /// **'Variata'**
   String get dashboardIncomeOverrideBadge;
 
   /// Sottotitolo del banner informativo quando non vi sono spese memorizzate

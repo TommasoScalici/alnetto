@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:alnetto/app/bootstrap.dart';
 import 'package:alnetto/app/providers.dart';
+import 'package:alnetto/features/dashboard/application/dashboard_controller.dart';
+import 'package:alnetto/features/expenses/application/expenses_list_controller.dart';
 import 'package:alnetto/features/profile/application/profile_controller.dart';
 import 'package:alnetto/features/profile/application/profile_state.dart';
 import 'package:alnetto/features/profile/infrastructure/cloud_sync_service.dart';
@@ -253,6 +255,26 @@ void main() {
       final controller = container.read(profileControllerProvider.notifier);
       await container.read(profileControllerProvider.future);
 
+      final customCategory = Category(
+        id: const CategoryId.fromTrusted('custom-hobby'),
+        name: 'Hobby',
+        iconKey: 'palette',
+        colorKey: 'amber',
+      );
+      await store.categories.saveCategory(customCategory);
+      await store.categories.hideCategory(SystemCategories.insuranceId);
+      await store.incomes.setBaseIncome(const Money.fromCents(250000));
+      await store.incomes.setOverride(
+        MonthlyIncomeOverride(
+          id: const IncomeOverrideId.fromTrusted('ovr-1'),
+          yearMonth: YearMonth.fromDateTime(fakeClock.now()),
+          amount: const Money.fromCents(300000),
+          notes: 'Bonus',
+          createdAt: fakeClock.now(),
+          updatedAt: fakeClock.now(),
+        ),
+      );
+
       final expense = Expense(
         id: const ExpenseId.fromTrusted('exp-2'),
         title: 'Palestra',
@@ -264,14 +286,38 @@ void main() {
       await store.expenses.saveExpense(expense);
       await pumpEventQueue();
 
+      final dashboardSub = container.listen(dashboardControllerProvider, (_, _) {});
+      final expensesSub = container.listen(expensesListControllerProvider, (_, _) {});
+      addTearDown(dashboardSub.close);
+      addTearDown(expensesSub.close);
+      await container.read(dashboardControllerProvider.future);
+      await container.read(expensesListControllerProvider.future);
+      container.read(dashboardControllerProvider.notifier).nextMonth();
+      container.read(expensesListControllerProvider.notifier).setSearchQuery('Palestra');
+
       await controller.deleteAccountAndData(clearLocalData: true);
       await pumpEventQueue();
 
       final state = container.read(profileControllerProvider).value!;
       expect(state.isGuest, isTrue);
       expect(state.totalExpensesCount, equals(0));
-      final expensesRemaining = await store.expenses.getExpenses();
-      expect(expensesRemaining, isEmpty);
+      expect(await store.expenses.getExpenses(), isEmpty);
+      expect(await store.incomes.getBaseIncome(), isNull);
+      expect(await store.incomes.getOverrides(), isEmpty);
+      expect(await store.categories.getCategoryById(customCategory.id), isNull);
+
+      final remainingCategories = await store.categories.getCategories();
+      expect(remainingCategories.length, equals(SystemCategories.all.length));
+      expect(remainingCategories.every((c) => c.isSystem && !c.isHidden), isTrue);
+
+      final resetDashboard = await container.read(dashboardControllerProvider.future);
+      expect(resetDashboard.isCurrentMonth, isTrue);
+      expect(resetDashboard.referenceDate, equals(fakeClock.now()));
+      expect(resetDashboard.monthlyIncome?.baseIncome, isNull);
+
+      final resetExpenses = await container.read(expensesListControllerProvider.future);
+      expect(resetExpenses.filter.hasActiveFilters, isFalse);
+      expect(resetExpenses.filteredExpenses, isEmpty);
     });
 
     test('syncNow marks offlinePending when device is disconnected', () async {

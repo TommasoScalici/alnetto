@@ -210,33 +210,37 @@ class ProfileBottomSheet extends ConsumerWidget {
   }
 
   Future<void> _handleResetLocalData(BuildContext context, WidgetRef ref) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    final successMsg = context.l10n.profileResetLocalDataSuccessSnackbar;
+
     final confirmed = await showResetLocalDataConfirmationDialog(context);
     if (confirmed == true && context.mounted) {
-      Navigator.of(context).pop();
       await ref.read(profileControllerProvider.notifier).clearLocalData();
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(context.l10n.profileResetLocalDataSuccessSnackbar),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
+        navigator.pop();
       }
+      messenger.showSnackBar(
+        SnackBar(content: Text(successMsg), behavior: SnackBarBehavior.floating),
+      );
     }
   }
 
   Future<void> _handleSignOut(BuildContext context, WidgetRef ref) async {
     final confirmed = await showSignOutConfirmationDialog(context);
-    if (confirmed == true) {
+    if (confirmed == true && context.mounted) {
       await ref.read(profileControllerProvider.notifier).unlinkGoogleAccount();
     }
   }
 
   Future<void> _handleDeleteAccount(BuildContext context, WidgetRef ref) async {
+    final navigator = Navigator.of(context);
     final confirmed = await showDeleteAccountConfirmationDialog(context);
     if (confirmed == true && context.mounted) {
-      Navigator.of(context).pop();
       await ref.read(profileControllerProvider.notifier).deleteAccountAndData(clearLocalData: true);
+      if (context.mounted) {
+        navigator.pop();
+      }
     }
   }
 

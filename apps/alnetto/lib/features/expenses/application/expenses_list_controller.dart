@@ -20,15 +20,16 @@ class ExpensesListController extends _$ExpensesListController {
 
   @override
   Stream<ExpensesListState> build() {
+    _filter = const ExpensesFilterState();
+    _hasExpenses = false;
+    _hasCategories = false;
+
     final expenseRepo = ref.watch(expenseRepositoryProvider);
     final categoryRepo = ref.watch(categoryRepositoryProvider);
     final clock = ref.watch(clockProvider);
 
     final controller = StreamController<ExpensesListState>();
     _streamController = controller;
-
-    _hasExpenses = false;
-    _hasCategories = false;
 
     void emitIfReady() {
       if (_hasExpenses && _hasCategories && !controller.isClosed) {

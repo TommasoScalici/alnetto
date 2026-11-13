@@ -24,6 +24,11 @@ class DashboardController extends _$DashboardController {
 
   @override
   Stream<DashboardState> build() {
+    _selectedDate = null;
+    _hasIncome = false;
+    _hasExpenses = false;
+    _hasCategories = false;
+
     final incomeRepo = ref.watch(incomeRepositoryProvider);
     final expenseRepo = ref.watch(expenseRepositoryProvider);
     final categoryRepo = ref.watch(categoryRepositoryProvider);

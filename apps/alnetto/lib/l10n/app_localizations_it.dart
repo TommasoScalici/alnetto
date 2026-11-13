@@ -240,7 +240,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get categoryEditorSaveAction => 'Salva';
 
   @override
-  String get categoryNameCare => 'Salute & Cura';
+  String get categoryNameCare => 'Rette';
 
   @override
   String get categoryNameInstallments => 'Rateizzazioni';
@@ -258,7 +258,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get categoryNameSubscriptions => 'Abbonamenti';
 
   @override
-  String get categoryNameTaxes => 'Tasse & Tributi';
+  String get categoryNameTaxes => 'Tributi';
 
   @override
   String get categoryNameUtilities => 'Utenze';
@@ -289,6 +289,11 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get categorySubtitleUtilities =>
       'Forniture energetiche, acqua, telefonia, fibra e condominio';
+
+  @override
+  String commonActionCountdown(String action, int seconds) {
+    return '$action (${seconds}s)';
+  }
 
   @override
   String get commonCancel => 'Annulla';

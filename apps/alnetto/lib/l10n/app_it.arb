@@ -376,6 +376,20 @@
   "@categorySubtitleUtilities": {
     "description": "Sottotitolo descrittivo per la categoria Utenze"
   },
+  "commonActionCountdown": "{action} ({seconds}s)",
+  "@commonActionCountdown": {
+    "description": "Etichetta pulsante distruttivo con conto alla rovescia prima che diventi cliccabile",
+    "placeholders": {
+      "action": {
+        "example": "Azzera dati",
+        "type": "String"
+      },
+      "seconds": {
+        "example": "5",
+        "type": "int"
+      }
+    }
+  },
   "commonCancel": "Annulla",
   "@commonCancel": {
     "description": "Etichetta generica del pulsante per annullare un'operazione o chiudere un dialogo"

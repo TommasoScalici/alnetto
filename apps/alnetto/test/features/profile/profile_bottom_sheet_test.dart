@@ -16,6 +16,8 @@ import '../../helpers/pump_alnetto.dart';
 class _FakeProfileController extends ProfileController {
   _FakeProfileController(this._state);
   ProfileState _state;
+  int clearLocalDataCallCount = 0;
+  int deleteAccountCallCount = 0;
 
   @override
   Stream<ProfileState> build() => Stream.value(_state);
@@ -25,6 +27,16 @@ class _FakeProfileController extends ProfileController {
     _state = _state.copyWith(
       profile: _state.profile.copyWith(cloudSyncEnabled: !_state.isCloudSyncEnabled),
     );
+  }
+
+  @override
+  Future<void> clearLocalData() async {
+    clearLocalDataCallCount++;
+  }
+
+  @override
+  Future<void> deleteAccountAndData({bool clearLocalData = false}) async {
+    deleteAccountCallCount++;
   }
 }
 
@@ -145,30 +157,62 @@ void main() {
       expect(find.text('Scollega'), findsOneWidget);
     });
 
-    testWidgets('tapping Reset Local Data in guest mode opens destructive confirmation dialog', (
-      tester,
-    ) async {
-      final fakeController = _FakeProfileController(
-        ProfileState(profile: guestProfile, totalExpensesCount: 2),
-      );
+    testWidgets(
+      'Reset Local Data waits 5s countdown, wipes data, closes sheet, and shows snackbar',
+      (tester) async {
+        final fakeController = _FakeProfileController(
+          ProfileState(profile: guestProfile, totalExpensesCount: 2),
+        );
 
-      await tester.pumpAlNetto(
-        overrides: [profileControllerProvider.overrideWith(() => fakeController)],
-        child: const Scaffold(body: ProfileBottomSheet()),
-      );
+        await tester.pumpAlNetto(
+          overrides: [profileControllerProvider.overrideWith(() => fakeController)],
+          child: Scaffold(
+            body: Builder(
+              builder: (context) => ElevatedButton(
+                onPressed: () => ProfileBottomSheet.show(context),
+                child: const Text('Open Profile'),
+              ),
+            ),
+          ),
+        );
 
-      final resetFinder = find.text('Azzera dati locali');
-      await tester.scrollUntilVisible(resetFinder, 50, scrollable: find.byType(Scrollable).first);
-      await tester.tap(resetFinder);
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('Open Profile'));
+        await tester.pumpAndSettle();
 
-      expect(find.text('Azzerare tutti i dati locali?'), findsOneWidget);
-      expect(find.text('Annulla'), findsOneWidget);
-      expect(find.text('Azzera dati'), findsOneWidget);
-    });
+        final resetFinder = find.text('Azzera dati locali');
+        await tester.scrollUntilVisible(resetFinder, 50, scrollable: find.byType(Scrollable).first);
+        await tester.tap(resetFinder);
+        await tester.pumpAndSettle();
+
+        expect(find.text('Azzerare tutti i dati locali?'), findsOneWidget);
+        expect(find.text('Annulla'), findsOneWidget);
+        expect(find.text('Azzera dati (5s)'), findsOneWidget);
+
+        final disabledButton = tester.widget<FilledButton>(find.byType(FilledButton));
+        expect(disabledButton.onPressed, isNull);
+        await tester.tap(find.text('Azzera dati (5s)'));
+        await tester.pump();
+        expect(fakeController.clearLocalDataCallCount, equals(0));
+
+        for (var remaining = 4; remaining >= 1; remaining--) {
+          await tester.pump(const Duration(seconds: 1));
+          expect(find.text('Azzera dati (${remaining}s)'), findsOneWidget);
+        }
+
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.text('Azzera dati'), findsOneWidget);
+
+        await tester.tap(find.text('Azzera dati'));
+        await tester.pumpAndSettle();
+
+        expect(fakeController.clearLocalDataCallCount, equals(1));
+        expect(find.byType(ProfileBottomSheet), findsNothing);
+        expect(find.text('Tutti i dati locali sono stati azzerati.'), findsOneWidget);
+      },
+    );
 
     testWidgets(
-      'tapping Delete Account in authenticated mode opens destructive confirmation dialog',
+      'Delete Account enforces 5s safety countdown before invoking deleteAccountAndData',
       (tester) async {
         final fakeController = _FakeProfileController(
           ProfileState(profile: googleProfile, totalExpensesCount: 12),
@@ -176,8 +220,18 @@ void main() {
 
         await tester.pumpAlNetto(
           overrides: [profileControllerProvider.overrideWith(() => fakeController)],
-          child: const Scaffold(body: ProfileBottomSheet()),
+          child: Scaffold(
+            body: Builder(
+              builder: (context) => ElevatedButton(
+                onPressed: () => ProfileBottomSheet.show(context),
+                child: const Text('Open Profile'),
+              ),
+            ),
+          ),
         );
+
+        await tester.tap(find.text('Open Profile'));
+        await tester.pumpAndSettle();
 
         final deleteFinder = find.text('Elimina Account e Dati');
         await tester.scrollUntilVisible(
@@ -190,7 +244,21 @@ void main() {
 
         expect(find.text("Eliminare l'account e tutti i dati?"), findsOneWidget);
         expect(find.text('Annulla'), findsOneWidget);
+        expect(find.text('Elimina tutto definitivamente (5s)'), findsOneWidget);
+
+        final disabledButton = tester.widget<FilledButton>(find.byType(FilledButton));
+        expect(disabledButton.onPressed, isNull);
+
+        for (var i = 0; i < 5; i++) {
+          await tester.pump(const Duration(seconds: 1));
+        }
+
         expect(find.text('Elimina tutto definitivamente'), findsOneWidget);
+        await tester.tap(find.text('Elimina tutto definitivamente'));
+        await tester.pumpAndSettle();
+
+        expect(fakeController.deleteAccountCallCount, equals(1));
+        expect(find.byType(ProfileBottomSheet), findsNothing);
       },
     );
 
