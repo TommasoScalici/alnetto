@@ -1,9 +1,11 @@
+import 'package:alnetto/app/app_info.dart';
 import 'package:alnetto/features/settings/presentation/screens/categories_screen.dart';
 import 'package:alnetto/features/settings/presentation/screens/settings_screen.dart';
 import 'package:alnetto/features/settings/presentation/widgets/category_editor_dialog.dart';
 import 'package:alnetto/features/settings/presentation/widgets/data_export_bottom_sheet.dart';
 import 'package:alnetto/features/settings/presentation/widgets/data_import_bottom_sheet.dart';
 import 'package:alnetto/features/settings/presentation/widgets/income_editor_dialog.dart';
+import 'package:alnetto/features/settings/presentation/widgets/settings_about_card.dart';
 import 'package:alnetto_data/alnetto_data.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -114,6 +116,14 @@ void main() {
       await tester.pumpAlNetto(store: store, clock: fakeClock, child: const SettingsScreen());
 
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('renders About section with current AppInfo.version', (tester) async {
+      await tester.pumpAlNetto(store: store, clock: fakeClock, child: const SettingsScreen());
+
+      await tester.scrollUntilVisible(find.byType(SettingsAboutCard), 50);
+      expect(find.text('Informazioni'), findsOneWidget);
+      expect(find.text('Versione ${AppInfo.version}'), findsOneWidget);
     });
   });
 

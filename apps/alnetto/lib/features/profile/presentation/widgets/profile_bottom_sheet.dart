@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:alnetto/app/app_info.dart';
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/features/profile/application/profile_controller.dart';
@@ -135,7 +136,7 @@ class ProfileBottomSheet extends ConsumerWidget {
                           title: l10n.profileAppInfo,
                           icon: Icons.info_outline_rounded,
                           trailing: Text(
-                            l10n.profileAppVersion('1.9.0'),
+                            l10n.profileAppVersion(AppInfo.version),
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: colorScheme.onSurfaceVariant,
                             ),

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:alnetto/app/app_info.dart';
 import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/features/settings/infrastructure/backup_json_codec.dart';
 import 'package:alnetto_data/alnetto_data.dart';
@@ -65,7 +66,7 @@ class DataBackupService {
   static const int currentSchemaVersion = 2;
 
   /// Application version descriptor.
-  static const String appVersion = '1.11.0';
+  static const String appVersion = AppInfo.version;
 
   /// Serializes all categories, profile, income overrides, and expenses
   /// into a formatted JSON string.

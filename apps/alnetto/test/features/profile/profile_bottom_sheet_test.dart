@@ -1,3 +1,4 @@
+import 'package:alnetto/app/app_info.dart';
 import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/features/engagement/infrastructure/fake_in_app_review_service.dart';
 import 'package:alnetto/features/profile/application/profile_controller.dart';
@@ -261,6 +262,19 @@ void main() {
 
       expect(fakeReview.openStoreListingCallCount, equals(1));
       expect(fakeReview.metrics.hasManuallyRated, isTrue);
+    });
+
+    testWidgets('renders current app version from AppInfo.version', (tester) async {
+      final fakeController = _FakeProfileController(
+        ProfileState(profile: guestProfile, totalExpensesCount: 0),
+      );
+
+      await tester.pumpAlNetto(
+        overrides: [profileControllerProvider.overrideWith(() => fakeController)],
+        child: const ProfileBottomSheet(),
+      );
+
+      expect(find.text('Versione ${AppInfo.version}'), findsOneWidget);
     });
   });
 }

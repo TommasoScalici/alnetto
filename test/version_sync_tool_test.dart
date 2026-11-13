@@ -50,7 +50,7 @@ class DataBackupService {
       final result = VersionSyncTool.check(tempDir, out: out, err: err);
 
       expect(result, isFalse);
-      expect(err.toString(), contains('Version mismatch detected'));
+      expect(err.toString(), contains('Version mismatch or hardcoded version detected'));
       expect(err.toString(), contains('1.12.0'));
     });
 
@@ -78,6 +78,23 @@ class DataBackupService {
       expect(statusAfter.backupServiceVersion, '1.15.0');
     });
 
+    test('detects hardcoded profileAppVersion strings in lib directory', () {
+      final widgetDir = Directory('${tempDir.path}/apps/alnetto/lib/features/profile/presentation/widgets')
+        ..createSync(recursive: true);
+      File('${widgetDir.path}/dummy_profile_widget.dart').writeAsStringSync('''
+import 'package:flutter/material.dart';
+
+Widget build(BuildContext context) {
+  return Text(l10n.profileAppVersion('1.9.0'));
+}
+''');
+
+      final status = VersionSyncTool.inspect(tempDir);
+      expect(status.hardcodedOccurrences, isNotEmpty);
+      expect(status.hardcodedOccurrences.first, contains('dummy_profile_widget.dart'));
+      expect(status.isSynced, isFalse);
+    });
+
     test('Real Workspace Integration: all version sources are 100% in sync', () {
       final root = Directory.current;
       final status = VersionSyncTool.inspect(root);
@@ -85,7 +102,8 @@ class DataBackupService {
       expect(
         status.isSynced,
         isTrue,
-        reason: 'pubspec: ${status.pubspecVersion}, service: ${status.backupServiceVersion}',
+        reason:
+            'pubspec: ${status.pubspecVersion}, appInfo: ${status.appInfoVersion}, service: ${status.backupServiceVersion}, hardcoded: ${status.hardcodedOccurrences}',
       );
     });
   });

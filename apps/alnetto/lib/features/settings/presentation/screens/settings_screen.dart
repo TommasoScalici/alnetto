@@ -9,6 +9,7 @@ import 'package:alnetto/features/settings/application/settings_state.dart';
 import 'package:alnetto/features/settings/presentation/widgets/data_export_bottom_sheet.dart';
 import 'package:alnetto/features/settings/presentation/widgets/data_import_bottom_sheet.dart';
 import 'package:alnetto/features/settings/presentation/widgets/income_editor_dialog.dart';
+import 'package:alnetto/features/settings/presentation/widgets/settings_about_card.dart';
 import 'package:alnetto/features/settings/presentation/widgets/settings_account_card.dart';
 import 'package:alnetto/features/settings/presentation/widgets/settings_cards.dart';
 import 'package:alnetto/features/settings/presentation/widgets/settings_data_backup_card.dart';
@@ -165,6 +166,10 @@ class SettingsScreen extends ConsumerWidget {
                 },
                 onSignOut: () => ref.read(authControllerProvider.notifier).signOut(),
               ),
+              const SizedBox(height: AppSpacing.xl),
+              AnSectionHeader(title: l10n.settingsSectionAbout),
+              const SizedBox(height: AppSpacing.sm),
+              const SettingsAboutCard(),
             ],
           ),
         ),
