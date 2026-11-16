@@ -79,7 +79,9 @@ class _QuickUpdateBillSheetState extends State<QuickUpdateBillSheet> {
     if (!_formKey.currentState!.validate()) return;
     final currency = widget.expense.amount.currency;
     final parsed = CurrencyFormatter.tryParse(_amountController.text, currency: currency);
-    if (parsed == null || !parsed.isPositive || parsed.minorUnits > Money.maxAllowedMinorUnits) return;
+    if (parsed == null || !parsed.isPositive || parsed.minorUnits > Money.maxAllowedMinorUnits) {
+      return;
+    }
 
     setState(() => _isSaving = true);
     await widget.onSave(amount: parsed, date: _selectedDate);
@@ -136,14 +138,12 @@ class _QuickUpdateBillSheetState extends State<QuickUpdateBillSheet> {
               maxLength: 10,
               maxLengthEnforcement: MaxLengthEnforcement.enforced,
               buildCounter: (
-                BuildContext context, {
-                required int currentLength,
-                required bool isFocused,
-                required int? maxLength,
+                context, {
+                required currentLength,
+                required isFocused,
+                required maxLength,
               }) => null,
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'[\d,\.]')),
-              ],
+              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[\d,\.]'))],
               style: theme.textTheme.headlineSmall?.tabular.copyWith(fontWeight: FontWeight.w700),
               decoration: InputDecoration(
                 labelText: l10n.quickUpdateBillAmountLabel,

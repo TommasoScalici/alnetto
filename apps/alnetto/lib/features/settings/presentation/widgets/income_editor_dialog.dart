@@ -120,14 +120,12 @@ class _IncomeEditorDialogState extends State<IncomeEditorDialog> {
               maxLength: 10,
               maxLengthEnforcement: MaxLengthEnforcement.enforced,
               buildCounter: (
-                BuildContext context, {
-                required int currentLength,
-                required bool isFocused,
-                required int? maxLength,
+                context, {
+                required currentLength,
+                required isFocused,
+                required maxLength,
               }) => null,
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'[\d,\.]')),
-              ],
+              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[\d,\.]'))],
               style: theme.textTheme.headlineSmall?.tabular.copyWith(fontWeight: FontWeight.w700),
               decoration: InputDecoration(
                 labelText: l10n.settingsIncomeEditorAmountLabel,

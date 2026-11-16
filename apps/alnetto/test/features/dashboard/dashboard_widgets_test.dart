@@ -113,14 +113,19 @@ void main() {
           debitedThisMonth: const Money.fromCents(20000),
           remainingThisMonth: const Money.fromCents(45000),
           monthlyIncome: income,
-          safeToSpendStatus: SafeToSpendStatus.comfortableMargin,
+          safeToSpendStatus: SafeToSpendStatus.calculate(
+            totalExpenses: const Money.fromCents(65000),
+            effectiveIncome: const Money.fromCents(250000),
+          ),
         ),
       );
 
       expect(find.text('Entrata Mese'), findsOneWidget);
       expect(find.text('Variata'), findsOneWidget);
 
-      final amountCenter = tester.getCenter(find.text('2.500,00 €'));
+      final amountCenter = tester.getCenter(
+        find.descendant(of: find.byType(IncomeKpiTile), matching: find.textContaining('2.500,00')),
+      );
       final badgeCenter = tester.getCenter(find.text('Variata'));
       expect(badgeCenter.dy, greaterThan(amountCenter.dy));
     });

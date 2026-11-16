@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/features/dashboard/application/dashboard_controller.dart';
 import 'package:alnetto_data/alnetto_data.dart';
@@ -48,28 +46,31 @@ void main() {
       expect(saved?.notes, equals('Bonus'));
     });
 
-    test('deletes existing override when setIncomeOverride amount equals base income with no notes', () async {
-      final ym = YearMonth.fromDateTime(fakeClock.now());
-      await store.incomes.setBaseIncome(const Money.fromCents(200000));
-      await store.incomes.setOverride(
-        MonthlyIncomeOverride(
-          id: const IncomeOverrideId.fromTrusted('ovr-initial'),
-          yearMonth: ym,
-          amount: const Money.fromCents(250000),
-          createdAt: fakeClock.now(),
-          updatedAt: fakeClock.now(),
-        ),
-      );
+    test(
+      'deletes existing override when setIncomeOverride amount equals base income with no notes',
+      () async {
+        final ym = YearMonth.fromDateTime(fakeClock.now());
+        await store.incomes.setBaseIncome(const Money.fromCents(200000));
+        await store.incomes.setOverride(
+          MonthlyIncomeOverride(
+            id: const IncomeOverrideId.fromTrusted('ovr-initial'),
+            yearMonth: ym,
+            amount: const Money.fromCents(250000),
+            createdAt: fakeClock.now(),
+            updatedAt: fakeClock.now(),
+          ),
+        );
 
-      final container = createContainer();
-      final controller = container.read(dashboardControllerProvider.notifier);
+        final container = createContainer();
+        final controller = container.read(dashboardControllerProvider.notifier);
 
-      // Save amount equal to base income without notes
-      await controller.setIncomeOverride(const Money.fromCents(200000));
+        // Save amount equal to base income without notes
+        await controller.setIncomeOverride(const Money.fromCents(200000));
 
-      final result = await store.incomes.getOverride(ym);
-      expect(result, isNull);
-    });
+        final result = await store.incomes.getOverride(ym);
+        expect(result, isNull);
+      },
+    );
 
     test('deleteIncomeOverride removes override for current month', () async {
       final ym = YearMonth.fromDateTime(fakeClock.now());

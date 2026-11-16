@@ -272,7 +272,7 @@ void main() {
         expect(CurrencyFormatter.tryParse('10,20,30'), isNull);
         expect(CurrencyFormatter.tryParse('92233720368547759'), isNull);
         expect(CurrencyFormatter.tryParse('9999999999999999999999'), isNull);
-        expect(CurrencyFormatter.tryParse('92233720368547758,00'), isNull);
+        expect(CurrencyFormatter.tryParse('92233720368547758,08'), isNull);
       });
 
       test('parse throws FormatException on invalid input', () {

@@ -129,12 +129,8 @@ class MonthlyIncomeOverrideActions extends StatelessWidget {
           ),
         ],
         const SizedBox(height: AppSpacing.xxs),
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.commonCancel),
-        ),
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.commonCancel)),
       ],
     );
   }
 }
-
