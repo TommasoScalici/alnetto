@@ -201,9 +201,14 @@ class _IncomeCommittedProgressBar extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final semantic = context.semantic;
 
-    final ratio = (effectiveIncome == null || effectiveIncome!.isZero)
-        ? 0.0
-        : (totalExpenses.minorUnits / effectiveIncome!.minorUnits).clamp(0.0, 1.0);
+    final double ratio;
+    if (effectiveIncome == null) {
+      ratio = 0.0;
+    } else if (effectiveIncome!.isZero) {
+      ratio = totalExpenses.isPositive ? 1.0 : 0.0;
+    } else {
+      ratio = (totalExpenses.minorUnits / effectiveIncome!.minorUnits).clamp(0.0, 1.0);
+    }
 
     final barColor = ratio > SafeToSpendStatus.defaultWarningThreshold
         ? (ratio >= 1.0 ? semantic.budgetOver : semantic.budgetWarning)

@@ -29,8 +29,9 @@ final class MonthlyIncome {
   /// True if this month's income has an explicit override.
   bool get isOverridden => incomeOverride != null;
 
-  /// True if the user has an effective income strictly greater than zero.
-  bool get hasIncome => effectiveIncome.isPositive;
+  /// True if the user has a positive effective income or an explicit monthly override
+  /// (including a zero-amount override).
+  bool get hasIncome => effectiveIncome.isPositive || isOverridden;
 
   @override
   bool operator ==(Object other) =>

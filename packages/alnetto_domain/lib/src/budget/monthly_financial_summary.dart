@@ -81,6 +81,8 @@ final class MonthlyFinancialSummary {
       safeToSpend = safeStatus.safeToSpend;
       if (benchmark.isPositive) {
         committedRatio = (total.minorUnits / benchmark.minorUnits).clamp(0, 2);
+      } else {
+        committedRatio = total.isPositive ? 2 : 0;
       }
     }
 
@@ -126,8 +128,8 @@ final class MonthlyFinancialSummary {
     return (debitedExpenses.minorUnits / totalExpenses.minorUnits).clamp(0, 1);
   }
 
-  /// Whether the user has a positive benchmark income configured.
-  bool get hasIncome => benchmarkIncome != null && benchmarkIncome!.isPositive;
+  /// Whether a monthly income benchmark is configured (positive income or explicit override).
+  bool get hasIncome => benchmarkIncome != null;
 
   @override
   bool operator ==(Object other) =>

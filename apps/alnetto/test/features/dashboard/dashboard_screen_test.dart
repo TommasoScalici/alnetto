@@ -29,6 +29,24 @@ class _FakeDashboardController extends DashboardController {
   }
 }
 
+DashboardState _populatedState(MonthlyIncome income) {
+  final totalMonthly = kFixtureActiveExpenses.totalMonthlyEquivalent();
+  return DashboardState(
+    referenceDate: kFixtureReferenceDate,
+    monthlyIncome: income,
+    safeToSpendStatus: SafeToSpendStatus.calculate(
+      totalExpenses: totalMonthly,
+      effectiveIncome: income.effectiveIncome,
+    ),
+    totalMonthlyExpenses: totalMonthly,
+    debitedThisMonth: kFixtureActiveExpenses.debitedThisMonthAt(kFixtureReferenceDate),
+    remainingThisMonth: kFixtureActiveExpenses.remainingThisMonthAt(kFixtureReferenceDate),
+    upcomingExpenses: kFixtureActiveExpenses,
+    allExpenses: kFixtureAllExpenses,
+    categoriesById: {for (final c in kFixtureCategories) c.id: c},
+  );
+}
+
 void main() {
   group('DashboardScreen Tests', () {
     testWidgets('renders empty state correctly with no budget and no expenses', (tester) async {
@@ -207,27 +225,9 @@ void main() {
     testWidgets('renders comfortable margin state with safe-to-spend and KPI tiles', (
       tester,
     ) async {
-      final totalMonthly = kFixtureActiveExpenses.totalMonthlyEquivalent();
-      final debited = kFixtureActiveExpenses.debitedThisMonthAt(kFixtureReferenceDate);
-      final remaining = kFixtureActiveExpenses.remainingThisMonthAt(kFixtureReferenceDate);
-      const baseIncome = Money.fromCents(250000);
       final ym = YearMonth(kFixtureReferenceDate.year, kFixtureReferenceDate.month);
-      final income = MonthlyIncome(yearMonth: ym, baseIncome: baseIncome);
-      final safeStatus = SafeToSpendStatus.calculate(
-        totalExpenses: totalMonthly,
-        effectiveIncome: baseIncome,
-      );
-
-      final state = DashboardState(
-        referenceDate: kFixtureReferenceDate,
-        monthlyIncome: income,
-        safeToSpendStatus: safeStatus,
-        totalMonthlyExpenses: totalMonthly,
-        debitedThisMonth: debited,
-        remainingThisMonth: remaining,
-        upcomingExpenses: kFixtureActiveExpenses,
-        allExpenses: kFixtureAllExpenses,
-        categoriesById: {for (final c in kFixtureCategories) c.id: c},
+      final state = _populatedState(
+        MonthlyIncome(yearMonth: ym, baseIncome: const Money.fromCents(250000)),
       );
 
       await tester.pumpAlNetto(
@@ -254,28 +254,9 @@ void main() {
     });
 
     testWidgets('renders deficit safe-to-spend status correctly', (tester) async {
-      final totalMonthly = kFixtureActiveExpenses.totalMonthlyEquivalent();
-      final debited = kFixtureActiveExpenses.debitedThisMonthAt(kFixtureReferenceDate);
-      final remaining = kFixtureActiveExpenses.remainingThisMonthAt(kFixtureReferenceDate);
-      const baseIncome = Money.fromCents(100000);
       final ym = YearMonth(kFixtureReferenceDate.year, kFixtureReferenceDate.month);
-      final income = MonthlyIncome(yearMonth: ym, baseIncome: baseIncome);
-
-      final safeStatus = SafeToSpendStatus.calculate(
-        totalExpenses: totalMonthly,
-        effectiveIncome: baseIncome,
-      );
-
-      final state = DashboardState(
-        referenceDate: kFixtureReferenceDate,
-        monthlyIncome: income,
-        safeToSpendStatus: safeStatus,
-        totalMonthlyExpenses: totalMonthly,
-        debitedThisMonth: debited,
-        remainingThisMonth: remaining,
-        upcomingExpenses: kFixtureActiveExpenses,
-        allExpenses: kFixtureAllExpenses,
-        categoriesById: {for (final c in kFixtureCategories) c.id: c},
+      final state = _populatedState(
+        MonthlyIncome(yearMonth: ym, baseIncome: const Money.fromCents(100000)),
       );
 
       await tester.pumpAlNetto(
@@ -290,6 +271,39 @@ void main() {
       expect(find.byType(IncomeKpiTile), findsOneWidget);
       expect(find.byType(FixedExpensesKpiTile), findsOneWidget);
       expect(find.text('Disavanzo'), findsOneWidget);
+    });
+
+    testWidgets('renders 0,00 EUR override with Disavanzo and Variata badge instead of setup CTA', (
+      tester,
+    ) async {
+      final ym = YearMonth(kFixtureReferenceDate.year, kFixtureReferenceDate.month);
+      final state = _populatedState(
+        MonthlyIncome(
+          yearMonth: ym,
+          baseIncome: const Money.fromCents(250000),
+          incomeOverride: MonthlyIncomeOverride(
+            id: IncomeOverrideId('ovr-zero'),
+            yearMonth: ym,
+            amount: const Money.zero(),
+            createdAt: kFixtureReferenceDate,
+            updatedAt: kFixtureReferenceDate,
+          ),
+        ),
+      );
+
+      await tester.pumpAlNetto(
+        child: const DashboardScreen(),
+        overrides: [
+          dashboardControllerProvider.overrideWith(
+            () => _FakeDashboardController(Stream.value(state)),
+          ),
+        ],
+      );
+
+      expect(find.widgetWithText(TextButton, 'Imposta stipendio'), findsNothing);
+      expect(find.text('Variata'), findsOneWidget);
+      expect(find.text('Disavanzo'), findsOneWidget);
+      expect(find.text(CurrencyFormatter.format(const Money.zero(), locale: 'it')), findsOneWidget);
     });
 
     testWidgets('renders error view on stream failure and allows reload', (tester) async {
@@ -308,28 +322,9 @@ void main() {
     });
 
     testWidgets('supports 200% text scale without overflow', (tester) async {
-      final totalMonthly = kFixtureActiveExpenses.totalMonthlyEquivalent();
-      final debited = kFixtureActiveExpenses.debitedThisMonthAt(kFixtureReferenceDate);
-      final remaining = kFixtureActiveExpenses.remainingThisMonthAt(kFixtureReferenceDate);
-      const baseIncome = Money.fromCents(250000);
       final ym = YearMonth(kFixtureReferenceDate.year, kFixtureReferenceDate.month);
-      final income = MonthlyIncome(yearMonth: ym, baseIncome: baseIncome);
-
-      final safeStatus = SafeToSpendStatus.calculate(
-        totalExpenses: totalMonthly,
-        effectiveIncome: baseIncome,
-      );
-
-      final state = DashboardState(
-        referenceDate: kFixtureReferenceDate,
-        monthlyIncome: income,
-        safeToSpendStatus: safeStatus,
-        totalMonthlyExpenses: totalMonthly,
-        debitedThisMonth: debited,
-        remainingThisMonth: remaining,
-        upcomingExpenses: kFixtureActiveExpenses,
-        allExpenses: kFixtureAllExpenses,
-        categoriesById: {for (final c in kFixtureCategories) c.id: c},
+      final state = _populatedState(
+        MonthlyIncome(yearMonth: ym, baseIncome: const Money.fromCents(250000)),
       );
 
       tester.platformDispatcher.textScaleFactorTestValue = 2.0;

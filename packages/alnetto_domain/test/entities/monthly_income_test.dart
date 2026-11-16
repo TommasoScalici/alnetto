@@ -75,6 +75,37 @@ void main() {
       expect(incomeZero.effectiveIncome, equals(const Money.zero()));
       expect(incomeZero.isOverridden, isFalse);
       expect(incomeZero.hasIncome, isFalse);
+
+      // 4. Zero monthly override with base income -> effective is zero, still hasIncome
+      final zeroOverrideWithBase = MonthlyIncome(
+        yearMonth: ym,
+        baseIncome: baseIncome,
+        incomeOverride: MonthlyIncomeOverride(
+          id: overrideId,
+          yearMonth: ym,
+          amount: const Money.zero(),
+          createdAt: DateTime(2026, 12),
+          updatedAt: DateTime(2026, 12),
+        ),
+      );
+      expect(zeroOverrideWithBase.effectiveIncome, equals(const Money.zero()));
+      expect(zeroOverrideWithBase.isOverridden, isTrue);
+      expect(zeroOverrideWithBase.hasIncome, isTrue);
+
+      // 5. Zero monthly override without base income -> effective is zero, still hasIncome
+      final zeroOverrideStandalone = MonthlyIncome(
+        yearMonth: ym,
+        incomeOverride: MonthlyIncomeOverride(
+          id: overrideId,
+          yearMonth: ym,
+          amount: const Money.zero(),
+          createdAt: DateTime(2026, 12),
+          updatedAt: DateTime(2026, 12),
+        ),
+      );
+      expect(zeroOverrideStandalone.effectiveIncome, equals(const Money.zero()));
+      expect(zeroOverrideStandalone.isOverridden, isTrue);
+      expect(zeroOverrideStandalone.hasIncome, isTrue);
     });
 
     test('MonthlyIncome equality and toString', () {

@@ -96,6 +96,45 @@ void main() {
       expect(summary.hasIncome, isFalse);
     });
 
+    test('evaluates Deficit and SafeToSpend when income is overridden to zero', () {
+      final ym = YearMonth.fromDateTime(evalDate);
+      final zeroOverrideIncome = MonthlyIncome(
+        yearMonth: ym,
+        baseIncome: const Money.fromCents(200000),
+        incomeOverride: MonthlyIncomeOverride(
+          id: IncomeOverrideId('ovr-zero'),
+          yearMonth: ym,
+          amount: const Money.zero(),
+          createdAt: evalDate,
+          updatedAt: evalDate,
+        ),
+      );
+
+      final summary = MonthlyFinancialSummary.compute(
+        expenses: expenses,
+        mode: DashboardDisplayMode.accrual,
+        evalDate: evalDate,
+        income: zeroOverrideIncome,
+      );
+
+      expect(summary.hasIncome, isTrue);
+      expect(summary.benchmarkIncome, equals(const Money.zero()));
+      expect(summary.safeToSpend, equals(const Money.fromCents(-70000)));
+      expect(summary.safeToSpendStatus, isA<Deficit>());
+      expect(summary.committedRatio, equals(2.0));
+
+      final noExpensesSummary = MonthlyFinancialSummary.compute(
+        expenses: const [],
+        mode: DashboardDisplayMode.accrual,
+        evalDate: evalDate,
+        income: zeroOverrideIncome,
+      );
+      expect(noExpensesSummary.hasIncome, isTrue);
+      expect(noExpensesSummary.safeToSpend, equals(const Money.zero()));
+      expect(noExpensesSummary.safeToSpendStatus, isA<ComfortableMargin>());
+      expect(noExpensesSummary.committedRatio, equals(0.0));
+    });
+
     test('computes cashFlow and accrual correctly when expenses start or end mid-month', () {
       final expMidStart = Expense(
         id: const ExpenseId.fromTrusted('exp-mid-start'),
