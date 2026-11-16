@@ -9,8 +9,8 @@ import 'package:drift/drift.dart' show QueryExecutor;
 /// Central data store facade encapsulating SQLite persistence behind domain repository interfaces.
 class AlNettoDataStore {
   new _(this._database, {Clock clock = const SystemClock()})
-    : categories = DriftCategoryRepository(_database),
-      expenses = DriftExpenseRepository(_database),
+    : categories = DriftCategoryRepository(_database, clock: clock),
+      expenses = DriftExpenseRepository(_database, clock: clock),
       incomes = DriftIncomeRepository(_database, clock: clock),
       userProfiles = DriftUserProfileRepository(_database, clock: clock);
 

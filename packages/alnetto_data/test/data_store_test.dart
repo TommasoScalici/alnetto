@@ -85,5 +85,49 @@ void main() {
       final categoriesAfterFailure = await store.categories.getCategories();
       expect(categoriesAfterFailure, equals([initialCategory]));
     });
+
+    test('propagates injected clock deterministically to categories and expenses', () async {
+      final fakeClock = FakeClock(DateTime(2025, 1, 10));
+      final store = AlNettoDataStore.inMemory(clock: fakeClock);
+      addTearDown(store.close);
+
+      final customCategory = Category(
+        id: const CategoryId.fromTrusted('cat-clock-test'),
+        name: 'Clock Test Category',
+        iconKey: 'home',
+        colorKey: 'emerald',
+      );
+      await store.categories.saveCategory(customCategory);
+
+      final finiteExpense = Expense(
+        id: const ExpenseId.fromTrusted('exp-clock-test'),
+        title: 'Temporary Subscription',
+        amount: const Money.fromCents(1200),
+        recurrence: Monthly(1),
+        categoryIds: [customCategory.id],
+        startDate: DateTime(2025),
+        endDate: DateTime(2025, 6, 30),
+      );
+      await store.expenses.saveExpense(finiteExpense);
+
+      // Relative to fakeClock (2025-01-10), the expense is still active until 2025-06-30.
+      // Without clock propagation, SystemClock (current year) would falsely consider it ended.
+      await expectLater(
+        store.categories.hideCategory(customCategory.id),
+        throwsA(
+          isA<AppFailureException>().having(
+            (e) => e.failure,
+            'failure',
+            isA<CategoryCannotBeHiddenFailure>(),
+          ),
+        ),
+      );
+
+      // Advancing fakeClock past endDate makes hideCategory succeed deterministically.
+      fakeClock.advance(const Duration(days: 180));
+      await store.categories.hideCategory(customCategory.id);
+      final updatedCategory = await store.categories.getCategoryById(customCategory.id);
+      expect(updatedCategory?.isHidden, isTrue);
+    });
   });
 }
