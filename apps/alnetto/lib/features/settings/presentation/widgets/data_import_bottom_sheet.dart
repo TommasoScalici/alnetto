@@ -71,59 +71,68 @@ class _DataImportBottomSheetState extends ConsumerState<DataImportBottomSheet> {
     if (!mounted) return;
     setState(() => _isLoading = false);
 
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
+
     switch (result) {
       case ImportParseBackupDetected(:final backupJson):
-        Navigator.of(context).pop();
-        await _promptBackupRestore(backupJson);
+        final restored = await _promptBackupRestore(backupJson);
+        if (restored && mounted) {
+          navigator.pop();
+        }
       case ImportParseSuccess(:final candidates, :final fileName):
-        Navigator.of(context).pop();
         final count = await ImportReviewBottomSheet.show(
           context,
           candidates: candidates,
           fileName: fileName,
         );
-        if (count != null && count > 0 && mounted) {
-          ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text(context.l10n.dataImportSuccessSnackbar(count))));
+        if (!mounted) return;
+        if (count != null && count > 0) {
+          navigator.pop();
+          messenger.showSnackBar(SnackBar(content: Text(l10n.dataImportSuccessSnackbar(count))));
         }
       case ImportParseProRequired():
         _showProGateDialog();
       case ImportParseFailure(:final errorMessage):
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errorMessage)));
+        messenger.showSnackBar(SnackBar(content: Text(errorMessage)));
     }
   }
 
-  Future<void> _promptBackupRestore(String backupJson) async {
+  Future<bool> _promptBackupRestore(String backupJson) async {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final messenger = ScaffoldMessenger.of(context);
 
     final confirmed = await BackupRestoreConfirmDialog.show(context);
+    if (confirmed != true || !mounted) return false;
 
-    if (confirmed == true && mounted) {
-      try {
-        final service = ref.read(dataExportImportServiceProvider);
-        final summary = await service.restoreBackupJson(backupJson);
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                l10n.settingsImportSuccess(summary.categoriesCount, summary.expensesCount),
-              ),
-              behavior: SnackBarBehavior.floating,
-            ),
-          );
-        }
-      } on Object catch (e) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(l10n.settingsImportError(e.toString())),
-              backgroundColor: theme.colorScheme.error,
-              behavior: SnackBarBehavior.floating,
-            ),
-          );
-        }
+    setState(() => _isLoading = true);
+    try {
+      final service = ref.read(dataExportImportServiceProvider);
+      final summary = await service.restoreBackupJson(backupJson);
+      if (mounted) {
+        setState(() => _isLoading = false);
       }
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(l10n.settingsImportSuccess(summary.categoriesCount, summary.expensesCount)),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return true;
+    } on Object catch (e) {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(l10n.settingsImportError(e.toString())),
+          backgroundColor: theme.colorScheme.error,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return false;
     }
   }
 
@@ -132,7 +141,9 @@ class _DataImportBottomSheetState extends ConsumerState<DataImportBottomSheet> {
       DataImportProGateDialog.show(
         context,
         onDownloadTemplate: () {
-          Navigator.of(context).pop();
+          if (mounted) {
+            Navigator.of(context).pop();
+          }
           unawaited(
             ref.read(dataExportImportServiceProvider).exportAndShare(ExportFormat.templateXlsx),
           );
