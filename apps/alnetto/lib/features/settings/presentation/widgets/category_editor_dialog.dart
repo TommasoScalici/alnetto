@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/features/settings/presentation/widgets/category_color_picker.dart';
 import 'package:alnetto/features/settings/presentation/widgets/category_icon_picker.dart';
@@ -6,7 +8,7 @@ import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Callback signature for saving category modifications.
-typedef CategorySaveCallback = void Function({
+typedef CategorySaveCallback = FutureOr<void> Function({
   required String name,
   required String iconKey,
   required String colorKey,
@@ -15,10 +17,18 @@ typedef CategorySaveCallback = void Function({
 /// Material 3 modal dialog to create or edit a category.
 class CategoryEditorDialog extends StatefulWidget {
   /// Creates a [CategoryEditorDialog].
-  const CategoryEditorDialog({required this.onSave, super.key, this.category});
+  const CategoryEditorDialog({
+    required this.onSave,
+    super.key,
+    this.category,
+    this.existingCategories = const [],
+  });
 
   /// The category to edit, or `null` to create a new one.
   final Category? category;
+
+  /// Existing categories checked to prevent duplicate category names.
+  final Iterable<Category> existingCategories;
 
   /// Callback invoked when confirmed.
   final CategorySaveCallback onSave;
@@ -28,10 +38,15 @@ class CategoryEditorDialog extends StatefulWidget {
     BuildContext context, {
     required CategorySaveCallback onSave,
     Category? category,
+    Iterable<Category> existingCategories = const [],
   }) {
     return showDialog<void>(
       context: context,
-      builder: (ctx) => CategoryEditorDialog(category: category, onSave: onSave),
+      builder: (ctx) => CategoryEditorDialog(
+        category: category,
+        existingCategories: existingCategories,
+        onSave: onSave,
+      ),
     );
   }
 
@@ -44,6 +59,8 @@ class _CategoryEditorDialogState extends State<CategoryEditorDialog> {
   late final TextEditingController _nameController;
   late String _selectedIconKey;
   late String _selectedColorKey;
+  bool _isSaving = false;
+  String? _submitError;
 
   @override
   void initState() {
@@ -59,15 +76,47 @@ class _CategoryEditorDialogState extends State<CategoryEditorDialog> {
     super.dispose();
   }
 
-  void _submit() {
-    if (!_formKey.currentState!.validate()) return;
+  bool _isDuplicateName(String trimmedName) {
+    final normalized = trimmedName.toLowerCase();
+    for (final existing in widget.existingCategories) {
+      if (existing.id == widget.category?.id) continue;
+      if (existing.name.trim().toLowerCase() == normalized) {
+        return true;
+      }
+    }
+    return false;
+  }
 
-    widget.onSave(
-      name: _nameController.text.trim(),
-      iconKey: _selectedIconKey,
-      colorKey: _selectedColorKey,
-    );
-    Navigator.of(context).pop();
+  Future<void> _submit() async {
+    if (_isSaving || !_formKey.currentState!.validate()) return;
+
+    setState(() {
+      _isSaving = true;
+      _submitError = null;
+    });
+
+    try {
+      await widget.onSave(
+        name: _nameController.text.trim(),
+        iconKey: _selectedIconKey,
+        colorKey: _selectedColorKey,
+      );
+      if (mounted) {
+        Navigator.of(context).pop();
+      }
+    } on AppFailureException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isSaving = false;
+        _submitError = context.localizeFailure(e.failure);
+      });
+    } on Object catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isSaving = false;
+        _submitError = context.localizeFailure(UnexpectedFailure(message: e.toString(), cause: e));
+      });
+    }
   }
 
   @override
@@ -92,16 +141,30 @@ class _CategoryEditorDialogState extends State<CategoryEditorDialog> {
                   controller: _nameController,
                   autofocus: !isEditing,
                   textCapitalization: TextCapitalization.sentences,
-                  decoration: InputDecoration(
-                    labelText: l10n.categoryEditorNameLabel,
-                  ),
+                  decoration: InputDecoration(labelText: l10n.categoryEditorNameLabel),
+                  onChanged: (_) {
+                    if (_submitError != null) {
+                      setState(() => _submitError = null);
+                    }
+                  },
                   validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
+                    final trimmed = value?.trim() ?? '';
+                    if (trimmed.isEmpty) {
                       return l10n.categoryEditorNameRequired;
+                    }
+                    if (_isDuplicateName(trimmed)) {
+                      return l10n.categoryEditorNameDuplicate;
                     }
                     return null;
                   },
                 ),
+                if (_submitError != null) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    _submitError!,
+                    style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
+                  ),
+                ],
                 const SizedBox(height: AppSpacing.md),
                 Text(l10n.categoryEditorIconSection, style: theme.textTheme.titleSmall),
                 const SizedBox(height: AppSpacing.xs),
@@ -123,12 +186,12 @@ class _CategoryEditorDialogState extends State<CategoryEditorDialog> {
       ),
       actions: [
         TextButton(
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: _isSaving ? null : () => Navigator.of(context).pop(),
           style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
           child: Text(l10n.categoryEditorCancelAction),
         ),
         FilledButton(
-          onPressed: _submit,
+          onPressed: _isSaving ? null : _submit,
           style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
           child: Text(l10n.categoryEditorSaveAction),
         ),

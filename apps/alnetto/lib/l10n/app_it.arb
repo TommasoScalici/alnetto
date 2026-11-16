@@ -296,6 +296,10 @@
   "@categoryEditorIconTabGeneral": {
     "description": "Etichetta del tab delle icone generali material nell'editor categoria"
   },
+  "categoryEditorNameDuplicate": "Esiste già una categoria con questo nome.",
+  "@categoryEditorNameDuplicate": {
+    "description": "Messaggio di convalida quando il nome della categoria inserito esiste già"
+  },
   "categoryEditorNameLabel": "Nome categoria",
   "@categoryEditorNameLabel": {
     "description": "Etichetta del campo di testo per il nome della categoria"

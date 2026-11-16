@@ -417,6 +417,12 @@ abstract class AppLocalizations {
   /// **'Generali'**
   String get categoryEditorIconTabGeneral;
 
+  /// Messaggio di convalida quando il nome della categoria inserito esiste già
+  ///
+  /// In it, this message translates to:
+  /// **'Esiste già una categoria con questo nome.'**
+  String get categoryEditorNameDuplicate;
+
   /// Etichetta del campo di testo per il nome della categoria
   ///
   /// In it, this message translates to:

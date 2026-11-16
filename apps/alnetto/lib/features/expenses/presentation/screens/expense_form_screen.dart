@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/app/router/app_routes.dart';
@@ -71,17 +69,16 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
     if (_showValidationErrors) setState(() => _showValidationErrors = false);
   }
 
-  Future<void> _openNewCategoryDialog(BuildContext context, ExpenseFormController notifier) =>
-      CategoryEditorDialog.show(
-        context,
-        onSave: ({required colorKey, required iconKey, required name}) => unawaited(
-          notifier.createAndSelectSecondaryCategory(
-            name: name,
-            iconKey: iconKey,
-            colorKey: colorKey,
-          ),
-        ),
-      );
+  Future<void> _openNewCategoryDialog(
+    BuildContext context,
+    ExpenseFormController notifier,
+    Iterable<Category> existingCategories,
+  ) => CategoryEditorDialog.show(
+    context,
+    existingCategories: existingCategories,
+    onSave: ({required colorKey, required iconKey, required name}) =>
+        notifier.createAndSelectSecondaryCategory(name: name, iconKey: iconKey, colorKey: colorKey),
+  );
 
   Future<void> _submit(ExpenseFormController notifier, ExpenseFormState? formState) async {
     setState(() => _showValidationErrors = true);
@@ -176,7 +173,8 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
                     onSuggestionSelected: notifier.applySuggestion,
                     onPrimaryCategoryChanged: notifier.setPrimaryCategory,
                     onSecondaryCategoryToggled: notifier.toggleSecondaryCategory,
-                    onAddSecondaryTagPressed: () => _openNewCategoryDialog(context, notifier),
+                    onAddSecondaryTagPressed: () =>
+                        _openNewCategoryDialog(context, notifier, formState.availableCategories),
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   ExpenseVariableAmountCard(

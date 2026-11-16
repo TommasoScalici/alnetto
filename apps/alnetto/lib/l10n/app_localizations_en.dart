@@ -226,6 +226,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categoryEditorIconTabGeneral => 'General';
 
   @override
+  String get categoryEditorNameDuplicate => 'A category with this name already exists.';
+
+  @override
   String get categoryEditorNameLabel => 'Category name';
 
   @override

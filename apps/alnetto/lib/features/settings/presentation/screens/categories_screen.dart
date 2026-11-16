@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/features/settings/application/settings_controller.dart';
 import 'package:alnetto/features/settings/presentation/widgets/category_editor_dialog.dart';
@@ -14,17 +12,19 @@ class CategoriesScreen extends ConsumerWidget {
   /// Creates a [CategoriesScreen].
   const CategoriesScreen({super.key});
 
-  Future<void> _openEditor(BuildContext context, WidgetRef ref, [Category? category]) async {
+  Future<void> _openEditor(
+    BuildContext context,
+    WidgetRef ref, {
+    Iterable<Category> existingCategories = const [],
+    Category? category,
+  }) async {
     await CategoryEditorDialog.show(
       context,
       category: category,
-      onSave: ({required colorKey, required iconKey, required name}) {
-        unawaited(
-          ref
-              .read(settingsControllerProvider.notifier)
-              .saveCategory(id: category?.id, name: name, iconKey: iconKey, colorKey: colorKey),
-        );
-      },
+      existingCategories: existingCategories,
+      onSave: ({required colorKey, required iconKey, required name}) => ref
+          .read(settingsControllerProvider.notifier)
+          .saveCategory(id: category?.id, name: name, iconKey: iconKey, colorKey: colorKey),
     );
   }
 
@@ -127,7 +127,11 @@ class CategoriesScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.categoriesScreenTitle)),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _openEditor(context, ref),
+        onPressed: () => _openEditor(
+          context,
+          ref,
+          existingCategories: asyncState.asData?.value.categories ?? const [],
+        ),
         icon: const Icon(Icons.add_rounded),
         label: Text(l10n.categoriesScreenAddAction),
       ),
@@ -143,7 +147,8 @@ class CategoriesScreen extends ConsumerWidget {
                   title: l10n.categoriesScreenEmptyTitle,
                   description: l10n.categoriesScreenEmptyDescription,
                   actionLabel: l10n.categoriesScreenAddAction,
-                  onActionPressed: () => _openEditor(context, ref),
+                  onActionPressed: () =>
+                      _openEditor(context, ref, existingCategories: state.categories),
                 ),
               ),
             );
@@ -201,7 +206,12 @@ class CategoriesScreen extends ConsumerWidget {
                 for (final category in customCategories) ...[
                   CustomCategoryTile(
                     category: category,
-                    onEdit: () => _openEditor(context, ref, category),
+                    onEdit: () => _openEditor(
+                      context,
+                      ref,
+                      existingCategories: state.categories,
+                      category: category,
+                    ),
                     onDelete: () => _confirmDelete(context, ref, category),
                   ),
                   const SizedBox(height: AppSpacing.xs),

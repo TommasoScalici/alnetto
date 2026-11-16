@@ -64,5 +64,69 @@ void main() {
       expect(find.byIcon(Icons.calendar_today_rounded), findsOneWidget);
       expect(find.text('Data di riattivazione (opzionale)'), findsOneWidget);
     });
+
+    testWidgets(
+      'disables confirm pause button when scheduled pause is selected without picking a date',
+      (tester) async {
+        ({bool confirmed, DateTime? untilDate})? result;
+        final referenceDate = DateTime(2026, 6, 10);
+
+        await tester.pumpAlNetto(
+          child: Builder(
+            builder: (context) => Scaffold(
+              body: ElevatedButton(
+                onPressed: () async {
+                  result = await ExpensePauseSheet.show(context, referenceDate: referenceDate);
+                },
+                child: const Text('Open'),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Open'));
+        await tester.pumpAndSettle();
+
+        // Initially indefinite: confirm button is enabled.
+        final initialConfirmButton = tester.widget<FilledButton>(
+          find.widgetWithText(FilledButton, 'Conferma pausa'),
+        );
+        expect(initialConfirmButton.onPressed, isNotNull);
+
+        // Select scheduled pause without choosing a date: confirm button must be disabled.
+        await tester.tap(find.text('Fino a una data specifica'));
+        await tester.pumpAndSettle();
+
+        final disabledConfirmButton = tester.widget<FilledButton>(
+          find.widgetWithText(FilledButton, 'Conferma pausa'),
+        );
+        expect(disabledConfirmButton.onPressed, isNull);
+
+        // Tapping disabled button must not dismiss the sheet or produce a result.
+        await tester.tap(find.text('Conferma pausa'));
+        await tester.pumpAndSettle();
+        expect(find.byType(ExpensePauseSheet), findsOneWidget);
+        expect(result, isNull);
+
+        // Pick a date via DatePicker: confirm button becomes enabled and returns picked date.
+        await tester.tap(find.byIcon(Icons.calendar_today_rounded));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('OK'));
+        await tester.pumpAndSettle();
+
+        final enabledConfirmButton = tester.widget<FilledButton>(
+          find.widgetWithText(FilledButton, 'Conferma pausa'),
+        );
+        expect(enabledConfirmButton.onPressed, isNotNull);
+
+        await tester.tap(find.text('Conferma pausa'));
+        await tester.pumpAndSettle();
+
+        expect(result, isNotNull);
+        expect(result!.confirmed, isTrue);
+        expect(result!.untilDate, equals(referenceDate.add(const Duration(days: 30))));
+      },
+    );
   });
 }

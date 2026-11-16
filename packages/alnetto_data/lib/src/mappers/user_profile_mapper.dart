@@ -97,11 +97,11 @@ abstract final class UserProfileMapper {
         createdAt: createdAt,
         updatedAt: updatedAt,
       );
-    } on Exception catch (error) {
+    } on Object catch (error) {
       throw AppFailureException(
         StorageFailure(
           operation: 'read',
-          reason: 'Failed to map user profile from database row (id: ${row.id}): $error',
+          reason: 'Corrupt user profile row in database.',
           cause: error,
         ),
       );

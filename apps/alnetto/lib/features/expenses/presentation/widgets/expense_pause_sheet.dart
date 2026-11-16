@@ -128,10 +128,12 @@ class _ExpensePauseSheetState extends ConsumerState<ExpensePauseSheet> {
           ],
           AppSpacing.gapVLg,
           FilledButton(
-            onPressed: () {
-              Navigator.of(context)
-                  .pop((confirmed: true, untilDate: _isScheduled ? _scheduledDate : null));
-            },
+            onPressed: (_isScheduled && _scheduledDate == null)
+                ? null
+                : () {
+                    Navigator.of(context)
+                        .pop((confirmed: true, untilDate: _isScheduled ? _scheduledDate : null));
+                  },
             child: Text(l10n.expenseDetailPauseConfirm),
           ),
         ],

@@ -296,6 +296,10 @@
   "@categoryEditorIconTabGeneral": {
     "description": "Tab label for general material icons in category editor"
   },
+  "categoryEditorNameDuplicate": "A category with this name already exists.",
+  "@categoryEditorNameDuplicate": {
+    "description": "Validation message when the entered category name already exists"
+  },
   "categoryEditorNameLabel": "Category name",
   "@categoryEditorNameLabel": {
     "description": "Text field label for category name"
