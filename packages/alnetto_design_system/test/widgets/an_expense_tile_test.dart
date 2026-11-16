@@ -122,6 +122,53 @@ void main() {
       expect(opacityFinder, findsOneWidget);
     });
 
+    testWidgets('appends pausedSemanticsLabel to semantics when paused', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: Scaffold(
+            body: AnExpenseTile(
+              expense: kFixtureExpensePausedSpotify,
+              subtitleText: 'Abbonamenti • Spotify',
+              pausedSemanticsLabel: 'Paused',
+            ),
+          ),
+        ),
+      );
+
+      final semanticsFinder = find.byWidgetPredicate(
+        (widget) =>
+            widget is Semantics &&
+            widget.properties.label != null &&
+            widget.properties.label!.contains(', Paused'),
+      );
+      expect(semanticsFinder, findsOneWidget);
+    });
+
+    testWidgets('omits hardcoded Italian paused label when pausedSemanticsLabel is null', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: Scaffold(
+            body: AnExpenseTile(
+              expense: kFixtureExpensePausedSpotify,
+              subtitleText: 'Subscriptions • Spotify',
+            ),
+          ),
+        ),
+      );
+
+      final semanticsFinder = find.byWidgetPredicate(
+        (widget) =>
+            widget is Semantics &&
+            widget.properties.label != null &&
+            widget.properties.label!.toLowerCase().contains('in pausa'),
+      );
+      expect(semanticsFinder, findsNothing);
+    });
+
     testWidgets('triggers onTap and onLongPress callbacks', (tester) async {
       var tapped = false;
       var longPressed = false;

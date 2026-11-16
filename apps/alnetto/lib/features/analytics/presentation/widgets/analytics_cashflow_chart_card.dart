@@ -101,6 +101,7 @@ class _CashflowBarColumn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final locale = Localizations.localeOf(context).toString();
     final shortMonth = DateFormat.MMM(locale).format(point.date);
@@ -119,7 +120,7 @@ class _CashflowBarColumn extends StatelessWidget {
     return Semantics(
       label:
           '$shortMonth: ${CurrencyFormatter.formatSemantics(point.actualOutflow)}'
-          '${point.isPeakMonth ? ', mese di picco' : ''}',
+          '${point.isPeakMonth ? ', ${l10n.analyticsCashflowPeakMonth}' : ''}',
       selected: isSelected,
       button: true,
       child: InkWell(

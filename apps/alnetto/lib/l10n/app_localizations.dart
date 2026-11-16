@@ -1647,6 +1647,12 @@ abstract class AppLocalizations {
   /// **'Anni'**
   String get expenseFormInstallmentsUnitYears;
 
+  /// Etichetta per i chip di selezione dell'intervallo in mesi per spese ricorrenti
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 mese} other{{count} mesi}}'**
+  String expenseFormIntervalMonthsPlural(int count);
+
   /// Titolo dell'app bar nella schermata di creazione nuova spesa
   ///
   /// In it, this message translates to:
@@ -1850,6 +1856,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Ultima: {amount}'**
   String expenseTileLastBilledBadge(String amount);
+
+  /// Etichetta per spese temporaneamente sospese usata nei tile e negli screen reader
+  ///
+  /// In it, this message translates to:
+  /// **'In pausa'**
+  String get expenseTilePausedBadge;
 
   /// Badge informativo che evidenzia una spesa o utenza a importo variabile nella lista spese
   ///

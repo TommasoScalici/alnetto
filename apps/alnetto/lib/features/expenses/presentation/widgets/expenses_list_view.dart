@@ -153,6 +153,7 @@ class _ExpenseItemTile extends StatelessWidget {
           : null,
       isEnded: isEnded,
       isPaused: expense.isPausedAt(now),
+      pausedSemanticsLabel: l10n.expenseTilePausedBadge,
       endedBadgeLabel: l10n.expenseTileEndedBadge,
       periodSuffix: periodSuffix,
       installmentStatusText: installmentStatusText,

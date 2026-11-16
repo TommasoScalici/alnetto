@@ -1,7 +1,11 @@
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/day_of_month_strip.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+
+String _capitalizeFirst(String text) =>
+    text.isEmpty ? text : '${text[0].toUpperCase()}${text.substring(1)}';
 
 /// Single-tap weekday selector (Monday to Sunday) for weekly recurrences.
 class WeekdayStrip extends StatelessWidget {
@@ -14,13 +18,14 @@ class WeekdayStrip extends StatelessWidget {
   /// Callback when a weekday button is tapped.
   final ValueChanged<int> onWeekdaySelected;
 
-  static const _days = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'];
-
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).toString();
+    // 2024-01-01 is a Monday (weekday == 1), ensuring Mon..Sun order.
+    final mondayAnchor = DateTime(2024);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -38,7 +43,9 @@ class WeekdayStrip extends StatelessWidget {
           children: [
             for (int i = 0; i < 7; i++) ...[
               _WeekdayButton(
-                label: _days[i],
+                label: _capitalizeFirst(
+                  DateFormat.E(locale).format(mondayAnchor.add(Duration(days: i))),
+                ),
                 isSelected: (i + 1) == selectedWeekday,
                 onTap: () => onWeekdaySelected(i + 1),
               ),
@@ -108,26 +115,12 @@ class YearlyMonthAndDayStrip extends StatelessWidget {
   /// Callback when month or day changes.
   final void Function(int month, int day) onChanged;
 
-  static const _months = [
-    'Gen',
-    'Feb',
-    'Mar',
-    'Apr',
-    'Mag',
-    'Giu',
-    'Lug',
-    'Ago',
-    'Set',
-    'Ott',
-    'Nov',
-    'Dic',
-  ];
-
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).toString();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -148,7 +141,9 @@ class YearlyMonthAndDayStrip extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(right: AppSpacing.xs),
                   child: FilterChip(
-                    label: Text(_months[i]),
+                    label: Text(
+                      _capitalizeFirst(DateFormat.MMM(locale).format(DateTime(2024, i + 1))),
+                    ),
                     selected: (i + 1) == month,
                     onSelected: (_) => onChanged(i + 1, dayOfMonth),
                   ),

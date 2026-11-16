@@ -941,6 +941,17 @@ class AppLocalizationsIt extends AppLocalizations {
   String get expenseFormInstallmentsUnitYears => 'Anni';
 
   @override
+  String expenseFormIntervalMonthsPlural(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mesi',
+      one: '1 mese',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get expenseFormNewTitle => 'Nuova spesa';
 
   @override
@@ -1054,6 +1065,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String expenseTileLastBilledBadge(String amount) {
     return 'Ultima: $amount';
   }
+
+  @override
+  String get expenseTilePausedBadge => 'In pausa';
 
   @override
   String get expenseTileVariableBadge => 'Variabile';

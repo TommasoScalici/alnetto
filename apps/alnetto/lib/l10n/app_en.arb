@@ -1256,6 +1256,16 @@
   "@expenseFormInstallmentsUnitYears": {
     "description": "Label for years in installment unit segmented button"
   },
+  "expenseFormIntervalMonthsPlural": "{count, plural, =1{1 month} other{{count} months}}",
+  "@expenseFormIntervalMonthsPlural": {
+    "description": "Chip label for selecting the interval in months for periodic expenses",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
   "expenseFormNewTitle": "New expense",
   "@expenseFormNewTitle": {
     "description": "App bar title in new expense screen"
@@ -1403,6 +1413,10 @@
         "example": "€94.50"
       }
     }
+  },
+  "expenseTilePausedBadge": "Paused",
+  "@expenseTilePausedBadge": {
+    "description": "Label for temporarily paused expenses used on tiles and screen readers"
   },
   "expenseTileVariableBadge": "Variable",
   "@expenseTileVariableBadge": {

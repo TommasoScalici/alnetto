@@ -1256,6 +1256,16 @@
   "@expenseFormInstallmentsUnitYears": {
     "description": "Etichetta dell'opzione anni nel segmented button delle rate"
   },
+  "expenseFormIntervalMonthsPlural": "{count, plural, =1{1 mese} other{{count} mesi}}",
+  "@expenseFormIntervalMonthsPlural": {
+    "description": "Etichetta per i chip di selezione dell'intervallo in mesi per spese ricorrenti",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
   "expenseFormNewTitle": "Nuova spesa",
   "@expenseFormNewTitle": {
     "description": "Titolo dell'app bar nella schermata di creazione nuova spesa"
@@ -1403,6 +1413,10 @@
         "example": "94,50 €"
       }
     }
+  },
+  "expenseTilePausedBadge": "In pausa",
+  "@expenseTilePausedBadge": {
+    "description": "Etichetta per spese temporaneamente sospese usata nei tile e negli screen reader"
   },
   "expenseTileVariableBadge": "Variabile",
   "@expenseTileVariableBadge": {
