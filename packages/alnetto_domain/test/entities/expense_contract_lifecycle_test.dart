@@ -247,5 +247,61 @@ void main() {
       expect(loan.completedInstallmentsAt(DateTime(2026, 5, 20)), 5);
       expect(loan.installmentProgressAt(DateTime(2026, 5, 20)), 0.5);
     });
+
+    test('isDebitedAt evaluates pause intervals against dueDate rather than evaluation date', () {
+      final monthlyDay5 =
+          Expense(
+            id: ExpenseId('exp-day5'),
+            title: 'Fiber Internet',
+            amount: const Money.fromCents(3000),
+            recurrence: const Monthly.fromTrusted(5),
+            categoryIds: [CategoryId('cat-utilities')],
+            startDate: DateTime(2026),
+          ).pauseAt(
+            DateTime(2026, 1, 20),
+            intervalId: ExpensePauseIntervalId('pi-mid-month'),
+            createdAt: DateTime(2026, 1, 20),
+          );
+
+      // Debited on Jan 5, paused on Jan 20 -> still debited on Jan 25.
+      expect(monthlyDay5.isPausedAt(DateTime(2026, 1, 25)), isTrue);
+      expect(monthlyDay5.isDebitedAt(DateTime(2026, 1, 25)), isTrue);
+      // In February, due date Feb 5 falls inside the indefinite pause -> not debited.
+      expect(monthlyDay5.isDebitedAt(DateTime(2026, 2, 10)), isFalse);
+
+      final monthlyDay25 =
+          Expense(
+            id: ExpenseId('exp-day25'),
+            title: 'Cloud Storage',
+            amount: const Money.fromCents(999),
+            recurrence: const Monthly.fromTrusted(25),
+            categoryIds: [CategoryId('cat-sub')],
+            startDate: DateTime(2026),
+          ).pauseAt(
+            DateTime(2026, 1, 20),
+            intervalId: ExpensePauseIntervalId('pi-before-due'),
+            createdAt: DateTime(2026, 1, 20),
+          );
+
+      // Paused before Jan 25 due date -> not debited on Jan 25.
+      expect(monthlyDay25.isDebitedAt(DateTime(2026, 1, 25)), isFalse);
+
+      final weeklyMonday =
+          Expense(
+            id: ExpenseId('exp-weekly'),
+            title: 'Weekly Locker',
+            amount: const Money.fromCents(1500),
+            recurrence: const Weekly.fromTrusted(DateTime.monday),
+            categoryIds: [CategoryId('cat-sub')],
+            startDate: DateTime(2026),
+          ).pauseAt(
+            DateTime(2026, 1, 15),
+            intervalId: ExpensePauseIntervalId('pi-weekly'),
+            createdAt: DateTime(2026, 1, 15),
+          );
+
+      // Mondays Jan 5 and Jan 12 were debited prior to Jan 15 pause -> true on Jan 25.
+      expect(weeklyMonday.isDebitedAt(DateTime(2026, 1, 25)), isTrue);
+    });
   });
 }

@@ -37,11 +37,12 @@ extension ExpenseLifecycleX on Expense {
   /// or if [date] exceeds [endDate].
   bool isActiveAt(DateTime date) => !isPausedAt(date) && !isUpcomingAt(date) && !isEndedAt(date);
 
-  /// Determines whether the expense is due and debited in the month of [date] on or prior to [date].
-  bool isDebitedAt(DateTime date) {
-    if (isPausedAt(date)) return false;
-    return recurrence.isDueOrPastInMonth(date, startDate: startDate, endDate: endDate);
-  }
+  /// Determines whether at least one occurrence of this expense is debited in the month of [date]
+  /// on or prior to [date].
+  ///
+  /// Pause intervals are evaluated against each scheduled due date rather than [date] itself,
+  /// ensuring payments already debited earlier in the month remain accounted for if paused later.
+  bool isDebitedAt(DateTime date) => occurrencesDebitedInMonth(date) > 0;
 
   /// Suspends this expense starting from [from], recording a new [ExpensePauseInterval].
   Expense pauseAt(
