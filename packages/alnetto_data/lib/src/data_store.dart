@@ -40,6 +40,9 @@ class AlNettoDataStore {
   /// Repository for managing user profile and synchronization status.
   final UserProfileRepository userProfiles;
 
+  /// Executes [action] inside a single atomic SQLite database transaction.
+  Future<T> runInTransaction<T>(Future<T> Function() action) => _database.transaction(action);
+
   /// Closes the underlying database connection and releases associated resources.
   Future<void> close() => _database.close();
 }

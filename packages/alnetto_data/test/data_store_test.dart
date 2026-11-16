@@ -53,5 +53,37 @@ void main() {
 
       await store.close();
     });
+
+    test('runInTransaction commits on success and rolls back all mutations on error', () async {
+      final store = AlNettoDataStore.inMemory();
+      addTearDown(store.close);
+
+      final initialCategory = Category(
+        id: const CategoryId.fromTrusted('cat-initial'),
+        name: 'Initial',
+        iconKey: 'home',
+        colorKey: 'emerald',
+      );
+      await store.categories.saveCategory(initialCategory);
+
+      await expectLater(
+        store.runInTransaction(() async {
+          await store.categories.deleteCategory(initialCategory.id);
+          await store.categories.saveCategory(
+            Category(
+              id: const CategoryId.fromTrusted('cat-temp'),
+              name: 'Temp',
+              iconKey: 'cart',
+              colorKey: 'indigo',
+            ),
+          );
+          throw StateError('Simulated failure mid-transaction');
+        }),
+        throwsStateError,
+      );
+
+      final categoriesAfterFailure = await store.categories.getCategories();
+      expect(categoriesAfterFailure, equals([initialCategory]));
+    });
   });
 }
