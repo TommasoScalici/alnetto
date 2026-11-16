@@ -3,6 +3,7 @@ import 'package:alnetto/features/onboarding/presentation/widgets/welcome_auth_ac
 import 'package:alnetto/features/onboarding/presentation/widgets/welcome_carousel.dart';
 import 'package:alnetto/features/onboarding/presentation/widgets/welcome_footer.dart';
 import 'package:alnetto/features/onboarding/presentation/widgets/welcome_header.dart';
+import 'package:alnetto/features/profile/application/profile_controller.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -41,7 +42,11 @@ class WelcomeScreen extends ConsumerWidget {
                     () => ref.read(authControllerProvider.notifier).signInAsGuest(),
                 onGoogleSignIn:
                     onGoogleSignIn ??
-                    () => ref.read(authControllerProvider.notifier).signInWithGoogle(),
+                    () async {
+                      await ref
+                          .read(profileControllerProvider.notifier)
+                          .signInAndLinkGoogleAccount();
+                    },
               ),
               const SizedBox(height: AppSpacing.xl),
               const WelcomeFooter(),

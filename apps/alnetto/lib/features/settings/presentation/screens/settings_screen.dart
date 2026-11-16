@@ -2,6 +2,7 @@ import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/features/auth/application/auth_controller.dart';
 import 'package:alnetto/features/auth/domain/auth_state.dart';
+import 'package:alnetto/features/profile/application/profile_controller.dart';
 import 'package:alnetto/features/profile/presentation/widgets/alnetto_top_app_bar_actions.dart';
 import 'package:alnetto/features/settings/application/reminder_sync_coordinator.dart';
 import 'package:alnetto/features/settings/application/settings_controller.dart';
@@ -162,9 +163,11 @@ class SettingsScreen extends ConsumerWidget {
                 userDisplayName: displayName,
                 userEmail: email,
                 onLinkGoogle: () async {
-                  await ref.read(authControllerProvider.notifier).signInWithGoogle();
+                  await ref.read(profileControllerProvider.notifier).signInAndLinkGoogleAccount();
                 },
-                onSignOut: () => ref.read(authControllerProvider.notifier).signOut(),
+                onSignOut: () async {
+                  await ref.read(profileControllerProvider.notifier).unlinkGoogleAccount();
+                },
               ),
               const SizedBox(height: AppSpacing.xl),
               AnSectionHeader(title: l10n.settingsSectionAbout),

@@ -70,4 +70,15 @@ class AuthController extends _$AuthController {
     }
     return user;
   }
+
+  /// Synchronizes in-memory session state and [AuthStorage] without re-invoking SSO flows.
+  Future<void> syncSessionState(AuthState newState) async {
+    state = newState;
+    final storage = ref.read(authStorageProvider);
+    if (newState is UnauthenticatedAuthState) {
+      await storage.clearSession();
+    } else {
+      await storage.saveSession(newState);
+    }
+  }
 }

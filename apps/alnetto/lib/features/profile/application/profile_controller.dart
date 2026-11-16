@@ -259,11 +259,10 @@ class ProfileController extends _$ProfileController {
     );
     await repo.saveProfile(updated);
 
-    final authStorage = ref.read(authStorageProvider);
     final newAuthState = AuthenticatedAuthState(
       user: GoogleAuthUser(id: id, email: email, displayName: displayName, photoUrl: photoUrl),
     );
-    await authStorage.saveSession(newAuthState);
+    await ref.read(authControllerProvider.notifier).syncSessionState(newAuthState);
 
     await syncNow();
   }
@@ -276,22 +275,21 @@ class ProfileController extends _$ProfileController {
     final repo = ref.read(userProfileRepositoryProvider);
     final clock = ref.read(clockProvider);
     final current = await repo.getProfile();
-    if (current == null) return;
+    if (current != null) {
+      final guestProfile = UserProfile(
+        id: UserProfileId.generate(clock),
+        isGuest: true,
+        tier: SubscriptionTier.free,
+        themeMode: current.themeMode,
+        cloudSyncEnabled: false,
+        createdAt: current.createdAt,
+        updatedAt: clock.now(),
+      );
+      await repo.saveProfile(guestProfile);
+    }
 
-    final guestProfile = UserProfile(
-      id: UserProfileId.generate(clock),
-      isGuest: true,
-      tier: SubscriptionTier.free,
-      themeMode: current.themeMode,
-      cloudSyncEnabled: false,
-      createdAt: current.createdAt,
-      updatedAt: clock.now(),
-    );
-    await repo.saveProfile(guestProfile);
-
-    final authStorage = ref.read(authStorageProvider);
     const guestAuthState = AuthenticatedAuthState(user: GuestAuthUser());
-    await authStorage.saveSession(guestAuthState);
+    await ref.read(authControllerProvider.notifier).syncSessionState(guestAuthState);
 
     _isOfflinePending = false;
     _syncError = null;
@@ -306,6 +304,11 @@ class ProfileController extends _$ProfileController {
   Future<void> deleteAccountAndData({bool clearLocalData = false}) async {
     final repo = ref.read(userProfileRepositoryProvider);
     final clock = ref.read(clockProvider);
+    final previousProfile = await repo.getProfile();
+
+    if (previousProfile != null && !previousProfile.isGuest) {
+      await ref.read(authServiceProvider).signOut();
+    }
 
     if (clearLocalData) {
       final store = ref.read(dataStoreProvider);
@@ -333,9 +336,8 @@ class ProfileController extends _$ProfileController {
     final freshGuest = UserProfile.guest(id: UserProfileId.generate(clock), now: clock.now());
     await repo.saveProfile(freshGuest);
 
-    final authStorage = ref.read(authStorageProvider);
     const guestAuthState = AuthenticatedAuthState(user: GuestAuthUser());
-    await authStorage.saveSession(guestAuthState);
+    await ref.read(authControllerProvider.notifier).syncSessionState(guestAuthState);
 
     _isOfflinePending = false;
     _syncError = null;
