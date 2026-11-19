@@ -365,5 +365,36 @@ void main() {
       expect(fakeReview.requestedMilestones, contains(ReviewMilestone.tenthExpenseSaved));
       sub.close();
     });
+
+    test('disabling variable amount clears lastBilledAmount and lastBilledDate on save', () async {
+      final variableExpense = kFixtureExpenseElectricityVariable.copyWith(
+        categoryIds: const [SystemCategories.utilitiesId],
+      );
+      await store.expenses.saveExpense(variableExpense);
+
+      final container = createContainer();
+      final provider = expenseFormControllerProvider(variableExpense.id.value);
+      final sub = container.listen(provider, (_, _) {});
+      final loaded = await container.read(provider.future);
+
+      expect(loaded.isVariableAmount, isTrue);
+      expect(loaded.lastBilledAmount, isNotNull);
+      expect(loaded.lastBilledDate, isNotNull);
+
+      final notifier = container.read(provider.notifier)..setVariableAmount(isVariable: false);
+      final afterToggle = container.read(provider).asData!.value;
+      expect(afterToggle.isVariableAmount, isFalse);
+      expect(afterToggle.lastBilledAmount, isNull);
+      expect(afterToggle.lastBilledDate, isNull);
+
+      final saved = await notifier.saveExpense();
+      expect(saved, isTrue);
+
+      final persisted = await store.expenses.getExpenseById(variableExpense.id);
+      expect(persisted!.isVariableAmount, isFalse);
+      expect(persisted.lastBilledAmount, isNull);
+      expect(persisted.lastBilledDate, isNull);
+      sub.close();
+    });
   });
 }

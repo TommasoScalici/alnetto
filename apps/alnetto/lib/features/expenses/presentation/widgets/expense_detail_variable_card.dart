@@ -107,20 +107,27 @@ class ExpenseDetailVariableCard extends StatelessWidget {
                 fontStyle: FontStyle.italic,
               ),
             ),
-          const SizedBox(height: AppSpacing.md),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              key: const Key('expense_detail_update_bill_button'),
-              icon: const Icon(Icons.receipt_long_rounded, size: AppSpacing.iconSm),
-              label: Text(l10n.expenseDetailUpdateBillAction),
-              onPressed: () {
-                unawaited(
-                  QuickUpdateBillSheet.show(context, expense: expense, onSave: onBillUpdated),
-                );
-              },
+          if (!state.isEnded) ...[
+            const SizedBox(height: AppSpacing.md),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                key: const Key('expense_detail_update_bill_button'),
+                icon: const Icon(Icons.receipt_long_rounded, size: AppSpacing.iconSm),
+                label: Text(l10n.expenseDetailUpdateBillAction),
+                onPressed: () {
+                  unawaited(
+                    QuickUpdateBillSheet.show(
+                      context,
+                      expense: expense,
+                      now: state.now,
+                      onSave: onBillUpdated,
+                    ),
+                  );
+                },
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );

@@ -133,6 +133,8 @@ class ExpenseDetailController extends _$ExpenseDetailController {
   Future<void> updateLastBill({required Money amount, required DateTime date}) async {
     final exp = _latestExpense;
     if (exp == null) return;
+    final now = ref.read(clockProvider).now();
+    if (exp.isEndedAt(now)) return;
     final repo = ref.read(expenseRepositoryProvider);
     final updated = exp.copyWith(lastBilledAmount: amount, lastBilledDate: date);
     await repo.saveExpense(updated);

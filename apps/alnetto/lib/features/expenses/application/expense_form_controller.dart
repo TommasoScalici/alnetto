@@ -280,7 +280,13 @@ class ExpenseFormController extends _$ExpenseFormController {
   void setVariableAmount({required bool isVariable}) {
     final current = state.asData?.value;
     if (current == null) return;
-    state = AsyncData(current.copyWith(isVariableAmount: isVariable));
+    state = AsyncData(
+      current.copyWith(
+        isVariableAmount: isVariable,
+        lastBilledAmount: isVariable ? current.lastBilledAmount : null,
+        lastBilledDate: isVariable ? current.lastBilledDate : null,
+      ),
+    );
   }
 
   /// Sets the recorded amount for the latest bill.
@@ -365,8 +371,8 @@ class ExpenseFormController extends _$ExpenseFormController {
           isPaused: current.isPaused,
           reminderEnabled: current.reminderEnabled,
           isVariableAmount: current.isVariableAmount,
-          lastBilledAmount: current.lastBilledAmount,
-          lastBilledDate: current.lastBilledDate,
+          lastBilledAmount: current.isVariableAmount ? current.lastBilledAmount : null,
+          lastBilledDate: current.isVariableAmount ? current.lastBilledDate : null,
           previousExpenseId: current.originalExpense?.previousExpenseId,
           pauseIntervals: current.originalExpense?.pauseIntervals ?? const [],
         );

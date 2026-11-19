@@ -198,6 +198,20 @@ void main() {
           .requireValue;
       expect(updatedState!.expense.lastBilledAmount, equals(newAmount));
       expect(updatedState.expense.lastBilledDate, equals(newDate));
+
+      // Once terminated, updateLastBill must be a no-op
+      await container
+          .read(expenseDetailControllerProvider('exp-affitto').notifier)
+          .terminateContract();
+      await pumpEventQueue();
+
+      await container
+          .read(expenseDetailControllerProvider('exp-affitto').notifier)
+          .updateLastBill(amount: const Money.fromCents(99999), date: DateTime(2026, 6, 15));
+      await pumpEventQueue();
+
+      final afterEnded = await store.expenses.getExpenseById(expAffitto.id);
+      expect(afterEnded!.lastBilledAmount, equals(newAmount));
     });
 
     test('deleteExpense removes the expense from persistence store', () async {

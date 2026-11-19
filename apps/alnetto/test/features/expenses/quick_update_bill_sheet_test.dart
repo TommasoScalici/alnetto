@@ -9,6 +9,7 @@ void main() {
   Widget buildTestableWidget({
     required Expense expense,
     required Future<void> Function({required Money amount, required DateTime date}) onSave,
+    DateTime? now,
   }) {
     return MaterialApp(
       theme: AppTheme.light,
@@ -18,7 +19,7 @@ void main() {
       ],
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
-        body: QuickUpdateBillSheet(expense: expense, onSave: onSave),
+        body: QuickUpdateBillSheet(expense: expense, now: now, onSave: onSave),
       ),
     );
   }
@@ -53,6 +54,73 @@ void main() {
 
       expect(savedAmount, equals(const Money.fromCents(12550)));
       expect(savedDate, isNotNull);
+    });
+
+    testWidgets('defaults selectedDate to now when recording first bill (lastBilledDate is null)', (
+      tester,
+    ) async {
+      DateTime? savedDate;
+      final firstBillExpense = createFixtureExpense(title: 'Bolletta Gas', isVariableAmount: true);
+      final currentNow = DateTime(2026, 6, 15);
+
+      await tester.pumpWidget(
+        buildTestableWidget(
+          expense: firstBillExpense,
+          now: currentNow,
+          onSave: ({required amount, required date}) async {
+            savedDate = date;
+          },
+        ),
+      );
+
+      await tester.tap(find.byKey(const Key('quick_update_bill_save_button')));
+      await tester.pumpAndSettle();
+
+      expect(savedDate, equals(currentNow));
+    });
+
+    testWidgets('advances selectedDate to now when previous bill is from an earlier month', (
+      tester,
+    ) async {
+      DateTime? savedDateNextMonth;
+      final novemberBillExpense = kFixtureExpenseElectricityVariable; // lastBilledDate: 2026-11-10
+      final decemberNow = DateTime(2026, 12, 18);
+
+      await tester.pumpWidget(
+        buildTestableWidget(
+          expense: novemberBillExpense,
+          now: decemberNow,
+          onSave: ({required amount, required date}) async {
+            savedDateNextMonth = date;
+          },
+        ),
+      );
+
+      await tester.tap(find.byKey(const Key('quick_update_bill_save_button')));
+      await tester.pumpAndSettle();
+      expect(savedDateNextMonth, equals(decemberNow));
+    });
+
+    testWidgets('preserves lastBilledDate when previous bill is already in the current month', (
+      tester,
+    ) async {
+      DateTime? savedDateSameMonth;
+      final novemberBillExpense = kFixtureExpenseElectricityVariable; // lastBilledDate: 2026-11-10
+      final novemberNow = DateTime(2026, 11, 25);
+
+      await tester.pumpWidget(
+        buildTestableWidget(
+          expense: novemberBillExpense,
+          now: novemberNow,
+          onSave: ({required amount, required date}) async {
+            savedDateSameMonth = date;
+          },
+        ),
+      );
+
+      await tester.tap(find.byKey(const Key('quick_update_bill_save_button')));
+      await tester.pumpAndSettle();
+      expect(savedDateSameMonth, equals(DateTime(2026, 11, 10)));
     });
 
     testWidgets('validates invalid amount and prevents submission', (tester) async {

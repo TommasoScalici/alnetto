@@ -54,7 +54,25 @@ class _QuickUpdateBillSheetState extends State<QuickUpdateBillSheet> {
     _amountController = TextEditingController(
       text: CurrencyFormatter.format(initialAmount, includeSymbol: false),
     );
-    _selectedDate = widget.expense.lastBilledDate ?? widget.now ?? DateTime(2026);
+    _selectedDate = _resolveInitialDate(
+      lastBilledDate: widget.expense.lastBilledDate,
+      referenceNow: widget.now,
+    );
+  }
+
+  static DateTime _resolveInitialDate({
+    required DateTime? lastBilledDate,
+    required DateTime? referenceNow,
+  }) {
+    if (referenceNow != null) {
+      if (lastBilledDate != null &&
+          lastBilledDate.year == referenceNow.year &&
+          lastBilledDate.month == referenceNow.month) {
+        return lastBilledDate;
+      }
+      return referenceNow;
+    }
+    return lastBilledDate ?? DateTime(2026);
   }
 
   @override
