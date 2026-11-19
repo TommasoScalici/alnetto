@@ -14,6 +14,9 @@ enum AuthFailureReason {
   /// The requested account is disabled, missing, or its credentials are invalid.
   accountUnavailable,
 
+  /// Firebase requires a fresh authentication before completing a sensitive action.
+  requiresRecentLogin,
+
   /// An unexpected authentication error occurred.
   unknown,
 }

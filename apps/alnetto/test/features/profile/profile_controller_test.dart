@@ -338,4 +338,9 @@ class _FailingCloudSyncService implements CloudSyncService {
   Future<DateTime> sync({required UserProfile profile}) async {
     throw error;
   }
+
+  @override
+  Future<void> deleteCloudData({required String userId}) async {
+    throw error;
+  }
 }

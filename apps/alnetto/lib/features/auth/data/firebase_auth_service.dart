@@ -1,6 +1,7 @@
 import 'package:alnetto/features/auth/data/auth_service.dart';
 import 'package:alnetto/features/auth/domain/auth_exception.dart';
 import 'package:alnetto/features/auth/domain/auth_state.dart';
+import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -40,6 +41,7 @@ final class FirebaseAuthService implements AuthService {
     : _firebaseAuth = firebaseAuth ?? FirebaseAuth.instance,
       _googleSignIn = googleSignIn ?? GoogleSignIn.instance;
 
+  static const Duration _recentAuthThreshold = Duration(minutes: 4);
   static Future<void>? _sharedGoogleSignInInit;
 
   /// Clears process-wide cached initialization state in tests.
@@ -94,40 +96,48 @@ final class FirebaseAuthService implements AuthService {
   bool _checkSupportsAuthenticate() =>
       googleHooks?.supportsAuthenticate?.call() ?? _googleSignIn.supportsAuthenticate();
 
+  Future<AuthCredential?> _obtainGoogleCredential() async {
+    await _ensureInitialized();
+    if (!_checkSupportsAuthenticate()) {
+      throw const AuthFailureException(
+        reason: AuthFailureReason.configuration,
+        code: 'unsupported_authenticate',
+        message: 'Interactive Google Sign-In is not supported on this platform.',
+      );
+    }
+
+    GoogleSignInAccount googleAccount;
+    try {
+      googleAccount = await _performGoogleAuthenticate();
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.canceled) {
+        return null;
+      }
+      if (e.code == GoogleSignInExceptionCode.userMismatch) {
+        await _performGoogleSignOut();
+        googleAccount = await _performGoogleAuthenticate();
+      } else {
+        rethrow;
+      }
+    }
+
+    final idToken = googleAccount.authentication.idToken;
+    if (idToken == null || idToken.isEmpty) {
+      throw const AuthFailureException(
+        reason: AuthFailureReason.unknown,
+        code: 'missing_id_token',
+        message: 'Google authentication completed without an ID token.',
+      );
+    }
+    return GoogleAuthProvider.credential(idToken: idToken);
+  }
+
   @override
   Future<GoogleAuthUser?> signInWithGoogle() async {
     try {
-      await _ensureInitialized();
-      if (!_checkSupportsAuthenticate()) {
-        throw const AuthFailureException(
-          reason: AuthFailureReason.configuration,
-          code: 'unsupported_authenticate',
-          message: 'Interactive Google Sign-In is not supported on this platform.',
-        );
-      }
+      final credential = await _obtainGoogleCredential();
+      if (credential == null) return null;
 
-      GoogleSignInAccount googleAccount;
-      try {
-        googleAccount = await _performGoogleAuthenticate();
-      } on GoogleSignInException catch (e) {
-        if (e.code == GoogleSignInExceptionCode.userMismatch) {
-          await _performGoogleSignOut();
-          googleAccount = await _performGoogleAuthenticate();
-        } else {
-          rethrow;
-        }
-      }
-
-      final idToken = googleAccount.authentication.idToken;
-      if (idToken == null || idToken.isEmpty) {
-        throw const AuthFailureException(
-          reason: AuthFailureReason.unknown,
-          code: 'missing_id_token',
-          message: 'Google authentication completed without an ID token.',
-        );
-      }
-
-      final credential = GoogleAuthProvider.credential(idToken: idToken);
       final userCredential = await _firebaseAuth.signInWithCredential(credential);
       final mapped = _mapFirebaseUser(userCredential.user);
       if (mapped == null) {
@@ -150,6 +160,70 @@ final class FirebaseAuthService implements AuthService {
     } on Object catch (e) {
       throw AuthFailureException(reason: AuthFailureReason.unknown, message: e.toString());
     }
+  }
+
+  @override
+  Future<bool> ensureRecentReauthentication({Clock clock = const SystemClock()}) async {
+    final user = _firebaseAuth.currentUser;
+    if (user == null) return true;
+
+    final lastSignIn = user.metadata.lastSignInTime;
+    if (lastSignIn != null &&
+        clock.now().toUtc().difference(lastSignIn.toUtc()) < _recentAuthThreshold) {
+      return true;
+    }
+
+    return await _reauthenticateUser(user);
+  }
+
+  Future<bool> _reauthenticateUser(User user) async {
+    try {
+      final credential = await _obtainGoogleCredential();
+      if (credential == null) return false;
+      await user.reauthenticateWithCredential(credential);
+      return true;
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.canceled) {
+        return false;
+      }
+      throw _mapGoogleSignInException(e);
+    } on FirebaseAuthException catch (e) {
+      throw _mapFirebaseAuthException(e);
+    } on AuthFailureException {
+      rethrow;
+    } on Object catch (e) {
+      throw AuthFailureException(reason: AuthFailureReason.unknown, message: e.toString());
+    }
+  }
+
+  @override
+  Future<void> deleteAccount() async {
+    final user = _firebaseAuth.currentUser;
+    if (user != null) {
+      try {
+        await user.delete();
+      } on FirebaseAuthException catch (e) {
+        if (e.code.toLowerCase() == 'requires-recent-login') {
+          final reauthed = await _reauthenticateUser(user);
+          if (!reauthed) {
+            throw const AuthFailureException(
+              reason: AuthFailureReason.requiresRecentLogin,
+              code: 'requires-recent-login',
+              message: 'Recent Google re-authentication is required to delete this account.',
+            );
+          }
+          try {
+            await user.delete();
+          } on FirebaseAuthException catch (retryError) {
+            throw _mapFirebaseAuthException(retryError);
+          }
+        } else {
+          throw _mapFirebaseAuthException(e);
+        }
+      }
+    }
+
+    await disconnect();
   }
 
   @override
@@ -193,6 +267,7 @@ final class FirebaseAuthService implements AuthService {
     final code = e.code.toLowerCase();
     final reason = switch (code) {
       'network-request-failed' || 'too-many-requests' => AuthFailureReason.network,
+      'requires-recent-login' => AuthFailureReason.requiresRecentLogin,
       'user-disabled' ||
       'user-not-found' ||
       'invalid-credential' ||

@@ -57,6 +57,38 @@ class FirestoreCloudSyncService implements CloudSyncService {
     );
   }
 
+  static const int _maxBatchDeletes = 400;
+
+  @override
+  Future<void> deleteCloudData({required String userId}) async {
+    final userDoc = _firestore.collection('users').doc(userId);
+    final waitlistDoc = _firestore.collection('pro_waitlist').doc(userId);
+
+    final snapshots = await Future.wait([
+      userDoc.collection('expenses').get(),
+      userDoc.collection('categories').get(),
+      userDoc.collection('income_overrides').get(),
+    ]);
+
+    final refsToDelete = <DocumentReference<Map<String, dynamic>>>[
+      for (final snap in snapshots)
+        for (final doc in snap.docs) doc.reference,
+      userDoc,
+      waitlistDoc,
+    ];
+
+    for (var i = 0; i < refsToDelete.length; i += _maxBatchDeletes) {
+      final end = (i + _maxBatchDeletes < refsToDelete.length)
+          ? i + _maxBatchDeletes
+          : refsToDelete.length;
+      final batch = _firestore.batch();
+      for (var j = i; j < end; j++) {
+        batch.delete(refsToDelete[j]);
+      }
+      await batch.commit();
+    }
+  }
+
   @override
   Future<DateTime> sync({required UserProfile profile}) async {
     // Guest profiles operate exclusively offline in SQLite.

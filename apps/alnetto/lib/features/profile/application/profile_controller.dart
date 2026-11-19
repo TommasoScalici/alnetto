@@ -347,26 +347,46 @@ class ProfileController extends _$ProfileController {
     _emitIfReady(clock);
   }
 
-  /// Deletes account session and optionally purges all local data.
-  Future<void> deleteAccountAndData({bool clearLocalData = false}) async {
+  /// Permanently deletes the account (cloud + Firebase Auth) and optionally purges all local data.
+  ///
+  /// Returns `false` if the user cancels required Google re-authentication.
+  Future<bool> deleteAccountAndData({bool clearLocalData = false}) async {
     final clock = ref.read(clockProvider);
-    await _runSerializedAuthTransition(
+    final deleted = await _runSerializedAuthTransition(
       () => ProfileAccountTransitions.deleteAccountAndData(
         dataStore: ref.read(dataStoreProvider),
         authService: ref.read(authServiceProvider),
         authStorage: ref.read(authStorageProvider),
+        cloudSyncService: ref.read(cloudSyncServiceProvider),
         clock: clock,
         syncAuthSession: ref.read(authControllerProvider.notifier).syncSessionState,
         invalidateFinancialControllers: _invalidateFinancialControllers,
         clearLocalData: clearLocalData,
       ),
     );
+    if (deleted) {
+      _isOfflinePending = false;
+      _syncError = null;
+      _emitIfReady(clock);
+    }
+    return deleted;
+  }
+
+  /// Wipes all local expenses, income overrides, base income, custom categories,
+  /// and resets state for guest users without touching cloud accounts.
+  Future<void> clearLocalData() async {
+    final clock = ref.read(clockProvider);
+    await _runSerializedAuthTransition(
+      () => ProfileAccountTransitions.clearLocalData(
+        dataStore: ref.read(dataStoreProvider),
+        authStorage: ref.read(authStorageProvider),
+        clock: clock,
+        syncAuthSession: ref.read(authControllerProvider.notifier).syncSessionState,
+        invalidateFinancialControllers: _invalidateFinancialControllers,
+      ),
+    );
     _isOfflinePending = false;
     _syncError = null;
     _emitIfReady(clock);
   }
-
-  /// Wipes all local expenses, income overrides, base income, custom categories,
-  /// and resets state for guest users.
-  Future<void> clearLocalData() => deleteAccountAndData(clearLocalData: true);
 }

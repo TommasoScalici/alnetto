@@ -5,6 +5,7 @@ import 'package:alnetto/features/auth/domain/auth_state.dart';
 import 'package:alnetto/features/profile/application/local_user_data_summary.dart';
 import 'package:alnetto/features/profile/application/profile_controller.dart';
 import 'package:alnetto/features/profile/application/profile_state.dart';
+import 'package:alnetto/features/profile/infrastructure/cloud_sync_service.dart';
 import 'package:alnetto/features/profile/presentation/widgets/account_flow_dialogs.dart';
 import 'package:alnetto/features/profile/presentation/widgets/profile_dialogs.dart';
 import 'package:alnetto/l10n/app_localizations.dart';
@@ -235,22 +236,48 @@ abstract final class AuthAccountFlowHelper {
     return true;
   }
 
-  /// Opens the countdown-guarded account deletion dialog and executes deletion.
+  /// Opens the countdown-guarded account deletion dialog and executes full GDPR/Play Store deletion.
   static Future<bool> deleteAccountWithConfirmation(
     BuildContext context,
     WidgetRef ref, {
     ValueChanged<bool>? onBusyChanged,
   }) async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.maybeOf(context);
     final confirmed = await showDeleteAccountConfirmationDialog(context);
     if (confirmed != true || !context.mounted) return false;
 
+    void showMessage(String message) {
+      if (messenger != null && messenger.mounted) {
+        messenger.showSnackBar(
+          SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
+        );
+      }
+    }
+
     onBusyChanged?.call(true);
     try {
-      await ref.read(profileControllerProvider.notifier).deleteAccountAndData(clearLocalData: true);
+      final deleted = await ref
+          .read(profileControllerProvider.notifier)
+          .deleteAccountAndData(clearLocalData: true);
+      if (deleted) {
+        showMessage(l10n.profileDeleteAccountSuccessSnackbar);
+      }
+      return deleted;
+    } on AuthFailureException catch (error) {
+      if (error.reason != AuthFailureReason.canceled) {
+        showMessage(localizedAuthErrorMessage(l10n, error));
+      }
+      return false;
+    } on Object catch (error) {
+      final message = CloudSyncErrorClassifier.isTransientNetworkError(error)
+          ? l10n.profileDeleteAccountNetworkError
+          : l10n.profileDeleteAccountError;
+      showMessage(message);
+      return false;
     } finally {
       onBusyChanged?.call(false);
     }
-    return true;
   }
 
   /// Maps typed [AuthFailureException] errors to localized user-facing copy.
@@ -260,6 +287,7 @@ abstract final class AuthAccountFlowHelper {
       AuthFailureReason.network => l10n.authErrorNetwork,
       AuthFailureReason.configuration => l10n.authErrorConfiguration,
       AuthFailureReason.accountUnavailable => l10n.authErrorAccountUnavailable,
+      AuthFailureReason.requiresRecentLogin => l10n.authErrorRequiresRecentLogin,
       AuthFailureReason.unknown => l10n.authErrorUnknown,
     };
   }

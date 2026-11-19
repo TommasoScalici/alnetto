@@ -29,6 +29,9 @@ class _OfflinePendingSyncService implements CloudSyncService {
 
   @override
   Future<DateTime> sync({required UserProfile profile}) async => kFixtureReferenceDate;
+
+  @override
+  Future<void> deleteCloudData({required String userId}) async {}
 }
 
 void main() {

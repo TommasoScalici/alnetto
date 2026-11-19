@@ -77,7 +77,7 @@ void main() {
       expect(await authStorage.loadSession(), equals(authUnlinked));
       expect(container.read(profileControllerProvider).value!.isGuest, isTrue);
 
-      // Link again, then delete account & data -> reverts BOTH to Guest
+      // Link again, then delete account & data -> resets session to Unauthenticated (WelcomeScreen)
       await profileNotifier.signInAndLinkGoogleAccount();
       await pumpEventQueue();
       expect(container.read(authControllerProvider).user, isA<GoogleAuthUser>());
@@ -86,7 +86,7 @@ void main() {
       await pumpEventQueue();
 
       final authAfterDelete = container.read(authControllerProvider);
-      expect(authAfterDelete, const AuthenticatedAuthState(user: GuestAuthUser()));
+      expect(authAfterDelete, const UnauthenticatedAuthState());
       expect(await authStorage.loadSession(), equals(authAfterDelete));
       expect(container.read(profileControllerProvider).value!.isGuest, isTrue);
     });

@@ -30,6 +30,10 @@ abstract interface class CloudSyncService {
   ///
   /// Guarantees zero data loss: local-first master with Last-Write-Wins (LWW) merge.
   Future<DateTime> sync({required UserProfile profile});
+
+  /// Permanently deletes all remote Cloud Firestore documents belonging to [userId],
+  /// including subcollections and PRO waitlist registrations.
+  Future<void> deleteCloudData({required String userId});
 }
 
 /// Classifies failures thrown during cloud sync to distinguish offline retries from errors.
@@ -71,4 +75,7 @@ final class OfflineCloudSyncService implements CloudSyncService {
     await Future<void>.delayed(const Duration(milliseconds: 300));
     return clock.now();
   }
+
+  @override
+  Future<void> deleteCloudData({required String userId}) async {}
 }

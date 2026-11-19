@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:alnetto/features/auth/data/auth_service.dart';
 import 'package:alnetto/features/auth/domain/auth_exception.dart';
 import 'package:alnetto/features/auth/domain/auth_state.dart';
+import 'package:alnetto_domain/alnetto_domain.dart';
 
 /// Test and preview double implementing [AuthService].
 final class FakeAuthService implements AuthService {
@@ -22,14 +23,29 @@ final class FakeAuthService implements AuthService {
   /// Whether future [signInWithGoogle] invocations should simulate user cancellation (`null`).
   bool shouldCancelOnSignIn = false;
 
+  /// Whether future [ensureRecentReauthentication] invocations simulate user cancellation.
+  bool shouldCancelReauthentication = false;
+
   /// Optional explicit exception thrown when calling [signInWithGoogle].
   Exception? errorToThrow;
+
+  /// Optional explicit exception thrown when calling [ensureRecentReauthentication].
+  Exception? reauthenticationErrorToThrow;
+
+  /// Optional explicit exception thrown when calling [deleteAccount].
+  Exception? deleteAccountErrorToThrow;
 
   /// Count of [signOut] invocations.
   int signOutCallCount = 0;
 
   /// Count of [disconnect] invocations.
   int disconnectCallCount = 0;
+
+  /// Count of [ensureRecentReauthentication] invocations.
+  int reauthenticateCallCount = 0;
+
+  /// Count of [deleteAccount] invocations.
+  int deleteAccountCallCount = 0;
 
   /// User returned on successful [signInWithGoogle].
   GoogleAuthUser defaultUser = const GoogleAuthUser(
@@ -63,6 +79,28 @@ final class FakeAuthService implements AuthService {
     _currentUser = defaultUser;
     _controller.add(_currentUser);
     return _currentUser;
+  }
+
+  @override
+  Future<bool> ensureRecentReauthentication({Clock clock = const SystemClock()}) async {
+    reauthenticateCallCount++;
+    if (reauthenticationErrorToThrow != null) {
+      throw reauthenticationErrorToThrow!;
+    }
+    if (shouldCancelReauthentication) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  Future<void> deleteAccount() async {
+    deleteAccountCallCount++;
+    if (deleteAccountErrorToThrow != null) {
+      throw deleteAccountErrorToThrow!;
+    }
+    _currentUser = null;
+    _controller.add(null);
   }
 
   @override

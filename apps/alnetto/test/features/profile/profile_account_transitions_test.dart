@@ -48,6 +48,9 @@ class _RemoteProCloudSyncService implements CloudSyncService {
     }
     return DateTime.utc(2026, 10, 28, 12);
   }
+
+  @override
+  Future<void> deleteCloudData({required String userId}) async {}
 }
 
 void main() {

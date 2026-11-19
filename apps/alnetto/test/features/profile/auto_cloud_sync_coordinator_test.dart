@@ -28,6 +28,9 @@ class TrackingCloudSyncService implements CloudSyncService {
     if (errorToThrow != null) throw errorToThrow!;
     return returnTime ?? DateTime(2026, 10, 28, 12);
   }
+
+  @override
+  Future<void> deleteCloudData({required String userId}) async {}
 }
 
 void main() {

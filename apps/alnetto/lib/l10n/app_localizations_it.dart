@@ -151,6 +151,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Connessione assente o instabile durante l\'accesso con Google. Riprova tra poco.';
 
   @override
+  String get authErrorRequiresRecentLogin =>
+      'Per motivi di sicurezza, verifica nuovamente il tuo account Google prima di eliminare definitivamente l\'account.';
+
+  @override
   String get authErrorUnknown => 'Accesso con Google non riuscito. Riprova.';
 
   @override
@@ -1418,6 +1422,17 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get profileDeleteAccount => 'Elimina Account e Dati';
+
+  @override
+  String get profileDeleteAccountError =>
+      'Impossibile completare l\'eliminazione dell\'account. Riprova più tardi.';
+
+  @override
+  String get profileDeleteAccountNetworkError =>
+      'Connessione Internet necessaria per eliminare l\'account e i dati nel Cloud. Riprova quando sei online.';
+
+  @override
+  String get profileDeleteAccountSuccessSnackbar => 'Account e dati eliminati definitivamente.';
 
   @override
   String get profileDeleteDialogConfirm => 'Elimina tutto definitivamente';

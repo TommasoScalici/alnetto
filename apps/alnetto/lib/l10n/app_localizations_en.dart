@@ -151,6 +151,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Network error while signing in with Google. Please check your connection and try again.';
 
   @override
+  String get authErrorRequiresRecentLogin =>
+      'For security reasons, please verify your Google account again before permanently deleting your account.';
+
+  @override
   String get authErrorUnknown => 'Could not sign in with Google. Please try again.';
 
   @override
@@ -1411,6 +1415,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileDeleteAccount => 'Delete Account & Data';
+
+  @override
+  String get profileDeleteAccountError =>
+      'Unable to complete account deletion. Please try again later.';
+
+  @override
+  String get profileDeleteAccountNetworkError =>
+      'An Internet connection is required to delete your account and Cloud data. Please try again when online.';
+
+  @override
+  String get profileDeleteAccountSuccessSnackbar => 'Account and data permanently deleted.';
 
   @override
   String get profileDeleteDialogConfirm => 'Delete everything permanently';

@@ -200,6 +200,10 @@
   "@authErrorNetwork": {
     "description": "Error snackbar when Google Sign-In fails due to network connectivity"
   },
+  "authErrorRequiresRecentLogin": "Per motivi di sicurezza, verifica nuovamente il tuo account Google prima di eliminare definitivamente l'account.",
+  "@authErrorRequiresRecentLogin": {
+    "description": "Error snackbar when Firebase Auth requires a recent Google re-authentication before deleting an account"
+  },
   "authErrorUnknown": "Accesso con Google non riuscito. Riprova.",
   "@authErrorUnknown": {
     "description": "Fallback error snackbar when Google Sign-In fails unexpectedly"
@@ -1923,6 +1927,18 @@
   "profileDeleteAccount": "Elimina Account e Dati",
   "@profileDeleteAccount": {
     "description": "Azione distruttiva per cancellare tutti i dati e il profilo"
+  },
+  "profileDeleteAccountError": "Impossibile completare l'eliminazione dell'account. Riprova più tardi.",
+  "@profileDeleteAccountError": {
+    "description": "Error snackbar shown when permanent account deletion fails unexpectedly"
+  },
+  "profileDeleteAccountNetworkError": "Connessione Internet necessaria per eliminare l'account e i dati nel Cloud. Riprova quando sei online.",
+  "@profileDeleteAccountNetworkError": {
+    "description": "Error snackbar shown when permanent account deletion fails due to missing internet connectivity"
+  },
+  "profileDeleteAccountSuccessSnackbar": "Account e dati eliminati definitivamente.",
+  "@profileDeleteAccountSuccessSnackbar": {
+    "description": "Confirmation snackbar shown after permanently deleting the account and all local and cloud data"
   },
   "profileDeleteDialogConfirm": "Elimina tutto definitivamente",
   "@profileDeleteDialogConfirm": {

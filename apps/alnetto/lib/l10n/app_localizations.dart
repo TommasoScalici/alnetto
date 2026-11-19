@@ -291,6 +291,12 @@ abstract class AppLocalizations {
   /// **'Connessione assente o instabile durante l\'accesso con Google. Riprova tra poco.'**
   String get authErrorNetwork;
 
+  /// Error snackbar when Firebase Auth requires a recent Google re-authentication before deleting an account
+  ///
+  /// In it, this message translates to:
+  /// **'Per motivi di sicurezza, verifica nuovamente il tuo account Google prima di eliminare definitivamente l\'account.'**
+  String get authErrorRequiresRecentLogin;
+
   /// Fallback error snackbar when Google Sign-In fails unexpectedly
   ///
   /// In it, this message translates to:
@@ -2402,6 +2408,24 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Elimina Account e Dati'**
   String get profileDeleteAccount;
+
+  /// Error snackbar shown when permanent account deletion fails unexpectedly
+  ///
+  /// In it, this message translates to:
+  /// **'Impossibile completare l\'eliminazione dell\'account. Riprova più tardi.'**
+  String get profileDeleteAccountError;
+
+  /// Error snackbar shown when permanent account deletion fails due to missing internet connectivity
+  ///
+  /// In it, this message translates to:
+  /// **'Connessione Internet necessaria per eliminare l\'account e i dati nel Cloud. Riprova quando sei online.'**
+  String get profileDeleteAccountNetworkError;
+
+  /// Confirmation snackbar shown after permanently deleting the account and all local and cloud data
+  ///
+  /// In it, this message translates to:
+  /// **'Account e dati eliminati definitivamente.'**
+  String get profileDeleteAccountSuccessSnackbar;
 
   /// Pulsante di conferma per l'eliminazione definitiva dell'account
   ///

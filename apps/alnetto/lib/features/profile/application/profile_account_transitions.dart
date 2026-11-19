@@ -145,11 +145,41 @@ abstract final class ProfileAccountTransitions {
     );
   }
 
-  /// Signs out/disconnects Google if linked and optionally wipes local SQLite data.
-  static Future<void> deleteAccountAndData({
+  /// Wipes all local SQLite financial data for the current device without touching
+  /// remote cloud accounts or signing out to the Welcome screen.
+  static Future<void> clearLocalData({
+    required AlNettoDataStore dataStore,
+    required AuthStorage authStorage,
+    required Clock clock,
+    required Future<void> Function(AuthState) syncAuthSession,
+    required VoidCallback invalidateFinancialControllers,
+  }) async {
+    final repo = dataStore.userProfiles;
+    final current = await repo.getProfile();
+
+    await LocalDataStoreHelper.wipeFinancialData(dataStore);
+    await authStorage.clearLastGoogleAccountHint();
+
+    final freshGuest = UserProfile.guest(
+      id: UserProfileId.generate(clock),
+      now: clock.now(),
+      themeMode: current?.themeMode ?? ProfileThemeMode.system,
+    );
+    await repo.saveProfile(freshGuest);
+    await syncAuthSession(const AuthenticatedAuthState(user: GuestAuthUser()));
+    invalidateFinancialControllers();
+  }
+
+  /// Permanently deletes the linked Google/Firebase account and all remote + local data,
+  /// redirecting the session to [UnauthenticatedAuthState] (WelcomeScreen).
+  ///
+  /// Returns `false` without mutating any cloud or local data if the user cancels
+  /// required Google re-authentication.
+  static Future<bool> deleteAccountAndData({
     required AlNettoDataStore dataStore,
     required AuthService authService,
     required AuthStorage authStorage,
+    required CloudSyncService cloudSyncService,
     required Clock clock,
     required Future<void> Function(AuthState) syncAuthSession,
     required VoidCallback invalidateFinancialControllers,
@@ -159,7 +189,16 @@ abstract final class ProfileAccountTransitions {
     final previousProfile = await repo.getProfile();
 
     if (previousProfile != null && !previousProfile.isGuest) {
-      await authService.disconnect();
+      final reauthed = await authService.ensureRecentReauthentication(clock: clock);
+      if (!reauthed) {
+        return false;
+      }
+
+      // 1. Delete Cloud Firestore user tree and waitlist entry while Auth token is active.
+      await cloudSyncService.deleteCloudData(userId: previousProfile.id.value);
+
+      // 2. Delete Firebase Auth account and revoke Google OAuth authorization.
+      await authService.deleteAccount();
     }
 
     if (clearLocalData) {
@@ -167,13 +206,18 @@ abstract final class ProfileAccountTransitions {
       await authStorage.clearLastGoogleAccountHint();
     }
 
-    final freshGuest = UserProfile.guest(id: UserProfileId.generate(clock), now: clock.now());
+    final freshGuest = UserProfile.guest(
+      id: UserProfileId.generate(clock),
+      now: clock.now(),
+      themeMode: previousProfile?.themeMode ?? ProfileThemeMode.system,
+    );
     await repo.saveProfile(freshGuest);
-    await syncAuthSession(const AuthenticatedAuthState(user: GuestAuthUser()));
+    await syncAuthSession(const UnauthenticatedAuthState());
 
     if (clearLocalData) {
       invalidateFinancialControllers();
     }
+    return true;
   }
 }
 
