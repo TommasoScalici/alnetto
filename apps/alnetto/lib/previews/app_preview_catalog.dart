@@ -84,6 +84,11 @@ final List<PreviewEntry> kAppPreviewCatalog = List.unmodifiable([
     builder: previewExpenseDetailLoan,
   ),
   const PreviewEntry(
+    name: 'Expense Detail — Ended Contract',
+    category: 'Expenses',
+    builder: previewExpenseDetailEnded,
+  ),
+  const PreviewEntry(
     name: 'Expense Form — New Expense',
     category: 'Expenses',
     builder: previewExpenseFormNew,

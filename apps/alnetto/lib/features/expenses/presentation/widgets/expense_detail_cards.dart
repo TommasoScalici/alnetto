@@ -17,6 +17,32 @@ class ExpenseDetailPausedBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return _ExpenseDetailStatusBanner(icon: Icons.pause_circle_outline_rounded, message: message);
+  }
+}
+
+/// Banner indicating that the expense contract has ended and is archived.
+class ExpenseDetailEndedBanner extends StatelessWidget {
+  /// Creates an [ExpenseDetailEndedBanner].
+  const ExpenseDetailEndedBanner({required this.message, super.key});
+
+  /// Informational message to display.
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return _ExpenseDetailStatusBanner(icon: Icons.event_busy_rounded, message: message);
+  }
+}
+
+class _ExpenseDetailStatusBanner extends StatelessWidget {
+  const _ExpenseDetailStatusBanner({required this.icon, required this.message});
+
+  final IconData icon;
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Container(
@@ -28,7 +54,7 @@ class ExpenseDetailPausedBanner extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(Icons.pause_circle_outline_rounded, color: colorScheme.onSurfaceVariant),
+          Icon(icon, color: colorScheme.onSurfaceVariant),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(

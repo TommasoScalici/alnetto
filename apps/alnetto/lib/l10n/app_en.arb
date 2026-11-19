@@ -1040,6 +1040,10 @@
   "@expenseDetailEditAction": {
     "description": "Action button label to navigate to edit expense"
   },
+  "expenseDetailEndedBanner": "Contract ended: excluded from current and future expenses, while past months' history remains preserved.",
+  "@expenseDetailEndedBanner": {
+    "description": "Informational banner shown when the expense contract has ended"
+  },
   "expenseDetailIndefinite": "Indefinite duration",
   "@expenseDetailIndefinite": {
     "description": "Text indicating no contract end date exists"

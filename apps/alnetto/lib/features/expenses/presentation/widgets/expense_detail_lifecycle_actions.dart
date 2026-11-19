@@ -69,6 +69,10 @@ class ExpenseDetailLifecycleActions extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (state.isEnded) {
+      return const SizedBox.shrink();
+    }
+
     final l10n = context.l10n;
 
     return Column(
@@ -81,14 +85,12 @@ class ExpenseDetailLifecycleActions extends ConsumerWidget {
             state.isPaused ? l10n.expenseDetailResumeAction : l10n.expenseDetailPauseAction,
           ),
         ),
-        if (!state.isEnded) ...[
-          AppSpacing.gapVMd,
-          OutlinedButton.icon(
-            onPressed: () => _handleTerminate(context, ref),
-            icon: const Icon(Icons.event_busy_rounded),
-            label: Text(l10n.expenseDetailTerminateAction),
-          ),
-        ],
+        AppSpacing.gapVMd,
+        OutlinedButton.icon(
+          onPressed: () => _handleTerminate(context, ref),
+          icon: const Icon(Icons.event_busy_rounded),
+          label: Text(l10n.expenseDetailTerminateAction),
+        ),
       ],
     );
   }

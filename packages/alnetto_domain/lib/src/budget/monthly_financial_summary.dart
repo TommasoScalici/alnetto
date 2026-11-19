@@ -54,7 +54,8 @@ final class MonthlyFinancialSummary {
         for (final e in expenses)
           if (!e.isUpcomingAt(monthEnd) &&
               !e.isEndedAt(monthStart) &&
-              !(e.isPausedAt(monthStart) && e.isPausedAt(monthEnd)))
+              !(e.isPausedAt(monthStart) && e.isPausedAt(monthEnd)) &&
+              e.totalInstallments != 0)
             e,
       ];
       total = accrualActiveExpenses.totalMonthlyEquivalent(currency: currency);

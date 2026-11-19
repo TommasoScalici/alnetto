@@ -1305,6 +1305,12 @@ abstract class AppLocalizations {
   /// **'Modifica'**
   String get expenseDetailEditAction;
 
+  /// Informational banner shown when the expense contract has ended
+  ///
+  /// In it, this message translates to:
+  /// **'Contratto terminato: non concorre più alle uscite correnti o future, ma lo storico dei mesi passati resta conservato.'**
+  String get expenseDetailEndedBanner;
+
   /// Testo che indica l'assenza di una data di scadenza per la spesa
   ///
   /// In it, this message translates to:

@@ -277,6 +277,7 @@ class DashboardController extends _$DashboardController {
     if (expense != null) {
       final clock = ref.read(clockProvider);
       final now = clock.now();
+      if (expense.isEndedAt(now)) return;
       final updated = expense.isPausedAt(now)
           ? expense.resumeAt(now)
           : expense.pauseAt(

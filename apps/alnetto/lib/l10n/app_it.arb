@@ -1040,6 +1040,10 @@
   "@expenseDetailEditAction": {
     "description": "Pulsante d'azione per accedere alla modifica della spesa"
   },
+  "expenseDetailEndedBanner": "Contratto terminato: non concorre più alle uscite correnti o future, ma lo storico dei mesi passati resta conservato.",
+  "@expenseDetailEndedBanner": {
+    "description": "Informational banner shown when the expense contract has ended"
+  },
   "expenseDetailIndefinite": "A tempo indeterminato",
   "@expenseDetailIndefinite": {
     "description": "Testo che indica l'assenza di una data di scadenza per la spesa"

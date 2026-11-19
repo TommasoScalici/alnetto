@@ -761,6 +761,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expenseDetailEditAction => 'Edit';
 
   @override
+  String get expenseDetailEndedBanner =>
+      'Contract ended: excluded from current and future expenses, while past months\' history remains preserved.';
+
+  @override
   String get expenseDetailIndefinite => 'Indefinite duration';
 
   @override

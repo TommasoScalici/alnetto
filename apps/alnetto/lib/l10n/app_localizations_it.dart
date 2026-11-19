@@ -766,6 +766,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get expenseDetailEditAction => 'Modifica';
 
   @override
+  String get expenseDetailEndedBanner =>
+      'Contratto terminato: non concorre più alle uscite correnti o future, ma lo storico dei mesi passati resta conservato.';
+
+  @override
   String get expenseDetailIndefinite => 'A tempo indeterminato';
 
   @override

@@ -99,6 +99,7 @@ class ExpensesListController extends _$ExpensesListController {
     final repo = ref.read(expenseRepositoryProvider);
     final clock = ref.read(clockProvider);
     final now = clock.now();
+    if (expense.isEndedAt(now)) return;
     final updated = expense.isPausedAt(now)
         ? expense.resumeAt(now)
         : expense.pauseAt(

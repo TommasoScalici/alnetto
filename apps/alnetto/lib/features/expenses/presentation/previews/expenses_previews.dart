@@ -208,6 +208,27 @@ Widget previewExpenseDetailLoan(BuildContext context, PreviewVariant variant) {
   );
 }
 
+/// Detail screen of an ended/archived contract displaying the ended status banner.
+@AlNettoPreview(name: 'Expense Detail — Ended Contract', group: 'Expenses')
+Widget previewExpenseDetailEnded(BuildContext context, PreviewVariant variant) {
+  final state = ExpenseDetailState(
+    expense: kFixtureExpenseExpiredService,
+    primaryCategory: kFixtureCategorySubscriptions,
+    secondaryCategories: const [],
+    now: kFixtureReferenceDate,
+  );
+
+  return _buildPreviewApp(
+    context: context,
+    variant: variant,
+    overrides: [
+      expenseDetailControllerProvider(kFixtureExpenseExpiredService.id.value)
+          .overrideWith(() => _StaticExpenseDetailController(Stream.value(state))),
+    ],
+    child: ExpenseDetailScreen(expenseId: kFixtureExpenseExpiredService.id.value),
+  );
+}
+
 // ============================================================================
 // 3. EXPENSE FORM PREVIEWS
 // ============================================================================

@@ -309,5 +309,47 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.text('Mutuo Intesa'), findsOneWidget);
     });
+
+    testWidgets('renders ended banner and hides reminder and lifecycle actions for ended expense', (
+      tester,
+    ) async {
+      tester.view.platformDispatcher.textScaleFactorTestValue = 2.0;
+      addTearDown(tester.view.platformDispatcher.clearTextScaleFactorTestValue);
+
+      final endedExpense = Expense(
+        id: const ExpenseId.fromTrusted('exp-ended'),
+        title: 'Vecchio Abbonamento',
+        amount: const Money.fromCents(1999),
+        recurrence: Monthly(10),
+        categoryIds: [catCasa.id],
+        startDate: DateTime(2025),
+        endDate: DateTime(2026, 5, 31),
+        isPaused: true,
+      );
+
+      final state = ExpenseDetailState(
+        expense: endedExpense,
+        primaryCategory: catCasa,
+        secondaryCategories: const [],
+        now: DateTime(2026, 6, 15),
+      );
+
+      await tester.pumpAlNetto(
+        child: const ExpenseDetailScreen(expenseId: 'exp-ended'),
+        overrides: [
+          expenseDetailControllerProvider('exp-ended')
+              .overrideWith(() => _FakeExpenseDetailController(Stream.value(state))),
+        ],
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(ExpenseDetailEndedBanner), findsOneWidget);
+      expect(find.byType(ExpenseDetailPausedBanner), findsNothing);
+      expect(find.byType(ExpenseDetailReminderCard), findsNothing);
+      expect(find.text('Metti in pausa'), findsNothing);
+      expect(find.text('Riprendi spesa'), findsNothing);
+      expect(find.text('Termina contratto'), findsNothing);
+    });
   });
 }

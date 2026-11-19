@@ -170,16 +170,20 @@ void main() {
       expect(paused.isPausedAt(DateTime(2026, 6, 5)), isTrue);
       expect(paused.isPausedAt(DateTime(2026, 5, 5)), isFalse);
 
-      // Resume on September 1st
+      // Resume on September 1st takes immediate effect
       final resumed = paused.resumeAt(DateTime(2026, 9));
       expect(resumed.isPaused, isFalse);
       expect(resumed.pauseIntervals.length, 1);
-      expect(resumed.pauseIntervals.first.pausedUntil, DateTime(2026, 9));
+      expect(resumed.pauseIntervals.first.pausedUntil, DateTime(2026, 8, 31));
+      expect(resumed.isPausedAt(DateTime(2026, 8, 31)), isTrue);
+      expect(resumed.isPausedAt(DateTime(2026, 9)), isFalse);
       expect(resumed.isPausedAt(DateTime(2026, 9, 5)), isFalse);
 
-      // Terminate at end of 2026
+      // Terminate on December 31st takes immediate effect
       final terminated = resumed.terminateAt(DateTime(2026, 12, 31));
-      expect(terminated.endDate, DateTime(2026, 12, 31));
+      expect(terminated.endDate, DateTime(2026, 12, 30));
+      expect(terminated.isEndedAt(DateTime(2026, 12, 30)), isFalse);
+      expect(terminated.isEndedAt(DateTime(2026, 12, 31)), isTrue);
       expect(terminated.isEndedAt(DateTime(2027)), isTrue);
     });
 
