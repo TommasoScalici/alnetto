@@ -1,5 +1,6 @@
 import 'package:alnetto/features/auth/application/auth_controller.dart';
 import 'package:alnetto/features/auth/data/auth_storage.dart';
+import 'package:alnetto/features/auth/data/fake_auth_service.dart';
 import 'package:alnetto/features/auth/domain/auth_state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -81,6 +82,72 @@ void main() {
       final persisted = await storage.loadSession();
       expect(persisted, state);
     });
+
+    test(
+      'external Firebase session revocation downgrades Google session to GuestAuthUser',
+      () async {
+        const googleUser = GoogleAuthUser(
+          id: 'goog-123',
+          email: 'user@example.com',
+          displayName: 'User',
+        );
+        final fakeAuthService = FakeAuthService(initialUser: googleUser);
+        addTearDown(fakeAuthService.dispose);
+
+        final container = ProviderContainer(
+          overrides: [
+            authStorageProvider.overrideWithValue(storage),
+            authServiceProvider.overrideWithValue(fakeAuthService),
+            initialAuthStateProvider.overrideWithValue(
+              const AuthenticatedAuthState(user: googleUser),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        expect(container.read(authControllerProvider).user, equals(googleUser));
+
+        // Simulate external token revocation while transition guard is inactive
+        fakeAuthService.emitExternalAuthChange(null);
+        await pumpEventQueue();
+
+        expect(
+          container.read(authControllerProvider),
+          const AuthenticatedAuthState(user: GuestAuthUser()),
+        );
+      },
+    );
+
+    test(
+      'transition guard suppresses authStateChanges reconciliation during explicit transition',
+      () async {
+        const googleUser = GoogleAuthUser(
+          id: 'goog-123',
+          email: 'user@example.com',
+          displayName: 'User',
+        );
+        final fakeAuthService = FakeAuthService(initialUser: googleUser);
+        addTearDown(fakeAuthService.dispose);
+
+        final container = ProviderContainer(
+          overrides: [
+            authStorageProvider.overrideWithValue(storage),
+            authServiceProvider.overrideWithValue(fakeAuthService),
+            initialAuthStateProvider.overrideWithValue(
+              const AuthenticatedAuthState(user: googleUser),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        final notifier = container.read(authControllerProvider.notifier)..beginAuthTransition();
+        fakeAuthService.emitExternalAuthChange(null);
+        await pumpEventQueue();
+
+        expect(container.read(authControllerProvider).user, equals(googleUser));
+        notifier.endAuthTransition();
+      },
+    );
 
     test('AuthState JSON serialization supports round-trip', () {
       const guestState = AuthenticatedAuthState(user: GuestAuthUser());

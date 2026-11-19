@@ -15,4 +15,7 @@ abstract interface class AuthService {
 
   /// Signs the user out from both Google and Firebase.
   Future<void> signOut();
+
+  /// Revokes Google authorization access and signs out of Firebase.
+  Future<void> disconnect();
 }

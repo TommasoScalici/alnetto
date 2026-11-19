@@ -79,8 +79,9 @@ class DataBackupService {
     });
 
     test('detects hardcoded profileAppVersion strings in lib directory', () {
-      final widgetDir = Directory('${tempDir.path}/apps/alnetto/lib/features/profile/presentation/widgets')
-        ..createSync(recursive: true);
+      final widgetDir = Directory(
+        '${tempDir.path}/apps/alnetto/lib/features/profile/presentation/widgets',
+      )..createSync(recursive: true);
       File('${widgetDir.path}/dummy_profile_widget.dart').writeAsStringSync('''
 import 'package:flutter/material.dart';
 

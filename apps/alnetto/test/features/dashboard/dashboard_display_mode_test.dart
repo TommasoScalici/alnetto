@@ -18,7 +18,7 @@ void main() {
     );
 
     final catIns = Category(
-      id: const CategoryId.fromTrusted('cat-insurance'),
+      id: const CategoryId.fromTrusted('cat-test-insurance'),
       name: 'Assicurazioni',
       iconKey: 'health_and_safety',
       colorKey: 'secondary',

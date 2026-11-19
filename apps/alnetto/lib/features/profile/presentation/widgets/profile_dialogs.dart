@@ -1,32 +1,101 @@
 import 'dart:async';
 
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
+import 'package:alnetto/features/profile/presentation/widgets/account_flow_dialogs.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Shows a dialog to confirm unlinking the Google profile while reassuring zero local data loss.
-Future<bool?> showSignOutConfirmationDialog(BuildContext context) {
-  final l10n = context.l10n;
-  final colorScheme = Theme.of(context).colorScheme;
-
-  return showDialog<bool>(
+/// Shows a Model 1 sign-out modal explaining local & cloud retention, warning on
+/// pending offline edits, and offering an optional unchecked-by-default local data wipe.
+Future<({bool confirmed, bool clearLocalData})?> showSignOutConfirmationDialog(
+  BuildContext context, {
+  String? email,
+  bool isOfflinePending = false,
+}) {
+  return showDialog<({bool confirmed, bool clearLocalData})>(
     context: context,
-    builder: (dialogContext) => AlertDialog(
+    builder: (dialogContext) =>
+        _SignOutConfirmationDialog(email: email, isOfflinePending: isOfflinePending),
+  );
+}
+
+class _SignOutConfirmationDialog extends StatefulWidget {
+  const _SignOutConfirmationDialog({required this.isOfflinePending, this.email});
+
+  final String? email;
+  final bool isOfflinePending;
+
+  @override
+  State<_SignOutConfirmationDialog> createState() => _SignOutConfirmationDialogState();
+}
+
+class _SignOutConfirmationDialogState extends State<_SignOutConfirmationDialog> {
+  bool _clearLocalData = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return AlertDialog(
       shape: AppRadii.shapeXl,
       title: Text(l10n.profileSignOutDialogTitle),
-      content: Text(l10n.profileSignOutDialogDescription),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (widget.email != null && widget.email!.isNotEmpty) ...[
+              Text(
+                widget.email!,
+                style: theme.textTheme.labelLarge?.copyWith(color: colorScheme.primary),
+              ),
+              AppSpacing.gapVSm,
+            ],
+            Text(l10n.profileSignOutModel1Summary),
+            if (widget.isOfflinePending) ...[
+              AppSpacing.gapVMd,
+              AccountWarningBanner(message: l10n.profileSignOutOfflinePendingWarning),
+            ],
+            AppSpacing.gapVMd,
+            CheckboxListTile(
+              value: _clearLocalData,
+              onChanged: (value) => setState(() => _clearLocalData = value ?? false),
+              contentPadding: AppSpacing.insetsNone,
+              controlAffinity: ListTileControlAffinity.leading,
+              title: Text(
+                l10n.profileSignOutClearLocalOptionTitle,
+                style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+              ),
+              subtitle: Text(
+                l10n.profileSignOutClearLocalOptionSubtitle,
+                style: theme.textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
+              ),
+            ),
+          ],
+        ),
+      ),
       actions: [
         TextButton(
-          onPressed: () => Navigator.of(dialogContext).pop(false),
+          onPressed: () => Navigator.of(context).pop(),
+          style: TextButton.styleFrom(
+            minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.buttonHeightMd),
+          ),
           child: Text(l10n.commonCancel),
         ),
         FilledButton.tonal(
-          onPressed: () => Navigator.of(dialogContext).pop(true),
+          onPressed: () =>
+              Navigator.of(context).pop((confirmed: true, clearLocalData: _clearLocalData)),
+          style: FilledButton.styleFrom(
+            backgroundColor: _clearLocalData ? colorScheme.errorContainer : null,
+            minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.buttonHeightMd),
+          ),
           child: Text(l10n.profileSignOutDialogConfirm, style: TextStyle(color: colorScheme.error)),
         ),
       ],
-    ),
-  );
+    );
+  }
 }
 
 /// Shows a confirmation dialog for permanently deleting account and data,

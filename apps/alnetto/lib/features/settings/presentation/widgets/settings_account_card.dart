@@ -11,6 +11,8 @@ class SettingsAccountCard extends StatelessWidget {
     this.isGuest = true,
     this.userDisplayName,
     this.userEmail,
+    this.isBusy = false,
+    this.showConfirmation = true,
     super.key,
   });
 
@@ -28,6 +30,13 @@ class SettingsAccountCard extends StatelessWidget {
 
   /// Email of the connected Google account, if available.
   final String? userEmail;
+
+  /// Whether an account linking or sign-out operation is in progress.
+  final bool isBusy;
+
+  /// Whether tapping sign-out displays the card's fallback confirmation dialog
+  /// before invoking [onSignOut]. Screens using the Model 1 dialog pass `false`.
+  final bool showConfirmation;
 
   Future<void> _confirmSignOut(BuildContext context) async {
     final l10n = context.l10n;
@@ -135,8 +144,13 @@ class SettingsAccountCard extends StatelessWidget {
               children: [
                 if (isGuest)
                   OutlinedButton.icon(
-                    onPressed: onLinkGoogle,
-                    icon: const AnGoogleLogo(size: AppSpacing.iconSm),
+                    onPressed: isBusy ? null : onLinkGoogle,
+                    icon: isBusy
+                        ? const SizedBox.square(
+                            dimension: AppSpacing.iconSm,
+                            child: CircularProgressIndicator(strokeWidth: AppSpacing.borderThick),
+                          )
+                        : const AnGoogleLogo(size: AppSpacing.iconSm),
                     label: Text(l10n.profileLinkGoogle),
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.buttonHeightMd),
@@ -144,8 +158,15 @@ class SettingsAccountCard extends StatelessWidget {
                   )
                 else
                   TextButton.icon(
-                    onPressed: () => _confirmSignOut(context),
-                    icon: const Icon(Icons.logout_rounded, size: AppSpacing.iconSm),
+                    onPressed: isBusy
+                        ? null
+                        : (showConfirmation ? () => _confirmSignOut(context) : onSignOut),
+                    icon: isBusy
+                        ? const SizedBox.square(
+                            dimension: AppSpacing.iconSm,
+                            child: CircularProgressIndicator(strokeWidth: AppSpacing.borderThick),
+                          )
+                        : const Icon(Icons.logout_rounded, size: AppSpacing.iconSm),
                     label: Text(l10n.settingsAccountSignOutAction),
                     style: TextButton.styleFrom(
                       foregroundColor: theme.colorScheme.error,

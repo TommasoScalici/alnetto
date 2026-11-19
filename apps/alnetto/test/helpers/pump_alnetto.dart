@@ -32,6 +32,8 @@ extension AlNettoWidgetTesterX on WidgetTester {
     AlNettoDataStore? store,
     Clock? clock,
     AuthState initialAuthState = const AuthenticatedAuthState(user: GuestAuthUser()),
+    AuthStorage? authStorage,
+    NetworkConnectivityService? connectivityService,
     List<Override> overrides = const [],
     Locale locale = const Locale('it'),
     ThemeData? theme,
@@ -59,15 +61,16 @@ extension AlNettoWidgetTesterX on WidgetTester {
       binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null);
     });
 
-    final inMemoryAuthStorage = InMemoryAuthStorage(initial: initialAuthState);
+    final effectiveAuthStorage = authStorage ?? InMemoryAuthStorage(initial: initialAuthState);
+    final effectiveConnectivity = connectivityService ?? FakeNetworkConnectivityService();
     final container = ProviderContainer(
       overrides: [
         dataStoreProvider.overrideWithValue(effectiveStore),
         clockProvider.overrideWithValue(effectiveClock),
-        authStorageProvider.overrideWithValue(inMemoryAuthStorage),
+        authStorageProvider.overrideWithValue(effectiveAuthStorage),
         initialAuthStateProvider.overrideWithValue(initialAuthState),
         notificationServiceProvider.overrideWithValue(FakeNotificationService()),
-        networkConnectivityServiceProvider.overrideWithValue(FakeNetworkConnectivityService()),
+        networkConnectivityServiceProvider.overrideWithValue(effectiveConnectivity),
         homeWidgetServiceProvider.overrideWithValue(FakeHomeWidgetService()),
         ...overrides,
       ],

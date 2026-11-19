@@ -11,7 +11,7 @@ part 'app_router.g.dart';
 /// Provider exposing the declarative application [GoRouter].
 @Riverpod(keepAlive: true)
 GoRouter appRouter(Ref ref) {
-  final authNotifier = ValueNotifier<AuthState>(ref.watch(authControllerProvider));
+  final authNotifier = ValueNotifier<AuthState>(ref.read(authControllerProvider));
   ref
     ..listen(authControllerProvider, (_, next) {
       authNotifier.value = next;

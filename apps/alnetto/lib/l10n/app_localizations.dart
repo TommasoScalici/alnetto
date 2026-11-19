@@ -273,6 +273,84 @@ abstract class AppLocalizations {
   /// **'AlNetto'**
   String get appTitle;
 
+  /// Error snackbar when Google or Firebase rejects the selected account credential
+  ///
+  /// In it, this message translates to:
+  /// **'Impossibile accedere con questo account Google. Verifica l\'account e riprova.'**
+  String get authErrorAccountUnavailable;
+
+  /// Error snackbar when Google Sign-In fails due to client or provider configuration
+  ///
+  /// In it, this message translates to:
+  /// **'Configurazione di Google Sign-In non valida su questo dispositivo. Riprova più tardi.'**
+  String get authErrorConfiguration;
+
+  /// Error snackbar when Google Sign-In fails due to network connectivity
+  ///
+  /// In it, this message translates to:
+  /// **'Connessione assente o instabile durante l\'accesso con Google. Riprova tra poco.'**
+  String get authErrorNetwork;
+
+  /// Fallback error snackbar when Google Sign-In fails unexpectedly
+  ///
+  /// In it, this message translates to:
+  /// **'Accesso con Google non riuscito. Riprova.'**
+  String get authErrorUnknown;
+
+  /// Destructive action clearing local financial data before linking Google account
+  ///
+  /// In it, this message translates to:
+  /// **'Rimuovi dati locali e procedi'**
+  String get authLinkClearAndStartFreshAction;
+
+  /// Primary action keeping local financial data when linking Google account
+  ///
+  /// In it, this message translates to:
+  /// **'Mantieni e collega i dati locali'**
+  String get authLinkKeepAndMergeAction;
+
+  /// Dialog body explaining options for local guest data when linking a Google account
+  ///
+  /// In it, this message translates to:
+  /// **'Prima di collegare l\'account {email}, scegli come gestire i dati attualmente salvati in locale su questo dispositivo.'**
+  String authLinkLocalDataDescription(String email);
+
+  /// Dialog title shown before linking Google when local user financial data exists
+  ///
+  /// In it, this message translates to:
+  /// **'Dati locali presenti sul dispositivo'**
+  String get authLinkLocalDataTitle;
+
+  /// Note indicating local income or category settings exist in addition to expenses
+  ///
+  /// In it, this message translates to:
+  /// **'Sono inoltre configurati reddito mensile o categorie personalizzate.'**
+  String get authLinkLocalSummaryAdditional;
+
+  /// Pluralized count of local expenses inside the link confirmation dialog
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =0{Nessuna spesa salvata in locale} =1{1 spesa salvata in locale} other{{count} spese salvate in locale}}'**
+  String authLinkLocalSummaryExpenses(int count);
+
+  /// Confirmation snackbar shown after linking a Google account
+  ///
+  /// In it, this message translates to:
+  /// **'Account Google collegato: {email}'**
+  String authLinkSuccessSnackbar(String email);
+
+  /// Dialog warning when linking a different Google account while previous account data remains locally
+  ///
+  /// In it, this message translates to:
+  /// **'I dati presenti su questo dispositivo appartenevano in precedenza a {previousEmail}. Scegli se mantenerli e associarli a {newEmail} oppure ripartire con un profilo locale pulito.'**
+  String authLinkSwitchAccountDescription(String previousEmail, String newEmail);
+
+  /// Dialog title shown when local data previously belonged to a different Google account
+  ///
+  /// In it, this message translates to:
+  /// **'Cambio account Google rilevato'**
+  String get authLinkSwitchAccountTitle;
+
   /// Messaggio visualizzato quando non ci sono tag secondari personalizzati
   ///
   /// In it, this message translates to:
@@ -2337,6 +2415,30 @@ abstract class AppLocalizations {
   /// **'Eliminare l\'account e tutti i dati?'**
   String get profileDeleteDialogTitle;
 
+  /// Confirm button label to disable Cloud Sync
+  ///
+  /// In it, this message translates to:
+  /// **'Disattiva sync'**
+  String get profileDisableSyncConfirmAction;
+
+  /// Explanation reassuring zero local and remote data loss when pausing Cloud Sync
+  ///
+  /// In it, this message translates to:
+  /// **'I tuoi dati locali resteranno intatti e i dati già presenti su Google Cloud non verranno eliminati. Le nuove modifiche resteranno però salvate solo su questo dispositivo finché non la riattiverai.'**
+  String get profileDisableSyncDialogMessage;
+
+  /// Confirmation title before disabling Cloud Sync for PRO users
+  ///
+  /// In it, this message translates to:
+  /// **'Disattivare la sincronizzazione Cloud?'**
+  String get profileDisableSyncDialogTitle;
+
+  /// Warning shown before disabling Cloud Sync while offline pending edits exist
+  ///
+  /// In it, this message translates to:
+  /// **'Attenzione: ci sono modifiche locali in attesa di sincronizzazione che non verranno inviate al Cloud finché non riattivi il sync.'**
+  String get profileDisableSyncOfflinePendingWarning;
+
   /// Etichetta del badge di stato per l'account sincronizzato con Google
   ///
   /// In it, this message translates to:
@@ -2445,6 +2547,18 @@ abstract class AppLocalizations {
   /// **'Esci'**
   String get profileSignOut;
 
+  /// Checkbox helper subtitle explaining when to clear local data on sign-out
+  ///
+  /// In it, this message translates to:
+  /// **'Consigliato su dispositivi condivisi o prima di accedere con un altro account Google.'**
+  String get profileSignOutClearLocalOptionSubtitle;
+
+  /// Checkbox label allowing the user to wipe local device data upon sign-out
+  ///
+  /// In it, this message translates to:
+  /// **'Rimuovi anche i dati locali da questo dispositivo'**
+  String get profileSignOutClearLocalOptionTitle;
+
   /// Pulsante di conferma per scollegare l'account
   ///
   /// In it, this message translates to:
@@ -2463,11 +2577,29 @@ abstract class AppLocalizations {
   /// **'Scollegare l\'account Google?'**
   String get profileSignOutDialogTitle;
 
+  /// Model 1 sign-out explanation confirming local data and cloud backup safety
+  ///
+  /// In it, this message translates to:
+  /// **'Tornerai in modalità Ospite locale: spese, stipendio base e preferenze resteranno salvati su questo dispositivo. Eventuali backup su Cloud restano al sicuro sul tuo account Google.'**
+  String get profileSignOutModel1Summary;
+
+  /// Warning shown inside sign-out modal when pending offline local changes exist
+  ///
+  /// In it, this message translates to:
+  /// **'Attenzione: hai modifiche locali non ancora sincronizzate sul Cloud. Resteranno su questo dispositivo, ma non sugli altri finché non ti ricollegherai online.'**
+  String get profileSignOutOfflinePendingWarning;
+
   /// Descrizione dell'azione di disconnessione
   ///
   /// In it, this message translates to:
   /// **'Scollega il profilo Google da questo dispositivo'**
   String get profileSignOutSubtitle;
+
+  /// Confirmation snackbar shown after unlinking Google into Guest mode
+  ///
+  /// In it, this message translates to:
+  /// **'Account Google scollegato. Modalità Ospite attiva.'**
+  String get profileSignOutSuccessSnackbar;
 
   /// Stato di sincronizzazione cloud attiva con conteggio spese
   ///
@@ -3369,7 +3501,7 @@ abstract class AppLocalizations {
   /// **'Vai alla scheda {index}'**
   String welcomeSlideIndicatorA11y(int index);
 
-  /// Link ai Termini di Servizio
+  /// Terms of Service link label on welcome screen
   ///
   /// In it, this message translates to:
   /// **'Termini di Servizio'**

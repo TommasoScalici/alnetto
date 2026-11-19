@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:alnetto/features/auth/data/auth_service.dart';
+import 'package:alnetto/features/auth/domain/auth_exception.dart';
 import 'package:alnetto/features/auth/domain/auth_state.dart';
 
 /// Test and preview double implementing [AuthService].
@@ -18,6 +19,18 @@ final class FakeAuthService implements AuthService {
   /// Whether future [signInWithGoogle] invocations should simulate a failure.
   bool shouldFailOnSignIn = false;
 
+  /// Whether future [signInWithGoogle] invocations should simulate user cancellation (`null`).
+  bool shouldCancelOnSignIn = false;
+
+  /// Optional explicit exception thrown when calling [signInWithGoogle].
+  Exception? errorToThrow;
+
+  /// Count of [signOut] invocations.
+  int signOutCallCount = 0;
+
+  /// Count of [disconnect] invocations.
+  int disconnectCallCount = 0;
+
   /// User returned on successful [signInWithGoogle].
   GoogleAuthUser defaultUser = const GoogleAuthUser(
     id: 'google-user-test-id',
@@ -34,8 +47,18 @@ final class FakeAuthService implements AuthService {
 
   @override
   Future<GoogleAuthUser?> signInWithGoogle() async {
+    if (errorToThrow != null) {
+      throw errorToThrow!;
+    }
     if (shouldFailOnSignIn) {
-      throw Exception('Simulated Google Sign-In network failure');
+      throw const AuthFailureException(
+        reason: AuthFailureReason.network,
+        code: 'simulated_failure',
+        message: 'Simulated Google Sign-In failure',
+      );
+    }
+    if (shouldCancelOnSignIn) {
+      return null;
     }
     _currentUser = defaultUser;
     _controller.add(_currentUser);
@@ -44,8 +67,22 @@ final class FakeAuthService implements AuthService {
 
   @override
   Future<void> signOut() async {
+    signOutCallCount++;
     _currentUser = null;
     _controller.add(null);
+  }
+
+  @override
+  Future<void> disconnect() async {
+    disconnectCallCount++;
+    _currentUser = null;
+    _controller.add(null);
+  }
+
+  /// Emits an external [GoogleAuthUser] change on [authStateChanges] (e.g. token revocation).
+  void emitExternalAuthChange(GoogleAuthUser? user) {
+    _currentUser = user;
+    _controller.add(user);
   }
 
   /// Closes the internal broadcast stream controller.

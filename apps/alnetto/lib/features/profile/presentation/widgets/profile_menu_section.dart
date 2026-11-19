@@ -154,3 +154,33 @@ class _MenuTile extends StatelessWidget {
     );
   }
 }
+
+/// Pill badge displaying the active subscription tier (`PRO` or `FREE`).
+class ProfileTierBadge extends StatelessWidget {
+  /// Creates a [ProfileTierBadge].
+  const ProfileTierBadge({required this.isPro, super.key});
+
+  /// Whether the active profile holds a PRO entitlement.
+  final bool isPro;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xxs),
+      decoration: BoxDecoration(
+        color: isPro ? colorScheme.primaryContainer : colorScheme.surfaceContainerHighest,
+        borderRadius: AppRadii.brFull,
+      ),
+      child: Text(
+        isPro ? 'PRO' : 'FREE',
+        style: theme.textTheme.labelSmall?.copyWith(
+          color: isPro ? colorScheme.onPrimaryContainer : colorScheme.onSurfaceVariant,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+  }
+}

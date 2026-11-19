@@ -188,6 +188,86 @@
   "@appTitle": {
     "description": "Main application title displayed on the home screen"
   },
+  "authErrorAccountUnavailable": "This Google account cannot be used right now. Please check your account and try again.",
+  "@authErrorAccountUnavailable": {
+    "description": "Error snackbar when Google or Firebase rejects the selected account credential"
+  },
+  "authErrorConfiguration": "Google Sign-In is not properly configured for this build. Please try again later.",
+  "@authErrorConfiguration": {
+    "description": "Error snackbar when Google Sign-In fails due to client or provider configuration"
+  },
+  "authErrorNetwork": "Network error while signing in with Google. Please check your connection and try again.",
+  "@authErrorNetwork": {
+    "description": "Error snackbar when Google Sign-In fails due to network connectivity"
+  },
+  "authErrorUnknown": "Could not sign in with Google. Please try again.",
+  "@authErrorUnknown": {
+    "description": "Fallback error snackbar when Google Sign-In fails unexpectedly"
+  },
+  "authLinkClearAndStartFreshAction": "Clear local data and continue",
+  "@authLinkClearAndStartFreshAction": {
+    "description": "Destructive action clearing local financial data before linking Google account"
+  },
+  "authLinkKeepAndMergeAction": "Keep and link local data",
+  "@authLinkKeepAndMergeAction": {
+    "description": "Primary action keeping local financial data when linking Google account"
+  },
+  "authLinkLocalDataDescription": "Before linking {email}, choose how to handle the data currently saved locally on this device.",
+  "@authLinkLocalDataDescription": {
+    "description": "Dialog body explaining options for local guest data when linking a Google account",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "mario.rossi@gmail.com"
+      }
+    }
+  },
+  "authLinkLocalDataTitle": "Local data found on this device",
+  "@authLinkLocalDataTitle": {
+    "description": "Dialog title shown before linking Google when local user financial data exists"
+  },
+  "authLinkLocalSummaryAdditional": "Monthly income settings or custom categories are also configured.",
+  "@authLinkLocalSummaryAdditional": {
+    "description": "Note indicating local income or category settings exist in addition to expenses"
+  },
+  "authLinkLocalSummaryExpenses": "{count, plural, =0{No expenses saved locally} =1{1 expense saved locally} other{{count} expenses saved locally}}",
+  "@authLinkLocalSummaryExpenses": {
+    "description": "Pluralized count of local expenses inside the link confirmation dialog",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "authLinkSuccessSnackbar": "Google account linked: {email}",
+  "@authLinkSuccessSnackbar": {
+    "description": "Confirmation snackbar shown after linking a Google account",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "mario.rossi@gmail.com"
+      }
+    }
+  },
+  "authLinkSwitchAccountDescription": "Data currently on this device was previously linked to {previousEmail}. Choose whether to keep and merge it with {newEmail} or start fresh for this account.",
+  "@authLinkSwitchAccountDescription": {
+    "description": "Dialog warning when linking a different Google account while previous account data remains locally",
+    "placeholders": {
+      "previousEmail": {
+        "type": "String",
+        "example": "alice@gmail.com"
+      },
+      "newEmail": {
+        "type": "String",
+        "example": "bob@gmail.com"
+      }
+    }
+  },
+  "authLinkSwitchAccountTitle": "Different Google account detected",
+  "@authLinkSwitchAccountTitle": {
+    "description": "Dialog title shown when local data previously belonged to a different Google account"
+  },
   "categoriesCustomEmptyState": "No custom secondary tags created. Tap \"New tag\" to add a thematic scope (e.g. Home, Car, Work).",
   "@categoriesCustomEmptyState": {
     "description": "Message shown when no custom secondary tags have been created"
@@ -1852,6 +1932,22 @@
   "@profileDeleteDialogTitle": {
     "description": "Titolo del dialogo di conferma per l'eliminazione definitiva dell'account"
   },
+  "profileDisableSyncConfirmAction": "Disable sync",
+  "@profileDisableSyncConfirmAction": {
+    "description": "Confirm button label to disable Cloud Sync"
+  },
+  "profileDisableSyncDialogMessage": "Your local data stays intact and existing Cloud backups will not be deleted. New edits will remain stored only on this device until you re-enable sync.",
+  "@profileDisableSyncDialogMessage": {
+    "description": "Explanation reassuring zero local and remote data loss when pausing Cloud Sync"
+  },
+  "profileDisableSyncDialogTitle": "Disable Cloud Sync?",
+  "@profileDisableSyncDialogTitle": {
+    "description": "Confirmation title before disabling Cloud Sync for PRO users"
+  },
+  "profileDisableSyncOfflinePendingWarning": "Warning: there are pending local changes that will not be uploaded until you re-enable Cloud Sync.",
+  "@profileDisableSyncOfflinePendingWarning": {
+    "description": "Warning shown before disabling Cloud Sync while offline pending edits exist"
+  },
   "profileGoogleBadge": "Google Account",
   "@profileGoogleBadge": {
     "description": "Etichetta del badge di stato per l'account sincronizzato con Google"
@@ -1930,6 +2026,14 @@
   "@profileSignOut": {
     "description": "Pulsante per disconnettere l'account Google dal dispositivo"
   },
+  "profileSignOutClearLocalOptionSubtitle": "Recommended on shared devices or before signing in with a different Google account.",
+  "@profileSignOutClearLocalOptionSubtitle": {
+    "description": "Checkbox helper subtitle explaining when to clear local data on sign-out"
+  },
+  "profileSignOutClearLocalOptionTitle": "Also remove local data from this device",
+  "@profileSignOutClearLocalOptionTitle": {
+    "description": "Checkbox label allowing the user to wipe local device data upon sign-out"
+  },
   "profileSignOutDialogConfirm": "Unlink",
   "@profileSignOutDialogConfirm": {
     "description": "Pulsante di conferma per scollegare l'account"
@@ -1942,9 +2046,21 @@
   "@profileSignOutDialogTitle": {
     "description": "Titolo del dialogo di conferma per scollegare Google"
   },
+  "profileSignOutModel1Summary": "You will switch back to local Guest mode: expenses, base income, and preferences remain safely stored on this device. Any Cloud backup remains intact on your Google account.",
+  "@profileSignOutModel1Summary": {
+    "description": "Model 1 sign-out explanation confirming local data and cloud backup safety"
+  },
+  "profileSignOutOfflinePendingWarning": "Warning: you have local changes not yet uploaded to the Cloud. They will remain on this device, but won't appear on other devices until you reconnect.",
+  "@profileSignOutOfflinePendingWarning": {
+    "description": "Warning shown inside sign-out modal when pending offline local changes exist"
+  },
   "profileSignOutSubtitle": "Unlink Google profile from this device",
   "@profileSignOutSubtitle": {
     "description": "Descrizione dell'azione di disconnessione"
+  },
+  "profileSignOutSuccessSnackbar": "Google account unlinked. Local Guest mode active.",
+  "@profileSignOutSuccessSnackbar": {
+    "description": "Confirmation snackbar shown after unlinking Google into Guest mode"
   },
   "profileSyncActiveCount": "{count, plural, =1{Sync active • 1 expense saved} other{Sync active • {count} expenses saved}}",
   "@profileSyncActiveCount": {

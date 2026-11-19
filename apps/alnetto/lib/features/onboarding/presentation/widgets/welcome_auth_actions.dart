@@ -5,15 +5,21 @@ import 'package:material_ui/material_ui.dart';
 /// Actions section providing Google SSO and offline guest login options.
 class WelcomeAuthActions extends StatelessWidget {
   /// Creates a [WelcomeAuthActions] instance.
-  const WelcomeAuthActions({required this.onGuestSignIn, this.onGoogleSignIn, super.key});
+  const WelcomeAuthActions({
+    required this.onGuestSignIn,
+    this.onGoogleSignIn,
+    this.isGoogleLoading = false,
+    super.key,
+  });
 
   /// Callback triggered when the user chooses to continue as a guest.
   final VoidCallback onGuestSignIn;
 
   /// Callback triggered for Google Identity SSO.
-  ///
-  /// TODO(auth): Connect with Google Sign-In SDK and backend cloud sync.
   final VoidCallback? onGoogleSignIn;
+
+  /// Whether Google SSO authentication is currently in progress.
+  final bool isGoogleLoading;
 
   @override
   Widget build(BuildContext context) {
@@ -27,17 +33,7 @@ class WelcomeAuthActions extends StatelessWidget {
         SizedBox(
           height: AppSpacing.buttonHeightLg,
           child: OutlinedButton(
-            onPressed:
-                onGoogleSignIn ??
-                () {
-                  // TODO(auth): Implement Google Identity SSO sync with cloud backend.
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(l10n.welcomeGoogleSignInAction),
-                      behavior: SnackBarBehavior.floating,
-                    ),
-                  );
-                },
+            onPressed: isGoogleLoading ? null : onGoogleSignIn,
             style: OutlinedButton.styleFrom(
               backgroundColor: context.colors.surfaceContainerLowest,
               foregroundColor: context.colors.onSurface,
@@ -52,7 +48,13 @@ class WelcomeAuthActions extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const AnGoogleLogo(),
+                if (isGoogleLoading)
+                  const SizedBox.square(
+                    dimension: AppSpacing.iconMd,
+                    child: CircularProgressIndicator(strokeWidth: AppSpacing.borderThick),
+                  )
+                else
+                  const AnGoogleLogo(),
                 const SizedBox(width: AppSpacing.md),
                 Text(
                   l10n.welcomeGoogleSignInAction,
@@ -99,7 +101,7 @@ class WelcomeAuthActions extends StatelessWidget {
         SizedBox(
           height: AppSpacing.buttonHeightLg,
           child: FilledButton.tonal(
-            onPressed: onGuestSignIn,
+            onPressed: isGoogleLoading ? null : onGuestSignIn,
             style: FilledButton.styleFrom(
               backgroundColor: context.colors.secondaryContainer,
               foregroundColor: context.colors.onSecondaryContainer,

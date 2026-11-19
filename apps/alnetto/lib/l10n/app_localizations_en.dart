@@ -139,6 +139,64 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'AlNetto';
 
   @override
+  String get authErrorAccountUnavailable =>
+      'This Google account cannot be used right now. Please check your account and try again.';
+
+  @override
+  String get authErrorConfiguration =>
+      'Google Sign-In is not properly configured for this build. Please try again later.';
+
+  @override
+  String get authErrorNetwork =>
+      'Network error while signing in with Google. Please check your connection and try again.';
+
+  @override
+  String get authErrorUnknown => 'Could not sign in with Google. Please try again.';
+
+  @override
+  String get authLinkClearAndStartFreshAction => 'Clear local data and continue';
+
+  @override
+  String get authLinkKeepAndMergeAction => 'Keep and link local data';
+
+  @override
+  String authLinkLocalDataDescription(String email) {
+    return 'Before linking $email, choose how to handle the data currently saved locally on this device.';
+  }
+
+  @override
+  String get authLinkLocalDataTitle => 'Local data found on this device';
+
+  @override
+  String get authLinkLocalSummaryAdditional =>
+      'Monthly income settings or custom categories are also configured.';
+
+  @override
+  String authLinkLocalSummaryExpenses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count expenses saved locally',
+      one: '1 expense saved locally',
+      zero: 'No expenses saved locally',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String authLinkSuccessSnackbar(String email) {
+    return 'Google account linked: $email';
+  }
+
+  @override
+  String authLinkSwitchAccountDescription(String previousEmail, String newEmail) {
+    return 'Data currently on this device was previously linked to $previousEmail. Choose whether to keep and merge it with $newEmail or start fresh for this account.';
+  }
+
+  @override
+  String get authLinkSwitchAccountTitle => 'Different Google account detected';
+
+  @override
   String get categoriesCustomEmptyState =>
       'No custom secondary tags created. Tap \"New tag\" to add a thematic scope (e.g. Home, Car, Work).';
 
@@ -1361,6 +1419,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileDeleteDialogTitle => 'Delete account and all data?';
 
   @override
+  String get profileDisableSyncConfirmAction => 'Disable sync';
+
+  @override
+  String get profileDisableSyncDialogMessage =>
+      'Your local data stays intact and existing Cloud backups will not be deleted. New edits will remain stored only on this device until you re-enable sync.';
+
+  @override
+  String get profileDisableSyncDialogTitle => 'Disable Cloud Sync?';
+
+  @override
+  String get profileDisableSyncOfflinePendingWarning =>
+      'Warning: there are pending local changes that will not be uploaded until you re-enable Cloud Sync.';
+
+  @override
   String get profileGoogleBadge => 'Google Account';
 
   @override
@@ -1425,6 +1497,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileSignOut => 'Sign out';
 
   @override
+  String get profileSignOutClearLocalOptionSubtitle =>
+      'Recommended on shared devices or before signing in with a different Google account.';
+
+  @override
+  String get profileSignOutClearLocalOptionTitle => 'Also remove local data from this device';
+
+  @override
   String get profileSignOutDialogConfirm => 'Unlink';
 
   @override
@@ -1435,7 +1514,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileSignOutDialogTitle => 'Unlink Google account?';
 
   @override
+  String get profileSignOutModel1Summary =>
+      'You will switch back to local Guest mode: expenses, base income, and preferences remain safely stored on this device. Any Cloud backup remains intact on your Google account.';
+
+  @override
+  String get profileSignOutOfflinePendingWarning =>
+      'Warning: you have local changes not yet uploaded to the Cloud. They will remain on this device, but won\'t appear on other devices until you reconnect.';
+
+  @override
   String get profileSignOutSubtitle => 'Unlink Google profile from this device';
+
+  @override
+  String get profileSignOutSuccessSnackbar => 'Google account unlinked. Local Guest mode active.';
 
   @override
   String profileSyncActiveCount(int count) {

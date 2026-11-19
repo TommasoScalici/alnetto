@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/features/auth/application/auth_controller.dart';
 import 'package:alnetto/features/auth/domain/auth_state.dart';
 import 'package:alnetto/features/profile/application/profile_controller.dart';
+import 'package:alnetto/features/profile/presentation/auth_account_flow_helper.dart';
 import 'package:alnetto/features/profile/presentation/widgets/alnetto_top_app_bar_actions.dart';
 import 'package:alnetto/features/settings/application/reminder_sync_coordinator.dart';
 import 'package:alnetto/features/settings/application/settings_controller.dart';
@@ -21,21 +24,35 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Screen for managing application preferences, budget, categories, backup, and account.
-class SettingsScreen extends ConsumerWidget {
+class SettingsScreen extends ConsumerStatefulWidget {
   /// Creates a [SettingsScreen].
   const SettingsScreen({super.key});
 
-  Future<void> _openIncomeEditor(BuildContext context, WidgetRef ref, SettingsState state) async {
+  @override
+  ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends ConsumerState<SettingsScreen> {
+  bool _isAccountBusy = false;
+  bool _isActionLocked = false;
+
+  void _setAccountBusy(bool busy) {
+    if (mounted && _isAccountBusy != busy) {
+      setState(() => _isAccountBusy = busy);
+    }
+  }
+
+  Future<void> _openIncomeEditor(SettingsState state) async {
     await IncomeEditorDialog.show(
       context,
       currentIncome: state.baseIncome,
       currency: state.baseIncome?.currency ?? Currency.eur,
       onSave: (income) => ref.read(settingsControllerProvider.notifier).saveBaseIncome(income),
-      onDelete: state.hasBaseIncome ? () => _confirmDeleteIncome(context, ref) : null,
+      onDelete: state.hasBaseIncome ? _confirmDeleteIncome : null,
     );
   }
 
-  Future<void> _confirmDeleteIncome(BuildContext context, WidgetRef ref) async {
+  Future<void> _confirmDeleteIncome() async {
     final l10n = context.l10n;
     final theme = Theme.of(context);
 
@@ -71,16 +88,18 @@ class SettingsScreen extends ConsumerWidget {
     }
   }
 
-  Future<void> _handleExport(BuildContext context) async {
-    await DataExportBottomSheet.show(context);
-  }
-
-  Future<void> _handleImport(BuildContext context) async {
-    await DataImportBottomSheet.show(context);
+  Future<void> _guardAccountAction(Future<void> Function() action) async {
+    if (_isActionLocked) return;
+    _isActionLocked = true;
+    try {
+      await action();
+    } finally {
+      _isActionLocked = false;
+    }
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final asyncState = ref.watch(settingsControllerProvider);
     final profile = ref.watch(currentProfileProvider).value;
@@ -138,8 +157,8 @@ class SettingsScreen extends ConsumerWidget {
               const SizedBox(height: AppSpacing.sm),
               SettingsIncomeCard(
                 state: state,
-                onConfigurePressed: () => _openIncomeEditor(context, ref, state),
-                onRemovePressed: () => _confirmDeleteIncome(context, ref),
+                onConfigurePressed: () => _openIncomeEditor(state),
+                onRemovePressed: _confirmDeleteIncome,
               ),
               const SizedBox(height: AppSpacing.xl),
               AnSectionHeader(
@@ -152,8 +171,8 @@ class SettingsScreen extends ConsumerWidget {
               AnSectionHeader(title: l10n.settingsSectionData),
               const SizedBox(height: AppSpacing.sm),
               SettingsDataBackupCard(
-                onExportPressed: () => _handleExport(context),
-                onImportPressed: () => _handleImport(context),
+                onExportPressed: () => DataExportBottomSheet.show(context),
+                onImportPressed: () => DataImportBottomSheet.show(context),
               ),
               const SizedBox(height: AppSpacing.xl),
               AnSectionHeader(title: l10n.settingsSectionAccount),
@@ -162,12 +181,27 @@ class SettingsScreen extends ConsumerWidget {
                 isGuest: isGuest,
                 userDisplayName: displayName,
                 userEmail: email,
-                onLinkGoogle: () async {
-                  await ref.read(profileControllerProvider.notifier).signInAndLinkGoogleAccount();
-                },
-                onSignOut: () async {
-                  await ref.read(profileControllerProvider.notifier).unlinkGoogleAccount();
-                },
+                isBusy: _isAccountBusy,
+                showConfirmation: false,
+                onLinkGoogle: () => unawaited(
+                  _guardAccountAction(
+                    () => AuthAccountFlowHelper.linkGoogleWithUserConfirmation(
+                      context,
+                      ref,
+                      onBusyChanged: _setAccountBusy,
+                    ),
+                  ),
+                ),
+                onSignOut: () => unawaited(
+                  _guardAccountAction(
+                    () => AuthAccountFlowHelper.signOutWithConfirmation(
+                      context,
+                      ref,
+                      profileState: ref.read(profileControllerProvider).asData?.value,
+                      onBusyChanged: _setAccountBusy,
+                    ),
+                  ),
+                ),
               ),
               const SizedBox(height: AppSpacing.xl),
               AnSectionHeader(title: l10n.settingsSectionAbout),

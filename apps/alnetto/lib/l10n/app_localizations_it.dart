@@ -139,6 +139,64 @@ class AppLocalizationsIt extends AppLocalizations {
   String get appTitle => 'AlNetto';
 
   @override
+  String get authErrorAccountUnavailable =>
+      'Impossibile accedere con questo account Google. Verifica l\'account e riprova.';
+
+  @override
+  String get authErrorConfiguration =>
+      'Configurazione di Google Sign-In non valida su questo dispositivo. Riprova più tardi.';
+
+  @override
+  String get authErrorNetwork =>
+      'Connessione assente o instabile durante l\'accesso con Google. Riprova tra poco.';
+
+  @override
+  String get authErrorUnknown => 'Accesso con Google non riuscito. Riprova.';
+
+  @override
+  String get authLinkClearAndStartFreshAction => 'Rimuovi dati locali e procedi';
+
+  @override
+  String get authLinkKeepAndMergeAction => 'Mantieni e collega i dati locali';
+
+  @override
+  String authLinkLocalDataDescription(String email) {
+    return 'Prima di collegare l\'account $email, scegli come gestire i dati attualmente salvati in locale su questo dispositivo.';
+  }
+
+  @override
+  String get authLinkLocalDataTitle => 'Dati locali presenti sul dispositivo';
+
+  @override
+  String get authLinkLocalSummaryAdditional =>
+      'Sono inoltre configurati reddito mensile o categorie personalizzate.';
+
+  @override
+  String authLinkLocalSummaryExpenses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count spese salvate in locale',
+      one: '1 spesa salvata in locale',
+      zero: 'Nessuna spesa salvata in locale',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String authLinkSuccessSnackbar(String email) {
+    return 'Account Google collegato: $email';
+  }
+
+  @override
+  String authLinkSwitchAccountDescription(String previousEmail, String newEmail) {
+    return 'I dati presenti su questo dispositivo appartenevano in precedenza a $previousEmail. Scegli se mantenerli e associarli a $newEmail oppure ripartire con un profilo locale pulito.';
+  }
+
+  @override
+  String get authLinkSwitchAccountTitle => 'Cambio account Google rilevato';
+
+  @override
   String get categoriesCustomEmptyState =>
       'Nessun tag secondario creato. Tocca \"Nuovo tag\" per aggiungere un ambito tematico (es. Casa, Auto, Lavoro).';
 
@@ -1368,6 +1426,20 @@ class AppLocalizationsIt extends AppLocalizations {
   String get profileDeleteDialogTitle => 'Eliminare l\'account e tutti i dati?';
 
   @override
+  String get profileDisableSyncConfirmAction => 'Disattiva sync';
+
+  @override
+  String get profileDisableSyncDialogMessage =>
+      'I tuoi dati locali resteranno intatti e i dati già presenti su Google Cloud non verranno eliminati. Le nuove modifiche resteranno però salvate solo su questo dispositivo finché non la riattiverai.';
+
+  @override
+  String get profileDisableSyncDialogTitle => 'Disattivare la sincronizzazione Cloud?';
+
+  @override
+  String get profileDisableSyncOfflinePendingWarning =>
+      'Attenzione: ci sono modifiche locali in attesa di sincronizzazione che non verranno inviate al Cloud finché non riattivi il sync.';
+
+  @override
   String get profileGoogleBadge => 'Account Google';
 
   @override
@@ -1432,6 +1504,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String get profileSignOut => 'Esci';
 
   @override
+  String get profileSignOutClearLocalOptionSubtitle =>
+      'Consigliato su dispositivi condivisi o prima di accedere con un altro account Google.';
+
+  @override
+  String get profileSignOutClearLocalOptionTitle =>
+      'Rimuovi anche i dati locali da questo dispositivo';
+
+  @override
   String get profileSignOutDialogConfirm => 'Scollega';
 
   @override
@@ -1442,7 +1522,18 @@ class AppLocalizationsIt extends AppLocalizations {
   String get profileSignOutDialogTitle => 'Scollegare l\'account Google?';
 
   @override
+  String get profileSignOutModel1Summary =>
+      'Tornerai in modalità Ospite locale: spese, stipendio base e preferenze resteranno salvati su questo dispositivo. Eventuali backup su Cloud restano al sicuro sul tuo account Google.';
+
+  @override
+  String get profileSignOutOfflinePendingWarning =>
+      'Attenzione: hai modifiche locali non ancora sincronizzate sul Cloud. Resteranno su questo dispositivo, ma non sugli altri finché non ti ricollegherai online.';
+
+  @override
   String get profileSignOutSubtitle => 'Scollega il profilo Google da questo dispositivo';
+
+  @override
+  String get profileSignOutSuccessSnackbar => 'Account Google scollegato. Modalità Ospite attiva.';
 
   @override
   String profileSyncActiveCount(int count) {

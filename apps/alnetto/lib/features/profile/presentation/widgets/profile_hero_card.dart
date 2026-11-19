@@ -40,6 +40,7 @@ class ProfileHeroCard extends StatelessWidget {
                 radius: 28,
                 backgroundColor: colorScheme.surfaceContainerHighest,
                 backgroundImage: profile.photoUrl != null ? NetworkImage(profile.photoUrl!) : null,
+                onBackgroundImageError: profile.photoUrl != null ? (_, _) {} : null,
                 child: profile.photoUrl == null
                     ? Icon(Icons.person_rounded, size: 32, color: colorScheme.primary)
                     : null,

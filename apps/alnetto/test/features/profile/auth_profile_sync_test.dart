@@ -12,7 +12,6 @@ import 'package:alnetto_data/alnetto_data.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/pump_alnetto.dart';
 
@@ -125,15 +124,16 @@ void main() {
       final linkedProfile = await store.userProfiles.getProfile();
       expect(linkedProfile?.isGuest, isFalse);
       expect(linkedProfile?.email, equals('mario.rossi@gmail.com'));
-      expect(linkedProfile?.cloudSyncEnabled, isTrue);
+      expect(linkedProfile?.tier, equals(SubscriptionTier.free));
+      expect(linkedProfile?.cloudSyncEnabled, isFalse);
 
-      // Sign out via SettingsAccountCard
+      // Sign out via SettingsAccountCard -> Model 1 confirmation dialog ("Scollega")
       final signOutFinder = find.text('Disconnetti');
       await tester.ensureVisible(signOutFinder);
       await tester.tap(signOutFinder);
       await tester.pumpAndSettle();
 
-      await tester.tap(find.widgetWithText(FilledButton, 'Disconnetti'));
+      await tester.tap(find.text('Scollega'));
       await tester.pumpAndSettle();
 
       expect(find.text('Accesso come Ospite'), findsOneWidget);
@@ -165,7 +165,8 @@ void main() {
       final profile = await store.userProfiles.getProfile();
       expect(profile?.isGuest, isFalse);
       expect(profile?.email, equals('mario.rossi@gmail.com'));
-      expect(profile?.cloudSyncEnabled, isTrue);
+      expect(profile?.tier, equals(SubscriptionTier.free));
+      expect(profile?.cloudSyncEnabled, isFalse);
       final authState = container.read(authControllerProvider);
       expect(authState.user, isA<GoogleAuthUser>());
       final persistedSession = await container.read(authStorageProvider).loadSession();
