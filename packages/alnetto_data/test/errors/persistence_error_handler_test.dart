@@ -31,8 +31,8 @@ void main() {
     group('SqliteException and DriftWrappedException mapping', () {
       test('maps foreign key violation with onForeignKeyViolation callback', () {
         final sqliteEx = SqliteException(
-          SqliteExtendedCodes.constraintForeignKey,
-          'FOREIGN KEY constraint failed',
+          extendedResultCode: SqliteExtendedCodes.constraintForeignKey,
+          message: 'FOREIGN KEY constraint failed',
         );
         final wrapped = DriftWrappedException(message: 'drift error', cause: sqliteEx);
 
@@ -47,8 +47,8 @@ void main() {
 
       test('maps foreign key violation without callback to StorageFailure', () {
         final sqliteEx = SqliteException(
-          SqliteExtendedCodes.constraintForeignKey,
-          'FOREIGN KEY constraint failed',
+          extendedResultCode: SqliteExtendedCodes.constraintForeignKey,
+          message: 'FOREIGN KEY constraint failed',
         );
 
         final mapped = mapDatabaseError(sqliteEx, operation: testOp);
@@ -61,7 +61,10 @@ void main() {
       });
 
       test('maps foreign key violation detected via message text', () {
-        final sqliteEx = SqliteException(19, 'FOREIGN KEY constraint failed');
+        final sqliteEx = SqliteException(
+          extendedResultCode: 19,
+          message: 'FOREIGN KEY constraint failed',
+        );
 
         final mapped = mapDatabaseError(
           sqliteEx,
@@ -77,7 +80,10 @@ void main() {
       });
 
       test('maps CHECK constraint violation by code and by message', () {
-        final byCode = SqliteException(SqliteExtendedCodes.constraintCheck, 'error');
+        final byCode = SqliteException(
+          extendedResultCode: SqliteExtendedCodes.constraintCheck,
+          message: 'error',
+        );
         final mappedByCode = mapDatabaseError(byCode, operation: testOp);
         expect(mappedByCode.failure, isA<StorageFailure>());
         expect(
@@ -85,7 +91,10 @@ void main() {
           'Database check constraint violation.',
         );
 
-        final byMsg = SqliteException(19, 'CHECK constraint failed: val > 0');
+        final byMsg = SqliteException(
+          extendedResultCode: 19,
+          message: 'CHECK constraint failed: val > 0',
+        );
         final mappedByMsg = mapDatabaseError(byMsg, operation: testOp);
         expect(mappedByMsg.failure, isA<StorageFailure>());
         expect(
@@ -95,7 +104,10 @@ void main() {
       });
 
       test('maps NOT NULL constraint violation by code and by message', () {
-        final byCode = SqliteException(SqliteExtendedCodes.constraintNotNull, 'error');
+        final byCode = SqliteException(
+          extendedResultCode: SqliteExtendedCodes.constraintNotNull,
+          message: 'error',
+        );
         final mappedByCode = mapDatabaseError(byCode, operation: testOp);
         expect(mappedByCode.failure, isA<StorageFailure>());
         expect(
@@ -103,7 +115,10 @@ void main() {
           'Database not-null constraint violation.',
         );
 
-        final byMsg = SqliteException(19, 'NOT NULL constraint failed: expenses.title');
+        final byMsg = SqliteException(
+          extendedResultCode: 19,
+          message: 'NOT NULL constraint failed: expenses.title',
+        );
         final mappedByMsg = mapDatabaseError(byMsg, operation: testOp);
         expect(mappedByMsg.failure, isA<StorageFailure>());
         expect(
@@ -113,7 +128,10 @@ void main() {
       });
 
       test('maps UNIQUE and PRIMARY KEY constraint violation by code and by message', () {
-        final byUniqueCode = SqliteException(SqliteExtendedCodes.constraintUnique, 'error');
+        final byUniqueCode = SqliteException(
+          extendedResultCode: SqliteExtendedCodes.constraintUnique,
+          message: 'error',
+        );
         final mappedByUnique = mapDatabaseError(byUniqueCode, operation: testOp);
         expect(mappedByUnique.failure, isA<StorageFailure>());
         expect(
@@ -121,7 +139,10 @@ void main() {
           'Database unique constraint violation.',
         );
 
-        final byPkCode = SqliteException(SqliteExtendedCodes.constraintPrimaryKey, 'error');
+        final byPkCode = SqliteException(
+          extendedResultCode: SqliteExtendedCodes.constraintPrimaryKey,
+          message: 'error',
+        );
         final mappedByPk = mapDatabaseError(byPkCode, operation: testOp);
         expect(mappedByPk.failure, isA<StorageFailure>());
         expect(
@@ -129,7 +150,10 @@ void main() {
           'Database unique constraint violation.',
         );
 
-        final byMsg = SqliteException(19, 'UNIQUE constraint failed: table.col');
+        final byMsg = SqliteException(
+          extendedResultCode: 19,
+          message: 'UNIQUE constraint failed: table.col',
+        );
         final mappedByMsg = mapDatabaseError(byMsg, operation: testOp);
         expect(mappedByMsg.failure, isA<StorageFailure>());
         expect(
@@ -139,7 +163,7 @@ void main() {
       });
 
       test('maps generic SQLite errors to generic StorageFailure', () {
-        final genericSqlite = SqliteException(1, 'SQL logic error');
+        final genericSqlite = SqliteException(extendedResultCode: 1, message: 'SQL logic error');
         final mapped = mapDatabaseError(genericSqlite, operation: testOp);
 
         expect(mapped.failure, isA<StorageFailure>());
@@ -185,8 +209,10 @@ void main() {
         expect(
           () => runGuarded(
             operation: testOp,
-            action: () async =>
-                throw SqliteException(SqliteExtendedCodes.constraintForeignKey, 'FOREIGN KEY'),
+            action: () async => throw SqliteException(
+              extendedResultCode: SqliteExtendedCodes.constraintForeignKey,
+              message: 'FOREIGN KEY',
+            ),
             onForeignKeyViolation: () => const CategoryInUseFailure(categoryId: 'cat-test'),
           ),
           throwsA(
@@ -244,7 +270,12 @@ void main() {
 
         controller
           ..add(10)
-          ..addError(SqliteException(SqliteExtendedCodes.constraintForeignKey, 'FOREIGN KEY'));
+          ..addError(
+            SqliteException(
+              extendedResultCode: SqliteExtendedCodes.constraintForeignKey,
+              message: 'FOREIGN KEY',
+            ),
+          );
         await controller.close();
 
         await pumpEventQueue();

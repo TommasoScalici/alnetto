@@ -54,8 +54,11 @@ dart run tool/alnetto_lints_tool.dart
 # 6. Static Analysis (Strict Mode)
 flutter analyze --fatal-infos --fatal-warnings
 
-# 7. Unit and Package Tests
-dart test test packages/alnetto_domain/test packages/alnetto_data/test packages/alnetto_lints/test
+# 7. Unit and Package Tests (run native-asset packages from their package directories)
+dart test test packages/alnetto_domain/test packages/alnetto_lints/test
+(cd packages/alnetto_data && dart test)
+(cd packages/alnetto_design_system && flutter test)
+(cd apps/alnetto && flutter test --exclude-tags=store-assets)
 ```
 
 ---

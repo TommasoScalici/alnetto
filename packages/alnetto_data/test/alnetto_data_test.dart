@@ -14,7 +14,7 @@ void main() {
 
     test('sqlite3 native bindings load and execute in-memory queries', () {
       final db = sqlite3.openInMemory();
-      addTearDown(db.dispose);
+      addTearDown(db.close);
 
       final result = db.select('SELECT sqlite_version() AS version;');
       expect(result, isNotEmpty);
