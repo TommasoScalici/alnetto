@@ -6,7 +6,9 @@ import 'package:alnetto/features/profile/application/local_user_data_summary.dar
 import 'package:alnetto/features/profile/application/profile_controller.dart';
 import 'package:alnetto/features/profile/application/profile_state.dart';
 import 'package:alnetto/features/profile/infrastructure/cloud_sync_service.dart';
+import 'package:alnetto/features/profile/infrastructure/pro_waitlist_service.dart';
 import 'package:alnetto/features/profile/presentation/widgets/account_flow_dialogs.dart';
+import 'package:alnetto/features/profile/presentation/widgets/pro_paywall_bottom_sheet.dart';
 import 'package:alnetto/features/profile/presentation/widgets/profile_dialogs.dart';
 import 'package:alnetto/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -177,12 +179,18 @@ abstract final class AuthAccountFlowHelper {
       }
     }
 
-    if (currentState.isGuest) {
-      showMessage(l10n.profileSyncRequiresGoogleAndPro);
-      return;
-    }
-    if (!currentState.profile.tier.isPro) {
-      showMessage(l10n.profileSyncRequiresPro);
+    if (currentState.isGuest || !currentState.profile.tier.isPro) {
+      if (currentState.isCloudSyncEnabled) {
+        onBusyChanged?.call(true);
+        try {
+          await ref.read(profileControllerProvider.notifier).toggleCloudSync();
+        } finally {
+          onBusyChanged?.call(false);
+        }
+        showMessage(l10n.profileSyncDisabledSnackbar);
+        return;
+      }
+      await ProPaywallBottomSheet.show(context, source: ProPaywallSource.cloudSyncGate);
       return;
     }
     if (currentState.isCloudSyncEnabled) {

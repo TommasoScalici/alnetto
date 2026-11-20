@@ -1906,6 +1906,110 @@
   "@notFoundTitle": {
     "description": "Titolo visualizzato nella schermata 404 pagina non trovata"
   },
+  "proPaywallBadgeActive": "Piano PRO attivo",
+  "@proPaywallBadgeActive": {
+    "description": "Status pill label in PRO paywall header when user already has active PRO tier"
+  },
+  "proPaywallBadgeComingSoon": "In arrivo • Accesso anticipato",
+  "@proPaywallBadgeComingSoon": {
+    "description": "Status pill label in PRO paywall header during early-access waitlist phase"
+  },
+  "proPaywallExploreAction": "Scopri AlNetto PRO",
+  "@proPaywallExploreAction": {
+    "description": "Primary action button label inside PRO gate dialogs opening the AlNetto PRO paywall sheet"
+  },
+  "proPaywallFeatureAiImportDescription": "Carica qualsiasi file CSV o Excel: l'AI riconosce e converte le spese in pochi secondi.",
+  "@proPaywallFeatureAiImportDescription": {
+    "description": "Description of the Smart AI Import feature inside the AlNetto PRO paywall sheet"
+  },
+  "proPaywallFeatureAiImportTitle": "Import AI intelligente",
+  "@proPaywallFeatureAiImportTitle": {
+    "description": "Title of the Smart AI Import feature inside the AlNetto PRO paywall sheet"
+  },
+  "proPaywallFeatureAiTagsDescription": "Suggerimenti semantici intelligenti per organizzare automaticamente le tue spese.",
+  "@proPaywallFeatureAiTagsDescription": {
+    "description": "Description of the AI Tag Suggestions feature inside the AlNetto PRO paywall sheet"
+  },
+  "proPaywallFeatureAiTagsTitle": "Suggerimenti tag AI",
+  "@proPaywallFeatureAiTagsTitle": {
+    "description": "Title of the AI Tag Suggestions feature inside the AlNetto PRO paywall sheet"
+  },
+  "proPaywallFeatureSyncDescription": "Sincronizzazione automatica e sicura delle tue spese su tutti i tuoi dispositivi.",
+  "@proPaywallFeatureSyncDescription": {
+    "description": "Description of the Multi-device Cloud Sync feature inside the AlNetto PRO paywall sheet"
+  },
+  "proPaywallFeatureSyncTitle": "Cloud Sync multi-dispositivo",
+  "@proPaywallFeatureSyncTitle": {
+    "description": "Title of the Multi-device Cloud Sync feature inside the AlNetto PRO paywall sheet"
+  },
+  "proPaywallGoogleFreeNotice": "Ti avviseremo su {email}. Nessun costo né impegno.",
+  "@proPaywallGoogleFreeNotice": {
+    "description": "Transparency notice shown below the join CTA for signed-in Google Free users",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "mario.rossi@gmail.com"
+      }
+    }
+  },
+  "proPaywallGuestNotice": "Richiede l'accesso con Google per registrare la tua email. Nessun costo né abbonamento attivo.",
+  "@proPaywallGuestNotice": {
+    "description": "Transparency notice shown below the join CTA for local Guest users"
+  },
+  "proPaywallJoinCta": "Avvisami al lancio PRO",
+  "@proPaywallJoinCta": {
+    "description": "Primary call-to-action button label to join the AlNetto PRO waitlist"
+  },
+  "proPaywallJoinError": "Impossibile completare l'iscrizione in questo momento. Riprova tra poco.",
+  "@proPaywallJoinError": {
+    "description": "Inline error banner message when joining the PRO waitlist fails unexpectedly"
+  },
+  "proPaywallJoinLoading": "Registrazione in corso...",
+  "@proPaywallJoinLoading": {
+    "description": "Loading label shown on the primary CTA while submitting waitlist registration"
+  },
+  "proPaywallOfflineError": "Connessione Internet necessaria per iscriverti alla lista d'attesa. Riprova quando sei online.",
+  "@proPaywallOfflineError": {
+    "description": "Inline error banner message when attempting to join the PRO waitlist while offline"
+  },
+  "proPaywallProActiveBody": "Cloud Sync, Import AI e suggerimenti tag AI sono già sbloccati sul tuo account.",
+  "@proPaywallProActiveBody": {
+    "description": "Status banner body shown inside the PRO paywall when the user already holds PRO tier"
+  },
+  "proPaywallProActiveTitle": "Accesso PRO già attivo",
+  "@proPaywallProActiveTitle": {
+    "description": "Status banner title shown inside the PRO paywall when the user already holds PRO tier"
+  },
+  "proPaywallSubtitleActive": "Il tuo account ha già accesso completo a tutte le funzionalità AlNetto PRO.",
+  "@proPaywallSubtitleActive": {
+    "description": "Header subtitle in the PRO paywall sheet for active PRO users"
+  },
+  "proPaywallSubtitleComingSoon": "Stiamo completando le funzionalità avanzate. Iscriviti gratuitamente alla lista d'attesa per ricevere un avviso al lancio.",
+  "@proPaywallSubtitleComingSoon": {
+    "description": "Header subtitle in the PRO paywall sheet during the beta smoke-test waitlist phase"
+  },
+  "proPaywallTitle": "AlNetto PRO",
+  "@proPaywallTitle": {
+    "description": "Main title in the AlNetto PRO paywall sheet header"
+  },
+  "proPaywallWaitlistJoinedBody": "Ti avviseremo su {email} appena AlNetto PRO sarà disponibile.",
+  "@proPaywallWaitlistJoinedBody": {
+    "description": "Status banner body shown after the user has joined the PRO waitlist",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "mario.rossi@gmail.com"
+      }
+    }
+  },
+  "proPaywallWaitlistJoinedSnackbar": "Iscrizione completata! Ti avviseremo al lancio di AlNetto PRO.",
+  "@proPaywallWaitlistJoinedSnackbar": {
+    "description": "Confirmation SnackBar shown immediately after joining the PRO waitlist"
+  },
+  "proPaywallWaitlistJoinedTitle": "Sei in lista d'attesa",
+  "@proPaywallWaitlistJoinedTitle": {
+    "description": "Status banner title shown after the user has joined the PRO waitlist"
+  },
   "profileAppInfo": "Informazioni sull'app",
   "@profileAppInfo": {
     "description": "Voce di menu per visualizzare i dettagli di versione dell'applicazione"

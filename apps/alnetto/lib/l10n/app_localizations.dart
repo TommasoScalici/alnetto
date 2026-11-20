@@ -2385,6 +2385,144 @@ abstract class AppLocalizations {
   /// **'Pagina non trovata'**
   String get notFoundTitle;
 
+  /// Status pill label in PRO paywall header when user already has active PRO tier
+  ///
+  /// In it, this message translates to:
+  /// **'Piano PRO attivo'**
+  String get proPaywallBadgeActive;
+
+  /// Status pill label in PRO paywall header during early-access waitlist phase
+  ///
+  /// In it, this message translates to:
+  /// **'In arrivo • Accesso anticipato'**
+  String get proPaywallBadgeComingSoon;
+
+  /// Primary action button label inside PRO gate dialogs opening the AlNetto PRO paywall sheet
+  ///
+  /// In it, this message translates to:
+  /// **'Scopri AlNetto PRO'**
+  String get proPaywallExploreAction;
+
+  /// Description of the Smart AI Import feature inside the AlNetto PRO paywall sheet
+  ///
+  /// In it, this message translates to:
+  /// **'Carica qualsiasi file CSV o Excel: l\'AI riconosce e converte le spese in pochi secondi.'**
+  String get proPaywallFeatureAiImportDescription;
+
+  /// Title of the Smart AI Import feature inside the AlNetto PRO paywall sheet
+  ///
+  /// In it, this message translates to:
+  /// **'Import AI intelligente'**
+  String get proPaywallFeatureAiImportTitle;
+
+  /// Description of the AI Tag Suggestions feature inside the AlNetto PRO paywall sheet
+  ///
+  /// In it, this message translates to:
+  /// **'Suggerimenti semantici intelligenti per organizzare automaticamente le tue spese.'**
+  String get proPaywallFeatureAiTagsDescription;
+
+  /// Title of the AI Tag Suggestions feature inside the AlNetto PRO paywall sheet
+  ///
+  /// In it, this message translates to:
+  /// **'Suggerimenti tag AI'**
+  String get proPaywallFeatureAiTagsTitle;
+
+  /// Description of the Multi-device Cloud Sync feature inside the AlNetto PRO paywall sheet
+  ///
+  /// In it, this message translates to:
+  /// **'Sincronizzazione automatica e sicura delle tue spese su tutti i tuoi dispositivi.'**
+  String get proPaywallFeatureSyncDescription;
+
+  /// Title of the Multi-device Cloud Sync feature inside the AlNetto PRO paywall sheet
+  ///
+  /// In it, this message translates to:
+  /// **'Cloud Sync multi-dispositivo'**
+  String get proPaywallFeatureSyncTitle;
+
+  /// Transparency notice shown below the join CTA for signed-in Google Free users
+  ///
+  /// In it, this message translates to:
+  /// **'Ti avviseremo su {email}. Nessun costo né impegno.'**
+  String proPaywallGoogleFreeNotice(String email);
+
+  /// Transparency notice shown below the join CTA for local Guest users
+  ///
+  /// In it, this message translates to:
+  /// **'Richiede l\'accesso con Google per registrare la tua email. Nessun costo né abbonamento attivo.'**
+  String get proPaywallGuestNotice;
+
+  /// Primary call-to-action button label to join the AlNetto PRO waitlist
+  ///
+  /// In it, this message translates to:
+  /// **'Avvisami al lancio PRO'**
+  String get proPaywallJoinCta;
+
+  /// Inline error banner message when joining the PRO waitlist fails unexpectedly
+  ///
+  /// In it, this message translates to:
+  /// **'Impossibile completare l\'iscrizione in questo momento. Riprova tra poco.'**
+  String get proPaywallJoinError;
+
+  /// Loading label shown on the primary CTA while submitting waitlist registration
+  ///
+  /// In it, this message translates to:
+  /// **'Registrazione in corso...'**
+  String get proPaywallJoinLoading;
+
+  /// Inline error banner message when attempting to join the PRO waitlist while offline
+  ///
+  /// In it, this message translates to:
+  /// **'Connessione Internet necessaria per iscriverti alla lista d\'attesa. Riprova quando sei online.'**
+  String get proPaywallOfflineError;
+
+  /// Status banner body shown inside the PRO paywall when the user already holds PRO tier
+  ///
+  /// In it, this message translates to:
+  /// **'Cloud Sync, Import AI e suggerimenti tag AI sono già sbloccati sul tuo account.'**
+  String get proPaywallProActiveBody;
+
+  /// Status banner title shown inside the PRO paywall when the user already holds PRO tier
+  ///
+  /// In it, this message translates to:
+  /// **'Accesso PRO già attivo'**
+  String get proPaywallProActiveTitle;
+
+  /// Header subtitle in the PRO paywall sheet for active PRO users
+  ///
+  /// In it, this message translates to:
+  /// **'Il tuo account ha già accesso completo a tutte le funzionalità AlNetto PRO.'**
+  String get proPaywallSubtitleActive;
+
+  /// Header subtitle in the PRO paywall sheet during the beta smoke-test waitlist phase
+  ///
+  /// In it, this message translates to:
+  /// **'Stiamo completando le funzionalità avanzate. Iscriviti gratuitamente alla lista d\'attesa per ricevere un avviso al lancio.'**
+  String get proPaywallSubtitleComingSoon;
+
+  /// Main title in the AlNetto PRO paywall sheet header
+  ///
+  /// In it, this message translates to:
+  /// **'AlNetto PRO'**
+  String get proPaywallTitle;
+
+  /// Status banner body shown after the user has joined the PRO waitlist
+  ///
+  /// In it, this message translates to:
+  /// **'Ti avviseremo su {email} appena AlNetto PRO sarà disponibile.'**
+  String proPaywallWaitlistJoinedBody(String email);
+
+  /// Confirmation SnackBar shown immediately after joining the PRO waitlist
+  ///
+  /// In it, this message translates to:
+  /// **'Iscrizione completata! Ti avviseremo al lancio di AlNetto PRO.'**
+  String get proPaywallWaitlistJoinedSnackbar;
+
+  /// Status banner title shown after the user has joined the PRO waitlist
+  ///
+  /// In it, this message translates to:
+  /// **'Sei in lista d\'attesa'**
+  String get proPaywallWaitlistJoinedTitle;
+
   /// Voce di menu per visualizzare i dettagli di versione dell'applicazione
   ///
   /// In it, this message translates to:

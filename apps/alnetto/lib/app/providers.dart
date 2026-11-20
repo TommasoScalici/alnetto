@@ -5,9 +5,11 @@ import 'package:alnetto/features/expenses/infrastructure/cascading_smart_categor
 import 'package:alnetto/features/expenses/infrastructure/gemini_smart_categorizer.dart';
 import 'package:alnetto/features/home_widget/data/home_widget_service.dart';
 import 'package:alnetto/features/profile/infrastructure/network_connectivity_service.dart';
+import 'package:alnetto/features/profile/infrastructure/pro_waitlist_service.dart';
 import 'package:alnetto/features/settings/infrastructure/notification_service.dart';
 import 'package:alnetto_data/alnetto_data.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:in_app_review/in_app_review.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -144,4 +146,17 @@ InAppReviewService inAppReviewService(Ref ref) {
     );
   }
   return FakeInAppReviewService(clock: clock);
+}
+
+/// Provider exposing the [ProWaitlistService] for AlNetto PRO waitlist & telemetry.
+///
+/// Automatically provides [FakeProWaitlistService] when Firebase is not initialized
+/// (such as tests and isolated widget previews).
+@Riverpod(keepAlive: true)
+ProWaitlistService proWaitlistService(Ref ref) {
+  final clock = ref.watch(clockProvider);
+  if (Firebase.apps.isEmpty) {
+    return FakeProWaitlistService(clock: clock);
+  }
+  return FirestoreProWaitlistService(clock: clock);
 }

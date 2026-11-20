@@ -3,6 +3,8 @@ import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/features/engagement/infrastructure/fake_in_app_review_service.dart';
 import 'package:alnetto/features/profile/application/profile_controller.dart';
 import 'package:alnetto/features/profile/application/profile_state.dart';
+import 'package:alnetto/features/profile/infrastructure/pro_waitlist_service.dart';
+import 'package:alnetto/features/profile/presentation/widgets/pro_paywall_bottom_sheet.dart';
 import 'package:alnetto/features/profile/presentation/widgets/profile_bottom_sheet.dart';
 import 'package:alnetto/features/profile/presentation/widgets/profile_hero_card.dart';
 import 'package:alnetto/l10n/app_localizations.dart';
@@ -119,23 +121,49 @@ void main() {
       );
     });
 
-    testWidgets('tapping sync toggle triggers toggleCloudSync', (tester) async {
+    testWidgets('tapping sync toggle on guest opens ProPaywallBottomSheet', (tester) async {
       final fakeController = _FakeProfileController(
         ProfileState(profile: guestProfile, totalExpensesCount: 2),
       );
+      final fakeWaitlist = FakeProWaitlistService();
 
       await tester.pumpAlNetto(
-        overrides: [profileControllerProvider.overrideWith(() => fakeController)],
+        overrides: [
+          profileControllerProvider.overrideWith(() => fakeController),
+          proWaitlistServiceProvider.overrideWithValue(fakeWaitlist),
+        ],
         child: const Scaffold(body: ProfileBottomSheet()),
       );
 
       final switchFinder = find.byType(Switch);
       expect(switchFinder, findsOneWidget);
       await tester.tap(switchFinder);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pumpAndSettle();
 
-      expect(find.byType(SnackBar), findsOneWidget);
+      expect(find.byType(ProPaywallBottomSheet), findsOneWidget);
+      expect(find.text('Avvisami al lancio PRO'), findsOneWidget);
+      expect(fakeWaitlist.viewedSources, equals([ProPaywallSource.cloudSyncGate]));
+    });
+
+    testWidgets('tapping AlNetto PRO item opens ProPaywallBottomSheet', (tester) async {
+      final fakeController = _FakeProfileController(
+        ProfileState(profile: guestProfile, totalExpensesCount: 2),
+      );
+      final fakeWaitlist = FakeProWaitlistService();
+
+      await tester.pumpAlNetto(
+        overrides: [
+          profileControllerProvider.overrideWith(() => fakeController),
+          proWaitlistServiceProvider.overrideWithValue(fakeWaitlist),
+        ],
+        child: const Scaffold(body: ProfileBottomSheet()),
+      );
+
+      await tester.tap(find.text('AlNetto PRO'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ProPaywallBottomSheet), findsOneWidget);
+      expect(fakeWaitlist.viewedSources, equals([ProPaywallSource.profileMenu]));
     });
 
     testWidgets('tapping Sign Out opens confirmation dialog', (tester) async {

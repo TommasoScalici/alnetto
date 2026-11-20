@@ -1403,6 +1403,89 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notFoundTitle => 'Page not found';
 
   @override
+  String get proPaywallBadgeActive => 'PRO Plan Active';
+
+  @override
+  String get proPaywallBadgeComingSoon => 'Coming soon • Early access';
+
+  @override
+  String get proPaywallExploreAction => 'Explore AlNetto PRO';
+
+  @override
+  String get proPaywallFeatureAiImportDescription =>
+      'Upload any CSV or Excel spreadsheet: AI recognizes and converts your expenses in seconds.';
+
+  @override
+  String get proPaywallFeatureAiImportTitle => 'Smart AI Import';
+
+  @override
+  String get proPaywallFeatureAiTagsDescription =>
+      'Smart semantic suggestions to automatically organize and tag your expenses.';
+
+  @override
+  String get proPaywallFeatureAiTagsTitle => 'AI Tag Suggestions';
+
+  @override
+  String get proPaywallFeatureSyncDescription =>
+      'Automatic, secure synchronization of your expenses across all your devices.';
+
+  @override
+  String get proPaywallFeatureSyncTitle => 'Multi-device Cloud Sync';
+
+  @override
+  String proPaywallGoogleFreeNotice(String email) {
+    return 'We will notify you at $email. No cost or commitment.';
+  }
+
+  @override
+  String get proPaywallGuestNotice =>
+      'Requires signing in with Google to save your email. No cost or active subscription.';
+
+  @override
+  String get proPaywallJoinCta => 'Notify me at PRO launch';
+
+  @override
+  String get proPaywallJoinError =>
+      'Unable to complete waitlist registration right now. Please try again shortly.';
+
+  @override
+  String get proPaywallJoinLoading => 'Joining waitlist...';
+
+  @override
+  String get proPaywallOfflineError =>
+      'An Internet connection is required to join the waitlist. Please try again when online.';
+
+  @override
+  String get proPaywallProActiveBody =>
+      'Cloud Sync, AI Smart Import, and AI tag suggestions are already unlocked on your account.';
+
+  @override
+  String get proPaywallProActiveTitle => 'PRO access already active';
+
+  @override
+  String get proPaywallSubtitleActive =>
+      'Your account already has full access to all AlNetto PRO features.';
+
+  @override
+  String get proPaywallSubtitleComingSoon =>
+      'We are finalizing the advanced features. Join the waitlist for free to be notified as soon as it launches.';
+
+  @override
+  String get proPaywallTitle => 'AlNetto PRO';
+
+  @override
+  String proPaywallWaitlistJoinedBody(String email) {
+    return 'We\'ll notify you at $email as soon as AlNetto PRO becomes available.';
+  }
+
+  @override
+  String get proPaywallWaitlistJoinedSnackbar =>
+      'You\'re on the list! We\'ll notify you when AlNetto PRO launches.';
+
+  @override
+  String get proPaywallWaitlistJoinedTitle => 'You\'re on the waitlist';
+
+  @override
   String get profileAppInfo => 'About the app';
 
   @override

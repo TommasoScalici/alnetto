@@ -5,7 +5,9 @@ import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/features/profile/application/profile_controller.dart';
 import 'package:alnetto/features/profile/application/profile_state.dart';
+import 'package:alnetto/features/profile/infrastructure/pro_waitlist_service.dart';
 import 'package:alnetto/features/profile/presentation/auth_account_flow_helper.dart';
+import 'package:alnetto/features/profile/presentation/widgets/pro_paywall_bottom_sheet.dart';
 import 'package:alnetto/features/profile/presentation/widgets/profile_account_section.dart';
 import 'package:alnetto/features/profile/presentation/widgets/profile_hero_card.dart';
 import 'package:alnetto/features/profile/presentation/widgets/profile_menu_section.dart';
@@ -108,7 +110,19 @@ class _ProfileBottomSheetState extends ConsumerState<ProfileBottomSheet> {
                         subtitle: state.profile.tier.isPro
                             ? l10n.profileTierPro
                             : l10n.profileTierFree,
-                        trailing: ProfileTierBadge(isPro: state.profile.tier.isPro),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            ProfileTierBadge(isPro: state.profile.tier.isPro),
+                            AppSpacing.gapHXs,
+                            Icon(
+                              Icons.chevron_right_rounded,
+                              size: AppSpacing.iconMd,
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                          ],
+                        ),
+                        onTap: () => unawaited(_handleOpenProPaywall()),
                       ),
                       ProfileMenuItem(
                         title: l10n.profileBackupAndRestore,
@@ -165,6 +179,9 @@ class _ProfileBottomSheetState extends ConsumerState<ProfileBottomSheet> {
       ),
     );
   }
+
+  Future<void> _handleOpenProPaywall() =>
+      _guardAction(() => ProPaywallBottomSheet.show(context, source: ProPaywallSource.profileMenu));
 
   Future<void> _handleToggleSync() => _guardAction(
     () => AuthAccountFlowHelper.toggleCloudSyncWithConfirmation(

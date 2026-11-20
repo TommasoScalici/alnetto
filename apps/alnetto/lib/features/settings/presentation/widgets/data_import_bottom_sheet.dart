@@ -3,6 +3,8 @@ import 'dart:convert';
 
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/features/profile/application/profile_controller.dart';
+import 'package:alnetto/features/profile/infrastructure/pro_waitlist_service.dart';
+import 'package:alnetto/features/profile/presentation/widgets/pro_paywall_bottom_sheet.dart';
 import 'package:alnetto/features/settings/application/data_export_import_service.dart';
 import 'package:alnetto/features/settings/domain/export_format.dart';
 import 'package:alnetto/features/settings/domain/import_parse_result.dart';
@@ -148,6 +150,8 @@ class _DataImportBottomSheetState extends ConsumerState<DataImportBottomSheet> {
             ref.read(dataExportImportServiceProvider).exportAndShare(ExportFormat.templateXlsx),
           );
         },
+        onExplorePro: () =>
+            unawaited(ProPaywallBottomSheet.show(context, source: ProPaywallSource.aiImportGate)),
       ),
     );
   }
@@ -182,7 +186,11 @@ class _DataImportBottomSheetState extends ConsumerState<DataImportBottomSheet> {
           const SizedBox(height: AppSpacing.lg),
 
           // AI Smart Import (PRO) banner
-          const DataImportProBanner(),
+          DataImportProBanner(
+            onTap: () => unawaited(
+              ProPaywallBottomSheet.show(context, source: ProPaywallSource.aiImportGate),
+            ),
+          ),
           const SizedBox(height: AppSpacing.lg),
 
           // Main Action 1: Pick File
