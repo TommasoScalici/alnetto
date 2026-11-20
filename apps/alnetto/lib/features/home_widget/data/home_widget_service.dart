@@ -24,6 +24,8 @@ final class FlutterHomeWidgetService implements HomeWidgetService {
   static const String qualifiedAndroidWidgetName =
       'dev.tommasoscalici.alnetto.widget.AlNettoGlanceWidgetReceiver';
 
+  bool _initialLaunchConsumed = false;
+
   @override
   Future<void> updateSnapshot(HomeWidgetSnapshot snapshot) async {
     try {
@@ -52,6 +54,8 @@ final class FlutterHomeWidgetService implements HomeWidgetService {
 
   @override
   Future<Uri?> getInitiallyLaunchedUri() async {
+    if (_initialLaunchConsumed) return null;
+    _initialLaunchConsumed = true;
     try {
       return await HomeWidget.initiallyLaunchedFromHomeWidget();
     } on Exception catch (_) {
