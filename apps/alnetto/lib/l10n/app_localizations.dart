@@ -1869,6 +1869,12 @@ abstract class AppLocalizations {
   /// **'Salva spesa'**
   String get expenseFormSaveAction;
 
+  /// Error banner message shown in the expense form when saving fails due to an unexpected error.
+  ///
+  /// In it, this message translates to:
+  /// **'Impossibile salvare la spesa. Controlla i dati inseriti e riprova.'**
+  String get expenseFormSaveError;
+
   /// Intestazione della sezione per selezionare tag e categorie secondarie
   ///
   /// In it, this message translates to:

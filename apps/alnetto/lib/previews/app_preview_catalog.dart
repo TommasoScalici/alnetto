@@ -100,6 +100,11 @@ final List<PreviewEntry> kAppPreviewCatalog = List.unmodifiable([
     builder: previewExpenseFormEdit,
   ),
   const PreviewEntry(
+    name: 'Expense Form — Save Error',
+    category: 'Expenses',
+    builder: previewExpenseFormError,
+  ),
+  const PreviewEntry(
     name: 'Expense Reminder Card — Enabled',
     category: 'Expenses',
     builder: previewExpenseReminderCardEnabled,

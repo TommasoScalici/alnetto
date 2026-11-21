@@ -282,6 +282,32 @@ Widget previewExpenseFormEdit(BuildContext context, PreviewVariant variant) {
   );
 }
 
+/// Form screen displaying an unexpected save error banner.
+@AlNettoPreview(name: 'Expense Form — Save Error', group: 'Expenses')
+Widget previewExpenseFormError(BuildContext context, PreviewVariant variant) {
+  final state = ExpenseFormState(
+    expenseId: kFixtureExpenseNetflix.id.value,
+    title: kFixtureExpenseNetflix.title,
+    amountText: '17,99',
+    recurrence: kFixtureExpenseNetflix.recurrence,
+    primaryCategoryId: kFixtureCategorySubscriptions.id,
+    secondaryCategoryIds: const {},
+    startDate: kFixtureExpenseNetflix.startDate,
+    availableCategories: kFixtureCategories,
+    errorMessage: 'save_failed',
+  );
+
+  return _buildPreviewApp(
+    context: context,
+    variant: variant,
+    overrides: [
+      expenseFormControllerProvider(kFixtureExpenseNetflix.id.value)
+          .overrideWith(() => _StaticExpenseFormController(state)),
+    ],
+    child: ExpenseFormScreen(expenseId: kFixtureExpenseNetflix.id.value),
+  );
+}
+
 // ============================================================================
 // 4. REMINDER WIDGET PREVIEWS
 // ============================================================================

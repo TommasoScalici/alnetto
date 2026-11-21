@@ -1438,6 +1438,10 @@
   "@expenseFormSaveAction": {
     "description": "Pulsante per salvare i dati inseriti nel form spesa"
   },
+  "expenseFormSaveError": "Impossibile salvare la spesa. Controlla i dati inseriti e riprova.",
+  "@expenseFormSaveError": {
+    "description": "Error banner message shown in the expense form when saving fails due to an unexpected error."
+  },
   "expenseFormSecondaryCategoriesSectionTitle": "Tag e categorie secondarie (opzionali)",
   "@expenseFormSecondaryCategoriesSectionTitle": {
     "description": "Intestazione della sezione per selezionare tag e categorie secondarie"

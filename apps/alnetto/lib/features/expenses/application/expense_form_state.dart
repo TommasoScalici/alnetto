@@ -28,6 +28,7 @@ final class ExpenseFormState {
     this.hasUserManuallySelectedPrimaryCategory = false,
     this.isAnalyzingTitle = false,
     this.isSubmitting = false,
+    this.saveFailure,
     this.errorMessage,
   });
 
@@ -142,8 +143,14 @@ final class ExpenseFormState {
   /// Whether an asynchronous save operation is in progress.
   final bool isSubmitting;
 
+  /// Typed domain or storage failure from the last save attempt, if any.
+  final AppFailure? saveFailure;
+
   /// Error message from validation or failure during submission.
   final String? errorMessage;
+
+  /// Whether the form currently holds a submission error to display.
+  bool get hasError => saveFailure != null || (errorMessage != null && errorMessage!.isNotEmpty);
 
   /// Indicates whether the form operates in edit mode.
   bool get isEditing => expenseId != null;
@@ -265,6 +272,7 @@ final class ExpenseFormState {
     bool? hasUserManuallySelectedPrimaryCategory,
     bool? isAnalyzingTitle,
     bool? isSubmitting,
+    Object? saveFailure = _sentinel,
     Object? errorMessage = _sentinel,
   }) {
     return ExpenseFormState(
@@ -298,6 +306,9 @@ final class ExpenseFormState {
           hasUserManuallySelectedPrimaryCategory ?? this.hasUserManuallySelectedPrimaryCategory,
       isAnalyzingTitle: isAnalyzingTitle ?? this.isAnalyzingTitle,
       isSubmitting: isSubmitting ?? this.isSubmitting,
+      saveFailure: identical(saveFailure, _sentinel)
+          ? this.saveFailure
+          : saveFailure as AppFailure?,
       errorMessage: identical(errorMessage, _sentinel)
           ? this.errorMessage
           : errorMessage as String?,

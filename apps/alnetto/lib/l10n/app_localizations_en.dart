@@ -1077,6 +1077,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expenseFormSaveAction => 'Save expense';
 
   @override
+  String get expenseFormSaveError =>
+      'Unable to save the expense. Check the entered details and try again.';
+
+  @override
   String get expenseFormSecondaryCategoriesSectionTitle => 'Tags & secondary categories (optional)';
 
   @override

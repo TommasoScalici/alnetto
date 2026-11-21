@@ -1438,6 +1438,10 @@
   "@expenseFormSaveAction": {
     "description": "Button to save the expense form"
   },
+  "expenseFormSaveError": "Unable to save the expense. Check the entered details and try again.",
+  "@expenseFormSaveError": {
+    "description": "Error banner message shown in the expense form when saving fails due to an unexpected error."
+  },
   "expenseFormSecondaryCategoriesSectionTitle": "Tags & secondary categories (optional)",
   "@expenseFormSecondaryCategoriesSectionTitle": {
     "description": "Header for secondary tags selection section"

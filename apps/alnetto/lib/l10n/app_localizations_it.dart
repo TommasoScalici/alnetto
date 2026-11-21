@@ -1083,6 +1083,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get expenseFormSaveAction => 'Salva spesa';
 
   @override
+  String get expenseFormSaveError =>
+      'Impossibile salvare la spesa. Controlla i dati inseriti e riprova.';
+
+  @override
   String get expenseFormSecondaryCategoriesSectionTitle => 'Tag e categorie secondarie (opzionali)';
 
   @override
