@@ -108,12 +108,14 @@ Rules:
       ),
     );
 
+    final modelName = GeminiSmartCategorizerConfig.tabularImportModelName;
     return activeAi.generativeModel(
-      model: GeminiSmartCategorizerConfig.modelName,
+      model: modelName,
       generationConfig: GenerationConfig(
         responseMimeType: 'application/json',
         responseSchema: schema,
         temperature: 0.1,
+        thinkingConfig: GeminiSmartCategorizerConfig.thinkingConfigForModel(modelName),
       ),
       systemInstruction: Content.system(_systemInstruction),
     );
@@ -138,11 +140,11 @@ Rules:
       return const ImportParseFailure(errorMessage: 'Firebase AI is not initialized.');
     }
 
-    // Sanitize privacy and build compact text representation
+    // Sanitize PII and build compact text representation while keeping amounts and dates
     final buffer = StringBuffer();
     final rowLimit = rows.length > 60 ? 60 : rows.length;
     for (var r = 0; r < rowLimit; r++) {
-      final line = rows[r].map(TitleSanitizer.sanitize).join(' | ');
+      final line = rows[r].map(TitleSanitizer.sanitizeTabularCell).join(' | ');
       buffer.writeln(line);
     }
 
@@ -158,7 +160,7 @@ Rules:
         final modelInstance = _resolveModel();
         final response = await modelInstance
             .generateContent([Content.text(prompt)])
-            .timeout(const Duration(seconds: 10));
+            .timeout(GeminiSmartCategorizerConfig.tabularImportTimeout);
         text = response.text;
       }
 
@@ -166,8 +168,8 @@ Rules:
         return const ImportParseFailure(errorMessage: 'Empty AI response received.');
       }
 
-      final dynamic decoded = jsonDecode(text);
-      if (decoded is! List) {
+      final Object? decoded = jsonDecode(text);
+      if (decoded is! List<Object?>) {
         return const ImportParseFailure(errorMessage: 'Malformed AI response JSON structure.');
       }
 
@@ -176,19 +178,45 @@ Rules:
 
       for (var i = 0; i < decoded.length; i++) {
         final item = decoded[i];
-        if (item is! Map<String, dynamic>) continue;
+        if (item is! Map<String, Object?>) continue;
 
-        final title = (item['title'] as String?)?.trim() ?? '';
-        final amountCents = item['amountMinorUnits'] as int? ?? 0;
-        final primaryCatIdStr = item['primaryCategoryId'] as String? ?? 'cat-subscriptions';
-        final kind = item['recurrenceKind'] as String? ?? 'monthly';
-        final suggestedTag = (item['suggestedTag'] as String?)?.trim();
-        final notes = item['notes'] as String?;
+        final title = switch (item['title']) {
+          final String s => s.trim(),
+          _ => '',
+        };
+        final rawAmount = item['amountMinorUnits'];
+        final amountCents = rawAmount is num && rawAmount.isFinite ? rawAmount.round() : 0;
+        final rawCurrency = item['currencyCode'];
+        final currency = switch (rawCurrency) {
+          final String code when code.trim().isNotEmpty =>
+            Currency.tryFromCode(code.trim()) ?? Currency.eur,
+          _ => Currency.eur,
+        };
+        final rawPrimaryCatId = switch (item['primaryCategoryId']) {
+          final String s => s.trim(),
+          _ => '',
+        };
+        final primaryCatId = SystemCategories.isSystemId(rawPrimaryCatId)
+            ? CategoryId.fromTrusted(rawPrimaryCatId)
+            : SystemCategories.subscriptionsId;
+        final kind = switch (item['recurrenceKind']) {
+          final String s when s.trim().isNotEmpty => s.trim(),
+          _ => 'monthly',
+        };
+        final suggestedTag = switch (item['suggestedTag']) {
+          final String s => s.trim(),
+          _ => null,
+        };
+        final notes = switch (item['notes']) {
+          final String s when s.trim().isNotEmpty => s.trim(),
+          _ => null,
+        };
 
-        if (title.isEmpty || amountCents <= 0) continue;
+        if (title.isEmpty || amountCents <= 0 || amountCents > Money.maxAllowedMinorUnits) {
+          continue;
+        }
 
         final recurrence = _buildRecurrence(item, kind, now);
-        final primaryCatId = CategoryId.fromTrusted(primaryCatIdStr);
 
         // Local post-enrichment for icons if categorizer available
         String? iconKey;
@@ -205,7 +233,7 @@ Rules:
           ImportedExpenseCandidate(
             id: 'ai_candidate_${i}_${now.microsecondsSinceEpoch}',
             title: title,
-            amount: Money.fromCents(amountCents),
+            amount: Money.fromCents(amountCents, currency),
             recurrence: recurrence,
             primaryCategoryId: primaryCatId,
             secondaryTagNames: [if (suggestedTag != null && suggestedTag.isNotEmpty) suggestedTag],
@@ -229,16 +257,16 @@ Rules:
         source: ImportCandidateSource.aiGeminiPro,
         fileName: fileName,
       );
-    } on Exception catch (e) {
+    } on Object catch (e) {
       return ImportParseFailure(errorMessage: 'AI conversion failed: $e');
     }
   }
 
-  Recurrence _buildRecurrence(Map<String, dynamic> item, String kind, DateTime now) {
-    final dom = (item['dayOfMonth'] as int?)?.clamp(1, 31) ?? now.day;
-    final weekday = (item['weekday'] as int?)?.clamp(1, 7) ?? now.weekday;
-    final interval = (item['intervalMonths'] as int?) ?? 2;
-    final month = (item['month'] as int?)?.clamp(1, 12) ?? now.month;
+  Recurrence _buildRecurrence(Map<String, Object?> item, String kind, DateTime now) {
+    final dom = (item['dayOfMonth'] as num?)?.round().clamp(1, 31) ?? now.day;
+    final weekday = (item['weekday'] as num?)?.round().clamp(1, 7) ?? now.weekday;
+    final interval = (item['intervalMonths'] as num?)?.round() ?? 2;
+    final month = (item['month'] as num?)?.round().clamp(1, 12) ?? now.month;
 
     return switch (kind) {
       'weekly' => Weekly(weekday),

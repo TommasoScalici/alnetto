@@ -87,6 +87,9 @@ If the title is completely incomprehensible, random, or not a recurring expense,
         responseMimeType: 'application/json',
         responseSchema: schema,
         temperature: 0.2,
+        thinkingConfig: GeminiSmartCategorizerConfig.thinkingConfigForModel(
+          GeminiSmartCategorizerConfig.modelName,
+        ),
       ),
       systemInstruction: Content.system(_systemInstruction),
     );
@@ -127,36 +130,51 @@ If the title is completely incomprehensible, random, or not a recurring expense,
         return const [];
       }
 
-      final dynamic decoded = jsonDecode(text);
-      if (decoded is! List) {
+      final Object? decoded = jsonDecode(text);
+      if (decoded is! List<Object?>) {
         return const [];
       }
 
       final suggestions = <CategorySuggestion>[];
       for (final item in decoded) {
-        if (item is! Map<String, dynamic>) continue;
+        if (item is! Map<String, Object?>) continue;
 
-        final primaryId = item['primaryCategoryId'] as String?;
-        final suggestedTag = item['suggestedTag'] as String?;
-        final iconKey = item['iconKey'] as String? ?? 'subscriptions';
-        final colorKey = item['colorKey'] as String? ?? 'indigo';
+        final primaryId = switch (item['primaryCategoryId']) {
+          final String s => s.trim(),
+          _ => null,
+        };
+        final suggestedTag = switch (item['suggestedTag']) {
+          final String s => s.trim(),
+          _ => null,
+        };
+        final iconKey = switch (item['iconKey']) {
+          final String s when s.trim().isNotEmpty => s.trim().toLowerCase(),
+          _ => 'subscriptions',
+        };
+        final colorKey = switch (item['colorKey']) {
+          final String s when s.trim().isNotEmpty => s.trim().toLowerCase(),
+          _ => 'indigo',
+        };
         final rawConfidence = item['confidence'];
 
-        if (primaryId == null || suggestedTag == null || suggestedTag.trim().isEmpty) {
+        if (primaryId == null ||
+            !SystemCategories.isSystemId(primaryId) ||
+            suggestedTag == null ||
+            suggestedTag.isEmpty) {
           continue;
         }
 
         final confidence = switch (rawConfidence) {
-          final num n => n.toDouble().clamp(0.0, 1.0),
+          final num n when n.isFinite => n.toDouble().clamp(0.0, 1.0),
           _ => 0.85,
         };
 
         suggestions.add(
           CategorySuggestion(
             primaryCategoryId: CategoryId.fromTrusted(primaryId),
-            suggestedTag: suggestedTag.trim(),
-            iconKey: iconKey.trim().toLowerCase(),
-            colorKey: colorKey.trim().toLowerCase(),
+            suggestedTag: suggestedTag,
+            iconKey: iconKey,
+            colorKey: colorKey,
             confidence: confidence,
             source: SuggestionSource.ai,
           ),
@@ -164,8 +182,8 @@ If the title is completely incomprehensible, random, or not a recurring expense,
       }
 
       return suggestions.take(limit).toList(growable: false);
-    } on Exception catch (_) {
-      // Cloud AI errors (network, timeout, rate limit, quota, invalid JSON)
+    } on Object catch (_) {
+      // Cloud AI errors (network, timeout, rate limit, quota, invalid JSON, malformed payload)
       // must never crash the application or disrupt the user experience.
       return const [];
     }
