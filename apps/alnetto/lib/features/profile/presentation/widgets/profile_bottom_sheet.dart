@@ -1,7 +1,8 @@
 import 'dart:async';
 
-import 'package:alnetto/app/app_info.dart';
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
+import 'package:alnetto/app/legal/legal_links.dart';
+import 'package:alnetto/app/legal/legal_navigation.dart';
 import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/features/profile/application/profile_controller.dart';
 import 'package:alnetto/features/profile/application/profile_state.dart';
@@ -10,6 +11,7 @@ import 'package:alnetto/features/profile/presentation/auth_account_flow_helper.d
 import 'package:alnetto/features/profile/presentation/widgets/pro_paywall_bottom_sheet.dart';
 import 'package:alnetto/features/profile/presentation/widgets/profile_account_section.dart';
 import 'package:alnetto/features/profile/presentation/widgets/profile_hero_card.dart';
+import 'package:alnetto/features/profile/presentation/widgets/profile_legal_section.dart';
 import 'package:alnetto/features/profile/presentation/widgets/profile_menu_section.dart';
 import 'package:alnetto/features/settings/presentation/widgets/data_export_bottom_sheet.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
@@ -140,25 +142,8 @@ class _ProfileBottomSheetState extends ConsumerState<ProfileBottomSheet> {
                     ],
                   ),
                   AppSpacing.gapVLg,
-                  ProfileMenuSection(
-                    title: l10n.profileSectionLegal,
-                    items: [
-                      ProfileMenuItem(
-                        title: l10n.profileAppInfo,
-                        icon: Icons.info_outline_rounded,
-                        trailing: Text(
-                          l10n.profileAppVersion(AppInfo.version),
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
-                      ProfileMenuItem(
-                        title: l10n.profileTermsAndPrivacy,
-                        icon: Icons.policy_outlined,
-                        onTap: () {},
-                      ),
-                    ],
+                  ProfileLegalSection(
+                    onOpenDocument: (document) => unawaited(_handleOpenLegalDocument(document)),
                   ),
                   AppSpacing.gapVLg,
                   ProfileAccountSection(
@@ -182,6 +167,10 @@ class _ProfileBottomSheetState extends ConsumerState<ProfileBottomSheet> {
 
   Future<void> _handleOpenProPaywall() =>
       _guardAction(() => ProPaywallBottomSheet.show(context, source: ProPaywallSource.profileMenu));
+
+  Future<void> _handleOpenLegalDocument(LegalDocument document) => _guardAction(
+    () => openLegalDocument(context, ref.read(externalUrlLauncherProvider), document),
+  );
 
   Future<void> _handleToggleSync() => _guardAction(
     () => AuthAccountFlowHelper.toggleCloudSyncWithConfirmation(

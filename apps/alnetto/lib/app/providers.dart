@@ -1,3 +1,4 @@
+import 'package:alnetto/app/legal/external_url_launcher.dart';
 import 'package:alnetto/features/engagement/infrastructure/fake_in_app_review_service.dart';
 import 'package:alnetto/features/engagement/infrastructure/in_app_review_service.dart';
 import 'package:alnetto/features/engagement/infrastructure/platform_in_app_review_service.dart';
@@ -159,4 +160,10 @@ ProWaitlistService proWaitlistService(Ref ref) {
     return FakeProWaitlistService(clock: clock);
   }
   return FirestoreProWaitlistService(clock: clock);
+}
+
+/// Provider exposing [ExternalUrlLauncher] for opening external HTTPS legal pages.
+@Riverpod(keepAlive: true)
+ExternalUrlLauncher externalUrlLauncher(Ref ref) {
+  return const UrlLauncherExternalUrlLauncher();
 }

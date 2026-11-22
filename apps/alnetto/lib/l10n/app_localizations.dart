@@ -2349,6 +2349,30 @@ abstract class AppLocalizations {
   /// **'Entrata di {month}'**
   String incomeOverrideSheetTitle(String month);
 
+  /// Menu item label for opening the AlNetto account and data deletion page
+  ///
+  /// In it, this message translates to:
+  /// **'Eliminazione dati e account'**
+  String get legalDataDeletion;
+
+  /// Snackbar error shown when an external legal URL cannot be opened on the device
+  ///
+  /// In it, this message translates to:
+  /// **'Impossibile aprire il link. Verifica la connessione o il browser predefinito.'**
+  String get legalOpenLinkError;
+
+  /// Menu item label for opening the AlNetto Privacy Policy page
+  ///
+  /// In it, this message translates to:
+  /// **'Informativa Privacy'**
+  String get legalPrivacyPolicy;
+
+  /// Menu item label for opening the AlNetto Terms of Service page
+  ///
+  /// In it, this message translates to:
+  /// **'Termini di Servizio'**
+  String get legalTermsOfService;
+
   /// Etichetta della destinazione Analisi nella barra di navigazione
   ///
   /// In it, this message translates to:
@@ -2882,12 +2906,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{count, plural, =1{1 spesa sincronizzata} other{{count} spese sincronizzate}}'**
   String profileSyncedExpensesCount(int count);
-
-  /// Voce di menu per consultare i termini di servizio e informativa sulla privacy
-  ///
-  /// In it, this message translates to:
-  /// **'Termini di servizio e Privacy Policy'**
-  String get profileTermsAndPrivacy;
 
   /// Etichetta per il piano gratuito
   ///

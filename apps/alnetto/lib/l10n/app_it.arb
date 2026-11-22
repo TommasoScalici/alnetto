@@ -1882,6 +1882,22 @@
       }
     }
   },
+  "legalDataDeletion": "Eliminazione dati e account",
+  "@legalDataDeletion": {
+    "description": "Menu item label for opening the AlNetto account and data deletion page"
+  },
+  "legalOpenLinkError": "Impossibile aprire il link. Verifica la connessione o il browser predefinito.",
+  "@legalOpenLinkError": {
+    "description": "Snackbar error shown when an external legal URL cannot be opened on the device"
+  },
+  "legalPrivacyPolicy": "Informativa Privacy",
+  "@legalPrivacyPolicy": {
+    "description": "Menu item label for opening the AlNetto Privacy Policy page"
+  },
+  "legalTermsOfService": "Termini di Servizio",
+  "@legalTermsOfService": {
+    "description": "Menu item label for opening the AlNetto Terms of Service page"
+  },
   "navAnalytics": "Analisi",
   "@navAnalytics": {
     "description": "Etichetta della destinazione Analisi nella barra di navigazione"
@@ -2279,10 +2295,6 @@
         "example": "5"
       }
     }
-  },
-  "profileTermsAndPrivacy": "Termini di servizio e Privacy Policy",
-  "@profileTermsAndPrivacy": {
-    "description": "Voce di menu per consultare i termini di servizio e informativa sulla privacy"
   },
   "profileTierFree": "Piano Free",
   "@profileTierFree": {

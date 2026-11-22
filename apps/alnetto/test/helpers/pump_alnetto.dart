@@ -1,3 +1,4 @@
+import 'package:alnetto/app/legal/external_url_launcher.dart';
 import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/features/auth/application/auth_controller.dart';
 import 'package:alnetto/features/auth/data/auth_storage.dart';
@@ -34,6 +35,7 @@ extension AlNettoWidgetTesterX on WidgetTester {
     AuthState initialAuthState = const AuthenticatedAuthState(user: GuestAuthUser()),
     AuthStorage? authStorage,
     NetworkConnectivityService? connectivityService,
+    ExternalUrlLauncher? urlLauncher,
     List<Override> overrides = const [],
     Locale locale = const Locale('it'),
     ThemeData? theme,
@@ -63,6 +65,7 @@ extension AlNettoWidgetTesterX on WidgetTester {
 
     final effectiveAuthStorage = authStorage ?? InMemoryAuthStorage(initial: initialAuthState);
     final effectiveConnectivity = connectivityService ?? FakeNetworkConnectivityService();
+    final effectiveUrlLauncher = urlLauncher ?? FakeExternalUrlLauncher();
     final container = ProviderContainer(
       overrides: [
         dataStoreProvider.overrideWithValue(effectiveStore),
@@ -72,6 +75,7 @@ extension AlNettoWidgetTesterX on WidgetTester {
         notificationServiceProvider.overrideWithValue(FakeNotificationService()),
         networkConnectivityServiceProvider.overrideWithValue(effectiveConnectivity),
         homeWidgetServiceProvider.overrideWithValue(FakeHomeWidgetService()),
+        externalUrlLauncherProvider.overrideWithValue(effectiveUrlLauncher),
         ...overrides,
       ],
     );
@@ -124,6 +128,7 @@ Future<AlNettoDataStore> pumpAlNetto(
   Widget? child,
   AlNettoDataStore? store,
   Clock? clock,
+  ExternalUrlLauncher? urlLauncher,
   List<Override> overrides = const [],
   Locale locale = const Locale('it'),
   ThemeData? theme,
@@ -134,6 +139,7 @@ Future<AlNettoDataStore> pumpAlNetto(
     child: child,
     store: store,
     clock: clock,
+    urlLauncher: urlLauncher,
     overrides: overrides,
     locale: locale,
     theme: theme,

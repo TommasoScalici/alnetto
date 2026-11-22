@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
+import 'package:alnetto/app/legal/legal_navigation.dart';
 import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/features/auth/application/auth_controller.dart';
 import 'package:alnetto/features/auth/domain/auth_state.dart';
@@ -206,7 +207,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               const SizedBox(height: AppSpacing.xl),
               AnSectionHeader(title: l10n.settingsSectionAbout),
               const SizedBox(height: AppSpacing.sm),
-              const SettingsAboutCard(),
+              SettingsAboutCard(
+                onOpenLegalDocument: (document) => unawaited(
+                  openLegalDocument(context, ref.read(externalUrlLauncherProvider), document),
+                ),
+              ),
             ],
           ),
         ),

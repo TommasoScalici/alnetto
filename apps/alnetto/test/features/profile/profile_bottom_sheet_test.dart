@@ -1,4 +1,6 @@
 import 'package:alnetto/app/app_info.dart';
+import 'package:alnetto/app/legal/external_url_launcher.dart';
+import 'package:alnetto/app/legal/legal_links.dart';
 import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/features/engagement/infrastructure/fake_in_app_review_service.dart';
 import 'package:alnetto/features/profile/application/profile_controller.dart';
@@ -12,6 +14,7 @@ import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../helpers/pump_alnetto.dart';
 
@@ -68,6 +71,27 @@ void main() {
   );
 
   group('ProfileBottomSheet Widget Tests', () {
+    Future<_FakeProfileController> pumpSheet(
+      WidgetTester tester, {
+      UserProfile? profile,
+      int totalExpensesCount = 0,
+      ExternalUrlLauncher? urlLauncher,
+      List<Override> overrides = const [],
+      bool wrapInScaffold = true,
+    }) async {
+      final controller = _FakeProfileController(
+        ProfileState(profile: profile ?? guestProfile, totalExpensesCount: totalExpensesCount),
+      );
+      await tester.pumpAlNetto(
+        urlLauncher: urlLauncher,
+        overrides: [profileControllerProvider.overrideWith(() => controller), ...overrides],
+        child: wrapInScaffold
+            ? const Scaffold(body: ProfileBottomSheet())
+            : const ProfileBottomSheet(),
+      );
+      return controller;
+    }
+
     setUp(() {
       final binding = TestWidgetsFlutterBinding.ensureInitialized();
       binding.platformDispatcher.views.first.physicalSize = const Size(1080, 2400);
@@ -80,14 +104,7 @@ void main() {
       binding.platformDispatcher.views.first.resetDevicePixelRatio();
     });
     testWidgets('renders local guest state correctly', (tester) async {
-      final fakeController = _FakeProfileController(
-        ProfileState(profile: guestProfile, totalExpensesCount: 5),
-      );
-
-      await tester.pumpAlNetto(
-        overrides: [profileControllerProvider.overrideWith(() => fakeController)],
-        child: const ProfileBottomSheet(),
-      );
+      await pumpSheet(tester, totalExpensesCount: 5, wrapInScaffold: false);
 
       expect(find.text('Profilo e impostazioni'), findsOneWidget);
       expect(find.text('Ospite'), findsOneWidget);
@@ -100,13 +117,11 @@ void main() {
     });
 
     testWidgets('renders linked Google account state correctly', (tester) async {
-      final fakeController = _FakeProfileController(
-        ProfileState(profile: googleProfile, totalExpensesCount: 12),
-      );
-
-      await tester.pumpAlNetto(
-        overrides: [profileControllerProvider.overrideWith(() => fakeController)],
-        child: const ProfileBottomSheet(),
+      await pumpSheet(
+        tester,
+        profile: googleProfile,
+        totalExpensesCount: 12,
+        wrapInScaffold: false,
       );
 
       expect(find.text('Mario Rossi'), findsOneWidget);
@@ -122,17 +137,11 @@ void main() {
     });
 
     testWidgets('tapping sync toggle on guest opens ProPaywallBottomSheet', (tester) async {
-      final fakeController = _FakeProfileController(
-        ProfileState(profile: guestProfile, totalExpensesCount: 2),
-      );
       final fakeWaitlist = FakeProWaitlistService();
-
-      await tester.pumpAlNetto(
-        overrides: [
-          profileControllerProvider.overrideWith(() => fakeController),
-          proWaitlistServiceProvider.overrideWithValue(fakeWaitlist),
-        ],
-        child: const Scaffold(body: ProfileBottomSheet()),
+      await pumpSheet(
+        tester,
+        totalExpensesCount: 2,
+        overrides: [proWaitlistServiceProvider.overrideWithValue(fakeWaitlist)],
       );
 
       final switchFinder = find.byType(Switch);
@@ -146,17 +155,11 @@ void main() {
     });
 
     testWidgets('tapping AlNetto PRO item opens ProPaywallBottomSheet', (tester) async {
-      final fakeController = _FakeProfileController(
-        ProfileState(profile: guestProfile, totalExpensesCount: 2),
-      );
       final fakeWaitlist = FakeProWaitlistService();
-
-      await tester.pumpAlNetto(
-        overrides: [
-          profileControllerProvider.overrideWith(() => fakeController),
-          proWaitlistServiceProvider.overrideWithValue(fakeWaitlist),
-        ],
-        child: const Scaffold(body: ProfileBottomSheet()),
+      await pumpSheet(
+        tester,
+        totalExpensesCount: 2,
+        overrides: [proWaitlistServiceProvider.overrideWithValue(fakeWaitlist)],
       );
 
       await tester.tap(find.text('AlNetto PRO'));
@@ -167,14 +170,7 @@ void main() {
     });
 
     testWidgets('tapping Sign Out opens confirmation dialog', (tester) async {
-      final fakeController = _FakeProfileController(
-        ProfileState(profile: googleProfile, totalExpensesCount: 12),
-      );
-
-      await tester.pumpAlNetto(
-        overrides: [profileControllerProvider.overrideWith(() => fakeController)],
-        child: const Scaffold(body: ProfileBottomSheet()),
-      );
+      await pumpSheet(tester, profile: googleProfile, totalExpensesCount: 12);
 
       final signOutFinder = find.text('Esci');
       await tester.scrollUntilVisible(signOutFinder, 50, scrollable: find.byType(Scrollable).first);
@@ -320,14 +316,7 @@ void main() {
     });
 
     testWidgets('interactive close button satisfies >= 48x48dp touch target', (tester) async {
-      final fakeController = _FakeProfileController(
-        ProfileState(profile: guestProfile, totalExpensesCount: 0),
-      );
-
-      await tester.pumpAlNetto(
-        overrides: [profileControllerProvider.overrideWith(() => fakeController)],
-        child: const ProfileBottomSheet(),
-      );
+      await pumpSheet(tester, wrapInScaffold: false);
 
       final closeButtonFinder = find.ancestor(
         of: find.byIcon(Icons.close_rounded),
@@ -339,17 +328,12 @@ void main() {
     });
 
     testWidgets('tapping rate app invokes InAppReviewService.openStoreListing', (tester) async {
-      final fakeController = _FakeProfileController(
-        ProfileState(profile: guestProfile, totalExpensesCount: 5),
-      );
       final fakeReview = FakeInAppReviewService();
-
-      await tester.pumpAlNetto(
-        overrides: [
-          profileControllerProvider.overrideWith(() => fakeController),
-          inAppReviewServiceProvider.overrideWithValue(fakeReview),
-        ],
-        child: const ProfileBottomSheet(),
+      await pumpSheet(
+        tester,
+        totalExpensesCount: 5,
+        wrapInScaffold: false,
+        overrides: [inAppReviewServiceProvider.overrideWithValue(fakeReview)],
       );
 
       final rateFinder = find.text('Valuta sul Play Store');
@@ -362,16 +346,49 @@ void main() {
     });
 
     testWidgets('renders current app version from AppInfo.version', (tester) async {
-      final fakeController = _FakeProfileController(
-        ProfileState(profile: guestProfile, totalExpensesCount: 0),
-      );
-
-      await tester.pumpAlNetto(
-        overrides: [profileControllerProvider.overrideWith(() => fakeController)],
-        child: const ProfileBottomSheet(),
-      );
+      await pumpSheet(tester, wrapInScaffold: false);
 
       expect(find.text('Versione ${AppInfo.version}'), findsOneWidget);
+    });
+
+    testWidgets('opens privacy, terms, and data deletion URLs from legal section', (tester) async {
+      final fakeLauncher = FakeExternalUrlLauncher();
+      await pumpSheet(tester, urlLauncher: fakeLauncher);
+
+      for (final label in const [
+        'Informativa Privacy',
+        'Termini di Servizio',
+        'Eliminazione dati e account',
+      ]) {
+        final itemFinder = find.text(label);
+        await tester.scrollUntilVisible(itemFinder, 50, scrollable: find.byType(Scrollable).first);
+        await tester.tap(itemFinder);
+        await tester.pumpAndSettle();
+      }
+
+      expect(
+        fakeLauncher.openedUrls,
+        equals([
+          LegalLinks.privacyPolicyUri,
+          LegalLinks.termsOfServiceUri,
+          LegalLinks.dataDeletionUri,
+        ]),
+      );
+    });
+
+    testWidgets('shows localized error snackbar when opening legal link fails', (tester) async {
+      final fakeLauncher = FakeExternalUrlLauncher(shouldSucceed: false);
+      await pumpSheet(tester, urlLauncher: fakeLauncher);
+
+      final itemFinder = find.text('Informativa Privacy');
+      await tester.scrollUntilVisible(itemFinder, 50, scrollable: find.byType(Scrollable).first);
+      await tester.tap(itemFinder);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Impossibile aprire il link. Verifica la connessione o il browser predefinito.'),
+        findsOneWidget,
+      );
     });
   });
 }

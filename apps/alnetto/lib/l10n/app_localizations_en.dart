@@ -1386,6 +1386,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get legalDataDeletion => 'Account & Data Deletion';
+
+  @override
+  String get legalOpenLinkError =>
+      'Unable to open the link. Please check your connection or default browser.';
+
+  @override
+  String get legalPrivacyPolicy => 'Privacy Policy';
+
+  @override
+  String get legalTermsOfService => 'Terms of Service';
+
+  @override
   String get navAnalytics => 'Analytics';
 
   @override
@@ -1713,9 +1726,6 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get profileTermsAndPrivacy => 'Terms of Service & Privacy Policy';
 
   @override
   String get profileTierFree => 'Free Plan';

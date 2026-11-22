@@ -1,4 +1,6 @@
 import 'package:alnetto/app/app_info.dart';
+import 'package:alnetto/app/legal/external_url_launcher.dart';
+import 'package:alnetto/app/legal/legal_links.dart';
 import 'package:alnetto/features/settings/presentation/screens/categories_screen.dart';
 import 'package:alnetto/features/settings/presentation/screens/settings_screen.dart';
 import 'package:alnetto/features/settings/presentation/widgets/category_editor_dialog.dart';
@@ -124,6 +126,38 @@ void main() {
       await tester.scrollUntilVisible(find.byType(SettingsAboutCard), 50);
       expect(find.text('Informazioni'), findsOneWidget);
       expect(find.text('Versione ${AppInfo.version}'), findsOneWidget);
+    });
+
+    testWidgets('opens privacy, terms, and data deletion URLs from SettingsAboutCard', (
+      tester,
+    ) async {
+      final fakeLauncher = FakeExternalUrlLauncher();
+      await tester.pumpAlNetto(
+        store: store,
+        clock: fakeClock,
+        urlLauncher: fakeLauncher,
+        child: const SettingsScreen(),
+      );
+
+      for (final label in const [
+        'Informativa Privacy',
+        'Termini di Servizio',
+        'Eliminazione dati e account',
+      ]) {
+        final itemFinder = find.text(label);
+        await tester.scrollUntilVisible(itemFinder, 50);
+        await tester.tap(itemFinder);
+        await tester.pumpAndSettle();
+      }
+
+      expect(
+        fakeLauncher.openedUrls,
+        equals([
+          LegalLinks.privacyPolicyUri,
+          LegalLinks.termsOfServiceUri,
+          LegalLinks.dataDeletionUri,
+        ]),
+      );
     });
   });
 

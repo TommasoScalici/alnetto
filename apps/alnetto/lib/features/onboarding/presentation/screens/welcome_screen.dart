@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'package:alnetto/app/legal/legal_links.dart';
+import 'package:alnetto/app/legal/legal_navigation.dart';
+import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/features/auth/application/auth_controller.dart';
 import 'package:alnetto/features/onboarding/presentation/widgets/welcome_auth_actions.dart';
 import 'package:alnetto/features/onboarding/presentation/widgets/welcome_carousel.dart';
@@ -74,6 +77,10 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
     }
   }
 
+  Future<void> _openLegalDocument(LegalDocument document) {
+    return openLegalDocument(context, ref.read(externalUrlLauncherProvider), document);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -95,7 +102,10 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                 onGoogleSignIn: () => unawaited(_handleGoogleSignIn()),
               ),
               const SizedBox(height: AppSpacing.xl),
-              const WelcomeFooter(),
+              WelcomeFooter(
+                onTermsPressed: () => unawaited(_openLegalDocument(LegalDocument.termsOfService)),
+                onPrivacyPressed: () => unawaited(_openLegalDocument(LegalDocument.privacyPolicy)),
+              ),
               const SizedBox(height: AppSpacing.sm),
             ],
           ),

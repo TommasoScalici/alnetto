@@ -1393,6 +1393,19 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get legalDataDeletion => 'Eliminazione dati e account';
+
+  @override
+  String get legalOpenLinkError =>
+      'Impossibile aprire il link. Verifica la connessione o il browser predefinito.';
+
+  @override
+  String get legalPrivacyPolicy => 'Informativa Privacy';
+
+  @override
+  String get legalTermsOfService => 'Termini di Servizio';
+
+  @override
   String get navAnalytics => 'Analisi';
 
   @override
@@ -1722,9 +1735,6 @@ class AppLocalizationsIt extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get profileTermsAndPrivacy => 'Termini di servizio e Privacy Policy';
 
   @override
   String get profileTierFree => 'Piano Free';
