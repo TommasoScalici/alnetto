@@ -277,6 +277,79 @@ void main() {
       expect(summary.totalExpenses, equals(const Money.fromCents(6000)));
     });
 
+    test('computes proportional Weekly and virtual EveryNMonths/Yearly accrual debits while isolating cashFlow', () {
+      final expWeekly = Expense(
+        id: const ExpenseId.fromTrusted('exp-weekly'),
+        title: 'Pulizie',
+        amount: const Money.fromCents(5000), // monthlyEquivalent: 21667 cents
+        recurrence: const Weekly.fromTrusted(DateTime.friday),
+        categoryIds: const [CategoryId.fromTrusted('cat-leases')],
+        startDate: DateTime(2026),
+      );
+      final expYearly = Expense(
+        id: const ExpenseId.fromTrusted('exp-yearly'),
+        title: 'Bollo Auto',
+        amount: const Money.fromCents(24000), // monthlyEquivalent: 2000 cents
+        recurrence: const Yearly.fromTrusted(month: 5, dayOfMonth: 20),
+        categoryIds: const [CategoryId.fromTrusted('cat-insurance')],
+        startDate: DateTime(2026),
+      );
+      final mixed = [expRent, expInsurance, expWeekly, expYearly];
+      // Non-billing month for EveryNMonths(4..6m) and Yearly(May): June 15, 2026.
+      // Accrual total: 60000 + 5000 + 21667 + 2000 = 88667 cents.
+      // Accrual debited: 60000 (day 1) + 5000 (virtual day 10) + 10834 (2/4 Fridays) = 75834 cents.
+      final june15 = DateTime(2026, 6, 15);
+      final accrual = MonthlyFinancialSummary.compute(
+        expenses: mixed,
+        mode: DashboardDisplayMode.accrual,
+        evalDate: june15,
+      );
+      expect(accrual.totalExpenses, equals(const Money.fromCents(88667)));
+      expect(accrual.debitedExpenses, equals(const Money.fromCents(75834)));
+      expect(accrual.remainingExpenses, equals(const Money.fromCents(12833)));
+
+      // Cash flow in June counts only actual cash charges: Rent (60000) + Weekly (4 * 5000 = 20000).
+      final cashFlow = MonthlyFinancialSummary.compute(
+        expenses: mixed,
+        mode: DashboardDisplayMode.cashFlow,
+        evalDate: june15,
+      );
+      expect(cashFlow.totalExpenses, equals(const Money.fromCents(80000)));
+      expect(cashFlow.debitedExpenses, equals(const Money.fromCents(70000)));
+      expect(cashFlow.remainingExpenses, equals(const Money.fromCents(10000)));
+    });
+
+    test('reaches 100% accrual completion in a closed past non-billing month', () {
+      final expQuarterlyJanStart = Expense(
+        id: const ExpenseId.fromTrusted('exp-quarterly-past'),
+        title: 'Condominio',
+        amount: const Money.fromCents(15000), // 50.00 EUR/month (Jan, Apr, Jul, Oct)
+        recurrence: const EveryNMonths.fromTrusted(intervalMonths: 3, dayOfMonth: 10),
+        categoryIds: const [CategoryId.fromTrusted('cat-leases')],
+        startDate: DateTime(2026),
+      );
+      final expYearly = Expense(
+        id: const ExpenseId.fromTrusted('exp-yearly-past'),
+        title: 'Bollo Auto',
+        amount: const Money.fromCents(24000), // 20.00 EUR/month (May)
+        recurrence: const Yearly.fromTrusted(month: 5, dayOfMonth: 20),
+        categoryIds: const [CategoryId.fromTrusted('cat-insurance')],
+        startDate: DateTime(2026),
+      );
+      final marchEnd = DateTime(2026, 3, 31, 23, 59, 59);
+      final summary = MonthlyFinancialSummary.compute(
+        expenses: [expRent, expQuarterlyJanStart, expYearly],
+        mode: DashboardDisplayMode.accrual,
+        evalDate: marchEnd,
+      );
+
+      // March is non-billing for both EveryNMonths(Jan start) and Yearly(May), yet all accrue 100%.
+      expect(summary.totalExpenses, equals(const Money.fromCents(67000)));
+      expect(summary.debitedExpenses, equals(summary.totalExpenses));
+      expect(summary.remainingExpenses, equals(const Money.zero()));
+      expect(summary.debitedRatio, equals(1.0));
+    });
+
     test('supports equality, hashCode, and toString contracts', () {
       final summary1 = MonthlyFinancialSummary.compute(
         expenses: expenses,

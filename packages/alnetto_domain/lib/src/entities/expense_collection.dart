@@ -13,17 +13,27 @@ extension ExpenseCollectionX on Iterable<Expense> {
     return fold(Money.zero(currency), (total, expense) => total + expense.monthlyEquivalent);
   }
 
-  /// Calculates the portion of monthly recurring expenses already debited in the month of [date]
-  /// on or prior to [date].
+  /// Calculates the portion of accrued monthly commitments ("Spalmato") debited in the month of
+  /// [date] on or prior to [date].
+  ///
+  /// Uses [ExpenseCashFlowX.accrualDebitedInMonth] across `Monthly`, `Weekly` (proportional to
+  /// active weekly occurrences), `EveryNMonths`, and `Yearly` recurrences (billing day in billing
+  /// months or virtual monthly accrual day in non-billing months).
+  ///
+  /// Throws [CurrencyMismatchException] if any expense currency differs from [currency].
   Money debitedThisMonthAt(DateTime date, {Currency currency = Currency.eur}) {
     return fold(
       Money.zero(currency),
-      (total, expense) => expense.isDebitedAt(date) ? total + expense.monthlyEquivalent : total,
+      (total, expense) => total + expense.accrualDebitedInMonth(date),
     );
   }
 
-  /// Calculates the remaining monthly recurring expenses pending debit in the month of [date]
-  /// after [date].
+  /// Calculates the remaining accrual ("Spalmato") monthly commitment pending debit in the month of
+  /// [date] after [date].
+  ///
+  /// Equals [totalMonthlyEquivalent] minus [debitedThisMonthAt] so debited + remaining always
+  /// reconciles with the evaluated monthly total.
+  /// Throws [CurrencyMismatchException] if any expense currency differs from [currency].
   Money remainingThisMonthAt(DateTime date, {Currency currency = Currency.eur}) {
     final total = totalMonthlyEquivalent(currency: currency);
     final debited = debitedThisMonthAt(date, currency: currency);

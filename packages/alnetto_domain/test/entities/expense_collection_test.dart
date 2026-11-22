@@ -266,6 +266,62 @@ void main() {
         expect(empty.debitedThisMonthAt(DateTime(2026, 5)), equals(const Money.zero()));
         expect(empty.remainingThisMonthAt(DateTime(2026, 5)), equals(const Money.zero()));
       });
+
+      test('aggregates mixed Monthly, Weekly, EveryNMonths, and Yearly accrual debits', () {
+        final weekly = Expense(
+          id: const ExpenseId.fromTrusted('exp-weekly'),
+          title: 'Cleaning',
+          amount: const Money.fromCents(5000), // monthlyEquivalent: 21667 cents
+          recurrence: const Weekly.fromTrusted(DateTime.friday),
+          categoryIds: const [categoryHousing],
+          startDate: DateTime(2026),
+        );
+        final yearly = Expense(
+          id: const ExpenseId.fromTrusted('exp-yearly'),
+          title: 'Car Insurance',
+          amount: const Money.fromCents(60000), // monthlyEquivalent: 5000 cents
+          recurrence: const Yearly.fromTrusted(month: 5, dayOfMonth: 20),
+          categoryIds: const [categoryUtilities],
+          startDate: DateTime(2026),
+        );
+
+        final portfolio = [rent, electricity, weekly, yearly];
+        final total = portfolio.totalMonthlyEquivalent();
+        // 85000 + 6000 + 21667 + 5000 = 117667 cents.
+        expect(total, equals(const Money.fromCents(117667)));
+
+        // Non-billing month mid-month (June 15, 2026):
+        // - rent (day 1): 85000, electricity (virtual day 10): 6000
+        // - weekly (2/4 Fridays in June: 5th & 12th): 10834
+        // - yearly (virtual day 20 pending): 0
+        final midMonth = DateTime(2026, 6, 15);
+        final midDebited = portfolio.debitedThisMonthAt(midMonth);
+        final midRemaining = portfolio.remainingThisMonthAt(midMonth);
+        expect(midDebited, equals(const Money.fromCents(101834)));
+        expect(midRemaining, equals(const Money.fromCents(15833)));
+        expect(midDebited + midRemaining, equals(total));
+
+        // Month-end reconciles to 100% debited and zero remaining.
+        final monthEnd = DateTime(2026, 6, 30);
+        expect(portfolio.debitedThisMonthAt(monthEnd), equals(total));
+        expect(portfolio.remainingThisMonthAt(monthEnd), equals(const Money.zero()));
+      });
+
+      test('throws CurrencyMismatchException when mixed currencies are present', () {
+        final usdExpense = Expense(
+          id: const ExpenseId.fromTrusted('exp-usd-debit'),
+          title: 'Cloud Storage',
+          amount: const Money.fromCents(1000, Currency.usd),
+          recurrence: const Monthly.fromTrusted(25),
+          categoryIds: const [categoryUtilities],
+          startDate: DateTime(2026),
+        );
+
+        expect(
+          () => [rent, usdExpense].debitedThisMonthAt(DateTime(2026, 6, 10)),
+          throwsA(isA<CurrencyMismatchException>()),
+        );
+      });
     });
   });
 }
