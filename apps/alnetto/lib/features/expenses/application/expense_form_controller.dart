@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/features/expenses/application/expense_cadence_synchronizer.dart';
 import 'package:alnetto/features/expenses/application/expense_form_state.dart';
+import 'package:alnetto/features/expenses/application/expense_form_submission.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -44,7 +45,9 @@ class ExpenseFormController extends _$ExpenseFormController {
   void _updateState(ExpenseFormState Function(ExpenseFormState current) transform) {
     final current = state.asData?.value;
     if (current == null) return;
-    state = AsyncData(transform(current).copyWith(saveFailure: null, errorMessage: null));
+    state = AsyncData(
+      transform(current).copyWith(createdSuccessorId: null, saveFailure: null, errorMessage: null),
+    );
   }
 
   /// Clears any active submission error banner from the form state.
@@ -290,64 +293,31 @@ class ExpenseFormController extends _$ExpenseFormController {
       return false;
     }
 
-    state = AsyncData(current.copyWith(isSubmitting: true, saveFailure: null, errorMessage: null));
+    state = AsyncData(
+      current.copyWith(
+        isSubmitting: true,
+        createdSuccessorId: null,
+        saveFailure: null,
+        errorMessage: null,
+      ),
+    );
 
     try {
       final repo = ref.read(expenseRepositoryProvider);
       final clock = ref.read(clockProvider);
 
       final isNewExpense = current.expenseId == null;
-      final categoryIds = [primary, ...current.secondaryCategoryIds.where((id) => id != primary)];
       final now = clock.now();
-      final effectiveDate = DateTime(now.year, now.month);
+      final submission = ExpenseFormSubmission.build(
+        current: current,
+        primaryCategoryId: primary,
+        isPaused: current.isPaused,
+        now: now,
+        nextExpenseId: () => ExpenseId('exp_${now.microsecondsSinceEpoch}_${++_newExpenseCounter}'),
+        contractIntent: contractIntent,
+      );
 
-      if (contractIntent == ContractChangeIntent.newRateFromToday &&
-          current.originalExpense != null &&
-          effectiveDate.isAfter(current.originalExpense!.startDate)) {
-        final newId = ExpenseId('exp_${now.microsecondsSinceEpoch}_${++_newExpenseCounter}');
-
-        final succession = ContractSuccession.execute(
-          oldExpense: current.originalExpense!,
-          effectiveDate: effectiveDate,
-          newAmount: current.parsedAmount!,
-          newRecurrence: current.recurrence,
-          newCategoryIds: categoryIds,
-          newExpenseId: newId,
-        );
-
-        final finalizedNewExpense = succession.newExpense.copyWith(
-          title: current.title.trim(),
-          notes: current.notes,
-          reminderEnabled: current.reminderEnabled,
-          isVariableAmount: current.isVariableAmount,
-          endDate: current.endDate,
-        );
-
-        await repo.saveExpense(succession.retiredExpense);
-        await repo.saveExpense(finalizedNewExpense);
-      } else {
-        final id = current.expenseId != null
-            ? ExpenseId(current.expenseId!)
-            : ExpenseId('exp_${now.microsecondsSinceEpoch}_${++_newExpenseCounter}');
-
-        final expense = Expense(
-          id: id,
-          title: current.title.trim(),
-          amount: current.parsedAmount!,
-          recurrence: current.recurrence,
-          categoryIds: categoryIds,
-          startDate: current.startDate,
-          endDate: current.endDate,
-          notes: current.notes,
-          isPaused: current.isPaused,
-          reminderEnabled: current.reminderEnabled,
-          isVariableAmount: current.isVariableAmount,
-          lastBilledAmount: current.isVariableAmount ? current.lastBilledAmount : null,
-          lastBilledDate: current.isVariableAmount ? current.lastBilledDate : null,
-          previousExpenseId: current.originalExpense?.previousExpenseId,
-          pauseIntervals: current.originalExpense?.pauseIntervals ?? const [],
-        );
-
+      for (final expense in submission.expensesToSave) {
         await repo.saveExpense(expense);
       }
 
@@ -364,7 +334,12 @@ class ExpenseFormController extends _$ExpenseFormController {
 
       if (ref.mounted) {
         state = AsyncData(
-          current.copyWith(isSubmitting: false, saveFailure: null, errorMessage: null),
+          current.copyWith(
+            isSubmitting: false,
+            createdSuccessorId: submission.createdSuccessorId,
+            saveFailure: null,
+            errorMessage: null,
+          ),
         );
       }
       return true;
@@ -378,6 +353,7 @@ class ExpenseFormController extends _$ExpenseFormController {
         state = AsyncData(
           current.copyWith(
             isSubmitting: false,
+            createdSuccessorId: null,
             saveFailure: failure,
             errorMessage: failure?.debugMessage ?? error.toString(),
           ),

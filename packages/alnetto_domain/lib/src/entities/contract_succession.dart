@@ -22,10 +22,14 @@ enum ContractChangeIntent {
 abstract final class ContractSuccession {
   /// Retires [oldExpense] and produces a successor [Expense] with updated contract terms.
   ///
-  /// - [oldExpense] is updated with an `endDate` equal to the day immediately before [effectiveDate].
+  /// - [oldExpense] is retired on the day preceding `successorStartDate`, preserving an earlier
+  ///   [Expense.endDate] if the contract had already terminated prior to that cutoff.
   /// - The successor [Expense] is initialized with [newAmount], optional [newRecurrence],
   ///   optional [newCategoryIds], [Expense.previousExpenseId] set to `oldExpense.id`, and
-  ///   `startDate` set to [effectiveDate].
+  ///   `startDate` set to the aligned effective date.
+  /// - Optional [newEndDate] overrides the inherited `oldExpense.endDate` (allowing explicit
+  ///   transition to continuous via `() => null`); any candidate end date preceding the
+  ///   successor `startDate` is cleared to `null` rather than throwing [ArgumentError].
   ///
   /// Throws [ArgumentError] if [effectiveDate] is on or before `oldExpense.startDate`.
   static ({Expense retiredExpense, Expense newExpense}) execute({
@@ -35,11 +39,10 @@ abstract final class ContractSuccession {
     required ExpenseId newExpenseId,
     Recurrence? newRecurrence,
     List<CategoryId>? newCategoryIds,
+    DateTime? Function()? newEndDate,
   }) {
-    final normalizedEffective = CalendarUtils.dateOnly(
-      effectiveDate,
-      asUtc: oldExpense.startDate.isUtc,
-    );
+    final isUtc = oldExpense.startDate.isUtc;
+    final normalizedEffective = CalendarUtils.dateOnly(effectiveDate, asUtc: isUtc);
     if (!normalizedEffective.isAfter(oldExpense.startDate)) {
       throw ArgumentError.value(
         effectiveDate,
@@ -55,16 +58,28 @@ abstract final class ContractSuccession {
       effectiveRecurrence: effectiveRecurrence,
     );
 
-    final retiredEndDate = CalendarUtils.dateOnly(
-      successorStartDate.subtract(const Duration(days: 1)),
-      asUtc: oldExpense.startDate.isUtc,
-    );
+    final retiredEndDate = isUtc
+        ? DateTime.utc(
+            successorStartDate.year,
+            successorStartDate.month,
+            successorStartDate.day - 1,
+          )
+        : DateTime(successorStartDate.year, successorStartDate.month, successorStartDate.day - 1);
+    final effectiveRetiredEndDate =
+        oldExpense.endDate != null && oldExpense.endDate!.isBefore(retiredEndDate)
+        ? oldExpense.endDate!
+        : retiredEndDate;
 
-    final retiredExpense = oldExpense.copyWith(endDate: retiredEndDate);
+    final retiredExpense = oldExpense.copyWith(endDate: effectiveRetiredEndDate);
 
+    final rawCandidateEndDate = newEndDate != null ? newEndDate() : oldExpense.endDate;
+    final normalizedCandidateEndDate = rawCandidateEndDate != null
+        ? CalendarUtils.dateOnly(rawCandidateEndDate, asUtc: isUtc)
+        : null;
     final successorEndDate =
-        oldExpense.endDate != null && oldExpense.endDate!.isAfter(successorStartDate)
-        ? oldExpense.endDate
+        normalizedCandidateEndDate != null &&
+            !normalizedCandidateEndDate.isBefore(successorStartDate)
+        ? normalizedCandidateEndDate
         : null;
 
     final newExpense = Expense(
@@ -102,8 +117,9 @@ abstract final class ContractSuccession {
             (nextDue.year - normalizedEffective.year) * 12 +
             (nextDue.month - normalizedEffective.month);
         if (monthsDiff % oldEveryN.intervalMonths != 0) {
-          final alignedMonth = DateTime(nextDue.year, nextDue.month);
-          return CalendarUtils.dateOnly(alignedMonth, asUtc: oldExpense.startDate.isUtc);
+          return oldExpense.startDate.isUtc
+              ? DateTime.utc(nextDue.year, nextDue.month)
+              : DateTime(nextDue.year, nextDue.month);
         }
       }
     }

@@ -145,6 +145,83 @@ void main() {
         throwsArgumentError,
       );
     });
+
+    test('preserves earlier oldExpense endDate instead of extending historical contract', () {
+      final alreadyEnded = oldExpense.copyWith(endDate: DateTime(2026, 3, 31));
+      final result = ContractSuccession.execute(
+        oldExpense: alreadyEnded,
+        effectiveDate: DateTime(2026, 6),
+        newAmount: const Money.fromCents(1599),
+        newExpenseId: ExpenseId('exp-v2-ended'),
+      );
+
+      expect(result.retiredExpense.endDate, equals(DateTime(2026, 3, 31)));
+      expect(result.newExpense.startDate, equals(DateTime(2026, 6)));
+      expect(result.newExpense.endDate, isNull);
+    });
+
+    test('handles newEndDate override and clears dates before aligned successorStartDate', () {
+      final finite = oldExpense.copyWith(endDate: DateTime(2027, 6));
+
+      // Explicit continuous transition overrides inherited future endDate.
+      final toContinuous = ContractSuccession.execute(
+        oldExpense: finite,
+        effectiveDate: DateTime(2026, 6),
+        newAmount: const Money.fromCents(1299),
+        newExpenseId: ExpenseId('exp-cont'),
+        newEndDate: () => null,
+      );
+      expect(toContinuous.newExpense.endDate, isNull);
+
+      // Exact boundary equality (endDate == successorStartDate) and future date are preserved.
+      final toBoundary = ContractSuccession.execute(
+        oldExpense: oldExpense,
+        effectiveDate: DateTime(2026, 6),
+        newAmount: const Money.fromCents(1299),
+        newExpenseId: ExpenseId('exp-eq'),
+        newEndDate: () => DateTime(2026, 6),
+      );
+      expect(toBoundary.newExpense.endDate, equals(DateTime(2026, 6)));
+
+      // Off-phase EveryNMonths alignment moves successorStartDate to July 1st, clearing June 15 endDate.
+      final bimonthly = Expense(
+        id: ExpenseId('exp-bi-finite'),
+        title: 'Water',
+        amount: const Money.fromCents(6000),
+        recurrence: const EveryNMonths.fromTrusted(intervalMonths: 2, dayOfMonth: 10),
+        categoryIds: [CategoryId('cat-utilities')],
+        startDate: DateTime(2026, 1, 10),
+        endDate: DateTime(2026, 6, 15),
+      );
+      final aligned = ContractSuccession.execute(
+        oldExpense: bimonthly,
+        effectiveDate: DateTime(2026, 6),
+        newAmount: const Money.fromCents(7000),
+        newExpenseId: ExpenseId('exp-bi-v2'),
+        newEndDate: () => bimonthly.endDate,
+      );
+      expect(aligned.retiredExpense.endDate, equals(DateTime(2026, 6, 15)));
+      expect(aligned.newExpense.startDate, equals(DateTime(2026, 7)));
+      expect(aligned.newExpense.endDate, isNull);
+    });
+
+    test('computes calendar day before effectiveDate safely across DST boundaries', () {
+      final marchResult = ContractSuccession.execute(
+        oldExpense: oldExpense,
+        effectiveDate: DateTime(2026, 3, 30),
+        newAmount: const Money.fromCents(1199),
+        newExpenseId: ExpenseId('exp-dst-1'),
+      );
+      final aprilResult = ContractSuccession.execute(
+        oldExpense: oldExpense,
+        effectiveDate: DateTime(2026, 4),
+        newAmount: const Money.fromCents(1199),
+        newExpenseId: ExpenseId('exp-dst-2'),
+      );
+
+      expect(marchResult.retiredExpense.endDate, equals(DateTime(2026, 3, 29)));
+      expect(aprilResult.retiredExpense.endDate, equals(DateTime(2026, 3, 31)));
+    });
   });
 
   group('Expense Lifecycle Methods & Temporal Cashflow', () {

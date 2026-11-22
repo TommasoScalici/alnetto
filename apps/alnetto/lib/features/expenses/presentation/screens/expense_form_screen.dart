@@ -31,19 +31,11 @@ class ExpenseFormScreen extends ConsumerStatefulWidget {
 
 class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
   final _formKey = GlobalKey<FormState>();
-  late final TextEditingController _titleController;
-  late final TextEditingController _amountController;
-  late final TextEditingController _notesController;
+  final _titleController = TextEditingController();
+  final _amountController = TextEditingController();
+  final _notesController = TextEditingController();
   bool _isInitialized = false;
   bool _showValidationErrors = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _titleController = TextEditingController();
-    _amountController = TextEditingController();
-    _notesController = TextEditingController();
-  }
 
   @override
   void dispose() {
@@ -91,16 +83,23 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
     }
 
     final success = await notifier.saveExpense(contractIntent: contractIntent);
-    if (success && mounted) {
-      final toast = widget.expenseId == null
-          ? context.l10n.expenseFormCreatedToast
-          : context.l10n.expenseFormUpdatedToast;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(toast)));
-      if (Navigator.of(context).canPop()) {
-        Navigator.of(context).pop();
-      } else if (GoRouter.maybeOf(context) != null) {
-        const ExpensesRoute().go(context);
-      }
+    if (!success || !mounted) return;
+
+    final successorId = ref
+        .read(expenseFormControllerProvider(widget.expenseId))
+        .asData
+        ?.value
+        .createdSuccessorId;
+    final toast = widget.expenseId == null
+        ? context.l10n.expenseFormCreatedToast
+        : context.l10n.expenseFormUpdatedToast;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(toast)));
+    if (successorId != null && GoRouter.maybeOf(context) != null) {
+      ExpenseDetailRoute(id: successorId.value).go(context);
+    } else if (Navigator.of(context).canPop()) {
+      Navigator.of(context).pop();
+    } else if (GoRouter.maybeOf(context) != null) {
+      const ExpensesRoute().go(context);
     }
   }
 

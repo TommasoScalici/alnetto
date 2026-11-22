@@ -28,6 +28,7 @@ final class ExpenseFormState {
     this.hasUserManuallySelectedPrimaryCategory = false,
     this.isAnalyzingTitle = false,
     this.isSubmitting = false,
+    this.createdSuccessorId,
     this.saveFailure,
     this.errorMessage,
   });
@@ -143,6 +144,9 @@ final class ExpenseFormState {
   /// Whether an asynchronous save operation is in progress.
   final bool isSubmitting;
 
+  /// Identifier of the newly created successor contract when contract succession completes.
+  final ExpenseId? createdSuccessorId;
+
   /// Typed domain or storage failure from the last save attempt, if any.
   final AppFailure? saveFailure;
 
@@ -236,7 +240,10 @@ final class ExpenseFormState {
 
     // If the original contract started in the current month or future, changing it
     // does not affect closed past accounting periods.
-    final startOfCurrentMonth = DateTime(now.year, now.month);
+    final startOfCurrentMonth = CalendarUtils.dateOnly(
+      DateTime(now.year, now.month),
+      asUtc: original.startDate.isUtc,
+    );
     if (!original.startDate.isBefore(startOfCurrentMonth)) {
       return false;
     }
@@ -272,6 +279,7 @@ final class ExpenseFormState {
     bool? hasUserManuallySelectedPrimaryCategory,
     bool? isAnalyzingTitle,
     bool? isSubmitting,
+    Object? createdSuccessorId = _sentinel,
     Object? saveFailure = _sentinel,
     Object? errorMessage = _sentinel,
   }) {
@@ -306,6 +314,9 @@ final class ExpenseFormState {
           hasUserManuallySelectedPrimaryCategory ?? this.hasUserManuallySelectedPrimaryCategory,
       isAnalyzingTitle: isAnalyzingTitle ?? this.isAnalyzingTitle,
       isSubmitting: isSubmitting ?? this.isSubmitting,
+      createdSuccessorId: identical(createdSuccessorId, _sentinel)
+          ? this.createdSuccessorId
+          : createdSuccessorId as ExpenseId?,
       saveFailure: identical(saveFailure, _sentinel)
           ? this.saveFailure
           : saveFailure as AppFailure?,
