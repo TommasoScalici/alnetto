@@ -99,6 +99,45 @@ void main() {
       });
     });
 
+    group('accrualActiveAt', () {
+      test('excludes mid-month paused, terminated, future, and zero-installment contracts', () {
+        final evalDate = DateTime(2026, 5, 15);
+        final pausedMidMonth = rent.pauseAt(
+          evalDate,
+          intervalId: ExpensePauseIntervalId('epi-mid'),
+          createdAt: evalDate,
+        );
+        final terminatedMidMonth = electricity.terminateAt(evalDate);
+        final futureService = Expense(
+          id: const ExpenseId.fromTrusted('exp-future'),
+          title: 'Future Service',
+          amount: const Money.fromCents(2000),
+          recurrence: const Monthly.fromTrusted(25),
+          categoryIds: const [categoryUtilities],
+          startDate: DateTime(2026, 5, 20),
+        );
+        final zeroInstallmentArchived = Expense(
+          id: const ExpenseId.fromTrusted('exp-zero-inst'),
+          title: 'Archived Zero Installments',
+          amount: const Money.fromCents(3000),
+          recurrence: const Monthly.fromTrusted(25),
+          categoryIds: const [categoryUtilities],
+          startDate: evalDate,
+          endDate: evalDate,
+        );
+
+        final result = [
+          rent,
+          pausedMidMonth,
+          terminatedMidMonth,
+          futureService,
+          zeroInstallmentArchived,
+        ].accrualActiveAt(evalDate).toList();
+
+        expect(result, equals([rent]));
+      });
+    });
+
     group('category filters and analytics', () {
       const categoryMortgage = CategoryId.fromTrusted('cat-mortgage');
 

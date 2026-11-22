@@ -4,7 +4,6 @@ import 'package:alnetto_domain/src/entities/expense.dart';
 import 'package:alnetto_domain/src/entities/monthly_income.dart';
 import 'package:alnetto_domain/src/money/currency.dart';
 import 'package:alnetto_domain/src/money/money.dart';
-import 'package:alnetto_domain/src/time/calendar_utils.dart';
 import 'package:meta/meta.dart';
 
 /// Pure domain aggregate encapsulating evaluated monthly financial totals,
@@ -36,28 +35,12 @@ final class MonthlyFinancialSummary {
         ? income!.effectiveIncome.currency
         : fallbackCurrency;
 
-    final isUtc = evalDate.isUtc;
-    final lastDay = CalendarUtils.daysInMonth(evalDate.year, evalDate.month);
-    final monthStart = isUtc
-        ? DateTime.utc(evalDate.year, evalDate.month)
-        : DateTime(evalDate.year, evalDate.month);
-    final monthEnd = isUtc
-        ? DateTime.utc(evalDate.year, evalDate.month, lastDay, 23, 59, 59)
-        : DateTime(evalDate.year, evalDate.month, lastDay, 23, 59, 59);
-
     final Money total;
     final Money debited;
     final Money remaining;
 
     if (mode.isAccrual) {
-      final accrualActiveExpenses = [
-        for (final e in expenses)
-          if (!e.isUpcomingAt(monthEnd) &&
-              !e.isEndedAt(monthStart) &&
-              !(e.isPausedAt(monthStart) && e.isPausedAt(monthEnd)) &&
-              e.totalInstallments != 0)
-            e,
-      ];
+      final accrualActiveExpenses = expenses.accrualActiveAt(evalDate).toList(growable: false);
       total = accrualActiveExpenses.totalMonthlyEquivalent(currency: currency);
       debited = accrualActiveExpenses.debitedThisMonthAt(evalDate, currency: currency);
       remaining = accrualActiveExpenses.remainingThisMonthAt(evalDate, currency: currency);

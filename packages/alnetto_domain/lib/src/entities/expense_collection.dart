@@ -53,6 +53,14 @@ extension ExpenseCollectionX on Iterable<Expense> {
   /// Filters expenses that are active and effective at [date].
   Iterable<Expense> activeAt(DateTime date) => where((expense) => expense.isActiveAt(date));
 
+  /// Filters expenses eligible for accrual ("Spalmato") monthly commitment totals at [date].
+  ///
+  /// Includes expenses that are active at [date] (`isActiveAt(date)`) and have a non-zero
+  /// contractual commitment (`totalInstallments != 0`), serving as the single source of
+  /// truth shared across Dashboard, Analytics, Home Widget, and Cashflow baseline projections.
+  Iterable<Expense> accrualActiveAt(DateTime date) =>
+      where((expense) => expense.isActiveAt(date) && expense.totalInstallments != 0);
+
   /// Filters expenses tagged with the given [categoryId] (as primary or secondary category).
   Iterable<Expense> whereCategory(CategoryId categoryId) =>
       where((expense) => expense.hasCategory(categoryId));

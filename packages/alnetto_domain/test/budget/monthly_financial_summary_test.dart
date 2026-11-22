@@ -181,6 +181,102 @@ void main() {
       expect(lateMonthSummary.remainingExpenses, equals(const Money.zero()));
     });
 
+    test(
+      'excludes mid-month paused and terminated expenses from accrual while preserving cashFlow',
+      () {
+        final baseService = Expense(
+          id: const ExpenseId.fromTrusted('exp-service'),
+          title: 'Palestra',
+          amount: const Money.fromCents(5000), // 50 EUR due on the 5th
+          recurrence: const Monthly.fromTrusted(5),
+          categoryIds: const [CategoryId.fromTrusted('cat-subscriptions')],
+          startDate: DateTime(2026),
+        );
+
+        final pausedMidMonth = baseService.pauseAt(
+          evalDate,
+          intervalId: ExpensePauseIntervalId('epi-1'),
+          createdAt: evalDate,
+        );
+        final pausedAccrual = MonthlyFinancialSummary.compute(
+          expenses: [pausedMidMonth],
+          mode: DashboardDisplayMode.accrual,
+          evalDate: evalDate,
+        );
+        final pausedCashFlow = MonthlyFinancialSummary.compute(
+          expenses: [pausedMidMonth],
+          mode: DashboardDisplayMode.cashFlow,
+          evalDate: evalDate,
+        );
+        expect(pausedAccrual.totalExpenses, equals(const Money.zero()));
+        expect(pausedCashFlow.totalExpenses, equals(const Money.fromCents(5000)));
+        expect(pausedCashFlow.debitedExpenses, equals(const Money.fromCents(5000)));
+
+        final tempPaused = baseService.pauseAt(
+          evalDate,
+          intervalId: ExpensePauseIntervalId('epi-temp'),
+          createdAt: evalDate,
+          until: DateTime(2026, 10, 20),
+        );
+        expect(
+          MonthlyFinancialSummary.compute(
+            expenses: [tempPaused],
+            mode: DashboardDisplayMode.accrual,
+            evalDate: evalDate,
+          ).totalExpenses,
+          equals(const Money.zero()),
+        );
+        expect(
+          MonthlyFinancialSummary.compute(
+            expenses: [tempPaused],
+            mode: DashboardDisplayMode.accrual,
+            evalDate: DateTime(2026, 10, 21),
+          ).totalExpenses,
+          equals(const Money.fromCents(5000)),
+        );
+
+        final terminatedMidMonth = baseService.terminateAt(evalDate);
+        final terminatedAccrual = MonthlyFinancialSummary.compute(
+          expenses: [terminatedMidMonth],
+          mode: DashboardDisplayMode.accrual,
+          evalDate: evalDate,
+        );
+        final terminatedCashFlow = MonthlyFinancialSummary.compute(
+          expenses: [terminatedMidMonth],
+          mode: DashboardDisplayMode.cashFlow,
+          evalDate: evalDate,
+        );
+        expect(terminatedAccrual.totalExpenses, equals(const Money.zero()));
+        expect(terminatedCashFlow.totalExpenses, equals(const Money.fromCents(5000)));
+        expect(terminatedCashFlow.debitedExpenses, equals(const Money.fromCents(5000)));
+      },
+    );
+
+    test('does not double-count ContractSuccession retired and new contract in accrual mode', () {
+      final oldContract = Expense(
+        id: const ExpenseId.fromTrusted('exp-old-rate'),
+        title: 'Fibra Casa',
+        amount: const Money.fromCents(5000),
+        recurrence: const Monthly.fromTrusted(5),
+        categoryIds: const [CategoryId.fromTrusted('cat-utilities')],
+        startDate: DateTime(2026),
+      );
+      final succession = ContractSuccession.execute(
+        oldExpense: oldContract,
+        effectiveDate: evalDate,
+        newAmount: const Money.fromCents(6000),
+        newExpenseId: const ExpenseId.fromTrusted('exp-new-rate'),
+      );
+
+      final summary = MonthlyFinancialSummary.compute(
+        expenses: [succession.retiredExpense, succession.newExpense],
+        mode: DashboardDisplayMode.accrual,
+        evalDate: evalDate,
+      );
+
+      expect(summary.totalExpenses, equals(const Money.fromCents(6000)));
+    });
+
     test('supports equality, hashCode, and toString contracts', () {
       final summary1 = MonthlyFinancialSummary.compute(
         expenses: expenses,
