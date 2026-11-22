@@ -94,7 +94,9 @@ Widget previewExpensesListPopulated(BuildContext context, PreviewVariant variant
     filteredExpenses: kFixtureAllExpenses,
     categoriesById: {for (final c in kFixtureCategories) c.id: c},
     filter: const ExpensesFilterState(),
-    totalFilteredMonthlyEquivalent: kFixtureAllExpenses.totalMonthlyEquivalent(),
+    totalFilteredMonthlyEquivalent: kFixtureAllExpenses
+        .accrualActiveAt(kFixtureReferenceDate)
+        .totalMonthlyEquivalent(),
     now: kFixtureReferenceDate,
   );
 

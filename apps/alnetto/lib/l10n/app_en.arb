@@ -1606,9 +1606,17 @@
   "@expensesFilterStatusSectionTitle": {
     "description": "Header of lifecycle status section in filter sheet"
   },
-  "expensesHeaderMonthlyTotal": "Monthly total",
+  "expensesHeaderEndedMonthlyTotal": "Ended monthly total",
+  "@expensesHeaderEndedMonthlyTotal": {
+    "description": "Label for the monthly equivalent total when filtering expenses by ended status"
+  },
+  "expensesHeaderMonthlyTotal": "Active monthly total",
   "@expensesHeaderMonthlyTotal": {
-    "description": "Label for the monthly equivalent sum of currently filtered expenses"
+    "description": "Label for the active accrual monthly equivalent total in the expenses summary header"
+  },
+  "expensesHeaderPausedMonthlyTotal": "Paused monthly total",
+  "@expensesHeaderPausedMonthlyTotal": {
+    "description": "Label for the monthly equivalent total when filtering expenses by paused status"
   },
   "expensesInstallmentProgress": "Installment {current} of {total}",
   "@expensesInstallmentProgress": {

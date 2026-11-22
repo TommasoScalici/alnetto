@@ -2085,11 +2085,23 @@ abstract class AppLocalizations {
   /// **'Stato'**
   String get expensesFilterStatusSectionTitle;
 
-  /// Etichetta per il totale mensile equivalente delle spese filtrate
+  /// Label for the monthly equivalent total when filtering expenses by ended status
   ///
   /// In it, this message translates to:
-  /// **'Totale mensile'**
+  /// **'Totale mensile concluso'**
+  String get expensesHeaderEndedMonthlyTotal;
+
+  /// Label for the active accrual monthly equivalent total in the expenses summary header
+  ///
+  /// In it, this message translates to:
+  /// **'Totale mensile attivo'**
   String get expensesHeaderMonthlyTotal;
+
+  /// Label for the monthly equivalent total when filtering expenses by paused status
+  ///
+  /// In it, this message translates to:
+  /// **'Totale mensile in pausa'**
+  String get expensesHeaderPausedMonthlyTotal;
 
   /// Stato avanzamento rate per spese a piano di ammortamento
   ///

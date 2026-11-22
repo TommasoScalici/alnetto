@@ -1215,7 +1215,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get expensesFilterStatusSectionTitle => 'Stato';
 
   @override
-  String get expensesHeaderMonthlyTotal => 'Totale mensile';
+  String get expensesHeaderEndedMonthlyTotal => 'Totale mensile concluso';
+
+  @override
+  String get expensesHeaderMonthlyTotal => 'Totale mensile attivo';
+
+  @override
+  String get expensesHeaderPausedMonthlyTotal => 'Totale mensile in pausa';
 
   @override
   String expensesInstallmentProgress(int current, int total) {

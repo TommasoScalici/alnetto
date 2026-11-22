@@ -1606,9 +1606,17 @@
   "@expensesFilterStatusSectionTitle": {
     "description": "Titolo della sezione dello stato del ciclo di vita nel pannello filtri"
   },
-  "expensesHeaderMonthlyTotal": "Totale mensile",
+  "expensesHeaderEndedMonthlyTotal": "Totale mensile concluso",
+  "@expensesHeaderEndedMonthlyTotal": {
+    "description": "Label for the monthly equivalent total when filtering expenses by ended status"
+  },
+  "expensesHeaderMonthlyTotal": "Totale mensile attivo",
   "@expensesHeaderMonthlyTotal": {
-    "description": "Etichetta per il totale mensile equivalente delle spese filtrate"
+    "description": "Label for the active accrual monthly equivalent total in the expenses summary header"
+  },
+  "expensesHeaderPausedMonthlyTotal": "Totale mensile in pausa",
+  "@expensesHeaderPausedMonthlyTotal": {
+    "description": "Label for the monthly equivalent total when filtering expenses by paused status"
   },
   "expensesInstallmentProgress": "Rata {current} di {total}",
   "@expensesInstallmentProgress": {

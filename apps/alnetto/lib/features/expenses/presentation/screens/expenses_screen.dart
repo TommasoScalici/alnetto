@@ -62,6 +62,7 @@ class _ExpensesContent extends ConsumerWidget {
         ExpensesSummaryHeader(
           totalMonthlyEquivalent: state.totalFilteredMonthlyEquivalent,
           count: state.filteredCount,
+          lifecycleFilter: state.filter.lifecycleFilter,
         ),
         const SizedBox(height: AppSpacing.sm),
         Expanded(

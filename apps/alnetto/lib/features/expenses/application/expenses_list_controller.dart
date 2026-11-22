@@ -141,10 +141,13 @@ class ExpensesListController extends _$ExpensesListController {
 
     final filtered = expenses.where((e) => filter.matches(e, now)).toList(growable: false);
 
-    var totalMonthly = const Money.zero();
-    for (final expense in filtered) {
-      totalMonthly += expense.monthlyEquivalent;
-    }
+    final countedExpenses = switch (filter.lifecycleFilter) {
+      ExpenseLifecycleFilter.all || ExpenseLifecycleFilter.active => filtered.accrualActiveAt(now),
+      ExpenseLifecycleFilter.paused ||
+      ExpenseLifecycleFilter.ended => filtered.where((e) => e.totalInstallments != 0),
+    };
+    final currency = countedExpenses.firstOrNull?.amount.currency ?? Currency.eur;
+    final totalMonthly = countedExpenses.totalMonthlyEquivalent(currency: currency);
 
     return ExpensesListState(
       allExpenses: expenses,

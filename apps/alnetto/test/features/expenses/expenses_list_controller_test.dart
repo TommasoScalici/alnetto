@@ -273,8 +273,8 @@ void main() {
       expect(state.filteredExpenses.length, equals(3));
       expect(state.totalCount, equals(3));
       expect(state.filteredCount, equals(3));
-      // Total monthly: 500.00 + 18.00 + 20.00 = 538.00 EUR
-      expect(state.totalFilteredMonthlyEquivalent, equals(const Money.fromCents(53800)));
+      // Active total monthly: Affitto (500.00 EUR); paused Netflix and ended Vecchia Spesa excluded
+      expect(state.totalFilteredMonthlyEquivalent, equals(const Money.fromCents(50000)));
     });
 
     test('setSearchQuery filters expenses by title and notes', () async {
@@ -287,7 +287,8 @@ void main() {
       final updatedState = container.read(expensesListControllerProvider).requireValue;
       expect(updatedState.filteredExpenses.length, equals(1));
       expect(updatedState.filteredExpenses.first.id, equals(expNetflix.id));
-      expect(updatedState.totalFilteredMonthlyEquivalent, equals(const Money.fromCents(1800)));
+      // Netflix is paused, so under default `all` filter active monthly total remains zero
+      expect(updatedState.totalFilteredMonthlyEquivalent, equals(const Money.zero()));
     });
 
     test('setLifecycleFilter filters expenses by active, paused, and ended', () async {
@@ -302,6 +303,7 @@ void main() {
       var state = container.read(expensesListControllerProvider).requireValue;
       expect(state.filteredExpenses.length, equals(1));
       expect(state.filteredExpenses.first.id, equals(expAffitto.id));
+      expect(state.totalFilteredMonthlyEquivalent, equals(const Money.fromCents(50000)));
 
       // Paused filter
       container
@@ -311,6 +313,7 @@ void main() {
       state = container.read(expensesListControllerProvider).requireValue;
       expect(state.filteredExpenses.length, equals(1));
       expect(state.filteredExpenses.first.id, equals(expNetflix.id));
+      expect(state.totalFilteredMonthlyEquivalent, equals(const Money.fromCents(1800)));
 
       // Ended filter
       container
@@ -320,6 +323,7 @@ void main() {
       state = container.read(expensesListControllerProvider).requireValue;
       expect(state.filteredExpenses.length, equals(1));
       expect(state.filteredExpenses.first.id, equals(expTerminata.id));
+      expect(state.totalFilteredMonthlyEquivalent, equals(const Money.fromCents(2000)));
     });
 
     test('setSelectedCategory and resetFilters work correctly', () async {
