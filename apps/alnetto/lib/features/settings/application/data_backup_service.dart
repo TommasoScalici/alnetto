@@ -250,16 +250,7 @@ class DataBackupService {
       }
     }
 
-    for (final exp in parsedExpenses) {
-      final previousId = exp.previousExpenseId;
-      if (previousId != null && !expenseIds.contains(previousId.value)) {
-        throw FormatException(
-          'Expense "${exp.title}" references missing previousExpenseId: ${previousId.value}',
-        );
-      }
-    }
-
-    final orderedExpenses = _orderExpensesBySuccession(parsedExpenses);
+    final orderedExpenses = ContractSuccession.orderBySuccession(parsedExpenses);
 
     return (
       categories: parsedCategories,
@@ -268,38 +259,6 @@ class DataBackupService {
       profile: parsedProfile,
       exportedAt: exportedAt,
     );
-  }
-
-  static List<Expense> _orderExpensesBySuccession(List<Expense> expenses) {
-    final byId = {for (final expense in expenses) expense.id.value: expense};
-    final state = <String, int>{}; // 1 = visiting, 2 = visited
-    final ordered = <Expense>[];
-
-    for (final expense in expenses) {
-      if (state[expense.id.value] == 2) continue;
-      final chain = <Expense>[];
-      Expense? current = expense;
-      while (current != null) {
-        final currentId = current.id.value;
-        final currentState = state[currentId];
-        if (currentState == 2) break;
-        if (currentState == 1) {
-          throw FormatException(
-            'Circular previousExpenseId reference involving expense ID: $currentId',
-          );
-        }
-        state[currentId] = 1;
-        chain.add(current);
-        final prevId = current.previousExpenseId?.value;
-        current = prevId == null ? null : byId[prevId];
-      }
-      for (var i = chain.length - 1; i >= 0; i--) {
-        final node = chain[i];
-        state[node.id.value] = 2;
-        ordered.add(node);
-      }
-    }
-    return ordered;
   }
 
   static List<dynamic> _readOptionalList(Map<String, dynamic> raw, String key) {

@@ -1,4 +1,5 @@
 import 'package:alnetto/features/profile/infrastructure/cloud_sync_service.dart';
+import 'package:alnetto/features/profile/infrastructure/firestore_expense_sync_helper.dart';
 import 'package:alnetto/features/profile/infrastructure/firestore_mappers.dart';
 import 'package:alnetto/features/profile/infrastructure/firestore_profile_reconciler.dart';
 import 'package:alnetto_data/alnetto_data.dart';
@@ -112,7 +113,13 @@ class FirestoreCloudSyncService implements CloudSyncService {
     );
 
     // 3. Sync expenses
-    await _syncExpenses(userDoc: userDoc, now: now, lastSyncedAt: lastSyncedAt, batch: batch);
+    await FirestoreExpenseSyncHelper.syncExpenses(
+      dataStore: dataStore,
+      userDoc: userDoc,
+      now: now,
+      lastSyncedAt: lastSyncedAt,
+      batch: batch,
+    );
 
     // 4. Reconcile and update user profile root document (keeping tier server-authoritative).
     var effectiveProfile = profile;
@@ -305,63 +312,6 @@ class FirestoreCloudSyncService implements CloudSyncService {
       if (FirestoreProfileReconciler.isRemoteNewer(remoteUpdatedAt, lastSyncedAt)) {
         final remoteOverride = FirestoreIncomeOverrideMapper.fromFirestore(data);
         await dataStore.incomes.setOverride(remoteOverride);
-      } else {
-        batch.update(doc.reference, _tombstone(now));
-      }
-    }
-  }
-
-  Future<void> _syncExpenses({
-    required DocumentReference<Map<String, dynamic>> userDoc,
-    required DateTime now,
-    required DateTime? lastSyncedAt,
-    required WriteBatch batch,
-  }) async {
-    final localExpenses = await dataStore.expenses.getExpenses();
-    final localMap = {for (final e in localExpenses) e.id.value: e};
-
-    final remoteSnapshot = await userDoc.collection('expenses').get();
-    final remoteMap = {for (final doc in remoteSnapshot.docs) doc.id: doc};
-
-    for (final expense in localExpenses) {
-      final remoteDoc = remoteMap[expense.id.value];
-      if (remoteDoc == null) {
-        final ref = userDoc.collection('expenses').doc(expense.id.value);
-        batch.set(ref, FirestoreExpenseMapper.toFirestore(expense, now: now));
-      } else {
-        final data = remoteDoc.data();
-        final remoteDeletedAt = FirestoreProfileReconciler.parseTimestamp(data['deleted_at']);
-        final remoteUpdatedAt = FirestoreProfileReconciler.parseTimestamp(data['updated_at']);
-
-        if (remoteDeletedAt != null) {
-          if (FirestoreProfileReconciler.isRemoteNewer(remoteUpdatedAt, lastSyncedAt)) {
-            await dataStore.expenses.deleteExpense(expense.id);
-          } else {
-            batch.set(remoteDoc.reference, FirestoreExpenseMapper.toFirestore(expense, now: now));
-          }
-        } else if (remoteUpdatedAt != null &&
-            lastSyncedAt != null &&
-            remoteUpdatedAt.isAfter(lastSyncedAt)) {
-          final updatedExpense = FirestoreExpenseMapper.fromFirestore(data);
-          await dataStore.expenses.saveExpense(updatedExpense);
-        } else {
-          batch.set(remoteDoc.reference, FirestoreExpenseMapper.toFirestore(expense, now: now));
-        }
-      }
-    }
-
-    for (final doc in remoteSnapshot.docs) {
-      if (localMap.containsKey(doc.id)) continue;
-
-      final data = doc.data();
-      final remoteDeletedAt = FirestoreProfileReconciler.parseTimestamp(data['deleted_at']);
-      final remoteUpdatedAt = FirestoreProfileReconciler.parseTimestamp(data['updated_at']);
-
-      if (remoteDeletedAt != null) continue;
-
-      if (FirestoreProfileReconciler.isRemoteNewer(remoteUpdatedAt, lastSyncedAt)) {
-        final remoteExpense = FirestoreExpenseMapper.fromFirestore(data);
-        await dataStore.expenses.saveExpense(remoteExpense);
       } else {
         batch.update(doc.reference, _tombstone(now));
       }

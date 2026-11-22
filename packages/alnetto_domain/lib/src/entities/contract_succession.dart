@@ -14,6 +14,15 @@ enum ContractChangeIntent {
   fixTypo,
 }
 
+/// Strategy when [ContractSuccession.orderBySuccession] encounters a missing or cyclic predecessor.
+enum BrokenSuccessionHandling {
+  /// Throws a [FormatException] on missing `previousExpenseId` targets or cycles.
+  throwFormatException,
+
+  /// Clears dangling or cycle-closing [Expense.previousExpenseId] references to `null`.
+  clearReference,
+}
+
 /// Domain service managing contract succession for recurring expenses.
 ///
 /// Ensures strict historical integrity when modifying contract terms (amount, cadence, category)
@@ -97,6 +106,83 @@ abstract final class ContractSuccession {
     );
 
     return (retiredExpense: retiredExpense, newExpense: newExpense);
+  }
+
+  /// Returns [expenses] ordered topologically so every predecessor precedes its successors.
+  ///
+  /// Predecessors whose IDs belong to [existingIds] are treated as already satisfied in
+  /// persistence and do not need to appear in [expenses]. Behavior on missing predecessors or
+  /// cycles is controlled by [onBrokenReference].
+  static List<Expense> orderBySuccession(
+    List<Expense> expenses, {
+    Set<String> existingIds = const {},
+    BrokenSuccessionHandling onBrokenReference = BrokenSuccessionHandling.throwFormatException,
+  }) {
+    if (expenses.isEmpty) {
+      return const [];
+    }
+
+    final byId = <String, Expense>{for (final expense in expenses) expense.id.value: expense};
+    final availableIds = <String>{...existingIds, ...byId.keys};
+
+    // Pass 1: validate or sanitize dangling previousExpenseId links before walking chains.
+    final sanitized = <Expense>[];
+    for (final expense in expenses) {
+      final prevId = expense.previousExpenseId?.value;
+      if (prevId != null && !availableIds.contains(prevId)) {
+        switch (onBrokenReference) {
+          case BrokenSuccessionHandling.throwFormatException:
+            throw FormatException(
+              'Expense "${expense.title}" references missing previousExpenseId: $prevId',
+            );
+          case BrokenSuccessionHandling.clearReference:
+            final cleaned = expense.copyWith(previousExpenseId: null);
+            byId[cleaned.id.value] = cleaned;
+            sanitized.add(cleaned);
+        }
+      } else {
+        sanitized.add(expense);
+      }
+    }
+
+    // Pass 2: iterative post-order DFS so ancestors are emitted before descendants.
+    final state = <String, int>{}; // 1 = visiting, 2 = visited
+    final ordered = <Expense>[];
+
+    for (final expense in sanitized) {
+      if (state[expense.id.value] == 2) continue;
+      final chain = <Expense>[];
+      var current = byId[expense.id.value];
+      while (current != null) {
+        final currentId = current.id.value;
+        final currentState = state[currentId];
+        if (currentState == 2) break;
+        if (currentState == 1) {
+          switch (onBrokenReference) {
+            case BrokenSuccessionHandling.throwFormatException:
+              throw FormatException(
+                'Circular previousExpenseId reference involving expense ID: $currentId',
+              );
+            case BrokenSuccessionHandling.clearReference:
+              final brokenNode = chain.last.copyWith(previousExpenseId: null);
+              chain[chain.length - 1] = brokenNode;
+              byId[brokenNode.id.value] = brokenNode;
+          }
+          break;
+        }
+        state[currentId] = 1;
+        chain.add(current);
+        final prevId = current.previousExpenseId?.value;
+        current = prevId == null ? null : byId[prevId];
+      }
+      for (var i = chain.length - 1; i >= 0; i--) {
+        final node = chain[i];
+        state[node.id.value] = 2;
+        ordered.add(node);
+      }
+    }
+
+    return List.unmodifiable(ordered);
   }
 
   static DateTime _alignSuccessorStartDate({
