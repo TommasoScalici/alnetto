@@ -30,18 +30,12 @@ FileTransferService fileTransferService(Ref ref) {
 /// and hybrid deterministic/AI data import.
 @Riverpod(keepAlive: true)
 DataExportImportService dataExportImportService(Ref ref) {
-  final store = ref.watch(dataStoreProvider);
-  final clock = ref.watch(clockProvider);
-  final fileTransfer = ref.watch(fileTransferServiceProvider);
-  final backupService = ref.watch(dataBackupServiceProvider);
-  final inAppReview = ref.watch(inAppReviewServiceProvider);
-
   return DataExportImportService(
-    store: store,
-    clock: clock,
-    fileTransfer: fileTransfer,
-    backupService: backupService,
-    inAppReviewService: inAppReview,
+    store: ref.watch(dataStoreProvider),
+    clock: ref.watch(clockProvider),
+    fileTransfer: ref.watch(fileTransferServiceProvider),
+    backupService: ref.watch(dataBackupServiceProvider),
+    inAppReviewService: ref.watch(inAppReviewServiceProvider),
   );
 }
 
@@ -83,7 +77,6 @@ class DataExportImportService {
   /// Generates the raw binary bytes for the specified [format].
   Future<List<int>> generateExportBytes(ExportFormat format) async {
     final now = clock.now();
-
     return switch (format) {
       ExportFormat.json => utf8.encode(await backupService.exportBackupJson()),
       ExportFormat.csv => await ExportTableGenerator.generateCsvBytes(store: store, now: now),
@@ -102,14 +95,12 @@ class DataExportImportService {
         ? 'alnetto_template.${format.extension}'
         : 'alnetto_export_$dateStr.${format.extension}';
 
-    final bytes = await generateExportBytes(format);
     await fileTransfer.shareFile(
       fileName: fileName,
-      bytes: bytes,
+      bytes: await generateExportBytes(format),
       mimeType: format.mimeType,
       subject: 'AlNetto Export ($dateStr)',
     );
-
     if (format == ExportFormat.json) {
       await inAppReviewService?.requestReviewIfEligible(
         milestone: ReviewMilestone.cleanBackupExported,
@@ -117,48 +108,58 @@ class DataExportImportService {
     }
   }
 
+  /// Maximum accepted raw import file size (10 MB) to guard mobile memory.
+  static const int maxImportFileBytes = 10 * 1024 * 1024;
+
+  static ImportParseFailure _fail(String message, ImportParseErrorCode code) =>
+      ImportParseFailure(errorMessage: message, errorCode: code);
+
   /// Parses an incoming file payload into candidate expenses.
   Future<ImportParseResult> parseIncomingFile({
     required String fileName,
     required List<int> bytes,
     required bool isProUser,
   }) async {
-    final lowerName = fileName.toLowerCase();
-
-    // 1. JSON Backup file detection
-    if (lowerName.endsWith('.json')) {
-      final jsonText = utf8.decode(bytes, allowMalformed: true);
-      return await _parseJsonPayload(jsonText, fileName);
+    if (bytes.length > maxImportFileBytes) {
+      return _fail(
+        'Import file exceeds maximum allowed size of 10 MB.',
+        ImportParseErrorCode.fileTooLarge,
+      );
     }
-
-    // 2. Excel OpenXML file (.xlsx)
-    if (lowerName.endsWith('.xlsx')) {
-      try {
-        final sheets = XlsxWorkbookCodec.decode(bytes);
-        if (sheets.isEmpty) {
-          return const ImportParseFailure(errorMessage: 'The Excel workbook is empty.');
-        }
-
-        // Prefer "Spese Ricorrenti" or the first non-empty sheet
-        final targetSheet = sheets.firstWhere(
-          (s) => s.name.toLowerCase().contains('spese') || s.name.toLowerCase().contains('expense'),
-          orElse: () => sheets.first,
-        );
-
-        return await _dispatchTabularRows(targetSheet.rows, isProUser, fileName);
-      } on Exception catch (e) {
-        return ImportParseFailure(errorMessage: 'Unable to parse Excel file: $e');
+    try {
+      final lowerName = fileName.toLowerCase();
+      if (lowerName.endsWith('.json')) {
+        return await _parseJsonPayload(utf8.decode(bytes, allowMalformed: true), fileName);
       }
+      if (lowerName.endsWith('.xlsx')) {
+        return await _parseXlsxPayload(bytes, isProUser: isProUser, fileName: fileName);
+      }
+      final text = utf8.decode(bytes, allowMalformed: true);
+      if (text.trim().startsWith('{')) return await _parseJsonPayload(text, fileName);
+      return await _dispatchTabularRows(CsvCodec.decode(text), isProUser, fileName);
+    } on Object catch (e) {
+      return _fail('Unable to parse file: $e', ImportParseErrorCode.unknown);
     }
+  }
 
-    // 3. CSV or text file
-    final text = utf8.decode(bytes, allowMalformed: true);
-    if (text.trim().startsWith('{')) {
-      return await _parseJsonPayload(text, fileName);
+  Future<ImportParseResult> _parseXlsxPayload(
+    List<int> bytes, {
+    required bool isProUser,
+    required String fileName,
+  }) async {
+    try {
+      final sheets = XlsxWorkbookCodec.decode(bytes);
+      if (sheets.isEmpty) {
+        return _fail('The Excel workbook is empty.', ImportParseErrorCode.emptyWorkbook);
+      }
+      final targetSheet = sheets.firstWhere(
+        (s) => s.name.toLowerCase().contains('spese') || s.name.toLowerCase().contains('expense'),
+        orElse: () => sheets.first,
+      );
+      return await _dispatchTabularRows(targetSheet.rows, isProUser, fileName);
+    } on Object catch (e) {
+      return _fail('Unable to parse Excel file: $e', ImportParseErrorCode.invalidExcelFile);
     }
-
-    final rows = CsvCodec.decode(text);
-    return await _dispatchTabularRows(rows, isProUser, fileName);
   }
 
   /// Persists all selected candidate expenses into the SQLite database.
@@ -194,25 +195,23 @@ class DataExportImportService {
         tagCategoryIds.add(cat.id);
       }
 
-      final categoryIds = <CategoryId>[
-        candidate.primaryCategoryId,
-        for (final id in tagCategoryIds)
-          if (id != candidate.primaryCategoryId) id,
-      ];
-
-      final expense = Expense(
-        id: ExpenseId('exp_${clock.now().microsecondsSinceEpoch}_$count'),
-        title: candidate.title,
-        amount: candidate.amount,
-        recurrence: candidate.recurrence,
-        categoryIds: categoryIds,
-        startDate: candidate.startDate,
-        endDate: candidate.endDate,
-        isPaused: candidate.isPaused,
-        notes: candidate.notes,
+      await store.expenses.saveExpense(
+        Expense(
+          id: ExpenseId('exp_${clock.now().microsecondsSinceEpoch}_$count'),
+          title: candidate.title,
+          amount: candidate.amount,
+          recurrence: candidate.recurrence,
+          categoryIds: [
+            candidate.primaryCategoryId,
+            for (final id in tagCategoryIds)
+              if (id != candidate.primaryCategoryId) id,
+          ],
+          startDate: candidate.startDate,
+          endDate: candidate.endDate,
+          isPaused: candidate.isPaused,
+          notes: candidate.notes,
+        ),
       );
-
-      await store.expenses.saveExpense(expense);
       count++;
     }
 
@@ -224,8 +223,11 @@ class DataExportImportService {
     bool isProUser,
     String fileName,
   ) async {
-    if (rows.isEmpty || rows.length < 2) {
-      return const ImportParseFailure(errorMessage: 'No data rows detected in the spreadsheet.');
+    if (rows.length < 2) {
+      return const ImportParseFailure(
+        errorMessage: 'No data rows detected in the spreadsheet.',
+        errorCode: ImportParseErrorCode.noSpreadsheetRows,
+      );
     }
 
     // Try deterministic parse first (0ms, offline)
@@ -243,113 +245,151 @@ class DataExportImportService {
   }
 
   /// Restores a full AlNetto JSON backup directly into SQLite via [backupService].
-  Future<BackupImportSummary> restoreBackupJson(String jsonText) async {
-    return await backupService.importBackupJson(jsonText);
-  }
+  Future<BackupImportSummary> restoreBackupJson(String jsonText) =>
+      backupService.importBackupJson(jsonText);
 
   Future<ImportParseResult> _parseJsonPayload(String jsonText, String fileName) async {
     try {
-      final dynamic decoded = jsonDecode(jsonText);
-      if (decoded is! Map<String, dynamic>) {
-        return const ImportParseFailure(errorMessage: 'Invalid JSON format: expected root object.');
+      final Object? decoded = jsonDecode(jsonText);
+      if (decoded is! Map<String, Object?>) {
+        return const ImportParseFailure(
+          errorMessage: 'Invalid JSON format: expected root object.',
+          errorCode: ImportParseErrorCode.invalidJsonFormat,
+        );
       }
-
+      final rawExpenses = decoded['expenses'];
+      final rawCategories = decoded['categories'];
+      if ((rawExpenses != null && rawExpenses is! List<Object?>) ||
+          (rawCategories != null && rawCategories is! List<Object?>)) {
+        return const ImportParseFailure(
+          errorMessage: 'Invalid JSON backup structure.',
+          errorCode: ImportParseErrorCode.invalidJsonFormat,
+        );
+      }
       final isAlNettoBackup =
           decoded.containsKey('version') ||
           (decoded.containsKey('expenses') && decoded.containsKey('categories'));
-
       if (isAlNettoBackup) {
-        final version = decoded['version'] as int? ?? 1;
-        final rawExpenses = decoded['expenses'] as List<dynamic>? ?? const [];
-        final rawCategories = decoded['categories'] as List<dynamic>? ?? const [];
-        final hasProfile = decoded['userProfile'] != null;
-
         return ImportParseBackupDetected(
           backupJson: jsonText,
-          version: version,
-          expensesCount: rawExpenses.length,
-          categoriesCount: rawCategories.length,
-          hasProfile: hasProfile,
+          version: decoded['version'] is int ? decoded['version']! as int : 1,
+          expensesCount: rawExpenses is List<Object?> ? rawExpenses.length : 0,
+          categoriesCount: rawCategories is List<Object?> ? rawCategories.length : 0,
+          hasProfile: decoded['userProfile'] != null,
           fileName: fileName,
         );
       }
-
       return _parseLegacyJsonToCandidates(decoded, fileName);
     } on Object catch (e) {
-      return ImportParseFailure(errorMessage: 'Failed to read JSON backup: $e');
+      return ImportParseFailure(
+        errorMessage: 'Failed to read JSON backup: $e',
+        errorCode: ImportParseErrorCode.invalidJsonFormat,
+      );
     }
   }
 
-  ImportParseResult _parseLegacyJsonToCandidates(Map<String, dynamic> decoded, String fileName) {
-    final rawExpenses = decoded['expenses'] as List<dynamic>? ?? const [];
-    final candidates = <ImportedExpenseCandidate>[];
+  ImportParseResult _parseLegacyJsonToCandidates(Map<String, Object?> decoded, String fileName) {
+    final rawExpenses = decoded['expenses'];
+    if (rawExpenses is! List<Object?>) {
+      return const ImportParseFailure(
+        errorMessage: 'No expenses found in the JSON backup.',
+        errorCode: ImportParseErrorCode.noJsonExpenses,
+      );
+    }
 
+    final candidates = <ImportedExpenseCandidate>[];
     for (var i = 0; i < rawExpenses.length; i++) {
       final exp = rawExpenses[i];
-      if (exp is! Map<String, dynamic>) continue;
+      if (exp is! Map<String, Object?>) continue;
 
-      final title = exp['title'] as String? ?? '';
+      final title = exp['title'] is String ? (exp['title']! as String).trim() : '';
       var cents = 0;
-      if (exp['amount'] is Map<String, dynamic>) {
-        cents = (exp['amount'] as Map<String, dynamic>)['minorUnits'] as int? ?? 0;
+      var currency = Currency.eur;
+      final rawAmount = exp['amount'];
+      if (rawAmount is Map<String, Object?>) {
+        if (rawAmount['minorUnits'] is int) cents = rawAmount['minorUnits']! as int;
+        if (rawAmount['currency'] is String) {
+          currency =
+              Currency.tryFromCode((rawAmount['currency']! as String).trim()) ?? Currency.eur;
+        }
       } else if (exp['amountMinorUnits'] is int) {
-        cents = exp['amountMinorUnits'] as int;
+        cents = exp['amountMinorUnits']! as int;
       }
+      if (title.isEmpty || cents <= 0 || cents > Money.maxAllowedMinorUnits) continue;
 
-      if (title.isEmpty || cents <= 0) continue;
+      final start = exp['startDate'] is String
+          ? (DateTime.tryParse(exp['startDate']! as String) ?? clock.now())
+          : clock.now();
+      final rawEnd = exp['endDate'] is String ? DateTime.tryParse(exp['endDate']! as String) : null;
+      final end = rawEnd != null && !rawEnd.isBefore(start) ? rawEnd : null;
 
-      Recurrence recurrence;
-      if (exp['recurrence'] is Map<String, dynamic>) {
-        recurrence = BackupJsonCodec.decodeRecurrence(exp['recurrence'] as Map<String, dynamic>);
-      } else {
-        final kind = exp['recurrenceKind'] as String? ?? 'monthly';
-        final dom = exp['recurrenceDayOfMonth'] as int?;
-        final weekday = exp['recurrenceWeekday'] as int?;
-        final interval = exp['recurrenceIntervalMonths'] as int?;
-        final month = exp['recurrenceMonth'] as int?;
-        final start = DateTime.tryParse(exp['startDate'] as String? ?? '') ?? clock.now();
+      final recurrence = _parseLegacyRecurrence(exp, start);
+      if (recurrence == null) continue;
 
-        recurrence = switch (kind) {
-          'weekly' => Weekly(weekday ?? start.weekday),
-          'everyNMonths' => EveryNMonths(
-            intervalMonths: interval ?? 2,
-            dayOfMonth: dom ?? start.day,
-          ),
-          'yearly' => Yearly(month: month ?? start.month, dayOfMonth: dom ?? start.day),
-          _ => Monthly(dom ?? start.day),
-        };
-      }
-
-      final rawCatIds = (exp['categoryIds'] as List<dynamic>?)?.cast<String>() ?? const [];
-      final primaryCatIdStr = rawCatIds.isNotEmpty ? rawCatIds.first : 'cat-subscriptions';
-      final start = DateTime.tryParse(exp['startDate'] as String? ?? '') ?? clock.now();
-      final end = DateTime.tryParse(exp['endDate'] as String? ?? '');
-      final isPaused = exp['isPaused'] as bool? ?? false;
-      final notes = exp['notes'] as String?;
+      final rawCatIds = exp['categoryIds'];
+      final firstCatId =
+          rawCatIds is List<Object?> && rawCatIds.isNotEmpty && rawCatIds.first is String
+          ? (rawCatIds.first! as String).trim()
+          : '';
+      final primaryCatId = SystemCategories.isSystemId(firstCatId)
+          ? CategoryId.fromTrusted(firstCatId)
+          : SystemCategories.subscriptionsId;
+      final rawNotes = exp['notes'] is String ? (exp['notes']! as String).trim() : '';
 
       candidates.add(
         ImportedExpenseCandidate(
           id: 'json_candidate_$i',
           title: title,
-          amount: Money.fromCents(cents),
+          amount: Money.fromCents(cents, currency),
           recurrence: recurrence,
-          primaryCategoryId: CategoryId.fromTrusted(primaryCatIdStr),
+          primaryCategoryId: primaryCatId,
           startDate: start,
           endDate: end,
-          isPaused: isPaused,
-          notes: notes,
+          isPaused: exp['isPaused'] is bool && exp['isPaused']! as bool,
+          notes: rawNotes.isNotEmpty ? rawNotes : null,
         ),
       );
     }
 
     if (candidates.isEmpty) {
-      return const ImportParseFailure(errorMessage: 'No expenses found in the JSON backup.');
+      return const ImportParseFailure(
+        errorMessage: 'No expenses found in the JSON backup.',
+        errorCode: ImportParseErrorCode.noJsonExpenses,
+      );
     }
-
     return ImportParseSuccess(
       candidates: candidates,
       source: ImportCandidateSource.deterministicStandard,
       fileName: fileName,
     );
+  }
+
+  static int _intOr(Object? value, int fallback) => value is int ? value : fallback;
+
+  Recurrence? _parseLegacyRecurrence(Map<String, Object?> exp, DateTime start) {
+    final rawRecurrence = exp['recurrence'];
+    if (rawRecurrence is Map<String, Object?>) {
+      try {
+        return BackupJsonCodec.decodeRecurrence(rawRecurrence);
+      } on Object {
+        return null;
+      }
+    }
+
+    final kind = exp['recurrenceKind'] is String ? exp['recurrenceKind']! as String : 'monthly';
+    final dom = _intOr(exp['recurrenceDayOfMonth'], start.day).clamp(1, 31);
+    final weekday = _intOr(exp['recurrenceWeekday'], start.weekday).clamp(1, 7);
+    final rawInterval = _intOr(exp['recurrenceIntervalMonths'], 2);
+    final month = _intOr(exp['recurrenceMonth'], start.month).clamp(1, 12);
+
+    return switch (kind) {
+      'weekly' => Weekly(weekday),
+      'everyNMonths' => EveryNMonths(
+        intervalMonths: rawInterval >= 2 ? rawInterval : 2,
+        dayOfMonth: dom,
+      ),
+      'yearly' => Yearly(month: month, dayOfMonth: dom),
+      _ => Monthly(dom),
+    };
   }
 }

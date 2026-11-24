@@ -127,28 +127,41 @@ abstract final class XlsxWorkbookCodec {
     return encoded;
   }
 
+  /// Default cumulative uncompressed XML budget (20 MB) protecting against malformed/zip-bomb archives.
+  static const int defaultMaxUncompressedBytes = 20 * 1024 * 1024;
+
   /// Decodes binary .xlsx bytes into a list of [XlsxSheet]s.
-  static List<XlsxSheet> decode(List<int> bytes) {
+  static List<XlsxSheet> decode(
+    List<int> bytes, {
+    int maxUncompressedBytes = defaultMaxUncompressedBytes,
+  }) {
     final archive = ZipDecoder().decodeBytes(bytes);
+    if (archive.files.isEmpty) {
+      throw const FormatException('Invalid Excel archive: no ZIP entries found.');
+    }
     final filesMap = <String, ArchiveFile>{};
     for (final file in archive.files) {
       filesMap[file.name.replaceAll(r'\', '/')] = file;
     }
 
+    var remainingBudget = maxUncompressedBytes;
+
     // 1. Parse shared strings if present
     final sharedStrings = <String>[];
     final sharedFile = filesMap['xl/sharedStrings.xml'];
     if (sharedFile != null) {
-      final xmlContent = utf8.decode(sharedFile.content as List<int>);
-      _extractSharedStrings(xmlContent, sharedStrings);
+      final entry = _readXmlEntry(sharedFile, remainingBudget: remainingBudget);
+      remainingBudget = entry.remainingBudget;
+      _extractSharedStrings(entry.xml, sharedStrings);
     }
 
     // 2. Parse sheet names from workbook.xml
     final sheetNames = <String>[];
     final wbFile = filesMap['xl/workbook.xml'];
     if (wbFile != null) {
-      final xml = utf8.decode(wbFile.content as List<int>);
-      _extractSheetNames(xml, sheetNames);
+      final entry = _readXmlEntry(wbFile, remainingBudget: remainingBudget);
+      remainingBudget = entry.remainingBudget;
+      _extractSheetNames(entry.xml, sheetNames);
     }
 
     // 3. Parse individual worksheets
@@ -158,8 +171,9 @@ abstract final class XlsxWorkbookCodec {
       final sheetFile = filesMap['xl/worksheets/sheet$sheetIndex.xml'];
       if (sheetFile == null) break;
 
-      final xml = utf8.decode(sheetFile.content as List<int>);
-      final rows = _parseSheetRows(xml, sharedStrings);
+      final entry = _readXmlEntry(sheetFile, remainingBudget: remainingBudget);
+      remainingBudget = entry.remainingBudget;
+      final rows = _parseSheetRows(entry.xml, sharedStrings);
       final name = (sheetIndex - 1 < sheetNames.length)
           ? sheetNames[sheetIndex - 1]
           : 'Sheet $sheetIndex';
@@ -169,6 +183,26 @@ abstract final class XlsxWorkbookCodec {
     }
 
     return result;
+  }
+
+  static ({String xml, int remainingBudget}) _readXmlEntry(
+    ArchiveFile file, {
+    required int remainingBudget,
+  }) {
+    if (file.size < 0 || file.size > remainingBudget) {
+      throw const FormatException('Excel archive entry exceeds maximum allowed uncompressed size.');
+    }
+    final Object content = file.content;
+    if (content is! List<int>) {
+      throw const FormatException('Unexpected non-binary Excel archive entry.');
+    }
+    if (content.length > remainingBudget) {
+      throw const FormatException('Excel archive entry exceeds maximum allowed uncompressed size.');
+    }
+    return (
+      xml: utf8.decode(content, allowMalformed: true),
+      remainingBudget: remainingBudget - content.length,
+    );
   }
 
   static String _buildSheetXml(XlsxSheet sheet) {

@@ -174,5 +174,96 @@ void main() {
         expect(savedExpenses.first.title, equals('Netflix'));
       },
     );
+
+    testWidgets('shows localized Italian error SnackBar on corrupted .xlsx and resets loading', (
+      tester,
+    ) async {
+      fileTransfer.queuedPickFiles.add(
+        const PickedTransferFile(name: 'broken.xlsx', bytes: [0x50, 0x4B, 0x03, 0x04, 0xFF]),
+      );
+
+      await tester.pumpAlNetto(
+        store: store,
+        clock: fakeClock,
+        overrides: [fileTransferServiceProvider.overrideWithValue(fileTransfer)],
+        child: const _SheetLauncher(),
+      );
+
+      await tester.tap(find.text('Apri import'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Seleziona file (.xlsx, .csv, .json)'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Impossibile leggere il file Excel. Verifica che non sia danneggiato.'),
+        findsOneWidget,
+      );
+      expect(find.byType(DataImportBottomSheet), findsOneWidget);
+      final button = tester.widget<FilledButton>(
+        find.widgetWithText(FilledButton, 'Seleziona file (.xlsx, .csv, .json)'),
+      );
+      expect(button.onPressed, isNotNull);
+    });
+
+    testWidgets('shows localized Italian size-limit SnackBar for oversized files (> 10 MB)', (
+      tester,
+    ) async {
+      fileTransfer.queuedPickFiles.add(
+        PickedTransferFile(
+          name: 'oversized.csv',
+          bytes: List<int>.filled(DataExportImportService.maxImportFileBytes + 1, 65),
+        ),
+      );
+
+      await tester.pumpAlNetto(
+        store: store,
+        clock: fakeClock,
+        overrides: [fileTransferServiceProvider.overrideWithValue(fileTransfer)],
+        child: const _SheetLauncher(),
+      );
+
+      await tester.tap(find.text('Apri import'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Seleziona file (.xlsx, .csv, .json)'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Il file supera la dimensione massima consentita (10 MB).'), findsOneWidget);
+      expect(find.byType(DataImportBottomSheet), findsOneWidget);
+    });
+
+    testWidgets('shows localized Italian error SnackBar when confirmed JSON backup is invalid', (
+      tester,
+    ) async {
+      final invalidVersionBackup = jsonEncode({
+        'version': 99,
+        'categories': const <Map<String, dynamic>>[],
+        'expenses': const <Map<String, dynamic>>[],
+      });
+      fileTransfer.queuedPickFiles.add(
+        PickedTransferFile(name: 'future_backup.json', bytes: utf8.encode(invalidVersionBackup)),
+      );
+
+      await tester.pumpAlNetto(
+        store: store,
+        clock: fakeClock,
+        overrides: [fileTransferServiceProvider.overrideWithValue(fileTransfer)],
+        child: const _SheetLauncher(),
+      );
+
+      await tester.tap(find.text('Apri import'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Seleziona file (.xlsx, .csv, .json)'));
+      await tester.pumpAndSettle();
+      expect(find.byType(BackupRestoreConfirmDialog), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Ripristina'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Il file JSON non è valido o è danneggiato.'), findsOneWidget);
+      expect(find.byType(DataImportBottomSheet), findsOneWidget);
+    });
   });
 }

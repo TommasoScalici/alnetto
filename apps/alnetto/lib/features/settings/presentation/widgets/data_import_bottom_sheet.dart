@@ -8,6 +8,7 @@ import 'package:alnetto/features/profile/presentation/widgets/pro_paywall_bottom
 import 'package:alnetto/features/settings/application/data_export_import_service.dart';
 import 'package:alnetto/features/settings/domain/export_format.dart';
 import 'package:alnetto/features/settings/domain/import_parse_result.dart';
+import 'package:alnetto/features/settings/presentation/import_error_localizer.dart';
 import 'package:alnetto/features/settings/presentation/widgets/backup_restore_confirm_dialog.dart';
 import 'package:alnetto/features/settings/presentation/widgets/data_export_bottom_sheet.dart';
 import 'package:alnetto/features/settings/presentation/widgets/data_import_paste_dialog.dart';
@@ -43,12 +44,25 @@ class DataImportBottomSheet extends ConsumerStatefulWidget {
 class _DataImportBottomSheetState extends ConsumerState<DataImportBottomSheet> {
   bool _isLoading = false;
 
-  Future<void> _handlePickFile() async {
-    final fileTransfer = ref.read(fileTransferServiceProvider);
-    final picked = await fileTransfer.pickFile();
-    if (picked == null || !mounted) return;
+  void _showErrorSnackBar(String message) {
+    final theme = Theme.of(context);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: theme.colorScheme.error,
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
 
-    await _processBytes(picked.name, picked.bytes);
+  Future<void> _handlePickFile() async {
+    try {
+      final picked = await ref.read(fileTransferServiceProvider).pickFile();
+      if (picked == null || !mounted) return;
+      await _processBytes(picked.name, picked.bytes);
+    } on Object {
+      if (mounted) _showErrorSnackBar(context.l10n.dataImportErrorGeneric);
+    }
   }
 
   Future<void> _handlePasteText() async {
@@ -64,14 +78,16 @@ class _DataImportBottomSheetState extends ConsumerState<DataImportBottomSheet> {
     final isPro = profile?.tier.isPro ?? false;
     final service = ref.read(dataExportImportServiceProvider);
 
-    final result = await service.parseIncomingFile(
-      fileName: fileName,
-      bytes: bytes,
-      isProUser: isPro,
-    );
-
+    final ImportParseResult result;
+    try {
+      result = await service.parseIncomingFile(fileName: fileName, bytes: bytes, isProUser: isPro);
+    } on Object {
+      if (mounted) _showErrorSnackBar(context.l10n.dataImportErrorGeneric);
+      return;
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
     if (!mounted) return;
-    setState(() => _isLoading = false);
 
     final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
@@ -96,14 +112,13 @@ class _DataImportBottomSheetState extends ConsumerState<DataImportBottomSheet> {
         }
       case ImportParseProRequired():
         _showProGateDialog();
-      case ImportParseFailure(:final errorMessage):
-        messenger.showSnackBar(SnackBar(content: Text(errorMessage)));
+      case ImportParseFailure(:final errorCode):
+        _showErrorSnackBar(localizeImportParseError(l10n, errorCode));
     }
   }
 
   Future<bool> _promptBackupRestore(String backupJson) async {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
     final messenger = ScaffoldMessenger.of(context);
 
     final confirmed = await BackupRestoreConfirmDialog.show(context);
@@ -113,9 +128,7 @@ class _DataImportBottomSheetState extends ConsumerState<DataImportBottomSheet> {
     try {
       final service = ref.read(dataExportImportServiceProvider);
       final summary = await service.restoreBackupJson(backupJson);
-      if (mounted) {
-        setState(() => _isLoading = false);
-      }
+      if (mounted) setState(() => _isLoading = false);
       messenger.showSnackBar(
         SnackBar(
           content: Text(l10n.settingsImportSuccess(summary.categoriesCount, summary.expensesCount)),
@@ -123,17 +136,11 @@ class _DataImportBottomSheetState extends ConsumerState<DataImportBottomSheet> {
         ),
       );
       return true;
-    } on Object catch (e) {
+    } on Object {
       if (mounted) {
         setState(() => _isLoading = false);
+        _showErrorSnackBar(l10n.dataImportErrorInvalidJson);
       }
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(l10n.settingsImportError(e.toString())),
-          backgroundColor: theme.colorScheme.error,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
       return false;
     }
   }

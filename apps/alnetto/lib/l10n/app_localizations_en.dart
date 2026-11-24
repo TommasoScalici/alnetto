@@ -655,6 +655,46 @@ class AppLocalizationsEn extends AppLocalizations {
       'Want to prepare your expenses offline? Download our free template.';
 
   @override
+  String get dataImportErrorAiFailed =>
+      'AI conversion failed. Check your connection and try again.';
+
+  @override
+  String get dataImportErrorAiInvalidResponse =>
+      'Invalid AI response. Please try again or use the AlNetto template.';
+
+  @override
+  String get dataImportErrorAiNoExpenses =>
+      'No recurring expenses could be identified in the selected file.';
+
+  @override
+  String get dataImportErrorAiUnavailable => 'AI import is currently unavailable.';
+
+  @override
+  String get dataImportErrorCommitFailed => 'An error occurred while saving the imported expenses.';
+
+  @override
+  String get dataImportErrorEmptyWorkbook => 'The selected Excel workbook is empty.';
+
+  @override
+  String get dataImportErrorFileTooLarge => 'The file exceeds the maximum allowed size (10 MB).';
+
+  @override
+  String get dataImportErrorGeneric => 'Unable to import the selected file.';
+
+  @override
+  String get dataImportErrorInvalidExcel =>
+      'Unable to read the Excel file. Please verify it is not corrupted.';
+
+  @override
+  String get dataImportErrorInvalidJson => 'The JSON file is invalid or corrupted.';
+
+  @override
+  String get dataImportErrorNoJsonExpenses => 'No valid expenses were found in the JSON file.';
+
+  @override
+  String get dataImportErrorNoRows => 'No data rows were found in the spreadsheet.';
+
+  @override
   String get dataImportPasteTextAction => 'Paste raw text';
 
   @override

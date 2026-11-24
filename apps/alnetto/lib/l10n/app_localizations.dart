@@ -1155,6 +1155,78 @@ abstract class AppLocalizations {
   /// **'Vuoi compilare le tue spese offline? Scarica il nostro template gratuito.'**
   String get dataImportDownloadTemplateNotice;
 
+  /// Localized error shown when Gemini AI tabular conversion fails
+  ///
+  /// In it, this message translates to:
+  /// **'Conversione AI non riuscita. Verifica la connessione e riprova.'**
+  String get dataImportErrorAiFailed;
+
+  /// Localized error shown when Gemini AI returns an empty or malformed response
+  ///
+  /// In it, this message translates to:
+  /// **'Risposta AI non valida. Riprova o usa il template AlNetto.'**
+  String get dataImportErrorAiInvalidResponse;
+
+  /// Localized error shown when Gemini AI detects no recurring expenses in a spreadsheet
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna spesa ricorrente individuata nel file selezionato.'**
+  String get dataImportErrorAiNoExpenses;
+
+  /// Localized error shown when Firebase AI is not initialized
+  ///
+  /// In it, this message translates to:
+  /// **'L\'importazione AI non è disponibile al momento.'**
+  String get dataImportErrorAiUnavailable;
+
+  /// Localized error shown when persisting imported expense candidates fails
+  ///
+  /// In it, this message translates to:
+  /// **'Errore durante il salvataggio delle spese importate.'**
+  String get dataImportErrorCommitFailed;
+
+  /// Localized error shown when an uploaded Excel workbook contains no sheets
+  ///
+  /// In it, this message translates to:
+  /// **'Il file Excel selezionato è vuoto.'**
+  String get dataImportErrorEmptyWorkbook;
+
+  /// Localized error shown when the selected import file exceeds the 10 MB limit
+  ///
+  /// In it, this message translates to:
+  /// **'Il file supera la dimensione massima consentita (10 MB).'**
+  String get dataImportErrorFileTooLarge;
+
+  /// Generic localized error shown when importing a file fails unexpectedly
+  ///
+  /// In it, this message translates to:
+  /// **'Impossibile importare il file selezionato.'**
+  String get dataImportErrorGeneric;
+
+  /// Localized error shown when parsing a corrupted or invalid Excel file fails
+  ///
+  /// In it, this message translates to:
+  /// **'Impossibile leggere il file Excel. Verifica che non sia danneggiato.'**
+  String get dataImportErrorInvalidExcel;
+
+  /// Localized error shown when a JSON import or backup file is malformed or invalid
+  ///
+  /// In it, this message translates to:
+  /// **'Il file JSON non è valido o è danneggiato.'**
+  String get dataImportErrorInvalidJson;
+
+  /// Localized error shown when a legacy JSON import contains no valid expenses
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna spesa valida trovata nel file JSON.'**
+  String get dataImportErrorNoJsonExpenses;
+
+  /// Localized error shown when an uploaded CSV or Excel sheet has no data rows
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna riga di dati trovata nel foglio di calcolo.'**
+  String get dataImportErrorNoRows;
+
   /// Pulsante per incollare direttamente testo CSV o JSON negli appunti
   ///
   /// In it, this message translates to:

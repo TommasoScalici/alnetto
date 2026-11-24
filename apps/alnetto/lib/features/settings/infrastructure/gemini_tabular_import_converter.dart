@@ -137,7 +137,10 @@ Rules:
     }
 
     if (textGenerator == null && model == null && firebaseAi == null && Firebase.apps.isEmpty) {
-      return const ImportParseFailure(errorMessage: 'Firebase AI is not initialized.');
+      return const ImportParseFailure(
+        errorMessage: 'Firebase AI is not initialized.',
+        errorCode: ImportParseErrorCode.aiNotInitialized,
+      );
     }
 
     // Sanitize PII and build compact text representation while keeping amounts and dates
@@ -165,12 +168,18 @@ Rules:
       }
 
       if (text == null || text.trim().isEmpty) {
-        return const ImportParseFailure(errorMessage: 'Empty AI response received.');
+        return const ImportParseFailure(
+          errorMessage: 'Empty AI response received.',
+          errorCode: ImportParseErrorCode.aiInvalidResponse,
+        );
       }
 
       final Object? decoded = jsonDecode(text);
       if (decoded is! List<Object?>) {
-        return const ImportParseFailure(errorMessage: 'Malformed AI response JSON structure.');
+        return const ImportParseFailure(
+          errorMessage: 'Malformed AI response JSON structure.',
+          errorCode: ImportParseErrorCode.aiInvalidResponse,
+        );
       }
 
       final candidates = <ImportedExpenseCandidate>[];
@@ -249,6 +258,7 @@ Rules:
       if (candidates.isEmpty) {
         return const ImportParseFailure(
           errorMessage: 'No recurring expenses could be identified in the provided file.',
+          errorCode: ImportParseErrorCode.aiNoExpensesFound,
         );
       }
 
@@ -258,7 +268,10 @@ Rules:
         fileName: fileName,
       );
     } on Object catch (e) {
-      return ImportParseFailure(errorMessage: 'AI conversion failed: $e');
+      return ImportParseFailure(
+        errorMessage: 'AI conversion failed: $e',
+        errorCode: ImportParseErrorCode.aiConversionFailed,
+      );
     }
   }
 

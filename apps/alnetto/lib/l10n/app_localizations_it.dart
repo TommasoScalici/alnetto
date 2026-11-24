@@ -660,6 +660,47 @@ class AppLocalizationsIt extends AppLocalizations {
       'Vuoi compilare le tue spese offline? Scarica il nostro template gratuito.';
 
   @override
+  String get dataImportErrorAiFailed =>
+      'Conversione AI non riuscita. Verifica la connessione e riprova.';
+
+  @override
+  String get dataImportErrorAiInvalidResponse =>
+      'Risposta AI non valida. Riprova o usa il template AlNetto.';
+
+  @override
+  String get dataImportErrorAiNoExpenses =>
+      'Nessuna spesa ricorrente individuata nel file selezionato.';
+
+  @override
+  String get dataImportErrorAiUnavailable => 'L\'importazione AI non è disponibile al momento.';
+
+  @override
+  String get dataImportErrorCommitFailed => 'Errore durante il salvataggio delle spese importate.';
+
+  @override
+  String get dataImportErrorEmptyWorkbook => 'Il file Excel selezionato è vuoto.';
+
+  @override
+  String get dataImportErrorFileTooLarge =>
+      'Il file supera la dimensione massima consentita (10 MB).';
+
+  @override
+  String get dataImportErrorGeneric => 'Impossibile importare il file selezionato.';
+
+  @override
+  String get dataImportErrorInvalidExcel =>
+      'Impossibile leggere il file Excel. Verifica che non sia danneggiato.';
+
+  @override
+  String get dataImportErrorInvalidJson => 'Il file JSON non è valido o è danneggiato.';
+
+  @override
+  String get dataImportErrorNoJsonExpenses => 'Nessuna spesa valida trovata nel file JSON.';
+
+  @override
+  String get dataImportErrorNoRows => 'Nessuna riga di dati trovata nel foglio di calcolo.';
+
+  @override
   String get dataImportPasteTextAction => 'Incolla testo diretto';
 
   @override

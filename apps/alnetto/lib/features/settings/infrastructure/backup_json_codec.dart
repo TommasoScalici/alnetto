@@ -13,15 +13,13 @@ abstract final class BackupJsonCodec {
   };
 
   /// Decodes a domain [Category] from a JSON map.
-  static Category decodeCategory(dynamic item) {
-    if (item is! Map<String, dynamic>) {
-      throw const FormatException('Category entry must be a JSON object');
-    }
-    final id = item['id'] as String?;
-    final name = item['name'] as String?;
-    final iconKey = item['iconKey'] as String?;
-    final colorKey = item['colorKey'] as String?;
-    final isHidden = item['isHidden'] as bool? ?? false;
+  static Category decodeCategory(Object? item) {
+    final map = _requireMap(item, 'Category');
+    final id = _optString(map, 'id');
+    final name = _optString(map, 'name');
+    final iconKey = _optString(map, 'iconKey');
+    final colorKey = _optString(map, 'colorKey');
+    final isHidden = _optBool(map, 'isHidden', fallback: false);
 
     if (id == null || id.trim().isEmpty) {
       throw const FormatException('Category is missing a valid id');
@@ -66,44 +64,41 @@ abstract final class BackupJsonCodec {
   };
 
   /// Decodes a domain [UserProfile] from a JSON map.
-  static UserProfile decodeUserProfile(dynamic item, {Clock clock = const SystemClock()}) {
-    if (item is! Map<String, dynamic>) {
-      throw const FormatException('UserProfile entry must be a JSON object');
-    }
-    final id = item['id'] as String? ?? 'usr_restored';
-    final email = item['email'] as String?;
-    final displayName = item['displayName'] as String?;
-    final photoUrl = item['photoUrl'] as String?;
-    final isGuest = item['isGuest'] as bool? ?? true;
-    final tierName = item['tier'] as String?;
+  static UserProfile decodeUserProfile(Object? item, {Clock clock = const SystemClock()}) {
+    final map = _requireMap(item, 'UserProfile');
+    final id = _optString(map, 'id') ?? 'usr_restored';
+    final email = _optString(map, 'email');
+    final displayName = _optString(map, 'displayName');
+    final photoUrl = _optString(map, 'photoUrl');
+    final isGuest = _optBool(map, 'isGuest', fallback: true);
+    final tierName = _optString(map, 'tier');
     final tier = SubscriptionTier.values.firstWhere(
       (t) => t.name == tierName,
       orElse: () => SubscriptionTier.free,
     );
-    final themeName = item['themeMode'] as String? ?? 'system';
+    final themeName = _optString(map, 'themeMode') ?? 'system';
     final themeMode = ProfileThemeMode.values.firstWhere(
       (t) => t.name == themeName,
       orElse: () => ProfileThemeMode.system,
     );
-    final modeName = item['dashboardDisplayMode'] as String?;
+    final modeName = _optString(map, 'dashboardDisplayMode');
     final mode = DashboardDisplayMode.values.firstWhere(
       (m) => m.name == modeName,
       orElse: () => DashboardDisplayMode.accrual,
     );
 
-    final createdAt = DateTime.tryParse(item['createdAt'] as String? ?? '') ?? clock.now();
-    final updatedAt = DateTime.tryParse(item['updatedAt'] as String? ?? '') ?? createdAt;
-    final lastSyncedAt = DateTime.tryParse(item['lastSyncedAt'] as String? ?? '');
+    final createdAt = DateTime.tryParse(_optString(map, 'createdAt') ?? '') ?? clock.now();
+    final updatedAt = DateTime.tryParse(_optString(map, 'updatedAt') ?? '') ?? createdAt;
+    final lastSyncedAt = DateTime.tryParse(_optString(map, 'lastSyncedAt') ?? '');
 
-    Money? baseIncome;
-    if (item['baseMonthlyIncome'] is Map<String, dynamic>) {
-      final map = item['baseMonthlyIncome'] as Map<String, dynamic>;
-      final minorUnits = map['minorUnits'] as int?;
-      final code = map['currency'] as String? ?? 'EUR';
-      if (minorUnits != null && minorUnits >= 0) {
-        baseIncome = Money.fromCents(minorUnits, Currency.tryFromCode(code) ?? Currency.eur);
-      }
-    }
+    final rawBaseIncome = map['baseMonthlyIncome'];
+    final baseIncome = rawBaseIncome != null
+        ? _parseMoney(rawBaseIncome, label: 'UserProfile baseMonthlyIncome', requirePositive: false)
+        : null;
+
+    final reminderDaysBefore = _optIntInRange(map, 'reminderDaysBefore', 0, 30, 1);
+    final reminderHour = _optIntInRange(map, 'reminderHour', 0, 23, 9);
+    final reminderMinute = _optIntInRange(map, 'reminderMinute', 0, 59, 0);
 
     return UserProfile(
       id: UserProfileId(id),
@@ -115,11 +110,11 @@ abstract final class BackupJsonCodec {
       themeMode: themeMode,
       dashboardDisplayMode: mode,
       baseMonthlyIncome: baseIncome,
-      cloudSyncEnabled: item['cloudSyncEnabled'] as bool? ?? false,
-      notificationsEnabled: item['notificationsEnabled'] as bool? ?? true,
-      reminderDaysBefore: item['reminderDaysBefore'] as int? ?? 1,
-      reminderHour: item['reminderHour'] as int? ?? 9,
-      reminderMinute: item['reminderMinute'] as int? ?? 0,
+      cloudSyncEnabled: _optBool(map, 'cloudSyncEnabled', fallback: false),
+      notificationsEnabled: _optBool(map, 'notificationsEnabled', fallback: true),
+      reminderDaysBefore: reminderDaysBefore,
+      reminderHour: reminderHour,
+      reminderMinute: reminderMinute,
       createdAt: createdAt,
       updatedAt: updatedAt,
       lastSyncedAt: lastSyncedAt,
@@ -138,18 +133,15 @@ abstract final class BackupJsonCodec {
 
   /// Decodes a domain [MonthlyIncomeOverride] from a JSON map.
   static MonthlyIncomeOverride decodeIncomeOverride(
-    dynamic item, {
+    Object? item, {
     Clock clock = const SystemClock(),
   }) {
-    if (item is! Map<String, dynamic>) {
-      throw const FormatException('IncomeOverride entry must be a JSON object');
-    }
-    final id = item['id'] as String?;
-    final yearMonthStr = item['yearMonth'] as String?;
-    final amountMap = item['amount'] as Map<String, dynamic>?;
-    final notes = item['notes'] as String? ?? item['note'] as String?;
-    final createdAtStr = item['createdAt'] as String?;
-    final updatedAtStr = item['updatedAt'] as String?;
+    final map = _requireMap(item, 'IncomeOverride');
+    final id = _optString(map, 'id');
+    final yearMonthStr = _optString(map, 'yearMonth');
+    final notes = _optString(map, 'notes') ?? _optString(map, 'note');
+    final createdAtStr = _optString(map, 'createdAt');
+    final updatedAtStr = _optString(map, 'updatedAt');
 
     if (id == null || id.trim().isEmpty) {
       throw const FormatException('IncomeOverride is missing a valid id');
@@ -157,18 +149,16 @@ abstract final class BackupJsonCodec {
     if (yearMonthStr == null || yearMonthStr.trim().isEmpty) {
       throw const FormatException('IncomeOverride is missing yearMonth');
     }
-    if (amountMap == null) {
-      throw const FormatException('IncomeOverride is missing amount');
-    }
 
-    final minorUnits = amountMap['minorUnits'] as int?;
-    final currencyCode = amountMap['currency'] as String? ?? 'EUR';
-    if (minorUnits == null || minorUnits < 0) {
-      throw const FormatException('IncomeOverride amount must be non-negative');
+    final amount = _parseMoney(
+      map['amount'],
+      label: 'IncomeOverride amount',
+      requirePositive: false,
+    );
+    if (!RegExp(r'^\d{4}-(0[1-9]|1[0-2])$').hasMatch(yearMonthStr)) {
+      throw FormatException('IncomeOverride has invalid yearMonth: $yearMonthStr');
     }
-
     final yearMonth = YearMonth.parse(yearMonthStr);
-    final amount = Money.fromCents(minorUnits, Currency.tryFromCode(currencyCode) ?? Currency.eur);
     final createdAt = DateTime.tryParse(createdAtStr ?? '') ?? clock.now();
     final updatedAt = DateTime.tryParse(updatedAtStr ?? '') ?? createdAt;
 
@@ -215,36 +205,16 @@ abstract final class BackupJsonCodec {
   };
 
   /// Decodes a domain [Expense] from a JSON map.
-  static Expense decodeExpense(dynamic item) {
-    if (item is! Map<String, dynamic>) {
-      throw const FormatException('Expense entry must be a JSON object');
-    }
-    final id = item['id'] as String?;
-    final title = item['title'] as String?;
-    final amountMap = item['amount'] as Map<String, dynamic>?;
-    final recurrenceMap = item['recurrence'] as Map<String, dynamic>?;
-    final categoryIdsRaw = item['categoryIds'] as List<dynamic>?;
-    final startDateStr = item['startDate'] as String?;
-    final endDateStr = item['endDate'] as String?;
-    final notes = item['notes'] as String?;
-    final isPaused = item['isPaused'] as bool? ?? false;
-    final reminderEnabled = item['reminderEnabled'] as bool? ?? true;
-    final isVariableAmount = item['isVariableAmount'] as bool? ?? false;
-
-    Money? lastBilledAmount;
-    if (item['lastBilledAmount'] is Map<String, dynamic>) {
-      final map = item['lastBilledAmount'] as Map<String, dynamic>;
-      final minorUnits = map['minorUnits'] as int?;
-      final code = map['currency'] as String? ?? 'EUR';
-      if (minorUnits != null && minorUnits >= 0) {
-        lastBilledAmount = Money.fromCents(minorUnits, Currency.tryFromCode(code) ?? Currency.eur);
-      }
-    }
-    final lastBilledDateStr = item['lastBilledDate'] as String?;
-    final lastBilledDate = lastBilledDateStr != null ? DateTime.tryParse(lastBilledDateStr) : null;
-    final prevId = item['previousExpenseId'] as String?;
-    final previousExpenseId = prevId != null && prevId.trim().isNotEmpty ? ExpenseId(prevId) : null;
-    final pauseIntervals = _decodePauseIntervals(item['pauseIntervals'], id);
+  static Expense decodeExpense(Object? item) {
+    final map = _requireMap(item, 'Expense');
+    final id = _optString(map, 'id');
+    final title = _optString(map, 'title');
+    final startDateStr = _optString(map, 'startDate');
+    final endDateStr = _optString(map, 'endDate');
+    final notes = _optString(map, 'notes');
+    final isPaused = _optBool(map, 'isPaused', fallback: false);
+    final reminderEnabled = _optBool(map, 'reminderEnabled', fallback: true);
+    final isVariableAmount = _optBool(map, 'isVariableAmount', fallback: false);
 
     if (id == null || id.trim().isEmpty) {
       throw const FormatException('Expense is missing a valid id');
@@ -252,38 +222,60 @@ abstract final class BackupJsonCodec {
     if (title == null || title.trim().isEmpty) {
       throw const FormatException('Expense is missing a title');
     }
-    if (amountMap == null) {
-      throw const FormatException('Expense is missing amount');
-    }
-    final minorUnits = amountMap['minorUnits'] as int?;
-    final currencyCode = amountMap['currency'] as String? ?? 'EUR';
-    if (minorUnits == null || minorUnits <= 0) {
-      throw const FormatException('Expense amount must be positive');
-    }
 
-    if (recurrenceMap == null) {
-      throw const FormatException('Expense is missing recurrence');
-    }
+    final amount = _parseMoney(map['amount'], label: 'Expense amount', requirePositive: true);
+    final rawLastBilled = map['lastBilledAmount'];
+    final lastBilledAmount = rawLastBilled != null
+        ? _parseMoney(rawLastBilled, label: 'Expense lastBilledAmount', requirePositive: false)
+        : null;
+    final lastBilledDateStr = _optString(map, 'lastBilledDate');
+    final lastBilledDate = lastBilledDateStr != null ? DateTime.tryParse(lastBilledDateStr) : null;
+    final prevId = _optString(map, 'previousExpenseId');
+    final previousExpenseId = prevId != null && prevId.trim().isNotEmpty ? ExpenseId(prevId) : null;
+    final pauseIntervals = _decodePauseIntervals(map['pauseIntervals'], id);
+
+    final recurrenceMap = _requireMap(map['recurrence'], 'Expense recurrence');
     final recurrence = decodeRecurrence(recurrenceMap);
 
-    if (categoryIdsRaw == null || categoryIdsRaw.isEmpty) {
+    final categoryIdsRaw = map['categoryIds'];
+    if (categoryIdsRaw is! List<Object?> || categoryIdsRaw.isEmpty) {
       throw const FormatException('Expense must have at least one categoryId');
     }
-    final categoryIds = categoryIdsRaw.map((c) => CategoryId(c.toString())).toList(growable: false);
+    final categoryIds = [
+      for (final c in categoryIdsRaw)
+        if (c is String && c.trim().isNotEmpty)
+          CategoryId(c)
+        else
+          throw const FormatException('Expense categoryIds must contain non-empty strings'),
+    ];
+
+    if (categoryIds.isEmpty) {
+      throw const FormatException('Expense must have at least one category');
+    }
+    if (categoryIds.toSet().length != categoryIds.length) {
+      throw const FormatException('Expense categoryIds must not contain duplicates');
+    }
+    if (lastBilledAmount != null && lastBilledAmount.currency != amount.currency) {
+      throw const FormatException('Expense lastBilledAmount currency must match amount');
+    }
 
     final startDate = DateTime.tryParse(startDateStr ?? '');
     if (startDate == null) {
       throw const FormatException('Expense has invalid startDate');
     }
+    final endDate = endDateStr != null ? DateTime.tryParse(endDateStr) : null;
+    if (endDate != null && endDate.isBefore(startDate)) {
+      throw const FormatException('Expense endDate cannot be before startDate');
+    }
 
     return Expense(
       id: ExpenseId(id),
       title: title,
-      amount: Money.fromCents(minorUnits, Currency.tryFromCode(currencyCode) ?? Currency.eur),
+      amount: amount,
       recurrence: recurrence,
       categoryIds: categoryIds,
       startDate: startDate,
-      endDate: endDateStr != null ? DateTime.tryParse(endDateStr) : null,
+      endDate: endDate,
       notes: notes,
       isPaused: isPaused,
       reminderEnabled: reminderEnabled,
@@ -314,40 +306,95 @@ abstract final class BackupJsonCodec {
   }
 
   /// Decodes a domain [Recurrence] from a JSON map.
-  static Recurrence decodeRecurrence(Map<String, dynamic> map) {
-    final type = map['type'] as String?;
+  static Recurrence decodeRecurrence(Map<String, Object?> map) {
+    final type = _optString(map, 'type');
     return switch (type) {
-      'weekly' => Weekly(map['weekday'] as int? ?? 1),
-      'monthly' => Monthly(map['dayOfMonth'] as int? ?? 1),
+      'weekly' => Weekly(_optIntInRange(map, 'weekday', 1, 7, 1)),
+      'monthly' => Monthly(_optIntInRange(map, 'dayOfMonth', 1, 31, 1)),
       'everyNMonths' => EveryNMonths(
-        intervalMonths: map['intervalMonths'] as int? ?? 2,
-        dayOfMonth: map['dayOfMonth'] as int? ?? 1,
+        intervalMonths: _optIntInRange(map, 'intervalMonths', 2, 120, 2),
+        dayOfMonth: _optIntInRange(map, 'dayOfMonth', 1, 31, 1),
       ),
       'yearly' => Yearly(
-        month: map['month'] as int? ?? 1,
-        dayOfMonth: map['dayOfMonth'] as int? ?? 1,
+        month: _optIntInRange(map, 'month', 1, 12, 1),
+        dayOfMonth: _optIntInRange(map, 'dayOfMonth', 1, 31, 1),
       ),
       _ => throw FormatException('Unsupported recurrence type: $type'),
     };
   }
 
-  static List<ExpensePauseInterval> _decodePauseIntervals(dynamic rawList, String? expenseId) {
-    if (rawList is! List<dynamic> || expenseId == null) return const [];
+  static List<ExpensePauseInterval> _decodePauseIntervals(Object? rawList, String expenseId) {
+    if (rawList == null) return const [];
+    if (rawList is! List<Object?>) {
+      throw const FormatException('Expense pauseIntervals must be a JSON array');
+    }
     return [
       for (final raw in rawList)
-        if (raw is Map<String, dynamic> && raw['id'] is String && raw['pausedFrom'] is String)
-          if (DateTime.tryParse(raw['pausedFrom'] as String) case final fromDate?)
+        if (raw is Map<String, Object?> && raw['id'] is String && raw['pausedFrom'] is String)
+          if (DateTime.tryParse(raw['pausedFrom']! as String) case final fromDate?)
             ExpensePauseInterval(
-              id: ExpensePauseIntervalId(raw['id'] as String),
+              id: ExpensePauseIntervalId(raw['id']! as String),
               expenseId: ExpenseId(expenseId),
               pausedFrom: fromDate,
-              pausedUntil: raw['pausedUntil'] is String
-                  ? DateTime.tryParse(raw['pausedUntil'] as String)
-                  : null,
+              pausedUntil: _parseOptionalEndDate(raw['pausedUntil'], fromDate),
               createdAt: raw['createdAt'] is String
-                  ? DateTime.tryParse(raw['createdAt'] as String) ?? fromDate
+                  ? DateTime.tryParse(raw['createdAt']! as String) ?? fromDate
                   : fromDate,
             ),
     ];
+  }
+
+  static DateTime? _parseOptionalEndDate(Object? rawUntil, DateTime fromDate) {
+    if (rawUntil is! String) return null;
+    final untilDate = DateTime.tryParse(rawUntil);
+    if (untilDate != null && untilDate.isBefore(fromDate)) {
+      throw const FormatException('Expense pauseInterval pausedUntil cannot be before pausedFrom');
+    }
+    return untilDate;
+  }
+
+  static Map<String, Object?> _requireMap(Object? raw, String label) {
+    if (raw is! Map<String, Object?>) {
+      throw FormatException('$label entry must be a JSON object');
+    }
+    return raw;
+  }
+
+  static T? _opt<T extends Object>(Map<String, Object?> map, String key, String typeName) {
+    final value = map[key];
+    if (value == null) return null;
+    if (value is T) return value;
+    throw FormatException('Expected $typeName for "$key"');
+  }
+
+  static String? _optString(Map<String, Object?> map, String key) =>
+      _opt<String>(map, key, 'string');
+
+  static int? _optInt(Map<String, Object?> map, String key) => _opt<int>(map, key, 'integer');
+
+  static int _optIntInRange(Map<String, Object?> map, String key, int min, int max, int fallback) {
+    final value = _optInt(map, key) ?? fallback;
+    if (value < min || value > max) {
+      throw FormatException('Expected "$key" between $min and $max');
+    }
+    return value;
+  }
+
+  static bool _optBool(Map<String, Object?> map, String key, {required bool fallback}) =>
+      _opt<bool>(map, key, 'boolean') ?? fallback;
+
+  static Money _parseMoney(Object? raw, {required String label, required bool requirePositive}) {
+    final map = _requireMap(raw, label);
+    final minorUnits = _optInt(map, 'minorUnits');
+    if (minorUnits == null || (requirePositive ? minorUnits <= 0 : minorUnits < 0)) {
+      throw FormatException(
+        requirePositive ? '$label must be positive' : '$label must be non-negative',
+      );
+    }
+    if (minorUnits > Money.maxAllowedMinorUnits) {
+      throw FormatException('$label exceeds maximum allowed amount');
+    }
+    final currencyCode = _optString(map, 'currency') ?? 'EUR';
+    return Money.fromCents(minorUnits, Currency.tryFromCode(currencyCode) ?? Currency.eur);
   }
 }

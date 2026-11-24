@@ -74,7 +74,8 @@ final class DeterministicTabularImportParser {
           _parseDate(_getOptionalCell(row, colMap, ['start_date', 'data_inizio'])) ??
           DateTime.utc(now.year, now.month, now.day);
 
-      final endDate = _parseDate(_getOptionalCell(row, colMap, ['end_date', 'data_fine']));
+      final rawEndDate = _parseDate(_getOptionalCell(row, colMap, ['end_date', 'data_fine']));
+      final endDate = rawEndDate != null && !rawEndDate.isBefore(startDate) ? rawEndDate : null;
 
       final recurrence = _parseRecurrence(row, colMap, startDate);
 
@@ -205,7 +206,9 @@ final class DeterministicTabularImportParser {
     if (isCentsCol) {
       final centsOnly = cleaned.replaceAll(RegExp(r'[^\d-]'), '');
       final cents = int.tryParse(centsOnly);
-      if (cents != null && cents > 0) return Money.fromCents(cents);
+      if (cents != null && cents > 0 && cents <= Money.maxAllowedMinorUnits) {
+        return Money.fromCents(cents);
+      }
       return null;
     }
 
@@ -213,8 +216,8 @@ final class DeterministicTabularImportParser {
   }
 
   static Money? _parseDecimalMoney(String cleaned) {
-    final isNegative = cleaned.startsWith('-');
-    final signless = isNegative ? cleaned.substring(1) : cleaned;
+    if (cleaned.startsWith('-')) return null;
+    final signless = cleaned;
 
     final lastDot = signless.lastIndexOf('.');
     final lastComma = signless.lastIndexOf(',');
@@ -266,7 +269,7 @@ final class DeterministicTabularImportParser {
     final totalMinorUnits = intUnits * 100 + centsPart;
     if (totalMinorUnits <= 0 || totalMinorUnits > Money.maxAllowedMinorUnits) return null;
 
-    return Money.fromCents(isNegative ? -totalMinorUnits : totalMinorUnits);
+    return Money.fromCents(totalMinorUnits);
   }
 
   Recurrence _parseRecurrence(List<String> row, Map<String, int> colMap, DateTime startDate) {
@@ -299,8 +302,11 @@ final class DeterministicTabularImportParser {
         kindRaw == 'bimestrale' ||
         kindRaw == 'trimestrale' ||
         kindRaw == 'semestrale') {
+      final clampedInterval = intervalMonths != null
+          ? (intervalMonths >= 2 ? intervalMonths : 2)
+          : null;
       final interval =
-          intervalMonths ?? (kindRaw == 'trimestrale' ? 3 : (kindRaw == 'semestrale' ? 6 : 2));
+          clampedInterval ?? (kindRaw == 'trimestrale' ? 3 : (kindRaw == 'semestrale' ? 6 : 2));
       return EveryNMonths(
         intervalMonths: interval,
         dayOfMonth: (dayOfMonth != null && dayOfMonth >= 1 && dayOfMonth <= 31)
@@ -339,7 +345,7 @@ final class DeterministicTabularImportParser {
         }
       }
       return DateTime.parse(raw.contains('T') ? raw : '${raw}T00:00:00.000Z');
-    } on Exception catch (_) {
+    } on Object catch (_) {
       return null;
     }
   }

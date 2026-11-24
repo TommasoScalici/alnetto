@@ -906,6 +906,54 @@
   "@dataImportDownloadTemplateNotice": {
     "description": "Informative banner with link to download the standard template"
   },
+  "dataImportErrorAiFailed": "AI conversion failed. Check your connection and try again.",
+  "@dataImportErrorAiFailed": {
+    "description": "Localized error shown when Gemini AI tabular conversion fails"
+  },
+  "dataImportErrorAiInvalidResponse": "Invalid AI response. Please try again or use the AlNetto template.",
+  "@dataImportErrorAiInvalidResponse": {
+    "description": "Localized error shown when Gemini AI returns an empty or malformed response"
+  },
+  "dataImportErrorAiNoExpenses": "No recurring expenses could be identified in the selected file.",
+  "@dataImportErrorAiNoExpenses": {
+    "description": "Localized error shown when Gemini AI detects no recurring expenses in a spreadsheet"
+  },
+  "dataImportErrorAiUnavailable": "AI import is currently unavailable.",
+  "@dataImportErrorAiUnavailable": {
+    "description": "Localized error shown when Firebase AI is not initialized"
+  },
+  "dataImportErrorCommitFailed": "An error occurred while saving the imported expenses.",
+  "@dataImportErrorCommitFailed": {
+    "description": "Localized error shown when persisting imported expense candidates fails"
+  },
+  "dataImportErrorEmptyWorkbook": "The selected Excel workbook is empty.",
+  "@dataImportErrorEmptyWorkbook": {
+    "description": "Localized error shown when an uploaded Excel workbook contains no sheets"
+  },
+  "dataImportErrorFileTooLarge": "The file exceeds the maximum allowed size (10 MB).",
+  "@dataImportErrorFileTooLarge": {
+    "description": "Localized error shown when the selected import file exceeds the 10 MB limit"
+  },
+  "dataImportErrorGeneric": "Unable to import the selected file.",
+  "@dataImportErrorGeneric": {
+    "description": "Generic localized error shown when importing a file fails unexpectedly"
+  },
+  "dataImportErrorInvalidExcel": "Unable to read the Excel file. Please verify it is not corrupted.",
+  "@dataImportErrorInvalidExcel": {
+    "description": "Localized error shown when parsing a corrupted or invalid Excel file fails"
+  },
+  "dataImportErrorInvalidJson": "The JSON file is invalid or corrupted.",
+  "@dataImportErrorInvalidJson": {
+    "description": "Localized error shown when a JSON import or backup file is malformed or invalid"
+  },
+  "dataImportErrorNoJsonExpenses": "No valid expenses were found in the JSON file.",
+  "@dataImportErrorNoJsonExpenses": {
+    "description": "Localized error shown when a legacy JSON import contains no valid expenses"
+  },
+  "dataImportErrorNoRows": "No data rows were found in the spreadsheet.",
+  "@dataImportErrorNoRows": {
+    "description": "Localized error shown when an uploaded CSV or Excel sheet has no data rows"
+  },
   "dataImportPasteTextAction": "Paste raw text",
   "@dataImportPasteTextAction": {
     "description": "Button to paste raw CSV or JSON text directly from clipboard"
