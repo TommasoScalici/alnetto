@@ -169,74 +169,76 @@ class _DataImportBottomSheetState extends ConsumerState<DataImportBottomSheet> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.sm,
-        AppSpacing.lg,
-        AppSpacing.xxl,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            l10n.dataImportTitle,
-            style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            l10n.dataImportSubtitle,
-            style: theme.textTheme.bodyMedium?.copyWith(color: colorScheme.onSurfaceVariant),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-
-          // AI Smart Import (PRO) banner
-          DataImportProBanner(
-            onTap: () => unawaited(
-              ProPaywallBottomSheet.show(context, source: ProPaywallSource.aiImportGate),
+    return SingleChildScrollView(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          AppSpacing.sm,
+          AppSpacing.lg,
+          AppSpacing.xxl,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              l10n.dataImportTitle,
+              style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
             ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-
-          // Main Action 1: Pick File
-          FilledButton.icon(
-            onPressed: _isLoading ? null : _handlePickFile,
-            icon: const Icon(Icons.file_upload_rounded),
-            label: Text(l10n.dataImportPickFileAction),
-            style: FilledButton.styleFrom(
-              minimumSize: const Size(double.infinity, AppSpacing.buttonHeightMd),
-              shape: const RoundedRectangleBorder(borderRadius: AppRadii.brMd),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              l10n.dataImportSubtitle,
+              style: theme.textTheme.bodyMedium?.copyWith(color: colorScheme.onSurfaceVariant),
             ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.lg),
 
-          // Main Action 2: Paste Text
-          OutlinedButton.icon(
-            onPressed: _isLoading ? null : _handlePasteText,
-            icon: const Icon(Icons.paste_rounded),
-            label: Text(l10n.dataImportPasteTextAction),
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size(double.infinity, AppSpacing.buttonHeightMd),
-              shape: const RoundedRectangleBorder(borderRadius: AppRadii.brMd),
+            // AI Smart Import (PRO) banner
+            DataImportProBanner(
+              onTap: () => unawaited(
+                ProPaywallBottomSheet.show(context, source: ProPaywallSource.aiImportGate),
+              ),
             ),
-          ),
-          const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.lg),
 
-          // Notice: Download template
-          TextButton(
-            onPressed: () {
-              Navigator.of(context).pop();
-              unawaited(DataExportBottomSheet.show(context));
-            },
-            child: Text(
-              l10n.dataImportDownloadTemplateNotice,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall?.copyWith(color: colorScheme.primary),
+            // Main Action 1: Pick File
+            FilledButton.icon(
+              onPressed: _isLoading ? null : _handlePickFile,
+              icon: const Icon(Icons.file_upload_rounded),
+              label: Text(l10n.dataImportPickFileAction),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(double.infinity, AppSpacing.buttonHeightMd),
+                shape: const RoundedRectangleBorder(borderRadius: AppRadii.brMd),
+              ),
             ),
-          ),
-        ],
+            const SizedBox(height: AppSpacing.sm),
+
+            // Main Action 2: Paste Text
+            OutlinedButton.icon(
+              onPressed: _isLoading ? null : _handlePasteText,
+              icon: const Icon(Icons.paste_rounded),
+              label: Text(l10n.dataImportPasteTextAction),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(double.infinity, AppSpacing.buttonHeightMd),
+                shape: const RoundedRectangleBorder(borderRadius: AppRadii.brMd),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+
+            // Notice: Download template
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+                unawaited(DataExportBottomSheet.show(context));
+              },
+              child: Text(
+                l10n.dataImportDownloadTemplateNotice,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall?.copyWith(color: colorScheme.primary),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

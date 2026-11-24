@@ -13,6 +13,7 @@ void main() {
     required Future<void> Function({required Money amount, required DateTime date}) onBillUpdated,
   }) {
     return MaterialApp(
+      locale: const Locale('it'),
       theme: AppTheme.light,
       localizationsDelegates: const [
         AppLocalizations.delegate,

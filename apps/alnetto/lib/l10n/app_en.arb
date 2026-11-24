@@ -1330,6 +1330,22 @@
   "@expenseFormDirectInstallmentsDialogTitle": {
     "description": "Dialog title for typing the exact number of installments"
   },
+  "expenseFormDiscardCancel": "Keep editing",
+  "@expenseFormDiscardCancel": {
+    "description": "Cancel button label in the unsaved changes confirmation dialog on the expense form screen"
+  },
+  "expenseFormDiscardConfirm": "Discard",
+  "@expenseFormDiscardConfirm": {
+    "description": "Confirm button label to discard unsaved changes on the expense form screen"
+  },
+  "expenseFormDiscardMessage": "You have unsaved changes. Do you want to leave without saving?",
+  "@expenseFormDiscardMessage": {
+    "description": "Body message of the unsaved changes confirmation dialog on the expense form screen"
+  },
+  "expenseFormDiscardTitle": "Unsaved changes",
+  "@expenseFormDiscardTitle": {
+    "description": "Title of the unsaved changes confirmation dialog on the expense form screen"
+  },
   "expenseFormDurationContinuous": "Continuous expense",
   "@expenseFormDurationContinuous": {
     "description": "Label for indefinite expense without end date"

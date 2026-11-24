@@ -12,12 +12,18 @@ void main() {
         MaterialApp(
           theme: AppTheme.light,
           home: Scaffold(
-            body: AnExpenseTile(
-              expense: expense,
-              subtitleText: 'Casa • Addebito il 1°',
-              periodSuffix: '/ mese',
-              categoryIconKey: 'home',
-              categoryColorKey: 'emerald',
+            body: Builder(
+              builder: (context) => Localizations.override(
+                context: context,
+                locale: const Locale('it'),
+                child: AnExpenseTile(
+                  expense: expense,
+                  subtitleText: 'Casa • Addebito il 1°',
+                  periodSuffix: '/ mese',
+                  categoryIconKey: 'home',
+                  categoryColorKey: 'emerald',
+                ),
+              ),
             ),
           ),
         ),
@@ -214,10 +220,16 @@ void main() {
         MaterialApp(
           theme: AppTheme.light,
           home: Scaffold(
-            body: AnExpenseTile(
-              expense: kFixtureExpenseRent,
-              subtitleText: 'Casa',
-              periodSuffix: 'al mese',
+            body: Builder(
+              builder: (context) => Localizations.override(
+                context: context,
+                locale: const Locale('it'),
+                child: AnExpenseTile(
+                  expense: kFixtureExpenseRent,
+                  subtitleText: 'Casa',
+                  periodSuffix: 'al mese',
+                ),
+              ),
             ),
           ),
         ),
@@ -307,6 +319,42 @@ void main() {
       );
 
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('formats amount and TalkBack semantics using active English locale', (
+      tester,
+    ) async {
+      final expense = kFixtureExpenseRent;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('en', 'US'),
+          theme: AppTheme.light,
+          home: Scaffold(
+            body: AnExpenseTile(
+              expense: expense,
+              subtitleText: 'Home • Due on 1st',
+              periodSuffix: '/ month',
+              categoryIconKey: 'home',
+              categoryColorKey: 'emerald',
+            ),
+          ),
+        ),
+      );
+
+      final richText = tester.widget<RichText>(
+        find.descendant(of: find.byType(AnAmountText), matching: find.byType(RichText)),
+      );
+      expect(richText.text.toPlainText(), contains('850.00'));
+      expect(richText.text.toPlainText(), contains('/ month'));
+
+      final semanticsFinder = find.byWidgetPredicate(
+        (widget) =>
+            widget is Semantics &&
+            widget.properties.label != null &&
+            widget.properties.label!.contains('Rent, Home • Due on 1st, 850.00 euro / month'),
+      );
+      expect(semanticsFinder, findsOneWidget);
     });
   });
 }

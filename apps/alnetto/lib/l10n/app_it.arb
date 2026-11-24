@@ -1330,6 +1330,22 @@
   "@expenseFormDirectInstallmentsDialogTitle": {
     "description": "Titolo del dialogo per impostare manualmente il numero esatto di rate"
   },
+  "expenseFormDiscardCancel": "Continua a modificare",
+  "@expenseFormDiscardCancel": {
+    "description": "Cancel button label in the unsaved changes confirmation dialog on the expense form screen"
+  },
+  "expenseFormDiscardConfirm": "Esci senza salvare",
+  "@expenseFormDiscardConfirm": {
+    "description": "Confirm button label to discard unsaved changes on the expense form screen"
+  },
+  "expenseFormDiscardMessage": "Hai apportato modifiche non salvate. Vuoi uscire senza salvare?",
+  "@expenseFormDiscardMessage": {
+    "description": "Body message of the unsaved changes confirmation dialog on the expense form screen"
+  },
+  "expenseFormDiscardTitle": "Modifiche non salvate",
+  "@expenseFormDiscardTitle": {
+    "description": "Title of the unsaved changes confirmation dialog on the expense form screen"
+  },
   "expenseFormDurationContinuous": "Spesa continuativa",
   "@expenseFormDurationContinuous": {
     "description": "Etichetta della modalità spesa continuativa senza scadenza"

@@ -99,30 +99,36 @@ class AnAmountText extends StatelessWidget {
     final baseStyle = (style ?? defaultStyle)?.copyWith(
       color: color ?? style?.color ?? context.colors.onSurface,
     );
+    final effectiveLocale = locale ?? Localizations.maybeLocaleOf(context)?.toLanguageTag();
 
     final effectiveSemantics =
         semanticsLabel ??
-        CurrencyFormatter.formatSemantics(amount, locale: locale, unitSuffix: suffixLabel);
+        CurrencyFormatter.formatSemantics(amount, locale: effectiveLocale, unitSuffix: suffixLabel);
 
     final content = emphasizeIntegerPart
-        ? _EmphasizedAmountText(parent: this, baseStyle: baseStyle)
-        : _StandardAmountText(parent: this, baseStyle: baseStyle);
+        ? _EmphasizedAmountText(
+            parent: this,
+            baseStyle: baseStyle,
+            effectiveLocale: effectiveLocale,
+          )
+        : _StandardAmountText(parent: this, baseStyle: baseStyle, effectiveLocale: effectiveLocale);
 
     return Semantics(label: effectiveSemantics, excludeSemantics: true, child: content);
   }
 }
 
 class _StandardAmountText extends StatelessWidget {
-  const new({required this.parent, required this.baseStyle});
+  const new({required this.parent, required this.baseStyle, required this.effectiveLocale});
 
   final AnAmountText parent;
   final TextStyle? baseStyle;
+  final String? effectiveLocale;
 
   @override
   Widget build(BuildContext context) {
     final formatted = CurrencyFormatter.format(
       parent.amount,
-      locale: parent.locale,
+      locale: effectiveLocale,
       includeSymbol: parent.includeSymbol,
       compact: parent.compact,
     );
@@ -156,16 +162,17 @@ class _StandardAmountText extends StatelessWidget {
 }
 
 class _EmphasizedAmountText extends StatelessWidget {
-  const new({required this.parent, required this.baseStyle});
+  const new({required this.parent, required this.baseStyle, required this.effectiveLocale});
 
   final AnAmountText parent;
   final TextStyle? baseStyle;
+  final String? effectiveLocale;
 
   @override
   Widget build(BuildContext context) {
     final parts = CurrencyFormatter.splitParts(
       parent.amount,
-      locale: parent.locale,
+      locale: effectiveLocale,
       includeSymbol: parent.includeSymbol,
     );
 

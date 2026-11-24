@@ -23,61 +23,63 @@ class ContractChangeIntentSheet extends StatelessWidget {
     final l10n = context.l10n;
     final c = context.colors;
 
-    return Padding(
-      padding: AppSpacing.insetsDialog,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: AppSpacing.badgeLg,
-                height: AppSpacing.badgeLg,
-                decoration: BoxDecoration(color: c.primaryContainer, shape: BoxShape.circle),
-                child: Icon(
-                  Icons.history_edu_rounded,
-                  color: c.onPrimaryContainer,
-                  size: AppSpacing.iconMd,
+    return SingleChildScrollView(
+      child: Padding(
+        padding: AppSpacing.insetsDialog,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: AppSpacing.badgeLg,
+                  height: AppSpacing.badgeLg,
+                  decoration: BoxDecoration(color: c.primaryContainer, shape: BoxShape.circle),
+                  child: Icon(
+                    Icons.history_edu_rounded,
+                    color: c.onPrimaryContainer,
+                    size: AppSpacing.iconMd,
+                  ),
                 ),
-              ),
-              AppSpacing.gapHMd,
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.contractChangeSheetTitle,
-                      style: context.text.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-                    ),
-                    AppSpacing.gapVXs,
-                    Text(
-                      l10n.contractChangeSheetSubtitle,
-                      style: context.text.bodySmall?.copyWith(color: c.onSurfaceVariant),
-                    ),
-                  ],
+                AppSpacing.gapHMd,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.contractChangeSheetTitle,
+                        style: context.text.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                      ),
+                      AppSpacing.gapVXs,
+                      Text(
+                        l10n.contractChangeSheetSubtitle,
+                        style: context.text.bodySmall?.copyWith(color: c.onSurfaceVariant),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
-          ),
-          AppSpacing.gapVLg,
-          _OptionCard(
-            icon: Icons.trending_up_rounded,
-            title: l10n.contractChangeNewRateTitle,
-            subtitle: l10n.contractChangeNewRateSubtitle,
-            isRecommended: true,
-            onTap: () => Navigator.of(context).pop(ContractChangeIntent.newRateFromToday),
-          ),
-          AppSpacing.gapVMd,
-          _OptionCard(
-            icon: Icons.edit_note_rounded,
-            title: l10n.contractChangeFixTypoTitle,
-            subtitle: l10n.contractChangeFixTypoSubtitle,
-            isRecommended: false,
-            onTap: () => Navigator.of(context).pop(ContractChangeIntent.fixTypo),
-          ),
-          AppSpacing.gapVLg,
-        ],
+              ],
+            ),
+            AppSpacing.gapVLg,
+            _OptionCard(
+              icon: Icons.trending_up_rounded,
+              title: l10n.contractChangeNewRateTitle,
+              subtitle: l10n.contractChangeNewRateSubtitle,
+              isRecommended: true,
+              onTap: () => Navigator.of(context).pop(ContractChangeIntent.newRateFromToday),
+            ),
+            AppSpacing.gapVMd,
+            _OptionCard(
+              icon: Icons.edit_note_rounded,
+              title: l10n.contractChangeFixTypoTitle,
+              subtitle: l10n.contractChangeFixTypoSubtitle,
+              isRecommended: false,
+              onTap: () => Navigator.of(context).pop(ContractChangeIntent.fixTypo),
+            ),
+            AppSpacing.gapVLg,
+          ],
+        ),
       ),
     );
   }

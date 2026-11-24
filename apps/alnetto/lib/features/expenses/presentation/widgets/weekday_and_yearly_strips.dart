@@ -38,10 +38,11 @@ class WeekdayStrip extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.xs),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        Wrap(
+          spacing: AppSpacing.xs,
+          runSpacing: AppSpacing.xs,
           children: [
-            for (int i = 0; i < 7; i++) ...[
+            for (int i = 0; i < 7; i++)
               _WeekdayButton(
                 label: _capitalizeFirst(
                   DateFormat.E(locale).format(mondayAnchor.add(Duration(days: i))),
@@ -49,7 +50,6 @@ class WeekdayStrip extends StatelessWidget {
                 isSelected: (i + 1) == selectedWeekday,
                 onTap: () => onWeekdaySelected(i + 1),
               ),
-            ],
           ],
         ),
       ],

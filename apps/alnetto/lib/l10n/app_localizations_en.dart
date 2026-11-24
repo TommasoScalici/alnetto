@@ -992,6 +992,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expenseFormDirectInstallmentsDialogTitle => 'Set installment count';
 
   @override
+  String get expenseFormDiscardCancel => 'Keep editing';
+
+  @override
+  String get expenseFormDiscardConfirm => 'Discard';
+
+  @override
+  String get expenseFormDiscardMessage =>
+      'You have unsaved changes. Do you want to leave without saving?';
+
+  @override
+  String get expenseFormDiscardTitle => 'Unsaved changes';
+
+  @override
   String get expenseFormDurationContinuous => 'Continuous expense';
 
   @override

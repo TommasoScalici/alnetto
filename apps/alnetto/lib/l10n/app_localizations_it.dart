@@ -998,6 +998,19 @@ class AppLocalizationsIt extends AppLocalizations {
   String get expenseFormDirectInstallmentsDialogTitle => 'Imposta numero di rate';
 
   @override
+  String get expenseFormDiscardCancel => 'Continua a modificare';
+
+  @override
+  String get expenseFormDiscardConfirm => 'Esci senza salvare';
+
+  @override
+  String get expenseFormDiscardMessage =>
+      'Hai apportato modifiche non salvate. Vuoi uscire senza salvare?';
+
+  @override
+  String get expenseFormDiscardTitle => 'Modifiche non salvate';
+
+  @override
   String get expenseFormDurationContinuous => 'Spesa continuativa';
 
   @override

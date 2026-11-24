@@ -111,17 +111,19 @@ class AnExpenseTile extends StatelessWidget {
     final pausedSuffix = effectiveIsPaused && pausedSemanticsLabel != null
         ? ', $pausedSemanticsLabel'
         : '';
+    final effectiveLocale = Localizations.maybeLocaleOf(context)?.toLanguageTag();
 
     final effectiveSemantics =
         semanticsLabel ??
         '${expense.title}, $subtitleText$tagsSuffix$variableSuffix, '
-            '${CurrencyFormatter.formatSemantics(expense.amount, unitSuffix: periodSuffix)}'
+            '${CurrencyFormatter.formatSemantics(expense.amount, locale: effectiveLocale, unitSuffix: periodSuffix)}'
             '$pausedSuffix'
             '${installmentStatusText != null ? ', $installmentStatusText' : ''}';
 
     final amountWidget = AnAmountText(
       amount: expense.amount,
       suffixLabel: periodSuffix,
+      locale: effectiveLocale,
       style: context.text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
     );
 

@@ -1725,6 +1725,30 @@ abstract class AppLocalizations {
   /// **'Imposta numero di rate'**
   String get expenseFormDirectInstallmentsDialogTitle;
 
+  /// Cancel button label in the unsaved changes confirmation dialog on the expense form screen
+  ///
+  /// In it, this message translates to:
+  /// **'Continua a modificare'**
+  String get expenseFormDiscardCancel;
+
+  /// Confirm button label to discard unsaved changes on the expense form screen
+  ///
+  /// In it, this message translates to:
+  /// **'Esci senza salvare'**
+  String get expenseFormDiscardConfirm;
+
+  /// Body message of the unsaved changes confirmation dialog on the expense form screen
+  ///
+  /// In it, this message translates to:
+  /// **'Hai apportato modifiche non salvate. Vuoi uscire senza salvare?'**
+  String get expenseFormDiscardMessage;
+
+  /// Title of the unsaved changes confirmation dialog on the expense form screen
+  ///
+  /// In it, this message translates to:
+  /// **'Modifiche non salvate'**
+  String get expenseFormDiscardTitle;
+
   /// Etichetta della modalità spesa continuativa senza scadenza
   ///
   /// In it, this message translates to:

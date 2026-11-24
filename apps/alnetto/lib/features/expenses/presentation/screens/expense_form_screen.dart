@@ -10,6 +10,7 @@ import 'package:alnetto/features/expenses/presentation/widgets/expense_reminder_
 import 'package:alnetto/features/expenses/presentation/widgets/expense_title_category_card.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/expense_variable_amount_card.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/hero_amount_field.dart';
+import 'package:alnetto/features/expenses/presentation/widgets/unsaved_changes_dialog.dart';
 import 'package:alnetto/features/settings/presentation/widgets/category_editor_dialog.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
@@ -112,133 +113,136 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
       currentProfileProvider.select((async) => async.value?.notificationsEnabled ?? false),
     );
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          widget.expenseId == null ? l10n.expenseFormNewTitle : l10n.expenseFormEditTitle,
-        ),
-        actions: [
-          IconButton(
-            key: const Key('expense_form_save_app_bar_button'),
-            icon: const Icon(Icons.check),
-            tooltip: l10n.expenseFormSaveAction,
-            onPressed: asyncState.asData?.value.isSubmitting ?? false
-                ? null
-                : () => _submit(notifier, asyncState.asData?.value),
+    return UnsavedChangesGuard(
+      hasUnsavedChanges: asyncState.asData?.value.hasUnsavedChanges ?? false,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(
+            widget.expenseId == null ? l10n.expenseFormNewTitle : l10n.expenseFormEditTitle,
           ),
-        ],
-      ),
-      body: asyncState.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, _) => Center(child: Text(err.toString())),
-        data: (formState) {
-          _syncControllers(formState);
-          final errorText = formState.saveFailure != null
-              ? context.localizeFailure(formState.saveFailure!)
-              : (formState.errorMessage != null && formState.errorMessage!.isNotEmpty
-                    ? l10n.expenseFormSaveError
-                    : null);
-          return Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (errorText != null)
-                  ExpenseFormErrorBanner(
-                    key: const Key('expense_form_error_banner'),
-                    message: errorText,
-                    onDismiss: notifier.clearError,
-                  ),
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.lg,
-                      vertical: AppSpacing.md,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        HeroAmountField(
-                          controller: _amountController,
-                          currency: formState.currency,
-                          label: formState.isVariableAmount
-                              ? l10n.expenseFormAmountEstimateLabel
-                              : null,
-                          onChanged: (val) => _onAmountChanged(val, notifier),
-                          onPresetSelected: (val) {
-                            _amountController.text = val;
-                            _onAmountChanged(val, notifier);
-                          },
-                          errorText:
-                              ((_showValidationErrors || formState.amountText.isNotEmpty) &&
-                                  !formState.isAmountValid)
-                              ? (formState.isAmountTooHigh
-                                    ? l10n.expenseFormAmountTooHigh
-                                    : l10n.expenseFormAmountInvalid)
-                              : null,
-                        ),
-                        const SizedBox(height: AppSpacing.xl),
-                        ExpenseTitleCategoryCard(
-                          controller: _titleController,
-                          formState: formState,
-                          onTitleChanged: (val) => notifier.setTitle(
-                            val,
-                            languageCode: Localizations.localeOf(context).languageCode,
-                          ),
-                          onSuggestionSelected: notifier.applySuggestion,
-                          onPrimaryCategoryChanged: notifier.setPrimaryCategory,
-                          onSecondaryCategoryToggled: notifier.toggleSecondaryCategory,
-                          onAddSecondaryTagPressed: () => _openNewCategoryDialog(
-                            context,
-                            notifier,
-                            formState.availableCategories,
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.lg),
-                        ExpenseVariableAmountCard(
-                          isVariableAmount: formState.isVariableAmount,
-                          onVariableAmountToggled: (val) =>
-                              notifier.setVariableAmount(isVariable: val),
-                        ),
-                        const SizedBox(height: AppSpacing.lg),
-                        ExpenseFormScheduleSection(
-                          formState: formState,
-                          onRecurrenceChanged: notifier.setRecurrence,
-                          onDebitDayChanged: notifier.setDebitDay,
-                          onWeeklyDayChanged: notifier.setWeeklyDay,
-                          onYearlyMonthAndDayChanged: (month, day) =>
-                              notifier.setYearlyMonthAndDay(month: month, dayOfMonth: day),
-                          onContinuousToggled: (isContinuous) => isContinuous
-                              ? notifier.setDurationContinuous()
-                              : notifier.setDurationTerminated(),
-                          onStartDateChanged: notifier.setStartDate,
-                          onInstallmentsChanged: notifier.setInstallmentsCount,
-                        ),
-                        const SizedBox(height: AppSpacing.lg),
-                        ExpenseNotesCard(
-                          controller: _notesController,
-                          onChanged: notifier.setNotes,
-                        ),
-                        const SizedBox(height: AppSpacing.lg),
-                        ExpenseReminderCard(
-                          reminderEnabled: formState.reminderEnabled,
-                          isGloballyEnabled: isGloballyEnabled,
-                          onReminderToggled: (enabled) =>
-                              notifier.setReminderEnabled(enabled: enabled),
-                        ),
-                        const SizedBox(height: AppSpacing.xl),
-                        ExpenseFormSubmitButton(
-                          isSubmitting: formState.isSubmitting,
-                          onPressed: () => _submit(notifier, formState),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
+          actions: [
+            IconButton(
+              key: const Key('expense_form_save_app_bar_button'),
+              icon: const Icon(Icons.check),
+              tooltip: l10n.expenseFormSaveAction,
+              onPressed: asyncState.asData?.value.isSubmitting ?? false
+                  ? null
+                  : () => _submit(notifier, asyncState.asData?.value),
             ),
-          );
-        },
+          ],
+        ),
+        body: asyncState.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (err, _) => Center(child: Text(err.toString())),
+          data: (formState) {
+            _syncControllers(formState);
+            final errorText = formState.saveFailure != null
+                ? context.localizeFailure(formState.saveFailure!)
+                : (formState.errorMessage != null && formState.errorMessage!.isNotEmpty
+                      ? l10n.expenseFormSaveError
+                      : null);
+            return Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (errorText != null)
+                    ExpenseFormErrorBanner(
+                      key: const Key('expense_form_error_banner'),
+                      message: errorText,
+                      onDismiss: notifier.clearError,
+                    ),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.lg,
+                        vertical: AppSpacing.md,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          HeroAmountField(
+                            controller: _amountController,
+                            currency: formState.currency,
+                            label: formState.isVariableAmount
+                                ? l10n.expenseFormAmountEstimateLabel
+                                : null,
+                            onChanged: (val) => _onAmountChanged(val, notifier),
+                            onPresetSelected: (val) {
+                              _amountController.text = val;
+                              _onAmountChanged(val, notifier);
+                            },
+                            errorText:
+                                ((_showValidationErrors || formState.amountText.isNotEmpty) &&
+                                    !formState.isAmountValid)
+                                ? (formState.isAmountTooHigh
+                                      ? l10n.expenseFormAmountTooHigh
+                                      : l10n.expenseFormAmountInvalid)
+                                : null,
+                          ),
+                          const SizedBox(height: AppSpacing.xl),
+                          ExpenseTitleCategoryCard(
+                            controller: _titleController,
+                            formState: formState,
+                            onTitleChanged: (val) => notifier.setTitle(
+                              val,
+                              languageCode: Localizations.localeOf(context).languageCode,
+                            ),
+                            onSuggestionSelected: notifier.applySuggestion,
+                            onPrimaryCategoryChanged: notifier.setPrimaryCategory,
+                            onSecondaryCategoryToggled: notifier.toggleSecondaryCategory,
+                            onAddSecondaryTagPressed: () => _openNewCategoryDialog(
+                              context,
+                              notifier,
+                              formState.availableCategories,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.lg),
+                          ExpenseVariableAmountCard(
+                            isVariableAmount: formState.isVariableAmount,
+                            onVariableAmountToggled: (val) =>
+                                notifier.setVariableAmount(isVariable: val),
+                          ),
+                          const SizedBox(height: AppSpacing.lg),
+                          ExpenseFormScheduleSection(
+                            formState: formState,
+                            onRecurrenceChanged: notifier.setRecurrence,
+                            onDebitDayChanged: notifier.setDebitDay,
+                            onWeeklyDayChanged: notifier.setWeeklyDay,
+                            onYearlyMonthAndDayChanged: (month, day) =>
+                                notifier.setYearlyMonthAndDay(month: month, dayOfMonth: day),
+                            onContinuousToggled: (isContinuous) => isContinuous
+                                ? notifier.setDurationContinuous()
+                                : notifier.setDurationTerminated(),
+                            onStartDateChanged: notifier.setStartDate,
+                            onInstallmentsChanged: notifier.setInstallmentsCount,
+                          ),
+                          const SizedBox(height: AppSpacing.lg),
+                          ExpenseNotesCard(
+                            controller: _notesController,
+                            onChanged: notifier.setNotes,
+                          ),
+                          const SizedBox(height: AppSpacing.lg),
+                          ExpenseReminderCard(
+                            reminderEnabled: formState.reminderEnabled,
+                            isGloballyEnabled: isGloballyEnabled,
+                            onReminderToggled: (enabled) =>
+                                notifier.setReminderEnabled(enabled: enabled),
+                          ),
+                          const SizedBox(height: AppSpacing.xl),
+                          ExpenseFormSubmitButton(
+                            isSubmitting: formState.isSubmitting,
+                            onPressed: () => _submit(notifier, formState),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
       ),
     );
   }

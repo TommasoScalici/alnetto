@@ -156,6 +156,35 @@ final class ExpenseFormState {
   /// Whether the form currently holds a submission error to display.
   bool get hasError => saveFailure != null || (errorMessage != null && errorMessage!.isNotEmpty);
 
+  /// Whether the user has modified any field relative to the initial state.
+  bool get hasUnsavedChanges {
+    final original = originalExpense;
+    if (original == null) {
+      return title.trim().isNotEmpty ||
+          amountText.trim().isNotEmpty ||
+          (notes?.trim().isNotEmpty ?? false) ||
+          secondaryCategoryIds.isNotEmpty ||
+          endDate != null ||
+          isVariableAmount ||
+          !reminderEnabled ||
+          hasUserManuallySelectedPrimaryCategory;
+    }
+
+    final amountChanged = parsedAmount != original.amount;
+    final notesChanged = (notes?.trim() ?? '') != (original.notes?.trim() ?? '');
+
+    return title.trim() != original.title.trim() ||
+        amountChanged ||
+        recurrence != original.recurrence ||
+        primaryCategoryId != original.primaryCategory ||
+        !setEquals(secondaryCategoryIds, original.secondaryCategories.toSet()) ||
+        startDate != original.startDate ||
+        endDate != original.endDate ||
+        notesChanged ||
+        reminderEnabled != original.reminderEnabled ||
+        isVariableAmount != original.isVariableAmount;
+  }
+
   /// Indicates whether the form operates in edit mode.
   bool get isEditing => expenseId != null;
 
