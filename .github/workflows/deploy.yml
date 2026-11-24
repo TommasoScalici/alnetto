@@ -80,18 +80,18 @@ jobs:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
           FIREBASE_OPTIONS_DART: ${{ secrets.FIREBASE_OPTIONS_DART }}
         run: |
-          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
-            echo "$GOOGLE_SERVICES_JSON" > apps/alnetto/android/app/google-services.json
-          else
-            cp apps/alnetto/android/app/google-services.example.json apps/alnetto/android/app/google-services.json
+          if [ -z "$GOOGLE_SERVICES_JSON" ]; then
+            echo "::error::Missing required secret GOOGLE_SERVICES_JSON for release deployment."
+            exit 1
           fi
+          echo "$GOOGLE_SERVICES_JSON" > apps/alnetto/android/app/google-services.json
 
-          if [ -n "$FIREBASE_OPTIONS_DART" ]; then
-            echo "$FIREBASE_OPTIONS_DART" > apps/alnetto/lib/firebase_options.dart
-            dart format apps/alnetto/lib/firebase_options.dart
-          else
-            cp apps/alnetto/lib/firebase_options.example.dart apps/alnetto/lib/firebase_options.dart
+          if [ -z "$FIREBASE_OPTIONS_DART" ]; then
+            echo "::error::Missing required secret FIREBASE_OPTIONS_DART for release deployment."
+            exit 1
           fi
+          echo "$FIREBASE_OPTIONS_DART" > apps/alnetto/lib/firebase_options.dart
+          dart format apps/alnetto/lib/firebase_options.dart
 
       - name: Set up Android Keystore
         env:
@@ -100,6 +100,10 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "::error::Missing required Android signing keystore secrets."
+            exit 1
+          fi
           echo "$KEYSTORE_BASE64" | base64 --decode > apps/alnetto/android/app/upload-keystore.jks
           cat <<EOF > apps/alnetto/android/key.properties
           storePassword=$KEYSTORE_PASSWORD
