@@ -271,5 +271,54 @@ void main() {
       );
       expect(endedReminders, isEmpty);
     });
+
+    test('uses DST-safe calendar arithmetic when subtracting daysBefore across DST days', () {
+      final springExpense = Expense(
+        id: const ExpenseId.fromTrusted('exp-spring-dst'),
+        title: 'Spring Bill',
+        amount: const Money.fromCents(3500),
+        recurrence: Yearly(month: 3, dayOfMonth: 30),
+        categoryIds: const [catId],
+        startDate: DateTime(2026),
+      );
+      final autumnExpense = Expense(
+        id: const ExpenseId.fromTrusted('exp-autumn-dst'),
+        title: 'Autumn Bill',
+        amount: const Money.fromCents(4500),
+        recurrence: Yearly(month: 10, dayOfMonth: 26),
+        categoryIds: const [catId],
+        startDate: DateTime(2026),
+      );
+
+      final springOneDay = ExpenseReminderCalculator.calculateReminders(
+        expenses: [springExpense],
+        now: DateTime(2026, 3, 25, 8),
+        daysBefore: 1,
+        reminderHour: 9,
+      );
+      final springTwoDays = ExpenseReminderCalculator.calculateReminders(
+        expenses: [springExpense],
+        now: DateTime(2026, 3, 25, 8),
+        daysBefore: 2,
+        reminderHour: 9,
+      );
+      final autumnOneDay = ExpenseReminderCalculator.calculateReminders(
+        expenses: [autumnExpense],
+        now: DateTime(2026, 10, 20, 8),
+        daysBefore: 1,
+        reminderHour: 9,
+      );
+      final autumnTwoDays = ExpenseReminderCalculator.calculateReminders(
+        expenses: [autumnExpense],
+        now: DateTime(2026, 10, 20, 8),
+        daysBefore: 2,
+        reminderHour: 9,
+      );
+
+      expect(springOneDay.single.scheduledAt, equals(DateTime(2026, 3, 29, 9)));
+      expect(springTwoDays.single.scheduledAt, equals(DateTime(2026, 3, 28, 9)));
+      expect(autumnOneDay.single.scheduledAt, equals(DateTime(2026, 10, 25, 9)));
+      expect(autumnTwoDays.single.scheduledAt, equals(DateTime(2026, 10, 24, 9)));
+    });
   });
 }

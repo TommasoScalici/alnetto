@@ -3009,6 +3009,30 @@ abstract class AppLocalizations {
   /// **'Registra bolletta ricevuta'**
   String get quickUpdateBillTitle;
 
+  /// Localized notification body for an upcoming recurring expense reminder
+  ///
+  /// In it, this message translates to:
+  /// **'{daysBefore, plural, =0{Oggi è previsto l\'addebito di {amount}.} =1{Domani è previsto l\'addebito di {amount}.} other{Tra {daysBefore} giorni è previsto l\'addebito di {amount}.}}'**
+  String reminderNotificationBody(int daysBefore, String amount);
+
+  /// Localized Android notification channel description for expense reminders
+  ///
+  /// In it, this message translates to:
+  /// **'Notifiche di promemoria per abbonamenti e pagamenti ricorrenti in scadenza.'**
+  String get reminderNotificationChannelDescription;
+
+  /// Localized Android notification channel name for expense reminders
+  ///
+  /// In it, this message translates to:
+  /// **'Promemoria scadenze AlNetto'**
+  String get reminderNotificationChannelName;
+
+  /// Localized notification title for an upcoming recurring expense reminder
+  ///
+  /// In it, this message translates to:
+  /// **'Scadenza imminente: {expenseTitle}'**
+  String reminderNotificationTitle(String expenseTitle);
+
   /// Messaggio informativo sul pulsante di sincronizzazione Google in arrivo
   ///
   /// In it, this message translates to:

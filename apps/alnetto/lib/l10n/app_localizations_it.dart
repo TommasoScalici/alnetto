@@ -1790,6 +1790,30 @@ class AppLocalizationsIt extends AppLocalizations {
   String get quickUpdateBillTitle => 'Registra bolletta ricevuta';
 
   @override
+  String reminderNotificationBody(int daysBefore, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      daysBefore,
+      locale: localeName,
+      other: 'Tra $daysBefore giorni è previsto l\'addebito di $amount.',
+      one: 'Domani è previsto l\'addebito di $amount.',
+      zero: 'Oggi è previsto l\'addebito di $amount.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reminderNotificationChannelDescription =>
+      'Notifiche di promemoria per abbonamenti e pagamenti ricorrenti in scadenza.';
+
+  @override
+  String get reminderNotificationChannelName => 'Promemoria scadenze AlNetto';
+
+  @override
+  String reminderNotificationTitle(String expenseTitle) {
+    return 'Scadenza imminente: $expenseTitle';
+  }
+
+  @override
   String get settingsAccountGoogleSyncTooltip =>
       'La sincronizzazione cloud sarà disponibile nei prossimi aggiornamenti.';
 

@@ -2364,6 +2364,38 @@
   "@quickUpdateBillTitle": {
     "description": "Titolo del foglio modale per registrare una bolletta effettiva"
   },
+  "reminderNotificationBody": "{daysBefore, plural, =0{Oggi è previsto l'addebito di {amount}.} =1{Domani è previsto l'addebito di {amount}.} other{Tra {daysBefore} giorni è previsto l'addebito di {amount}.}}",
+  "@reminderNotificationBody": {
+    "description": "Localized notification body for an upcoming recurring expense reminder",
+    "placeholders": {
+      "daysBefore": {
+        "type": "int",
+        "example": "2"
+      },
+      "amount": {
+        "type": "String",
+        "example": "19,99 €"
+      }
+    }
+  },
+  "reminderNotificationChannelDescription": "Notifiche di promemoria per abbonamenti e pagamenti ricorrenti in scadenza.",
+  "@reminderNotificationChannelDescription": {
+    "description": "Localized Android notification channel description for expense reminders"
+  },
+  "reminderNotificationChannelName": "Promemoria scadenze AlNetto",
+  "@reminderNotificationChannelName": {
+    "description": "Localized Android notification channel name for expense reminders"
+  },
+  "reminderNotificationTitle": "Scadenza imminente: {expenseTitle}",
+  "@reminderNotificationTitle": {
+    "description": "Localized notification title for an upcoming recurring expense reminder",
+    "placeholders": {
+      "expenseTitle": {
+        "type": "String",
+        "example": "Netflix"
+      }
+    }
+  },
   "settingsAccountGoogleSyncTooltip": "La sincronizzazione cloud sarà disponibile nei prossimi aggiornamenti.",
   "@settingsAccountGoogleSyncTooltip": {
     "description": "Messaggio informativo sul pulsante di sincronizzazione Google in arrivo"

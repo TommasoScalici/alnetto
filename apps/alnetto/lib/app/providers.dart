@@ -113,7 +113,7 @@ final class _NoOpSmartCategorizer implements SmartCategorizer {
 /// Provider exposing the platform [NotificationService] adapter for upcoming alerts.
 @Riverpod(keepAlive: true)
 NotificationService notificationService(Ref ref) {
-  return FlutterLocalNotificationService();
+  return FlutterLocalNotificationService(clock: ref.watch(clockProvider));
 }
 
 /// Provider exposing the [NetworkConnectivityService] adapter.

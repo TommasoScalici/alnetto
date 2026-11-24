@@ -2364,6 +2364,38 @@
   "@quickUpdateBillTitle": {
     "description": "Title of the modal bottom sheet for recording an actual bill"
   },
+  "reminderNotificationBody": "{daysBefore, plural, =0{Payment of {amount} is due today.} =1{Payment of {amount} is due tomorrow.} other{Payment of {amount} is due in {daysBefore} days.}}",
+  "@reminderNotificationBody": {
+    "description": "Localized notification body for an upcoming recurring expense reminder",
+    "placeholders": {
+      "daysBefore": {
+        "type": "int",
+        "example": "2"
+      },
+      "amount": {
+        "type": "String",
+        "example": "€19.99"
+      }
+    }
+  },
+  "reminderNotificationChannelDescription": "Notifications reminding you of upcoming recurring subscriptions and payments.",
+  "@reminderNotificationChannelDescription": {
+    "description": "Localized Android notification channel description for expense reminders"
+  },
+  "reminderNotificationChannelName": "AlNetto Expense Reminders",
+  "@reminderNotificationChannelName": {
+    "description": "Localized Android notification channel name for expense reminders"
+  },
+  "reminderNotificationTitle": "Upcoming due date: {expenseTitle}",
+  "@reminderNotificationTitle": {
+    "description": "Localized notification title for an upcoming recurring expense reminder",
+    "placeholders": {
+      "expenseTitle": {
+        "type": "String",
+        "example": "Netflix"
+      }
+    }
+  },
   "settingsAccountGoogleSyncTooltip": "Cloud synchronization will be available in upcoming updates.",
   "@settingsAccountGoogleSyncTooltip": {
     "description": "Informational tooltip on upcoming Google synchronization button"

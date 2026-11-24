@@ -110,10 +110,15 @@ abstract final class ExpenseReminderCalculator {
     required bool isUtc,
   }) {
     final dateOnlyDue = CalendarUtils.dateOnly(dueDate);
-    final targetDate = dateOnlyDue.subtract(Duration(days: daysBefore));
 
     return isUtc
-        ? DateTime.utc(targetDate.year, targetDate.month, targetDate.day, hour, minute)
-        : DateTime(targetDate.year, targetDate.month, targetDate.day, hour, minute);
+        ? DateTime.utc(
+            dateOnlyDue.year,
+            dateOnlyDue.month,
+            dateOnlyDue.day - daysBefore,
+            hour,
+            minute,
+          )
+        : DateTime(dateOnlyDue.year, dateOnlyDue.month, dateOnlyDue.day - daysBefore, hour, minute);
   }
 }

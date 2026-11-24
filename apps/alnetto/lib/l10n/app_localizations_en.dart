@@ -1780,6 +1780,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quickUpdateBillTitle => 'Record received bill';
 
   @override
+  String reminderNotificationBody(int daysBefore, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      daysBefore,
+      locale: localeName,
+      other: 'Payment of $amount is due in $daysBefore days.',
+      one: 'Payment of $amount is due tomorrow.',
+      zero: 'Payment of $amount is due today.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reminderNotificationChannelDescription =>
+      'Notifications reminding you of upcoming recurring subscriptions and payments.';
+
+  @override
+  String get reminderNotificationChannelName => 'AlNetto Expense Reminders';
+
+  @override
+  String reminderNotificationTitle(String expenseTitle) {
+    return 'Upcoming due date: $expenseTitle';
+  }
+
+  @override
   String get settingsAccountGoogleSyncTooltip =>
       'Cloud synchronization will be available in upcoming updates.';
 
