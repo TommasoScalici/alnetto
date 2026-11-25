@@ -1,0 +1,225 @@
+import 'package:alnetto/app/bootstrap.dart';
+import 'package:alnetto/features/auth/data/auth_service.dart';
+import 'package:alnetto/features/auth/data/auth_storage.dart';
+import 'package:alnetto/features/auth/domain/auth_state.dart';
+import 'package:alnetto/features/profile/application/local_user_data_summary.dart';
+import 'package:alnetto/features/profile/infrastructure/cloud_sync_service.dart';
+import 'package:alnetto_data/alnetto_data.dart';
+import 'package:alnetto_domain/alnetto_domain.dart';
+
+/// Encapsulates persistence and identity transitions between Guest and Google profiles.
+abstract final class ProfileAccountTransitions {
+  /// Links a verified Google account to local persistence under Option A (Sync only if PRO).
+  ///
+  /// Returns `true` when Cloud Sync is active on the resulting profile and a sync pass should run.
+  static Future<bool> linkGoogleAccount({
+    required AlNettoDataStore dataStore,
+    required AuthStorage authStorage,
+    required CloudSyncService cloudSyncService,
+    required Clock clock,
+    required Future<void> Function(AuthState) syncAuthSession,
+    required VoidCallback invalidateFinancialControllers,
+    required String id,
+    required String email,
+    String? displayName,
+    String? photoUrl,
+    LinkLocalDataResolution localDataResolution = LinkLocalDataResolution.keepAndMerge,
+    SubscriptionTier? tierOverrideForTesting,
+  }) async {
+    if (localDataResolution == LinkLocalDataResolution.clearLocalData) {
+      await LocalDataStoreHelper.wipeFinancialData(dataStore);
+      await authStorage.clearLastGoogleAccountHint();
+      invalidateFinancialControllers();
+    }
+
+    RemoteAccountInfo? remoteInfo;
+    if (tierOverrideForTesting == null) {
+      try {
+        remoteInfo = await cloudSyncService.fetchRemoteAccountInfo(userId: id);
+      } on Object {
+        remoteInfo = null;
+      }
+    }
+
+    final repo = dataStore.userProfiles;
+    final current = await repo.getProfile() ?? await ensureDefaultProfileSeeded(repo, clock: clock);
+    final effectiveTier = tierOverrideForTesting ?? remoteInfo?.tier ?? SubscriptionTier.free;
+    final shouldSync = effectiveTier.isPro;
+
+    final updated = current.copyWith(
+      id: UserProfileId(id),
+      email: email,
+      displayName: displayName,
+      clearDisplayName: displayName == null,
+      photoUrl: photoUrl,
+      clearPhotoUrl: photoUrl == null,
+      isGuest: false,
+      tier: effectiveTier,
+      cloudSyncEnabled: shouldSync,
+      clearBaseMonthlyIncome: localDataResolution == LinkLocalDataResolution.clearLocalData,
+      clearLastSyncedAt: true,
+      updatedAt: clock.now(),
+    );
+    await repo.saveProfile(updated);
+    await authStorage.saveLastGoogleAccountHint(PreviousGoogleAccountHint(id: id, email: email));
+
+    await syncAuthSession(
+      AuthenticatedAuthState(
+        user: GoogleAuthUser(id: id, email: email, displayName: displayName, photoUrl: photoUrl),
+      ),
+    );
+
+    return shouldSync;
+  }
+
+  /// Unlinks Google identity under Model 1, preserving local data/preferences unless
+  /// [clearLocalData] is requested.
+  static Future<void> unlinkGoogleAccount({
+    required AlNettoDataStore dataStore,
+    required AuthService authService,
+    required AuthStorage authStorage,
+    required Clock clock,
+    required Future<void> Function(AuthState) syncAuthSession,
+    required VoidCallback invalidateFinancialControllers,
+    bool clearLocalData = false,
+  }) async {
+    await authService.signOut();
+
+    final repo = dataStore.userProfiles;
+    final current = await repo.getProfile();
+
+    if (clearLocalData) {
+      await LocalDataStoreHelper.wipeFinancialData(dataStore);
+      await authStorage.clearLastGoogleAccountHint();
+      await repo.saveProfile(
+        UserProfile.guest(
+          id: UserProfileId.generate(clock),
+          now: clock.now(),
+          themeMode: current?.themeMode ?? ProfileThemeMode.system,
+        ),
+      );
+      invalidateFinancialControllers();
+    } else if (current != null) {
+      await revertProfileToGuestPreservingLocalData(
+        dataStore: dataStore,
+        authStorage: authStorage,
+        clock: clock,
+      );
+    }
+
+    await syncAuthSession(const AuthenticatedAuthState(user: GuestAuthUser()));
+  }
+
+  /// Downgrades a Google [UserProfile] in SQLite to offline Guest mode without losing
+  /// local expenses, base monthly income, or notification preferences.
+  static Future<void> revertProfileToGuestPreservingLocalData({
+    required AlNettoDataStore dataStore,
+    required AuthStorage authStorage,
+    required Clock clock,
+  }) async {
+    final repo = dataStore.userProfiles;
+    final current = await repo.getProfile();
+    if (current == null || current.isGuest) return;
+
+    final summary = await LocalDataStoreHelper.inspect(dataStore);
+    if (summary.hasAnyData && current.email != null && current.email!.isNotEmpty) {
+      await authStorage.saveLastGoogleAccountHint(
+        PreviousGoogleAccountHint(id: current.id.value, email: current.email!),
+      );
+    } else {
+      await authStorage.clearLastGoogleAccountHint();
+    }
+
+    await repo.saveProfile(
+      current.copyWith(
+        id: UserProfileId.generate(clock),
+        isGuest: true,
+        tier: SubscriptionTier.free,
+        cloudSyncEnabled: false,
+        clearEmail: true,
+        clearDisplayName: true,
+        clearPhotoUrl: true,
+        clearLastSyncedAt: true,
+        updatedAt: clock.now(),
+      ),
+    );
+  }
+
+  /// Wipes all local SQLite financial data for the current device without touching
+  /// remote cloud accounts or signing out to the Welcome screen.
+  static Future<void> clearLocalData({
+    required AlNettoDataStore dataStore,
+    required AuthStorage authStorage,
+    required Clock clock,
+    required Future<void> Function(AuthState) syncAuthSession,
+    required VoidCallback invalidateFinancialControllers,
+  }) async {
+    final repo = dataStore.userProfiles;
+    final current = await repo.getProfile();
+
+    await LocalDataStoreHelper.wipeFinancialData(dataStore);
+    await authStorage.clearLastGoogleAccountHint();
+
+    final freshGuest = UserProfile.guest(
+      id: UserProfileId.generate(clock),
+      now: clock.now(),
+      themeMode: current?.themeMode ?? ProfileThemeMode.system,
+    );
+    await repo.saveProfile(freshGuest);
+    await syncAuthSession(const AuthenticatedAuthState(user: GuestAuthUser()));
+    invalidateFinancialControllers();
+  }
+
+  /// Permanently deletes the linked Google/Firebase account and all remote + local data,
+  /// redirecting the session to [UnauthenticatedAuthState] (WelcomeScreen).
+  ///
+  /// Returns `false` without mutating any cloud or local data if the user cancels
+  /// required Google re-authentication.
+  static Future<bool> deleteAccountAndData({
+    required AlNettoDataStore dataStore,
+    required AuthService authService,
+    required AuthStorage authStorage,
+    required CloudSyncService cloudSyncService,
+    required Clock clock,
+    required Future<void> Function(AuthState) syncAuthSession,
+    required VoidCallback invalidateFinancialControllers,
+    bool clearLocalData = false,
+  }) async {
+    final repo = dataStore.userProfiles;
+    final previousProfile = await repo.getProfile();
+
+    if (previousProfile != null && !previousProfile.isGuest) {
+      final reauthed = await authService.ensureRecentReauthentication(clock: clock);
+      if (!reauthed) {
+        return false;
+      }
+
+      // 1. Delete Cloud Firestore user tree and waitlist entry while Auth token is active.
+      await cloudSyncService.deleteCloudData(userId: previousProfile.id.value);
+
+      // 2. Delete Firebase Auth account and revoke Google OAuth authorization.
+      await authService.deleteAccount();
+    }
+
+    if (clearLocalData) {
+      await LocalDataStoreHelper.wipeFinancialData(dataStore);
+      await authStorage.clearLastGoogleAccountHint();
+    }
+
+    final freshGuest = UserProfile.guest(
+      id: UserProfileId.generate(clock),
+      now: clock.now(),
+      themeMode: previousProfile?.themeMode ?? ProfileThemeMode.system,
+    );
+    await repo.saveProfile(freshGuest);
+    await syncAuthSession(const UnauthenticatedAuthState());
+
+    if (clearLocalData) {
+      invalidateFinancialControllers();
+    }
+    return true;
+  }
+}
+
+/// Void callback alias without importing Flutter Material into pure transition helpers.
+typedef VoidCallback = void Function();

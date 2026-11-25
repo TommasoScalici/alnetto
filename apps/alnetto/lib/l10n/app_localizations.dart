@@ -273,6 +273,90 @@ abstract class AppLocalizations {
   /// **'AlNetto'**
   String get appTitle;
 
+  /// Error snackbar when Google or Firebase rejects the selected account credential
+  ///
+  /// In it, this message translates to:
+  /// **'Impossibile accedere con questo account Google. Verifica l\'account e riprova.'**
+  String get authErrorAccountUnavailable;
+
+  /// Error snackbar when Google Sign-In fails due to client or provider configuration
+  ///
+  /// In it, this message translates to:
+  /// **'Configurazione di Google Sign-In non valida su questo dispositivo. Riprova più tardi.'**
+  String get authErrorConfiguration;
+
+  /// Error snackbar when Google Sign-In fails due to network connectivity
+  ///
+  /// In it, this message translates to:
+  /// **'Connessione assente o instabile durante l\'accesso con Google. Riprova tra poco.'**
+  String get authErrorNetwork;
+
+  /// Error snackbar when Firebase Auth requires a recent Google re-authentication before deleting an account
+  ///
+  /// In it, this message translates to:
+  /// **'Per motivi di sicurezza, verifica nuovamente il tuo account Google prima di eliminare definitivamente l\'account.'**
+  String get authErrorRequiresRecentLogin;
+
+  /// Fallback error snackbar when Google Sign-In fails unexpectedly
+  ///
+  /// In it, this message translates to:
+  /// **'Accesso con Google non riuscito. Riprova.'**
+  String get authErrorUnknown;
+
+  /// Destructive action clearing local financial data before linking Google account
+  ///
+  /// In it, this message translates to:
+  /// **'Rimuovi dati locali e procedi'**
+  String get authLinkClearAndStartFreshAction;
+
+  /// Primary action keeping local financial data when linking Google account
+  ///
+  /// In it, this message translates to:
+  /// **'Mantieni e collega i dati locali'**
+  String get authLinkKeepAndMergeAction;
+
+  /// Dialog body explaining options for local guest data when linking a Google account
+  ///
+  /// In it, this message translates to:
+  /// **'Prima di collegare l\'account {email}, scegli come gestire i dati attualmente salvati in locale su questo dispositivo.'**
+  String authLinkLocalDataDescription(String email);
+
+  /// Dialog title shown before linking Google when local user financial data exists
+  ///
+  /// In it, this message translates to:
+  /// **'Dati locali presenti sul dispositivo'**
+  String get authLinkLocalDataTitle;
+
+  /// Note indicating local income or category settings exist in addition to expenses
+  ///
+  /// In it, this message translates to:
+  /// **'Sono inoltre configurati reddito mensile o categorie personalizzate.'**
+  String get authLinkLocalSummaryAdditional;
+
+  /// Pluralized count of local expenses inside the link confirmation dialog
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =0{Nessuna spesa salvata in locale} =1{1 spesa salvata in locale} other{{count} spese salvate in locale}}'**
+  String authLinkLocalSummaryExpenses(int count);
+
+  /// Confirmation snackbar shown after linking a Google account
+  ///
+  /// In it, this message translates to:
+  /// **'Account Google collegato: {email}'**
+  String authLinkSuccessSnackbar(String email);
+
+  /// Dialog warning when linking a different Google account while previous account data remains locally
+  ///
+  /// In it, this message translates to:
+  /// **'I dati presenti su questo dispositivo appartenevano in precedenza a {previousEmail}. Scegli se mantenerli e associarli a {newEmail} oppure ripartire con un profilo locale pulito.'**
+  String authLinkSwitchAccountDescription(String previousEmail, String newEmail);
+
+  /// Dialog title shown when local data previously belonged to a different Google account
+  ///
+  /// In it, this message translates to:
+  /// **'Cambio account Google rilevato'**
+  String get authLinkSwitchAccountTitle;
+
   /// Messaggio visualizzato quando non ci sono tag secondari personalizzati
   ///
   /// In it, this message translates to:
@@ -417,6 +501,12 @@ abstract class AppLocalizations {
   /// **'Generali'**
   String get categoryEditorIconTabGeneral;
 
+  /// Messaggio di convalida quando il nome della categoria inserito esiste già
+  ///
+  /// In it, this message translates to:
+  /// **'Esiste già una categoria con questo nome.'**
+  String get categoryEditorNameDuplicate;
+
   /// Etichetta del campo di testo per il nome della categoria
   ///
   /// In it, this message translates to:
@@ -441,10 +531,10 @@ abstract class AppLocalizations {
   /// **'Salva'**
   String get categoryEditorSaveAction;
 
-  /// Nome visualizzato per la categoria di sistema Salute e Cura
+  /// Nome visualizzato per la categoria di sistema Rette
   ///
   /// In it, this message translates to:
-  /// **'Salute & Cura'**
+  /// **'Rette'**
   String get categoryNameCare;
 
   /// Nome visualizzato per la categoria di sistema Rateizzazioni e BNPL
@@ -477,10 +567,10 @@ abstract class AppLocalizations {
   /// **'Abbonamenti'**
   String get categoryNameSubscriptions;
 
-  /// Nome visualizzato per la categoria di sistema Tasse e Tributi
+  /// Nome visualizzato per la categoria di sistema Tributi
   ///
   /// In it, this message translates to:
-  /// **'Tasse & Tributi'**
+  /// **'Tributi'**
   String get categoryNameTaxes;
 
   /// Nome visualizzato per la categoria di sistema Utenze e Bollette
@@ -536,6 +626,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Forniture energetiche, acqua, telefonia, fibra e condominio'**
   String get categorySubtitleUtilities;
+
+  /// Etichetta pulsante distruttivo con conto alla rovescia prima che diventi cliccabile
+  ///
+  /// In it, this message translates to:
+  /// **'{action} ({seconds}s)'**
+  String commonActionCountdown(String action, int seconds);
 
   /// Etichetta generica del pulsante per annullare un'operazione o chiudere un dialogo
   ///
@@ -732,7 +828,7 @@ abstract class AppLocalizations {
   /// Badge che indica che l'entrata del mese corrente è stata sovrascritta rispetto allo stipendio base
   ///
   /// In it, this message translates to:
-  /// **'Override'**
+  /// **'Variata'**
   String get dashboardIncomeOverrideBadge;
 
   /// Sottotitolo del banner informativo quando non vi sono spese memorizzate
@@ -1059,6 +1155,78 @@ abstract class AppLocalizations {
   /// **'Vuoi compilare le tue spese offline? Scarica il nostro template gratuito.'**
   String get dataImportDownloadTemplateNotice;
 
+  /// Localized error shown when Gemini AI tabular conversion fails
+  ///
+  /// In it, this message translates to:
+  /// **'Conversione AI non riuscita. Verifica la connessione e riprova.'**
+  String get dataImportErrorAiFailed;
+
+  /// Localized error shown when Gemini AI returns an empty or malformed response
+  ///
+  /// In it, this message translates to:
+  /// **'Risposta AI non valida. Riprova o usa il template AlNetto.'**
+  String get dataImportErrorAiInvalidResponse;
+
+  /// Localized error shown when Gemini AI detects no recurring expenses in a spreadsheet
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna spesa ricorrente individuata nel file selezionato.'**
+  String get dataImportErrorAiNoExpenses;
+
+  /// Localized error shown when Firebase AI is not initialized
+  ///
+  /// In it, this message translates to:
+  /// **'L\'importazione AI non è disponibile al momento.'**
+  String get dataImportErrorAiUnavailable;
+
+  /// Localized error shown when persisting imported expense candidates fails
+  ///
+  /// In it, this message translates to:
+  /// **'Errore durante il salvataggio delle spese importate.'**
+  String get dataImportErrorCommitFailed;
+
+  /// Localized error shown when an uploaded Excel workbook contains no sheets
+  ///
+  /// In it, this message translates to:
+  /// **'Il file Excel selezionato è vuoto.'**
+  String get dataImportErrorEmptyWorkbook;
+
+  /// Localized error shown when the selected import file exceeds the 10 MB limit
+  ///
+  /// In it, this message translates to:
+  /// **'Il file supera la dimensione massima consentita (10 MB).'**
+  String get dataImportErrorFileTooLarge;
+
+  /// Generic localized error shown when importing a file fails unexpectedly
+  ///
+  /// In it, this message translates to:
+  /// **'Impossibile importare il file selezionato.'**
+  String get dataImportErrorGeneric;
+
+  /// Localized error shown when parsing a corrupted or invalid Excel file fails
+  ///
+  /// In it, this message translates to:
+  /// **'Impossibile leggere il file Excel. Verifica che non sia danneggiato.'**
+  String get dataImportErrorInvalidExcel;
+
+  /// Localized error shown when a JSON import or backup file is malformed or invalid
+  ///
+  /// In it, this message translates to:
+  /// **'Il file JSON non è valido o è danneggiato.'**
+  String get dataImportErrorInvalidJson;
+
+  /// Localized error shown when a legacy JSON import contains no valid expenses
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna spesa valida trovata nel file JSON.'**
+  String get dataImportErrorNoJsonExpenses;
+
+  /// Localized error shown when an uploaded CSV or Excel sheet has no data rows
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna riga di dati trovata nel foglio di calcolo.'**
+  String get dataImportErrorNoRows;
+
   /// Pulsante per incollare direttamente testo CSV o JSON negli appunti
   ///
   /// In it, this message translates to:
@@ -1214,6 +1382,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Modifica'**
   String get expenseDetailEditAction;
+
+  /// Informational banner shown when the expense contract has ended
+  ///
+  /// In it, this message translates to:
+  /// **'Contratto terminato: non concorre più alle uscite correnti o future, ma lo storico dei mesi passati resta conservato.'**
+  String get expenseDetailEndedBanner;
 
   /// Testo che indica l'assenza di una data di scadenza per la spesa
   ///
@@ -1551,6 +1725,30 @@ abstract class AppLocalizations {
   /// **'Imposta numero di rate'**
   String get expenseFormDirectInstallmentsDialogTitle;
 
+  /// Cancel button label in the unsaved changes confirmation dialog on the expense form screen
+  ///
+  /// In it, this message translates to:
+  /// **'Continua a modificare'**
+  String get expenseFormDiscardCancel;
+
+  /// Confirm button label to discard unsaved changes on the expense form screen
+  ///
+  /// In it, this message translates to:
+  /// **'Esci senza salvare'**
+  String get expenseFormDiscardConfirm;
+
+  /// Body message of the unsaved changes confirmation dialog on the expense form screen
+  ///
+  /// In it, this message translates to:
+  /// **'Hai apportato modifiche non salvate. Vuoi uscire senza salvare?'**
+  String get expenseFormDiscardMessage;
+
+  /// Title of the unsaved changes confirmation dialog on the expense form screen
+  ///
+  /// In it, this message translates to:
+  /// **'Modifiche non salvate'**
+  String get expenseFormDiscardTitle;
+
   /// Etichetta della modalità spesa continuativa senza scadenza
   ///
   /// In it, this message translates to:
@@ -1634,6 +1832,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Anni'**
   String get expenseFormInstallmentsUnitYears;
+
+  /// Etichetta per i chip di selezione dell'intervallo in mesi per spese ricorrenti
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 mese} other{{count} mesi}}'**
+  String expenseFormIntervalMonthsPlural(int count);
 
   /// Titolo dell'app bar nella schermata di creazione nuova spesa
   ///
@@ -1761,6 +1965,12 @@ abstract class AppLocalizations {
   /// **'Salva spesa'**
   String get expenseFormSaveAction;
 
+  /// Error banner message shown in the expense form when saving fails due to an unexpected error.
+  ///
+  /// In it, this message translates to:
+  /// **'Impossibile salvare la spesa. Controlla i dati inseriti e riprova.'**
+  String get expenseFormSaveError;
+
   /// Intestazione della sezione per selezionare tag e categorie secondarie
   ///
   /// In it, this message translates to:
@@ -1838,6 +2048,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Ultima: {amount}'**
   String expenseTileLastBilledBadge(String amount);
+
+  /// Etichetta per spese temporaneamente sospese usata nei tile e negli screen reader
+  ///
+  /// In it, this message translates to:
+  /// **'In pausa'**
+  String get expenseTilePausedBadge;
 
   /// Badge informativo che evidenzia una spesa o utenza a importo variabile nella lista spese
   ///
@@ -1965,11 +2181,23 @@ abstract class AppLocalizations {
   /// **'Stato'**
   String get expensesFilterStatusSectionTitle;
 
-  /// Etichetta per il totale mensile equivalente delle spese filtrate
+  /// Label for the monthly equivalent total when filtering expenses by ended status
   ///
   /// In it, this message translates to:
-  /// **'Totale mensile'**
+  /// **'Totale mensile concluso'**
+  String get expensesHeaderEndedMonthlyTotal;
+
+  /// Label for the active accrual monthly equivalent total in the expenses summary header
+  ///
+  /// In it, this message translates to:
+  /// **'Totale mensile attivo'**
   String get expensesHeaderMonthlyTotal;
+
+  /// Label for the monthly equivalent total when filtering expenses by paused status
+  ///
+  /// In it, this message translates to:
+  /// **'Totale mensile in pausa'**
+  String get expensesHeaderPausedMonthlyTotal;
 
   /// Stato avanzamento rate per spese a piano di ammortamento
   ///
@@ -2229,6 +2457,30 @@ abstract class AppLocalizations {
   /// **'Entrata di {month}'**
   String incomeOverrideSheetTitle(String month);
 
+  /// Menu item label for opening the AlNetto account and data deletion page
+  ///
+  /// In it, this message translates to:
+  /// **'Eliminazione dati e account'**
+  String get legalDataDeletion;
+
+  /// Snackbar error shown when an external legal URL cannot be opened on the device
+  ///
+  /// In it, this message translates to:
+  /// **'Impossibile aprire il link. Verifica la connessione o il browser predefinito.'**
+  String get legalOpenLinkError;
+
+  /// Menu item label for opening the AlNetto Privacy Policy page
+  ///
+  /// In it, this message translates to:
+  /// **'Informativa Privacy'**
+  String get legalPrivacyPolicy;
+
+  /// Menu item label for opening the AlNetto Terms of Service page
+  ///
+  /// In it, this message translates to:
+  /// **'Termini di Servizio'**
+  String get legalTermsOfService;
+
   /// Etichetta della destinazione Analisi nella barra di navigazione
   ///
   /// In it, this message translates to:
@@ -2271,6 +2523,144 @@ abstract class AppLocalizations {
   /// **'Pagina non trovata'**
   String get notFoundTitle;
 
+  /// Status pill label in PRO paywall header when user already has active PRO tier
+  ///
+  /// In it, this message translates to:
+  /// **'Piano PRO attivo'**
+  String get proPaywallBadgeActive;
+
+  /// Status pill label in PRO paywall header during early-access waitlist phase
+  ///
+  /// In it, this message translates to:
+  /// **'In arrivo • Accesso anticipato'**
+  String get proPaywallBadgeComingSoon;
+
+  /// Primary action button label inside PRO gate dialogs opening the AlNetto PRO paywall sheet
+  ///
+  /// In it, this message translates to:
+  /// **'Scopri AlNetto PRO'**
+  String get proPaywallExploreAction;
+
+  /// Description of the Smart AI Import feature inside the AlNetto PRO paywall sheet
+  ///
+  /// In it, this message translates to:
+  /// **'Carica qualsiasi file CSV o Excel: l\'AI riconosce e converte le spese in pochi secondi.'**
+  String get proPaywallFeatureAiImportDescription;
+
+  /// Title of the Smart AI Import feature inside the AlNetto PRO paywall sheet
+  ///
+  /// In it, this message translates to:
+  /// **'Import AI intelligente'**
+  String get proPaywallFeatureAiImportTitle;
+
+  /// Description of the AI Tag Suggestions feature inside the AlNetto PRO paywall sheet
+  ///
+  /// In it, this message translates to:
+  /// **'Suggerimenti semantici intelligenti per organizzare automaticamente le tue spese.'**
+  String get proPaywallFeatureAiTagsDescription;
+
+  /// Title of the AI Tag Suggestions feature inside the AlNetto PRO paywall sheet
+  ///
+  /// In it, this message translates to:
+  /// **'Suggerimenti tag AI'**
+  String get proPaywallFeatureAiTagsTitle;
+
+  /// Description of the Multi-device Cloud Sync feature inside the AlNetto PRO paywall sheet
+  ///
+  /// In it, this message translates to:
+  /// **'Sincronizzazione automatica e sicura delle tue spese su tutti i tuoi dispositivi.'**
+  String get proPaywallFeatureSyncDescription;
+
+  /// Title of the Multi-device Cloud Sync feature inside the AlNetto PRO paywall sheet
+  ///
+  /// In it, this message translates to:
+  /// **'Cloud Sync multi-dispositivo'**
+  String get proPaywallFeatureSyncTitle;
+
+  /// Transparency notice shown below the join CTA for signed-in Google Free users
+  ///
+  /// In it, this message translates to:
+  /// **'Ti avviseremo su {email}. Nessun costo né impegno.'**
+  String proPaywallGoogleFreeNotice(String email);
+
+  /// Transparency notice shown below the join CTA for local Guest users
+  ///
+  /// In it, this message translates to:
+  /// **'Richiede l\'accesso con Google per registrare la tua email. Nessun costo né abbonamento attivo.'**
+  String get proPaywallGuestNotice;
+
+  /// Primary call-to-action button label to join the AlNetto PRO waitlist
+  ///
+  /// In it, this message translates to:
+  /// **'Avvisami al lancio PRO'**
+  String get proPaywallJoinCta;
+
+  /// Inline error banner message when joining the PRO waitlist fails unexpectedly
+  ///
+  /// In it, this message translates to:
+  /// **'Impossibile completare l\'iscrizione in questo momento. Riprova tra poco.'**
+  String get proPaywallJoinError;
+
+  /// Loading label shown on the primary CTA while submitting waitlist registration
+  ///
+  /// In it, this message translates to:
+  /// **'Registrazione in corso...'**
+  String get proPaywallJoinLoading;
+
+  /// Inline error banner message when attempting to join the PRO waitlist while offline
+  ///
+  /// In it, this message translates to:
+  /// **'Connessione Internet necessaria per iscriverti alla lista d\'attesa. Riprova quando sei online.'**
+  String get proPaywallOfflineError;
+
+  /// Status banner body shown inside the PRO paywall when the user already holds PRO tier
+  ///
+  /// In it, this message translates to:
+  /// **'Cloud Sync, Import AI e suggerimenti tag AI sono già sbloccati sul tuo account.'**
+  String get proPaywallProActiveBody;
+
+  /// Status banner title shown inside the PRO paywall when the user already holds PRO tier
+  ///
+  /// In it, this message translates to:
+  /// **'Accesso PRO già attivo'**
+  String get proPaywallProActiveTitle;
+
+  /// Header subtitle in the PRO paywall sheet for active PRO users
+  ///
+  /// In it, this message translates to:
+  /// **'Il tuo account ha già accesso completo a tutte le funzionalità AlNetto PRO.'**
+  String get proPaywallSubtitleActive;
+
+  /// Header subtitle in the PRO paywall sheet during the beta smoke-test waitlist phase
+  ///
+  /// In it, this message translates to:
+  /// **'Stiamo completando le funzionalità avanzate. Iscriviti gratuitamente alla lista d\'attesa per ricevere un avviso al lancio.'**
+  String get proPaywallSubtitleComingSoon;
+
+  /// Main title in the AlNetto PRO paywall sheet header
+  ///
+  /// In it, this message translates to:
+  /// **'AlNetto PRO'**
+  String get proPaywallTitle;
+
+  /// Status banner body shown after the user has joined the PRO waitlist
+  ///
+  /// In it, this message translates to:
+  /// **'Ti avviseremo su {email} appena AlNetto PRO sarà disponibile.'**
+  String proPaywallWaitlistJoinedBody(String email);
+
+  /// Confirmation SnackBar shown immediately after joining the PRO waitlist
+  ///
+  /// In it, this message translates to:
+  /// **'Iscrizione completata! Ti avviseremo al lancio di AlNetto PRO.'**
+  String get proPaywallWaitlistJoinedSnackbar;
+
+  /// Status banner title shown after the user has joined the PRO waitlist
+  ///
+  /// In it, this message translates to:
+  /// **'Sei in lista d\'attesa'**
+  String get proPaywallWaitlistJoinedTitle;
+
   /// Voce di menu per visualizzare i dettagli di versione dell'applicazione
   ///
   /// In it, this message translates to:
@@ -2295,6 +2685,24 @@ abstract class AppLocalizations {
   /// **'Elimina Account e Dati'**
   String get profileDeleteAccount;
 
+  /// Error snackbar shown when permanent account deletion fails unexpectedly
+  ///
+  /// In it, this message translates to:
+  /// **'Impossibile completare l\'eliminazione dell\'account. Riprova più tardi.'**
+  String get profileDeleteAccountError;
+
+  /// Error snackbar shown when permanent account deletion fails due to missing internet connectivity
+  ///
+  /// In it, this message translates to:
+  /// **'Connessione Internet necessaria per eliminare l\'account e i dati nel Cloud. Riprova quando sei online.'**
+  String get profileDeleteAccountNetworkError;
+
+  /// Confirmation snackbar shown after permanently deleting the account and all local and cloud data
+  ///
+  /// In it, this message translates to:
+  /// **'Account e dati eliminati definitivamente.'**
+  String get profileDeleteAccountSuccessSnackbar;
+
   /// Pulsante di conferma per l'eliminazione definitiva dell'account
   ///
   /// In it, this message translates to:
@@ -2312,6 +2720,30 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Eliminare l\'account e tutti i dati?'**
   String get profileDeleteDialogTitle;
+
+  /// Confirm button label to disable Cloud Sync
+  ///
+  /// In it, this message translates to:
+  /// **'Disattiva sync'**
+  String get profileDisableSyncConfirmAction;
+
+  /// Explanation reassuring zero local and remote data loss when pausing Cloud Sync
+  ///
+  /// In it, this message translates to:
+  /// **'I tuoi dati locali resteranno intatti e i dati già presenti su Google Cloud non verranno eliminati. Le nuove modifiche resteranno però salvate solo su questo dispositivo finché non la riattiverai.'**
+  String get profileDisableSyncDialogMessage;
+
+  /// Confirmation title before disabling Cloud Sync for PRO users
+  ///
+  /// In it, this message translates to:
+  /// **'Disattivare la sincronizzazione Cloud?'**
+  String get profileDisableSyncDialogTitle;
+
+  /// Warning shown before disabling Cloud Sync while offline pending edits exist
+  ///
+  /// In it, this message translates to:
+  /// **'Attenzione: ci sono modifiche locali in attesa di sincronizzazione che non verranno inviate al Cloud finché non riattivi il sync.'**
+  String get profileDisableSyncOfflinePendingWarning;
 
   /// Etichetta del badge di stato per l'account sincronizzato con Google
   ///
@@ -2421,6 +2853,18 @@ abstract class AppLocalizations {
   /// **'Esci'**
   String get profileSignOut;
 
+  /// Checkbox helper subtitle explaining when to clear local data on sign-out
+  ///
+  /// In it, this message translates to:
+  /// **'Consigliato su dispositivi condivisi o prima di accedere con un altro account Google.'**
+  String get profileSignOutClearLocalOptionSubtitle;
+
+  /// Checkbox label allowing the user to wipe local device data upon sign-out
+  ///
+  /// In it, this message translates to:
+  /// **'Rimuovi anche i dati locali da questo dispositivo'**
+  String get profileSignOutClearLocalOptionTitle;
+
   /// Pulsante di conferma per scollegare l'account
   ///
   /// In it, this message translates to:
@@ -2439,11 +2883,29 @@ abstract class AppLocalizations {
   /// **'Scollegare l\'account Google?'**
   String get profileSignOutDialogTitle;
 
+  /// Model 1 sign-out explanation confirming local data and cloud backup safety
+  ///
+  /// In it, this message translates to:
+  /// **'Tornerai in modalità Ospite locale: spese, stipendio base e preferenze resteranno salvati su questo dispositivo. Eventuali backup su Cloud restano al sicuro sul tuo account Google.'**
+  String get profileSignOutModel1Summary;
+
+  /// Warning shown inside sign-out modal when pending offline local changes exist
+  ///
+  /// In it, this message translates to:
+  /// **'Attenzione: hai modifiche locali non ancora sincronizzate sul Cloud. Resteranno su questo dispositivo, ma non sugli altri finché non ti ricollegherai online.'**
+  String get profileSignOutOfflinePendingWarning;
+
   /// Descrizione dell'azione di disconnessione
   ///
   /// In it, this message translates to:
   /// **'Scollega il profilo Google da questo dispositivo'**
   String get profileSignOutSubtitle;
+
+  /// Confirmation snackbar shown after unlinking Google into Guest mode
+  ///
+  /// In it, this message translates to:
+  /// **'Account Google scollegato. Modalità Ospite attiva.'**
+  String get profileSignOutSuccessSnackbar;
 
   /// Stato di sincronizzazione cloud attiva con conteggio spese
   ///
@@ -2553,12 +3015,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 spesa sincronizzata} other{{count} spese sincronizzate}}'**
   String profileSyncedExpensesCount(int count);
 
-  /// Voce di menu per consultare i termini di servizio e informativa sulla privacy
-  ///
-  /// In it, this message translates to:
-  /// **'Termini di servizio e Privacy Policy'**
-  String get profileTermsAndPrivacy;
-
   /// Etichetta per il piano gratuito
   ///
   /// In it, this message translates to:
@@ -2648,6 +3104,30 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Registra bolletta ricevuta'**
   String get quickUpdateBillTitle;
+
+  /// Localized notification body for an upcoming recurring expense reminder
+  ///
+  /// In it, this message translates to:
+  /// **'{daysBefore, plural, =0{Oggi è previsto l\'addebito di {amount}.} =1{Domani è previsto l\'addebito di {amount}.} other{Tra {daysBefore} giorni è previsto l\'addebito di {amount}.}}'**
+  String reminderNotificationBody(int daysBefore, String amount);
+
+  /// Localized Android notification channel description for expense reminders
+  ///
+  /// In it, this message translates to:
+  /// **'Notifiche di promemoria per abbonamenti e pagamenti ricorrenti in scadenza.'**
+  String get reminderNotificationChannelDescription;
+
+  /// Localized Android notification channel name for expense reminders
+  ///
+  /// In it, this message translates to:
+  /// **'Promemoria scadenze AlNetto'**
+  String get reminderNotificationChannelName;
+
+  /// Localized notification title for an upcoming recurring expense reminder
+  ///
+  /// In it, this message translates to:
+  /// **'Scadenza imminente: {expenseTitle}'**
+  String reminderNotificationTitle(String expenseTitle);
 
   /// Messaggio informativo sul pulsante di sincronizzazione Google in arrivo
   ///
@@ -3345,7 +3825,7 @@ abstract class AppLocalizations {
   /// **'Vai alla scheda {index}'**
   String welcomeSlideIndicatorA11y(int index);
 
-  /// Link ai Termini di Servizio
+  /// Terms of Service link label on welcome screen
   ///
   /// In it, this message translates to:
   /// **'Termini di Servizio'**

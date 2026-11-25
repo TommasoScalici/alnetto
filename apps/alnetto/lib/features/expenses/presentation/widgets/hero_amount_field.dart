@@ -101,6 +101,12 @@ class HeroAmountField extends StatelessWidget {
                         ),
                         decoration: InputDecoration(
                           border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          errorBorder: InputBorder.none,
+                          focusedErrorBorder: InputBorder.none,
+                          disabledBorder: InputBorder.none,
+                          filled: false,
                           isDense: true,
                           counterText: '',
                           hintText: CurrencyFormatter.format(
@@ -108,10 +114,14 @@ class HeroAmountField extends StatelessWidget {
                             includeSymbol: false,
                           ),
                           hintStyle: textTheme.displaySmall?.copyWith(
-                            color: colorScheme.outlineVariant,
+                            color: colorScheme.onSurfaceVariant,
                             fontWeight: FontWeight.bold,
+                            fontFeatures: const [FontFeature.tabularFigures()],
                           ),
-                          contentPadding: EdgeInsets.zero,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.xs,
+                            vertical: AppSpacing.xs,
+                          ),
                         ),
                         onChanged: onChanged,
                       ),

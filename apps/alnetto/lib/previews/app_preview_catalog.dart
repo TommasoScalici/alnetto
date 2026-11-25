@@ -4,6 +4,7 @@ import 'package:alnetto/features/dashboard/presentation/previews/display_mode_to
 import 'package:alnetto/features/dashboard/presentation/previews/income_override_sheet_previews.dart';
 import 'package:alnetto/features/expenses/presentation/previews/expenses_previews.dart';
 import 'package:alnetto/features/onboarding/presentation/previews/welcome_previews.dart';
+import 'package:alnetto/features/profile/presentation/previews/pro_paywall_previews.dart';
 import 'package:alnetto/features/profile/presentation/previews/profile_previews.dart';
 import 'package:alnetto/features/settings/presentation/previews/data_transfer_previews.dart';
 import 'package:alnetto/features/settings/presentation/previews/settings_previews.dart';
@@ -84,6 +85,11 @@ final List<PreviewEntry> kAppPreviewCatalog = List.unmodifiable([
     builder: previewExpenseDetailLoan,
   ),
   const PreviewEntry(
+    name: 'Expense Detail — Ended Contract',
+    category: 'Expenses',
+    builder: previewExpenseDetailEnded,
+  ),
+  const PreviewEntry(
     name: 'Expense Form — New Expense',
     category: 'Expenses',
     builder: previewExpenseFormNew,
@@ -92,6 +98,11 @@ final List<PreviewEntry> kAppPreviewCatalog = List.unmodifiable([
     name: 'Expense Form — Edit Expense',
     category: 'Expenses',
     builder: previewExpenseFormEdit,
+  ),
+  const PreviewEntry(
+    name: 'Expense Form — Save Error',
+    category: 'Expenses',
+    builder: previewExpenseFormError,
   ),
   const PreviewEntry(
     name: 'Expense Reminder Card — Enabled',
@@ -185,6 +196,21 @@ final List<PreviewEntry> kAppPreviewCatalog = List.unmodifiable([
     name: 'Profile — Offline Pending Sync',
     category: 'Profile',
     builder: previewProfileOfflinePending,
+  ),
+  const PreviewEntry(
+    name: 'Pro Paywall — Guest / Free',
+    category: 'Profile',
+    builder: previewProPaywallGuest,
+  ),
+  const PreviewEntry(
+    name: 'Pro Paywall — Waitlist Joined',
+    category: 'Profile',
+    builder: previewProPaywallWaitlistJoined,
+  ),
+  const PreviewEntry(
+    name: 'Pro Paywall — PRO Active',
+    category: 'Profile',
+    builder: previewProPaywallProActive,
   ),
 
   // Data Transfer (Export & Import)

@@ -64,13 +64,13 @@ final class FakeCategoryRepository implements CategoryRepository {
 
   @override
   Future<void> saveCategory(Category category) async {
-    final existing = _storage[category.id];
-    if (existing != null &&
-        SystemCategories.isSystem(category.id) &&
-        (existing.name != category.name ||
-            existing.iconKey != category.iconKey ||
-            existing.colorKey != category.colorKey)) {
-      throw AppFailureException(SystemCategoryImmutableFailure(categoryId: category.id.value));
+    if (SystemCategories.isSystem(category.id)) {
+      final canonical = SystemCategories.getById(category.id)!;
+      if (category.name != canonical.name ||
+          category.iconKey != canonical.iconKey ||
+          category.colorKey != canonical.colorKey) {
+        throw AppFailureException(SystemCategoryImmutableFailure(categoryId: category.id.value));
+      }
     }
     _storage[category.id] = category;
     _controller.add(_sortedCategories());

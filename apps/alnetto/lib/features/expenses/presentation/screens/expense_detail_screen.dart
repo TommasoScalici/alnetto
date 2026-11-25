@@ -134,7 +134,10 @@ class _ExpenseDetailBody extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (state.isPaused) ...[
+          if (state.isEnded) ...[
+            ExpenseDetailEndedBanner(message: l10n.expenseDetailEndedBanner),
+            const SizedBox(height: AppSpacing.md),
+          ] else if (state.isPaused) ...[
             ExpenseDetailPausedBanner(message: l10n.expenseDetailPausedBanner),
             const SizedBox(height: AppSpacing.md),
           ],
@@ -158,22 +161,26 @@ class _ExpenseDetailBody extends ConsumerWidget {
               },
             ),
           ],
-          const SizedBox(height: AppSpacing.lg),
-          ExpenseDetailReminderCard(
-            reminderEnabled: state.expense.reminderEnabled,
-            isGloballyEnabled: globallyEnabled,
-            reminderDaysBefore: daysBefore,
-            reminderTimeFormatted: timeFormatted,
-            onReminderToggled: (_) async {
-              await ref.read(expenseDetailControllerProvider(expenseId).notifier).toggleReminder();
-              if (context.mounted) {
-                final toast = state.expense.reminderEnabled
-                    ? l10n.expenseDetailReminderToggledDisabledToast
-                    : l10n.expenseDetailReminderToggledActiveToast;
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(toast)));
-              }
-            },
-          ),
+          if (!state.isEnded) ...[
+            const SizedBox(height: AppSpacing.lg),
+            ExpenseDetailReminderCard(
+              reminderEnabled: state.expense.reminderEnabled,
+              isGloballyEnabled: globallyEnabled,
+              reminderDaysBefore: daysBefore,
+              reminderTimeFormatted: timeFormatted,
+              onReminderToggled: (_) async {
+                await ref
+                    .read(expenseDetailControllerProvider(expenseId).notifier)
+                    .toggleReminder();
+                if (context.mounted) {
+                  final toast = state.expense.reminderEnabled
+                      ? l10n.expenseDetailReminderToggledDisabledToast
+                      : l10n.expenseDetailReminderToggledActiveToast;
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(toast)));
+                }
+              },
+            ),
+          ],
           if (state.isInstallment) ...[
             const SizedBox(height: AppSpacing.lg),
             ExpenseDetailInstallmentCard(state: state),
@@ -182,8 +189,10 @@ class _ExpenseDetailBody extends ConsumerWidget {
             const SizedBox(height: AppSpacing.lg),
             ExpenseDetailNotesCard(notes: state.notes!),
           ],
-          const SizedBox(height: AppSpacing.xl),
-          ExpenseDetailLifecycleActions(state: state, expenseId: expenseId),
+          if (!state.isEnded) ...[
+            const SizedBox(height: AppSpacing.xl),
+            ExpenseDetailLifecycleActions(state: state, expenseId: expenseId),
+          ],
           const SizedBox(height: AppSpacing.xxl),
         ],
       ),

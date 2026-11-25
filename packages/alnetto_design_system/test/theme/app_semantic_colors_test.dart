@@ -22,14 +22,15 @@ void main() {
       expect(colors.budgetOverContainer, const Color(0xFFFFDAD6));
       expect(colors.expense, equals(colors.budgetOver));
 
-      expect(colors.categoryEmerald, const Color(0xFF006C47));
+      expect(colors.categoryEmerald, const Color(0xFF005F3E));
       expect(colors.categoryIndigo, const Color(0xFF4F378A));
-      expect(colors.categoryAmber, const Color(0xFF7E5700));
-      expect(colors.categoryCyan, const Color(0xFF006877));
-      expect(colors.categoryBlue, const Color(0xFF005FB0));
-      expect(colors.categoryRose, const Color(0xFF9C3F5E));
-      expect(colors.categoryPurple, const Color(0xFF70528A));
-      expect(colors.categoryTeal, const Color(0xFF006A62));
+      expect(colors.categoryAmber, const Color(0xFF6A4800));
+      expect(colors.categoryCyan, const Color(0xFF005D6B));
+      expect(colors.categoryBlue, const Color(0xFF0055A1));
+      expect(colors.categoryRose, const Color(0xFF8C3151));
+      expect(colors.categoryPurple, const Color(0xFF61457B));
+      expect(colors.categoryTeal, const Color(0xFF005E57));
+      expect(colors.categorySlate, const Color(0xFF4D465B));
     });
 
     test('dark colors are correctly mapped from palette', () {
@@ -58,6 +59,7 @@ void main() {
       expect(colors.categoryRose, const Color(0xFFFFB1C7));
       expect(colors.categoryPurple, const Color(0xFFDABCF8));
       expect(colors.categoryTeal, const Color(0xFF4EDACD));
+      expect(colors.categorySlate, const Color(0xFFCCC2DC));
     });
 
     test('copyWith modifies specified fields and retains others', () {

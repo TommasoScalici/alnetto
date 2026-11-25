@@ -41,7 +41,7 @@ alnetto/
 ## 🛠️ Tech Stack
 
 - **Target Platform**: Android (Smartphones)
-- **Framework & Language**: [Flutter](https://flutter.dev) 3.47.x & [Dart](https://dart.dev) 3.13.x
+- **Framework & Language**: [Flutter](https://flutter.dev) 3.50.x & [Dart](https://dart.dev) 3.14.x
 - **Design System**: Material Design 3, *Plus Jakarta Sans* (locally bundled offline)
 - **State Management & DI**: [Riverpod 3](https://riverpod.dev) with code generation (`@riverpod`)
 - **Persistence**: [Drift](https://drift.simonbinder.eu) (type-safe SQLite with tested migrations)

@@ -28,6 +28,8 @@ final class ExpenseFormState {
     this.hasUserManuallySelectedPrimaryCategory = false,
     this.isAnalyzingTitle = false,
     this.isSubmitting = false,
+    this.createdSuccessorId,
+    this.saveFailure,
     this.errorMessage,
   });
 
@@ -142,8 +144,46 @@ final class ExpenseFormState {
   /// Whether an asynchronous save operation is in progress.
   final bool isSubmitting;
 
+  /// Identifier of the newly created successor contract when contract succession completes.
+  final ExpenseId? createdSuccessorId;
+
+  /// Typed domain or storage failure from the last save attempt, if any.
+  final AppFailure? saveFailure;
+
   /// Error message from validation or failure during submission.
   final String? errorMessage;
+
+  /// Whether the form currently holds a submission error to display.
+  bool get hasError => saveFailure != null || (errorMessage != null && errorMessage!.isNotEmpty);
+
+  /// Whether the user has modified any field relative to the initial state.
+  bool get hasUnsavedChanges {
+    final original = originalExpense;
+    if (original == null) {
+      return title.trim().isNotEmpty ||
+          amountText.trim().isNotEmpty ||
+          (notes?.trim().isNotEmpty ?? false) ||
+          secondaryCategoryIds.isNotEmpty ||
+          endDate != null ||
+          isVariableAmount ||
+          !reminderEnabled ||
+          hasUserManuallySelectedPrimaryCategory;
+    }
+
+    final amountChanged = parsedAmount != original.amount;
+    final notesChanged = (notes?.trim() ?? '') != (original.notes?.trim() ?? '');
+
+    return title.trim() != original.title.trim() ||
+        amountChanged ||
+        recurrence != original.recurrence ||
+        primaryCategoryId != original.primaryCategory ||
+        !setEquals(secondaryCategoryIds, original.secondaryCategories.toSet()) ||
+        startDate != original.startDate ||
+        endDate != original.endDate ||
+        notesChanged ||
+        reminderEnabled != original.reminderEnabled ||
+        isVariableAmount != original.isVariableAmount;
+  }
 
   /// Indicates whether the form operates in edit mode.
   bool get isEditing => expenseId != null;
@@ -155,7 +195,7 @@ final class ExpenseFormState {
   Money? get yearlyEstimatedCost => monthlyEquivalent != null ? monthlyEquivalent! * 12 : null;
 
   /// Maximum permitted single recurring expense amount in minor units (999,999.99 EUR = 99,999,999 cents).
-  static const int maxExpenseMinorUnits = 99999999;
+  static const int maxExpenseMinorUnits = Money.maxAllowedMinorUnits;
 
   /// Parsed monetary amount from [amountText].
   Money? get parsedAmount => CurrencyFormatter.tryParse(amountText, currency: currency);
@@ -229,7 +269,10 @@ final class ExpenseFormState {
 
     // If the original contract started in the current month or future, changing it
     // does not affect closed past accounting periods.
-    final startOfCurrentMonth = DateTime(now.year, now.month);
+    final startOfCurrentMonth = CalendarUtils.dateOnly(
+      DateTime(now.year, now.month),
+      asUtc: original.startDate.isUtc,
+    );
     if (!original.startDate.isBefore(startOfCurrentMonth)) {
       return false;
     }
@@ -265,6 +308,8 @@ final class ExpenseFormState {
     bool? hasUserManuallySelectedPrimaryCategory,
     bool? isAnalyzingTitle,
     bool? isSubmitting,
+    Object? createdSuccessorId = _sentinel,
+    Object? saveFailure = _sentinel,
     Object? errorMessage = _sentinel,
   }) {
     return ExpenseFormState(
@@ -298,6 +343,12 @@ final class ExpenseFormState {
           hasUserManuallySelectedPrimaryCategory ?? this.hasUserManuallySelectedPrimaryCategory,
       isAnalyzingTitle: isAnalyzingTitle ?? this.isAnalyzingTitle,
       isSubmitting: isSubmitting ?? this.isSubmitting,
+      createdSuccessorId: identical(createdSuccessorId, _sentinel)
+          ? this.createdSuccessorId
+          : createdSuccessorId as ExpenseId?,
+      saveFailure: identical(saveFailure, _sentinel)
+          ? this.saveFailure
+          : saveFailure as AppFailure?,
       errorMessage: identical(errorMessage, _sentinel)
           ? this.errorMessage
           : errorMessage as String?,

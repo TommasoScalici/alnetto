@@ -24,13 +24,16 @@ class DayOfMonthStrip extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              context.l10n.expenseFormDebitDayLabel,
-              style: textTheme.labelMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: colorScheme.onSurfaceVariant,
+            Expanded(
+              child: Text(
+                context.l10n.expenseFormDebitDayLabel,
+                style: textTheme.labelMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
+            const SizedBox(width: AppSpacing.sm),
             Text(
               '$selectedDay',
               style: textTheme.labelLarge?.copyWith(

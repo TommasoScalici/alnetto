@@ -88,7 +88,7 @@ void main() {
         filteredExpenses: [expAffitto, expNetflix],
         categoriesById: {catCasa.id: catCasa, catAbbonamenti.id: catAbbonamenti},
         filter: const ExpensesFilterState(),
-        totalFilteredMonthlyEquivalent: const Money.fromCents(66800),
+        totalFilteredMonthlyEquivalent: const Money.fromCents(65000),
         now: DateTime(2026, 6, 15),
       );
 
@@ -104,6 +104,7 @@ void main() {
 
       expect(find.text('Affitto Casa'), findsOneWidget);
       expect(find.text('Netflix'), findsOneWidget);
+      expect(find.text('Totale mensile attivo'), findsOneWidget);
       expect(find.byType(AnExpenseTile), findsNWidgets(2));
       expect(find.text('2 spese'), findsOneWidget);
     });
@@ -167,7 +168,7 @@ void main() {
         filteredExpenses: [expAffitto, expNetflix],
         categoriesById: {catCasa.id: catCasa, catAbbonamenti.id: catAbbonamenti},
         filter: const ExpensesFilterState(),
-        totalFilteredMonthlyEquivalent: const Money.fromCents(66800),
+        totalFilteredMonthlyEquivalent: const Money.fromCents(65000),
         now: DateTime(2026, 6, 15),
       );
 
@@ -196,7 +197,7 @@ void main() {
           catCasa.id: catCasa,
         },
         filter: const ExpensesFilterState(),
-        totalFilteredMonthlyEquivalent: const Money.fromCents(66800),
+        totalFilteredMonthlyEquivalent: const Money.fromCents(65000),
         now: DateTime(2026, 6, 15),
       );
 
@@ -263,6 +264,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Active filters row is rendered
+      expect(find.text('Totale mensile in pausa'), findsOneWidget);
       expect(find.text('Filtri attivi:'), findsOneWidget);
       expect(find.byKey(const Key('active_filter_chip_lifecycle')), findsOneWidget);
       expect(find.text('Stato: In pausa'), findsOneWidget);
@@ -271,6 +273,29 @@ void main() {
         findsOneWidget,
       );
       expect(find.byKey(const Key('active_filter_chip_reset')), findsOneWidget);
+    });
+
+    testWidgets('renders ended monthly total label when lifecycleFilter is ended', (tester) async {
+      final endedFilterState = ExpensesListState(
+        allExpenses: [expAffitto],
+        filteredExpenses: [expAffitto],
+        categoriesById: {catCasa.id: catCasa},
+        filter: const ExpensesFilterState(lifecycleFilter: ExpenseLifecycleFilter.ended),
+        totalFilteredMonthlyEquivalent: const Money.fromCents(65000),
+        now: DateTime(2026, 6, 15),
+      );
+
+      await tester.pumpAlNetto(
+        child: const ExpensesScreen(),
+        overrides: [
+          expensesListControllerProvider.overrideWith(
+            () => _FakeExpensesListController(Stream.value(endedFilterState)),
+          ),
+        ],
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Totale mensile concluso'), findsOneWidget);
     });
   });
 }

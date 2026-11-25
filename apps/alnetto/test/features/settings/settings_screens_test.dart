@@ -1,9 +1,13 @@
+import 'package:alnetto/app/app_info.dart';
+import 'package:alnetto/app/legal/external_url_launcher.dart';
+import 'package:alnetto/app/legal/legal_links.dart';
 import 'package:alnetto/features/settings/presentation/screens/categories_screen.dart';
 import 'package:alnetto/features/settings/presentation/screens/settings_screen.dart';
 import 'package:alnetto/features/settings/presentation/widgets/category_editor_dialog.dart';
 import 'package:alnetto/features/settings/presentation/widgets/data_export_bottom_sheet.dart';
 import 'package:alnetto/features/settings/presentation/widgets/data_import_bottom_sheet.dart';
 import 'package:alnetto/features/settings/presentation/widgets/income_editor_dialog.dart';
+import 'package:alnetto/features/settings/presentation/widgets/settings_about_card.dart';
 import 'package:alnetto_data/alnetto_data.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -71,6 +75,22 @@ void main() {
       expect(current, equals(const Money.fromCents(150000)));
     });
 
+    testWidgets('IncomeEditorDialog rejects amount exceeding maximum upper bound', (tester) async {
+      await tester.pumpAlNetto(store: store, clock: fakeClock, child: const SettingsScreen());
+
+      await tester.tap(find.text('Imposta stipendio'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(IncomeEditorDialog), findsOneWidget);
+      await tester.enterText(find.byType(TextField), '1000000');
+      await tester.tap(find.text('Salva'));
+      await tester.pumpAndSettle();
+
+      expect(find.text("L'importo massimo consentito è 999.999,99 €"), findsOneWidget);
+      final current = await store.incomes.getBaseIncome();
+      expect(current, isNull);
+    });
+
     testWidgets('opens DataExportBottomSheet from data backup card', (tester) async {
       await tester.pumpAlNetto(store: store, clock: fakeClock, child: const SettingsScreen());
 
@@ -98,6 +118,46 @@ void main() {
       await tester.pumpAlNetto(store: store, clock: fakeClock, child: const SettingsScreen());
 
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('renders About section with current AppInfo.version', (tester) async {
+      await tester.pumpAlNetto(store: store, clock: fakeClock, child: const SettingsScreen());
+
+      await tester.scrollUntilVisible(find.byType(SettingsAboutCard), 50);
+      expect(find.text('Informazioni'), findsOneWidget);
+      expect(find.text('Versione ${AppInfo.version}'), findsOneWidget);
+    });
+
+    testWidgets('opens privacy, terms, and data deletion URLs from SettingsAboutCard', (
+      tester,
+    ) async {
+      final fakeLauncher = FakeExternalUrlLauncher();
+      await tester.pumpAlNetto(
+        store: store,
+        clock: fakeClock,
+        urlLauncher: fakeLauncher,
+        child: const SettingsScreen(),
+      );
+
+      for (final label in const [
+        'Informativa Privacy',
+        'Termini di Servizio',
+        'Eliminazione dati e account',
+      ]) {
+        final itemFinder = find.text(label);
+        await tester.scrollUntilVisible(itemFinder, 50);
+        await tester.tap(itemFinder);
+        await tester.pumpAndSettle();
+      }
+
+      expect(
+        fakeLauncher.openedUrls,
+        equals([
+          LegalLinks.privacyPolicyUri,
+          LegalLinks.termsOfServiceUri,
+          LegalLinks.dataDeletionUri,
+        ]),
+      );
     });
   });
 

@@ -73,8 +73,9 @@ class ExpenseDetailController extends _$ExpenseDetailController {
   Future<void> togglePause() async {
     final exp = _latestExpense;
     if (exp == null) return;
-    final clock = ref.read(clockProvider);
-    if (exp.isPausedAt(clock.now())) {
+    final now = ref.read(clockProvider).now();
+    if (exp.isEndedAt(now)) return;
+    if (exp.isPausedAt(now)) {
       await resumeExpense();
     } else {
       await pauseExpense();
@@ -85,13 +86,14 @@ class ExpenseDetailController extends _$ExpenseDetailController {
   Future<void> pauseExpense({DateTime? until}) async {
     final exp = _latestExpense;
     if (exp == null) return;
+    final now = ref.read(clockProvider).now();
+    if (exp.isEndedAt(now)) return;
     final repo = ref.read(expenseRepositoryProvider);
-    final clock = ref.read(clockProvider);
     final updated = exp.pauseAt(
-      clock.now(),
+      now,
       until: until,
-      intervalId: ExpensePauseIntervalId('epi_${clock.now().microsecondsSinceEpoch}'),
-      createdAt: clock.now(),
+      intervalId: ExpensePauseIntervalId('epi_${now.microsecondsSinceEpoch}'),
+      createdAt: now,
     );
     await repo.saveExpense(updated);
   }
@@ -100,9 +102,10 @@ class ExpenseDetailController extends _$ExpenseDetailController {
   Future<void> resumeExpense() async {
     final exp = _latestExpense;
     if (exp == null) return;
+    final now = ref.read(clockProvider).now();
+    if (exp.isEndedAt(now)) return;
     final repo = ref.read(expenseRepositoryProvider);
-    final clock = ref.read(clockProvider);
-    final updated = exp.resumeAt(clock.now());
+    final updated = exp.resumeAt(now);
     await repo.saveExpense(updated);
   }
 
@@ -110,9 +113,10 @@ class ExpenseDetailController extends _$ExpenseDetailController {
   Future<void> terminateContract() async {
     final exp = _latestExpense;
     if (exp == null) return;
+    final now = ref.read(clockProvider).now();
+    if (exp.isEndedAt(now)) return;
     final repo = ref.read(expenseRepositoryProvider);
-    final clock = ref.read(clockProvider);
-    final updated = exp.terminateAt(clock.now());
+    final updated = exp.terminateAt(now);
     await repo.saveExpense(updated);
   }
 
@@ -129,6 +133,8 @@ class ExpenseDetailController extends _$ExpenseDetailController {
   Future<void> updateLastBill({required Money amount, required DateTime date}) async {
     final exp = _latestExpense;
     if (exp == null) return;
+    final now = ref.read(clockProvider).now();
+    if (exp.isEndedAt(now)) return;
     final repo = ref.read(expenseRepositoryProvider);
     final updated = exp.copyWith(lastBilledAmount: amount, lastBilledDate: date);
     await repo.saveExpense(updated);

@@ -86,8 +86,8 @@ Il progetto fornisce tool nativi in Dart per la manutenzione del codice e la ges
 | `arb_tool.dart` | `dart run tool/arb_tool.dart sort && check && validate` | Ordina e valida la completezza e la conformità sintattica dei file ARB multilingua. |
 | `file_limits_tool.dart` | `dart run tool/file_limits_tool.dart check` | Verifica il rispetto dei limiti di riga (<= 250 per i widget, <= 400 per qualsiasi file). |
 | `schema_ssot_tool.dart` | `dart run tool/schema_ssot_tool.dart check` | Valida che `schema.dbml`, il codice Drift e la documentazione architetturale siano sincronizzati al 100%. |
-| `version_sync_tool.dart` | `dart run tool/version_sync_tool.dart check` | Ispeziona, imposta (`set <X.Y.Z>`) e valida che `pubspec.yaml` e `DataBackupService` condividano la stessa versione. |
-| `alnetto_lints_tool.dart` | `dart run tool/alnetto_lints_tool.dart` | Esegue l'auditor deterministico delle 12 regole architetturali, SOLID, DRY e token del Design System. |
+| `version_sync_tool.dart` | `dart run tool/version_sync_tool.dart check` | Ispeziona, imposta (`set <X.Y.Z>`) e valida che `pubspec.yaml`, `AppInfo.version` e `DataBackupService` condividano la stessa versione senza letterali cablati. |
+| `alnetto_lints_tool.dart` | `dart run tool/alnetto_lints_tool.dart` | Esegue l'auditor deterministico delle 16 regole architetturali, SOLID, DRY e token del Design System. |
 | `store_assets_tool.dart` | `dart run tool/store_assets_tool.dart generate` | Renderizza in modalità headless 34 asset PNG ad alta risoluzione (banner, icone, screenshot). |
 | `store_assets_tool.dart` | `dart run tool/store_assets_tool.dart validate` | Verifica dimensioni e byte size di tutti gli asset grafici generati. |
 | `whatsnew_tool.dart` | `dart run tool/whatsnew_tool.dart validate` | Controlla il limite di 500 caratteri e la presenza di note per tutti i locale. |

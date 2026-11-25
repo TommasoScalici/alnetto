@@ -47,14 +47,15 @@ void main() {
     });
 
     test('category tonal primitives are properly configured', () {
-      expect(AppPalette.categoryEmeraldLight, const Color(0xFF006C47));
+      expect(AppPalette.categoryEmeraldLight, const Color(0xFF005F3E));
       expect(AppPalette.categoryIndigoLight, const Color(0xFF4F378A));
-      expect(AppPalette.categoryAmberLight, const Color(0xFF7E5700));
-      expect(AppPalette.categoryCyanLight, const Color(0xFF006877));
-      expect(AppPalette.categoryBlueLight, const Color(0xFF005FB0));
-      expect(AppPalette.categoryRoseLight, const Color(0xFF9C3F5E));
-      expect(AppPalette.categoryPurpleLight, const Color(0xFF70528A));
-      expect(AppPalette.categoryTealLight, const Color(0xFF006A62));
+      expect(AppPalette.categoryAmberLight, const Color(0xFF6A4800));
+      expect(AppPalette.categoryCyanLight, const Color(0xFF005D6B));
+      expect(AppPalette.categoryBlueLight, const Color(0xFF0055A1));
+      expect(AppPalette.categoryRoseLight, const Color(0xFF8C3151));
+      expect(AppPalette.categoryPurpleLight, const Color(0xFF61457B));
+      expect(AppPalette.categoryTealLight, const Color(0xFF005E57));
+      expect(AppPalette.categorySlateLight, const Color(0xFF4D465B));
     });
 
     test('universal primitives match standard RGBA values', () {

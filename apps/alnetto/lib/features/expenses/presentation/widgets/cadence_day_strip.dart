@@ -104,11 +104,17 @@ class CadenceDayStrip extends StatelessWidget {
           segments: [
             ButtonSegment(
               value: CadenceMode.monthly,
-              label: Text(l10n.expenseFormRecurrenceMonthly, maxLines: 1),
+              label: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(l10n.expenseFormRecurrenceMonthly, maxLines: 1),
+              ),
             ),
             ButtonSegment(
               value: CadenceMode.everyNMonths,
-              label: Text(l10n.expenseFormRecurrenceEveryNMonths, maxLines: 1),
+              label: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(l10n.expenseFormRecurrenceEveryNMonths, maxLines: 1),
+              ),
             ),
           ],
           selected: (currentMode == CadenceMode.monthly || currentMode == CadenceMode.everyNMonths)
@@ -130,11 +136,17 @@ class CadenceDayStrip extends StatelessWidget {
           segments: [
             ButtonSegment(
               value: CadenceMode.weekly,
-              label: Text(l10n.expenseFormRecurrenceWeekly, maxLines: 1),
+              label: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(l10n.expenseFormRecurrenceWeekly, maxLines: 1),
+              ),
             ),
             ButtonSegment(
               value: CadenceMode.yearly,
-              label: Text(l10n.expenseFormRecurrenceYearly, maxLines: 1),
+              label: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(l10n.expenseFormRecurrenceYearly, maxLines: 1),
+              ),
             ),
           ],
           selected: (currentMode == CadenceMode.weekly || currentMode == CadenceMode.yearly)
@@ -192,24 +204,19 @@ class _IntervalMonthsSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     const intervals = [2, 3, 4, 6];
 
-    return Row(
+    return Wrap(
+      spacing: AppSpacing.xs,
+      runSpacing: AppSpacing.xs,
       children: [
-        for (final interval in intervals) ...[
-          Padding(
-            padding: const EdgeInsets.only(right: AppSpacing.xs),
-            child: FilterChip(
-              label: Text(
-                '$interval mesi',
-                style: textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w600),
-              ),
-              selected: interval == intervalMonths,
-              onSelected: (_) => onIntervalChanged(interval),
-            ),
+        for (final interval in intervals)
+          FilterChip(
+            label: Text(l10n.expenseFormIntervalMonthsPlural(interval)),
+            selected: interval == intervalMonths,
+            onSelected: (_) => onIntervalChanged(interval),
           ),
-        ],
       ],
     );
   }

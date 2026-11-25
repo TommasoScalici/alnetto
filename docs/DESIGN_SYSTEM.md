@@ -8,7 +8,7 @@ Questo documento definisce le regole visive, la gerarchia dei token e i vincoli 
 
 1. **Material Design 3 Puro**: Il design sfrutta le convenzioni di M3. La profondità tra elementi si esprime tramite livelli di superficie tonale (`surfaceContainerLowest`, `surfaceContainerLow`, `surfaceContainer`, `surfaceContainerHigh`, `surfaceContainerHighest`), non attraverso ombreggiature marcate o stili scheuomorfi.
 2. **Unico Builder del Tema (DRY)**: I temi chiaro e scuro devono essere generati da un'unica funzione di composizione centralizzata. È vietato duplicare la configurazione dei componenti in blocchi separati per light e dark: la logica comune risiede in un solo punto e varia unicamente in base allo schema cromatico e all'estensione semantica.
-3. **Component Theme Completi**: Tutti i componenti standard (Card, Bottoni, Input, BottomSheet, Dialoghi, AppBar) sono configurati esaustivamente a livello di tema globale. I singoli widget nell'interfaccia non devono applicare stili locali o parametri grafici ad hoc per ottenere l'aspetto standard di sistema.
+3. **Component Theme Completi**: Tutti i componenti standard (Card, Bottoni, Input, BottomSheet, Dialoghi, AppBar) sono configurati esaustivamente a livello di tema globale. I singoli widget nell'interfaccia non devono applicare `OutlineInputBorder`/`UnderlineInputBorder` locali né stili grafici ad hoc per ottenere l'aspetto standard di sistema (`InputBorder.none` è consentito solo per display numerici senza bordo come `HeroAmountField`). I campi testuali multiriga con placeholder devono dichiarare esplicitamente `hintMaxLines` per prevenire troncamenti.
 4. **Offline e Determinismo**: I font (*Plus Jakarta Sans*) sono distribuiti come asset inclusi nel pacchetto applicativo. È vietato il download di font da remoto durante l'esecuzione dell'app, sia per rispetto della privacy sia per garantire che i test di regressione visiva siano deterministici su qualsiasi ambiente.
 
 ---
@@ -87,7 +87,7 @@ Nei selettori grafici (`CategoryEditorDialog`), le icone sono suddivise in due s
 
 ### 2.13 Disposizione Ottimizzata dei Chip Pilastro (Form Spesa)
 Nella schermata di creazione e modifica spesa, i chip degli 8 pilastri primari sono disposti su una griglia ordinata a 4 colonne per 2 righe:
-- Per evitare troncamenti antiestetici nei titoli composti (es. *Canoni & Affitti*), il testo va a capo automaticamente dopo il carattere `&`.
+- Le denominazioni dei pilastri sono rigorosamente atomiche a parola singola (*Abbonamenti*, *Assicurazioni*, *Canoni*, *Finanziamenti*, *Rateizzazioni*, *Rette*, *Tributi*, *Utenze*).
 - Per le denominazioni più lunghe (*Abbonamenti*, *Finanziamenti*), la label adotta un ridimensionamento controllato (`BoxFit.scaleDown`) preservando l'integrità del font e rispettando la superficie di tocco minima di 48×48dp.
 
 ---

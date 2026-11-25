@@ -1,6 +1,7 @@
 import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/features/analytics/application/analytics_controller.dart';
 import 'package:alnetto/features/analytics/application/analytics_state.dart';
+import 'package:alnetto/features/dashboard/application/dashboard_controller.dart';
 import 'package:alnetto_data/alnetto_data.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -306,6 +307,79 @@ void main() {
       final updatedState = container.read(analyticsControllerProvider).asData!.value;
       expect(updatedState.selectedCashflowPoint?.month, equals(8));
       expect(updatedState.selectedMonthIncome, equals(const Money.fromCents(350000)));
+    });
+
+    test('maintains exact mid-month accrual parity between Dashboard, Analytics, and Cashflow baseline', () async {
+      final now = fakeClock.now(); // 2026-06-15
+      final pausedGym = Expense(
+        id: const ExpenseId.fromTrusted('exp-gym-paused'),
+        title: 'Palestra',
+        amount: const Money.fromCents(5000),
+        recurrence: Monthly(5),
+        categoryIds: [catSvago.id],
+        startDate: DateTime(2026),
+      ).pauseAt(now, intervalId: ExpensePauseIntervalId('epi-gym'), createdAt: now);
+
+      final terminatedStream = Expense(
+        id: const ExpenseId.fromTrusted('exp-stream-ended'),
+        title: 'Streaming',
+        amount: const Money.fromCents(4000),
+        recurrence: Monthly(5),
+        categoryIds: [catSvago.id],
+        startDate: DateTime(2026),
+      ).terminateAt(now);
+
+      final internetOld = Expense(
+        id: const ExpenseId.fromTrusted('exp-net-old'),
+        title: 'Fibra',
+        amount: const Money.fromCents(3000),
+        recurrence: Monthly(2),
+        categoryIds: [catCasa.id],
+        startDate: DateTime(2026),
+      );
+      final succession = ContractSuccession.execute(
+        oldExpense: internetOld,
+        effectiveDate: now,
+        newAmount: const Money.fromCents(3500),
+        newExpenseId: const ExpenseId.fromTrusted('exp-net-new'),
+      );
+
+      final upcoming = Expense(
+        id: const ExpenseId.fromTrusted('exp-upcoming'),
+        title: 'Club',
+        amount: const Money.fromCents(2500),
+        recurrence: Monthly(20),
+        categoryIds: [catSvago.id],
+        startDate: DateTime(2026, 6, 20),
+      );
+
+      for (final e in [
+        expAffitto,
+        pausedGym,
+        terminatedStream,
+        succession.retiredExpense,
+        succession.newExpense,
+        upcoming,
+      ]) {
+        await store.expenses.saveExpense(e);
+      }
+
+      final container = createContainer();
+      final dashSub = container.listen(dashboardControllerProvider, (_, _) {});
+      addTearDown(dashSub.close);
+
+      final analyticsState = await container.read(analyticsControllerProvider.future);
+      final dashboardState = await container.read(dashboardControllerProvider.future);
+
+      // Active on Jun 15: Affitto (600) + New Fibra (35) = 635.00 EUR
+      expect(dashboardState.accrualTotalExpenses, equals(const Money.fromCents(63500)));
+      expect(analyticsState.totalMonthly, equals(dashboardState.accrualTotalExpenses));
+      expect(
+        analyticsState.cashflowProjection.first.normalizedBaseline,
+        equals(dashboardState.accrualTotalExpenses),
+      );
+      // CashFlow retains Jun 1..5 debits (600 + 50 + 40 + 30) + upcoming Jun 20 (25) = 745.00 EUR
+      expect(dashboardState.cashFlowTotalExpenses, equals(const Money.fromCents(74500)));
     });
   });
 }

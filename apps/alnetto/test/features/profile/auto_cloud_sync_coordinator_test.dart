@@ -16,6 +16,11 @@ class TrackingCloudSyncService implements CloudSyncService {
   int syncCallCount = 0;
   DateTime? returnTime;
   Exception? errorToThrow;
+  RemoteAccountInfo? remoteAccountInfo;
+
+  @override
+  Future<RemoteAccountInfo?> fetchRemoteAccountInfo({required String userId}) async =>
+      remoteAccountInfo;
 
   @override
   Future<DateTime> sync({required UserProfile profile}) async {
@@ -23,6 +28,9 @@ class TrackingCloudSyncService implements CloudSyncService {
     if (errorToThrow != null) throw errorToThrow!;
     return returnTime ?? DateTime(2026, 10, 28, 12);
   }
+
+  @override
+  Future<void> deleteCloudData({required String userId}) async {}
 }
 
 void main() {
@@ -89,6 +97,33 @@ void main() {
       expect(trackingSync.syncCallCount, equals(0));
     });
 
+    test('Option A: linked Free Google account does not trigger auto cloud sync', () async {
+      container.read(autoCloudSyncCoordinatorProvider.notifier).debounceDuration = const Duration(
+        milliseconds: 20,
+      );
+      final profileController = container.read(profileControllerProvider.notifier);
+      await pumpEventQueue();
+
+      await profileController.linkGoogleAccount(id: 'google-free-user', email: 'free@example.com');
+      await pumpEventQueue();
+      expect(trackingSync.syncCallCount, equals(0));
+
+      await store.expenses.saveExpense(
+        Expense(
+          id: const ExpenseId.fromTrusted('exp-free-1'),
+          title: 'Abbonamento Free',
+          amount: const Money.fromCents(999),
+          recurrence: Monthly(5),
+          categoryIds: [catId],
+          startDate: fixedNow,
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await pumpEventQueue();
+
+      expect(trackingSync.syncCallCount, equals(0));
+    });
+
     test('debounces rapid mutations into a single sync call when cloud sync is active', () async {
       container.read(autoCloudSyncCoordinatorProvider.notifier).debounceDuration = const Duration(
         milliseconds: 30,
@@ -96,11 +131,12 @@ void main() {
       final profileController = container.read(profileControllerProvider.notifier);
       await pumpEventQueue();
 
-      // Link Google account and enable cloud sync
+      // Link PRO Google account so Cloud Sync is active
       await profileController.linkGoogleAccount(
         id: 'google-user-1',
         email: 'user@example.com',
         displayName: 'Test User',
+        tierOverrideForTesting: SubscriptionTier.pro,
       );
       await pumpEventQueue();
 
@@ -138,7 +174,11 @@ void main() {
       final profileController = container.read(profileControllerProvider.notifier);
       await pumpEventQueue();
 
-      await profileController.linkGoogleAccount(id: 'google-user-1', email: 'user@example.com');
+      await profileController.linkGoogleAccount(
+        id: 'google-user-1',
+        email: 'user@example.com',
+        tierOverrideForTesting: SubscriptionTier.pro,
+      );
       await pumpEventQueue();
 
       final stateOffline = container.read(profileControllerProvider).value!;
@@ -160,7 +200,11 @@ void main() {
       final profileController = container.read(profileControllerProvider.notifier);
       await pumpEventQueue();
 
-      await profileController.linkGoogleAccount(id: 'google-user-1', email: 'user@example.com');
+      await profileController.linkGoogleAccount(
+        id: 'google-user-1',
+        email: 'user@example.com',
+        tierOverrideForTesting: SubscriptionTier.pro,
+      );
       await pumpEventQueue();
 
       trackingSync.syncCallCount = 0;

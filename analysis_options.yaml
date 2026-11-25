@@ -16,6 +16,8 @@ analyzer:
     - "**/*.g.dart"
     - "**/*.freezed.dart"
     - "**/l10n/generated/**"
+    # Flutter gen-l10n generated files (upstream 3.50 template still references deprecated flutter_localizations delegates)
+    - "**/l10n/app_localizations*.dart"
     # Drift generated migration verification helpers (produced by drift_dev schema generate)
     - "**/generated_migrations/**"
 

@@ -134,5 +134,30 @@ void main() {
       final manualState = state.copyWith(hasUserManuallySelectedPrimaryCategory: true);
       expect(manualState.hasUserManuallySelectedPrimaryCategory, isTrue);
     });
+
+    test('tracks hasUnsavedChanges accurately in create and edit modes', () {
+      final initial = ExpenseFormState.initial(
+        today: DateTime(2026, 6, 15),
+        currency: Currency.eur,
+        categories: [catCasa, catSvago],
+      );
+      expect(initial.hasUnsavedChanges, isFalse);
+      expect(initial.copyWith(title: 'Fibra').hasUnsavedChanges, isTrue);
+
+      final original = Expense(
+        id: const ExpenseId.fromTrusted('exp-1'),
+        title: 'Affitto',
+        amount: const Money.fromCents(60000),
+        recurrence: Monthly(1),
+        categoryIds: [catCasa.id],
+        startDate: DateTime(2026),
+      );
+      final editClean = ExpenseFormState.fromExpense(
+        expense: original,
+        categories: [catCasa, catSvago],
+      );
+      expect(editClean.hasUnsavedChanges, isFalse);
+      expect(editClean.copyWith(amountText: '650,00').hasUnsavedChanges, isTrue);
+    });
   });
 }

@@ -24,6 +24,7 @@ class AnExpenseTile extends StatelessWidget {
     this.lastBilledLabel,
     this.isEnded = false,
     this.isPaused,
+    this.pausedSemanticsLabel,
     this.endedBadgeLabel,
     this.periodSuffix,
     this.installmentStatusText,
@@ -60,6 +61,9 @@ class AnExpenseTile extends StatelessWidget {
 
   /// Optional evaluated pause state. If omitted, defaults to `expense.isPaused`.
   final bool? isPaused;
+
+  /// Optional localized accessibility label appended when the expense is paused.
+  final String? pausedSemanticsLabel;
 
   /// Effective paused state taking into account optional temporal evaluation.
   bool get effectiveIsPaused => isPaused ?? expense.isPaused;
@@ -104,17 +108,22 @@ class AnExpenseTile extends StatelessWidget {
     final variableSuffix = expense.isVariableAmount && variableAmountLabel != null
         ? ', $variableAmountLabel'
         : '';
+    final pausedSuffix = effectiveIsPaused && pausedSemanticsLabel != null
+        ? ', $pausedSemanticsLabel'
+        : '';
+    final effectiveLocale = Localizations.maybeLocaleOf(context)?.toLanguageTag();
 
     final effectiveSemantics =
         semanticsLabel ??
         '${expense.title}, $subtitleText$tagsSuffix$variableSuffix, '
-            '${CurrencyFormatter.formatSemantics(expense.amount, unitSuffix: periodSuffix)}'
-            '${effectiveIsPaused ? ', in pausa' : ''}'
+            '${CurrencyFormatter.formatSemantics(expense.amount, locale: effectiveLocale, unitSuffix: periodSuffix)}'
+            '$pausedSuffix'
             '${installmentStatusText != null ? ', $installmentStatusText' : ''}';
 
     final amountWidget = AnAmountText(
       amount: expense.amount,
       suffixLabel: periodSuffix,
+      locale: effectiveLocale,
       style: context.text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
     );
 

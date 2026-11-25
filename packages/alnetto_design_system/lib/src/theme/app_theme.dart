@@ -154,7 +154,7 @@ abstract final class AppTheme {
         fillColor: colorScheme.surfaceContainerHighest,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.lg,
-          vertical: AppSpacing.md,
+          vertical: AppSpacing.lg,
         ),
         border: const OutlineInputBorder(borderRadius: AppRadii.brMd, borderSide: BorderSide.none),
         enabledBorder: OutlineInputBorder(
@@ -173,9 +173,9 @@ abstract final class AppTheme {
           borderRadius: AppRadii.brMd,
           borderSide: BorderSide(color: colorScheme.error, width: AppSpacing.borderThick),
         ),
-        hintStyle: AppTypography.bodyLarge.copyWith(
-          color: colorScheme.onSurfaceVariant.withValues(alpha: AppOpacity.secondary),
-        ),
+        labelStyle: baseTextTheme.bodyLarge?.copyWith(color: colorScheme.onSurfaceVariant),
+        floatingLabelStyle: baseTextTheme.bodyMedium?.copyWith(color: colorScheme.primary),
+        hintStyle: baseTextTheme.bodyLarge?.copyWith(color: colorScheme.onSurfaceVariant),
       ),
 
       // --- Divider Theme ---
@@ -188,8 +188,31 @@ abstract final class AppTheme {
       // --- Chip Theme ---
       chipTheme: ChipThemeData(
         shape: AppRadii.shapeSm,
-        labelStyle: AppTypography.labelMedium,
-        side: BorderSide(color: colorScheme.outlineVariant),
+        backgroundColor: colorScheme.surfaceContainerLow,
+        selectedColor: colorScheme.secondaryContainer,
+        disabledColor: colorScheme.onSurface.withValues(alpha: AppOpacity.hover),
+        checkmarkColor: colorScheme.onSecondaryContainer,
+        iconTheme: IconThemeData(color: colorScheme.onSurfaceVariant, size: AppSpacing.iconSm),
+        labelStyle: AppTypography.labelMedium.copyWith(
+          color: WidgetStateColor.resolveWith((states) {
+            if (states.contains(WidgetState.disabled)) {
+              return colorScheme.onSurface.withValues(alpha: AppOpacity.disabled);
+            }
+            if (states.contains(WidgetState.selected)) {
+              return colorScheme.onSecondaryContainer;
+            }
+            return colorScheme.onSurface;
+          }),
+        ),
+        secondaryLabelStyle: AppTypography.labelMedium.copyWith(
+          color: colorScheme.onSecondaryContainer,
+        ),
+        side: WidgetStateBorderSide.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return BorderSide(color: colorScheme.secondary);
+          }
+          return BorderSide(color: colorScheme.outlineVariant);
+        }),
       ),
 
       // --- SnackBar Theme ---

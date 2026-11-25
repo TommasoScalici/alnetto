@@ -1,6 +1,7 @@
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/app/router/app_routes.dart';
 import 'package:alnetto/features/dashboard/application/dashboard_controller.dart';
+import 'package:alnetto/features/dashboard/application/dashboard_state.dart';
 import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_display_mode_toggle.dart';
 import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_insight_banner.dart';
 import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_month_capsule.dart';
@@ -8,6 +9,7 @@ import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_summar
 import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_upcoming_list.dart';
 import 'package:alnetto/features/dashboard/presentation/widgets/monthly_income_override_sheet.dart';
 import 'package:alnetto/features/profile/presentation/widgets/alnetto_top_app_bar_actions.dart';
+import 'package:alnetto/features/settings/presentation/widgets/income_editor_dialog.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,6 +19,30 @@ import 'package:material_ui/material_ui.dart';
 class DashboardScreen extends ConsumerWidget {
   /// Creates a [DashboardScreen].
   const DashboardScreen({super.key});
+
+  Future<void> _handleEditIncome(BuildContext context, WidgetRef ref, DashboardState state) async {
+    final baseIncome = state.monthlyIncome?.baseIncome;
+    final isOverridden = state.monthlyIncome?.isOverridden ?? false;
+
+    if (baseIncome == null && !isOverridden) {
+      await IncomeEditorDialog.show(
+        context,
+        currency: Currency.eur,
+        onSave: (income) => ref.read(dashboardControllerProvider.notifier).setBaseIncome(income),
+      );
+      return;
+    }
+
+    await MonthlyIncomeOverrideSheet.show(
+      context: context,
+      yearMonth: YearMonth(state.referenceDate.year, state.referenceDate.month),
+      baseIncome: baseIncome,
+      currentOverride: state.monthlyIncome?.incomeOverride,
+      onSave: (amount, notes) =>
+          ref.read(dashboardControllerProvider.notifier).setIncomeOverride(amount, notes: notes),
+      onResetToBase: () => ref.read(dashboardControllerProvider.notifier).deleteIncomeOverride(),
+    );
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -64,17 +90,7 @@ class DashboardScreen extends ConsumerWidget {
                 displayMode: state.displayMode,
                 monthlyIncome: state.monthlyIncome,
                 safeToSpendStatus: state.safeToSpendStatus,
-                onEditIncomePressed: () => MonthlyIncomeOverrideSheet.show(
-                  context: context,
-                  yearMonth: YearMonth(state.referenceDate.year, state.referenceDate.month),
-                  baseIncome: state.monthlyIncome?.baseIncome,
-                  currentOverride: state.monthlyIncome?.incomeOverride,
-                  onSave: (amount, notes) => ref
-                      .read(dashboardControllerProvider.notifier)
-                      .setIncomeOverride(amount, notes: notes),
-                  onResetToBase: () =>
-                      ref.read(dashboardControllerProvider.notifier).deleteIncomeOverride(),
-                ),
+                onEditIncomePressed: () => _handleEditIncome(context, ref, state),
               ),
               const SizedBox(height: AppSpacing.md),
               DashboardInsightBanner(

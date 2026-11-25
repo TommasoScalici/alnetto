@@ -29,7 +29,11 @@ final class ExpensesListState {
   /// The active filter configuration.
   final ExpensesFilterState filter;
 
-  /// Normalized sum of monthly equivalent costs for [filteredExpenses].
+  /// Monthly equivalent commitment total derived from [filteredExpenses].
+  ///
+  /// Under [ExpenseLifecycleFilter.all] and [ExpenseLifecycleFilter.active], includes only
+  /// currently active accrual commitments (`accrualActiveAt(now)`). Under paused or ended filters,
+  /// sums the filtered items excluding zero-installment aborted future contracts.
   final Money totalFilteredMonthlyEquivalent;
 
   /// Reference instant used for temporal calculations.

@@ -204,5 +204,30 @@ void main() {
 
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets('inherits English locale from Localizations when locale is omitted', (
+      tester,
+    ) async {
+      const money = Money.fromCents(148550, Currency.usd);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('en', 'US'),
+          theme: AppTheme.light,
+          home: const Scaffold(
+            body: AnAmountText(amount: money, suffixLabel: '/ month'),
+          ),
+        ),
+      );
+
+      final richText = tester.widget<RichText>(find.byType(RichText));
+      expect(richText.text.toPlainText(), contains('1,485.50'));
+      expect(richText.text.toPlainText(), contains('/ month'));
+
+      final semanticsFinder = find.byWidgetPredicate(
+        (widget) => widget is Semantics && widget.properties.label == '1,485.50 dollars / month',
+      );
+      expect(semanticsFinder, findsOneWidget);
+    });
   });
 }

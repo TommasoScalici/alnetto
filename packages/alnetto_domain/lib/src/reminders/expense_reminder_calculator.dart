@@ -63,11 +63,13 @@ abstract final class ExpenseReminderCalculator {
         isUtc: now.isUtc,
       );
 
-      // If notification time for current cycle has already elapsed, roll forward to next cycle.
-      if (targetScheduledAt.isBefore(now)) {
-        final nextDue = expense.nextDueDate(from: dueDate);
-        if (nextDue == null) {
-          continue;
+      // If notification time for the current cycle has already elapsed, roll forward across
+      // upcoming cycles until the reminder is scheduled at or after [now] (e.g. weekly + daysBefore >= 8).
+      while (targetScheduledAt.isBefore(now)) {
+        final nextDue = expense.nextDueDate(from: dueDate!);
+        if (nextDue == null || !nextDue.isAfter(dueDate)) {
+          dueDate = null;
+          break;
         }
 
         dueDate = nextDue;
@@ -80,8 +82,8 @@ abstract final class ExpenseReminderCalculator {
         );
       }
 
-      // Ensure the reminder is still in the future or present.
-      if (!targetScheduledAt.isBefore(now)) {
+      // Ensure a valid cycle exists and the reminder is in the present or future.
+      if (dueDate != null && !targetScheduledAt.isBefore(now)) {
         reminders.add(
           ScheduledExpenseReminder(
             notificationId: notificationIdFor(expense.id),
@@ -108,10 +110,15 @@ abstract final class ExpenseReminderCalculator {
     required bool isUtc,
   }) {
     final dateOnlyDue = CalendarUtils.dateOnly(dueDate);
-    final targetDate = dateOnlyDue.subtract(Duration(days: daysBefore));
 
     return isUtc
-        ? DateTime.utc(targetDate.year, targetDate.month, targetDate.day, hour, minute)
-        : DateTime(targetDate.year, targetDate.month, targetDate.day, hour, minute);
+        ? DateTime.utc(
+            dateOnlyDue.year,
+            dateOnlyDue.month,
+            dateOnlyDue.day - daysBefore,
+            hour,
+            minute,
+          )
+        : DateTime(dateOnlyDue.year, dateOnlyDue.month, dateOnlyDue.day - daysBefore, hour, minute);
   }
 }

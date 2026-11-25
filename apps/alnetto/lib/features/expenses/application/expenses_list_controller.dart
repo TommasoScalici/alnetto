@@ -20,15 +20,16 @@ class ExpensesListController extends _$ExpensesListController {
 
   @override
   Stream<ExpensesListState> build() {
+    _filter = const ExpensesFilterState();
+    _hasExpenses = false;
+    _hasCategories = false;
+
     final expenseRepo = ref.watch(expenseRepositoryProvider);
     final categoryRepo = ref.watch(categoryRepositoryProvider);
     final clock = ref.watch(clockProvider);
 
     final controller = StreamController<ExpensesListState>();
     _streamController = controller;
-
-    _hasExpenses = false;
-    _hasCategories = false;
 
     void emitIfReady() {
       if (_hasExpenses && _hasCategories && !controller.isClosed) {
@@ -98,6 +99,7 @@ class ExpensesListController extends _$ExpensesListController {
     final repo = ref.read(expenseRepositoryProvider);
     final clock = ref.read(clockProvider);
     final now = clock.now();
+    if (expense.isEndedAt(now)) return;
     final updated = expense.isPausedAt(now)
         ? expense.resumeAt(now)
         : expense.pauseAt(
@@ -139,10 +141,13 @@ class ExpensesListController extends _$ExpensesListController {
 
     final filtered = expenses.where((e) => filter.matches(e, now)).toList(growable: false);
 
-    var totalMonthly = const Money.zero();
-    for (final expense in filtered) {
-      totalMonthly += expense.monthlyEquivalent;
-    }
+    final countedExpenses = switch (filter.lifecycleFilter) {
+      ExpenseLifecycleFilter.all || ExpenseLifecycleFilter.active => filtered.accrualActiveAt(now),
+      ExpenseLifecycleFilter.paused ||
+      ExpenseLifecycleFilter.ended => filtered.where((e) => e.totalInstallments != 0),
+    };
+    final currency = countedExpenses.firstOrNull?.amount.currency ?? Currency.eur;
+    final totalMonthly = countedExpenses.totalMonthlyEquivalent(currency: currency);
 
     return ExpensesListState(
       allExpenses: expenses,

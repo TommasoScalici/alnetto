@@ -1,3 +1,4 @@
+import 'package:alnetto/app/legal/external_url_launcher.dart';
 import 'package:alnetto/features/engagement/infrastructure/fake_in_app_review_service.dart';
 import 'package:alnetto/features/engagement/infrastructure/in_app_review_service.dart';
 import 'package:alnetto/features/engagement/infrastructure/platform_in_app_review_service.dart';
@@ -5,9 +6,11 @@ import 'package:alnetto/features/expenses/infrastructure/cascading_smart_categor
 import 'package:alnetto/features/expenses/infrastructure/gemini_smart_categorizer.dart';
 import 'package:alnetto/features/home_widget/data/home_widget_service.dart';
 import 'package:alnetto/features/profile/infrastructure/network_connectivity_service.dart';
+import 'package:alnetto/features/profile/infrastructure/pro_waitlist_service.dart';
 import 'package:alnetto/features/settings/infrastructure/notification_service.dart';
 import 'package:alnetto_data/alnetto_data.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:in_app_review/in_app_review.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -110,7 +113,7 @@ final class _NoOpSmartCategorizer implements SmartCategorizer {
 /// Provider exposing the platform [NotificationService] adapter for upcoming alerts.
 @Riverpod(keepAlive: true)
 NotificationService notificationService(Ref ref) {
-  return FlutterLocalNotificationService();
+  return FlutterLocalNotificationService(clock: ref.watch(clockProvider));
 }
 
 /// Provider exposing the [NetworkConnectivityService] adapter.
@@ -144,4 +147,23 @@ InAppReviewService inAppReviewService(Ref ref) {
     );
   }
   return FakeInAppReviewService(clock: clock);
+}
+
+/// Provider exposing the [ProWaitlistService] for AlNetto PRO waitlist & telemetry.
+///
+/// Automatically provides [FakeProWaitlistService] when Firebase is not initialized
+/// (such as tests and isolated widget previews).
+@Riverpod(keepAlive: true)
+ProWaitlistService proWaitlistService(Ref ref) {
+  final clock = ref.watch(clockProvider);
+  if (Firebase.apps.isEmpty) {
+    return FakeProWaitlistService(clock: clock);
+  }
+  return FirestoreProWaitlistService(clock: clock);
+}
+
+/// Provider exposing [ExternalUrlLauncher] for opening external HTTPS legal pages.
+@Riverpod(keepAlive: true)
+ExternalUrlLauncher externalUrlLauncher(Ref ref) {
+  return const UrlLauncherExternalUrlLauncher();
 }

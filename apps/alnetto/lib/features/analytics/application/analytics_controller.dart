@@ -36,7 +36,7 @@ class AnalyticsController extends _$AnalyticsController {
           _overridesLoaded &&
           !streamController.isClosed) {
         final now = clock.now();
-        final activeExpenses = _latestExpenses!.activeAt(now).toList(growable: false);
+        final activeExpenses = _latestExpenses!.accrualActiveAt(now).toList(growable: false);
         final categoriesById = {for (final c in _latestCategories!) c.id: c};
         final overridesMap = {for (final o in _latestOverrides!) o.yearMonth: o};
 

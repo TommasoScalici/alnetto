@@ -38,72 +38,74 @@ class DataExportBottomSheet extends ConsumerWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.sm,
-        AppSpacing.lg,
-        AppSpacing.xxl,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            l10n.dataExportTitle,
-            style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            l10n.dataExportSubtitle,
-            style: theme.textTheme.bodyMedium?.copyWith(color: colorScheme.onSurfaceVariant),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-
-          // 1. Excel / Google Sheets
-          _ExportFormatTile(
-            icon: Icons.table_chart_rounded,
-            iconContainerColor: colorScheme.primaryContainer,
-            iconColor: colorScheme.onPrimaryContainer,
-            title: l10n.dataExportExcelTitle,
-            subtitle: l10n.dataExportExcelSubtitle,
-            onTap: () => _handleExport(context, ref, ExportFormat.xlsx),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-
-          // 2. Standard CSV
-          _ExportFormatTile(
-            icon: Icons.description_rounded,
-            iconContainerColor: colorScheme.secondaryContainer,
-            iconColor: colorScheme.onSecondaryContainer,
-            title: l10n.dataExportCsvTitle,
-            subtitle: l10n.dataExportCsvSubtitle,
-            onTap: () => _handleExport(context, ref, ExportFormat.csv),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-
-          // 3. Full JSON Backup
-          _ExportFormatTile(
-            icon: Icons.backup_rounded,
-            iconContainerColor: colorScheme.tertiaryContainer,
-            iconColor: colorScheme.onTertiaryContainer,
-            title: l10n.dataExportJsonTitle,
-            subtitle: l10n.dataExportJsonSubtitle,
-            onTap: () => _handleExport(context, ref, ExportFormat.json),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-
-          // Download Blank Template Section
-          OutlinedButton.icon(
-            onPressed: () => _showTemplateChoices(context, ref),
-            icon: const Icon(Icons.download_rounded, size: AppSpacing.iconSm),
-            label: Text(l10n.dataExportDownloadTemplate),
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.buttonHeightMd),
-              shape: const RoundedRectangleBorder(borderRadius: AppRadii.brMd),
+    return SingleChildScrollView(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          AppSpacing.sm,
+          AppSpacing.lg,
+          AppSpacing.xxl,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l10n.dataExportTitle,
+              style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
             ),
-          ),
-        ],
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              l10n.dataExportSubtitle,
+              style: theme.textTheme.bodyMedium?.copyWith(color: colorScheme.onSurfaceVariant),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+
+            // 1. Excel / Google Sheets
+            _ExportFormatTile(
+              icon: Icons.table_chart_rounded,
+              iconContainerColor: colorScheme.primaryContainer,
+              iconColor: colorScheme.onPrimaryContainer,
+              title: l10n.dataExportExcelTitle,
+              subtitle: l10n.dataExportExcelSubtitle,
+              onTap: () => _handleExport(context, ref, ExportFormat.xlsx),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+
+            // 2. Standard CSV
+            _ExportFormatTile(
+              icon: Icons.description_rounded,
+              iconContainerColor: colorScheme.secondaryContainer,
+              iconColor: colorScheme.onSecondaryContainer,
+              title: l10n.dataExportCsvTitle,
+              subtitle: l10n.dataExportCsvSubtitle,
+              onTap: () => _handleExport(context, ref, ExportFormat.csv),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+
+            // 3. Full JSON Backup
+            _ExportFormatTile(
+              icon: Icons.backup_rounded,
+              iconContainerColor: colorScheme.tertiaryContainer,
+              iconColor: colorScheme.onTertiaryContainer,
+              title: l10n.dataExportJsonTitle,
+              subtitle: l10n.dataExportJsonSubtitle,
+              onTap: () => _handleExport(context, ref, ExportFormat.json),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+
+            // Download Blank Template Section
+            OutlinedButton.icon(
+              onPressed: () => _showTemplateChoices(context, ref),
+              icon: const Icon(Icons.download_rounded, size: AppSpacing.iconSm),
+              label: Text(l10n.dataExportDownloadTemplate),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.buttonHeightMd),
+                shape: const RoundedRectangleBorder(borderRadius: AppRadii.brMd),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

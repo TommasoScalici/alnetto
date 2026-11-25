@@ -11,10 +11,39 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'home_widget_sync_coordinator.g.dart';
 
+/// Container-scoped one-shot flag tracking whether the initial Home Widget
+/// launch URI has already been consumed in the current app lifecycle.
+@Riverpod(keepAlive: true)
+class HomeWidgetInitialLaunchConsumed extends _$HomeWidgetInitialLaunchConsumed {
+  bool _consumed = false;
+
+  @override
+  bool build() {
+    _consumed = false;
+    return false;
+  }
+
+  /// Marks the initial launch URI as consumed, returning `true` only once per container.
+  bool tryConsume() {
+    if (_consumed || state) return false;
+    _consumed = true;
+    // Defer Riverpod state notification until outside any calling provider's build().
+    unawaited(
+      Future<void>.microtask(() {
+        if (ref.mounted) {
+          state = true;
+        }
+      }),
+    );
+    return true;
+  }
+}
+
 /// Coordinator synchronizing AlNetto financial state with the native Android Home Screen Widget.
 @Riverpod(keepAlive: true)
 class HomeWidgetSyncCoordinator extends _$HomeWidgetSyncCoordinator {
   StreamSubscription<Uri?>? _clickSubscription;
+  Future<void> _syncChain = Future<void>.value();
 
   MonthlyIncome? _latestMonthlyIncome;
   List<Expense>? _latestExpenses;
@@ -23,28 +52,39 @@ class HomeWidgetSyncCoordinator extends _$HomeWidgetSyncCoordinator {
   void build() {
     final homeWidgetService = ref.watch(homeWidgetServiceProvider);
 
+    unawaited(_clickSubscription?.cancel());
     _clickSubscription = homeWidgetService.widgetClickedStream.listen((uri) {
-      if (uri != null) {
-        _handleDeepLink(uri);
-      }
+      if (!ref.mounted || uri == null) return;
+      _handleDeepLink(uri);
     });
 
-    unawaited(_checkInitialLaunch(homeWidgetService));
+    if (ref.read(homeWidgetInitialLaunchConsumedProvider.notifier).tryConsume()) {
+      unawaited(_checkInitialLaunch(homeWidgetService));
+    }
 
+    var shouldSyncInitially = false;
     ref.listen(currentMonthlyIncomeProvider, (previous, next) {
+      if (!next.hasValue) return;
       _latestMonthlyIncome = next.value;
-      unawaited(syncHomeWidget());
-    });
+      if (previous != null) {
+        _scheduleBackgroundSync();
+      } else {
+        shouldSyncInitially = true;
+      }
+    }, fireImmediately: true);
 
     ref.listen(expensesStreamProvider, (previous, next) {
+      if (!next.hasValue) return;
       _latestExpenses = next.value;
-      unawaited(syncHomeWidget());
-    });
+      if (previous != null) {
+        _scheduleBackgroundSync();
+      } else {
+        shouldSyncInitially = true;
+      }
+    }, fireImmediately: true);
 
-    _latestMonthlyIncome = ref.watch(currentMonthlyIncomeProvider).value;
-    _latestExpenses = ref.watch(expensesStreamProvider).value;
-    if (_latestExpenses != null) {
-      unawaited(syncHomeWidget());
+    if (shouldSyncInitially) {
+      _scheduleBackgroundSync();
     }
 
     ref.onDispose(() {
@@ -53,9 +93,12 @@ class HomeWidgetSyncCoordinator extends _$HomeWidgetSyncCoordinator {
   }
 
   Future<void> _checkInitialLaunch(HomeWidgetService service) async {
-    final uri = await service.getInitiallyLaunchedUri();
-    if (uri != null) {
+    try {
+      final uri = await service.getInitiallyLaunchedUri();
+      if (!ref.mounted || uri == null) return;
       _handleDeepLink(uri);
+    } on Object {
+      // Gracefully ignore platform channel errors during initial launch inspection.
     }
   }
 
@@ -94,16 +137,55 @@ class HomeWidgetSyncCoordinator extends _$HomeWidgetSyncCoordinator {
     }
   }
 
+  void _scheduleBackgroundSync() {
+    unawaited(_syncSafe());
+  }
+
+  Future<void> _syncSafe() async {
+    try {
+      await syncHomeWidget();
+    } on Object {
+      // Background sync failures must never surface as unhandled async exceptions.
+    }
+  }
+
   /// Evaluates domain data and pushes a fresh [HomeWidgetSnapshot] to the platform service.
   Future<void> syncHomeWidget({
     List<Expense>? expensesOverride,
     MonthlyIncome? monthlyIncomeOverride,
     String? localeOverride,
+  }) {
+    final previous = _syncChain;
+    Future<void> run() async {
+      try {
+        await previous;
+      } on Object {
+        // Prior sync errors must not block subsequent snapshots.
+      }
+      await _performSyncHomeWidget(
+        expensesOverride: expensesOverride,
+        monthlyIncomeOverride: monthlyIncomeOverride,
+        localeOverride: localeOverride,
+      );
+    }
+
+    final nextSync = run();
+    _syncChain = nextSync;
+    return nextSync;
+  }
+
+  Future<void> _performSyncHomeWidget({
+    List<Expense>? expensesOverride,
+    MonthlyIncome? monthlyIncomeOverride,
+    String? localeOverride,
   }) async {
+    if (!ref.mounted) return;
+
     final expenses =
         expensesOverride ??
         _latestExpenses ??
         await ref.read(expenseRepositoryProvider).getExpenses();
+    if (!ref.mounted) return;
 
     final homeWidgetService = ref.read(homeWidgetServiceProvider);
     final clock = ref.read(clockProvider);
@@ -118,6 +200,7 @@ class HomeWidgetSyncCoordinator extends _$HomeWidgetSyncCoordinator {
         monthlyIncomeOverride ??
         _latestMonthlyIncome ??
         await ref.read(incomeRepositoryProvider).getMonthlyIncome(ym);
+    if (!ref.mounted) return;
 
     final summary = MonthlyFinancialSummary.compute(
       expenses: expenses,

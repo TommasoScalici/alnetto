@@ -209,6 +209,47 @@ void main() {
       expect(categoriesAfterFail, hasLength(2));
     });
 
+    test('successfully imports legacy backup containing older system category metadata', () async {
+      final legacyJson = jsonEncode({
+        'version': 2,
+        'appVersion': '1.8.0',
+        'exportedAt': kFixtureReferenceDate.toUtc().toIso8601String(),
+        'categories': [
+          {
+            'id': 'cat-care',
+            'name': 'Salute & Cura',
+            'iconKey': 'favorite',
+            'colorKey': 'teal',
+            'isHidden': true,
+          },
+          {
+            'id': 'cat-taxes',
+            'name': 'Tasse & Tributi',
+            'iconKey': 'receipt',
+            'colorKey': 'slate',
+            'isHidden': false,
+          },
+        ],
+        'budgets': <Map<String, dynamic>>[],
+        'expenses': <Map<String, dynamic>>[],
+      });
+
+      final summary = await service.importBackupJson(legacyJson);
+      expect(summary.categoriesCount, equals(2));
+
+      final care = await store.categories.getCategoryById(SystemCategories.care.id);
+      expect(care, isNotNull);
+      expect(care!.name, equals('Rette'));
+      expect(care.iconKey, equals('school'));
+      expect(care.isHidden, isTrue);
+
+      final taxes = await store.categories.getCategoryById(SystemCategories.taxes.id);
+      expect(taxes, isNotNull);
+      expect(taxes!.name, equals('Tributi'));
+      expect(taxes.iconKey, equals('receipt_long'));
+      expect(taxes.isHidden, isFalse);
+    });
+
     test('summary structural equality and hashCode', () {
       final summary1 = BackupImportSummary(
         categoriesCount: 2,

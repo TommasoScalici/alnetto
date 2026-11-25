@@ -36,13 +36,14 @@ class _DataImportPasteDialogState extends State<DataImportPasteDialog> {
     final l10n = context.l10n;
 
     return AlertDialog(
+      shape: const RoundedRectangleBorder(borderRadius: AppRadii.brLg),
       title: Text(l10n.dataImportPasteTextAction),
       content: TextField(
         controller: _controller,
         maxLines: 6,
         decoration: InputDecoration(
           hintText: l10n.settingsImportDialogPlaceholder,
-          border: const OutlineInputBorder(borderRadius: AppRadii.brMd),
+          hintMaxLines: 6,
         ),
       ),
       actions: [

@@ -54,87 +54,91 @@ class _ExpensePauseSheetState extends ConsumerState<ExpensePauseSheet> {
     final l10n = context.l10n;
     final c = context.colors;
 
-    return Padding(
-      padding: EdgeInsets.only(
-        left: AppSpacing.lg,
-        right: AppSpacing.lg,
-        top: AppSpacing.lg,
-        bottom: MediaQuery.viewInsetsOf(context).bottom + AppSpacing.xl,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: AppSpacing.badgeLg,
-                height: AppSpacing.badgeLg,
-                decoration: BoxDecoration(color: c.tertiaryContainer, shape: BoxShape.circle),
-                child: Icon(
-                  Icons.pause_circle_outline_rounded,
-                  color: c.onTertiaryContainer,
-                  size: AppSpacing.iconMd,
+    return SingleChildScrollView(
+      child: Padding(
+        padding: EdgeInsets.only(
+          left: AppSpacing.lg,
+          right: AppSpacing.lg,
+          top: AppSpacing.lg,
+          bottom: MediaQuery.viewInsetsOf(context).bottom + AppSpacing.xl,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: AppSpacing.badgeLg,
+                  height: AppSpacing.badgeLg,
+                  decoration: BoxDecoration(color: c.tertiaryContainer, shape: BoxShape.circle),
+                  child: Icon(
+                    Icons.pause_circle_outline_rounded,
+                    color: c.onTertiaryContainer,
+                    size: AppSpacing.iconMd,
+                  ),
                 ),
-              ),
-              AppSpacing.gapHMd,
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.expenseDetailPauseSheetTitle,
-                      style: context.text.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-                    ),
-                    AppSpacing.gapVXs,
-                    Text(
-                      l10n.expenseDetailPauseSheetSubtitle,
-                      style: context.text.bodySmall?.copyWith(color: c.onSurfaceVariant),
-                    ),
-                  ],
+                AppSpacing.gapHMd,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.expenseDetailPauseSheetTitle,
+                        style: context.text.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                      ),
+                      AppSpacing.gapVXs,
+                      Text(
+                        l10n.expenseDetailPauseSheetSubtitle,
+                        style: context.text.bodySmall?.copyWith(color: c.onSurfaceVariant),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            AppSpacing.gapVLg,
+            SegmentedButton<bool>(
+              segments: [
+                ButtonSegment<bool>(
+                  value: false,
+                  label: Text(l10n.expenseDetailPauseIndefinite),
+                  icon: const Icon(Icons.all_inclusive_rounded),
+                ),
+                ButtonSegment<bool>(
+                  value: true,
+                  label: Text(l10n.expenseDetailPauseScheduled),
+                  icon: const Icon(Icons.event_rounded),
+                ),
+              ],
+              selected: {_isScheduled},
+              onSelectionChanged: (selection) => setState(() => _isScheduled = selection.first),
+            ),
+            if (_isScheduled) ...[
+              AppSpacing.gapVSm,
+              OutlinedButton.icon(
+                onPressed: _pickDate,
+                icon: const Icon(Icons.calendar_today_rounded),
+                label: Text(
+                  _scheduledDate != null
+                      ? DateFormat.yMMMd(Localizations.localeOf(context).toString())
+                            .format(_scheduledDate!)
+                      : l10n.expenseDetailPauseDateLabel,
                 ),
               ),
             ],
-          ),
-          AppSpacing.gapVLg,
-          SegmentedButton<bool>(
-            segments: [
-              ButtonSegment<bool>(
-                value: false,
-                label: Text(l10n.expenseDetailPauseIndefinite),
-                icon: const Icon(Icons.all_inclusive_rounded),
-              ),
-              ButtonSegment<bool>(
-                value: true,
-                label: Text(l10n.expenseDetailPauseScheduled),
-                icon: const Icon(Icons.event_rounded),
-              ),
-            ],
-            selected: {_isScheduled},
-            onSelectionChanged: (selection) => setState(() => _isScheduled = selection.first),
-          ),
-          if (_isScheduled) ...[
-            AppSpacing.gapVSm,
-            OutlinedButton.icon(
-              onPressed: _pickDate,
-              icon: const Icon(Icons.calendar_today_rounded),
-              label: Text(
-                _scheduledDate != null
-                    ? DateFormat.yMMMd(Localizations.localeOf(context).toString())
-                          .format(_scheduledDate!)
-                    : l10n.expenseDetailPauseDateLabel,
-              ),
+            AppSpacing.gapVLg,
+            FilledButton(
+              onPressed: (_isScheduled && _scheduledDate == null)
+                  ? null
+                  : () {
+                      Navigator.of(context)
+                          .pop((confirmed: true, untilDate: _isScheduled ? _scheduledDate : null));
+                    },
+              child: Text(l10n.expenseDetailPauseConfirm),
             ),
           ],
-          AppSpacing.gapVLg,
-          FilledButton(
-            onPressed: () {
-              Navigator.of(context)
-                  .pop((confirmed: true, untilDate: _isScheduled ? _scheduledDate : null));
-            },
-            child: Text(l10n.expenseDetailPauseConfirm),
-          ),
-        ],
+        ),
       ),
     );
   }

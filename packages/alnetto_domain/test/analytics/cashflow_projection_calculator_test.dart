@@ -175,5 +175,65 @@ void main() {
         expect(p.peakDrivers, isEmpty);
       }
     });
+
+    test(
+      'aligns month-0 normalizedBaseline with activeAt and prevents succession double-counting',
+      () {
+        final midMonthNow = DateTime.utc(2026, 6, 15);
+        final pausedGym =
+            Expense.fromTrusted(
+              id: const ExpenseId.fromTrusted('exp-gym'),
+              title: 'Palestra',
+              amount: const Money.fromCents(5000),
+              recurrence: const Monthly.fromTrusted(5),
+              categoryIds: const [catHousing],
+              startDate: DateTime.utc(2026),
+            ).pauseAt(
+              midMonthNow,
+              intervalId: ExpensePauseIntervalId('epi-gym'),
+              createdAt: midMonthNow,
+            );
+
+        final terminatedStream = Expense.fromTrusted(
+          id: const ExpenseId.fromTrusted('exp-stream'),
+          title: 'Streaming',
+          amount: const Money.fromCents(3000),
+          recurrence: const Monthly.fromTrusted(5),
+          categoryIds: const [catHousing],
+          startDate: DateTime.utc(2026),
+        ).terminateAt(midMonthNow);
+
+        final internetOld = Expense.fromTrusted(
+          id: const ExpenseId.fromTrusted('exp-net-old'),
+          title: 'Fibra',
+          amount: const Money.fromCents(4000),
+          recurrence: const Monthly.fromTrusted(5),
+          categoryIds: const [catTax],
+          startDate: DateTime.utc(2026),
+        );
+        final succession = ContractSuccession.execute(
+          oldExpense: internetOld,
+          effectiveDate: midMonthNow,
+          newAmount: const Money.fromCents(6000),
+          newExpenseId: const ExpenseId.fromTrusted('exp-net-new'),
+        );
+
+        final points = CashflowProjectionCalculator.projectMonths(
+          expenses: [
+            expRent,
+            pausedGym,
+            terminatedStream,
+            succession.retiredExpense,
+            succession.newExpense,
+          ],
+          startMonth: midMonthNow,
+          monthsCount: 2,
+        );
+
+        // Month 0 (June 15) and Month 1 (July): Rent (800) + New Fibra (60) = 860.00 EUR
+        expect(points[0].normalizedBaseline, equals(const Money.fromCents(86000)));
+        expect(points[1].normalizedBaseline, equals(const Money.fromCents(86000)));
+      },
+    );
   });
 }

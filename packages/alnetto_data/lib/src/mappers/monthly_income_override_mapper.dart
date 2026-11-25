@@ -40,11 +40,11 @@ abstract final class MonthlyIncomeOverrideMapper {
         createdAt: createdAt,
         updatedAt: updatedAt,
       );
-    } on Exception catch (error) {
+    } on Object catch (error) {
       throw AppFailureException(
         StorageFailure(
           operation: 'read',
-          reason: 'Failed to map monthly income override from database row (id: ${row.id}): $error',
+          reason: 'Corrupt monthly income override row in database.',
           cause: error,
         ),
       );

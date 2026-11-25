@@ -100,6 +100,21 @@ void main() {
       },
     );
 
+    test('skips rows where amount exceeds maxAllowedMinorUnits or overflows', () async {
+      final rows = [
+        ['Titolo', 'Importo'],
+        ['Super Yacht', '1000000.00'],
+        ['Huge Overflow', '9999999999999999999999'],
+        ['Normal Expense', '50.00'],
+      ];
+
+      final candidates = await parser.parse(rows);
+      expect(candidates, isNotNull);
+      expect(candidates!.length, 1);
+      expect(candidates.first.title, 'Normal Expense');
+      expect(candidates.first.amount, const Money.fromCents(5000));
+    });
+
     test('returns null for unrecognized arbitrary header layouts', () async {
       final arbitraryRows = [
         ['Data Operazione', 'Descrizione Movimento', 'Dare', 'Avere'],

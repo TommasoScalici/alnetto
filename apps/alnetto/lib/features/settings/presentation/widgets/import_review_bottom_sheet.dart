@@ -75,10 +75,22 @@ class _ImportReviewBottomSheetState extends State<ImportReviewBottomSheet> {
 
   Future<void> _commit(WidgetRef ref) async {
     setState(() => _isCommitting = true);
-    final count = await ref
-        .read(dataExportImportServiceProvider)
-        .commitImportedCandidates(_candidates);
-    if (mounted) Navigator.of(context).pop(count);
+    try {
+      final count = await ref
+          .read(dataExportImportServiceProvider)
+          .commitImportedCandidates(_candidates);
+      if (mounted) Navigator.of(context).pop(count);
+    } on Object {
+      if (!mounted) return;
+      setState(() => _isCommitting = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(context.l10n.dataImportErrorCommitFailed),
+          backgroundColor: Theme.of(context).colorScheme.error,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
   }
 
   @override
@@ -101,96 +113,91 @@ class _ImportReviewBottomSheetState extends State<ImportReviewBottomSheet> {
             return Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.lg,
-                    vertical: AppSpacing.xs,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              l10n.dataImportReviewTitle,
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.bold,
-                              ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  l10n.dataImportReviewTitle,
+                                  style: theme.textTheme.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                Text(
+                                  l10n.dataImportReviewDetected(_candidates.length),
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
                             ),
-                            Text(
-                              l10n.dataImportReviewDetected(_candidates.length),
-                              style: theme.textTheme.bodySmall?.copyWith(
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.close_rounded),
+                            onPressed: () => Navigator.of(context).pop(),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Card(
+                        elevation: 0,
+                        color: colorScheme.surfaceContainerHigh,
+                        shape: const RoundedRectangleBorder(borderRadius: AppRadii.brMd),
+                        child: Padding(
+                          padding: const EdgeInsets.all(AppSpacing.md),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              ImportSourceBadge(source: source),
+                              const SizedBox(height: AppSpacing.sm),
+                              Text(
+                                l10n.dataImportReviewTotalCommitment(
+                                  CurrencyFormatter.format(_selectedMonthlyTotal),
+                                ),
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  fontFeatures: const [FontFeature.tabularFigures()],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              l10n.dataImportSelectedCandidatesCount(
+                                _selectedCount,
+                                _candidates.length,
+                              ),
+                              style: theme.textTheme.labelMedium?.copyWith(
                                 color: colorScheme.onSurfaceVariant,
                               ),
                             ),
-                          ],
-                        ),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.close_rounded),
-                        onPressed: () => Navigator.of(context).pop(),
-                      ),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.lg,
-                    vertical: AppSpacing.xs,
-                  ),
-                  child: Card(
-                    elevation: 0,
-                    color: colorScheme.surfaceContainerHigh,
-                    shape: const RoundedRectangleBorder(borderRadius: AppRadii.brMd),
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppSpacing.md),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          ImportSourceBadge(source: source),
-                          const SizedBox(height: AppSpacing.sm),
-                          Text(
-                            l10n.dataImportReviewTotalCommitment(
-                              CurrencyFormatter.format(_selectedMonthlyTotal),
-                            ),
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.bold,
-                              fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                          TextButton(
+                            onPressed: _toggleSelectAll,
+                            child: Text(
+                              _selectedCount == _candidates.length
+                                  ? l10n.dataImportDeselectAll
+                                  : l10n.dataImportSelectAll,
                             ),
                           ),
                         ],
                       ),
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          l10n.dataImportSelectedCandidatesCount(
-                            _selectedCount,
-                            _candidates.length,
-                          ),
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: _toggleSelectAll,
-                        child: Text(
-                          _selectedCount == _candidates.length
-                              ? l10n.dataImportDeselectAll
-                              : l10n.dataImportSelectAll,
-                        ),
-                      ),
                     ],
                   ),
                 ),
+                const SizedBox(height: AppSpacing.xs),
                 Expanded(
                   child: ListView.separated(
                     controller: scrollController,

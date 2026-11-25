@@ -18,7 +18,7 @@ void main() {
     );
 
     final catIns = Category(
-      id: const CategoryId.fromTrusted('cat-insurance'),
+      id: const CategoryId.fromTrusted('cat-test-insurance'),
       name: 'Assicurazioni',
       iconKey: 'health_and_safety',
       colorKey: 'secondary',
@@ -119,6 +119,104 @@ void main() {
       expect(state.displayMode, equals(DashboardDisplayMode.accrual));
       expect(state.totalMonthlyExpenses, equals(const Money.fromCents(75000)));
       expect(state.safeToSpend, equals(const Money.fromCents(125000)));
+    });
+
+    test('computes proportional Weekly and virtual Yearly/EveryNMonths debits across current and closed past months', () async {
+      final juneClock = FakeClock(DateTime(2026, 6, 15));
+      final juneStore = AlNettoDataStore.inMemory(clock: juneClock);
+      addTearDown(juneStore.close);
+
+      await juneStore.categories.saveCategory(catCasa);
+      await juneStore.categories.saveCategory(catIns);
+
+      await juneStore.expenses.saveExpense(
+        Expense(
+          id: const ExpenseId.fromTrusted('exp-m'),
+          title: 'Affitto',
+          amount: const Money.fromCents(60000),
+          recurrence: const Monthly.fromTrusted(1),
+          categoryIds: [catCasa.id],
+          startDate: DateTime(2026),
+        ),
+      );
+      await juneStore.expenses.saveExpense(
+        Expense(
+          id: const ExpenseId.fromTrusted('exp-w'),
+          title: 'Pulizie',
+          amount: const Money.fromCents(5000), // monthlyEquivalent = 21667 cents
+          recurrence: const Weekly.fromTrusted(DateTime.friday),
+          categoryIds: [catCasa.id],
+          startDate: DateTime(2026),
+        ),
+      );
+      await juneStore.expenses.saveExpense(
+        Expense(
+          id: const ExpenseId.fromTrusted('exp-q'),
+          title: 'Trimestrale',
+          amount: const Money.fromCents(
+            12000,
+          ), // monthlyEquivalent = 4000 cents (Jan, Apr, Jul, Oct)
+          recurrence: const EveryNMonths.fromTrusted(intervalMonths: 3, dayOfMonth: 10),
+          categoryIds: [catIns.id],
+          startDate: DateTime(2026),
+        ),
+      );
+      await juneStore.expenses.saveExpense(
+        Expense(
+          id: const ExpenseId.fromTrusted('exp-y'),
+          title: 'Assicurazione',
+          amount: const Money.fromCents(60000), // monthlyEquivalent = 5000 cents (May)
+          recurrence: const Yearly.fromTrusted(month: 5, dayOfMonth: 20),
+          categoryIds: [catIns.id],
+          startDate: DateTime(2026),
+        ),
+      );
+
+      final container = ProviderContainer(
+        overrides: [
+          dataStoreProvider.overrideWithValue(juneStore),
+          clockProvider.overrideWithValue(juneClock),
+        ],
+      );
+      final sub = container.listen(dashboardControllerProvider, (_, _) {});
+      addTearDown(sub.close);
+      addTearDown(container.dispose);
+
+      final controller = container.read(dashboardControllerProvider.notifier);
+      var state = await container.read(dashboardControllerProvider.future);
+
+      // June 15 (non-billing month for EveryNMonths and Yearly):
+      // Accrual total = 60000 + 21667 + 4000 + 5000 = 90667.
+      // Accrual debited = 60000 + 10834 (2/4 Fridays) + 4000 (virtual day 10) + 0 (day 20 > 15) = 74834.
+      expect(state.displayMode, equals(DashboardDisplayMode.accrual));
+      expect(state.accrualTotalExpenses, equals(const Money.fromCents(90667)));
+      expect(state.accrualDebitedThisMonth, equals(const Money.fromCents(74834)));
+      expect(state.accrualRemainingThisMonth, equals(const Money.fromCents(15833)));
+
+      // CashFlow still reports actual June cash charges (Monthly + 4 Fridays, 2 debited).
+      expect(state.cashFlowTotalExpenses, equals(const Money.fromCents(80000)));
+      expect(state.cashFlowDebitedThisMonth, equals(const Money.fromCents(70000)));
+      expect(state.cashFlowRemainingThisMonth, equals(const Money.fromCents(10000)));
+
+      // Navigate to May 2026 (closed billing month for Yearly): 100% accrual debited.
+      controller.previousMonth();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      state = await container.read(dashboardControllerProvider.future);
+      expect(state.referenceDate.month, equals(5));
+      expect(state.accrualDebitedThisMonth, equals(state.accrualTotalExpenses));
+      expect(state.accrualRemainingThisMonth, equals(const Money.zero()));
+
+      // Navigate back to April, then March 2026 (closed non-billing month for Yearly & EveryNMonths):
+      // Accrual still reaches 100% debited and 0 remaining.
+      controller
+        ..previousMonth()
+        ..previousMonth();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      state = await container.read(dashboardControllerProvider.future);
+      expect(state.referenceDate.month, equals(3));
+      expect(state.accrualTotalExpenses, equals(const Money.fromCents(90667)));
+      expect(state.accrualDebitedThisMonth, equals(state.accrualTotalExpenses));
+      expect(state.accrualRemainingThisMonth, equals(const Money.zero()));
     });
   });
 }

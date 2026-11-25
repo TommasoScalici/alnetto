@@ -1,5 +1,7 @@
 import 'package:alnetto/features/expenses/infrastructure/gemini_smart_categorizer.dart';
+import 'package:alnetto/features/expenses/infrastructure/gemini_smart_categorizer_config.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
+import 'package:firebase_ai/firebase_ai.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -66,5 +68,64 @@ void main() {
         expect(await categorizerMalformed.suggest(title: 'Malformed output test'), isEmpty);
       },
     );
+
+    test('ignores hallucinated primaryCategoryId and retains valid entries', () async {
+      final categorizer = GeminiSmartCategorizer(
+        textGenerator: (_) async => '''
+[
+  {
+    "primaryCategoryId": "cat-invented",
+    "suggestedTag": "Bogus",
+    "confidence": 0.99
+  },
+  {
+    "primaryCategoryId": "cat-utilities",
+    "suggestedTag": "Enel Energia",
+    "iconKey": "BOLLETTA",
+    "colorKey": "AMBER",
+    "confidence": 0.91
+  }
+]
+''',
+      );
+
+      final results = await categorizer.suggest(title: 'Bolletta luce Enel');
+      expect(results, hasLength(1));
+      expect(results.first.primaryCategoryId, SystemCategories.utilitiesId);
+      expect(results.first.suggestedTag, 'Enel Energia');
+      expect(results.first.iconKey, 'bolletta');
+      expect(results.first.colorKey, 'amber');
+    });
+
+    test('handles non-Exception errors gracefully and returns empty list', () async {
+      final categorizer = GeminiSmartCategorizer(
+        textGenerator: (_) async => throw StateError('Unexpected SDK state error'),
+      );
+
+      final results = await categorizer.suggest(title: 'Spotify Family');
+      expect(results, isEmpty);
+    });
+  });
+
+  group('GeminiSmartCategorizerConfig Unit Tests', () {
+    test('uses gemini-3.5-flash-lite as default model and sets timeouts', () {
+      expect(GeminiSmartCategorizerConfig.defaultModelName, 'gemini-3.5-flash-lite');
+      expect(GeminiSmartCategorizerConfig.modelName, 'gemini-3.5-flash-lite');
+      expect(GeminiSmartCategorizerConfig.tabularImportModelName, 'gemini-3.5-flash-lite');
+      expect(GeminiSmartCategorizerConfig.requestTimeout, const Duration(seconds: 4));
+      expect(GeminiSmartCategorizerConfig.tabularImportTimeout, const Duration(seconds: 15));
+    });
+
+    test('selects lowest-cost ThinkingConfig per Gemini model family', () {
+      expect(
+        GeminiSmartCategorizerConfig.thinkingConfigForModel('gemini-3.5-flash-lite'),
+        isA<ThinkingConfig>(),
+      );
+      expect(
+        GeminiSmartCategorizerConfig.thinkingConfigForModel('gemini-4-flash'),
+        isA<ThinkingConfig>(),
+      );
+      expect(GeminiSmartCategorizerConfig.thinkingConfigForModel('gemini-2.5-flash'), isNull);
+    });
   });
 }

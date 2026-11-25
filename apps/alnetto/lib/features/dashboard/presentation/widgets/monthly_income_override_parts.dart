@@ -79,3 +79,58 @@ class BaseSalaryInfoBadge extends StatelessWidget {
     );
   }
 }
+
+/// Validation status for monthly income override input.
+enum AmountValidationStatus { empty, valid, invalid, tooHigh }
+
+/// Bottom action buttons for the monthly income override sheet.
+class MonthlyIncomeOverrideActions extends StatelessWidget {
+  /// Creates a [MonthlyIncomeOverrideActions].
+  const MonthlyIncomeOverrideActions({
+    required this.isValid,
+    required this.hasCurrentOverride,
+    required this.onSubmit,
+    required this.onResetToBase,
+    super.key,
+  });
+
+  /// Whether the current input is valid and savable.
+  final bool isValid;
+
+  /// Whether an existing override is present for the month.
+  final bool hasCurrentOverride;
+
+  /// Callback when submitting the override.
+  final VoidCallback onSubmit;
+
+  /// Callback when resetting to base salary.
+  final VoidCallback? onResetToBase;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FilledButton(
+          onPressed: isValid ? onSubmit : null,
+          child: Text(l10n.incomeOverrideSaveAction),
+        ),
+        if (hasCurrentOverride && onResetToBase != null) ...[
+          const SizedBox(height: AppSpacing.xs),
+          OutlinedButton(
+            onPressed: () {
+              onResetToBase!();
+              Navigator.of(context).pop();
+            },
+            child: Text(l10n.incomeOverrideResetAction),
+          ),
+        ],
+        const SizedBox(height: AppSpacing.xxs),
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.commonCancel)),
+      ],
+    );
+  }
+}

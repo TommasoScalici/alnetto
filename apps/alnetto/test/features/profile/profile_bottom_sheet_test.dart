@@ -1,7 +1,12 @@
+import 'package:alnetto/app/app_info.dart';
+import 'package:alnetto/app/legal/external_url_launcher.dart';
+import 'package:alnetto/app/legal/legal_links.dart';
 import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/features/engagement/infrastructure/fake_in_app_review_service.dart';
 import 'package:alnetto/features/profile/application/profile_controller.dart';
 import 'package:alnetto/features/profile/application/profile_state.dart';
+import 'package:alnetto/features/profile/infrastructure/pro_waitlist_service.dart';
+import 'package:alnetto/features/profile/presentation/widgets/pro_paywall_bottom_sheet.dart';
 import 'package:alnetto/features/profile/presentation/widgets/profile_bottom_sheet.dart';
 import 'package:alnetto/features/profile/presentation/widgets/profile_hero_card.dart';
 import 'package:alnetto/l10n/app_localizations.dart';
@@ -9,12 +14,15 @@ import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../helpers/pump_alnetto.dart';
 
 class _FakeProfileController extends ProfileController {
   _FakeProfileController(this._state);
   ProfileState _state;
+  int clearLocalDataCallCount = 0;
+  int deleteAccountCallCount = 0;
 
   @override
   Stream<ProfileState> build() => Stream.value(_state);
@@ -24,6 +32,17 @@ class _FakeProfileController extends ProfileController {
     _state = _state.copyWith(
       profile: _state.profile.copyWith(cloudSyncEnabled: !_state.isCloudSyncEnabled),
     );
+  }
+
+  @override
+  Future<void> clearLocalData() async {
+    clearLocalDataCallCount++;
+  }
+
+  @override
+  Future<bool> deleteAccountAndData({bool clearLocalData = false}) async {
+    deleteAccountCallCount++;
+    return true;
   }
 }
 
@@ -52,6 +71,27 @@ void main() {
   );
 
   group('ProfileBottomSheet Widget Tests', () {
+    Future<_FakeProfileController> pumpSheet(
+      WidgetTester tester, {
+      UserProfile? profile,
+      int totalExpensesCount = 0,
+      ExternalUrlLauncher? urlLauncher,
+      List<Override> overrides = const [],
+      bool wrapInScaffold = true,
+    }) async {
+      final controller = _FakeProfileController(
+        ProfileState(profile: profile ?? guestProfile, totalExpensesCount: totalExpensesCount),
+      );
+      await tester.pumpAlNetto(
+        urlLauncher: urlLauncher,
+        overrides: [profileControllerProvider.overrideWith(() => controller), ...overrides],
+        child: wrapInScaffold
+            ? const Scaffold(body: ProfileBottomSheet())
+            : const ProfileBottomSheet(),
+      );
+      return controller;
+    }
+
     setUp(() {
       final binding = TestWidgetsFlutterBinding.ensureInitialized();
       binding.platformDispatcher.views.first.physicalSize = const Size(1080, 2400);
@@ -64,14 +104,7 @@ void main() {
       binding.platformDispatcher.views.first.resetDevicePixelRatio();
     });
     testWidgets('renders local guest state correctly', (tester) async {
-      final fakeController = _FakeProfileController(
-        ProfileState(profile: guestProfile, totalExpensesCount: 5),
-      );
-
-      await tester.pumpAlNetto(
-        overrides: [profileControllerProvider.overrideWith(() => fakeController)],
-        child: const ProfileBottomSheet(),
-      );
+      await pumpSheet(tester, totalExpensesCount: 5, wrapInScaffold: false);
 
       expect(find.text('Profilo e impostazioni'), findsOneWidget);
       expect(find.text('Ospite'), findsOneWidget);
@@ -84,13 +117,11 @@ void main() {
     });
 
     testWidgets('renders linked Google account state correctly', (tester) async {
-      final fakeController = _FakeProfileController(
-        ProfileState(profile: googleProfile, totalExpensesCount: 12),
-      );
-
-      await tester.pumpAlNetto(
-        overrides: [profileControllerProvider.overrideWith(() => fakeController)],
-        child: const ProfileBottomSheet(),
+      await pumpSheet(
+        tester,
+        profile: googleProfile,
+        totalExpensesCount: 12,
+        wrapInScaffold: false,
       );
 
       expect(find.text('Mario Rossi'), findsOneWidget);
@@ -105,34 +136,41 @@ void main() {
       );
     });
 
-    testWidgets('tapping sync toggle triggers toggleCloudSync', (tester) async {
-      final fakeController = _FakeProfileController(
-        ProfileState(profile: guestProfile, totalExpensesCount: 2),
-      );
-
-      await tester.pumpAlNetto(
-        overrides: [profileControllerProvider.overrideWith(() => fakeController)],
-        child: const Scaffold(body: ProfileBottomSheet()),
+    testWidgets('tapping sync toggle on guest opens ProPaywallBottomSheet', (tester) async {
+      final fakeWaitlist = FakeProWaitlistService();
+      await pumpSheet(
+        tester,
+        totalExpensesCount: 2,
+        overrides: [proWaitlistServiceProvider.overrideWithValue(fakeWaitlist)],
       );
 
       final switchFinder = find.byType(Switch);
       expect(switchFinder, findsOneWidget);
       await tester.tap(switchFinder);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pumpAndSettle();
 
-      expect(find.byType(SnackBar), findsOneWidget);
+      expect(find.byType(ProPaywallBottomSheet), findsOneWidget);
+      expect(find.text('Avvisami al lancio PRO'), findsOneWidget);
+      expect(fakeWaitlist.viewedSources, equals([ProPaywallSource.cloudSyncGate]));
+    });
+
+    testWidgets('tapping AlNetto PRO item opens ProPaywallBottomSheet', (tester) async {
+      final fakeWaitlist = FakeProWaitlistService();
+      await pumpSheet(
+        tester,
+        totalExpensesCount: 2,
+        overrides: [proWaitlistServiceProvider.overrideWithValue(fakeWaitlist)],
+      );
+
+      await tester.tap(find.text('AlNetto PRO'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ProPaywallBottomSheet), findsOneWidget);
+      expect(fakeWaitlist.viewedSources, equals([ProPaywallSource.profileMenu]));
     });
 
     testWidgets('tapping Sign Out opens confirmation dialog', (tester) async {
-      final fakeController = _FakeProfileController(
-        ProfileState(profile: googleProfile, totalExpensesCount: 12),
-      );
-
-      await tester.pumpAlNetto(
-        overrides: [profileControllerProvider.overrideWith(() => fakeController)],
-        child: const Scaffold(body: ProfileBottomSheet()),
-      );
+      await pumpSheet(tester, profile: googleProfile, totalExpensesCount: 12);
 
       final signOutFinder = find.text('Esci');
       await tester.scrollUntilVisible(signOutFinder, 50, scrollable: find.byType(Scrollable).first);
@@ -144,30 +182,62 @@ void main() {
       expect(find.text('Scollega'), findsOneWidget);
     });
 
-    testWidgets('tapping Reset Local Data in guest mode opens destructive confirmation dialog', (
-      tester,
-    ) async {
-      final fakeController = _FakeProfileController(
-        ProfileState(profile: guestProfile, totalExpensesCount: 2),
-      );
+    testWidgets(
+      'Reset Local Data waits 5s countdown, wipes data, closes sheet, and shows snackbar',
+      (tester) async {
+        final fakeController = _FakeProfileController(
+          ProfileState(profile: guestProfile, totalExpensesCount: 2),
+        );
 
-      await tester.pumpAlNetto(
-        overrides: [profileControllerProvider.overrideWith(() => fakeController)],
-        child: const Scaffold(body: ProfileBottomSheet()),
-      );
+        await tester.pumpAlNetto(
+          overrides: [profileControllerProvider.overrideWith(() => fakeController)],
+          child: Scaffold(
+            body: Builder(
+              builder: (context) => ElevatedButton(
+                onPressed: () => ProfileBottomSheet.show(context),
+                child: const Text('Open Profile'),
+              ),
+            ),
+          ),
+        );
 
-      final resetFinder = find.text('Azzera dati locali');
-      await tester.scrollUntilVisible(resetFinder, 50, scrollable: find.byType(Scrollable).first);
-      await tester.tap(resetFinder);
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('Open Profile'));
+        await tester.pumpAndSettle();
 
-      expect(find.text('Azzerare tutti i dati locali?'), findsOneWidget);
-      expect(find.text('Annulla'), findsOneWidget);
-      expect(find.text('Azzera dati'), findsOneWidget);
-    });
+        final resetFinder = find.text('Azzera dati locali');
+        await tester.scrollUntilVisible(resetFinder, 50, scrollable: find.byType(Scrollable).first);
+        await tester.tap(resetFinder);
+        await tester.pumpAndSettle();
+
+        expect(find.text('Azzerare tutti i dati locali?'), findsOneWidget);
+        expect(find.text('Annulla'), findsOneWidget);
+        expect(find.text('Azzera dati (5s)'), findsOneWidget);
+
+        final disabledButton = tester.widget<FilledButton>(find.byType(FilledButton));
+        expect(disabledButton.onPressed, isNull);
+        await tester.tap(find.text('Azzera dati (5s)'));
+        await tester.pump();
+        expect(fakeController.clearLocalDataCallCount, equals(0));
+
+        for (var remaining = 4; remaining >= 1; remaining--) {
+          await tester.pump(const Duration(seconds: 1));
+          expect(find.text('Azzera dati (${remaining}s)'), findsOneWidget);
+        }
+
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.text('Azzera dati'), findsOneWidget);
+
+        await tester.tap(find.text('Azzera dati'));
+        await tester.pumpAndSettle();
+
+        expect(fakeController.clearLocalDataCallCount, equals(1));
+        expect(find.byType(ProfileBottomSheet), findsNothing);
+        expect(find.text('Tutti i dati locali sono stati azzerati.'), findsOneWidget);
+      },
+    );
 
     testWidgets(
-      'tapping Delete Account in authenticated mode opens destructive confirmation dialog',
+      'Delete Account enforces 5s safety countdown before invoking deleteAccountAndData',
       (tester) async {
         final fakeController = _FakeProfileController(
           ProfileState(profile: googleProfile, totalExpensesCount: 12),
@@ -175,8 +245,18 @@ void main() {
 
         await tester.pumpAlNetto(
           overrides: [profileControllerProvider.overrideWith(() => fakeController)],
-          child: const Scaffold(body: ProfileBottomSheet()),
+          child: Scaffold(
+            body: Builder(
+              builder: (context) => ElevatedButton(
+                onPressed: () => ProfileBottomSheet.show(context),
+                child: const Text('Open Profile'),
+              ),
+            ),
+          ),
         );
+
+        await tester.tap(find.text('Open Profile'));
+        await tester.pumpAndSettle();
 
         final deleteFinder = find.text('Elimina Account e Dati');
         await tester.scrollUntilVisible(
@@ -189,7 +269,21 @@ void main() {
 
         expect(find.text("Eliminare l'account e tutti i dati?"), findsOneWidget);
         expect(find.text('Annulla'), findsOneWidget);
+        expect(find.text('Elimina tutto definitivamente (5s)'), findsOneWidget);
+
+        final disabledButton = tester.widget<FilledButton>(find.byType(FilledButton));
+        expect(disabledButton.onPressed, isNull);
+
+        for (var i = 0; i < 5; i++) {
+          await tester.pump(const Duration(seconds: 1));
+        }
+
         expect(find.text('Elimina tutto definitivamente'), findsOneWidget);
+        await tester.tap(find.text('Elimina tutto definitivamente'));
+        await tester.pumpAndSettle();
+
+        expect(fakeController.deleteAccountCallCount, equals(1));
+        expect(find.byType(ProfileBottomSheet), findsNothing);
       },
     );
 
@@ -222,14 +316,7 @@ void main() {
     });
 
     testWidgets('interactive close button satisfies >= 48x48dp touch target', (tester) async {
-      final fakeController = _FakeProfileController(
-        ProfileState(profile: guestProfile, totalExpensesCount: 0),
-      );
-
-      await tester.pumpAlNetto(
-        overrides: [profileControllerProvider.overrideWith(() => fakeController)],
-        child: const ProfileBottomSheet(),
-      );
+      await pumpSheet(tester, wrapInScaffold: false);
 
       final closeButtonFinder = find.ancestor(
         of: find.byIcon(Icons.close_rounded),
@@ -241,17 +328,12 @@ void main() {
     });
 
     testWidgets('tapping rate app invokes InAppReviewService.openStoreListing', (tester) async {
-      final fakeController = _FakeProfileController(
-        ProfileState(profile: guestProfile, totalExpensesCount: 5),
-      );
       final fakeReview = FakeInAppReviewService();
-
-      await tester.pumpAlNetto(
-        overrides: [
-          profileControllerProvider.overrideWith(() => fakeController),
-          inAppReviewServiceProvider.overrideWithValue(fakeReview),
-        ],
-        child: const ProfileBottomSheet(),
+      await pumpSheet(
+        tester,
+        totalExpensesCount: 5,
+        wrapInScaffold: false,
+        overrides: [inAppReviewServiceProvider.overrideWithValue(fakeReview)],
       );
 
       final rateFinder = find.text('Valuta sul Play Store');
@@ -261,6 +343,52 @@ void main() {
 
       expect(fakeReview.openStoreListingCallCount, equals(1));
       expect(fakeReview.metrics.hasManuallyRated, isTrue);
+    });
+
+    testWidgets('renders current app version from AppInfo.version', (tester) async {
+      await pumpSheet(tester, wrapInScaffold: false);
+
+      expect(find.text('Versione ${AppInfo.version}'), findsOneWidget);
+    });
+
+    testWidgets('opens privacy, terms, and data deletion URLs from legal section', (tester) async {
+      final fakeLauncher = FakeExternalUrlLauncher();
+      await pumpSheet(tester, urlLauncher: fakeLauncher);
+
+      for (final label in const [
+        'Informativa Privacy',
+        'Termini di Servizio',
+        'Eliminazione dati e account',
+      ]) {
+        final itemFinder = find.text(label);
+        await tester.scrollUntilVisible(itemFinder, 50, scrollable: find.byType(Scrollable).first);
+        await tester.tap(itemFinder);
+        await tester.pumpAndSettle();
+      }
+
+      expect(
+        fakeLauncher.openedUrls,
+        equals([
+          LegalLinks.privacyPolicyUri,
+          LegalLinks.termsOfServiceUri,
+          LegalLinks.dataDeletionUri,
+        ]),
+      );
+    });
+
+    testWidgets('shows localized error snackbar when opening legal link fails', (tester) async {
+      final fakeLauncher = FakeExternalUrlLauncher(shouldSucceed: false);
+      await pumpSheet(tester, urlLauncher: fakeLauncher);
+
+      final itemFinder = find.text('Informativa Privacy');
+      await tester.scrollUntilVisible(itemFinder, 50, scrollable: find.byType(Scrollable).first);
+      await tester.tap(itemFinder);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Impossibile aprire il link. Verifica la connessione o il browser predefinito.'),
+        findsOneWidget,
+      );
     });
   });
 }

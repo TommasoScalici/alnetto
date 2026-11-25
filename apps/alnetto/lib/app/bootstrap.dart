@@ -43,12 +43,21 @@ Future<void> ensureDefaultCategoriesSeeded(
   List<Category>? defaultCategories,
 }) async {
   final existing = await repository.getCategories();
-  final existingIds = {for (final c in existing) c.id};
+  final existingMap = {for (final c in existing) c.id: c};
 
   final categoriesToSeed = defaultCategories ?? kDefaultInitialCategories;
   for (final category in categoriesToSeed) {
-    if (!existingIds.contains(category.id)) {
+    final current = existingMap[category.id];
+    if (current == null) {
       await repository.saveCategory(category);
+    } else if (SystemCategories.isSystem(category.id)) {
+      // Reconcile canonical system metadata (name, iconKey, colorKey) across upgrades,
+      // while preserving the user's isHidden toggle.
+      if (current.name != category.name ||
+          current.iconKey != category.iconKey ||
+          current.colorKey != category.colorKey) {
+        await repository.saveCategory(category.copyWith(isHidden: current.isHidden));
+      }
     }
   }
 }

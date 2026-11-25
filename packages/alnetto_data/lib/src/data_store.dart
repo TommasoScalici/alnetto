@@ -9,8 +9,8 @@ import 'package:drift/drift.dart' show QueryExecutor;
 /// Central data store facade encapsulating SQLite persistence behind domain repository interfaces.
 class AlNettoDataStore {
   new _(this._database, {Clock clock = const SystemClock()})
-    : categories = DriftCategoryRepository(_database),
-      expenses = DriftExpenseRepository(_database),
+    : categories = DriftCategoryRepository(_database, clock: clock),
+      expenses = DriftExpenseRepository(_database, clock: clock),
       incomes = DriftIncomeRepository(_database, clock: clock),
       userProfiles = DriftUserProfileRepository(_database, clock: clock);
 
@@ -39,6 +39,9 @@ class AlNettoDataStore {
 
   /// Repository for managing user profile and synchronization status.
   final UserProfileRepository userProfiles;
+
+  /// Executes [action] inside a single atomic SQLite database transaction.
+  Future<T> runInTransaction<T>(Future<T> Function() action) => _database.transaction(action);
 
   /// Closes the underlying database connection and releases associated resources.
   Future<void> close() => _database.close();

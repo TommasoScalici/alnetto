@@ -198,6 +198,20 @@ void main() {
           .requireValue;
       expect(updatedState!.expense.lastBilledAmount, equals(newAmount));
       expect(updatedState.expense.lastBilledDate, equals(newDate));
+
+      // Once terminated, updateLastBill must be a no-op
+      await container
+          .read(expenseDetailControllerProvider('exp-affitto').notifier)
+          .terminateContract();
+      await pumpEventQueue();
+
+      await container
+          .read(expenseDetailControllerProvider('exp-affitto').notifier)
+          .updateLastBill(amount: const Money.fromCents(99999), date: DateTime(2026, 6, 15));
+      await pumpEventQueue();
+
+      final afterEnded = await store.expenses.getExpenseById(expAffitto.id);
+      expect(afterEnded!.lastBilledAmount, equals(newAmount));
     });
 
     test('deleteExpense removes the expense from persistence store', () async {
@@ -215,5 +229,120 @@ void main() {
           .requireValue;
       expect(updatedState, isNull);
     });
+
+    test('pausing and resuming on the same day clears pause immediately in SQLite', () async {
+      final container = createContainer('exp-affitto');
+      await container.read(expenseDetailControllerProvider('exp-affitto').future);
+      final notifier = container.read(expenseDetailControllerProvider('exp-affitto').notifier);
+
+      await notifier.pauseExpense();
+      await pumpEventQueue();
+      expect(
+        container.read(expenseDetailControllerProvider('exp-affitto')).requireValue!.isPaused,
+        isTrue,
+      );
+
+      await notifier.resumeExpense();
+      await pumpEventQueue();
+
+      final reloaded = await store.expenses.getExpenseById(expAffitto.id);
+      expect(reloaded!.isPaused, isFalse);
+      expect(reloaded.pauseIntervals, isEmpty);
+      expect(reloaded.isPausedAt(fakeClock.now()), isFalse);
+      expect(
+        container.read(expenseDetailControllerProvider('exp-affitto')).requireValue!.isPaused,
+        isFalse,
+      );
+    });
+
+    test('resuming on a later day closes pause interval on previous day immediately', () async {
+      final container = createContainer('exp-affitto');
+      await container.read(expenseDetailControllerProvider('exp-affitto').future);
+      final notifier = container.read(expenseDetailControllerProvider('exp-affitto').notifier);
+
+      await notifier.pauseExpense();
+      await pumpEventQueue();
+
+      fakeClock.current = DateTime(2026, 6, 20);
+      await notifier.resumeExpense();
+      await pumpEventQueue();
+
+      final reloaded = await store.expenses.getExpenseById(expAffitto.id);
+      expect(reloaded!.isPaused, isFalse);
+      expect(reloaded.pauseIntervals.single.pausedFrom, DateTime(2026, 6, 15));
+      expect(reloaded.pauseIntervals.single.pausedUntil, DateTime(2026, 6, 19));
+      expect(reloaded.isPausedAt(DateTime(2026, 6, 20)), isFalse);
+      expect(
+        container.read(expenseDetailControllerProvider('exp-affitto')).requireValue!.isPaused,
+        isFalse,
+      );
+    });
+
+    test(
+      'terminateContract marks expense ended immediately and blocks subsequent lifecycle mutations',
+      () async {
+        final container = createContainer('exp-affitto');
+        await container.read(expenseDetailControllerProvider('exp-affitto').future);
+        final notifier = container.read(expenseDetailControllerProvider('exp-affitto').notifier);
+
+        await notifier.pauseExpense();
+        await pumpEventQueue();
+        await notifier.terminateContract();
+        await pumpEventQueue();
+
+        final endedState = container
+            .read(expenseDetailControllerProvider('exp-affitto'))
+            .requireValue!;
+        expect(endedState.isEnded, isTrue);
+        expect(endedState.isPaused, isFalse);
+        expect(endedState.endDate, DateTime(2026, 6, 14));
+
+        // Guard: lifecycle actions on an already-ended expense must be no-ops.
+        fakeClock.current = DateTime(2026, 7);
+        await notifier.pauseExpense();
+        await notifier.resumeExpense();
+        await notifier.togglePause();
+        await notifier.terminateContract();
+        await pumpEventQueue();
+
+        final reloaded = await store.expenses.getExpenseById(expAffitto.id);
+        expect(reloaded!.endDate, DateTime(2026, 6, 14));
+        expect(reloaded.isPaused, isFalse);
+        expect(reloaded.pauseIntervals, isEmpty);
+      },
+    );
+
+    test(
+      'terminateContract succeeds in SQLite for future-scheduled expenses without phantom charges',
+      () async {
+        final futureExpense = Expense(
+          id: const ExpenseId.fromTrusted('exp-future'),
+          title: 'Nuovo Abbonamento',
+          amount: const Money.fromCents(1999),
+          recurrence: Monthly(14),
+          categoryIds: [catCasa.id],
+          startDate: DateTime(2026, 7),
+        );
+        await store.expenses.saveExpense(futureExpense);
+
+        final container = createContainer('exp-future');
+        await container.read(expenseDetailControllerProvider('exp-future').future);
+
+        await container
+            .read(expenseDetailControllerProvider('exp-future').notifier)
+            .terminateContract();
+        await pumpEventQueue();
+
+        final reloaded = await store.expenses.getExpenseById(futureExpense.id);
+        expect(reloaded, isNotNull);
+        expect(reloaded!.isEndedAt(fakeClock.now()), isTrue);
+        expect(reloaded.endDate!.isBefore(reloaded.startDate), isFalse);
+        expect(reloaded.totalInstallments, 0);
+        expect(
+          container.read(expenseDetailControllerProvider('exp-future')).requireValue!.isEnded,
+          isTrue,
+        );
+      },
+    );
   });
 }

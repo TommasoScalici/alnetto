@@ -59,7 +59,6 @@ class _InstallmentsStepperSliderState extends State<InstallmentsStepperSlider> {
             labelText: _unit == _UnitMode.months
                 ? l10n.expenseFormInstallmentsUnitMonths
                 : l10n.expenseFormInstallmentsUnitYears,
-            border: const OutlineInputBorder(),
           ),
         ),
         actions: [

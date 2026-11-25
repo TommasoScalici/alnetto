@@ -188,6 +188,90 @@
   "@appTitle": {
     "description": "Titolo principale dell'applicazione visualizzato nella schermata iniziale"
   },
+  "authErrorAccountUnavailable": "Impossibile accedere con questo account Google. Verifica l'account e riprova.",
+  "@authErrorAccountUnavailable": {
+    "description": "Error snackbar when Google or Firebase rejects the selected account credential"
+  },
+  "authErrorConfiguration": "Configurazione di Google Sign-In non valida su questo dispositivo. Riprova più tardi.",
+  "@authErrorConfiguration": {
+    "description": "Error snackbar when Google Sign-In fails due to client or provider configuration"
+  },
+  "authErrorNetwork": "Connessione assente o instabile durante l'accesso con Google. Riprova tra poco.",
+  "@authErrorNetwork": {
+    "description": "Error snackbar when Google Sign-In fails due to network connectivity"
+  },
+  "authErrorRequiresRecentLogin": "Per motivi di sicurezza, verifica nuovamente il tuo account Google prima di eliminare definitivamente l'account.",
+  "@authErrorRequiresRecentLogin": {
+    "description": "Error snackbar when Firebase Auth requires a recent Google re-authentication before deleting an account"
+  },
+  "authErrorUnknown": "Accesso con Google non riuscito. Riprova.",
+  "@authErrorUnknown": {
+    "description": "Fallback error snackbar when Google Sign-In fails unexpectedly"
+  },
+  "authLinkClearAndStartFreshAction": "Rimuovi dati locali e procedi",
+  "@authLinkClearAndStartFreshAction": {
+    "description": "Destructive action clearing local financial data before linking Google account"
+  },
+  "authLinkKeepAndMergeAction": "Mantieni e collega i dati locali",
+  "@authLinkKeepAndMergeAction": {
+    "description": "Primary action keeping local financial data when linking Google account"
+  },
+  "authLinkLocalDataDescription": "Prima di collegare l'account {email}, scegli come gestire i dati attualmente salvati in locale su questo dispositivo.",
+  "@authLinkLocalDataDescription": {
+    "description": "Dialog body explaining options for local guest data when linking a Google account",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "mario.rossi@gmail.com"
+      }
+    }
+  },
+  "authLinkLocalDataTitle": "Dati locali presenti sul dispositivo",
+  "@authLinkLocalDataTitle": {
+    "description": "Dialog title shown before linking Google when local user financial data exists"
+  },
+  "authLinkLocalSummaryAdditional": "Sono inoltre configurati reddito mensile o categorie personalizzate.",
+  "@authLinkLocalSummaryAdditional": {
+    "description": "Note indicating local income or category settings exist in addition to expenses"
+  },
+  "authLinkLocalSummaryExpenses": "{count, plural, =0{Nessuna spesa salvata in locale} =1{1 spesa salvata in locale} other{{count} spese salvate in locale}}",
+  "@authLinkLocalSummaryExpenses": {
+    "description": "Pluralized count of local expenses inside the link confirmation dialog",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "authLinkSuccessSnackbar": "Account Google collegato: {email}",
+  "@authLinkSuccessSnackbar": {
+    "description": "Confirmation snackbar shown after linking a Google account",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "mario.rossi@gmail.com"
+      }
+    }
+  },
+  "authLinkSwitchAccountDescription": "I dati presenti su questo dispositivo appartenevano in precedenza a {previousEmail}. Scegli se mantenerli e associarli a {newEmail} oppure ripartire con un profilo locale pulito.",
+  "@authLinkSwitchAccountDescription": {
+    "description": "Dialog warning when linking a different Google account while previous account data remains locally",
+    "placeholders": {
+      "previousEmail": {
+        "type": "String",
+        "example": "alice@gmail.com"
+      },
+      "newEmail": {
+        "type": "String",
+        "example": "bob@gmail.com"
+      }
+    }
+  },
+  "authLinkSwitchAccountTitle": "Cambio account Google rilevato",
+  "@authLinkSwitchAccountTitle": {
+    "description": "Dialog title shown when local data previously belonged to a different Google account"
+  },
   "categoriesCustomEmptyState": "Nessun tag secondario creato. Tocca \"Nuovo tag\" per aggiungere un ambito tematico (es. Casa, Auto, Lavoro).",
   "@categoriesCustomEmptyState": {
     "description": "Messaggio visualizzato quando non ci sono tag secondari personalizzati"
@@ -296,6 +380,10 @@
   "@categoryEditorIconTabGeneral": {
     "description": "Etichetta del tab delle icone generali material nell'editor categoria"
   },
+  "categoryEditorNameDuplicate": "Esiste già una categoria con questo nome.",
+  "@categoryEditorNameDuplicate": {
+    "description": "Messaggio di convalida quando il nome della categoria inserito esiste già"
+  },
   "categoryEditorNameLabel": "Nome categoria",
   "@categoryEditorNameLabel": {
     "description": "Etichetta del campo di testo per il nome della categoria"
@@ -312,9 +400,9 @@
   "@categoryEditorSaveAction": {
     "description": "Pulsante per salvare la categoria creata o modificata"
   },
-  "categoryNameCare": "Salute & Cura",
+  "categoryNameCare": "Rette",
   "@categoryNameCare": {
-    "description": "Nome visualizzato per la categoria di sistema Salute e Cura"
+    "description": "Nome visualizzato per la categoria di sistema Rette"
   },
   "categoryNameInstallments": "Rateizzazioni",
   "@categoryNameInstallments": {
@@ -336,9 +424,9 @@
   "@categoryNameSubscriptions": {
     "description": "Nome visualizzato per la categoria di sistema Abbonamenti"
   },
-  "categoryNameTaxes": "Tasse & Tributi",
+  "categoryNameTaxes": "Tributi",
   "@categoryNameTaxes": {
-    "description": "Nome visualizzato per la categoria di sistema Tasse e Tributi"
+    "description": "Nome visualizzato per la categoria di sistema Tributi"
   },
   "categoryNameUtilities": "Utenze",
   "@categoryNameUtilities": {
@@ -375,6 +463,20 @@
   "categorySubtitleUtilities": "Forniture energetiche, acqua, telefonia, fibra e condominio",
   "@categorySubtitleUtilities": {
     "description": "Sottotitolo descrittivo per la categoria Utenze"
+  },
+  "commonActionCountdown": "{action} ({seconds}s)",
+  "@commonActionCountdown": {
+    "description": "Etichetta pulsante distruttivo con conto alla rovescia prima che diventi cliccabile",
+    "placeholders": {
+      "action": {
+        "example": "Azzera dati",
+        "type": "String"
+      },
+      "seconds": {
+        "example": "5",
+        "type": "int"
+      }
+    }
   },
   "commonCancel": "Annulla",
   "@commonCancel": {
@@ -530,7 +632,7 @@
   "@dashboardFixedExpensesLabel": {
     "description": "Etichetta del subtotale costi fissi ricorrenti mensili"
   },
-  "dashboardIncomeOverrideBadge": "Override",
+  "dashboardIncomeOverrideBadge": "Variata",
   "@dashboardIncomeOverrideBadge": {
     "description": "Badge che indica che l'entrata del mese corrente è stata sovrascritta rispetto allo stipendio base"
   },
@@ -804,6 +906,54 @@
   "@dataImportDownloadTemplateNotice": {
     "description": "Avviso informativo con link per scaricare il template standard"
   },
+  "dataImportErrorAiFailed": "Conversione AI non riuscita. Verifica la connessione e riprova.",
+  "@dataImportErrorAiFailed": {
+    "description": "Localized error shown when Gemini AI tabular conversion fails"
+  },
+  "dataImportErrorAiInvalidResponse": "Risposta AI non valida. Riprova o usa il template AlNetto.",
+  "@dataImportErrorAiInvalidResponse": {
+    "description": "Localized error shown when Gemini AI returns an empty or malformed response"
+  },
+  "dataImportErrorAiNoExpenses": "Nessuna spesa ricorrente individuata nel file selezionato.",
+  "@dataImportErrorAiNoExpenses": {
+    "description": "Localized error shown when Gemini AI detects no recurring expenses in a spreadsheet"
+  },
+  "dataImportErrorAiUnavailable": "L'importazione AI non è disponibile al momento.",
+  "@dataImportErrorAiUnavailable": {
+    "description": "Localized error shown when Firebase AI is not initialized"
+  },
+  "dataImportErrorCommitFailed": "Errore durante il salvataggio delle spese importate.",
+  "@dataImportErrorCommitFailed": {
+    "description": "Localized error shown when persisting imported expense candidates fails"
+  },
+  "dataImportErrorEmptyWorkbook": "Il file Excel selezionato è vuoto.",
+  "@dataImportErrorEmptyWorkbook": {
+    "description": "Localized error shown when an uploaded Excel workbook contains no sheets"
+  },
+  "dataImportErrorFileTooLarge": "Il file supera la dimensione massima consentita (10 MB).",
+  "@dataImportErrorFileTooLarge": {
+    "description": "Localized error shown when the selected import file exceeds the 10 MB limit"
+  },
+  "dataImportErrorGeneric": "Impossibile importare il file selezionato.",
+  "@dataImportErrorGeneric": {
+    "description": "Generic localized error shown when importing a file fails unexpectedly"
+  },
+  "dataImportErrorInvalidExcel": "Impossibile leggere il file Excel. Verifica che non sia danneggiato.",
+  "@dataImportErrorInvalidExcel": {
+    "description": "Localized error shown when parsing a corrupted or invalid Excel file fails"
+  },
+  "dataImportErrorInvalidJson": "Il file JSON non è valido o è danneggiato.",
+  "@dataImportErrorInvalidJson": {
+    "description": "Localized error shown when a JSON import or backup file is malformed or invalid"
+  },
+  "dataImportErrorNoJsonExpenses": "Nessuna spesa valida trovata nel file JSON.",
+  "@dataImportErrorNoJsonExpenses": {
+    "description": "Localized error shown when a legacy JSON import contains no valid expenses"
+  },
+  "dataImportErrorNoRows": "Nessuna riga di dati trovata nel foglio di calcolo.",
+  "@dataImportErrorNoRows": {
+    "description": "Localized error shown when an uploaded CSV or Excel sheet has no data rows"
+  },
   "dataImportPasteTextAction": "Incolla testo diretto",
   "@dataImportPasteTextAction": {
     "description": "Pulsante per incollare direttamente testo CSV o JSON negli appunti"
@@ -941,6 +1091,10 @@
   "expenseDetailEditAction": "Modifica",
   "@expenseDetailEditAction": {
     "description": "Pulsante d'azione per accedere alla modifica della spesa"
+  },
+  "expenseDetailEndedBanner": "Contratto terminato: non concorre più alle uscite correnti o future, ma lo storico dei mesi passati resta conservato.",
+  "@expenseDetailEndedBanner": {
+    "description": "Informational banner shown when the expense contract has ended"
   },
   "expenseDetailIndefinite": "A tempo indeterminato",
   "@expenseDetailIndefinite": {
@@ -1176,6 +1330,22 @@
   "@expenseFormDirectInstallmentsDialogTitle": {
     "description": "Titolo del dialogo per impostare manualmente il numero esatto di rate"
   },
+  "expenseFormDiscardCancel": "Continua a modificare",
+  "@expenseFormDiscardCancel": {
+    "description": "Cancel button label in the unsaved changes confirmation dialog on the expense form screen"
+  },
+  "expenseFormDiscardConfirm": "Esci senza salvare",
+  "@expenseFormDiscardConfirm": {
+    "description": "Confirm button label to discard unsaved changes on the expense form screen"
+  },
+  "expenseFormDiscardMessage": "Hai apportato modifiche non salvate. Vuoi uscire senza salvare?",
+  "@expenseFormDiscardMessage": {
+    "description": "Body message of the unsaved changes confirmation dialog on the expense form screen"
+  },
+  "expenseFormDiscardTitle": "Modifiche non salvate",
+  "@expenseFormDiscardTitle": {
+    "description": "Title of the unsaved changes confirmation dialog on the expense form screen"
+  },
   "expenseFormDurationContinuous": "Spesa continuativa",
   "@expenseFormDurationContinuous": {
     "description": "Etichetta della modalità spesa continuativa senza scadenza"
@@ -1237,6 +1407,16 @@
   "expenseFormInstallmentsUnitYears": "Anni",
   "@expenseFormInstallmentsUnitYears": {
     "description": "Etichetta dell'opzione anni nel segmented button delle rate"
+  },
+  "expenseFormIntervalMonthsPlural": "{count, plural, =1{1 mese} other{{count} mesi}}",
+  "@expenseFormIntervalMonthsPlural": {
+    "description": "Etichetta per i chip di selezione dell'intervallo in mesi per spese ricorrenti",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
   },
   "expenseFormNewTitle": "Nuova spesa",
   "@expenseFormNewTitle": {
@@ -1322,6 +1502,10 @@
   "@expenseFormSaveAction": {
     "description": "Pulsante per salvare i dati inseriti nel form spesa"
   },
+  "expenseFormSaveError": "Impossibile salvare la spesa. Controlla i dati inseriti e riprova.",
+  "@expenseFormSaveError": {
+    "description": "Error banner message shown in the expense form when saving fails due to an unexpected error."
+  },
   "expenseFormSecondaryCategoriesSectionTitle": "Tag e categorie secondarie (opzionali)",
   "@expenseFormSecondaryCategoriesSectionTitle": {
     "description": "Intestazione della sezione per selezionare tag e categorie secondarie"
@@ -1385,6 +1569,10 @@
         "example": "94,50 €"
       }
     }
+  },
+  "expenseTilePausedBadge": "In pausa",
+  "@expenseTilePausedBadge": {
+    "description": "Etichetta per spese temporaneamente sospese usata nei tile e negli screen reader"
   },
   "expenseTileVariableBadge": "Variabile",
   "@expenseTileVariableBadge": {
@@ -1482,9 +1670,17 @@
   "@expensesFilterStatusSectionTitle": {
     "description": "Titolo della sezione dello stato del ciclo di vita nel pannello filtri"
   },
-  "expensesHeaderMonthlyTotal": "Totale mensile",
+  "expensesHeaderEndedMonthlyTotal": "Totale mensile concluso",
+  "@expensesHeaderEndedMonthlyTotal": {
+    "description": "Label for the monthly equivalent total when filtering expenses by ended status"
+  },
+  "expensesHeaderMonthlyTotal": "Totale mensile attivo",
   "@expensesHeaderMonthlyTotal": {
-    "description": "Etichetta per il totale mensile equivalente delle spese filtrate"
+    "description": "Label for the active accrual monthly equivalent total in the expenses summary header"
+  },
+  "expensesHeaderPausedMonthlyTotal": "Totale mensile in pausa",
+  "@expensesHeaderPausedMonthlyTotal": {
+    "description": "Label for the monthly equivalent total when filtering expenses by paused status"
   },
   "expensesInstallmentProgress": "Rata {current} di {total}",
   "@expensesInstallmentProgress": {
@@ -1758,6 +1954,22 @@
       }
     }
   },
+  "legalDataDeletion": "Eliminazione dati e account",
+  "@legalDataDeletion": {
+    "description": "Menu item label for opening the AlNetto account and data deletion page"
+  },
+  "legalOpenLinkError": "Impossibile aprire il link. Verifica la connessione o il browser predefinito.",
+  "@legalOpenLinkError": {
+    "description": "Snackbar error shown when an external legal URL cannot be opened on the device"
+  },
+  "legalPrivacyPolicy": "Informativa Privacy",
+  "@legalPrivacyPolicy": {
+    "description": "Menu item label for opening the AlNetto Privacy Policy page"
+  },
+  "legalTermsOfService": "Termini di Servizio",
+  "@legalTermsOfService": {
+    "description": "Menu item label for opening the AlNetto Terms of Service page"
+  },
   "navAnalytics": "Analisi",
   "@navAnalytics": {
     "description": "Etichetta della destinazione Analisi nella barra di navigazione"
@@ -1786,6 +1998,110 @@
   "@notFoundTitle": {
     "description": "Titolo visualizzato nella schermata 404 pagina non trovata"
   },
+  "proPaywallBadgeActive": "Piano PRO attivo",
+  "@proPaywallBadgeActive": {
+    "description": "Status pill label in PRO paywall header when user already has active PRO tier"
+  },
+  "proPaywallBadgeComingSoon": "In arrivo • Accesso anticipato",
+  "@proPaywallBadgeComingSoon": {
+    "description": "Status pill label in PRO paywall header during early-access waitlist phase"
+  },
+  "proPaywallExploreAction": "Scopri AlNetto PRO",
+  "@proPaywallExploreAction": {
+    "description": "Primary action button label inside PRO gate dialogs opening the AlNetto PRO paywall sheet"
+  },
+  "proPaywallFeatureAiImportDescription": "Carica qualsiasi file CSV o Excel: l'AI riconosce e converte le spese in pochi secondi.",
+  "@proPaywallFeatureAiImportDescription": {
+    "description": "Description of the Smart AI Import feature inside the AlNetto PRO paywall sheet"
+  },
+  "proPaywallFeatureAiImportTitle": "Import AI intelligente",
+  "@proPaywallFeatureAiImportTitle": {
+    "description": "Title of the Smart AI Import feature inside the AlNetto PRO paywall sheet"
+  },
+  "proPaywallFeatureAiTagsDescription": "Suggerimenti semantici intelligenti per organizzare automaticamente le tue spese.",
+  "@proPaywallFeatureAiTagsDescription": {
+    "description": "Description of the AI Tag Suggestions feature inside the AlNetto PRO paywall sheet"
+  },
+  "proPaywallFeatureAiTagsTitle": "Suggerimenti tag AI",
+  "@proPaywallFeatureAiTagsTitle": {
+    "description": "Title of the AI Tag Suggestions feature inside the AlNetto PRO paywall sheet"
+  },
+  "proPaywallFeatureSyncDescription": "Sincronizzazione automatica e sicura delle tue spese su tutti i tuoi dispositivi.",
+  "@proPaywallFeatureSyncDescription": {
+    "description": "Description of the Multi-device Cloud Sync feature inside the AlNetto PRO paywall sheet"
+  },
+  "proPaywallFeatureSyncTitle": "Cloud Sync multi-dispositivo",
+  "@proPaywallFeatureSyncTitle": {
+    "description": "Title of the Multi-device Cloud Sync feature inside the AlNetto PRO paywall sheet"
+  },
+  "proPaywallGoogleFreeNotice": "Ti avviseremo su {email}. Nessun costo né impegno.",
+  "@proPaywallGoogleFreeNotice": {
+    "description": "Transparency notice shown below the join CTA for signed-in Google Free users",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "mario.rossi@gmail.com"
+      }
+    }
+  },
+  "proPaywallGuestNotice": "Richiede l'accesso con Google per registrare la tua email. Nessun costo né abbonamento attivo.",
+  "@proPaywallGuestNotice": {
+    "description": "Transparency notice shown below the join CTA for local Guest users"
+  },
+  "proPaywallJoinCta": "Avvisami al lancio PRO",
+  "@proPaywallJoinCta": {
+    "description": "Primary call-to-action button label to join the AlNetto PRO waitlist"
+  },
+  "proPaywallJoinError": "Impossibile completare l'iscrizione in questo momento. Riprova tra poco.",
+  "@proPaywallJoinError": {
+    "description": "Inline error banner message when joining the PRO waitlist fails unexpectedly"
+  },
+  "proPaywallJoinLoading": "Registrazione in corso...",
+  "@proPaywallJoinLoading": {
+    "description": "Loading label shown on the primary CTA while submitting waitlist registration"
+  },
+  "proPaywallOfflineError": "Connessione Internet necessaria per iscriverti alla lista d'attesa. Riprova quando sei online.",
+  "@proPaywallOfflineError": {
+    "description": "Inline error banner message when attempting to join the PRO waitlist while offline"
+  },
+  "proPaywallProActiveBody": "Cloud Sync, Import AI e suggerimenti tag AI sono già sbloccati sul tuo account.",
+  "@proPaywallProActiveBody": {
+    "description": "Status banner body shown inside the PRO paywall when the user already holds PRO tier"
+  },
+  "proPaywallProActiveTitle": "Accesso PRO già attivo",
+  "@proPaywallProActiveTitle": {
+    "description": "Status banner title shown inside the PRO paywall when the user already holds PRO tier"
+  },
+  "proPaywallSubtitleActive": "Il tuo account ha già accesso completo a tutte le funzionalità AlNetto PRO.",
+  "@proPaywallSubtitleActive": {
+    "description": "Header subtitle in the PRO paywall sheet for active PRO users"
+  },
+  "proPaywallSubtitleComingSoon": "Stiamo completando le funzionalità avanzate. Iscriviti gratuitamente alla lista d'attesa per ricevere un avviso al lancio.",
+  "@proPaywallSubtitleComingSoon": {
+    "description": "Header subtitle in the PRO paywall sheet during the beta smoke-test waitlist phase"
+  },
+  "proPaywallTitle": "AlNetto PRO",
+  "@proPaywallTitle": {
+    "description": "Main title in the AlNetto PRO paywall sheet header"
+  },
+  "proPaywallWaitlistJoinedBody": "Ti avviseremo su {email} appena AlNetto PRO sarà disponibile.",
+  "@proPaywallWaitlistJoinedBody": {
+    "description": "Status banner body shown after the user has joined the PRO waitlist",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "mario.rossi@gmail.com"
+      }
+    }
+  },
+  "proPaywallWaitlistJoinedSnackbar": "Iscrizione completata! Ti avviseremo al lancio di AlNetto PRO.",
+  "@proPaywallWaitlistJoinedSnackbar": {
+    "description": "Confirmation SnackBar shown immediately after joining the PRO waitlist"
+  },
+  "proPaywallWaitlistJoinedTitle": "Sei in lista d'attesa",
+  "@proPaywallWaitlistJoinedTitle": {
+    "description": "Status banner title shown after the user has joined the PRO waitlist"
+  },
   "profileAppInfo": "Informazioni sull'app",
   "@profileAppInfo": {
     "description": "Voce di menu per visualizzare i dettagli di versione dell'applicazione"
@@ -1808,6 +2124,18 @@
   "@profileDeleteAccount": {
     "description": "Azione distruttiva per cancellare tutti i dati e il profilo"
   },
+  "profileDeleteAccountError": "Impossibile completare l'eliminazione dell'account. Riprova più tardi.",
+  "@profileDeleteAccountError": {
+    "description": "Error snackbar shown when permanent account deletion fails unexpectedly"
+  },
+  "profileDeleteAccountNetworkError": "Connessione Internet necessaria per eliminare l'account e i dati nel Cloud. Riprova quando sei online.",
+  "@profileDeleteAccountNetworkError": {
+    "description": "Error snackbar shown when permanent account deletion fails due to missing internet connectivity"
+  },
+  "profileDeleteAccountSuccessSnackbar": "Account e dati eliminati definitivamente.",
+  "@profileDeleteAccountSuccessSnackbar": {
+    "description": "Confirmation snackbar shown after permanently deleting the account and all local and cloud data"
+  },
   "profileDeleteDialogConfirm": "Elimina tutto definitivamente",
   "@profileDeleteDialogConfirm": {
     "description": "Pulsante di conferma per l'eliminazione definitiva dell'account"
@@ -1819,6 +2147,22 @@
   "profileDeleteDialogTitle": "Eliminare l'account e tutti i dati?",
   "@profileDeleteDialogTitle": {
     "description": "Titolo del dialogo di conferma per l'eliminazione definitiva dell'account"
+  },
+  "profileDisableSyncConfirmAction": "Disattiva sync",
+  "@profileDisableSyncConfirmAction": {
+    "description": "Confirm button label to disable Cloud Sync"
+  },
+  "profileDisableSyncDialogMessage": "I tuoi dati locali resteranno intatti e i dati già presenti su Google Cloud non verranno eliminati. Le nuove modifiche resteranno però salvate solo su questo dispositivo finché non la riattiverai.",
+  "@profileDisableSyncDialogMessage": {
+    "description": "Explanation reassuring zero local and remote data loss when pausing Cloud Sync"
+  },
+  "profileDisableSyncDialogTitle": "Disattivare la sincronizzazione Cloud?",
+  "@profileDisableSyncDialogTitle": {
+    "description": "Confirmation title before disabling Cloud Sync for PRO users"
+  },
+  "profileDisableSyncOfflinePendingWarning": "Attenzione: ci sono modifiche locali in attesa di sincronizzazione che non verranno inviate al Cloud finché non riattivi il sync.",
+  "@profileDisableSyncOfflinePendingWarning": {
+    "description": "Warning shown before disabling Cloud Sync while offline pending edits exist"
   },
   "profileGoogleBadge": "Account Google",
   "@profileGoogleBadge": {
@@ -1898,6 +2242,14 @@
   "@profileSignOut": {
     "description": "Pulsante per disconnettere l'account Google dal dispositivo"
   },
+  "profileSignOutClearLocalOptionSubtitle": "Consigliato su dispositivi condivisi o prima di accedere con un altro account Google.",
+  "@profileSignOutClearLocalOptionSubtitle": {
+    "description": "Checkbox helper subtitle explaining when to clear local data on sign-out"
+  },
+  "profileSignOutClearLocalOptionTitle": "Rimuovi anche i dati locali da questo dispositivo",
+  "@profileSignOutClearLocalOptionTitle": {
+    "description": "Checkbox label allowing the user to wipe local device data upon sign-out"
+  },
   "profileSignOutDialogConfirm": "Scollega",
   "@profileSignOutDialogConfirm": {
     "description": "Pulsante di conferma per scollegare l'account"
@@ -1910,9 +2262,21 @@
   "@profileSignOutDialogTitle": {
     "description": "Titolo del dialogo di conferma per scollegare Google"
   },
+  "profileSignOutModel1Summary": "Tornerai in modalità Ospite locale: spese, stipendio base e preferenze resteranno salvati su questo dispositivo. Eventuali backup su Cloud restano al sicuro sul tuo account Google.",
+  "@profileSignOutModel1Summary": {
+    "description": "Model 1 sign-out explanation confirming local data and cloud backup safety"
+  },
+  "profileSignOutOfflinePendingWarning": "Attenzione: hai modifiche locali non ancora sincronizzate sul Cloud. Resteranno su questo dispositivo, ma non sugli altri finché non ti ricollegherai online.",
+  "@profileSignOutOfflinePendingWarning": {
+    "description": "Warning shown inside sign-out modal when pending offline local changes exist"
+  },
   "profileSignOutSubtitle": "Scollega il profilo Google da questo dispositivo",
   "@profileSignOutSubtitle": {
     "description": "Descrizione dell'azione di disconnessione"
+  },
+  "profileSignOutSuccessSnackbar": "Account Google scollegato. Modalità Ospite attiva.",
+  "@profileSignOutSuccessSnackbar": {
+    "description": "Confirmation snackbar shown after unlinking Google into Guest mode"
   },
   "profileSyncActiveCount": "{count, plural, =1{Sincronizzazione attiva • 1 spesa salvata} other{Sincronizzazione attiva • {count} spese salvate}}",
   "@profileSyncActiveCount": {
@@ -2004,10 +2368,6 @@
       }
     }
   },
-  "profileTermsAndPrivacy": "Termini di servizio e Privacy Policy",
-  "@profileTermsAndPrivacy": {
-    "description": "Voce di menu per consultare i termini di servizio e informativa sulla privacy"
-  },
   "profileTierFree": "Piano Free",
   "@profileTierFree": {
     "description": "Etichetta per il piano gratuito"
@@ -2067,6 +2427,38 @@
   "quickUpdateBillTitle": "Registra bolletta ricevuta",
   "@quickUpdateBillTitle": {
     "description": "Titolo del foglio modale per registrare una bolletta effettiva"
+  },
+  "reminderNotificationBody": "{daysBefore, plural, =0{Oggi è previsto l'addebito di {amount}.} =1{Domani è previsto l'addebito di {amount}.} other{Tra {daysBefore} giorni è previsto l'addebito di {amount}.}}",
+  "@reminderNotificationBody": {
+    "description": "Localized notification body for an upcoming recurring expense reminder",
+    "placeholders": {
+      "daysBefore": {
+        "type": "int",
+        "example": "2"
+      },
+      "amount": {
+        "type": "String",
+        "example": "19,99 €"
+      }
+    }
+  },
+  "reminderNotificationChannelDescription": "Notifiche di promemoria per abbonamenti e pagamenti ricorrenti in scadenza.",
+  "@reminderNotificationChannelDescription": {
+    "description": "Localized Android notification channel description for expense reminders"
+  },
+  "reminderNotificationChannelName": "Promemoria scadenze AlNetto",
+  "@reminderNotificationChannelName": {
+    "description": "Localized Android notification channel name for expense reminders"
+  },
+  "reminderNotificationTitle": "Scadenza imminente: {expenseTitle}",
+  "@reminderNotificationTitle": {
+    "description": "Localized notification title for an upcoming recurring expense reminder",
+    "placeholders": {
+      "expenseTitle": {
+        "type": "String",
+        "example": "Netflix"
+      }
+    }
   },
   "settingsAccountGoogleSyncTooltip": "La sincronizzazione cloud sarà disponibile nei prossimi aggiornamenti.",
   "@settingsAccountGoogleSyncTooltip": {
@@ -2568,6 +2960,6 @@
   },
   "welcomeTermsOfService": "Termini di Servizio",
   "@welcomeTermsOfService": {
-    "description": "Link ai Termini di Servizio"
+    "description": "Terms of Service link label on welcome screen"
   }
 }

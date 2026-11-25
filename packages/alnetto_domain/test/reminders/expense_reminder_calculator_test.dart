@@ -222,5 +222,103 @@ void main() {
 
       expect(reminders.map((r) => r.expenseId.value), equals(['e2', 'e1']));
     });
+
+    test('rolls forward multiple cycles for weekly expenses with daysBefore >= 8', () {
+      // Monday Oct 12, 2026 at 08:00. With daysBefore = 14:
+      // Oct 12 due -> Sep 28 reminder (< now)
+      // Oct 19 due -> Oct 5 reminder (< now)
+      // Oct 26 due -> Oct 12 at 09:00 (>= now!)
+      final now = DateTime(2026, 10, 12, 8);
+      final weekly = Expense(
+        id: const ExpenseId.fromTrusted('exp-weekly'),
+        title: 'Weekly Cleaning',
+        amount: const Money.fromCents(4500),
+        recurrence: Weekly(DateTime.monday),
+        categoryIds: const [catId],
+        startDate: DateTime(2026),
+      );
+
+      final reminders14 = ExpenseReminderCalculator.calculateReminders(
+        expenses: [weekly],
+        now: now,
+        daysBefore: 14,
+        reminderHour: 9,
+      );
+
+      expect(reminders14, hasLength(1));
+      expect(reminders14.first.dueDate, equals(DateTime(2026, 10, 26)));
+      expect(reminders14.first.scheduledAt, equals(DateTime(2026, 10, 12, 9)));
+
+      // Maximum supported lead time: 30 days on a weekly expense rolls forward to Nov 16 due -> Oct 17 09:00.
+      final reminders30 = ExpenseReminderCalculator.calculateReminders(
+        expenses: [weekly],
+        now: now,
+        daysBefore: 30,
+        reminderHour: 9,
+      );
+
+      expect(reminders30, hasLength(1));
+      expect(reminders30.first.dueDate, equals(DateTime(2026, 11, 16)));
+      expect(reminders30.first.scheduledAt, equals(DateTime(2026, 10, 17, 9)));
+
+      // Terminating before first schedulable future reminder yields empty list cleanly.
+      final shortLivedWeekly = weekly.copyWith(endDate: DateTime(2026, 10, 20));
+      final endedReminders = ExpenseReminderCalculator.calculateReminders(
+        expenses: [shortLivedWeekly],
+        now: now,
+        daysBefore: 14,
+        reminderHour: 9,
+      );
+      expect(endedReminders, isEmpty);
+    });
+
+    test('uses DST-safe calendar arithmetic when subtracting daysBefore across DST days', () {
+      final springExpense = Expense(
+        id: const ExpenseId.fromTrusted('exp-spring-dst'),
+        title: 'Spring Bill',
+        amount: const Money.fromCents(3500),
+        recurrence: Yearly(month: 3, dayOfMonth: 30),
+        categoryIds: const [catId],
+        startDate: DateTime(2026),
+      );
+      final autumnExpense = Expense(
+        id: const ExpenseId.fromTrusted('exp-autumn-dst'),
+        title: 'Autumn Bill',
+        amount: const Money.fromCents(4500),
+        recurrence: Yearly(month: 10, dayOfMonth: 26),
+        categoryIds: const [catId],
+        startDate: DateTime(2026),
+      );
+
+      final springOneDay = ExpenseReminderCalculator.calculateReminders(
+        expenses: [springExpense],
+        now: DateTime(2026, 3, 25, 8),
+        daysBefore: 1,
+        reminderHour: 9,
+      );
+      final springTwoDays = ExpenseReminderCalculator.calculateReminders(
+        expenses: [springExpense],
+        now: DateTime(2026, 3, 25, 8),
+        daysBefore: 2,
+        reminderHour: 9,
+      );
+      final autumnOneDay = ExpenseReminderCalculator.calculateReminders(
+        expenses: [autumnExpense],
+        now: DateTime(2026, 10, 20, 8),
+        daysBefore: 1,
+        reminderHour: 9,
+      );
+      final autumnTwoDays = ExpenseReminderCalculator.calculateReminders(
+        expenses: [autumnExpense],
+        now: DateTime(2026, 10, 20, 8),
+        daysBefore: 2,
+        reminderHour: 9,
+      );
+
+      expect(springOneDay.single.scheduledAt, equals(DateTime(2026, 3, 29, 9)));
+      expect(springTwoDays.single.scheduledAt, equals(DateTime(2026, 3, 28, 9)));
+      expect(autumnOneDay.single.scheduledAt, equals(DateTime(2026, 10, 25, 9)));
+      expect(autumnTwoDays.single.scheduledAt, equals(DateTime(2026, 10, 24, 9)));
+    });
   });
 }

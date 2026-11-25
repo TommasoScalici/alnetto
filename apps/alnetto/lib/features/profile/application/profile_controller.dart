@@ -1,10 +1,13 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:alnetto/app/bootstrap.dart';
 import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/features/auth/application/auth_controller.dart';
 import 'package:alnetto/features/auth/domain/auth_state.dart';
+import 'package:alnetto/features/dashboard/application/dashboard_controller.dart';
+import 'package:alnetto/features/expenses/application/expenses_list_controller.dart';
+import 'package:alnetto/features/profile/application/local_user_data_summary.dart';
+import 'package:alnetto/features/profile/application/profile_account_transitions.dart';
 import 'package:alnetto/features/profile/application/profile_state.dart';
 import 'package:alnetto/features/profile/infrastructure/cloud_sync_service.dart';
 import 'package:alnetto/features/profile/infrastructure/firestore_cloud_sync_service.dart';
@@ -37,9 +40,11 @@ class ProfileController extends _$ProfileController {
   int _latestExpensesCount = 0;
   bool _isSyncing = false;
   bool _isOfflinePending = false;
+  bool _isAuthTransition = false;
   String? _syncError;
   bool _hasProfileEmitted = false;
   bool _hasExpensesEmitted = false;
+  Future<void> _authTransitionQueue = Future<void>.value();
 
   /// Whether a synchronization task is currently executing.
   bool get isSyncInProgress => _isSyncing;
@@ -64,6 +69,16 @@ class ProfileController extends _$ProfileController {
       _hasExpensesEmitted = true;
       _emitIfReady(clock);
     }, onError: streamController.addError);
+
+    ref.listen<AuthState>(authControllerProvider, (_, next) {
+      if (!_isAuthTransition &&
+          next is AuthenticatedAuthState &&
+          next.user is GuestAuthUser &&
+          _latestProfile != null &&
+          !_latestProfile!.isGuest) {
+        unawaited(_handleExternalGuestRevert());
+      }
+    });
 
     ref.onDispose(() {
       unawaited(profileSub.cancel());
@@ -92,6 +107,56 @@ class ProfileController extends _$ProfileController {
     }
   }
 
+  Future<T> _runSerializedAuthTransition<T>(Future<T> Function() action) {
+    final authController = ref.read(authControllerProvider.notifier);
+    final completer = Completer<T>();
+
+    _authTransitionQueue = _authTransitionQueue.catchError((Object _) {}).then((_) async {
+      _isAuthTransition = true;
+      authController.beginAuthTransition();
+      try {
+        final result = await action();
+        if (!completer.isCompleted) {
+          completer.complete(result);
+        }
+      } catch (error, stackTrace) {
+        if (!completer.isCompleted) {
+          completer.completeError(error, stackTrace);
+        }
+      } finally {
+        _isAuthTransition = false;
+        authController.endAuthTransition();
+      }
+    });
+
+    return completer.future;
+  }
+
+  Future<void> _handleExternalGuestRevert() async {
+    await _runSerializedAuthTransition(() async {
+      final clock = ref.read(clockProvider);
+      await ProfileAccountTransitions.revertProfileToGuestPreservingLocalData(
+        dataStore: ref.read(dataStoreProvider),
+        authStorage: ref.read(authStorageProvider),
+        clock: clock,
+      );
+      _isOfflinePending = false;
+      _syncError = null;
+      _emitIfReady(clock);
+    });
+  }
+
+  void _invalidateFinancialControllers() {
+    ref
+      ..invalidate(dashboardControllerProvider)
+      ..invalidate(expensesListControllerProvider);
+  }
+
+  /// Returns a snapshot of existing user-created financial data on this device.
+  Future<LocalUserDataSummary> inspectLocalUserData() {
+    return LocalDataStoreHelper.inspect(ref.read(dataStoreProvider));
+  }
+
   /// Marks cloud synchronization as pending due to an offline state.
   void markOfflinePending() {
     if (!_isOfflinePending) {
@@ -101,17 +166,24 @@ class ProfileController extends _$ProfileController {
     }
   }
 
-  /// Toggles cloud synchronization ON or OFF.
-  ///
-  /// Guarantees zero data loss: switching OFF leaves all local and cloud data intact.
+  /// Toggles cloud synchronization ON or OFF for PRO accounts (Option A).
   Future<void> toggleCloudSync() async {
     final repo = ref.read(userProfileRepositoryProvider);
     final clock = ref.read(clockProvider);
     final current = await repo.getProfile() ?? await ensureDefaultProfileSeeded(repo, clock: clock);
 
+    if (current.isGuest || !current.tier.isPro) {
+      if (current.cloudSyncEnabled) {
+        await repo.saveProfile(current.copyWith(cloudSyncEnabled: false, updatedAt: clock.now()));
+      }
+      _isOfflinePending = false;
+      _syncError = null;
+      _emitIfReady(clock);
+      return;
+    }
+
     final willEnable = !current.cloudSyncEnabled;
-    final updated = current.copyWith(cloudSyncEnabled: willEnable, updatedAt: clock.now());
-    await repo.saveProfile(updated);
+    await repo.saveProfile(current.copyWith(cloudSyncEnabled: willEnable, updatedAt: clock.now()));
 
     if (willEnable) {
       await syncNow();
@@ -122,16 +194,13 @@ class ProfileController extends _$ProfileController {
     }
   }
 
-  /// Triggers a cloud synchronization pass.
-  ///
-  /// Resilient to transient network errors: if the device is offline or the request times out,
-  /// marks state as [CloudSyncStatus.offlinePending] instead of raising a fatal error.
+  /// Triggers a cloud synchronization pass for linked PRO profiles.
   Future<void> syncNow() async {
+    if (_isSyncing || _isAuthTransition) return;
+
     final repo = ref.read(userProfileRepositoryProvider);
     final profile = await repo.getProfile();
-    if (profile == null || !profile.cloudSyncEnabled) return;
-
-    if (_isSyncing) return;
+    if (profile == null || profile.isGuest || !profile.cloudSyncEnabled) return;
 
     final clock = ref.read(clockProvider);
     final isConnected = await ref.read(networkConnectivityServiceProvider).isConnected();
@@ -142,18 +211,26 @@ class ProfileController extends _$ProfileController {
       return;
     }
 
+    final expectedProfileId = profile.id;
     _isSyncing = true;
     _syncError = null;
     _emitIfReady(clock);
 
     try {
-      final syncService = ref.read(cloudSyncServiceProvider);
-      final syncedAt = await syncService.sync(profile: profile);
-      await repo.saveProfile(profile.copyWith(lastSyncedAt: syncedAt, updatedAt: clock.now()));
+      final syncedAt = await ref.read(cloudSyncServiceProvider).sync(profile: profile);
+      final latestProfile = await repo.getProfile();
+      if (latestProfile != null &&
+          latestProfile.id == expectedProfileId &&
+          !latestProfile.isGuest &&
+          latestProfile.cloudSyncEnabled) {
+        await repo.saveProfile(
+          latestProfile.copyWith(lastSyncedAt: syncedAt, updatedAt: clock.now()),
+        );
+      }
       _isOfflinePending = false;
       _syncError = null;
     } on Object catch (e) {
-      if (_isTransientNetworkError(e)) {
+      if (CloudSyncErrorClassifier.isTransientNetworkError(e)) {
         _isOfflinePending = true;
         _syncError = null;
       } else {
@@ -166,26 +243,6 @@ class ProfileController extends _$ProfileController {
     }
   }
 
-  bool _isTransientNetworkError(Object error) {
-    if (error is TimeoutException || error is SocketException) {
-      return true;
-    }
-    if (error is FirebaseException) {
-      final code = error.code.toLowerCase();
-      if (code == 'unavailable' ||
-          code == 'deadline-exceeded' ||
-          code == 'network-request-failed') {
-        return true;
-      }
-    }
-    final message = error.toString().toLowerCase();
-    return message.contains('unavailable') ||
-        message.contains('network') ||
-        message.contains('connection') ||
-        message.contains('timeout') ||
-        message.contains('socket');
-  }
-
   /// Changes the user's preferred theme mode and persists it to the database.
   Future<void> setThemeMode(ProfileThemeMode mode) async {
     final repo = ref.read(userProfileRepositoryProvider);
@@ -193,8 +250,7 @@ class ProfileController extends _$ProfileController {
     final current = await repo.getProfile() ?? await ensureDefaultProfileSeeded(repo, clock: clock);
 
     if (current.themeMode != mode) {
-      final updated = current.copyWith(themeMode: mode, updatedAt: clock.now());
-      await repo.saveProfile(updated);
+      await repo.saveProfile(current.copyWith(themeMode: mode, updatedAt: clock.now()));
     }
   }
 
@@ -209,21 +265,26 @@ class ProfileController extends _$ProfileController {
       ProfileThemeMode.light => Brightness.light,
       ProfileThemeMode.dark => Brightness.dark,
     };
-
     final nextMode = effectiveBrightness == Brightness.dark
         ? ProfileThemeMode.light
         : ProfileThemeMode.dark;
-
     await setThemeMode(nextMode);
   }
 
+  /// Performs interactive Google authentication without mutating local profile state.
+  Future<GoogleAuthUser?> authenticateGoogleUser() =>
+      _runSerializedAuthTransition(() => ref.read(authServiceProvider).signInWithGoogle());
+
+  /// Signs out of an unconfirmed Google SSO prompt when the user cancels a merge dialog.
+  Future<void> cancelPendingGoogleSignIn() =>
+      _runSerializedAuthTransition(() => ref.read(authServiceProvider).signOut());
+
   /// Initiates Google Identity SSO sign-in and links the account to the local profile.
-  ///
-  /// Guarantees zero data loss: local SQLite expenses are preserved and cloud sync is activated.
-  /// Returns `true` if sign-in succeeded, `false` if user cancelled.
-  Future<bool> signInAndLinkGoogleAccount() async {
-    final authService = ref.read(authServiceProvider);
-    final user = await authService.signInWithGoogle();
+  Future<bool> signInAndLinkGoogleAccount({
+    LinkLocalDataResolution localDataResolution = LinkLocalDataResolution.keepAndMerge,
+    SubscriptionTier? tierOverrideForTesting,
+  }) async {
+    final user = await authenticateGoogleUser();
     if (user == null) return false;
 
     await linkGoogleAccount(
@@ -231,106 +292,101 @@ class ProfileController extends _$ProfileController {
       email: user.email,
       displayName: user.displayName,
       photoUrl: user.photoUrl,
+      localDataResolution: localDataResolution,
+      tierOverrideForTesting: tierOverrideForTesting,
     );
     return true;
   }
 
-  /// Links the user's Google account, preserving all local expenses and enabling cloud sync.
+  /// Links the user's Google account according to Option A (Sync only when PRO).
   Future<void> linkGoogleAccount({
     required String id,
     required String email,
     String? displayName,
     String? photoUrl,
+    LinkLocalDataResolution localDataResolution = LinkLocalDataResolution.keepAndMerge,
+    SubscriptionTier? tierOverrideForTesting,
   }) async {
-    final repo = ref.read(userProfileRepositoryProvider);
-    final clock = ref.read(clockProvider);
-    final current = await repo.getProfile() ?? await ensureDefaultProfileSeeded(repo, clock: clock);
-
-    final updated = current.copyWith(
-      id: UserProfileId(id),
-      email: email,
-      displayName: displayName,
-      photoUrl: photoUrl,
-      isGuest: false,
-      cloudSyncEnabled: true,
-      updatedAt: clock.now(),
+    final shouldSync = await _runSerializedAuthTransition(
+      () => ProfileAccountTransitions.linkGoogleAccount(
+        dataStore: ref.read(dataStoreProvider),
+        authStorage: ref.read(authStorageProvider),
+        cloudSyncService: ref.read(cloudSyncServiceProvider),
+        clock: ref.read(clockProvider),
+        syncAuthSession: ref.read(authControllerProvider.notifier).syncSessionState,
+        invalidateFinancialControllers: _invalidateFinancialControllers,
+        id: id,
+        email: email,
+        displayName: displayName,
+        photoUrl: photoUrl,
+        localDataResolution: localDataResolution,
+        tierOverrideForTesting: tierOverrideForTesting,
+      ),
     );
-    await repo.saveProfile(updated);
-
-    final authStorage = ref.read(authStorageProvider);
-    final newAuthState = AuthenticatedAuthState(
-      user: GoogleAuthUser(id: id, email: email, displayName: displayName, photoUrl: photoUrl),
-    );
-    await authStorage.saveSession(newAuthState);
-
-    await syncNow();
-  }
-
-  /// Unlinks the Google account from this device, keeping 100% of local expenses safe.
-  Future<void> unlinkGoogleAccount() async {
-    final authService = ref.read(authServiceProvider);
-    await authService.signOut();
-
-    final repo = ref.read(userProfileRepositoryProvider);
-    final clock = ref.read(clockProvider);
-    final current = await repo.getProfile();
-    if (current == null) return;
-
-    final guestProfile = UserProfile(
-      id: UserProfileId.generate(clock),
-      isGuest: true,
-      tier: SubscriptionTier.free,
-      themeMode: current.themeMode,
-      cloudSyncEnabled: false,
-      createdAt: current.createdAt,
-      updatedAt: clock.now(),
-    );
-    await repo.saveProfile(guestProfile);
-
-    final authStorage = ref.read(authStorageProvider);
-    const guestAuthState = AuthenticatedAuthState(user: GuestAuthUser());
-    await authStorage.saveSession(guestAuthState);
-
-    _isOfflinePending = false;
-    _syncError = null;
-    _emitIfReady(clock);
-  }
-
-  /// Deletes account according to GDPR compliance.
-  ///
-  /// If [clearLocalData] is true, purges all local expenses, income overrides, and base income as well.
-  Future<void> deleteAccountAndData({bool clearLocalData = false}) async {
-    final repo = ref.read(userProfileRepositoryProvider);
-    final clock = ref.read(clockProvider);
-
-    if (clearLocalData) {
-      final store = ref.read(dataStoreProvider);
-      final expenses = await store.expenses.getExpenses();
-      for (final exp in expenses) {
-        await store.expenses.deleteExpense(exp.id);
-      }
-      final overrides = await store.incomes.getOverrides();
-      for (final o in overrides) {
-        await store.incomes.deleteOverride(o.yearMonth);
-      }
-      await store.incomes.setBaseIncome(null);
-      await ensureDefaultCategoriesSeeded(store.categories);
+    if (shouldSync) {
+      await syncNow();
     }
+  }
 
-    final freshGuest = UserProfile.guest(id: UserProfileId.generate(clock), now: clock.now());
-    await repo.saveProfile(freshGuest);
-
-    final authStorage = ref.read(authStorageProvider);
-    const guestAuthState = AuthenticatedAuthState(user: GuestAuthUser());
-    await authStorage.saveSession(guestAuthState);
-
+  /// Unlinks the Google account from this device under Model 1.
+  Future<void> unlinkGoogleAccount({bool clearLocalData = false}) async {
+    final clock = ref.read(clockProvider);
+    await _runSerializedAuthTransition(
+      () => ProfileAccountTransitions.unlinkGoogleAccount(
+        dataStore: ref.read(dataStoreProvider),
+        authService: ref.read(authServiceProvider),
+        authStorage: ref.read(authStorageProvider),
+        clock: clock,
+        syncAuthSession: ref.read(authControllerProvider.notifier).syncSessionState,
+        invalidateFinancialControllers: _invalidateFinancialControllers,
+        clearLocalData: clearLocalData,
+      ),
+    );
     _isOfflinePending = false;
     _syncError = null;
     _emitIfReady(clock);
   }
 
-  /// Wipes all local expenses, income overrides, base income, and resets state for guest users.
+  /// Permanently deletes the account (cloud + Firebase Auth) and optionally purges all local data.
+  ///
+  /// Returns `false` if the user cancels required Google re-authentication.
+  Future<bool> deleteAccountAndData({bool clearLocalData = false}) async {
+    final clock = ref.read(clockProvider);
+    final deleted = await _runSerializedAuthTransition(
+      () => ProfileAccountTransitions.deleteAccountAndData(
+        dataStore: ref.read(dataStoreProvider),
+        authService: ref.read(authServiceProvider),
+        authStorage: ref.read(authStorageProvider),
+        cloudSyncService: ref.read(cloudSyncServiceProvider),
+        clock: clock,
+        syncAuthSession: ref.read(authControllerProvider.notifier).syncSessionState,
+        invalidateFinancialControllers: _invalidateFinancialControllers,
+        clearLocalData: clearLocalData,
+      ),
+    );
+    if (deleted) {
+      _isOfflinePending = false;
+      _syncError = null;
+      _emitIfReady(clock);
+    }
+    return deleted;
+  }
+
+  /// Wipes all local expenses, income overrides, base income, custom categories,
+  /// and resets state for guest users without touching cloud accounts.
   Future<void> clearLocalData() async {
-    await deleteAccountAndData(clearLocalData: true);
+    final clock = ref.read(clockProvider);
+    await _runSerializedAuthTransition(
+      () => ProfileAccountTransitions.clearLocalData(
+        dataStore: ref.read(dataStoreProvider),
+        authStorage: ref.read(authStorageProvider),
+        clock: clock,
+        syncAuthSession: ref.read(authControllerProvider.notifier).syncSessionState,
+        invalidateFinancialControllers: _invalidateFinancialControllers,
+      ),
+    );
+    _isOfflinePending = false;
+    _syncError = null;
+    _emitIfReady(clock);
   }
 }

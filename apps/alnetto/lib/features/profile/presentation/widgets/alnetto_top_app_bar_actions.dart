@@ -94,6 +94,7 @@ class AlNettoTopAppBarActions extends ConsumerWidget {
                   backgroundImage: profileState?.profile.photoUrl != null
                       ? NetworkImage(profileState!.profile.photoUrl!)
                       : null,
+                  onBackgroundImageError: profileState?.profile.photoUrl != null ? (_, _) {} : null,
                   child: profileState?.profile.photoUrl == null
                       ? Icon(Icons.person_rounded, size: 18, color: colorScheme.primary)
                       : null,

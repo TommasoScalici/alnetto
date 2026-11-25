@@ -13,6 +13,7 @@ class ProfileAccountSection extends StatelessWidget {
     required this.onResetLocalData,
     required this.onSignOut,
     required this.onDeleteAccount,
+    this.isBusy = false,
     super.key,
   });
 
@@ -31,9 +32,16 @@ class ProfileAccountSection extends StatelessWidget {
   /// Callback to permanently delete an account and cloud data.
   final VoidCallback onDeleteAccount;
 
+  /// Whether an account transition operation is currently in progress.
+  final bool isBusy;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    const spinner = SizedBox.square(
+      dimension: AppSpacing.iconMd,
+      child: CircularProgressIndicator(strokeWidth: AppSpacing.borderThick),
+    );
 
     return ProfileMenuSection(
       title: l10n.profileSectionAccount,
@@ -41,28 +49,29 @@ class ProfileAccountSection extends StatelessWidget {
         if (state.isGuest) ...[
           ProfileMenuItem(
             title: l10n.profileLinkGoogle,
-            leading: const AnGoogleLogo(size: 24),
-            onTap: onLinkGoogle,
+            leading: isBusy ? spinner : const AnGoogleLogo(size: AppSpacing.iconXl),
+            onTap: isBusy ? null : onLinkGoogle,
           ),
           ProfileMenuItem(
             title: l10n.profileResetLocalData,
             icon: Icons.cleaning_services_rounded,
             subtitle: l10n.profileResetLocalDataSubtitle,
             isDestructive: true,
-            onTap: onResetLocalData,
+            onTap: isBusy ? null : onResetLocalData,
           ),
         ] else ...[
           ProfileMenuItem(
             title: l10n.profileSignOut,
             icon: Icons.logout_rounded,
             subtitle: l10n.profileSignOutSubtitle,
-            onTap: onSignOut,
+            trailing: isBusy ? spinner : null,
+            onTap: isBusy ? null : onSignOut,
           ),
           ProfileMenuItem(
             title: l10n.profileDeleteAccount,
             icon: Icons.delete_forever_rounded,
             isDestructive: true,
-            onTap: onDeleteAccount,
+            onTap: isBusy ? null : onDeleteAccount,
           ),
         ],
       ],

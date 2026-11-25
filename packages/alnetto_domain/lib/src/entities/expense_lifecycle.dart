@@ -37,11 +37,12 @@ extension ExpenseLifecycleX on Expense {
   /// or if [date] exceeds [endDate].
   bool isActiveAt(DateTime date) => !isPausedAt(date) && !isUpcomingAt(date) && !isEndedAt(date);
 
-  /// Determines whether the expense is due and debited in the month of [date] on or prior to [date].
-  bool isDebitedAt(DateTime date) {
-    if (isPausedAt(date)) return false;
-    return recurrence.isDueOrPastInMonth(date, startDate: startDate, endDate: endDate);
-  }
+  /// Determines whether at least one occurrence of this expense is debited in the month of [date]
+  /// on or prior to [date].
+  ///
+  /// Pause intervals are evaluated against each scheduled due date rather than [date] itself,
+  /// ensuring payments already debited earlier in the month remain accounted for if paused later.
+  bool isDebitedAt(DateTime date) => occurrencesDebitedInMonth(date) > 0;
 
   /// Suspends this expense starting from [from], recording a new [ExpensePauseInterval].
   Expense pauseAt(
@@ -50,31 +51,72 @@ extension ExpenseLifecycleX on Expense {
     required DateTime createdAt,
     DateTime? until,
   }) {
+    final normalizedFrom = CalendarUtils.dateOnly(from, asUtc: startDate.isUtc);
+    final normalizedUntil = until != null
+        ? CalendarUtils.dateOnly(until, asUtc: startDate.isUtc)
+        : null;
     final interval = ExpensePauseInterval(
       id: intervalId,
       expenseId: id,
-      pausedFrom: from,
-      pausedUntil: until,
+      pausedFrom: normalizedFrom,
+      pausedUntil: normalizedUntil,
       createdAt: createdAt,
     );
     return copyWith(isPaused: true, pauseIntervals: [...pauseIntervals, interval]);
   }
 
-  /// Resumes this expense on [date], closing any active pause intervals.
+  /// Resumes this expense with immediate effect on [date].
+  ///
+  /// Preserves historical pause intervals that ended prior to [date], closes active
+  /// intervals started before [date] on the preceding calendar day, and removes
+  /// same-day or future-scheduled intervals that start on or after [date].
   Expense resumeAt(DateTime date) {
-    final normalized = CalendarUtils.dateOnly(date, asUtc: startDate.isUtc);
-    final updatedIntervals = pauseIntervals.map((interval) {
-      if (interval.isIndefinite ||
-          (interval.pausedUntil != null && interval.pausedUntil!.isAfter(normalized))) {
-        return interval.copyWith(pausedUntil: () => normalized);
+    final updatedIntervals = <ExpensePauseInterval>[];
+    for (final interval in pauseIntervals) {
+      final normalized = CalendarUtils.dateOnly(date, asUtc: interval.pausedFrom.isUtc);
+      if (interval.pausedUntil != null && interval.pausedUntil!.isBefore(normalized)) {
+        updatedIntervals.add(interval);
+        continue;
       }
-      return interval;
-    }).toList();
+      if (!interval.pausedFrom.isBefore(normalized)) {
+        continue;
+      }
+      final lastPausedDay = _previousCalendarDay(normalized);
+      updatedIntervals.add(interval.copyWith(pausedUntil: () => lastPausedDay));
+    }
     return copyWith(isPaused: false, pauseIntervals: updatedIntervals);
   }
 
-  /// Terminates the recurring contract on [date].
+  /// Terminates the recurring contract with immediate effect on [date].
+  ///
+  /// Closes any active pause intervals via [resumeAt] and sets [endDate] to the
+  /// preceding calendar day so [isEndedAt] is immediately `true` on [date] while
+  /// preserving historical debits prior to [date].
+  ///
+  /// If the contract is already ended at [date], preserves its earlier [endDate].
+  /// If the contract starts on or after [date], archives it on the latest non-billing
+  /// day prior to [date] to satisfy `endDate >= startDate` without fabricating a charge.
   Expense terminateAt(DateTime date) {
-    return copyWith(endDate: CalendarUtils.dateOnly(date, asUtc: startDate.isUtc));
+    final normalized = CalendarUtils.dateOnly(date, asUtc: startDate.isUtc);
+    final resumed = resumeAt(normalized);
+    if (resumed.isEndedAt(normalized)) {
+      return resumed;
+    }
+
+    final lastActiveDay = _previousCalendarDay(normalized);
+    if (resumed.startDate.isBefore(normalized)) {
+      return resumed.copyWith(endDate: lastActiveDay);
+    }
+
+    var archivedDay = lastActiveDay;
+    if (recurrence.nextDueDate(from: archivedDay, anchorDate: archivedDay, includeToday: true) ==
+        archivedDay) {
+      archivedDay = _previousCalendarDay(archivedDay);
+    }
+    return resumed.copyWith(startDate: archivedDay, endDate: archivedDay);
   }
 }
+
+DateTime _previousCalendarDay(DateTime date) => date.isUtc
+    ? DateTime.utc(date.year, date.month, date.day - 1)
+    : DateTime(date.year, date.month, date.day - 1);

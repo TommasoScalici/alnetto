@@ -83,11 +83,15 @@ class _CategoryIconPickerState extends State<CategoryIconPicker> {
                     decoration: BoxDecoration(
                       color: key == widget.selectedKey
                           ? colorScheme.primaryContainer
-                          : colorScheme.surfaceContainerHighest,
+                          : colorScheme.surfaceContainerLow,
                       borderRadius: AppRadii.brSm,
                       border: Border.all(
-                        color: key == widget.selectedKey ? colorScheme.primary : Colors.transparent,
-                        width: AppSpacing.borderThick,
+                        color: key == widget.selectedKey
+                            ? colorScheme.primary
+                            : colorScheme.outlineVariant,
+                        width: key == widget.selectedKey
+                            ? AppSpacing.borderThick
+                            : AppSpacing.borderThin,
                       ),
                     ),
                     child: Center(

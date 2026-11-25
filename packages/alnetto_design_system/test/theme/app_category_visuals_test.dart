@@ -145,6 +145,10 @@ void main() {
         equals(AppCategoryColors.resolve('rose', brightness: brightness)),
       );
       expect(
+        AppCategoryColors.resolve('pink', brightness: brightness),
+        equals(AppCategoryColors.resolve('rose', brightness: brightness)),
+      );
+      expect(
         AppCategoryColors.resolve('primary', brightness: brightness),
         equals(AppCategoryColors.resolve('blue', brightness: brightness)),
       );

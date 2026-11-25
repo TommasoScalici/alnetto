@@ -18,6 +18,9 @@ final class NoHardcodedSpacingAndRadiiRule extends LintRule {
     r'BorderRadius\.(circular|all)\([^)]*\b\d+(\.\d+)?\b',
   );
   static final _radiusCircularNumPattern = RegExp(r'Radius\.circular\(\s*\d+(\.\d+)?\s*\)');
+  static final _spacerSizedBoxPattern = RegExp(
+    r'SizedBox\s*\(\s*(?:width|height)\s*:\s*(?!0(?:\.0)?\b)\d+(?:\.\d+)?\s*,?\s*\)',
+  );
 
   @override
   bool appliesTo(String relativePath) {
@@ -50,44 +53,49 @@ final class NoHardcodedSpacingAndRadiiRule extends LintRule {
         continue;
       }
 
-      // Check EdgeInsets
-      if (_edgeInsetsNumPattern.hasMatch(line)) {
-        // If line contains numbers that are not part of AppSpacing or AppRadii
-        final withoutTokens = line
-            .replaceAll(RegExp(r'AppSpacing\.[a-zA-Z]+'), '')
-            .replaceAll(RegExp(r'AppRadii\.[a-zA-Z]+'), '');
+      final withoutTokens = line
+          .replaceAll(RegExp(r'AppSpacing\.[a-zA-Z]+'), '')
+          .replaceAll(RegExp(r'AppRadii\.[a-zA-Z]+'), '');
 
-        if (_edgeInsetsNumPattern.hasMatch(withoutTokens)) {
-          violations.add(
-            LintViolation(
-              file: relativePath,
-              line: lineNum,
-              ruleId: id,
-              message: 'Hardcoded numeric literal in EdgeInsets. Use AppSpacing tokens instead.',
-              snippet: trimmed,
-            ),
-          );
-        }
+      // Check EdgeInsets
+      if (_edgeInsetsNumPattern.hasMatch(line) && _edgeInsetsNumPattern.hasMatch(withoutTokens)) {
+        violations.add(
+          LintViolation(
+            file: relativePath,
+            line: lineNum,
+            ruleId: id,
+            message: 'Hardcoded numeric literal in EdgeInsets. Use AppSpacing tokens instead.',
+            snippet: trimmed,
+          ),
+        );
+      }
+
+      // Check pure spacer SizedBox(width: <num>) or SizedBox(height: <num>)
+      if (_spacerSizedBoxPattern.hasMatch(withoutTokens)) {
+        violations.add(
+          LintViolation(
+            file: relativePath,
+            line: lineNum,
+            ruleId: id,
+            message: 'Hardcoded numeric literal in spacer SizedBox. Use AppSpacing tokens instead.',
+            snippet: trimmed,
+          ),
+        );
       }
 
       // Check BorderRadius / Radius
-      if (_borderRadiusNumPattern.hasMatch(line) || _radiusCircularNumPattern.hasMatch(line)) {
-        final withoutTokens = line
-            .replaceAll(RegExp(r'AppSpacing\.[a-zA-Z]+'), '')
-            .replaceAll(RegExp(r'AppRadii\.[a-zA-Z]+'), '');
-
-        if (_borderRadiusNumPattern.hasMatch(withoutTokens) ||
-            _radiusCircularNumPattern.hasMatch(withoutTokens)) {
-          violations.add(
-            LintViolation(
-              file: relativePath,
-              line: lineNum,
-              ruleId: id,
-              message: 'Hardcoded corner radius literal detected. Use AppRadii tokens instead.',
-              snippet: trimmed,
-            ),
-          );
-        }
+      if ((_borderRadiusNumPattern.hasMatch(line) || _radiusCircularNumPattern.hasMatch(line)) &&
+          (_borderRadiusNumPattern.hasMatch(withoutTokens) ||
+              _radiusCircularNumPattern.hasMatch(withoutTokens))) {
+        violations.add(
+          LintViolation(
+            file: relativePath,
+            line: lineNum,
+            ruleId: id,
+            message: 'Hardcoded corner radius literal detected. Use AppRadii tokens instead.',
+            snippet: trimmed,
+          ),
+        );
       }
     }
 

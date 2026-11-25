@@ -64,46 +64,44 @@ class WelcomeFooter extends StatelessWidget {
           spacing: AppSpacing.xs,
           runSpacing: AppSpacing.xxs,
           children: [
-            InkWell(
-              onTap:
-                  onTermsPressed ??
-                  () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(l10n.welcomeTermsOfService),
-                        behavior: SnackBarBehavior.floating,
-                      ),
-                    );
-                  },
-              borderRadius: const BorderRadius.all(AppRadii.radiusXs),
-              child: Text(
-                l10n.welcomeTermsOfService,
-                style: context.text.bodySmall?.copyWith(
-                  color: context.colors.primary,
-                  decoration: TextDecoration.underline,
-                  decorationColor: context.colors.primary,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
+            _LegalFooterLink(label: l10n.welcomeTermsOfService, onTap: onTermsPressed),
             Text(
               '•',
               style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant),
             ),
-            InkWell(
-              onTap:
-                  onPrivacyPressed ??
-                  () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(l10n.welcomePrivacyPolicy),
-                        behavior: SnackBarBehavior.floating,
-                      ),
-                    );
-                  },
-              borderRadius: const BorderRadius.all(AppRadii.radiusXs),
+            _LegalFooterLink(label: l10n.welcomePrivacyPolicy, onTap: onPrivacyPressed),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _LegalFooterLink extends StatelessWidget {
+  const _LegalFooterLink({required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      link: true,
+      button: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: const BorderRadius.all(AppRadii.radiusXs),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: AppSpacing.minTouchTarget,
+            minWidth: AppSpacing.minTouchTarget,
+          ),
+          child: Center(
+            widthFactor: 1,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
               child: Text(
-                l10n.welcomePrivacyPolicy,
+                label,
                 style: context.text.bodySmall?.copyWith(
                   color: context.colors.primary,
                   decoration: TextDecoration.underline,
@@ -112,9 +110,9 @@ class WelcomeFooter extends StatelessWidget {
                 ),
               ),
             ),
-          ],
+          ),
         ),
-      ],
+      ),
     );
   }
 }

@@ -64,6 +64,22 @@ void main() {
           theme.inputDecorationTheme.fillColor,
           equals(AppColorSchemes.light.surfaceContainerHighest),
         );
+        expect(
+          theme.inputDecorationTheme.contentPadding,
+          equals(const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.lg)),
+        );
+        expect(
+          theme.inputDecorationTheme.labelStyle?.color,
+          equals(AppColorSchemes.light.onSurfaceVariant),
+        );
+        expect(
+          theme.inputDecorationTheme.floatingLabelStyle?.color,
+          equals(AppColorSchemes.light.primary),
+        );
+        expect(
+          theme.inputDecorationTheme.hintStyle?.color,
+          equals(AppColorSchemes.light.onSurfaceVariant),
+        );
       });
     });
 
@@ -112,6 +128,43 @@ void main() {
       expect(find.text('Title'), findsOneWidget);
       expect(find.text('Card Content'), findsOneWidget);
       expect(find.text('Action'), findsOneWidget);
+    });
+
+    testWidgets('FilterChip resolves high-contrast foreground colors in Light theme', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: Scaffold(
+            body: Row(
+              children: [
+                FilterChip(label: const Text('Unselected Chip'), onSelected: (_) {}),
+                FilterChip(label: const Text('Selected Chip'), selected: true, onSelected: (_) {}),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      final unselectedRichText = tester.widget<RichText>(
+        find.descendant(
+          of: find.widgetWithText(FilterChip, 'Unselected Chip'),
+          matching: find.byType(RichText),
+        ),
+      );
+      final selectedRichText = tester.widget<RichText>(
+        find.descendant(
+          of: find.widgetWithText(FilterChip, 'Selected Chip'),
+          matching: find.byType(RichText),
+        ),
+      );
+
+      expect(unselectedRichText.text.style?.color, equals(AppColorSchemes.light.onSurface));
+      expect(
+        selectedRichText.text.style?.color,
+        equals(AppColorSchemes.light.onSecondaryContainer),
+      );
     });
   });
 }

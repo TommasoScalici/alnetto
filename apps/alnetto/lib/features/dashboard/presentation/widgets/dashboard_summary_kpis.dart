@@ -66,21 +66,6 @@ class IncomeKpiTile extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                if (isOverridden)
-                  Container(
-                    padding: AppSpacing.insetsBadgeMicro,
-                    decoration: BoxDecoration(
-                      color: colorScheme.primaryContainer,
-                      borderRadius: const BorderRadius.all(AppRadii.radiusSm),
-                    ),
-                    child: Text(
-                      l10n.dashboardIncomeOverrideBadge,
-                      style: textTheme.labelSmall?.copyWith(
-                        color: colorScheme.onPrimaryContainer,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
               ],
             ),
             const SizedBox(height: AppSpacing.xxs),
@@ -93,6 +78,23 @@ class IncomeKpiTile extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
+            if (isOverridden) ...[
+              const SizedBox(height: AppSpacing.xxs),
+              Container(
+                padding: AppSpacing.insetsBadgeMicro,
+                decoration: BoxDecoration(
+                  color: colorScheme.primaryContainer,
+                  borderRadius: const BorderRadius.all(AppRadii.radiusSm),
+                ),
+                child: Text(
+                  l10n.dashboardIncomeOverrideBadge,
+                  style: textTheme.labelSmall?.copyWith(
+                    color: colorScheme.onPrimaryContainer,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
       ),

@@ -7,16 +7,26 @@ import 'package:material_ui/material_ui.dart';
 /// Modal dialog presented when an import file requires Pro tier AI parsing.
 class DataImportProGateDialog extends StatelessWidget {
   /// Creates a [DataImportProGateDialog].
-  const DataImportProGateDialog({required this.onDownloadTemplate, super.key});
+  const DataImportProGateDialog({required this.onDownloadTemplate, this.onExplorePro, super.key});
 
   /// Callback when user selects the template download option.
   final VoidCallback onDownloadTemplate;
 
+  /// Optional callback opening the AlNetto PRO paywall / waitlist sheet.
+  final VoidCallback? onExplorePro;
+
   /// Shows the dialog modally.
-  static Future<void> show(BuildContext context, {required VoidCallback onDownloadTemplate}) {
+  static Future<void> show(
+    BuildContext context, {
+    required VoidCallback onDownloadTemplate,
+    VoidCallback? onExplorePro,
+  }) {
     return showDialog<void>(
       context: context,
-      builder: (_) => DataImportProGateDialog(onDownloadTemplate: onDownloadTemplate),
+      builder: (_) => DataImportProGateDialog(
+        onDownloadTemplate: onDownloadTemplate,
+        onExplorePro: onExplorePro,
+      ),
     );
   }
 
@@ -47,7 +57,16 @@ class DataImportProGateDialog extends StatelessWidget {
           },
           child: Text(l10n.dataExportDownloadTemplate),
         ),
-        FilledButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.commonClose)),
+        if (onExplorePro != null)
+          FilledButton(
+            onPressed: () {
+              Navigator.of(context).pop();
+              onExplorePro!();
+            },
+            child: Text(l10n.proPaywallExploreAction),
+          )
+        else
+          FilledButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.commonClose)),
       ],
     );
   }

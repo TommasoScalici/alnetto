@@ -1,8 +1,8 @@
 import 'dart:async';
 
+import 'package:alnetto/features/settings/infrastructure/local_timezone_resolver.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
 /// Callback signature for handling notification taps.
@@ -32,6 +32,8 @@ abstract interface class NotificationService {
     required List<ScheduledExpenseReminder> reminders,
     required ReminderTitleBuilder titleBuilder,
     required ReminderBodyBuilder bodyBuilder,
+    String? channelName,
+    String? channelDescription,
   });
 
   /// Cancels all pending notifications.
@@ -41,26 +43,55 @@ abstract interface class NotificationService {
 /// Production implementation of [NotificationService] using `flutter_local_notifications`.
 class FlutterLocalNotificationService implements NotificationService {
   /// Creates a [FlutterLocalNotificationService].
-  FlutterLocalNotificationService({FlutterLocalNotificationsPlugin? plugin})
-    : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
+  FlutterLocalNotificationService({
+    FlutterLocalNotificationsPlugin? plugin,
+    LocalTimezoneResolver? timezoneResolver,
+    this._clock = const SystemClock(),
+  }) : _plugin = plugin ?? FlutterLocalNotificationsPlugin(),
+       _timezoneResolver = timezoneResolver ?? const LocalTimezoneResolver();
 
   final FlutterLocalNotificationsPlugin _plugin;
+  final LocalTimezoneResolver _timezoneResolver;
+  final Clock _clock;
   bool _isInitialized = false;
   OnExpenseNotificationTapped? _onNotificationTapped;
 
   static const String _channelId = 'alnetto_expense_reminders';
-  static const String _channelName = 'AlNetto Expense Reminders';
-  static const String _channelDescription =
+  static const String _defaultChannelName = 'AlNetto Expense Reminders';
+  static const String _defaultChannelDescription =
       'Notifications reminding you of upcoming recurring subscriptions and payments.';
+
+  /// Converts a domain wall-clock or UTC [dateTime] into a `TZDateTime` in `tz.local`.
+  static tz.TZDateTime resolveScheduledDate(DateTime dateTime) {
+    if (dateTime.isUtc) {
+      return tz.TZDateTime.from(dateTime, tz.local);
+    }
+    return tz.TZDateTime(
+      tz.local,
+      dateTime.year,
+      dateTime.month,
+      dateTime.day,
+      dateTime.hour,
+      dateTime.minute,
+      dateTime.second,
+      dateTime.millisecond,
+    );
+  }
 
   @override
   Future<void> initialize({OnExpenseNotificationTapped? onNotificationTapped}) async {
+    if (onNotificationTapped != null) {
+      _onNotificationTapped = onNotificationTapped;
+    }
     if (_isInitialized) return;
-    _onNotificationTapped = onNotificationTapped;
 
     try {
-      tz.initializeTimeZones();
+      await _timezoneResolver.configureLocalTimezone(clock: _clock);
+    } on Object catch (_) {
+      // Continue initialization even if timezone lookup fails on headless targets.
+    }
 
+    try {
       const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
       const initSettings = InitializationSettings(android: androidSettings);
 
@@ -108,25 +139,28 @@ class FlutterLocalNotificationService implements NotificationService {
     required List<ScheduledExpenseReminder> reminders,
     required ReminderTitleBuilder titleBuilder,
     required ReminderBodyBuilder bodyBuilder,
+    String? channelName,
+    String? channelDescription,
   }) async {
     await _ensureInitialized();
     await _plugin.cancelAll();
 
-    const androidDetails = AndroidNotificationDetails(
+    final androidDetails = AndroidNotificationDetails(
       _channelId,
-      _channelName,
-      channelDescription: _channelDescription,
+      channelName ?? _defaultChannelName,
+      channelDescription: channelDescription ?? _defaultChannelDescription,
       importance: Importance.high,
       priority: Priority.high,
       visibility: NotificationVisibility.public,
     );
-    const notificationDetails = NotificationDetails(android: androidDetails);
+    final notificationDetails = NotificationDetails(android: androidDetails);
+    final nowTz = resolveScheduledDate(_clock.now());
 
     for (final reminder in reminders) {
-      final scheduledDate = tz.TZDateTime.from(reminder.scheduledAt, tz.local);
+      final scheduledDate = resolveScheduledDate(reminder.scheduledAt);
 
       // Only schedule if strictly in the future
-      if (scheduledDate.isAfter(tz.TZDateTime.now(tz.local))) {
+      if (scheduledDate.isAfter(nowTz)) {
         await _plugin.zonedSchedule(
           reminder.notificationId,
           titleBuilder(reminder),
@@ -158,7 +192,25 @@ class FakeNotificationService implements NotificationService {
   /// Stored list of currently scheduled reminders.
   final List<ScheduledExpenseReminder> scheduledReminders = [];
 
-  /// Number of times cancelAllReminders was invoked.
+  /// Captured localized titles keyed by [ScheduledExpenseReminder.notificationId].
+  final Map<int, String> scheduledTitles = {};
+
+  /// Captured localized bodies keyed by [ScheduledExpenseReminder.notificationId].
+  final Map<int, String> scheduledBodies = {};
+
+  /// Last Android channel name passed to [scheduleReminders].
+  String? lastChannelName;
+
+  /// Last Android channel description passed to [scheduleReminders].
+  String? lastChannelDescription;
+
+  /// Number of times [initialize] was invoked.
+  int initializeCount = 0;
+
+  /// Number of times [scheduleReminders] was invoked.
+  int scheduleCount = 0;
+
+  /// Number of times [cancelAllReminders] was invoked.
   int cancelCount = 0;
 
   /// Whether notification permission is treated as granted.
@@ -169,7 +221,10 @@ class FakeNotificationService implements NotificationService {
 
   @override
   Future<void> initialize({OnExpenseNotificationTapped? onNotificationTapped}) async {
-    tappedCallback = onNotificationTapped;
+    initializeCount++;
+    if (onNotificationTapped != null) {
+      tappedCallback = onNotificationTapped;
+    }
   }
 
   @override
@@ -183,16 +238,29 @@ class FakeNotificationService implements NotificationService {
     required List<ScheduledExpenseReminder> reminders,
     required ReminderTitleBuilder titleBuilder,
     required ReminderBodyBuilder bodyBuilder,
+    String? channelName,
+    String? channelDescription,
   }) async {
+    scheduleCount++;
+    lastChannelName = channelName;
+    lastChannelDescription = channelDescription;
     scheduledReminders
       ..clear()
       ..addAll(reminders);
+    scheduledTitles.clear();
+    scheduledBodies.clear();
+    for (final reminder in reminders) {
+      scheduledTitles[reminder.notificationId] = titleBuilder(reminder);
+      scheduledBodies[reminder.notificationId] = bodyBuilder(reminder);
+    }
   }
 
   @override
   Future<void> cancelAllReminders() async {
     cancelCount++;
     scheduledReminders.clear();
+    scheduledTitles.clear();
+    scheduledBodies.clear();
   }
 
   /// Simulates an incoming notification tap on [expenseId].

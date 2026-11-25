@@ -161,5 +161,33 @@ void main() {
       expect(updatedOverride.notes, equals('Correzione importo'));
       expect(updatedOverride.updatedAt.isAfter(originalCreatedAt), isTrue);
     });
+
+    test(
+      'setting income override to zero evaluates Deficit rather than unconfigured income',
+      () async {
+        final container = createContainer();
+        final controller = container.read(dashboardControllerProvider.notifier);
+
+        await container.read(dashboardControllerProvider.future);
+
+        var next = waitForState(
+          container,
+          (s) => s.effectiveIncome == const Money.fromCents(240000),
+        );
+        await controller.setBaseIncome(const Money.fromCents(240000));
+        await next;
+
+        next = waitForState(container, (s) => s.isIncomeOverridden && s.effectiveIncome.isZero);
+        await controller.setIncomeOverride(const Money.zero(), notes: 'Mese senza entrate');
+        final state = await next;
+
+        expect(state.hasIncome, isTrue);
+        expect(state.isIncomeOverridden, isTrue);
+        expect(state.effectiveIncome, equals(const Money.zero()));
+        expect(state.safeToSpend, equals(const Money.fromCents(-65000)));
+        expect(state.safeToSpendStatus, isA<Deficit>());
+        expect(state.incomeCommittedRatio, equals(2.0));
+      },
+    );
   });
 }

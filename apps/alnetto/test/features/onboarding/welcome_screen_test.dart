@@ -1,3 +1,5 @@
+import 'package:alnetto/app/legal/external_url_launcher.dart';
+import 'package:alnetto/app/legal/legal_links.dart';
 import 'package:alnetto/features/onboarding/presentation/screens/welcome_screen.dart';
 import 'package:alnetto/features/onboarding/presentation/widgets/welcome_auth_actions.dart';
 import 'package:alnetto/features/onboarding/presentation/widgets/welcome_carousel.dart';
@@ -137,6 +139,51 @@ void main() {
       await tester.tap(find.text('Informativa Privacy'));
       await tester.pumpAndSettle();
       expect(privacyPressed, isTrue);
+    });
+
+    testWidgets('opens Terms of Service and Privacy Policy URLs when tapped on WelcomeScreen', (
+      tester,
+    ) async {
+      final fakeLauncher = FakeExternalUrlLauncher();
+      await tester.pumpAlNetto(urlLauncher: fakeLauncher, child: const WelcomeScreen());
+
+      final termsLink = find.text('Termini di Servizio');
+      await tester.ensureVisible(termsLink);
+      final termsTarget = find.ancestor(of: termsLink, matching: find.byType(InkWell));
+      expect(tester.getSize(termsTarget).height, greaterThanOrEqualTo(48));
+      expect(tester.getSize(termsTarget).width, greaterThanOrEqualTo(48));
+      await tester.tap(termsTarget);
+      await tester.pumpAndSettle();
+
+      final privacyLink = find.text('Informativa Privacy');
+      await tester.ensureVisible(privacyLink);
+      final privacyTarget = find.ancestor(of: privacyLink, matching: find.byType(InkWell));
+      expect(tester.getSize(privacyTarget).height, greaterThanOrEqualTo(48));
+      expect(tester.getSize(privacyTarget).width, greaterThanOrEqualTo(48));
+      await tester.tap(privacyTarget);
+      await tester.pumpAndSettle();
+
+      expect(
+        fakeLauncher.openedUrls,
+        equals([LegalLinks.termsOfServiceUri, LegalLinks.privacyPolicyUri]),
+      );
+    });
+
+    testWidgets('shows localized SnackBar when legal URL launch fails on WelcomeScreen', (
+      tester,
+    ) async {
+      final fakeLauncher = FakeExternalUrlLauncher(shouldSucceed: false);
+      await tester.pumpAlNetto(urlLauncher: fakeLauncher, child: const WelcomeScreen());
+
+      final termsLink = find.text('Termini di Servizio');
+      await tester.ensureVisible(termsLink);
+      await tester.tap(termsLink);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Impossibile aprire il link. Verifica la connessione o il browser predefinito.'),
+        findsOneWidget,
+      );
     });
   });
 }

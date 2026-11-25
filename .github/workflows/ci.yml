@@ -94,7 +94,11 @@ jobs:
         run: flutter analyze --fatal-infos --fatal-warnings
 
       - name: Run unit tests (Dart packages)
-        run: dart test test packages/alnetto_domain/test packages/alnetto_data/test packages/alnetto_lints/test
+        run: |
+          dart test test packages/alnetto_domain/test packages/alnetto_lints/test
+          (cd packages/alnetto_data && dart test)
 
       - name: Run application & UI widget tests
-        run: flutter test --exclude-tags=store-assets apps/alnetto/test packages/alnetto_design_system/test
+        run: |
+          (cd packages/alnetto_design_system && flutter test)
+          (cd apps/alnetto && flutter test --exclude-tags=store-assets)

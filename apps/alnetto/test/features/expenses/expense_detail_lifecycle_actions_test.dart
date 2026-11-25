@@ -157,7 +157,7 @@ void main() {
       expect(find.text('Spesa riattivata'), findsOneWidget);
     });
 
-    testWidgets('does not render terminate button when expense has already ended', (tester) async {
+    testWidgets('hides all lifecycle actions when expense has already ended', (tester) async {
       final state = ExpenseDetailState(
         expense: endedExpense,
         primaryCategory: catCasa,
@@ -172,6 +172,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      expect(find.text('Metti in pausa'), findsNothing);
+      expect(find.text('Riprendi spesa'), findsNothing);
       expect(find.text('Termina contratto'), findsNothing);
     });
 

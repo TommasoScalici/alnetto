@@ -77,7 +77,7 @@ class AnalyticsDonutPainter extends CustomPainter {
         ..strokeWidth = isSelected ? selectedStrokeWidth : strokeWidth;
 
       if (hasSelection && !isSelected) {
-        paint.color = visual.container.withValues(alpha: 0.45);
+        paint.color = visual.foreground.withValues(alpha: AppOpacity.subtleBorder);
       } else {
         paint.color = visual.foreground;
       }

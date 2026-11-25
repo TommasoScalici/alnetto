@@ -55,7 +55,6 @@ class ExpenseTitleCategoryCard extends StatelessWidget {
             decoration: InputDecoration(
               labelText: l10n.expenseFormTitleLabel,
               hintText: l10n.expenseFormTitleHint,
-              border: const OutlineInputBorder(),
             ),
             onChanged: onTitleChanged,
             validator: (value) =>

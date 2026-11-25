@@ -46,8 +46,8 @@ abstract final class CashflowProjectionCalculator {
       final y = targetDate.year;
       final m = targetDate.month;
       final lastDay = CalendarUtils.daysInMonth(y, m);
-      final monthStart = isUtc ? DateTime.utc(y, m) : DateTime(y, m);
       final monthEnd = isUtc ? DateTime.utc(y, m, lastDay) : DateTime(y, m, lastDay);
+      final baselineEvalDate = i == 0 ? startMonth : monthEnd;
 
       var actualOutflow = Money.zero(currency);
       var normalizedBaseline = Money.zero(currency);
@@ -57,13 +57,7 @@ abstract final class CashflowProjectionCalculator {
         final outflow = expense.cashOutflowInMonth(y, m);
         actualOutflow += outflow;
 
-        // An expense is active in this calendar month if not fully paused and its date range overlaps
-        final isAliveInMonth =
-            !(expense.isPausedAt(monthStart) && expense.isPausedAt(monthEnd)) &&
-            !expense.isUpcomingAt(monthEnd) &&
-            !expense.isEndedAt(monthStart);
-
-        if (isAliveInMonth) {
+        if (expense.isActiveAt(baselineEvalDate) && expense.totalInstallments != 0) {
           normalizedBaseline += expense.monthlyEquivalent;
         }
 

@@ -105,21 +105,64 @@ final class ImportParseBackupDetected extends ImportParseResult {
       Object.hash(backupJson, version, expensesCount, categoriesCount, hasProfile, fileName);
 }
 
+/// Machine-readable classification for [ImportParseFailure] localization and diagnostics.
+enum ImportParseErrorCode {
+  /// Selected file exceeds the maximum allowed byte size.
+  fileTooLarge,
+
+  /// Uploaded `.xlsx` archive contains no readable worksheets.
+  emptyWorkbook,
+
+  /// Uploaded `.xlsx` file is corrupted, malformed, or exceeds XML limits.
+  invalidExcelFile,
+
+  /// Spreadsheet has fewer than 2 rows or no usable data rows.
+  noSpreadsheetRows,
+
+  /// JSON document is malformed or violates expected backup schema.
+  invalidJsonFormat,
+
+  /// Legacy JSON document contains no valid expense entries.
+  noJsonExpenses,
+
+  /// Firebase AI client is not initialized in the active runtime.
+  aiNotInitialized,
+
+  /// AI response was empty or did not match the expected JSON schema.
+  aiInvalidResponse,
+
+  /// AI could not extract any valid recurring expenses from the input.
+  aiNoExpensesFound,
+
+  /// AI conversion failed due to timeout, network, or runtime error.
+  aiConversionFailed,
+
+  /// Unexpected parsing or file selection error.
+  unknown,
+}
+
 /// Returned when file parsing or conversion failed critically.
 final class ImportParseFailure extends ImportParseResult {
   /// Creates an [ImportParseFailure].
-  const ImportParseFailure({required this.errorMessage});
+  const ImportParseFailure({
+    required this.errorMessage,
+    this.errorCode = ImportParseErrorCode.unknown,
+  });
 
   /// Human-readable diagnostic error message.
   final String errorMessage;
+
+  /// Typed error classification used to present localized UI feedback.
+  final ImportParseErrorCode errorCode;
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is ImportParseFailure &&
           runtimeType == other.runtimeType &&
-          errorMessage == other.errorMessage;
+          errorMessage == other.errorMessage &&
+          errorCode == other.errorCode;
 
   @override
-  int get hashCode => errorMessage.hashCode;
+  int get hashCode => Object.hash(errorMessage, errorCode);
 }

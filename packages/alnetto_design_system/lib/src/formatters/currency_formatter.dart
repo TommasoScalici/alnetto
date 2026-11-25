@@ -200,6 +200,7 @@ abstract final class CurrencyFormatter {
       final intVal = int.tryParse(sanitized);
       if (intVal == null) return null;
       final factor = _pow10(currency.decimalDigits);
+      if (intVal > _maxInt64 ~/ factor) return null;
       final cents = intVal * factor;
       return Money.fromCents(isNegative ? -cents : cents, currency);
     }
@@ -296,6 +297,7 @@ abstract final class CurrencyFormatter {
       }
     }
 
+    if (intVal > (_maxInt64 - decVal) ~/ factor) return null;
     final totalCents = intVal * factor + decVal;
     return Money.fromCents(isNegative ? -totalCents : totalCents, currency);
   }
@@ -311,6 +313,8 @@ abstract final class CurrencyFormatter {
       tryParse(input, currency: currency, locale: locale)?.minorUnits;
 
   static String _resolveLocale(String? locale) => locale ?? Intl.defaultLocale ?? 'it';
+
+  static const int _maxInt64 = 0x7FFFFFFFFFFFFFFF;
 
   static int _pow10(int exponent) => switch (exponent) {
     0 => 1,

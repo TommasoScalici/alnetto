@@ -88,6 +88,47 @@ void main() {
         expect(find.text('Nel limite'), findsOneWidget);
       },
     );
+
+    testWidgets('renders Variata badge below monthly income amount when income is overridden', (
+      tester,
+    ) async {
+      const ym = YearMonth.fromTrusted(2026, 10);
+      final override = MonthlyIncomeOverride(
+        id: const IncomeOverrideId.fromTrusted('ovr-test'),
+        yearMonth: ym,
+        amount: const Money.fromCents(250000),
+        notes: 'Bonus',
+        createdAt: DateTime(2026, 10),
+        updatedAt: DateTime(2026, 10),
+      );
+      final income = MonthlyIncome(
+        yearMonth: ym,
+        baseIncome: const Money.fromCents(200000),
+        incomeOverride: override,
+      );
+
+      await tester.pumpAlNetto(
+        child: DashboardSummaryCard(
+          totalMonthlyExpenses: const Money.fromCents(65000),
+          debitedThisMonth: const Money.fromCents(20000),
+          remainingThisMonth: const Money.fromCents(45000),
+          monthlyIncome: income,
+          safeToSpendStatus: SafeToSpendStatus.calculate(
+            totalExpenses: const Money.fromCents(65000),
+            effectiveIncome: const Money.fromCents(250000),
+          ),
+        ),
+      );
+
+      expect(find.text('Entrata Mese'), findsOneWidget);
+      expect(find.text('Variata'), findsOneWidget);
+
+      final amountCenter = tester.getCenter(
+        find.descendant(of: find.byType(IncomeKpiTile), matching: find.textContaining('2.500,00')),
+      );
+      final badgeCenter = tester.getCenter(find.text('Variata'));
+      expect(badgeCenter.dy, greaterThan(amountCenter.dy));
+    });
   });
 
   group('DashboardMonthCapsule', () {

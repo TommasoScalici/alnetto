@@ -13,6 +13,7 @@ void main() {
     required Future<void> Function({required Money amount, required DateTime date}) onBillUpdated,
   }) {
     return MaterialApp(
+      locale: const Locale('it'),
       theme: AppTheme.light,
       localizationsDelegates: const [
         AppLocalizations.delegate,
@@ -57,12 +58,57 @@ void main() {
       expect(find.byType(QuickUpdateBillSheet), findsOneWidget);
     });
 
-    testWidgets('renders placeholder when no last billed amount recorded', (tester) async {
+    testWidgets(
+      'renders placeholder when no last billed amount recorded and passes state.now to sheet',
+      (tester) async {
+        DateTime? savedDate;
+        final currentNow = DateTime(2026, 6, 15);
+        final state = ExpenseDetailState(
+          expense: createFixtureExpense(title: 'Bolletta Gas', isVariableAmount: true),
+          primaryCategory: kFixtureCategoryHousing,
+          secondaryCategories: const [],
+          now: currentNow,
+        );
+
+        await tester.pumpWidget(
+          buildTestableWidget(
+            state: state,
+            onBillUpdated: ({required amount, required date}) async {
+              savedDate = date;
+            },
+          ),
+        );
+
+        expect(find.byType(ExpenseDetailVariableCard), findsOneWidget);
+        final updateBtnFinder = find.byKey(const Key('expense_detail_update_bill_button'));
+        expect(updateBtnFinder, findsOneWidget);
+
+        await tester.tap(updateBtnFinder);
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byKey(const Key('quick_update_bill_save_button')));
+        await tester.pumpAndSettle();
+
+        expect(savedDate, equals(currentNow));
+      },
+    );
+
+    testWidgets('hides update bill button when variable expense contract has ended', (
+      tester,
+    ) async {
+      final endedVariableExpense = createFixtureExpense(
+        title: 'Vecchia Utenza Luce',
+        isVariableAmount: true,
+        startDate: DateTime(2025),
+        endDate: DateTime(2025, 12, 31),
+        lastBilledAmount: const Money.fromCents(9800),
+        lastBilledDate: DateTime(2025, 12, 10),
+      );
       final state = ExpenseDetailState(
-        expense: createFixtureExpense(title: 'Bolletta Gas', isVariableAmount: true),
+        expense: endedVariableExpense,
         primaryCategory: kFixtureCategoryHousing,
         secondaryCategories: const [],
-        now: DateTime(2026, 11, 15),
+        now: DateTime(2026, 6, 15),
       );
 
       await tester.pumpWidget(
@@ -73,7 +119,8 @@ void main() {
       );
 
       expect(find.byType(ExpenseDetailVariableCard), findsOneWidget);
-      expect(find.byKey(const Key('expense_detail_update_bill_button')), findsOneWidget);
+      expect(find.text('98,00\u00A0€'), findsOneWidget);
+      expect(find.byKey(const Key('expense_detail_update_bill_button')), findsNothing);
     });
 
     testWidgets('supports 200% text scale without overflow', (tester) async {

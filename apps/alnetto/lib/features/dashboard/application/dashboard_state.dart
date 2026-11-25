@@ -124,7 +124,8 @@ final class DashboardState {
 
   /// Fraction of monthly income committed to recurring expenses (0.0 to 1.0+).
   double get incomeCommittedRatio {
-    if (effectiveIncome.isZero || totalMonthlyExpenses.isNegative) return 0;
+    if (!hasIncome || totalMonthlyExpenses.isNegative) return 0;
+    if (effectiveIncome.isZero) return totalMonthlyExpenses.isPositive ? 2.0 : 0.0;
     return (totalMonthlyExpenses.minorUnits / effectiveIncome.minorUnits).clamp(0.0, 2.0);
   }
 

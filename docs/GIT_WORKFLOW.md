@@ -42,12 +42,12 @@ Al posto di bot esterni che aprono PR ridondanti o disallineano i file sorgente,
    ```bash
    dart run tool/version_sync_tool.dart set 1.12.0
    ```
-   Aggiorna simultaneamente `apps/alnetto/pubspec.yaml` e `DataBackupService.appVersion`.
+   Aggiorna simultaneamente `apps/alnetto/pubspec.yaml`, [`AppInfo.version`](../apps/alnetto/lib/app/app_info.dart) e `DataBackupService.appVersion`.
 2. **Verifica di Sincronizzazione (`check`)**:
    ```bash
    dart run tool/version_sync_tool.dart check
    ```
-   Eseguito in pre-commit, in `CI` e prima del deploy per garantire che tutti i file condividano la stessa identica versione SemVer.
+   Eseguito in pre-commit, in `CI` e prima del deploy per garantire che tutti i target condividano la stessa identica versione SemVer e che non esistano stringhe di versione cablate nell'app.
 3. **Note di Rilascio (`whatsnew_tool.dart`)**:
    Prima del rilascio si aggiornano `apps/alnetto/distribution/whatsnew/whatsnew-it-IT` e `whatsnew-en-US` (tramite la skill `update-whatsnew`) e si validano con:
    ```bash

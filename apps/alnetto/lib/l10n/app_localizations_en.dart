@@ -139,6 +139,68 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'AlNetto';
 
   @override
+  String get authErrorAccountUnavailable =>
+      'This Google account cannot be used right now. Please check your account and try again.';
+
+  @override
+  String get authErrorConfiguration =>
+      'Google Sign-In is not properly configured for this build. Please try again later.';
+
+  @override
+  String get authErrorNetwork =>
+      'Network error while signing in with Google. Please check your connection and try again.';
+
+  @override
+  String get authErrorRequiresRecentLogin =>
+      'For security reasons, please verify your Google account again before permanently deleting your account.';
+
+  @override
+  String get authErrorUnknown => 'Could not sign in with Google. Please try again.';
+
+  @override
+  String get authLinkClearAndStartFreshAction => 'Clear local data and continue';
+
+  @override
+  String get authLinkKeepAndMergeAction => 'Keep and link local data';
+
+  @override
+  String authLinkLocalDataDescription(String email) {
+    return 'Before linking $email, choose how to handle the data currently saved locally on this device.';
+  }
+
+  @override
+  String get authLinkLocalDataTitle => 'Local data found on this device';
+
+  @override
+  String get authLinkLocalSummaryAdditional =>
+      'Monthly income settings or custom categories are also configured.';
+
+  @override
+  String authLinkLocalSummaryExpenses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count expenses saved locally',
+      one: '1 expense saved locally',
+      zero: 'No expenses saved locally',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String authLinkSuccessSnackbar(String email) {
+    return 'Google account linked: $email';
+  }
+
+  @override
+  String authLinkSwitchAccountDescription(String previousEmail, String newEmail) {
+    return 'Data currently on this device was previously linked to $previousEmail. Choose whether to keep and merge it with $newEmail or start fresh for this account.';
+  }
+
+  @override
+  String get authLinkSwitchAccountTitle => 'Different Google account detected';
+
+  @override
   String get categoriesCustomEmptyState =>
       'No custom secondary tags created. Tap \"New tag\" to add a thematic scope (e.g. Home, Car, Work).';
 
@@ -226,6 +288,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categoryEditorIconTabGeneral => 'General';
 
   @override
+  String get categoryEditorNameDuplicate => 'A category with this name already exists.';
+
+  @override
   String get categoryEditorNameLabel => 'Category name';
 
   @override
@@ -238,7 +303,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categoryEditorSaveAction => 'Save';
 
   @override
-  String get categoryNameCare => 'Health & Care';
+  String get categoryNameCare => 'Tuition & Care';
 
   @override
   String get categoryNameInstallments => 'Installments';
@@ -256,7 +321,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categoryNameSubscriptions => 'Subscriptions';
 
   @override
-  String get categoryNameTaxes => 'Taxes & Duties';
+  String get categoryNameTaxes => 'Taxes';
 
   @override
   String get categoryNameUtilities => 'Utilities';
@@ -285,6 +350,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get categorySubtitleUtilities => 'Energy supplies, water, telecom, broadband and condo';
+
+  @override
+  String commonActionCountdown(String action, int seconds) {
+    return '$action (${seconds}s)';
+  }
 
   @override
   String get commonCancel => 'Cancel';
@@ -392,7 +462,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardFixedExpensesLabel => 'Fixed expenses';
 
   @override
-  String get dashboardIncomeOverrideBadge => 'Override';
+  String get dashboardIncomeOverrideBadge => 'Modified';
 
   @override
   String get dashboardInsightAddFirst => 'Add your first expense to track upcoming due dates.';
@@ -585,6 +655,46 @@ class AppLocalizationsEn extends AppLocalizations {
       'Want to prepare your expenses offline? Download our free template.';
 
   @override
+  String get dataImportErrorAiFailed =>
+      'AI conversion failed. Check your connection and try again.';
+
+  @override
+  String get dataImportErrorAiInvalidResponse =>
+      'Invalid AI response. Please try again or use the AlNetto template.';
+
+  @override
+  String get dataImportErrorAiNoExpenses =>
+      'No recurring expenses could be identified in the selected file.';
+
+  @override
+  String get dataImportErrorAiUnavailable => 'AI import is currently unavailable.';
+
+  @override
+  String get dataImportErrorCommitFailed => 'An error occurred while saving the imported expenses.';
+
+  @override
+  String get dataImportErrorEmptyWorkbook => 'The selected Excel workbook is empty.';
+
+  @override
+  String get dataImportErrorFileTooLarge => 'The file exceeds the maximum allowed size (10 MB).';
+
+  @override
+  String get dataImportErrorGeneric => 'Unable to import the selected file.';
+
+  @override
+  String get dataImportErrorInvalidExcel =>
+      'Unable to read the Excel file. Please verify it is not corrupted.';
+
+  @override
+  String get dataImportErrorInvalidJson => 'The JSON file is invalid or corrupted.';
+
+  @override
+  String get dataImportErrorNoJsonExpenses => 'No valid expenses were found in the JSON file.';
+
+  @override
+  String get dataImportErrorNoRows => 'No data rows were found in the spreadsheet.';
+
+  @override
   String get dataImportPasteTextAction => 'Paste raw text';
 
   @override
@@ -693,6 +803,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get expenseDetailEditAction => 'Edit';
+
+  @override
+  String get expenseDetailEndedBanner =>
+      'Contract ended: excluded from current and future expenses, while past months\' history remains preserved.';
 
   @override
   String get expenseDetailIndefinite => 'Indefinite duration';
@@ -878,6 +992,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expenseFormDirectInstallmentsDialogTitle => 'Set installment count';
 
   @override
+  String get expenseFormDiscardCancel => 'Keep editing';
+
+  @override
+  String get expenseFormDiscardConfirm => 'Discard';
+
+  @override
+  String get expenseFormDiscardMessage =>
+      'You have unsaved changes. Do you want to leave without saving?';
+
+  @override
+  String get expenseFormDiscardTitle => 'Unsaved changes';
+
+  @override
   String get expenseFormDurationContinuous => 'Continuous expense';
 
   @override
@@ -926,6 +1053,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get expenseFormInstallmentsUnitYears => 'Years';
+
+  @override
+  String expenseFormIntervalMonthsPlural(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months',
+      one: '1 month',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get expenseFormNewTitle => 'New expense';
@@ -992,6 +1130,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expenseFormSaveAction => 'Save expense';
 
   @override
+  String get expenseFormSaveError =>
+      'Unable to save the expense. Check the entered details and try again.';
+
+  @override
   String get expenseFormSecondaryCategoriesSectionTitle => 'Tags & secondary categories (optional)';
 
   @override
@@ -1040,6 +1182,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String expenseTileLastBilledBadge(String amount) {
     return 'Last: $amount';
   }
+
+  @override
+  String get expenseTilePausedBadge => 'Paused';
 
   @override
   String get expenseTileVariableBadge => 'Variable';
@@ -1117,7 +1262,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expensesFilterStatusSectionTitle => 'Status';
 
   @override
-  String get expensesHeaderMonthlyTotal => 'Monthly total';
+  String get expensesHeaderEndedMonthlyTotal => 'Ended monthly total';
+
+  @override
+  String get expensesHeaderMonthlyTotal => 'Active monthly total';
+
+  @override
+  String get expensesHeaderPausedMonthlyTotal => 'Paused monthly total';
 
   @override
   String expensesInstallmentProgress(int current, int total) {
@@ -1294,6 +1445,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get legalDataDeletion => 'Account & Data Deletion';
+
+  @override
+  String get legalOpenLinkError =>
+      'Unable to open the link. Please check your connection or default browser.';
+
+  @override
+  String get legalPrivacyPolicy => 'Privacy Policy';
+
+  @override
+  String get legalTermsOfService => 'Terms of Service';
+
+  @override
   String get navAnalytics => 'Analytics';
 
   @override
@@ -1315,6 +1479,89 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notFoundTitle => 'Page not found';
 
   @override
+  String get proPaywallBadgeActive => 'PRO Plan Active';
+
+  @override
+  String get proPaywallBadgeComingSoon => 'Coming soon • Early access';
+
+  @override
+  String get proPaywallExploreAction => 'Explore AlNetto PRO';
+
+  @override
+  String get proPaywallFeatureAiImportDescription =>
+      'Upload any CSV or Excel spreadsheet: AI recognizes and converts your expenses in seconds.';
+
+  @override
+  String get proPaywallFeatureAiImportTitle => 'Smart AI Import';
+
+  @override
+  String get proPaywallFeatureAiTagsDescription =>
+      'Smart semantic suggestions to automatically organize and tag your expenses.';
+
+  @override
+  String get proPaywallFeatureAiTagsTitle => 'AI Tag Suggestions';
+
+  @override
+  String get proPaywallFeatureSyncDescription =>
+      'Automatic, secure synchronization of your expenses across all your devices.';
+
+  @override
+  String get proPaywallFeatureSyncTitle => 'Multi-device Cloud Sync';
+
+  @override
+  String proPaywallGoogleFreeNotice(String email) {
+    return 'We will notify you at $email. No cost or commitment.';
+  }
+
+  @override
+  String get proPaywallGuestNotice =>
+      'Requires signing in with Google to save your email. No cost or active subscription.';
+
+  @override
+  String get proPaywallJoinCta => 'Notify me at PRO launch';
+
+  @override
+  String get proPaywallJoinError =>
+      'Unable to complete waitlist registration right now. Please try again shortly.';
+
+  @override
+  String get proPaywallJoinLoading => 'Joining waitlist...';
+
+  @override
+  String get proPaywallOfflineError =>
+      'An Internet connection is required to join the waitlist. Please try again when online.';
+
+  @override
+  String get proPaywallProActiveBody =>
+      'Cloud Sync, AI Smart Import, and AI tag suggestions are already unlocked on your account.';
+
+  @override
+  String get proPaywallProActiveTitle => 'PRO access already active';
+
+  @override
+  String get proPaywallSubtitleActive =>
+      'Your account already has full access to all AlNetto PRO features.';
+
+  @override
+  String get proPaywallSubtitleComingSoon =>
+      'We are finalizing the advanced features. Join the waitlist for free to be notified as soon as it launches.';
+
+  @override
+  String get proPaywallTitle => 'AlNetto PRO';
+
+  @override
+  String proPaywallWaitlistJoinedBody(String email) {
+    return 'We\'ll notify you at $email as soon as AlNetto PRO becomes available.';
+  }
+
+  @override
+  String get proPaywallWaitlistJoinedSnackbar =>
+      'You\'re on the list! We\'ll notify you when AlNetto PRO launches.';
+
+  @override
+  String get proPaywallWaitlistJoinedTitle => 'You\'re on the waitlist';
+
+  @override
   String get profileAppInfo => 'About the app';
 
   @override
@@ -1329,6 +1576,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileDeleteAccount => 'Delete Account & Data';
 
   @override
+  String get profileDeleteAccountError =>
+      'Unable to complete account deletion. Please try again later.';
+
+  @override
+  String get profileDeleteAccountNetworkError =>
+      'An Internet connection is required to delete your account and Cloud data. Please try again when online.';
+
+  @override
+  String get profileDeleteAccountSuccessSnackbar => 'Account and data permanently deleted.';
+
+  @override
   String get profileDeleteDialogConfirm => 'Delete everything permanently';
 
   @override
@@ -1337,6 +1595,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileDeleteDialogTitle => 'Delete account and all data?';
+
+  @override
+  String get profileDisableSyncConfirmAction => 'Disable sync';
+
+  @override
+  String get profileDisableSyncDialogMessage =>
+      'Your local data stays intact and existing Cloud backups will not be deleted. New edits will remain stored only on this device until you re-enable sync.';
+
+  @override
+  String get profileDisableSyncDialogTitle => 'Disable Cloud Sync?';
+
+  @override
+  String get profileDisableSyncOfflinePendingWarning =>
+      'Warning: there are pending local changes that will not be uploaded until you re-enable Cloud Sync.';
 
   @override
   String get profileGoogleBadge => 'Google Account';
@@ -1403,6 +1675,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileSignOut => 'Sign out';
 
   @override
+  String get profileSignOutClearLocalOptionSubtitle =>
+      'Recommended on shared devices or before signing in with a different Google account.';
+
+  @override
+  String get profileSignOutClearLocalOptionTitle => 'Also remove local data from this device';
+
+  @override
   String get profileSignOutDialogConfirm => 'Unlink';
 
   @override
@@ -1413,7 +1692,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileSignOutDialogTitle => 'Unlink Google account?';
 
   @override
+  String get profileSignOutModel1Summary =>
+      'You will switch back to local Guest mode: expenses, base income, and preferences remain safely stored on this device. Any Cloud backup remains intact on your Google account.';
+
+  @override
+  String get profileSignOutOfflinePendingWarning =>
+      'Warning: you have local changes not yet uploaded to the Cloud. They will remain on this device, but won\'t appear on other devices until you reconnect.';
+
+  @override
   String get profileSignOutSubtitle => 'Unlink Google profile from this device';
+
+  @override
+  String get profileSignOutSuccessSnackbar => 'Google account unlinked. Local Guest mode active.';
 
   @override
   String profileSyncActiveCount(int count) {
@@ -1497,9 +1787,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get profileTermsAndPrivacy => 'Terms of Service & Privacy Policy';
-
-  @override
   String get profileTierFree => 'Free Plan';
 
   @override
@@ -1544,6 +1831,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quickUpdateBillTitle => 'Record received bill';
+
+  @override
+  String reminderNotificationBody(int daysBefore, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      daysBefore,
+      locale: localeName,
+      other: 'Payment of $amount is due in $daysBefore days.',
+      one: 'Payment of $amount is due tomorrow.',
+      zero: 'Payment of $amount is due today.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reminderNotificationChannelDescription =>
+      'Notifications reminding you of upcoming recurring subscriptions and payments.';
+
+  @override
+  String get reminderNotificationChannelName => 'AlNetto Expense Reminders';
+
+  @override
+  String reminderNotificationTitle(String expenseTitle) {
+    return 'Upcoming due date: $expenseTitle';
+  }
 
   @override
   String get settingsAccountGoogleSyncTooltip =>

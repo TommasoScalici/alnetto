@@ -12,7 +12,7 @@ dependencies:
   archive: ^4.5.2
   cloud_firestore: ^6.10.2
   connectivity_plus: ^7.3.1
-  drift_flutter: ^0.2.8
+  drift_flutter: ^0.3.1
   file_picker: ^13.3.0
   firebase_ai: ^4.0.0
   firebase_analytics: ^12.6.0
@@ -37,6 +37,7 @@ dependencies:
   shared_preferences: ^2.5.6
   share_plus: ^13.3.1
   timezone: ^0.10.0
+  url_launcher: ^6.3.3
 dev_dependencies:
   build_runner: ^2.15.1
   fake_cloud_firestore: ^4.4.0

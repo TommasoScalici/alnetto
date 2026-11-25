@@ -24,6 +24,11 @@ class DashboardController extends _$DashboardController {
 
   @override
   Stream<DashboardState> build() {
+    _selectedDate = null;
+    _hasIncome = false;
+    _hasExpenses = false;
+    _hasCategories = false;
+
     final incomeRepo = ref.watch(incomeRepositoryProvider);
     final expenseRepo = ref.watch(expenseRepositoryProvider);
     final categoryRepo = ref.watch(categoryRepositoryProvider);
@@ -237,6 +242,12 @@ class DashboardController extends _$DashboardController {
     final ym = _effectiveYearMonth(now);
     final incomeRepo = ref.read(incomeRepositoryProvider);
 
+    final baseIncome = await incomeRepo.getBaseIncome();
+    if (baseIncome != null && amount == baseIncome && (notes == null || notes.trim().isEmpty)) {
+      await incomeRepo.deleteOverride(ym);
+      return;
+    }
+
     final existing = await incomeRepo.getOverride(ym);
     final override = MonthlyIncomeOverride(
       id: existing?.id ?? IncomeOverrideId('ovr-${now.microsecondsSinceEpoch}'),
@@ -266,6 +277,7 @@ class DashboardController extends _$DashboardController {
     if (expense != null) {
       final clock = ref.read(clockProvider);
       final now = clock.now();
+      if (expense.isEndedAt(now)) return;
       final updated = expense.isPausedAt(now)
           ? expense.resumeAt(now)
           : expense.pauseAt(

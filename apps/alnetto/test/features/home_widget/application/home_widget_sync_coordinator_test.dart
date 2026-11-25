@@ -1,10 +1,18 @@
+import 'dart:async';
+
 import 'package:alnetto/app/bootstrap.dart';
 import 'package:alnetto/app/providers.dart';
+import 'package:alnetto/app/router/app_router.dart';
 import 'package:alnetto/features/auth/application/auth_controller.dart';
+import 'package:alnetto/features/auth/data/auth_storage.dart';
 import 'package:alnetto/features/auth/domain/auth_state.dart';
+import 'package:alnetto/features/expenses/presentation/screens/expense_detail_screen.dart';
 import 'package:alnetto/features/expenses/presentation/screens/expense_form_screen.dart';
 import 'package:alnetto/features/home_widget/application/home_widget_sync_coordinator.dart';
 import 'package:alnetto/features/home_widget/data/fake_home_widget_service.dart';
+import 'package:alnetto/features/home_widget/data/home_widget_service.dart';
+import 'package:alnetto/features/home_widget/domain/home_widget_snapshot.dart';
+import 'package:alnetto/features/profile/infrastructure/network_connectivity_service.dart';
 import 'package:alnetto/features/settings/infrastructure/notification_service.dart';
 import 'package:alnetto/main.dart';
 import 'package:alnetto_data/alnetto_data.dart';
@@ -157,5 +165,183 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(ExpenseFormScreen), findsNothing);
     });
+
+    testWidgets(
+      'consumes initial launch URI once without hijacking navigation on subsequent DB mutations',
+      (tester) async {
+        final stickyHomeWidget = FakeHomeWidgetService(
+          initialUri: Uri.parse('alnetto://expenses/new'),
+        );
+        final connectivity = FakeNetworkConnectivityService();
+        addTearDown(() async {
+          stickyHomeWidget.dispose();
+          await connectivity.dispose();
+        });
+
+        final container = ProviderContainer(
+          overrides: [
+            clockProvider.overrideWithValue(clock),
+            dataStoreProvider.overrideWithValue(store),
+            homeWidgetServiceProvider.overrideWithValue(stickyHomeWidget),
+            notificationServiceProvider.overrideWithValue(fakeNotifications),
+            networkConnectivityServiceProvider.overrideWithValue(connectivity),
+            authStorageProvider.overrideWithValue(
+              InMemoryAuthStorage(initial: const AuthenticatedAuthState(user: GuestAuthUser())),
+            ),
+            initialAuthStateProvider.overrideWithValue(
+              const AuthenticatedAuthState(user: GuestAuthUser()),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: const AlNettoApp(locale: Locale('it')),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(ExpenseFormScreen), findsOneWidget);
+        expect(stickyHomeWidget.initialLaunchCheckCount, 1);
+
+        // Leave ExpenseFormScreen for dashboard and mutate SQLite (expense + income).
+        container.read(appRouterProvider).go('/dashboard');
+        await tester.pumpAndSettle();
+        expect(find.byType(ExpenseFormScreen), findsNothing);
+
+        await store.expenses.saveExpense(
+          Expense(
+            id: const ExpenseId.fromTrusted('e-added'),
+            title: 'Fibra Ottica',
+            amount: const Money.fromCents(2990),
+            recurrence: Monthly(22),
+            categoryIds: const [catId],
+            startDate: DateTime(2026),
+          ),
+        );
+        await store.incomes.setBaseIncome(const Money.fromCents(200000));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(ExpenseFormScreen), findsNothing);
+        expect(stickyHomeWidget.initialLaunchCheckCount, 1);
+        expect(stickyHomeWidget.latestSnapshot?.hasBudget, isTrue);
+        expect(stickyHomeWidget.latestSnapshot?.nextExpenseTitle, 'Fibra Ottica');
+      },
+    );
+
+    testWidgets(
+      'coordinator invalidation skips re-consuming initial URI while warm widget clicks work',
+      (tester) async {
+        await store.expenses.saveExpense(
+          Expense(
+            id: const ExpenseId.fromTrusted('e1'),
+            title: 'Palestra',
+            amount: const Money.fromCents(4500),
+            recurrence: Monthly(20),
+            categoryIds: const [catId],
+            startDate: DateTime(2026),
+          ),
+        );
+
+        final stickyHomeWidget = FakeHomeWidgetService(
+          initialUri: Uri.parse('alnetto://expenses/new'),
+        );
+        final connectivity = FakeNetworkConnectivityService();
+        addTearDown(() async {
+          stickyHomeWidget.dispose();
+          await connectivity.dispose();
+        });
+
+        final container = ProviderContainer(
+          overrides: [
+            clockProvider.overrideWithValue(clock),
+            dataStoreProvider.overrideWithValue(store),
+            homeWidgetServiceProvider.overrideWithValue(stickyHomeWidget),
+            notificationServiceProvider.overrideWithValue(fakeNotifications),
+            networkConnectivityServiceProvider.overrideWithValue(connectivity),
+            authStorageProvider.overrideWithValue(
+              InMemoryAuthStorage(initial: const AuthenticatedAuthState(user: GuestAuthUser())),
+            ),
+            initialAuthStateProvider.overrideWithValue(
+              const AuthenticatedAuthState(user: GuestAuthUser()),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: const AlNettoApp(locale: Locale('it')),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(ExpenseFormScreen), findsOneWidget);
+
+        container.read(appRouterProvider).go('/dashboard');
+        await tester.pumpAndSettle();
+        expect(find.byType(ExpenseFormScreen), findsNothing);
+
+        container
+          ..invalidate(homeWidgetSyncCoordinatorProvider)
+          ..read(homeWidgetSyncCoordinatorProvider);
+        await tester.pumpAndSettle();
+
+        expect(stickyHomeWidget.initialLaunchCheckCount, 1);
+        expect(find.byType(ExpenseFormScreen), findsNothing);
+
+        stickyHomeWidget.simulateWidgetClick(Uri.parse('alnetto://expenses/e1'));
+        await tester.pumpAndSettle();
+        expect(find.byType(ExpenseDetailScreen), findsOneWidget);
+
+        stickyHomeWidget.simulateWidgetClick(Uri.parse('alnetto://expenses/new'));
+        await tester.pumpAndSettle();
+        expect(find.byType(ExpenseFormScreen), findsOneWidget);
+
+        stickyHomeWidget.simulateWidgetClick(Uri.parse('alnetto://dashboard'));
+        await tester.pumpAndSettle();
+        expect(find.byType(ExpenseFormScreen), findsNothing);
+        expect(find.byType(ExpenseDetailScreen), findsNothing);
+      },
+    );
+
+    test('disposing container while initial launch lookup is pending completes safely', () async {
+      final completer = Completer<Uri?>();
+      final delayedService = _DelayedInitialLaunchHomeWidgetService(completer);
+      addTearDown(delayedService.dispose);
+
+      ProviderContainer(
+          overrides: [
+            clockProvider.overrideWithValue(clock),
+            dataStoreProvider.overrideWithValue(store),
+            homeWidgetServiceProvider.overrideWithValue(delayedService),
+            notificationServiceProvider.overrideWithValue(fakeNotifications),
+          ],
+        )
+        ..read(homeWidgetSyncCoordinatorProvider)
+        ..dispose();
+      completer.complete(Uri.parse('alnetto://expenses/new'));
+      await Future<void>.delayed(Duration.zero);
+    });
   });
+}
+
+final class _DelayedInitialLaunchHomeWidgetService implements HomeWidgetService {
+  _DelayedInitialLaunchHomeWidgetService(this._completer);
+
+  final Completer<Uri?> _completer;
+  final StreamController<Uri?> _controller = StreamController<Uri?>.broadcast();
+
+  @override
+  Future<Uri?> getInitiallyLaunchedUri() => _completer.future;
+
+  @override
+  Future<void> updateSnapshot(HomeWidgetSnapshot snapshot) async {}
+
+  @override
+  Stream<Uri?> get widgetClickedStream => _controller.stream;
+
+  Future<void> dispose() => _controller.close();
 }

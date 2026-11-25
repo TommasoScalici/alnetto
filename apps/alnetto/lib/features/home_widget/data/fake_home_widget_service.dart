@@ -14,12 +14,16 @@ final class FakeHomeWidgetService implements HomeWidgetService {
 
   HomeWidgetSnapshot? _latestSnapshot;
   int _updateCount = 0;
+  int _initialLaunchCheckCount = 0;
 
   /// The most recent snapshot passed to [updateSnapshot].
   HomeWidgetSnapshot? get latestSnapshot => _latestSnapshot;
 
   /// Number of times [updateSnapshot] has been called.
   int get updateCount => _updateCount;
+
+  /// Number of times [getInitiallyLaunchedUri] has been invoked.
+  int get initialLaunchCheckCount => _initialLaunchCheckCount;
 
   @override
   Future<void> updateSnapshot(HomeWidgetSnapshot snapshot) async {
@@ -28,7 +32,10 @@ final class FakeHomeWidgetService implements HomeWidgetService {
   }
 
   @override
-  Future<Uri?> getInitiallyLaunchedUri() async => initialUri;
+  Future<Uri?> getInitiallyLaunchedUri() async {
+    _initialLaunchCheckCount++;
+    return initialUri;
+  }
 
   @override
   Stream<Uri?> get widgetClickedStream => _clickController.stream;

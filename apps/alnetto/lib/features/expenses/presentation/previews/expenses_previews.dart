@@ -94,7 +94,9 @@ Widget previewExpensesListPopulated(BuildContext context, PreviewVariant variant
     filteredExpenses: kFixtureAllExpenses,
     categoriesById: {for (final c in kFixtureCategories) c.id: c},
     filter: const ExpensesFilterState(),
-    totalFilteredMonthlyEquivalent: kFixtureAllExpenses.totalMonthlyEquivalent(),
+    totalFilteredMonthlyEquivalent: kFixtureAllExpenses
+        .accrualActiveAt(kFixtureReferenceDate)
+        .totalMonthlyEquivalent(),
     now: kFixtureReferenceDate,
   );
 
@@ -208,6 +210,27 @@ Widget previewExpenseDetailLoan(BuildContext context, PreviewVariant variant) {
   );
 }
 
+/// Detail screen of an ended/archived contract displaying the ended status banner.
+@AlNettoPreview(name: 'Expense Detail — Ended Contract', group: 'Expenses')
+Widget previewExpenseDetailEnded(BuildContext context, PreviewVariant variant) {
+  final state = ExpenseDetailState(
+    expense: kFixtureExpenseExpiredService,
+    primaryCategory: kFixtureCategorySubscriptions,
+    secondaryCategories: const [],
+    now: kFixtureReferenceDate,
+  );
+
+  return _buildPreviewApp(
+    context: context,
+    variant: variant,
+    overrides: [
+      expenseDetailControllerProvider(kFixtureExpenseExpiredService.id.value)
+          .overrideWith(() => _StaticExpenseDetailController(Stream.value(state))),
+    ],
+    child: ExpenseDetailScreen(expenseId: kFixtureExpenseExpiredService.id.value),
+  );
+}
+
 // ============================================================================
 // 3. EXPENSE FORM PREVIEWS
 // ============================================================================
@@ -248,6 +271,32 @@ Widget previewExpenseFormEdit(BuildContext context, PreviewVariant variant) {
     secondaryCategoryIds: const {},
     startDate: kFixtureExpenseNetflix.startDate,
     availableCategories: kFixtureCategories,
+  );
+
+  return _buildPreviewApp(
+    context: context,
+    variant: variant,
+    overrides: [
+      expenseFormControllerProvider(kFixtureExpenseNetflix.id.value)
+          .overrideWith(() => _StaticExpenseFormController(state)),
+    ],
+    child: ExpenseFormScreen(expenseId: kFixtureExpenseNetflix.id.value),
+  );
+}
+
+/// Form screen displaying an unexpected save error banner.
+@AlNettoPreview(name: 'Expense Form — Save Error', group: 'Expenses')
+Widget previewExpenseFormError(BuildContext context, PreviewVariant variant) {
+  final state = ExpenseFormState(
+    expenseId: kFixtureExpenseNetflix.id.value,
+    title: kFixtureExpenseNetflix.title,
+    amountText: '17,99',
+    recurrence: kFixtureExpenseNetflix.recurrence,
+    primaryCategoryId: kFixtureCategorySubscriptions.id,
+    secondaryCategoryIds: const {},
+    startDate: kFixtureExpenseNetflix.startDate,
+    availableCategories: kFixtureCategories,
+    errorMessage: 'save_failed',
   );
 
   return _buildPreviewApp(

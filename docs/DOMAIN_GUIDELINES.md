@@ -18,6 +18,10 @@ L'utilizzo dei tipi in virgola mobile per la rappresentazione di importi finanzi
 - La valuta è gestita tramite codici standard ISO 4217 (con default impostato su EUR).
 - **Separazione della formattazione**: Il dominio non genera né gestisce stringhe formattate con simboli monetari o separatori di decimali. La formattazione visiva dell'importo è di competenza esclusiva dello strato di presentazione, che applica i formattatori della lingua attiva (inclusa la gestione della virgola italiana).
 
+### 1.4 Soglia Massima Monetaria e Protezione da Overflow
+- Per prevenire errori di overflow sugli interi a 64 bit o il troncamento delle cifre in interfaccia, tutti gli importi di entrata e spesa sono vincolati a un massimale applicativo deterministico di **999.999,99 €** (`Money.maxAllowedMinorUnits = 99999999` centesimi).
+- I campi di inserimento nello strato di presentazione applicano congiuntamente la validazione del dominio e il limite di digitazione (`maxLength: 10`), bloccando importi non validi prima della persistenza.
+
 ---
 
 ## 2. Modellazione delle Ricorrenze
@@ -169,7 +173,7 @@ $$\text{EffectiveIncome} = \text{Override} \ ?? \ \text{BaseMonthlyIncome} \ ?? 
 
 - **Stipendio Base (`BaseMonthlyIncome`)**: Salario o introito mensile ricorrente predefinito memorizzato nel profilo utente (`user_profiles.base_monthly_income_minor_units`).
 - **Override Mensile Puntuale (`MonthlyIncomeOverride`)**: Sovrascrittura puntuale per uno specifico mese/anno (es. tredicesima, bonus straordinario, ferie non retribuite o provvigioni variabili) con data e note esplicative.
-- **Precedenza Contabile**: Se è registrato un override per il mese valutato, esso sostituisce interamente lo stipendio base per quel singolo periodo; se l'override viene eliminato, la capacità reddituale del mese ritorna deterministicamente allo stipendio base.
+- **Precedenza e Igiene Contabile**: Se è registrato un override per il mese valutato, esso sostituisce interamente lo stipendio base per quel singolo periodo; se l'override viene eliminato, la capacità reddituale del mese ritorna deterministicamente allo stipendio base. Per prevenire stati ridondanti o etichette *Variata* fuorvianti, un override numericamente identico allo stipendio base e privo di note non viene salvato (e rimuove l'eventuale override preesistente).
 
 ### 8.2 Semantica di "Al Netto per te" (Safe to Spend)
 Il KPI cardine dell'applicazione non è un semplice limite di spesa artificiale ("budget"), ma la reale **capacità di spesa discrezionale netta** dopo aver onorato tutte le uscite fisse programmate nel mese:
