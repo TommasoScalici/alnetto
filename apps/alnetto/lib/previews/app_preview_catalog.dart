@@ -7,6 +7,7 @@ import 'package:alnetto/features/onboarding/presentation/previews/welcome_previe
 import 'package:alnetto/features/profile/presentation/previews/pro_paywall_previews.dart';
 import 'package:alnetto/features/profile/presentation/previews/profile_previews.dart';
 import 'package:alnetto/features/settings/presentation/previews/data_transfer_previews.dart';
+import 'package:alnetto/features/settings/presentation/previews/privacy_previews.dart';
 import 'package:alnetto/features/settings/presentation/previews/settings_previews.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 
@@ -173,12 +174,22 @@ final List<PreviewEntry> kAppPreviewCatalog = List.unmodifiable([
     category: 'Settings',
     builder: previewSettingsNotificationsCardDisabled,
   ),
+  const PreviewEntry(
+    name: 'Settings — Privacy Card',
+    category: 'Settings',
+    builder: previewSettingsPrivacyCard,
+  ),
 
   // Onboarding
   const PreviewEntry(
     name: 'Welcome — Onboarding & Login',
     category: 'Onboarding',
     builder: previewWelcomeScreen,
+  ),
+  const PreviewEntry(
+    name: 'Onboarding — Privacy Consent Screen',
+    category: 'Onboarding',
+    builder: previewPrivacyConsentScreen,
   ),
 
   // Profile & Settings

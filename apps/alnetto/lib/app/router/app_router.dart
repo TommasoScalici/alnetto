@@ -1,7 +1,7 @@
+import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/app/router/app_routes.dart';
 import 'package:alnetto/app/router/not_found_screen.dart';
 import 'package:alnetto/features/auth/application/auth_controller.dart';
-import 'package:alnetto/features/auth/domain/auth_state.dart';
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -11,26 +11,43 @@ part 'app_router.g.dart';
 /// Provider exposing the declarative application [GoRouter].
 @Riverpod(keepAlive: true)
 GoRouter appRouter(Ref ref) {
-  final authNotifier = ValueNotifier<AuthState>(ref.read(authControllerProvider));
+  final refreshTick = ValueNotifier<int>(0);
   ref
-    ..listen(authControllerProvider, (_, next) {
-      authNotifier.value = next;
+    ..listen(authControllerProvider, (_, _) {
+      refreshTick.value++;
     })
-    ..onDispose(authNotifier.dispose);
+    ..listen(currentProfileProvider, (prev, next) {
+      final prevProfile = prev?.value;
+      final nextProfile = next.value;
+      final prevNeeds = prevProfile != null && !prevProfile.hasAnsweredTelemetryConsent;
+      final nextNeeds = nextProfile != null && !nextProfile.hasAnsweredTelemetryConsent;
+      if (prevNeeds != nextNeeds) {
+        refreshTick.value++;
+      }
+    })
+    ..onDispose(refreshTick.dispose);
 
   return GoRouter(
     initialLocation: '/welcome',
-    refreshListenable: authNotifier,
+    refreshListenable: refreshTick,
     routes: $appRoutes,
     redirect: (context, state) {
       final authState = ref.read(authControllerProvider);
-      final isWelcomeRoute = state.uri.path == '/welcome';
+      final profile = ref.read(currentProfileProvider).value;
+      final needsConsent = profile != null && !profile.hasAnsweredTelemetryConsent;
+      final path = state.uri.path;
+      final isWelcomeRoute = path == '/welcome';
+      final isPrivacyConsentRoute = path == '/privacy-consent';
 
       if (!authState.isAuthenticated) {
         return isWelcomeRoute ? null : '/welcome';
       }
 
-      if (isWelcomeRoute || state.uri.path == '/') {
+      if (needsConsent) {
+        return isPrivacyConsentRoute ? null : '/privacy-consent';
+      }
+
+      if (isWelcomeRoute || isPrivacyConsentRoute || path == '/') {
         return '/dashboard';
       }
 

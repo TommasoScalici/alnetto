@@ -4,6 +4,7 @@ import 'package:alnetto/features/dashboard/presentation/screens/dashboard_screen
 import 'package:alnetto/features/expenses/presentation/screens/expense_detail_screen.dart';
 import 'package:alnetto/features/expenses/presentation/screens/expense_form_screen.dart';
 import 'package:alnetto/features/expenses/presentation/screens/expenses_screen.dart';
+import 'package:alnetto/features/onboarding/presentation/screens/privacy_consent_screen.dart';
 import 'package:alnetto/features/onboarding/presentation/screens/welcome_screen.dart';
 import 'package:alnetto/features/settings/presentation/screens/categories_screen.dart';
 import 'package:alnetto/features/settings/presentation/screens/settings_screen.dart';
@@ -150,4 +151,12 @@ class WelcomeRoute extends GoRouteData with $WelcomeRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) => const WelcomeScreen();
+}
+
+@TypedGoRoute<PrivacyConsentRoute>(path: '/privacy-consent')
+class PrivacyConsentRoute extends GoRouteData with $PrivacyConsentRoute {
+  const PrivacyConsentRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => const PrivacyConsentScreen();
 }

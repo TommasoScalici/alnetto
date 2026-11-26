@@ -2523,6 +2523,54 @@ abstract class AppLocalizations {
   /// **'Pagina non trovata'**
   String get notFoundTitle;
 
+  /// Sottotitolo della checkbox per le statistiche di utilizzo anonime nella modale di consenso GDPR
+  ///
+  /// In it, this message translates to:
+  /// **'Misura quali funzioni sono più utili, senza importi, titoli spesa o ID pubblicitari. Attiva automaticamente anche la diagnostica crash.'**
+  String get privacyConsentAnalyticsSubtitle;
+
+  /// Titolo della checkbox per le statistiche di utilizzo anonime nella modale di consenso GDPR e nelle impostazioni privacy
+  ///
+  /// In it, this message translates to:
+  /// **'Statistiche di utilizzo anonime'**
+  String get privacyConsentAnalyticsTitle;
+
+  /// Etichetta del pulsante primario per salvare le scelte di consenso nella modale privacy
+  ///
+  /// In it, this message translates to:
+  /// **'Salva preferenze'**
+  String get privacyConsentConfirmAction;
+
+  /// Sottotitolo della checkbox per la diagnostica crash nella modale di consenso GDPR
+  ///
+  /// In it, this message translates to:
+  /// **'Invia report tecnici anonimi in caso di errori imprevisti per correggere i bug più velocemente.'**
+  String get privacyConsentCrashlyticsSubtitle;
+
+  /// Titolo della checkbox per la diagnostica crash nella modale di consenso GDPR e nelle impostazioni privacy
+  ///
+  /// In it, this message translates to:
+  /// **'Diagnostica crash'**
+  String get privacyConsentCrashlyticsTitle;
+
+  /// Etichetta del pulsante secondario per rifiutare entrambi i tracciamenti nella modale privacy
+  ///
+  /// In it, this message translates to:
+  /// **'Continua senza'**
+  String get privacyConsentDeclineAction;
+
+  /// Testo esplicativo nella modale post-onboarding di consenso GDPR per diagnostica e statistiche
+  ///
+  /// In it, this message translates to:
+  /// **'I tuoi dati finanziari restano privati sul dispositivo e non vengono mai usati per pubblicità. Scegli liberamente se aiutarci a migliorare stabilità e funzioni di AlNetto: potrai cambiare idea in qualsiasi momento nelle Impostazioni.'**
+  String get privacyConsentModalDescription;
+
+  /// Titolo della modale post-onboarding di consenso GDPR per diagnostica e statistiche
+  ///
+  /// In it, this message translates to:
+  /// **'La tua privacy prima di tutto'**
+  String get privacyConsentModalTitle;
+
   /// Status pill label in PRO paywall header when user already has active PRO tier
   ///
   /// In it, this message translates to:
@@ -3441,6 +3489,12 @@ abstract class AppLocalizations {
   /// **'Promemoria scadenze'**
   String get settingsNotificationsTitle;
 
+  /// Nota informativa nella scheda Privacy e diagnostica delle Impostazioni
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun dato finanziario o ID pubblicitario viene mai raccolto.'**
+  String get settingsPrivacySubtitle;
+
   /// Intestazione della sezione informazioni nelle impostazioni
   ///
   /// In it, this message translates to:
@@ -3482,6 +3536,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Notifiche & Promemoria'**
   String get settingsSectionNotifications;
+
+  /// Intestazione della sezione Privacy e diagnostica nella schermata Impostazioni
+  ///
+  /// In it, this message translates to:
+  /// **'Privacy e diagnostica'**
+  String get settingsSectionPrivacy;
 
   /// Opzione tema scuro
   ///

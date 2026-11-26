@@ -1487,6 +1487,33 @@ class AppLocalizationsIt extends AppLocalizations {
   String get notFoundTitle => 'Pagina non trovata';
 
   @override
+  String get privacyConsentAnalyticsSubtitle =>
+      'Misura quali funzioni sono più utili, senza importi, titoli spesa o ID pubblicitari. Attiva automaticamente anche la diagnostica crash.';
+
+  @override
+  String get privacyConsentAnalyticsTitle => 'Statistiche di utilizzo anonime';
+
+  @override
+  String get privacyConsentConfirmAction => 'Salva preferenze';
+
+  @override
+  String get privacyConsentCrashlyticsSubtitle =>
+      'Invia report tecnici anonimi in caso di errori imprevisti per correggere i bug più velocemente.';
+
+  @override
+  String get privacyConsentCrashlyticsTitle => 'Diagnostica crash';
+
+  @override
+  String get privacyConsentDeclineAction => 'Continua senza';
+
+  @override
+  String get privacyConsentModalDescription =>
+      'I tuoi dati finanziari restano privati sul dispositivo e non vengono mai usati per pubblicità. Scegli liberamente se aiutarci a migliorare stabilità e funzioni di AlNetto: potrai cambiare idea in qualsiasi momento nelle Impostazioni.';
+
+  @override
+  String get privacyConsentModalTitle => 'La tua privacy prima di tutto';
+
+  @override
   String get proPaywallBadgeActive => 'Piano PRO attivo';
 
   @override
@@ -2061,6 +2088,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsNotificationsTitle => 'Promemoria scadenze';
 
   @override
+  String get settingsPrivacySubtitle =>
+      'Nessun dato finanziario o ID pubblicitario viene mai raccolto.';
+
+  @override
   String get settingsSectionAbout => 'Informazioni';
 
   @override
@@ -2080,6 +2111,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsSectionNotifications => 'Notifiche & Promemoria';
+
+  @override
+  String get settingsSectionPrivacy => 'Privacy e diagnostica';
 
   @override
   String get settingsThemeModeDark => 'Scuro';

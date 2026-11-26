@@ -1998,6 +1998,38 @@
   "@notFoundTitle": {
     "description": "Title displayed on 404 page not found screen"
   },
+  "privacyConsentAnalyticsSubtitle": "Measures which features are most useful, without amounts, expense titles, or advertising IDs. Automatically enables crash diagnostics as well.",
+  "@privacyConsentAnalyticsSubtitle": {
+    "description": "Subtitle for the anonymous usage statistics checkbox in the GDPR consent modal"
+  },
+  "privacyConsentAnalyticsTitle": "Anonymous usage statistics",
+  "@privacyConsentAnalyticsTitle": {
+    "description": "Title for the anonymous usage statistics toggle in the GDPR consent modal and privacy settings"
+  },
+  "privacyConsentConfirmAction": "Save preferences",
+  "@privacyConsentConfirmAction": {
+    "description": "Primary action label to save selected consent preferences in the privacy modal"
+  },
+  "privacyConsentCrashlyticsSubtitle": "Sends anonymous technical reports on unexpected errors so we can fix bugs faster.",
+  "@privacyConsentCrashlyticsSubtitle": {
+    "description": "Subtitle for the crash diagnostics checkbox in the GDPR consent modal"
+  },
+  "privacyConsentCrashlyticsTitle": "Crash diagnostics",
+  "@privacyConsentCrashlyticsTitle": {
+    "description": "Title for the crash diagnostics toggle in the GDPR consent modal and privacy settings"
+  },
+  "privacyConsentDeclineAction": "Continue without",
+  "@privacyConsentDeclineAction": {
+    "description": "Secondary action label to decline all optional telemetry in the privacy modal"
+  },
+  "privacyConsentModalDescription": "Your financial data stays private on your device and is never used for advertising. Freely choose whether to help improve AlNetto's stability and features: you can change your mind anytime in Settings.",
+  "@privacyConsentModalDescription": {
+    "description": "Explanatory body text in the post-onboarding GDPR consent modal"
+  },
+  "privacyConsentModalTitle": "Your privacy comes first",
+  "@privacyConsentModalTitle": {
+    "description": "Title of the post-onboarding GDPR consent modal"
+  },
   "proPaywallBadgeActive": "PRO Plan Active",
   "@proPaywallBadgeActive": {
     "description": "Status pill label in PRO paywall header when user already has active PRO tier"
@@ -2696,6 +2728,10 @@
   "@settingsNotificationsTitle": {
     "description": "Title of the upcoming reminders card in Settings"
   },
+  "settingsPrivacySubtitle": "No financial data or advertising ID is ever collected.",
+  "@settingsPrivacySubtitle": {
+    "description": "Informational privacy guarantee shown inside the Privacy & diagnostics card in Settings"
+  },
   "settingsSectionAbout": "About",
   "@settingsSectionAbout": {
     "description": "Header of the about section in settings"
@@ -2723,6 +2759,10 @@
   "settingsSectionNotifications": "Notifications & Reminders",
   "@settingsSectionNotifications": {
     "description": "Section header for notifications in Settings screen"
+  },
+  "settingsSectionPrivacy": "Privacy & diagnostics",
+  "@settingsSectionPrivacy": {
+    "description": "Section header for Privacy & diagnostics in Settings"
   },
   "settingsThemeModeDark": "Dark",
   "@settingsThemeModeDark": {

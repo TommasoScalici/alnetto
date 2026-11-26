@@ -8,6 +8,7 @@ import 'package:alnetto/features/home_widget/data/home_widget_service.dart';
 import 'package:alnetto/features/profile/infrastructure/network_connectivity_service.dart';
 import 'package:alnetto/features/profile/infrastructure/pro_waitlist_service.dart';
 import 'package:alnetto/features/settings/infrastructure/notification_service.dart';
+import 'package:alnetto/features/settings/infrastructure/telemetry_consent_service.dart';
 import 'package:alnetto_data/alnetto_data.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -114,6 +115,15 @@ final class _NoOpSmartCategorizer implements SmartCategorizer {
 @Riverpod(keepAlive: true)
 NotificationService notificationService(Ref ref) {
   return FlutterLocalNotificationService(clock: ref.watch(clockProvider));
+}
+
+/// Provider exposing the [TelemetryConsentService] for runtime SDK consent binding.
+@Riverpod(keepAlive: true)
+TelemetryConsentService telemetryConsentService(Ref ref) {
+  if (Firebase.apps.isEmpty) {
+    return FakeTelemetryConsentService();
+  }
+  return const FirebaseTelemetryConsentService();
 }
 
 /// Provider exposing the [NetworkConnectivityService] adapter.

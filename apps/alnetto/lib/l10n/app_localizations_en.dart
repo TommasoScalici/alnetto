@@ -1479,6 +1479,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notFoundTitle => 'Page not found';
 
   @override
+  String get privacyConsentAnalyticsSubtitle =>
+      'Measures which features are most useful, without amounts, expense titles, or advertising IDs. Automatically enables crash diagnostics as well.';
+
+  @override
+  String get privacyConsentAnalyticsTitle => 'Anonymous usage statistics';
+
+  @override
+  String get privacyConsentConfirmAction => 'Save preferences';
+
+  @override
+  String get privacyConsentCrashlyticsSubtitle =>
+      'Sends anonymous technical reports on unexpected errors so we can fix bugs faster.';
+
+  @override
+  String get privacyConsentCrashlyticsTitle => 'Crash diagnostics';
+
+  @override
+  String get privacyConsentDeclineAction => 'Continue without';
+
+  @override
+  String get privacyConsentModalDescription =>
+      'Your financial data stays private on your device and is never used for advertising. Freely choose whether to help improve AlNetto\'s stability and features: you can change your mind anytime in Settings.';
+
+  @override
+  String get privacyConsentModalTitle => 'Your privacy comes first';
+
+  @override
   String get proPaywallBadgeActive => 'PRO Plan Active';
 
   @override
@@ -2048,6 +2075,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsNotificationsTitle => 'Upcoming payment reminders';
 
   @override
+  String get settingsPrivacySubtitle => 'No financial data or advertising ID is ever collected.';
+
+  @override
   String get settingsSectionAbout => 'About';
 
   @override
@@ -2067,6 +2097,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSectionNotifications => 'Notifications & Reminders';
+
+  @override
+  String get settingsSectionPrivacy => 'Privacy & diagnostics';
 
   @override
   String get settingsThemeModeDark => 'Dark';

@@ -1998,6 +1998,38 @@
   "@notFoundTitle": {
     "description": "Titolo visualizzato nella schermata 404 pagina non trovata"
   },
+  "privacyConsentAnalyticsSubtitle": "Misura quali funzioni sono più utili, senza importi, titoli spesa o ID pubblicitari. Attiva automaticamente anche la diagnostica crash.",
+  "@privacyConsentAnalyticsSubtitle": {
+    "description": "Sottotitolo della checkbox per le statistiche di utilizzo anonime nella modale di consenso GDPR"
+  },
+  "privacyConsentAnalyticsTitle": "Statistiche di utilizzo anonime",
+  "@privacyConsentAnalyticsTitle": {
+    "description": "Titolo della checkbox per le statistiche di utilizzo anonime nella modale di consenso GDPR e nelle impostazioni privacy"
+  },
+  "privacyConsentConfirmAction": "Salva preferenze",
+  "@privacyConsentConfirmAction": {
+    "description": "Etichetta del pulsante primario per salvare le scelte di consenso nella modale privacy"
+  },
+  "privacyConsentCrashlyticsSubtitle": "Invia report tecnici anonimi in caso di errori imprevisti per correggere i bug più velocemente.",
+  "@privacyConsentCrashlyticsSubtitle": {
+    "description": "Sottotitolo della checkbox per la diagnostica crash nella modale di consenso GDPR"
+  },
+  "privacyConsentCrashlyticsTitle": "Diagnostica crash",
+  "@privacyConsentCrashlyticsTitle": {
+    "description": "Titolo della checkbox per la diagnostica crash nella modale di consenso GDPR e nelle impostazioni privacy"
+  },
+  "privacyConsentDeclineAction": "Continua senza",
+  "@privacyConsentDeclineAction": {
+    "description": "Etichetta del pulsante secondario per rifiutare entrambi i tracciamenti nella modale privacy"
+  },
+  "privacyConsentModalDescription": "I tuoi dati finanziari restano privati sul dispositivo e non vengono mai usati per pubblicità. Scegli liberamente se aiutarci a migliorare stabilità e funzioni di AlNetto: potrai cambiare idea in qualsiasi momento nelle Impostazioni.",
+  "@privacyConsentModalDescription": {
+    "description": "Testo esplicativo nella modale post-onboarding di consenso GDPR per diagnostica e statistiche"
+  },
+  "privacyConsentModalTitle": "La tua privacy prima di tutto",
+  "@privacyConsentModalTitle": {
+    "description": "Titolo della modale post-onboarding di consenso GDPR per diagnostica e statistiche"
+  },
   "proPaywallBadgeActive": "Piano PRO attivo",
   "@proPaywallBadgeActive": {
     "description": "Status pill label in PRO paywall header when user already has active PRO tier"
@@ -2696,6 +2728,10 @@
   "@settingsNotificationsTitle": {
     "description": "Titolo della card dei promemoria scadenze nelle Impostazioni"
   },
+  "settingsPrivacySubtitle": "Nessun dato finanziario o ID pubblicitario viene mai raccolto.",
+  "@settingsPrivacySubtitle": {
+    "description": "Nota informativa nella scheda Privacy e diagnostica delle Impostazioni"
+  },
   "settingsSectionAbout": "Informazioni",
   "@settingsSectionAbout": {
     "description": "Intestazione della sezione informazioni nelle impostazioni"
@@ -2723,6 +2759,10 @@
   "settingsSectionNotifications": "Notifiche & Promemoria",
   "@settingsSectionNotifications": {
     "description": "Titolo della sezione delle notifiche nella schermata Impostazioni"
+  },
+  "settingsSectionPrivacy": "Privacy e diagnostica",
+  "@settingsSectionPrivacy": {
+    "description": "Intestazione della sezione Privacy e diagnostica nella schermata Impostazioni"
   },
   "settingsThemeModeDark": "Scuro",
   "@settingsThemeModeDark": {

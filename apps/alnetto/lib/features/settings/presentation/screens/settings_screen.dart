@@ -11,6 +11,7 @@ import 'package:alnetto/features/profile/presentation/widgets/alnetto_top_app_ba
 import 'package:alnetto/features/settings/application/reminder_sync_coordinator.dart';
 import 'package:alnetto/features/settings/application/settings_controller.dart';
 import 'package:alnetto/features/settings/application/settings_state.dart';
+import 'package:alnetto/features/settings/application/telemetry_consent_coordinator.dart';
 import 'package:alnetto/features/settings/presentation/widgets/data_export_bottom_sheet.dart';
 import 'package:alnetto/features/settings/presentation/widgets/data_import_bottom_sheet.dart';
 import 'package:alnetto/features/settings/presentation/widgets/income_editor_dialog.dart';
@@ -19,6 +20,7 @@ import 'package:alnetto/features/settings/presentation/widgets/settings_account_
 import 'package:alnetto/features/settings/presentation/widgets/settings_cards.dart';
 import 'package:alnetto/features/settings/presentation/widgets/settings_data_backup_card.dart';
 import 'package:alnetto/features/settings/presentation/widgets/settings_notifications_card.dart';
+import 'package:alnetto/features/settings/presentation/widgets/settings_privacy_card.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -202,6 +204,24 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       onBusyChanged: _setAccountBusy,
                     ),
                   ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xl),
+              AnSectionHeader(title: l10n.settingsSectionPrivacy),
+              const SizedBox(height: AppSpacing.sm),
+              SettingsPrivacyCard(
+                crashlyticsEnabled:
+                    (profile?.analyticsConsent == true) || (profile?.crashlyticsConsent == true),
+                analyticsEnabled: profile?.analyticsConsent == true,
+                onCrashlyticsChanged: (enabled) => unawaited(
+                  ref
+                      .read(telemetryConsentCoordinatorProvider.notifier)
+                      .setCrashlyticsConsent(enabled: enabled),
+                ),
+                onAnalyticsChanged: (enabled) => unawaited(
+                  ref
+                      .read(telemetryConsentCoordinatorProvider.notifier)
+                      .setAnalyticsConsent(enabled: enabled),
                 ),
               ),
               const SizedBox(height: AppSpacing.xl),

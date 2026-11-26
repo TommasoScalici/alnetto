@@ -201,14 +201,16 @@ Font e risorse grafiche sono sempre incorporati localmente nel pacchetto applica
 L'infrastruttura cloud di base è dedicata al monitoraggio della salute dell'app, alla prevenzione delle regressioni e alla verifica crittografica dell'integrità del binario, con predisposizione all'autenticazione (Google SSO) e sincronizzazione remota (Firestore) per gli utenti che attivano il cross-sync:
 
 ### 9.1 Bootstrap Applicativo (`apps/alnetto/lib/app/bootstrap.dart`)
-L'inizializzazione dei servizi avviene prima del montaggio della gerarchia dei widget (`runApp`), garantendo che i gestori globali di errore siano operativi al primo frame:
+L'inizializzazione dei servizi avviene prima del montaggio della gerarchia dei widget (`runApp`), mantenendo disabilitata la raccolta di Crashlytics e Analytics fino alla lettura del consenso utente gestito da `TelemetryConsentCoordinator` (route dichiarativa `/privacy-consent` con `PrivacyConsentScreen` post-onboarding per utenti Guest e autenticati, e toggle revocabili in `SettingsPrivacyCard`):
 ```dart
-Future<void> bootstrap() async {
+Future<void> bootstrap({bool enableTelemetry = true}) async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  await _configureAppCheck();
-  await _configureCrashlytics();
-  await _configureAnalytics();
+  if (enableTelemetry) {
+    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+    await _configureAppCheck();
+    await _configureCrashlytics(); // disabled until user consent
+    await _configureAnalytics();   // disabled until user consent
+  }
 }
 ```
 
