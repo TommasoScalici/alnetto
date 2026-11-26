@@ -1319,6 +1319,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String failureCategoryNameAlreadyExists(String name) {
+    return 'A category named \"$name\" already exists.';
+  }
+
+  @override
   String failureCurrencyMismatch(String expectedCode, String actualCode) {
     return 'Currency mismatch: expected $expectedCode, but got $actualCode.';
   }

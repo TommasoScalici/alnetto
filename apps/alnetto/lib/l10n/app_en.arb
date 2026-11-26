@@ -1740,6 +1740,16 @@
       }
     }
   },
+  "failureCategoryNameAlreadyExists": "A category named \"{name}\" already exists.",
+  "@failureCategoryNameAlreadyExists": {
+    "description": "Error message shown when attempting to save a category with a name that already exists",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Home"
+      }
+    }
+  },
   "failureCurrencyMismatch": "Currency mismatch: expected {expectedCode}, but got {actualCode}.",
   "@failureCurrencyMismatch": {
     "description": "Error message when two monetary amounts have different currencies",

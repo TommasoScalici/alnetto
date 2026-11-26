@@ -307,6 +307,30 @@ final class SystemCategoryImmutableFailure extends AppFailure {
   String toString() => 'SystemCategoryImmutableFailure($debugMessage)';
 }
 
+/// Failure occurring when attempting to save a category whose normalized name
+/// (trimmed, case-insensitive) collides with another existing category.
+final class CategoryNameAlreadyExistsFailure extends AppFailure {
+  const new({required this.name});
+
+  final String name;
+
+  @override
+  String get debugMessage => 'A category named "$name" already exists.';
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CategoryNameAlreadyExistsFailure &&
+          runtimeType == other.runtimeType &&
+          name == other.name;
+
+  @override
+  int get hashCode => Object.hash(name, 'CategoryNameAlreadyExistsFailure');
+
+  @override
+  String toString() => 'CategoryNameAlreadyExistsFailure($debugMessage)';
+}
+
 /// Failure occurring when a local persistence or SQLite/Drift operation fails.
 final class StorageFailure extends AppFailure {
   const new({required this.operation, required this.reason, this.cause});

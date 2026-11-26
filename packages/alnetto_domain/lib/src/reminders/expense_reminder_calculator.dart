@@ -8,10 +8,19 @@ import 'package:alnetto_domain/src/time/calendar_utils.dart';
 /// Converts a collection of [Expense] entities into deterministic
 /// [ScheduledExpenseReminder] instances relative to an injected clock timestamp.
 abstract final class ExpenseReminderCalculator {
-  /// Computes a stable, positive 31-bit integer notification ID from an [ExpenseId].
+  static const int _fnvOffsetBasis = 0x811C9DC5;
+  static const int _fnvPrime = 0x01000193;
+
+  /// Computes a deterministic, positive 31-bit integer notification ID from an [ExpenseId]
+  /// using FNV-1a over UTF-16 code units so IDs remain stable across VM restarts.
   static int notificationIdFor(ExpenseId id) {
+    var hash = _fnvOffsetBasis;
+    for (final unit in id.value.codeUnits) {
+      hash ^= unit;
+      hash = (hash * _fnvPrime) & 0xFFFFFFFF;
+    }
     // 0x7FFFFFFF ensures a non-negative 31-bit integer for Android NotificationManager.
-    return id.value.hashCode.abs() & 0x7FFFFFFF;
+    return hash & 0x7FFFFFFF;
   }
 
   /// Calculates the list of active reminders to schedule for [expenses].
@@ -84,12 +93,18 @@ abstract final class ExpenseReminderCalculator {
 
       // Ensure a valid cycle exists and the reminder is in the present or future.
       if (dueDate != null && !targetScheduledAt.isBefore(now)) {
+        final effectiveAmount =
+            expense.isVariableAmount &&
+                expense.hasBillForMonth(dueDate.year, dueDate.month) &&
+                expense.lastBilledAmount != null
+            ? expense.lastBilledAmount!
+            : expense.amount;
         reminders.add(
           ScheduledExpenseReminder(
             notificationId: notificationIdFor(expense.id),
             expenseId: expense.id,
             expenseTitle: expense.title,
-            amount: expense.amount,
+            amount: effectiveAmount,
             dueDate: CalendarUtils.dateOnly(dueDate),
             scheduledAt: targetScheduledAt,
             daysBefore: daysBefore,

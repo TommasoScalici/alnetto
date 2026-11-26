@@ -99,7 +99,7 @@ Il confronto $\text{totalExpenses.minorUnits} \ge \text{warningThresholdMinorUni
 ## 6. Contratti dei Repository di Dominio
 
 Le interfacce dei repository risiedono nel modulo puro `alnetto_domain` e definiscono i seguenti contratti formali:
-- **`CategoryRepository`**: Gestione del catalogo delle categorie primarie (8 pilastri) e dei tag secondari. Supporta l'osservazione reattiva con filtro (`watchCategories({bool includeHidden = true})`), il mascheramento dei pilastri (`hideCategory(id)`, `unhideCategory(id)`) e la protezione da integrità referenziale (`CategoryCannotBeHiddenFailure`, `CategoryInUseFailure`).
+- **`CategoryRepository`**: Gestione del catalogo delle categorie primarie (8 pilastri) e dei tag secondari. Supporta l'osservazione reattiva con filtro (`watchCategories({bool includeHidden = true})`), il mascheramento dei pilastri (`hideCategory(id)`, `unhideCategory(id)`) e la protezione da integrità referenziale e unicità (`CategoryCannotBeHiddenFailure`, `CategoryInUseFailure`, `CategoryNameAlreadyExistsFailure`).
 - **`ExpenseRepository`**: Ciclo di vita delle spese fisse ricorrenti (`watchExpenses`, `getExpenseById`, `saveExpense`, `deleteExpense`), transazioni atomiche con tabelle ponte e filtraggio temporale.
 - **`IncomeRepository`**: Gestione persistente delle entrate mensili (stipendio base ricorrente `watchBaseIncome`/`setBaseIncome` e override puntuali per mese solare `watchOverrides`/`setOverride`/`deleteOverride`).
 - **`UserProfileRepository`**: Gestione del profilo utente locale (`watchProfile`, `saveProfile`, `deleteProfile`), inclusa la persistenza della modalità di visualizzazione della dashboard (`dashboardDisplayMode`).
@@ -110,8 +110,9 @@ Le interfacce dei repository risiedono nel modulo puro `alnetto_domain` e defini
 - **Integrità Referenziale Applicativa**:
   - Il tentativo di eliminare una categoria attivamente referenziata da una o più spese solleva `CategoryInUseFailure`.
   - Il tentativo di nascondere un pilastro di sistema associato a spese attive solleva `CategoryCannotBeHiddenFailure`.
+  - Il tentativo di salvare una categoria con nome duplicato (confronto case-insensitive e trimmed rispetto ad altri ID) solleva `CategoryNameAlreadyExistsFailure`.
   - Il tentativo di salvare una spesa associata a un ID di categoria inesistente solleva `EntityNotFoundFailure`.
-- **Atomicità delle Transazioni (ACID)**: Il salvataggio di spese composite con tabelle ponte (`ExpenseCategories`) viene eseguito in un'unica transazione atomica; in caso di errore viene eseguito il rollback totale, garantendo zero righe orfane o parziali.
+- **Atomicità delle Transazioni (ACID)**: Il salvataggio di spese composite con tabelle ponte (`ExpenseCategories`), nonché le operazioni di salvataggio e mascheramento delle categorie (`saveCategory`, `hideCategory`), vengono eseguiti in un'unica transazione atomica; in caso di errore viene eseguito il rollback totale, garantendo zero righe orfane o race condition.
 - **Ordinamento Deterministico**: Tutte le letture di collezioni restituiscono liste ordinate in modo stabile e predicibile (es. per titolo o nome ascendente con spareggio per ID).
 - **Confinamento degli Errori**: Nessuna eccezione tecnica a basso livello (es. `SqliteException`) può attraversare i confini del repository; tutti gli errori sono mappati sistematicamente in tipi della gerarchia algebrica `sealed class AppFailure`.
 
@@ -246,8 +247,8 @@ Per conciliare la pianificazione previsionale con il tracciamento puntuale del c
 ### 10.2 Regole di Calcolo tra Competenza e Flusso di Cassa
 1. **Accrual / Spalmato (`monthlyEquivalent`)**:
    Rimane ancorato deterministicamente alla stima media `amount`. In questo modo, l'indicatore *Al Netto per te* e il margine di spesa non subiscono distorsioni o picchi artificiali tra un mese di conguaglio e uno ordinario.
-2. **Cashflow / Cassa (`cashOutflowInMonth` & `cashDebitedInMonth`)**:
-   Il domain aggregate verifica se per il mese/anno analizzato è stata registrata una bolletta effettiva tramite `hasBillForMonth(year, month)`.
+2. **Cashflow / Cassa (`cashOutflowInMonth`, `cashDebitedInMonth` & `ExpenseReminderCalculator`)**:
+   Il domain aggregate verifica se per il mese/anno analizzato è stata registrata una bolletta effettiva tramite `hasBillForMonth(year, month)` (e `ExpenseReminderCalculator` applica la medesima regola sul mese della scadenza, generando inoltre ID notifica deterministici tramite FNV-1a a 31 bit).
    - Se `true`: il flusso di cassa reale adotta `lastBilledAmount!`.
    - Se `false`: il flusso di cassa adotta la stima media `amount` come fallback prudenziale.
 3. **Persistenza, Backup e Sincronizzazione Cloud**:

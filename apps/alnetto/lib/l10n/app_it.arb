@@ -1740,6 +1740,16 @@
       }
     }
   },
+  "failureCategoryNameAlreadyExists": "Esiste già una categoria chiamata \"{name}\".",
+  "@failureCategoryNameAlreadyExists": {
+    "description": "Messaggio di errore mostrato quando si tenta di salvare una categoria con un nome già esistente",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Casa"
+      }
+    }
+  },
   "failureCurrencyMismatch": "Incompatibilità di valuta: attesa {expectedCode}, ma ricevuta {actualCode}.",
   "@failureCurrencyMismatch": {
     "description": "Messaggio di errore quando due importi monetari hanno valute differenti",

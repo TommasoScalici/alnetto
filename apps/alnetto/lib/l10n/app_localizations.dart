@@ -2253,6 +2253,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Impossibile eliminare la categoria: è associata a 1 spesa.} other{Impossibile eliminare la categoria: è associata a {count} spese.}}'**
   String failureCategoryInUseWithCount(int count);
 
+  /// Messaggio di errore mostrato quando si tenta di salvare una categoria con un nome già esistente
+  ///
+  /// In it, this message translates to:
+  /// **'Esiste già una categoria chiamata \"{name}\".'**
+  String failureCategoryNameAlreadyExists(String name);
+
   /// Messaggio di errore quando due importi monetari hanno valute differenti
   ///
   /// In it, this message translates to:

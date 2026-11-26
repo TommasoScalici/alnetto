@@ -213,6 +213,13 @@ void main() {
       );
     });
 
+    test('localizes CategoryNameAlreadyExistsFailure', () {
+      const failure = CategoryNameAlreadyExistsFailure(name: 'Casa');
+
+      expect(l10nIt.localizeFailure(failure), equals('Esiste già una categoria chiamata "Casa".'));
+      expect(l10nEn.localizeFailure(failure), equals('A category named "Casa" already exists.'));
+    });
+
     test('localizes StorageFailure', () {
       const failure = StorageFailure(operation: 'saveExpense', reason: 'disk full');
 

@@ -67,10 +67,6 @@ final class DriftCategoryRepository implements CategoryRepository {
       action: () async {
         final now = _clock.now();
         await _db.transaction(() async {
-          final existing = await (_db.select(
-            _db.categories,
-          )..where((tbl) => tbl.id.equals(category.id.value))).getSingleOrNull();
-
           if (SystemCategories.isSystem(category.id)) {
             final canonical = SystemCategories.getById(category.id)!;
             if (category.name != canonical.name ||
@@ -82,11 +78,23 @@ final class DriftCategoryRepository implements CategoryRepository {
             }
           }
 
-          if (existing != null) {
+          final trimmedName = category.name.trim();
+          final normalizedName = trimmedName.toLowerCase();
+          final allRows = await _db.select(_db.categories).get();
+          String? existingCreatedAt;
+          for (final row in allRows) {
+            if (row.id == category.id.value) {
+              existingCreatedAt = row.createdAt;
+            } else if (row.name.trim().toLowerCase() == normalizedName) {
+              throw AppFailureException(CategoryNameAlreadyExistsFailure(name: trimmedName));
+            }
+          }
+
+          if (existingCreatedAt != null) {
             final companion = CategoryMapper.toUpdateCompanion(
               category,
               now: now,
-              existingCreatedAt: existing.createdAt,
+              existingCreatedAt: existingCreatedAt,
             );
             await (_db.update(
               _db.categories,
@@ -158,55 +166,58 @@ final class DriftCategoryRepository implements CategoryRepository {
         final now = _clock.now();
         final nowIso = DateMapper.toDateString(now);
 
-        final countExpr = _db.expenses.id.count(distinct: true);
-        final query = _db.selectOnly(_db.expenseCategories)
-          ..addColumns([countExpr])
-          ..join([
-            innerJoin(_db.expenses, _db.expenses.id.equalsExp(_db.expenseCategories.expenseId)),
-          ])
-          ..where(
-            _db.expenseCategories.categoryId.equals(id.value) &
-                (_db.expenses.endDate.isNull() | _db.expenses.endDate.isBiggerOrEqualValue(nowIso)),
-          );
+        await _db.transaction(() async {
+          final countExpr = _db.expenses.id.count(distinct: true);
+          final query = _db.selectOnly(_db.expenseCategories)
+            ..addColumns([countExpr])
+            ..join([
+              innerJoin(_db.expenses, _db.expenses.id.equalsExp(_db.expenseCategories.expenseId)),
+            ])
+            ..where(
+              _db.expenseCategories.categoryId.equals(id.value) &
+                  (_db.expenses.endDate.isNull() |
+                      _db.expenses.endDate.isBiggerOrEqualValue(nowIso)),
+            );
 
-        final activeCount = await query.map((row) => row.read(countExpr)).getSingle();
-        if (activeCount != null && activeCount > 0) {
-          throw AppFailureException(
-            CategoryCannotBeHiddenFailure(categoryId: id.value, activeExpenseCount: activeCount),
-          );
-        }
+          final activeCount = await query.map((row) => row.read(countExpr)).getSingle();
+          if (activeCount != null && activeCount > 0) {
+            throw AppFailureException(
+              CategoryCannotBeHiddenFailure(categoryId: id.value, activeExpenseCount: activeCount),
+            );
+          }
 
-        if (SystemCategories.isSystem(id)) {
-          final systemIds = SystemCategories.all.map((c) => c.id.value).toList();
-          final categoryCountExpr = _db.categories.id.count();
-          final totalQuery = _db.selectOnly(_db.categories)
-            ..addColumns([categoryCountExpr])
-            ..where(_db.categories.id.isIn(systemIds));
-          final totalSystem =
-              await totalQuery.map((row) => row.read(categoryCountExpr)).getSingle() ?? 0;
-
-          if (totalSystem > 1) {
-            final visibleQuery = _db.selectOnly(_db.categories)
+          if (SystemCategories.isSystem(id)) {
+            final systemIds = SystemCategories.all.map((c) => c.id.value).toList();
+            final categoryCountExpr = _db.categories.id.count();
+            final totalQuery = _db.selectOnly(_db.categories)
               ..addColumns([categoryCountExpr])
-              ..where(
-                _db.categories.id.isIn(systemIds) &
-                    _db.categories.isHidden.equals(false) &
-                    _db.categories.id.equals(id.value).not(),
-              );
-            final remainingVisible =
-                await visibleQuery.map((row) => row.read(categoryCountExpr)).getSingle() ?? 0;
-            if (remainingVisible == 0) {
-              throw AppFailureException(
-                CategoryCannotBeHiddenFailure(categoryId: id.value, activeExpenseCount: 0),
-              );
+              ..where(_db.categories.id.isIn(systemIds));
+            final totalSystem =
+                await totalQuery.map((row) => row.read(categoryCountExpr)).getSingle() ?? 0;
+
+            if (totalSystem > 1) {
+              final visibleQuery = _db.selectOnly(_db.categories)
+                ..addColumns([categoryCountExpr])
+                ..where(
+                  _db.categories.id.isIn(systemIds) &
+                      _db.categories.isHidden.equals(false) &
+                      _db.categories.id.equals(id.value).not(),
+                );
+              final remainingVisible =
+                  await visibleQuery.map((row) => row.read(categoryCountExpr)).getSingle() ?? 0;
+              if (remainingVisible == 0) {
+                throw AppFailureException(
+                  CategoryCannotBeHiddenFailure(categoryId: id.value, activeExpenseCount: 0),
+                );
+              }
             }
           }
-        }
 
-        final updateTimestamp = DateMapper.toTimestampString(now);
-        await (_db.update(_db.categories)..where((tbl) => tbl.id.equals(id.value))).write(
-          db.CategoriesCompanion(isHidden: const Value(true), updatedAt: Value(updateTimestamp)),
-        );
+          final updateTimestamp = DateMapper.toTimestampString(now);
+          await (_db.update(_db.categories)..where((tbl) => tbl.id.equals(id.value))).write(
+            db.CategoriesCompanion(isHidden: const Value(true), updatedAt: Value(updateTimestamp)),
+          );
+        });
       },
     );
   }

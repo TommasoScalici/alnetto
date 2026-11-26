@@ -241,6 +241,19 @@ void main() {
       expect(failure1, isNot(equals(failureDiff)));
     });
 
+    test('CategoryNameAlreadyExistsFailure holds fields and formats debugMessage', () {
+      const failure1 = CategoryNameAlreadyExistsFailure(name: 'Casa');
+      const failureSame = CategoryNameAlreadyExistsFailure(name: 'Casa');
+      const failureDiff = CategoryNameAlreadyExistsFailure(name: 'Auto');
+
+      expect(failure1.name, equals('Casa'));
+      expect(failure1.debugMessage, contains('Casa'));
+      expect(failure1.toString(), contains('CategoryNameAlreadyExistsFailure'));
+      expect(failure1, equals(failureSame));
+      expect(failure1.hashCode, equals(failureSame.hashCode));
+      expect(failure1, isNot(equals(failureDiff)));
+    });
+
     test('AppFailureException holds failure and supports value equality and toString', () {
       const failure = EmptyFieldFailure(fieldName: 'name');
       const otherFailure = UnexpectedFailure(message: 'oops');
@@ -268,6 +281,7 @@ void main() {
         CategoryInUseFailure(categoryId: 'cat-1', expenseCount: 2),
         CategoryCannotBeHiddenFailure(categoryId: 'cat-1', activeExpenseCount: 1),
         SystemCategoryImmutableFailure(categoryId: 'cat-subscriptions'),
+        CategoryNameAlreadyExistsFailure(name: 'Casa'),
         StorageFailure(operation: 'query', reason: 'failed'),
         UnexpectedFailure(message: 'error'),
       ];
@@ -286,6 +300,7 @@ void main() {
           CategoryInUseFailure() => 'category_in_use',
           CategoryCannotBeHiddenFailure() => 'category_cannot_be_hidden',
           SystemCategoryImmutableFailure() => 'system_category_immutable',
+          CategoryNameAlreadyExistsFailure() => 'category_name_already_exists',
           StorageFailure() => 'storage',
           UnexpectedFailure() => 'unexpected',
         };

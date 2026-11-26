@@ -35,6 +35,7 @@ extension AppFailureLocalizerX on AppLocalizations {
             ? failureCategoryCannotBeHiddenWithCount(activeExpenseCount)
             : failureCategoryCannotBeHidden,
       SystemCategoryImmutableFailure() => failureSystemCategoryImmutable,
+      CategoryNameAlreadyExistsFailure(:final name) => failureCategoryNameAlreadyExists(name),
       StorageFailure(:final operation, :final reason) => failureStorage(operation, reason),
       UnexpectedFailure(:final message) => failureUnexpected(message),
     };

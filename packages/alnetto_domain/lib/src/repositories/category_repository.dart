@@ -24,6 +24,10 @@ abstract interface class CategoryRepository {
   Future<Category?> getCategoryById(CategoryId id);
 
   /// Persists [category], creating a new entry or updating an existing one (upsert).
+  ///
+  /// Throws [AppFailureException] wrapping [SystemCategoryImmutableFailure] if attempting
+  /// to alter the canonical attributes of a system pillar, or [CategoryNameAlreadyExistsFailure]
+  /// if another category already uses the same normalized (trimmed, case-insensitive) name.
   Future<void> saveCategory(Category category);
 
   /// Deletes the category identified by [id].
@@ -39,7 +43,8 @@ abstract interface class CategoryRepository {
   /// If no category matches [id], this operation is an idempotent no-op.
   ///
   /// Throws [AppFailureException] wrapping [CategoryCannotBeHiddenFailure] if the category
-  /// is still referenced by one or more active expenses.
+  /// is still referenced by one or more active expenses, or if hiding it would leave
+  /// zero visible system pillars.
   Future<void> hideCategory(CategoryId id);
 
   /// Restores visibility for the category identified by [id].
