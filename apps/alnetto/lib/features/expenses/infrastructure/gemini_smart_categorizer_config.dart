@@ -5,9 +5,12 @@ abstract final class GeminiSmartCategorizerConfig {
   /// Default Gemini model identifier shared across AI services.
   static const defaultModelName = 'gemini-3.5-flash-lite';
 
-  /// Backend provider identifier, defaulting to 'googleAi' (Free Tier).
-  /// Can be set to 'agentPlatform' via `--dart-define=FIREBASE_AI_BACKEND=agentPlatform`.
-  static const backend = String.fromEnvironment('FIREBASE_AI_BACKEND', defaultValue: 'googleAi');
+  /// Backend provider identifier, defaulting to 'agentPlatform' (GEAP / Vertex AI).
+  /// Can be overridden via `--dart-define=FIREBASE_AI_BACKEND=googleAi`.
+  static const backend = String.fromEnvironment(
+    'FIREBASE_AI_BACKEND',
+    defaultValue: 'agentPlatform',
+  );
 
   /// Whether the configured backend is the enterprise Agent Platform (GEAP).
   static bool get isAgentPlatform => backend.toLowerCase() == 'agentplatform';
@@ -28,10 +31,10 @@ abstract final class GeminiSmartCategorizerConfig {
     return modelName;
   }
 
-  /// Region location for Agent Platform (GEAP), defaulting to 'europe-west8' (Milan).
+  /// Region location for Agent Platform (GEAP), defaulting to 'europe-west1' (EU).
   static const agentPlatformLocation = String.fromEnvironment(
     'FIREBASE_AI_LOCATION',
-    defaultValue: 'europe-west8',
+    defaultValue: 'europe-west1',
   );
 
   /// Timeout duration for cloud categorizer network requests.

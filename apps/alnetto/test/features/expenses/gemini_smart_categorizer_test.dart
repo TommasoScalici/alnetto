@@ -108,6 +108,12 @@ void main() {
   });
 
   group('GeminiSmartCategorizerConfig Unit Tests', () {
+    test('uses agentPlatform backend in europe-west1 by default', () {
+      expect(GeminiSmartCategorizerConfig.backend, 'agentPlatform');
+      expect(GeminiSmartCategorizerConfig.isAgentPlatform, isTrue);
+      expect(GeminiSmartCategorizerConfig.agentPlatformLocation, 'europe-west1');
+    });
+
     test('uses gemini-3.5-flash-lite as default model and sets timeouts', () {
       expect(GeminiSmartCategorizerConfig.defaultModelName, 'gemini-3.5-flash-lite');
       expect(GeminiSmartCategorizerConfig.modelName, 'gemini-3.5-flash-lite');

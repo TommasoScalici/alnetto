@@ -89,13 +89,12 @@ Future<void> _configureAppCheck() async {
 }
 
 Future<void> _configureCrashlytics() async {
-  if (kDebugMode) {
-    // In debug mode, disable Crashlytics collection to prevent polluting logs.
-    await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(false);
-  } else {
-    await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(true);
+  // Keep Crashlytics disabled at boot until explicit user opt-in consent is loaded and applied.
+  await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(false);
 
-    // Pass all uncaught Flutter framework errors to Crashlytics.
+  if (!kDebugMode) {
+    // Wire fatal error handlers so they are ready once the user enables Crashlytics consent
+    // (they remain inert while collection is disabled).
     FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
 
     // Pass all uncaught asynchronous errors to Crashlytics.
@@ -107,10 +106,6 @@ Future<void> _configureCrashlytics() async {
 }
 
 Future<void> _configureAnalytics() async {
-  if (kDebugMode) {
-    // Disable analytics tracking in debug to prevent test data pollution.
-    await FirebaseAnalytics.instance.setAnalyticsCollectionEnabled(false);
-  } else {
-    await FirebaseAnalytics.instance.setAnalyticsCollectionEnabled(true);
-  }
+  // Keep Analytics disabled at boot; collection requires explicit user opt-in consent.
+  await FirebaseAnalytics.instance.setAnalyticsCollectionEnabled(false);
 }
