@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:alnetto/app/bootstrap.dart';
 import 'package:alnetto/app/providers.dart';
+import 'package:alnetto/features/analytics/application/analytics_controller.dart';
 import 'package:alnetto/features/auth/application/auth_controller.dart';
 import 'package:alnetto/features/auth/domain/auth_state.dart';
 import 'package:alnetto/features/dashboard/application/dashboard_controller.dart';
@@ -10,27 +11,14 @@ import 'package:alnetto/features/profile/application/local_user_data_summary.dar
 import 'package:alnetto/features/profile/application/profile_account_transitions.dart';
 import 'package:alnetto/features/profile/application/profile_state.dart';
 import 'package:alnetto/features/profile/infrastructure/cloud_sync_service.dart';
-import 'package:alnetto/features/profile/infrastructure/firestore_cloud_sync_service.dart';
+import 'package:alnetto/features/settings/application/settings_controller.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-part 'profile_controller.g.dart';
+export 'package:alnetto/app/providers.dart' show cloudSyncServiceProvider;
 
-/// Provider exposing the active [CloudSyncService].
-///
-/// In tests or preview environments where Firebase is not initialized,
-/// automatically provides [OfflineCloudSyncService].
-@Riverpod(keepAlive: true)
-CloudSyncService cloudSyncService(Ref ref) {
-  final clock = ref.watch(clockProvider);
-  final store = ref.watch(dataStoreProvider);
-  if (Firebase.apps.isEmpty) {
-    return OfflineCloudSyncService(clock: clock);
-  }
-  return FirestoreCloudSyncService(dataStore: store, clock: clock);
-}
+part 'profile_controller.g.dart';
 
 /// Controller coordinating the user profile, cloud sync status, and account settings.
 @Riverpod(keepAlive: true)
@@ -45,6 +33,7 @@ class ProfileController extends _$ProfileController {
   bool _hasProfileEmitted = false;
   bool _hasExpensesEmitted = false;
   Future<void> _authTransitionQueue = Future<void>.value();
+  Future<void>? _activeSyncFuture;
 
   /// Whether a synchronization task is currently executing.
   bool get isSyncInProgress => _isSyncing;
@@ -107,7 +96,10 @@ class ProfileController extends _$ProfileController {
     }
   }
 
-  Future<T> _runSerializedAuthTransition<T>(Future<T> Function() action) {
+  Future<T> _runSerializedAuthTransition<T>(
+    Future<T> Function() action, {
+    bool waitForActiveSync = false,
+  }) {
     final authController = ref.read(authControllerProvider.notifier);
     final completer = Completer<T>();
 
@@ -115,14 +107,13 @@ class ProfileController extends _$ProfileController {
       _isAuthTransition = true;
       authController.beginAuthTransition();
       try {
+        if (waitForActiveSync) {
+          await _activeSyncFuture?.catchError((Object _) {});
+        }
         final result = await action();
-        if (!completer.isCompleted) {
-          completer.complete(result);
-        }
+        if (!completer.isCompleted) completer.complete(result);
       } catch (error, stackTrace) {
-        if (!completer.isCompleted) {
-          completer.completeError(error, stackTrace);
-        }
+        if (!completer.isCompleted) completer.completeError(error, stackTrace);
       } finally {
         _isAuthTransition = false;
         authController.endAuthTransition();
@@ -149,7 +140,9 @@ class ProfileController extends _$ProfileController {
   void _invalidateFinancialControllers() {
     ref
       ..invalidate(dashboardControllerProvider)
-      ..invalidate(expensesListControllerProvider);
+      ..invalidate(expensesListControllerProvider)
+      ..invalidate(analyticsControllerProvider)
+      ..invalidate(settingsControllerProvider);
   }
 
   /// Returns a snapshot of existing user-created financial data on this device.
@@ -195,18 +188,25 @@ class ProfileController extends _$ProfileController {
   }
 
   /// Triggers a cloud synchronization pass for linked PRO profiles.
-  Future<void> syncNow() async {
-    if (_isSyncing || _isAuthTransition) return;
+  Future<void> syncNow() {
+    if (_isSyncing || _isAuthTransition) return Future<void>.value();
+    return _activeSyncFuture = _performSyncNow();
+  }
 
+  Future<void> _performSyncNow() async {
     final repo = ref.read(userProfileRepositoryProvider);
     final profile = await repo.getProfile();
-    if (profile == null || profile.isGuest || !profile.cloudSyncEnabled) return;
+    if (profile == null || profile.isGuest || !profile.cloudSyncEnabled) {
+      _activeSyncFuture = null;
+      return;
+    }
 
     final clock = ref.read(clockProvider);
     final isConnected = await ref.read(networkConnectivityServiceProvider).isConnected();
     if (!isConnected) {
       _isOfflinePending = true;
       _syncError = null;
+      _activeSyncFuture = null;
       _emitIfReady(clock);
       return;
     }
@@ -239,6 +239,7 @@ class ProfileController extends _$ProfileController {
       }
     } finally {
       _isSyncing = false;
+      _activeSyncFuture = null;
       _emitIfReady(clock);
     }
   }
@@ -330,63 +331,68 @@ class ProfileController extends _$ProfileController {
 
   /// Unlinks the Google account from this device under Model 1.
   Future<void> unlinkGoogleAccount({bool clearLocalData = false}) async {
-    final clock = ref.read(clockProvider);
     await _runSerializedAuthTransition(
       () => ProfileAccountTransitions.unlinkGoogleAccount(
         dataStore: ref.read(dataStoreProvider),
         authService: ref.read(authServiceProvider),
         authStorage: ref.read(authStorageProvider),
-        clock: clock,
+        clock: ref.read(clockProvider),
         syncAuthSession: ref.read(authControllerProvider.notifier).syncSessionState,
         invalidateFinancialControllers: _invalidateFinancialControllers,
+        notificationService: ref.read(notificationServiceProvider),
+        homeWidgetService: ref.read(homeWidgetServiceProvider),
+        sharedPreferences: ref.read(sharedPreferencesProvider),
         clearLocalData: clearLocalData,
       ),
     );
-    _isOfflinePending = false;
-    _syncError = null;
-    _emitIfReady(clock);
+    _resetSyncState();
   }
 
   /// Permanently deletes the account (cloud + Firebase Auth) and optionally purges all local data.
   ///
   /// Returns `false` if the user cancels required Google re-authentication.
-  Future<bool> deleteAccountAndData({bool clearLocalData = false}) async {
-    final clock = ref.read(clockProvider);
+  Future<bool> deleteAccountAndData({bool clearLocalData = true}) async {
     final deleted = await _runSerializedAuthTransition(
       () => ProfileAccountTransitions.deleteAccountAndData(
         dataStore: ref.read(dataStoreProvider),
         authService: ref.read(authServiceProvider),
         authStorage: ref.read(authStorageProvider),
         cloudSyncService: ref.read(cloudSyncServiceProvider),
-        clock: clock,
+        clock: ref.read(clockProvider),
         syncAuthSession: ref.read(authControllerProvider.notifier).syncSessionState,
         invalidateFinancialControllers: _invalidateFinancialControllers,
+        notificationService: ref.read(notificationServiceProvider),
+        homeWidgetService: ref.read(homeWidgetServiceProvider),
+        sharedPreferences: ref.read(sharedPreferencesProvider),
         clearLocalData: clearLocalData,
       ),
+      waitForActiveSync: true,
     );
-    if (deleted) {
-      _isOfflinePending = false;
-      _syncError = null;
-      _emitIfReady(clock);
-    }
+    if (deleted) _resetSyncState();
     return deleted;
   }
 
   /// Wipes all local expenses, income overrides, base income, custom categories,
   /// and resets state for guest users without touching cloud accounts.
   Future<void> clearLocalData() async {
-    final clock = ref.read(clockProvider);
     await _runSerializedAuthTransition(
       () => ProfileAccountTransitions.clearLocalData(
         dataStore: ref.read(dataStoreProvider),
         authStorage: ref.read(authStorageProvider),
-        clock: clock,
+        clock: ref.read(clockProvider),
         syncAuthSession: ref.read(authControllerProvider.notifier).syncSessionState,
         invalidateFinancialControllers: _invalidateFinancialControllers,
+        notificationService: ref.read(notificationServiceProvider),
+        homeWidgetService: ref.read(homeWidgetServiceProvider),
+        sharedPreferences: ref.read(sharedPreferencesProvider),
       ),
     );
+    _resetSyncState();
+  }
+
+  void _resetSyncState() {
     _isOfflinePending = false;
     _syncError = null;
-    _emitIfReady(clock);
+    _emitIfReady(ref.read(clockProvider));
   }
 }

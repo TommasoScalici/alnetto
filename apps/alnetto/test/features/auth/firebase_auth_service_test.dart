@@ -283,5 +283,25 @@ void main() {
         expect(fakeFirebaseAuth.signOutCalls, equals(2));
       },
     );
+
+    test('forwards explicit serverClientId to GoogleSignIn initialization', () async {
+      String? capturedServerClientId;
+      final service = FirebaseAuthService(
+        firebaseAuth: _FakeFirebaseAuth(),
+        googleSignIn: _FakeGoogleSignIn(),
+        serverClientId: '482883210375-webclient.apps.googleusercontent.com',
+        googleHooks: GoogleSignInTestHooks(
+          initializeWithServerClientId: (serverClientId) async {
+            capturedServerClientId = serverClientId;
+          },
+          supportsAuthenticate: () => true,
+          authenticate: () async => _FakeGoogleSignInAccount(),
+        ),
+      );
+
+      final user = await service.signInWithGoogle();
+      expect(user?.id, equals('firebase-uid-1'));
+      expect(capturedServerClientId, equals('482883210375-webclient.apps.googleusercontent.com'));
+    });
   });
 }

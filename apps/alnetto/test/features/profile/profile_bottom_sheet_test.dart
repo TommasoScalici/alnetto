@@ -40,7 +40,7 @@ class _FakeProfileController extends ProfileController {
   }
 
   @override
-  Future<bool> deleteAccountAndData({bool clearLocalData = false}) async {
+  Future<bool> deleteAccountAndData({bool clearLocalData = true}) async {
     deleteAccountCallCount++;
     return true;
   }

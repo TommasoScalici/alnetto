@@ -67,6 +67,7 @@ La pubblicazione verso Google Play avviene tramite la workflow `.github/workflow
 4. **Firma Sicura Android**:
    - Il keystore (`upload-keystore.jks`) viene decodificato dal secret Base64 e posizionato in `apps/alnetto/android/app/`.
    - Il file `key.properties` viene generato a runtime con le credenziali sicure dei secret di GitHub.
+   - Il workflow valida inoltre `GOOGLE_SERVICES_JSON` verificando la presenza del client `dev.tommasoscalici.alnetto` con entrambi i `client_type` OAuth (`1` Android SHA-1 e `3` Web Client ID per `google_sign_in`).
 5. **Compilazione Android App Bundle (AAB)**:
    - Supporta override del `build_number` (`versionCode`) oppure fallback deterministico su `github.run_number`.
 6. **Caricamento Binario Tramite Service Account**:

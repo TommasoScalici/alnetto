@@ -5,6 +5,8 @@ import 'package:alnetto/features/engagement/infrastructure/platform_in_app_revie
 import 'package:alnetto/features/expenses/infrastructure/cascading_smart_categorizer.dart';
 import 'package:alnetto/features/expenses/infrastructure/gemini_smart_categorizer.dart';
 import 'package:alnetto/features/home_widget/data/home_widget_service.dart';
+import 'package:alnetto/features/profile/infrastructure/cloud_sync_service.dart';
+import 'package:alnetto/features/profile/infrastructure/firestore_cloud_sync_service.dart';
 import 'package:alnetto/features/profile/infrastructure/network_connectivity_service.dart';
 import 'package:alnetto/features/profile/infrastructure/pro_waitlist_service.dart';
 import 'package:alnetto/features/settings/infrastructure/notification_service.dart';
@@ -182,4 +184,18 @@ ProWaitlistService proWaitlistService(Ref ref) {
 @Riverpod(keepAlive: true)
 ExternalUrlLauncher externalUrlLauncher(Ref ref) {
   return const UrlLauncherExternalUrlLauncher();
+}
+
+/// Provider exposing the active [CloudSyncService].
+///
+/// In tests or preview environments where Firebase is not initialized,
+/// automatically provides [OfflineCloudSyncService].
+@Riverpod(keepAlive: true)
+CloudSyncService cloudSyncService(Ref ref) {
+  final clock = ref.watch(clockProvider);
+  final store = ref.watch(dataStoreProvider);
+  if (Firebase.apps.isEmpty) {
+    return OfflineCloudSyncService(clock: clock);
+  }
+  return FirestoreCloudSyncService(dataStore: store, clock: clock);
 }

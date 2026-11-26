@@ -20,7 +20,7 @@ Future<void> main() async {
   await ensureDefaultCategoriesSeeded(dataStore.categories);
   await ensureDefaultProfileSeeded(dataStore.userProfiles);
 
-  const authStorage = FileAuthStorage();
+  const authStorage = SecureAuthStorage();
   final initialAuth = await authStorage.loadSession();
   final prefs = await SharedPreferences.getInstance();
 

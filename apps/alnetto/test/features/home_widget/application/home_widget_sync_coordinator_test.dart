@@ -344,6 +344,9 @@ final class _DelayedInitialLaunchHomeWidgetService implements HomeWidgetService 
   Future<void> updateSnapshot(HomeWidgetSnapshot snapshot) async {}
 
   @override
+  Future<void> clearSnapshot() async {}
+
+  @override
   Stream<Uri?> get widgetClickedStream => _controller.stream;
 
   Future<void> dispose() => _controller.close();

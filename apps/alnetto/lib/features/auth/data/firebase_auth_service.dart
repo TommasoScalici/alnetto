@@ -12,6 +12,7 @@ final class GoogleSignInTestHooks {
   /// Creates a [GoogleSignInTestHooks].
   const GoogleSignInTestHooks({
     this.initialize,
+    this.initializeWithServerClientId,
     this.supportsAuthenticate,
     this.authenticate,
     this.signOut,
@@ -20,6 +21,9 @@ final class GoogleSignInTestHooks {
 
   /// Override for [GoogleSignIn.initialize].
   final Future<void> Function()? initialize;
+
+  /// Override for [GoogleSignIn.initialize] receiving the resolved `serverClientId`.
+  final Future<void> Function(String? serverClientId)? initializeWithServerClientId;
 
   /// Override for [GoogleSignIn.supportsAuthenticate].
   final bool Function()? supportsAuthenticate;
@@ -37,11 +41,18 @@ final class GoogleSignInTestHooks {
 /// Firebase and Google Identity SSO implementation of [AuthService].
 final class FirebaseAuthService implements AuthService {
   /// Creates a [FirebaseAuthService].
-  FirebaseAuthService({FirebaseAuth? firebaseAuth, GoogleSignIn? googleSignIn, this.googleHooks})
-    : _firebaseAuth = firebaseAuth ?? FirebaseAuth.instance,
-      _googleSignIn = googleSignIn ?? GoogleSignIn.instance;
+  FirebaseAuthService({
+    FirebaseAuth? firebaseAuth,
+    GoogleSignIn? googleSignIn,
+    this.serverClientId,
+    this.googleHooks,
+  }) : _firebaseAuth = firebaseAuth ?? FirebaseAuth.instance,
+       _googleSignIn = googleSignIn ?? GoogleSignIn.instance;
 
-  static const Duration _recentAuthThreshold = Duration(minutes: 4);
+  /// Optional compile-time Web OAuth client ID injected via `--dart-define=GOOGLE_SERVER_CLIENT_ID=...`.
+  static const String defaultServerClientId = String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
+
+  static const Duration _recentAuthThreshold = Duration(minutes: 2);
   static Future<void>? _sharedGoogleSignInInit;
 
   /// Clears process-wide cached initialization state in tests.
@@ -53,11 +64,21 @@ final class FirebaseAuthService implements AuthService {
   final FirebaseAuth _firebaseAuth;
   final GoogleSignIn _googleSignIn;
 
+  /// Optional explicit Web OAuth client ID overriding [defaultServerClientId].
+  final String? serverClientId;
+
   /// Optional Google Sign-In hooks injected in tests.
   @visibleForTesting
   final GoogleSignInTestHooks? googleHooks;
 
   Future<void>? _instanceInitFuture;
+
+  String? get _effectiveServerClientId {
+    final explicit = serverClientId?.trim();
+    if (explicit != null && explicit.isNotEmpty) return explicit;
+    final fromEnv = defaultServerClientId.trim();
+    return fromEnv.isNotEmpty ? fromEnv : null;
+  }
 
   @override
   Stream<GoogleAuthUser?> authStateChanges() {
@@ -68,6 +89,16 @@ final class FirebaseAuthService implements AuthService {
   GoogleAuthUser? get currentUser => _mapFirebaseUser(_firebaseAuth.currentUser);
 
   Future<void> _ensureInitialized() {
+    final resolvedServerClientId = _effectiveServerClientId;
+    final customInitWithId = googleHooks?.initializeWithServerClientId;
+    if (customInitWithId != null) {
+      return _instanceInitFuture ??= customInitWithId(resolvedServerClientId)
+          .catchError((Object error, StackTrace stack) {
+            _instanceInitFuture = null;
+            Error.throwWithStackTrace(error, stack);
+          });
+    }
+
     final customInit = googleHooks?.initialize;
     if (customInit != null) {
       return _instanceInitFuture ??= customInit().catchError((Object error, StackTrace stack) {
@@ -76,13 +107,12 @@ final class FirebaseAuthService implements AuthService {
       });
     }
 
-    return _sharedGoogleSignInInit ??= _googleSignIn.initialize().catchError((
-      Object error,
-      StackTrace stack,
-    ) {
-      _sharedGoogleSignInInit = null;
-      Error.throwWithStackTrace(error, stack);
-    });
+    return _sharedGoogleSignInInit ??= _googleSignIn
+        .initialize(serverClientId: resolvedServerClientId)
+        .catchError((Object error, StackTrace stack) {
+          _sharedGoogleSignInInit = null;
+          Error.throwWithStackTrace(error, stack);
+        });
   }
 
   Future<void> _performGoogleSignOut() => googleHooks?.signOut?.call() ?? _googleSignIn.signOut();

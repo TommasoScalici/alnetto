@@ -168,7 +168,7 @@ void main() {
 
       final deleted = await container
           .read(profileControllerProvider.notifier)
-          .deleteAccountAndData(clearLocalData: true);
+          .deleteAccountAndData();
       await pumpEventQueue();
 
       expect(deleted, isTrue);
@@ -212,7 +212,7 @@ void main() {
 
         final deleted = await container
             .read(profileControllerProvider.notifier)
-            .deleteAccountAndData(clearLocalData: true);
+            .deleteAccountAndData();
         await pumpEventQueue();
 
         expect(deleted, isFalse);
@@ -245,9 +245,7 @@ void main() {
       await container.read(profileControllerProvider.future);
 
       await expectLater(
-        container
-            .read(profileControllerProvider.notifier)
-            .deleteAccountAndData(clearLocalData: true),
+        container.read(profileControllerProvider.notifier).deleteAccountAndData(),
         throwsA(isA<SocketException>()),
       );
 

@@ -85,6 +85,27 @@ jobs:
             exit 1
           fi
           echo "$GOOGLE_SERVICES_JSON" > apps/alnetto/android/app/google-services.json
+          python3 - <<'PY'
+          import json, sys
+          with open('apps/alnetto/android/app/google-services.json', encoding='utf-8') as f:
+            data = json.load(f)
+          clients = data.get('client', [])
+          target = next(
+            (c for c in clients if c.get('client_info', {}).get('android_client_info', {}).get('package_name') == 'dev.tommasoscalici.alnetto'),
+            None,
+          )
+          if target is None:
+            print('::error::google-services.json missing client for dev.tommasoscalici.alnetto')
+            sys.exit(1)
+          oauth_types = {o.get('client_type') for o in target.get('oauth_client', [])}
+          if 3 not in oauth_types:
+            print('::error::google-services.json missing Web OAuth client (client_type == 3) required by google_sign_in.')
+            sys.exit(1)
+          if 1 not in oauth_types:
+            print('::error::google-services.json missing Android OAuth client (client_type == 1 / SHA-1).')
+            sys.exit(1)
+          print('Validated google-services.json OAuth clients (client_type 1 & 3 present).')
+          PY
 
           if [ -z "$FIREBASE_OPTIONS_DART" ]; then
             echo "::error::Missing required secret FIREBASE_OPTIONS_DART for release deployment."

@@ -96,11 +96,11 @@ void main() {
     final now = DateTime.utc(2026, 6, 15, 12);
 
     test(
-      'ensureRecentReauthentication skips Google prompt when sign-in is < 4 minutes old',
+      'ensureRecentReauthentication skips Google prompt when sign-in is < 2 minutes old',
       () async {
         final user = _DeletableFakeUser(
           uid: 'uid-recent',
-          lastSignInTime: now.subtract(const Duration(minutes: 2)),
+          lastSignInTime: now.subtract(const Duration(minutes: 1)),
         );
         var googleAuthCalls = 0;
         final service = FirebaseAuthService(
