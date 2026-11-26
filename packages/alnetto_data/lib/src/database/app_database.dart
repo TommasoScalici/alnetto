@@ -4,6 +4,7 @@ import 'package:alnetto_data/src/database/tables/expense_categories_table.dart';
 import 'package:alnetto_data/src/database/tables/expense_pause_intervals_table.dart';
 import 'package:alnetto_data/src/database/tables/expenses_table.dart';
 import 'package:alnetto_data/src/database/tables/monthly_income_overrides_table.dart';
+import 'package:alnetto_data/src/database/tables/sync_tombstones_table.dart';
 import 'package:alnetto_data/src/database/tables/user_profiles_table.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
@@ -19,6 +20,7 @@ part 'app_database.g.dart';
     UserProfiles,
     MonthlyIncomeOverrides,
     ExpensePauseIntervals,
+    SyncTombstones,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -29,7 +31,7 @@ class AppDatabase extends _$AppDatabase {
   factory inMemory() => AppDatabase(NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -69,6 +71,13 @@ class AppDatabase extends _$AppDatabase {
       },
       from7To8: (m, schema) async {
         await m.drop(Schema7(database: schema.database).budgets);
+      },
+      from8To9: (m, schema) async {
+        await m.addColumn(schema.userProfiles, schema.userProfiles.baseMonthlyIncomeCurrencyCode);
+        await m.addColumn(schema.userProfiles, schema.userProfiles.analyticsConsent);
+        await m.addColumn(schema.userProfiles, schema.userProfiles.crashlyticsConsent);
+        await m.createTable(schema.syncTombstones);
+        await m.createIndex(schema.idxSyncTombstonesDeletedAt);
       },
     ),
     beforeOpen: (details) async {

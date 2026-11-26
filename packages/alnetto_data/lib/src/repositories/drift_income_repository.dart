@@ -21,7 +21,10 @@ final class DriftIncomeRepository implements IncomeRepository {
         .watchSingleOrNull()
         .map((row) {
           if (row == null || row.baseMonthlyIncomeMinorUnits == null) return null;
-          return Money.fromCents(row.baseMonthlyIncomeMinorUnits!);
+          return MoneyMapper.fromRowData(
+            row.baseMonthlyIncomeMinorUnits!,
+            row.baseMonthlyIncomeCurrencyCode,
+          );
         })
         .distinct()
         .guardPersistenceErrors(operation: 'watchBaseIncome');
@@ -34,7 +37,10 @@ final class DriftIncomeRepository implements IncomeRepository {
       action: () async {
         final row = await _db.select(_db.userProfiles).getSingleOrNull();
         if (row == null || row.baseMonthlyIncomeMinorUnits == null) return null;
-        return Money.fromCents(row.baseMonthlyIncomeMinorUnits!);
+        return MoneyMapper.fromRowData(
+          row.baseMonthlyIncomeMinorUnits!,
+          row.baseMonthlyIncomeCurrencyCode,
+        );
       },
     );
   }
@@ -51,6 +57,7 @@ final class DriftIncomeRepository implements IncomeRepository {
             await (_db.update(_db.userProfiles)..where((tbl) => tbl.id.equals(existing.id))).write(
               db.UserProfilesCompanion(
                 baseMonthlyIncomeMinorUnits: Value(income?.minorUnits),
+                baseMonthlyIncomeCurrencyCode: Value(income?.currency.code ?? Currency.eur.code),
                 updatedAt: Value(DateMapper.toTimestampString(now)),
               ),
             );
@@ -145,6 +152,13 @@ final class DriftIncomeRepository implements IncomeRepository {
             final companion = MonthlyIncomeOverrideMapper.toCompanion(override, now: now);
             await _db.into(_db.monthlyIncomeOverrides).insert(companion);
           }
+
+          await (_db.delete(_db.syncTombstones)..where(
+                (tbl) =>
+                    tbl.entityType.equals(SyncEntityType.incomeOverride.name) &
+                    tbl.entityId.equals(ymString),
+              ))
+              .go();
         });
       },
     );
@@ -155,10 +169,25 @@ final class DriftIncomeRepository implements IncomeRepository {
     return runGuarded(
       operation: 'deleteOverride',
       action: () async {
+        final now = _clock.now();
         final ymString = yearMonth.toString();
-        await (_db.delete(
-          _db.monthlyIncomeOverrides,
-        )..where((tbl) => tbl.yearMonth.equals(ymString))).go();
+        await _db.transaction(() async {
+          final deleted = await (_db.delete(
+            _db.monthlyIncomeOverrides,
+          )..where((tbl) => tbl.yearMonth.equals(ymString))).go();
+
+          if (deleted > 0) {
+            await _db
+                .into(_db.syncTombstones)
+                .insertOnConflictUpdate(
+                  db.SyncTombstonesCompanion.insert(
+                    entityType: SyncEntityType.incomeOverride.name,
+                    entityId: ymString,
+                    deletedAt: DateMapper.toTimestampString(now),
+                  ),
+                );
+          }
+        });
       },
     );
   }

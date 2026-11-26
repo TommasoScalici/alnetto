@@ -1,5 +1,5 @@
 import 'package:alnetto_data/src/database/app_database.dart';
-import 'package:drift/drift.dart';
+import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
 import 'package:drift_dev/api/migrations_native.dart';
 import 'package:test/test.dart';
@@ -180,12 +180,55 @@ void main() {
       await db.close();
     });
 
-    test('AppDatabase matches dumped schema v8 and satisfies PRAGMA integrity_check', () async {
+    test('migration from v8 to v9 adds currency and consent columns to user_profiles and creates sync_tombstones', () async {
+      final connection = await verifier.startAt(8);
+      final db = AppDatabase(connection);
+
+      await db.customStatement('''
+          INSERT INTO user_profiles (
+            id, is_guest, tier, theme_mode, cloud_sync_enabled,
+            notifications_enabled, reminder_days_before, reminder_hour, reminder_minute,
+            base_monthly_income_minor_units, dashboard_display_mode, created_at, updated_at
+          ) VALUES (
+            'usr-v8', 1, 'free', 'system', 0,
+            0, 1, 9, 0,
+            250000, 'accrual', '2026-10-01T00:00:00.000Z', '2026-10-01T00:00:00.000Z'
+          );
+        ''');
+
+      await verifier.migrateAndValidate(db, 9);
+
+      final profileRow = await db
+          .customSelect("SELECT * FROM user_profiles WHERE id = 'usr-v8';")
+          .getSingle();
+      expect(profileRow.data['base_monthly_income_minor_units'], equals(250000));
+      expect(profileRow.data['base_monthly_income_currency_code'], equals('EUR'));
+      expect(profileRow.data['analytics_consent'], isNull);
+      expect(profileRow.data['crashlytics_consent'], isNull);
+
+      final tables = await db
+          .customSelect(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name='sync_tombstones';",
+          )
+          .get();
+      expect(tables, hasLength(1));
+
+      final indexes = await db
+          .customSelect(
+            "SELECT name FROM sqlite_master WHERE type='index' AND name='idx_sync_tombstones_deleted_at';",
+          )
+          .get();
+      expect(indexes, hasLength(1));
+
+      await db.close();
+    });
+
+    test('AppDatabase matches dumped schema v9 and satisfies PRAGMA integrity_check', () async {
       final db = AppDatabase(NativeDatabase.memory());
       addTearDown(db.close);
 
-      // Verify that code-defined AppDatabase creates exact schema matching v8 snapshot
-      await verifier.migrateAndValidate(db, 8);
+      // Verify that code-defined AppDatabase creates exact schema matching v9 snapshot
+      await verifier.migrateAndValidate(db, 9);
 
       // Verify PRAGMA foreign_keys = ON
       final fkPragma = await db.customSelect('PRAGMA foreign_keys;').getSingle();
@@ -202,7 +245,7 @@ void main() {
     });
 
     test('GeneratedHelper reports valid schema versions', () {
-      expect(GeneratedHelper.versions, equals([1, 2, 3, 4, 5, 6, 7, 8]));
+      expect(GeneratedHelper.versions, equals([1, 2, 3, 4, 5, 6, 7, 8, 9]));
     });
   });
 }

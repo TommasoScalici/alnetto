@@ -19,7 +19,7 @@ Benvenuto nella documentazione ufficiale di **AlNetto**. Questa raccolta di guid
    Configurazione dell'analisi statica (`very_good_analysis` in strict mode), regole personalizzate (`alnetto_lints`) contro stili hardcoded, convenzioni di localizzazione (file ARB con descrizioni e tipi), lingua inglese e limiti dimensionali dei file (<= 250 righe widget, <= 400 righe altri file con `file_limits_tool.dart`).
 
 5. **[Strategia di Testing e Anteprime](TESTING_AND_PREVIEWS.md)**
-   Piramide dei test (unit di dominio al ~100%, test di migrazione database fino a v8, contract test dei repository, widget e accessibilità Android), requisiti per le anteprime visive in IDE (`@AlNettoPreview`), catalogo unificato, smoke test e test di regressione grafica.
+   Piramide dei test (unit di dominio al ~100%, test di migrazione database fino a v9, contract test dei repository, widget e accessibilità Android), requisiti per le anteprime visive in IDE (`@AlNettoPreview`), catalogo unificato, smoke test e test di regressione grafica.
 
 6. **[Automazione, CI e Workspace](CI_AND_AUTOMATION.md)**
    Git hook locali in Dart puro con controllo limiti di riga, pipeline di Continuous Integration su GitHub Actions, tooling per lo store (generazione grafiche e What's New), organizzazione visiva dell'IDE e istruzioni per agenti AI.

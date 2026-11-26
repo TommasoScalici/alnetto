@@ -95,6 +95,13 @@ final class DriftCategoryRepository implements CategoryRepository {
             final companion = CategoryMapper.toCompanion(category, now: now);
             await _db.into(_db.categories).insert(companion);
           }
+
+          await (_db.delete(_db.syncTombstones)..where(
+                (tbl) =>
+                    tbl.entityType.equals(SyncEntityType.category.name) &
+                    tbl.entityId.equals(category.id.value),
+              ))
+              .go();
         });
       },
     );
@@ -110,18 +117,35 @@ final class DriftCategoryRepository implements CategoryRepository {
       operation: 'deleteCategory',
       onForeignKeyViolation: () => CategoryInUseFailure(categoryId: id.value),
       action: () async {
-        final countExpr = _db.expenseCategories.expenseId.count(distinct: true);
-        final query = _db.selectOnly(_db.expenseCategories)
-          ..addColumns([countExpr])
-          ..where(_db.expenseCategories.categoryId.equals(id.value));
-        final count = await query.map((row) => row.read(countExpr)).getSingle();
-        if (count != null && count > 0) {
-          throw AppFailureException(
-            CategoryInUseFailure(categoryId: id.value, expenseCount: count),
-          );
-        }
+        final now = _clock.now();
+        await _db.transaction(() async {
+          final countExpr = _db.expenseCategories.expenseId.count(distinct: true);
+          final query = _db.selectOnly(_db.expenseCategories)
+            ..addColumns([countExpr])
+            ..where(_db.expenseCategories.categoryId.equals(id.value));
+          final count = await query.map((row) => row.read(countExpr)).getSingle();
+          if (count != null && count > 0) {
+            throw AppFailureException(
+              CategoryInUseFailure(categoryId: id.value, expenseCount: count),
+            );
+          }
 
-        await (_db.delete(_db.categories)..where((tbl) => tbl.id.equals(id.value))).go();
+          final deleted = await (_db.delete(
+            _db.categories,
+          )..where((tbl) => tbl.id.equals(id.value))).go();
+
+          if (deleted > 0) {
+            await _db
+                .into(_db.syncTombstones)
+                .insertOnConflictUpdate(
+                  db.SyncTombstonesCompanion.insert(
+                    entityType: SyncEntityType.category.name,
+                    entityId: id.value,
+                    deletedAt: DateMapper.toTimestampString(now),
+                  ),
+                );
+          }
+        });
       },
     );
   }

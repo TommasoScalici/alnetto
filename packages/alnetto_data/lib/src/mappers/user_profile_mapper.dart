@@ -1,5 +1,6 @@
 import 'package:alnetto_data/src/database/app_database.dart' as db;
 import 'package:alnetto_data/src/mappers/date_mapper.dart';
+import 'package:alnetto_data/src/mappers/money_mapper.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:drift/drift.dart';
 
@@ -23,6 +24,11 @@ abstract final class UserProfileMapper {
       reminderHour: Value(profile.reminderHour),
       reminderMinute: Value(profile.reminderMinute),
       baseMonthlyIncomeMinorUnits: Value(profile.baseMonthlyIncome?.minorUnits),
+      baseMonthlyIncomeCurrencyCode: Value(
+        profile.baseMonthlyIncome?.currency.code ?? Currency.eur.code,
+      ),
+      analyticsConsent: Value(_boolToNullableInt(profile.analyticsConsent)),
+      crashlyticsConsent: Value(_boolToNullableInt(profile.crashlyticsConsent)),
       dashboardDisplayMode: Value(profile.dashboardDisplayMode.name),
       lastSyncedAt: Value(
         profile.lastSyncedAt != null ? DateMapper.toTimestampString(profile.lastSyncedAt!) : null,
@@ -54,6 +60,11 @@ abstract final class UserProfileMapper {
       reminderHour: Value(profile.reminderHour),
       reminderMinute: Value(profile.reminderMinute),
       baseMonthlyIncomeMinorUnits: Value(profile.baseMonthlyIncome?.minorUnits),
+      baseMonthlyIncomeCurrencyCode: Value(
+        profile.baseMonthlyIncome?.currency.code ?? Currency.eur.code,
+      ),
+      analyticsConsent: Value(_boolToNullableInt(profile.analyticsConsent)),
+      crashlyticsConsent: Value(_boolToNullableInt(profile.crashlyticsConsent)),
       dashboardDisplayMode: Value(profile.dashboardDisplayMode.name),
       lastSyncedAt: Value(
         profile.lastSyncedAt != null ? DateMapper.toTimestampString(profile.lastSyncedAt!) : null,
@@ -71,6 +82,10 @@ abstract final class UserProfileMapper {
       final createdAt = DateTime.parse(row.createdAt);
       final updatedAt = DateTime.parse(row.updatedAt);
       final lastSyncedAt = row.lastSyncedAt != null ? DateTime.parse(row.lastSyncedAt!) : null;
+      final analyticsConsent = _nullableIntToBool(row.analyticsConsent);
+      final rawCrashlyticsConsent = _nullableIntToBool(row.crashlyticsConsent);
+      // Normalize invariant on read so a manually edited/corrupt row cannot break construction.
+      final crashlyticsConsent = analyticsConsent == true ? true : rawCrashlyticsConsent;
 
       final dashboardDisplayMode = row.dashboardDisplayMode == 'cashFlow'
           ? DashboardDisplayMode.cashFlow
@@ -91,9 +106,14 @@ abstract final class UserProfileMapper {
         reminderMinute: row.reminderMinute,
         dashboardDisplayMode: dashboardDisplayMode,
         baseMonthlyIncome: row.baseMonthlyIncomeMinorUnits != null
-            ? Money.fromCents(row.baseMonthlyIncomeMinorUnits!)
+            ? MoneyMapper.fromRowData(
+                row.baseMonthlyIncomeMinorUnits!,
+                row.baseMonthlyIncomeCurrencyCode,
+              )
             : null,
         lastSyncedAt: lastSyncedAt,
+        analyticsConsent: analyticsConsent,
+        crashlyticsConsent: crashlyticsConsent,
         createdAt: createdAt,
         updatedAt: updatedAt,
       );
@@ -107,4 +127,16 @@ abstract final class UserProfileMapper {
       );
     }
   }
+
+  static int? _boolToNullableInt(bool? value) => switch (value) {
+    true => 1,
+    false => 0,
+    null => null,
+  };
+
+  static bool? _nullableIntToBool(int? value) => switch (value) {
+    1 => true,
+    0 => false,
+    _ => null,
+  };
 }

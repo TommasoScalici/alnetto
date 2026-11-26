@@ -171,7 +171,7 @@ L'entrata di un mese solare (`YearMonth`) è modellata tramite l'aggregato `Mont
 
 $$\text{EffectiveIncome} = \text{Override} \ ?? \ \text{BaseMonthlyIncome} \ ?? \ \text{Money.zero}()$$
 
-- **Stipendio Base (`BaseMonthlyIncome`)**: Salario o introito mensile ricorrente predefinito memorizzato nel profilo utente (`user_profiles.base_monthly_income_minor_units`).
+- **Stipendio Base (`BaseMonthlyIncome`)**: Salario o introito mensile ricorrente predefinito memorizzato nel profilo utente (`user_profiles.base_monthly_income_minor_units` e `base_monthly_income_currency_code`).
 - **Override Mensile Puntuale (`MonthlyIncomeOverride`)**: Sovrascrittura puntuale per uno specifico mese/anno (es. tredicesima, bonus straordinario, ferie non retribuite o provvigioni variabili) con data e note esplicative.
 - **Precedenza e Igiene Contabile**: Se è registrato un override per il mese valutato, esso sostituisce interamente lo stipendio base per quel singolo periodo; se l'override viene eliminato, la capacità reddituale del mese ritorna deterministicamente allo stipendio base. Per prevenire stati ridondanti o etichette *Variata* fuorvianti, un override numericamente identico allo stipendio base e privo di note non viene salvato (e rimuove l'eventuale override preesistente).
 

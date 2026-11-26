@@ -2,7 +2,7 @@
 
 > **AlNetto** is a privacy-first, local-first Android mobile application designed to track recurring fixed expenses (subscriptions, utility bills, rent, installments) against a monthly budget limit.
 
-All financial data is entered manually and stays on device: no open-banking credentials or third-party financial aggregators are required. The application operates natively in **Guest Mode (offline & privacy-first)**: no account is required, and zero financial data leaves your device. For users who desire continuous cross-device synchronization, optional authentication via **Google SSO** and protected cloud storage (e.g., Cloud Firestore) is architected in full compliance with GDPR and privacy principles. Default active cloud services are strictly limited to stability telemetry (Firebase Crashlytics & anonymous Analytics) and app integrity verification (Firebase App Check).
+All financial data is entered manually and stays on device: no open-banking credentials or third-party financial aggregators are required. The application operates natively in **Guest Mode (offline & privacy-first)**: no account is required, and zero financial data leaves your device. For users who desire continuous cross-device synchronization, optional authentication via **Google SSO** and protected cloud storage (Cloud Firestore in `europe-west1`) is architected in full compliance with GDPR and privacy principles. Default active cloud services are strictly limited to app integrity verification (Firebase App Check), while stability telemetry (Firebase Crashlytics) and anonymous usage statistics (Firebase Analytics, with Advertising ID permanently stripped) remain disabled by default and strictly opt-in under GDPR.
 
 ---
 
@@ -46,7 +46,7 @@ alnetto/
 - **State Management & DI**: [Riverpod 3](https://riverpod.dev) with code generation (`@riverpod`)
 - **Persistence**: [Drift](https://drift.simonbinder.eu) (type-safe SQLite with tested migrations)
 - **Navigation & Routing**: [go_router](https://pub.dev/packages/go_router) with typed compile-time routes
-- **Infrastructure & Telemetry**: [Firebase](https://firebase.google.com) (Crashlytics, anonymous Analytics, App Check)
+- **Infrastructure & Telemetry**: [Firebase](https://firebase.google.com) (App Check, opt-in Crashlytics & anonymous Analytics without `AD_ID`, EU `europe-west1` Firestore & Firebase AI GEAP)
 - **Static Analysis**: [very_good_analysis](https://pub.dev/packages/very_good_analysis) in strict mode (`strict-casts`, `strict-inference`, `strict-raw-types`)
 - **Localization**: Native Flutter ARB localization (`app_it.arb` primary, `app_en.arb` secondary)
 

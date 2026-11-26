@@ -193,7 +193,7 @@ Table orders {
       expect(hallucinatedViolations.any((v) => v.message.contains('monthly_income_cents')), isTrue);
     });
 
-    test('Real Workspace Architecture Check: schema.dbml, Drift v8, and docs/ARCHITECTURE.md are in sync', () {
+    test('Real Workspace Architecture Check: schema.dbml, Drift v9, and docs/ARCHITECTURE.md are in sync', () {
       final rootDir = Directory.current;
       final dbmlFile = File('${rootDir.path}/packages/alnetto_data/schema.dbml');
       final appDbFile = File(

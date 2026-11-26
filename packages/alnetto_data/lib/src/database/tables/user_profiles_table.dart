@@ -69,6 +69,23 @@ class UserProfiles extends Table {
         'CHECK(base_monthly_income_minor_units IS NULL OR base_monthly_income_minor_units >= 0)',
       )();
 
+  /// ISO 4217 currency code for [baseMonthlyIncomeMinorUnits] (defaults to EUR).
+  TextColumn get baseMonthlyIncomeCurrencyCode => text()
+      .named('base_monthly_income_currency_code')
+      .customConstraint("NOT NULL DEFAULT 'EUR'")();
+
+  /// Nullable tri-state GDPR consent for Firebase Analytics (`null` = unasked, 0 = denied, 1 = granted).
+  IntColumn get analyticsConsent => integer()
+      .named('analytics_consent')
+      .nullable()
+      .customConstraint('CHECK(analytics_consent IS NULL OR analytics_consent IN (0,1))')();
+
+  /// Nullable tri-state GDPR consent for Firebase Crashlytics (`null` = unasked, 0 = denied, 1 = granted).
+  IntColumn get crashlyticsConsent => integer()
+      .named('crashlytics_consent')
+      .nullable()
+      .customConstraint('CHECK(crashlytics_consent IS NULL OR crashlytics_consent IN (0,1))')();
+
   /// Dashboard view perspective preference: accrual | cashFlow.
   TextColumn get dashboardDisplayMode => text()
       .named('dashboard_display_mode')

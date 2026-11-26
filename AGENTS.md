@@ -40,7 +40,7 @@ alnetto/
 
 ### Strict Dependency Rules
 1. **`alnetto_domain` is Pure Dart**: NEVER import `flutter`, `drift`, UI packages, or network libraries into `alnetto_domain`.
-2. **Data Implements Domain**: `alnetto_data` implements repository interfaces defined in `alnetto_domain` (`CategoryRepository`, `ExpenseRepository`, `IncomeRepository`, `UserProfileRepository`). Drift tables and generated DTOs must remain strictly private to `alnetto_data`. Explicit mappers convert between DTOs and domain entities.
+2. **Data Implements Domain**: `alnetto_data` implements repository interfaces defined in `alnetto_domain` (`CategoryRepository`, `ExpenseRepository`, `IncomeRepository`, `SyncMetadataRepository`, `UserProfileRepository`). Drift tables and generated DTOs must remain strictly private to `alnetto_data`. Explicit mappers convert between DTOs and domain entities.
 3. **Presentation Depends on Abstractions**: `apps/alnetto` depends on `alnetto_domain` contracts and `alnetto_design_system`, never on concrete database classes directly.
 4. **Single Composition Root**: Wiring concrete implementations to abstractions occurs ONLY at the app root (`apps/alnetto/lib/app/`) and is overridden in tests and previews via `ProviderScope(overrides: [...])`.
 5. **Database Schema Single Source of Truth (SSOT)**: [`packages/alnetto_data/schema.dbml`](packages/alnetto_data/schema.dbml) is the authoritative Single Source of Truth for all tables, columns, constraints, foreign keys, and indexes. ANY modification to the database schema MUST first be designed and updated in `schema.dbml` before writing Drift table code or migrations.

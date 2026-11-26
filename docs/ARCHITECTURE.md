@@ -106,12 +106,12 @@ All'interno dell'applicazione (`apps/alnetto/lib/`), il codice è organizzato pe
 - **Facade Pubblica (`AlNettoDataStore`)**: Il pacchetto `alnetto_data` espone una singola facciata pubblica `AlNettoDataStore`, costruibile tramite:
   - `AlNettoDataStore.fromExecutor(QueryExecutor executor)` per la connessione di produzione al file SQLite su disco.
   - `AlNettoDataStore.inMemory()` per test d'integrazione, smoke test e widget preview in totale isolamento.
-  La facciata incapsula il database interno `AppDatabase` e ne gestisce il ciclo di vita atomico tramite `close()`. Espone i repository fortemente tipizzati: `categories`, `expenses`, `profiles`, `incomes` e `transferService`.
+  La facciata incapsula il database interno `AppDatabase` e ne gestisce il ciclo di vita atomico tramite `close()`. Espone i repository fortemente tipizzati: `categories`, `expenses`, `incomes`, `userProfiles` e `syncMetadata`.
 - **Composition Root & Privacy dei Dati**: In `apps/alnetto/lib/app/bootstrap.dart`, l'esecutore Drift viene inizializzato tramite `driftDatabase(name: 'alnetto')`, che posiziona il database nella sandbox privata dell'applicazione su Android. Il file manifest disabilita esplicitamente l'Auto Backup di sistema (`android:allowBackup="false"`), garantendo che i dati finanziari in modalità Guest non vengano caricati in chiaro su Google Drive senza il consenso dell'utente. L'iniezione dei repository nell'albero dei widget avviene tramite Riverpod nel `ProviderScope`.
 - **Single Source of Truth dello Schema (`schema.dbml`)**:
   Il file [`packages/alnetto_data/schema.dbml`](../packages/alnetto_data/schema.dbml) (in formato standard DBML) è la **Single Source of Truth (SSOT)** dell'intero schema relazionale di AlNetto (tabelle, colonne, vincoli, indici, chiavi esterne e regole `ON DELETE`).
   **Regola Tassativa**: Qualsiasi modifica, aggiunta o migrazione dello schema del database DEVE essere prima formalizzata e aggiornata in `schema.dbml` e solo successivamente implementata nelle tabelle Drift o nelle strategie di migrazione.
-- **Migrazioni Testate ed Evoluzione dello Schema (v1 $\rightarrow$ v8)**:
+- **Migrazioni Testate ed Evoluzione dello Schema (v1 $\rightarrow$ v9)**:
   Lo schema del database è versionato e protetto da snapshot storici (`packages/alnetto_data/drift_schemas/`). Ogni nuova migrazione è validata da test automatizzati che verificano la trasformazione dei dati tra versioni successive dello schema (`test/database/schema_migration_test.dart`).
   
   Cronologia evolutiva delle versioni di schema:
@@ -123,6 +123,7 @@ All'interno dell'applicazione (`apps/alnetto/lib/`), il codice è organizzato pe
   - **v6**: Gestione spese e utenze a importo flottante con `is_variable_amount` (DEFAULT 0), `last_billed_amount_minor_units` e `last_billed_date` su `expenses`. Parità garantita in backup JSON e Firestore cloud sync.
   - **v7**: Ciclo di vita contrattuale e integrità temporale con la colonna `previous_expense_id` (e indice `idx_expenses_previous_expense_id`) su `expenses` e la nuova tabella `expense_pause_intervals` (con indice `idx_pause_intervals_expense_id`). Parità garantita in backup JSON e Firestore cloud sync.
   - **v8**: Bonifica radicale del debito legacy con eliminazione definitiva della tabella `budgets` e dei relativi indici a favore del modello unificato basato su `MonthlyIncome` e "Al Netto per te".
+  - **v9**: Valuta dello stipendio base (`base_monthly_income_currency_code`, DEFAULT `'EUR'`), consensi GDPR tri-state (`analytics_consent`, `crashlytics_consent`) su `user_profiles`, e nuova tabella `sync_tombstones` (con indice `idx_sync_tombstones_deleted_at`) per il tracciamento deterministico delle eliminazioni offline nel Cloud Sync LWW.
 
   **Procedura operativa per future migrazioni (vN $\rightarrow$ vN+1)**:
   1. **SSOT Update**: Aggiornare [`schema.dbml`](../packages/alnetto_data/schema.dbml) con le nuove tabelle, colonne, indici o vincoli.
@@ -216,9 +217,9 @@ Per garantire la massima sicurezza e affidabilità in produzione e un'esperienza
 
 | Servizio | In Release (`!kDebugMode`) | In Debug (`kDebugMode`) |
 | :--- | :--- | :--- |
-| **Crashlytics** | **Abilitato**: intercetta errori sincroni (`FlutterError.onError`) e asincroni (`PlatformDispatcher.instance.onError`). | **Disabilitato**: previene l'inquinamento dei log di produzione e stampa gli stack trace in console locale. |
+| **Crashlytics** | **Opt-in (Disabilitato di default al boot)**: spento in `AndroidManifest.xml` e `bootstrap.dart`; gli handler fatali vengono collegati ma restano inerti finché l'utente non esprime consenso (`crashlytics_consent == true` in `user_profiles`). | **Disabilitato**: previene l'inquinamento dei log di produzione e stampa gli stack trace in console locale. |
 | **App Check** | **Play Integrity**: verifica crittografica dell'integrità del binario tramite Google Play Integrity API. | **Debug Provider**: utilizza `AndroidDebugProvider()` per consentire esecuzioni locali su emulatore e device fisici di sviluppo senza falsi positivi. |
-| **Analytics** | **Abilitato**: tracciamento anonimo di eventi ad alto livello per monitorare stabilità e retention. | **Disabilitato**: previene la corruzione delle metriche di utilizzo con le sessioni di test dello sviluppatore. |
+| **Analytics** | **Opt-in (Disabilitato di default al boot)**: spento in `AndroidManifest.xml` (`AD_ID` rimosso) e `bootstrap.dart`; attivato solo con consenso esplicito (`analytics_consent == true`, che implica `crashlytics_consent == true`). | **Disabilitato**: previene la corruzione delle metriche di utilizzo con le sessioni di test dello sviluppatore. |
 
 ### 9.3 Garanzie di Privacy nei Log
 È severamente proibito trasmettere informazioni di identificazione personale (PII) o dati finanziari (valori monetari, descrizioni delle spese, bilanci) nei parametri personalizzati di Crashlytics o negli eventi di Analytics.
@@ -261,7 +262,7 @@ Per eliminare l'attrito di inserimento manuale delle categorie e dei tag seconda
 3. **Tier 3 — Cloud AI con Firebase AI Logic (Esclusivo per Utenti Paganti / PRO)**:
    - Si attiva con debounce (500ms) solo quando i Tier 1 e 2 non trovano un match sufficientemente solido.
    - **Infrastruttura Client-to-Cloud Sicura**: Implementato tramite `package:firebase_ai` (Firebase AI Logic SDK), eliminando qualsiasi API key statica nel binario APK/AAB e proteggendo gli endpoint con attestazione crittografica Firebase App Check (Google Play Integrity).
-   - **Provider & Backend Flessibile**: Utilizza in modalità predefinita `FirebaseAI.googleAI()` (Free Tier su piano Firebase Spark a zero costi) con transizione trasparente a `FirebaseAI.agentPlatform()` (GEAP) per SLA enterprise e data residency UE.
+   - **Provider & Backend Flessibile**: Utilizza in modalità predefinita `FirebaseAI.agentPlatform(location: 'europe-west1')` (GEAP) per data residency UE e SLA enterprise, con possibilità di override tramite `--dart-define=FIREBASE_AI_BACKEND=...` / `FIREBASE_AI_LOCATION=...`.
    - **Riservato agli utenti con abbonamento PRO**: l'app invoca l'endpoint AI solo per utenti autenticati con sottoscrizione attiva.
    - **Privacy First**: Il titolo inviato viene sanitizzato preventivamente da eventuali cifre, IBAN o note sensibili tramite `TitleSanitizer` prima dell'invio.
    - **Output Strutturato**: Gemini restituisce un payload JSON rigidamente validato (schema JSON con il pilastro primario e un array di massimo 3 tag secondari con relative `iconKey` e `colorKey`).
