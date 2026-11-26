@@ -187,8 +187,8 @@ L'architettura sposa un paradigma **Local-First con Cloud Sync opzionale**:
 
 ### 8.2 Sincronizzazione Multi-Device Opzionale (Google SSO & Cloud Sync)
 - **Attivazione su Scelta Esplicita**: Gli utenti che necessitano di sincronizzazione in tempo reale tra più device (es. smartphone e tablet) o di backup cloud continuativo possono effettuare l'accesso tramite **Google Sign-In (Google SSO)**.
-- **Persistenza Cloud Protetta**: La sincronizzazione remota si appoggia a un database cloud (es. Cloud Firestore), protetto da regole di sicurezza stringenti basate su `request.auth.uid`.
-- **Architettura Offline-First**: Anche con la sincronizzazione abilitata, la UI interagisce sempre primariamente con la replica locale, sincronizzando i delta in background quando la connettività è disponibile.
+- **Persistenza Cloud Protetta**: La sincronizzazione remota si appoggia a Cloud Firestore, protetto da [`firestore.rules`](file:///c:/Tommaso/source/repos/alnetto/firestore.rules) con ownership `request.auth.uid == userId`, sottocollezioni esplicite (`expenses`, `categories`, `income_overrides`) validate su chiavi ammesse (`hasOnly`), tipi e dimensioni, `tier` protetto lato server e `/pro_waitlist/{userId}` vincolato a `request.auth.token.email`.
+- **Architettura Offline-First**: Anche con la sincronizzazione abilitata, la UI interagisce sempre primariamente con la replica locale, sincronizzando i delta in background tramite `AutoCloudSyncCoordinator` (listener su spese, categorie, `income_overrides`, `baseMonthlyIncome` e preferenze profilo sincronizzate con diff su contenuto `listEquals` e soppressione dell'eco post-sync) quando la connettività è disponibile.
 - **Conformità GDPR e Trasparenza**: Garantita la funzione di cancellazione immediata di account e dati remoti ("diritto all'oblio") e la portabilità dei dati.
 
 ### 8.3 Asset Offline

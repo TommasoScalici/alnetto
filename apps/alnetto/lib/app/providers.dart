@@ -68,6 +68,12 @@ Stream<Money?> currentBaseIncome(Ref ref) {
   return ref.watch(incomeRepositoryProvider).watchBaseIncome();
 }
 
+/// Stream provider emitting updates to the full list of [MonthlyIncomeOverride] entities.
+@Riverpod(keepAlive: true)
+Stream<List<MonthlyIncomeOverride>> incomeOverridesStream(Ref ref) {
+  return ref.watch(incomeRepositoryProvider).watchOverrides();
+}
+
 /// Stream provider emitting updates to the evaluated [MonthlyIncome] for the active calendar month.
 @Riverpod(keepAlive: true)
 Stream<MonthlyIncome> currentMonthlyIncome(Ref ref) {
