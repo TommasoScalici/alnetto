@@ -70,11 +70,17 @@ void main() {
         startDate: DateTime.utc(2026),
       );
       final everyNMap = FirestoreExpenseMapper.toFirestore(everyNMonthsExpense, now: now);
-      expect(everyNMap['recurrence_kind'], equals('every_n_months'));
+      expect(everyNMap['recurrence_kind'], equals('everyNMonths'));
       expect(everyNMap['recurrence_interval_months'], equals(6));
       expect(everyNMap['recurrence_day_of_month'], equals(15));
       final reconstructedEveryN = FirestoreExpenseMapper.fromFirestore(everyNMap);
       expect((reconstructedEveryN.recurrence as EveryNMonths).intervalMonths, equals(6));
+
+      // Backward compatibility for legacy snake_case remote payloads.
+      final legacyEveryNMap = Map<String, dynamic>.from(everyNMap)
+        ..['recurrence_kind'] = 'every_n_months';
+      final reconstructedLegacy = FirestoreExpenseMapper.fromFirestore(legacyEveryNMap);
+      expect((reconstructedLegacy.recurrence as EveryNMonths).intervalMonths, equals(6));
 
       final yearlyExpense = Expense(
         id: const ExpenseId.fromTrusted('exp-yearly'),
@@ -90,6 +96,37 @@ void main() {
       expect(yearlyMap['recurrence_day_of_month'], equals(30));
       final reconstructedYearly = FirestoreExpenseMapper.fromFirestore(yearlyMap);
       expect((reconstructedYearly.recurrence as Yearly).month, equals(4));
+    });
+
+    test('preserves explicit createdAt/updatedAt and rejects missing title or unknown kind', () {
+      final created = DateTime.utc(2026, 1, 10, 8);
+      final updated = DateTime.utc(2026, 5, 20, 15);
+      final expense = Expense(
+        id: const ExpenseId.fromTrusted('exp-ts'),
+        title: 'Fibra Casa',
+        amount: const Money.fromCents(2990),
+        recurrence: Monthly(1),
+        categoryIds: const [CategoryId.fromTrusted('cat-utilities')],
+        startDate: DateTime.utc(2026),
+      );
+
+      final map = FirestoreExpenseMapper.toFirestore(
+        expense,
+        now: now,
+        createdAt: created,
+        updatedAt: updated,
+      );
+      expect(map['created_at'], equals(created.toUtc().toIso8601String()));
+      expect(map['updated_at'], equals(updated.toUtc().toIso8601String()));
+
+      final missingTitle = Map<String, dynamic>.from(map)..remove('title');
+      expect(() => FirestoreExpenseMapper.fromFirestore(missingTitle), throwsFormatException);
+
+      final blankTitle = Map<String, dynamic>.from(map)..['title'] = '   ';
+      expect(() => FirestoreExpenseMapper.fromFirestore(blankTitle), throwsFormatException);
+
+      final unknownKind = Map<String, dynamic>.from(map)..['recurrence_kind'] = 'biweekly';
+      expect(() => FirestoreExpenseMapper.fromFirestore(unknownKind), throwsFormatException);
     });
   });
 

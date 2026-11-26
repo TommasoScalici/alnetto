@@ -21,17 +21,17 @@ abstract final class FirestoreProfileReconciler {
   static bool isRemoteNewer(DateTime? remoteUpdatedAt, DateTime? lastSyncedAt) =>
       lastSyncedAt == null || (remoteUpdatedAt != null && remoteUpdatedAt.isAfter(lastSyncedAt));
 
-  /// Reconciles authoritative tier and LWW root profile preferences into [dataStore].
-  static Future<UserProfile> reconcileRemoteProfile({
-    required AlNettoDataStore dataStore,
+  /// Purely reconciles authoritative tier and LWW root profile preferences in memory.
+  static ({UserProfile profile, bool shouldSaveProfile, bool shouldUpdateBaseIncome})
+  reconcileInMemory({
     required UserProfile effectiveProfile,
     required Map<String, Object?> remoteData,
     required SubscriptionTier remoteTier,
     required DateTime? lastSyncedAt,
-    required DateTime now,
-  }) async {
+  }) {
     var updated = effectiveProfile;
     var shouldSaveLocalProfile = false;
+    var shouldUpdateBaseIncome = false;
     final remoteUpdatedAt = parseTimestamp(remoteData['updated_at']);
 
     if (remoteTier != updated.tier) {
@@ -46,14 +46,17 @@ abstract final class FirestoreProfileReconciler {
       final remoteDisplayModeStr = remoteData['dashboard_display_mode'] as String?;
 
       final remoteBaseIncome = remoteBaseIncomeMinor != null
-          ? Money.fromCents(remoteBaseIncomeMinor, Currency.fromCode(remoteCurrencyCode))
+          ? Money.fromCents(
+              remoteBaseIncomeMinor,
+              Currency.tryFromCode(remoteCurrencyCode) ?? Currency.eur,
+            )
           : null;
       final remoteDisplayMode = remoteDisplayModeStr == 'cashFlow'
           ? DashboardDisplayMode.cashFlow
           : DashboardDisplayMode.accrual;
 
       if (remoteBaseIncome != updated.baseMonthlyIncome) {
-        await dataStore.incomes.setBaseIncome(remoteBaseIncome);
+        shouldUpdateBaseIncome = true;
         updated = updated.copyWith(
           baseMonthlyIncome: remoteBaseIncome,
           clearBaseMonthlyIncome: remoteBaseIncome == null,
@@ -90,26 +93,60 @@ abstract final class FirestoreProfileReconciler {
       }
     }
 
-    if (shouldSaveLocalProfile) {
+    return (
+      profile: updated,
+      shouldSaveProfile: shouldSaveLocalProfile,
+      shouldUpdateBaseIncome: shouldUpdateBaseIncome,
+    );
+  }
+
+  /// Persists the reconciled profile and base income into [dataStore].
+  static Future<void> applyReconciledProfile({
+    required AlNettoDataStore dataStore,
+    required ({UserProfile profile, bool shouldSaveProfile, bool shouldUpdateBaseIncome}) plan,
+    required DateTime now,
+  }) async {
+    if (plan.shouldUpdateBaseIncome) {
+      await dataStore.incomes.setBaseIncome(plan.profile.baseMonthlyIncome);
+    }
+
+    if (plan.shouldSaveProfile) {
       final localProfile = await dataStore.userProfiles.getProfile();
       if (localProfile != null) {
         await dataStore.userProfiles.saveProfile(
           localProfile.copyWith(
-            tier: updated.tier,
-            cloudSyncEnabled: updated.cloudSyncEnabled,
-            dashboardDisplayMode: updated.dashboardDisplayMode,
-            baseMonthlyIncome: updated.baseMonthlyIncome,
-            clearBaseMonthlyIncome: updated.baseMonthlyIncome == null,
-            notificationsEnabled: updated.notificationsEnabled,
-            reminderDaysBefore: updated.reminderDaysBefore,
-            reminderHour: updated.reminderHour,
-            reminderMinute: updated.reminderMinute,
+            tier: plan.profile.tier,
+            cloudSyncEnabled: plan.profile.cloudSyncEnabled,
+            dashboardDisplayMode: plan.profile.dashboardDisplayMode,
+            baseMonthlyIncome: plan.profile.baseMonthlyIncome,
+            clearBaseMonthlyIncome: plan.profile.baseMonthlyIncome == null,
+            notificationsEnabled: plan.profile.notificationsEnabled,
+            reminderDaysBefore: plan.profile.reminderDaysBefore,
+            reminderHour: plan.profile.reminderHour,
+            reminderMinute: plan.profile.reminderMinute,
             updatedAt: now,
           ),
         );
       }
     }
+  }
 
-    return updated;
+  /// Reconciles authoritative tier and LWW root profile preferences into [dataStore].
+  static Future<UserProfile> reconcileRemoteProfile({
+    required AlNettoDataStore dataStore,
+    required UserProfile effectiveProfile,
+    required Map<String, Object?> remoteData,
+    required SubscriptionTier remoteTier,
+    required DateTime? lastSyncedAt,
+    required DateTime now,
+  }) async {
+    final plan = reconcileInMemory(
+      effectiveProfile: effectiveProfile,
+      remoteData: remoteData,
+      remoteTier: remoteTier,
+      lastSyncedAt: lastSyncedAt,
+    );
+    await applyReconciledProfile(dataStore: dataStore, plan: plan, now: now);
+    return plan.profile;
   }
 }

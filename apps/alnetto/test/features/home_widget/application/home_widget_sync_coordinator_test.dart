@@ -41,7 +41,10 @@ void main() {
       fakeNotifications = FakeNotificationService();
 
       await ensureDefaultCategoriesSeeded(store.categories);
-      await ensureDefaultProfileSeeded(store.userProfiles, clock: clock);
+      final seeded = await ensureDefaultProfileSeeded(store.userProfiles, clock: clock);
+      await store.userProfiles.saveProfile(
+        seeded.withTelemetryConsent(analyticsConsent: false, crashlyticsConsent: false),
+      );
     });
 
     tearDown(() async {

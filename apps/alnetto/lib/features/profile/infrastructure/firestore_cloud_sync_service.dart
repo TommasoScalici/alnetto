@@ -1,6 +1,8 @@
 import 'package:alnetto/features/profile/infrastructure/cloud_sync_service.dart';
+import 'package:alnetto/features/profile/infrastructure/firestore_batch_queue.dart';
+import 'package:alnetto/features/profile/infrastructure/firestore_category_sync_helper.dart';
 import 'package:alnetto/features/profile/infrastructure/firestore_expense_sync_helper.dart';
-import 'package:alnetto/features/profile/infrastructure/firestore_mappers.dart';
+import 'package:alnetto/features/profile/infrastructure/firestore_income_override_sync_helper.dart';
 import 'package:alnetto/features/profile/infrastructure/firestore_profile_reconciler.dart';
 import 'package:alnetto_data/alnetto_data.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
@@ -58,8 +60,6 @@ class FirestoreCloudSyncService implements CloudSyncService {
     );
   }
 
-  static const int _maxBatchDeletes = 400;
-
   @override
   Future<void> deleteCloudData({required String userId}) async {
     final userDoc = _firestore.collection('users').doc(userId);
@@ -71,23 +71,17 @@ class FirestoreCloudSyncService implements CloudSyncService {
       userDoc.collection('income_overrides').get(),
     ]);
 
-    final refsToDelete = <DocumentReference<Map<String, dynamic>>>[
-      for (final snap in snapshots)
-        for (final doc in snap.docs) doc.reference,
-      userDoc,
-      waitlistDoc,
-    ];
-
-    for (var i = 0; i < refsToDelete.length; i += _maxBatchDeletes) {
-      final end = (i + _maxBatchDeletes < refsToDelete.length)
-          ? i + _maxBatchDeletes
-          : refsToDelete.length;
-      final batch = _firestore.batch();
-      for (var j = i; j < end; j++) {
-        batch.delete(refsToDelete[j]);
+    final queue = FirestoreBatchQueue();
+    for (final snap in snapshots) {
+      for (final doc in snap.docs) {
+        queue.delete(doc.reference);
       }
-      await batch.commit();
     }
+    queue
+      ..delete(userDoc)
+      ..delete(waitlistDoc);
+
+    await queue.commitChunked(_firestore);
   }
 
   @override
@@ -98,47 +92,68 @@ class FirestoreCloudSyncService implements CloudSyncService {
     final now = clock.now();
     final uid = profile.id.value;
     final userDoc = _firestore.collection('users').doc(uid);
-    final batch = _firestore.batch();
     final lastSyncedAt = profile.lastSyncedAt;
 
-    // 1. Sync custom categories first (foreign key prerequisites)
-    await _syncCategories(userDoc: userDoc, now: now, lastSyncedAt: lastSyncedAt, batch: batch);
+    final remoteResults = await Future.wait([
+      userDoc.collection('categories').get(),
+      userDoc.collection('income_overrides').get(),
+      userDoc.collection('expenses').get(),
+      userDoc.get(),
+    ]);
 
-    // 2. Sync income overrides
-    await _syncIncomeOverrides(
-      userDoc: userDoc,
-      now: now,
-      lastSyncedAt: lastSyncedAt,
-      batch: batch,
-    );
+    final categoriesSnap = remoteResults[0] as QuerySnapshot<Map<String, dynamic>>;
+    final overridesSnap = remoteResults[1] as QuerySnapshot<Map<String, dynamic>>;
+    final expensesSnap = remoteResults[2] as QuerySnapshot<Map<String, dynamic>>;
+    final remoteUserDoc = remoteResults[3] as DocumentSnapshot<Map<String, dynamic>>;
 
-    // 3. Sync expenses
-    await FirestoreExpenseSyncHelper.syncExpenses(
+    final batchQueue = FirestoreBatchQueue();
+
+    // 1. Plan categories, income overrides, and expenses without mutating SQLite yet.
+    final categoryPlan = await FirestoreCategorySyncHelper.planSync(
       dataStore: dataStore,
       userDoc: userDoc,
+      remoteSnapshot: categoriesSnap,
       now: now,
       lastSyncedAt: lastSyncedAt,
-      batch: batch,
+      batchQueue: batchQueue,
     );
 
-    // 4. Reconcile and update user profile root document (keeping tier server-authoritative).
-    var effectiveProfile = profile;
-    final remoteUserDoc = await userDoc.get();
+    final overridePlan = await FirestoreIncomeOverrideSyncHelper.planSync(
+      dataStore: dataStore,
+      userDoc: userDoc,
+      remoteSnapshot: overridesSnap,
+      now: now,
+      lastSyncedAt: lastSyncedAt,
+      batchQueue: batchQueue,
+    );
+
+    final expensePlan = await FirestoreExpenseSyncHelper.planSync(
+      dataStore: dataStore,
+      userDoc: userDoc,
+      remoteSnapshot: expensesSnap,
+      now: now,
+      lastSyncedAt: lastSyncedAt,
+      batchQueue: batchQueue,
+    );
+
+    // 2. Plan user profile root reconciliation (keeping tier server-authoritative).
     var authoritativeTier = SubscriptionTier.free;
+    ({UserProfile profile, bool shouldSaveProfile, bool shouldUpdateBaseIncome})? profilePlan;
+    var effectiveProfile = profile;
+
     if (remoteUserDoc.exists) {
       final remoteData = remoteUserDoc.data()!;
       authoritativeTier = FirestoreProfileReconciler.parseTier(remoteData['tier']);
-      effectiveProfile = await FirestoreProfileReconciler.reconcileRemoteProfile(
-        dataStore: dataStore,
-        effectiveProfile: effectiveProfile,
+      profilePlan = FirestoreProfileReconciler.reconcileInMemory(
+        effectiveProfile: profile,
         remoteData: remoteData,
         remoteTier: authoritativeTier,
         lastSyncedAt: lastSyncedAt,
-        now: now,
       );
+      effectiveProfile = profilePlan.profile;
     }
 
-    batch.set(userDoc, {
+    batchQueue.set(userDoc, {
       'email': effectiveProfile.email,
       'display_name': effectiveProfile.displayName,
       'photo_url': effectiveProfile.photoUrl,
@@ -155,171 +170,23 @@ class FirestoreCloudSyncService implements CloudSyncService {
       'schema_version': 4,
     }, SetOptions(merge: true));
 
-    await batch.commit();
+    // 3. Commit outbound Firestore batches in <= 400-op chunks before mutating SQLite.
+    await batchQueue.commitChunked(_firestore);
+
+    // 4. Apply all inbound SQLite mutations atomically in a single transaction.
+    await dataStore.runInTransaction(() async {
+      await FirestoreCategorySyncHelper.applyInboundPlan(dataStore, categoryPlan);
+      await FirestoreIncomeOverrideSyncHelper.applyInboundPlan(dataStore, overridePlan);
+      await FirestoreExpenseSyncHelper.applyInboundPlan(dataStore, expensePlan);
+      if (profilePlan != null) {
+        await FirestoreProfileReconciler.applyReconciledProfile(
+          dataStore: dataStore,
+          plan: profilePlan,
+          now: now,
+        );
+      }
+    });
 
     return now;
-  }
-
-  Future<void> _syncCategories({
-    required DocumentReference<Map<String, dynamic>> userDoc,
-    required DateTime now,
-    required DateTime? lastSyncedAt,
-    required WriteBatch batch,
-  }) async {
-    final allCats = await dataStore.categories.getCategories();
-    final localCustomCats = allCats.where((c) => !c.isSystem).toList();
-    final localSystemCats = allCats.where((c) => c.isSystem).toList();
-    final localMap = {for (final c in allCats) c.id.value: c};
-
-    final remoteSnapshot = await userDoc.collection('categories').get();
-    final remoteMap = {for (final doc in remoteSnapshot.docs) doc.id: doc};
-
-    for (final cat in localCustomCats) {
-      final remoteDoc = remoteMap[cat.id.value];
-      if (remoteDoc == null) {
-        final ref = userDoc.collection('categories').doc(cat.id.value);
-        batch.set(ref, FirestoreCategoryMapper.toFirestore(cat, now: now));
-      } else {
-        final data = remoteDoc.data();
-        final remoteDeletedAt = FirestoreProfileReconciler.parseTimestamp(data['deleted_at']);
-        final remoteUpdatedAt = FirestoreProfileReconciler.parseTimestamp(data['updated_at']);
-
-        if (remoteDeletedAt != null) {
-          if (FirestoreProfileReconciler.isRemoteNewer(remoteUpdatedAt, lastSyncedAt)) {
-            await dataStore.categories.deleteCategory(cat.id);
-          } else {
-            batch.set(remoteDoc.reference, FirestoreCategoryMapper.toFirestore(cat, now: now));
-          }
-        } else if (remoteUpdatedAt != null &&
-            lastSyncedAt != null &&
-            remoteUpdatedAt.isAfter(lastSyncedAt)) {
-          await dataStore.categories.saveCategory(FirestoreCategoryMapper.fromFirestore(data));
-        } else {
-          batch.set(remoteDoc.reference, FirestoreCategoryMapper.toFirestore(cat, now: now));
-        }
-      }
-    }
-
-    for (final cat in localSystemCats) {
-      final remoteDoc = remoteMap[cat.id.value];
-      if (cat.isHidden || remoteDoc != null) {
-        if (remoteDoc == null) {
-          final ref = userDoc.collection('categories').doc(cat.id.value);
-          batch.set(ref, FirestoreCategoryMapper.toFirestore(cat, now: now));
-        } else {
-          final data = remoteDoc.data();
-          final remoteUpdatedAt = FirestoreProfileReconciler.parseTimestamp(data['updated_at']);
-          if (FirestoreProfileReconciler.isRemoteNewer(remoteUpdatedAt, lastSyncedAt)) {
-            final remoteHidden = data['is_hidden'] as bool? ?? false;
-            if (remoteHidden && !cat.isHidden) {
-              try {
-                await dataStore.categories.hideCategory(cat.id);
-              } on Object {
-                // Category with active expenses cannot be hidden.
-              }
-            } else if (!remoteHidden && cat.isHidden) {
-              await dataStore.categories.unhideCategory(cat.id);
-            }
-          } else {
-            batch.set(remoteDoc.reference, FirestoreCategoryMapper.toFirestore(cat, now: now));
-          }
-        }
-      }
-    }
-
-    for (final doc in remoteSnapshot.docs) {
-      final data = doc.data();
-      final isSystem = data['is_system'] as bool? ?? SystemCategories.isSystem(CategoryId(doc.id));
-      if (isSystem) continue;
-
-      if (localMap.containsKey(doc.id)) continue;
-
-      final remoteDeletedAt = FirestoreProfileReconciler.parseTimestamp(data['deleted_at']);
-      final remoteUpdatedAt = FirestoreProfileReconciler.parseTimestamp(data['updated_at']);
-
-      if (remoteDeletedAt != null) continue;
-
-      if (FirestoreProfileReconciler.isRemoteNewer(remoteUpdatedAt, lastSyncedAt)) {
-        final remoteCategory = FirestoreCategoryMapper.fromFirestore(data);
-        await dataStore.categories.saveCategory(remoteCategory);
-        if (remoteCategory.isHidden) {
-          try {
-            await dataStore.categories.hideCategory(remoteCategory.id);
-          } on Object {
-            // Category with active expenses cannot be hidden.
-          }
-        }
-      } else {
-        batch.update(doc.reference, _tombstone(now));
-      }
-    }
-  }
-
-  Future<void> _syncIncomeOverrides({
-    required DocumentReference<Map<String, dynamic>> userDoc,
-    required DateTime now,
-    required DateTime? lastSyncedAt,
-    required WriteBatch batch,
-  }) async {
-    final localOverrides = await dataStore.incomes.getOverrides();
-    final localMap = {for (final o in localOverrides) o.id.value: o};
-
-    final remoteSnapshot = await userDoc.collection('income_overrides').get();
-    final remoteMap = {for (final doc in remoteSnapshot.docs) doc.id: doc};
-
-    for (final override in localOverrides) {
-      final remoteDoc = remoteMap[override.id.value];
-      if (remoteDoc == null) {
-        final ref = userDoc.collection('income_overrides').doc(override.id.value);
-        batch.set(ref, FirestoreIncomeOverrideMapper.toFirestore(override, now: now));
-      } else {
-        final data = remoteDoc.data();
-        final remoteDeletedAt = FirestoreProfileReconciler.parseTimestamp(data['deleted_at']);
-        final remoteUpdatedAt = FirestoreProfileReconciler.parseTimestamp(data['updated_at']);
-
-        if (remoteDeletedAt != null) {
-          if (FirestoreProfileReconciler.isRemoteNewer(remoteUpdatedAt, lastSyncedAt)) {
-            await dataStore.incomes.deleteOverride(override.yearMonth);
-          } else {
-            batch.set(
-              remoteDoc.reference,
-              FirestoreIncomeOverrideMapper.toFirestore(override, now: now),
-            );
-          }
-        } else if (remoteUpdatedAt != null &&
-            lastSyncedAt != null &&
-            remoteUpdatedAt.isAfter(lastSyncedAt)) {
-          final updatedOverride = FirestoreIncomeOverrideMapper.fromFirestore(data);
-          await dataStore.incomes.setOverride(updatedOverride);
-        } else {
-          batch.set(
-            remoteDoc.reference,
-            FirestoreIncomeOverrideMapper.toFirestore(override, now: now),
-          );
-        }
-      }
-    }
-
-    for (final doc in remoteSnapshot.docs) {
-      if (localMap.containsKey(doc.id)) continue;
-
-      final data = doc.data();
-      final remoteDeletedAt = FirestoreProfileReconciler.parseTimestamp(data['deleted_at']);
-      final remoteUpdatedAt = FirestoreProfileReconciler.parseTimestamp(data['updated_at']);
-
-      if (remoteDeletedAt != null) continue;
-
-      if (FirestoreProfileReconciler.isRemoteNewer(remoteUpdatedAt, lastSyncedAt)) {
-        final remoteOverride = FirestoreIncomeOverrideMapper.fromFirestore(data);
-        await dataStore.incomes.setOverride(remoteOverride);
-      } else {
-        batch.update(doc.reference, _tombstone(now));
-      }
-    }
-  }
-
-  static Map<String, dynamic> _tombstone(DateTime now) {
-    final nowIso = now.toUtc().toIso8601String();
-    return {'deleted_at': nowIso, 'updated_at': nowIso};
   }
 }
