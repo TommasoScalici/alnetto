@@ -262,13 +262,13 @@ Per eliminare l'attrito di inserimento manuale delle categorie e dei tag seconda
    - Algoritmo deterministico con fuzzy-matching (normalizzazione, tokenizzazione, rimozione stop-words e score Jaro-Winkler $\ge 0.85$).
    - Risolve l'85-90% delle spese quotidiane a latenza zero e senza consumare rete o batteria.
 3. **Tier 3 — Cloud AI con Firebase AI Logic (Esclusivo per Utenti Paganti / PRO)**:
-   - Si attiva con debounce (500ms) solo quando i Tier 1 e 2 non trovano un match sufficientemente solido.
+   - Si attiva con debounce di **400ms** in `CascadingSmartCategorizer` (cancellando le digitazioni obsolete e il timer su `dispose()`) solo quando i Tier 1 e 2 non trovano un match sufficientemente solido.
    - **Infrastruttura Client-to-Cloud Sicura**: Implementato tramite `package:firebase_ai` (Firebase AI Logic SDK), eliminando qualsiasi API key statica nel binario APK/AAB e proteggendo gli endpoint con attestazione crittografica Firebase App Check (Google Play Integrity).
    - **Provider & Backend Flessibile**: Utilizza in modalità predefinita `FirebaseAI.agentPlatform(location: 'europe-west1')` (GEAP) per data residency UE e SLA enterprise, con possibilità di override tramite `--dart-define=FIREBASE_AI_BACKEND=...` / `FIREBASE_AI_LOCATION=...`.
    - **Riservato agli utenti con abbonamento PRO**: l'app invoca l'endpoint AI solo per utenti autenticati con sottoscrizione attiva.
-   - **Privacy First**: Il titolo inviato viene sanitizzato preventivamente da eventuali cifre, IBAN o note sensibili tramite `TitleSanitizer` prima dell'invio.
+   - **Privacy First**: Il titolo inviato viene sanitizzato preventivamente tramite `TitleSanitizer` (IBAN ISO 13616, carte, email, telefoni, Codice Fiscale, Partita IVA, importi e sequenze numeriche lunghe) prima dell'invio.
    - **Output Strutturato**: Gemini restituisce un payload JSON rigidamente validato (schema JSON con il pilastro primario e un array di massimo 3 tag secondari con relative `iconKey` e `colorKey`).
-   - In caso di assenza di rete o timeout (1.5s), il sistema applica un fallback silenzioso senza interrompere il flusso utente.
+   - In caso di assenza di rete o timeout (`4s` per suggerimenti, `15s` per import tabellare), il sistema applica un fallback silenzioso senza interrompere il flusso utente.
 
 ### 10.3 Smart Autofill On-Device ed Esperienza Form Spesa
 Per azzerare la frizione di inserimento manuale, la schermata di creazione/modifica spesa integra un meccanismo di **Smart Autofill On-Device reattivo**:

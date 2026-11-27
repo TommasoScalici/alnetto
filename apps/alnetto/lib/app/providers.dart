@@ -105,7 +105,15 @@ SmartCategorizer smartCategorizer(Ref ref) {
   );
   final isPro = ref.watch(currentProfileProvider).value?.tier.isPro ?? false;
   final cloud = isPro ? GeminiSmartCategorizer() : const _NoOpSmartCategorizer();
-  return CascadingSmartCategorizer(localCategorizer: local, cloudCategorizer: cloud);
+  final categorizer = CascadingSmartCategorizer(
+    localCategorizer: local,
+    cloudCategorizer: cloud,
+    cloudDebounceDuration: isPro
+        ? CascadingSmartCategorizer.defaultCloudDebounceDuration
+        : Duration.zero,
+  );
+  ref.onDispose(categorizer.dispose);
+  return categorizer;
 }
 
 final class _NoOpSmartCategorizer implements SmartCategorizer {
