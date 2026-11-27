@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -e
 
-echo "==> [Pre-Commit] Checking Dart format..."
-dart format --output=none --set-exit-if-changed apps/alnetto/lib apps/alnetto/test packages test tool
+echo "==> [Pre-Commit] Checking Dart format (tracked non-generated files)..."
+dart run tool/format_check_tool.dart check
 
 echo "==> [Pre-Commit] Checking architectural file length limits..."
 dart run tool/file_limits_tool.dart check
@@ -13,12 +13,12 @@ dart run tool/arb_tool.dart validate
 
 if git diff --cached --name-only | grep -qE '^packages/alnetto_data/lib/'; then
   echo "==> [Pre-Commit] Generating code (alnetto_data)..."
-  (cd packages/alnetto_data && dart run build_runner build --delete-conflicting-outputs)
+  (cd packages/alnetto_data && dart run build_runner build)
 fi
 
 if git diff --cached --name-only | grep -qE '^apps/alnetto/lib/'; then
   echo "==> [Pre-Commit] Generating code (apps/alnetto)..."
-  (cd apps/alnetto && dart run build_runner build --delete-conflicting-outputs)
+  (cd apps/alnetto && dart run build_runner build)
 fi
 
 if git diff --cached --name-only | grep -qE '^packages/alnetto_data/lib/src/database/'; then
@@ -37,6 +37,6 @@ echo "==> [Pre-Commit] Running AlNetto architectural & design system lint rules.
 dart run tool/alnetto_lints_tool.dart
 
 echo "==> [Pre-Commit] Running static analysis..."
-flutter analyze --fatal-infos
+flutter analyze --fatal-infos --fatal-warnings
 
 echo "==> [Pre-Commit] All pre-commit checks passed!"

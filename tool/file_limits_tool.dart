@@ -44,11 +44,12 @@ class FileLimitViolation {
 bool isExcludedFile(File file) {
   final path = file.path.replaceAll(r'\', '/');
 
-  if (!path.endsWith('.dart')) return true;
+  if (!path.endsWith('.dart') && !path.endsWith('.kt')) return true;
   if (path.endsWith('.g.dart')) return true;
   if (path.endsWith('.freezed.dart')) return true;
   if (path.contains('/schema_v')) return true;
   if (path.contains('/generated_migrations/')) return true;
+  if (path.contains('/generated/')) return true;
   if (path.contains('/app_localizations')) return true;
   if (path.contains('/.dart_tool/')) return true;
   if (path.contains('/.git/')) return true;
@@ -63,8 +64,8 @@ bool isExcludedFile(File file) {
 bool isWidgetFile(File file, String content) {
   final path = file.path.replaceAll(r'\', '/');
 
-  // Test files are assessed under general source limits
-  if (path.contains('/test/')) return false;
+  // Native Kotlin sources and test files are assessed under general source limits
+  if (path.endsWith('.kt') || path.contains('/test/')) return false;
 
   // Dedicated presentation widget directories
   final isPresentationWidgetDir =
@@ -202,7 +203,7 @@ void main(List<String> args) {
       }
 
     case 'report' || 'list':
-      stdout.writeln('Scanning Dart files in ${root.path}...');
+      stdout.writeln('Scanning source files (.dart, .kt) in ${root.path}...');
       final entities = root.listSync(recursive: true, followLinks: false);
       final files = <(File file, int lines, bool isWidget)>[];
 

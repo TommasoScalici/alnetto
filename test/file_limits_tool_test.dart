@@ -27,6 +27,15 @@ void main() {
 
       expect(isExcludedFile(File('apps/alnetto/lib/features/expenses/expense.dart')), isFalse);
       expect(isExcludedFile(File('packages/alnetto_domain/lib/alnetto_domain.dart')), isFalse);
+      expect(
+        isExcludedFile(
+          File(
+            'apps/alnetto/android/app/src/main/kotlin/dev/tommasoscalici/alnetto/MainActivity.kt',
+          ),
+        ),
+        isFalse,
+      );
+      expect(isExcludedFile(File('apps/alnetto/build/generated/Main.kt')), isTrue);
     });
 
     test('isWidgetFile detects presentation paths and widget class hierarchies', () {
@@ -79,12 +88,23 @@ void main() {
         ..createSync(recursive: true)
         ..writeAsStringSync(List.generate(350, (i) => '// line $i').join('\n'));
 
+      // Oversized Kotlin file (410 lines > 400)
+      File('${tempDir.path}/android/OversizedWidget.kt')
+        ..createSync(recursive: true)
+        ..writeAsStringSync(List.generate(410, (i) => '// line $i').join('\n'));
+
+      // Compliant Kotlin file (200 lines <= 400)
+      File('${tempDir.path}/android/OkWidget.kt')
+        ..createSync(recursive: true)
+        ..writeAsStringSync(List.generate(200, (i) => '// line $i').join('\n'));
+
       const scanner = FileLimitsScanner();
       final violations = scanner.scan(tempDir);
 
-      expect(violations.length, equals(2));
+      expect(violations.length, equals(3));
       expect(violations.any((v) => v.file.path.endsWith('oversized_widget.dart')), isTrue);
       expect(violations.any((v) => v.file.path.endsWith('oversized_controller.dart')), isTrue);
+      expect(violations.any((v) => v.file.path.endsWith('OversizedWidget.kt')), isTrue);
     });
 
     test('Real Workspace Architecture Check: all Dart files comply with DoD file limits', () {

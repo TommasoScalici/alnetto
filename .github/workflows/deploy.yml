@@ -72,8 +72,8 @@ jobs:
       - name: Generate localizations & code
         run: |
           (cd apps/alnetto && flutter gen-l10n)
-          (cd packages/alnetto_data && dart run build_runner build --delete-conflicting-outputs)
-          (cd apps/alnetto && dart run build_runner build --delete-conflicting-outputs)
+          (cd packages/alnetto_data && dart run build_runner build)
+          (cd apps/alnetto && dart run build_runner build)
 
       - name: Configure Firebase credentials
         env:
@@ -112,7 +112,6 @@ jobs:
             exit 1
           fi
           echo "$FIREBASE_OPTIONS_DART" > apps/alnetto/lib/firebase_options.dart
-          dart format apps/alnetto/lib/firebase_options.dart
 
       - name: Set up Android Keystore
         env:

@@ -1,5 +1,8 @@
-import 'dart:convert';
 import 'dart:io';
+
+import 'src/schema_ssot_parser.dart';
+
+export 'src/schema_ssot_parser.dart';
 
 /// Represents a detected discrepancy in the Database Schema SSOT verification.
 class SchemaSsotViolation {
@@ -18,76 +21,14 @@ class SchemaSsotViolation {
 
 /// Parses tables and column names from a standard DBML content string.
 Map<String, Set<String>> parseDbmlTables(String dbmlContent) {
-  final tables = <String, Set<String>>{};
-  final lines = LineSplitter.split(dbmlContent).toList();
-
-  String? currentTable;
-  var inIndexesBlock = false;
-
-  final tableRegex = RegExp(r'^\s*Table\s+([a-zA-Z0-9_]+)\s*\{');
-  final colRegex = RegExp(
-    r'^\s*([a-zA-Z0-9_]+)\s+(?:text|integer|real|blob)\b',
-    caseSensitive: false,
-  );
-
-  for (final rawLine in lines) {
-    final line = rawLine.trim();
-
-    if (line.isEmpty || line.startsWith('//')) continue;
-
-    final tableMatch = tableRegex.firstMatch(line);
-    if (tableMatch != null) {
-      currentTable = tableMatch.group(1);
-      tables[currentTable!] = <String>{};
-      inIndexesBlock = false;
-      continue;
-    }
-
-    if (currentTable != null) {
-      if (line.startsWith('indexes') && line.contains('{')) {
-        inIndexesBlock = true;
-        continue;
-      }
-      if (inIndexesBlock) {
-        if (line.contains('}')) {
-          inIndexesBlock = false;
-        }
-        continue;
-      }
-      if (line == '}') {
-        currentTable = null;
-        continue;
-      }
-
-      final colMatch = colRegex.firstMatch(line);
-      if (colMatch != null) {
-        final colName = colMatch.group(1)!;
-        tables[currentTable]!.add(colName);
-      }
-    }
-  }
-
-  return tables;
+  final parsed = parseDbmlSchema(dbmlContent);
+  return {for (final e in parsed.tables.entries) e.key: e.value.columns.keys.toSet()};
 }
 
 /// Parses tables and column names from a Drift serialized JSON schema string.
 Map<String, Set<String>> parseDriftJsonTables(String jsonContent) {
-  final tables = <String, Set<String>>{};
-  final decoded = jsonDecode(jsonContent) as Map<String, dynamic>;
-  final entities = decoded['entities'] as List<dynamic>? ?? <dynamic>[];
-
-  for (final entity in entities) {
-    final entityMap = entity as Map<String, dynamic>;
-    if (entityMap['type'] == 'table') {
-      final data = entityMap['data'] as Map<String, dynamic>;
-      final tableName = data['name'] as String;
-      final columns = data['columns'] as List<dynamic>? ?? <dynamic>[];
-      final colNames = columns.map((c) => (c as Map<String, dynamic>)['name'] as String).toSet();
-      tables[tableName] = colNames;
-    }
-  }
-
-  return tables;
+  final parsed = parseDriftJsonSchema(jsonContent);
+  return {for (final e in parsed.tables.entries) e.key: e.value.columns.keys.toSet()};
 }
 
 /// Extracts schema version from AppDatabase Dart code.
@@ -140,7 +81,7 @@ List<SchemaSsotViolation> validateArchitectureDocs({
   return violations;
 }
 
-/// Performs complete SSOT validation between DBML, Drift Schema JSON, and Architecture documentation.
+/// Performs table and column name parity validation between DBML, Drift JSON, and docs.
 List<SchemaSsotViolation> validateSchemaSsot({
   required Map<String, Set<String>> dbmlTables,
   required Map<String, Set<String>> driftTables,
@@ -216,6 +157,144 @@ List<SchemaSsotViolation> validateSchemaSsot({
   return violations;
 }
 
+/// Performs deep SSOT validation (tables, columns, types, nullability, PKs, uniques, indexes, FKs).
+List<SchemaSsotViolation> validateFullSchemaSsot({
+  required ParsedDatabaseSchema dbmlSchema,
+  required ParsedDatabaseSchema driftSchema,
+  required int latestVersion,
+  required String architectureDocContent,
+}) {
+  final violations = validateSchemaSsot(
+    dbmlTables: {for (final e in dbmlSchema.tables.entries) e.key: e.value.columns.keys.toSet()},
+    driftTables: {for (final e in driftSchema.tables.entries) e.key: e.value.columns.keys.toSet()},
+    latestVersion: latestVersion,
+    architectureDocContent: architectureDocContent,
+  );
+
+  final commonTables = dbmlSchema.tables.keys.toSet().intersection(driftSchema.tables.keys.toSet());
+  for (final tableName in commonTables) {
+    final dbmlTable = dbmlSchema.tables[tableName]!;
+    final driftTable = driftSchema.tables[tableName]!;
+
+    final commonCols = dbmlTable.columns.keys.toSet().intersection(driftTable.columns.keys.toSet());
+    for (final colName in commonCols) {
+      final dbmlCol = dbmlTable.columns[colName]!;
+      final driftCol = driftTable.columns[colName]!;
+      if (dbmlCol.sqlType != driftCol.sqlType) {
+        violations.add(
+          SchemaSsotViolation(
+            category: 'SSOT Parity',
+            message:
+                'Table "$tableName.$colName": SQL type mismatch (schema.dbml: ${dbmlCol.sqlType}, '
+                'Drift v$latestVersion: ${driftCol.sqlType}).',
+          ),
+        );
+      }
+      if (dbmlCol.nullable != driftCol.nullable) {
+        violations.add(
+          SchemaSsotViolation(
+            category: 'SSOT Parity',
+            message:
+                'Table "$tableName.$colName": nullability mismatch '
+                '(schema.dbml nullable=${dbmlCol.nullable}, Drift v$latestVersion nullable=${driftCol.nullable}).',
+          ),
+        );
+      }
+    }
+
+    if (dbmlTable.primaryKey.join(',') != driftTable.primaryKey.join(',')) {
+      violations.add(
+        SchemaSsotViolation(
+          category: 'SSOT Parity',
+          message:
+              'Table "$tableName": primary key mismatch '
+              '(schema.dbml: [${dbmlTable.primaryKey.join(', ')}], '
+              'Drift v$latestVersion: [${driftTable.primaryKey.join(', ')}]).',
+        ),
+      );
+    }
+
+    for (final uniq in driftTable.uniqueColumnTuples.difference(dbmlTable.uniqueColumnTuples)) {
+      violations.add(
+        SchemaSsotViolation(
+          category: 'SSOT Parity',
+          message:
+              'Table "$tableName": UNIQUE($uniq) present in Drift v$latestVersion '
+              'but missing in schema.dbml.',
+        ),
+      );
+    }
+    for (final uniq in dbmlTable.uniqueColumnTuples.difference(driftTable.uniqueColumnTuples)) {
+      violations.add(
+        SchemaSsotViolation(
+          category: 'SSOT Parity',
+          message:
+              'Table "$tableName": UNIQUE($uniq) present in schema.dbml '
+              'but missing in Drift v$latestVersion.',
+        ),
+      );
+    }
+
+    final dbmlIdxNames = dbmlTable.namedIndexes.keys.toSet();
+    final driftIdxNames = driftTable.namedIndexes.keys.toSet();
+    for (final idx in driftIdxNames.difference(dbmlIdxNames)) {
+      violations.add(
+        SchemaSsotViolation(
+          category: 'SSOT Parity',
+          message:
+              'Table "$tableName": index "$idx" present in Drift v$latestVersion '
+              'but missing in schema.dbml.',
+        ),
+      );
+    }
+    for (final idx in dbmlIdxNames.difference(driftIdxNames)) {
+      violations.add(
+        SchemaSsotViolation(
+          category: 'SSOT Parity',
+          message:
+              'Table "$tableName": index "$idx" present in schema.dbml '
+              'but missing in Drift v$latestVersion.',
+        ),
+      );
+    }
+    for (final idx in dbmlIdxNames.intersection(driftIdxNames)) {
+      final dbmlIdx = dbmlTable.namedIndexes[idx]!;
+      final driftIdx = driftTable.namedIndexes[idx]!;
+      if (dbmlIdx != driftIdx) {
+        violations.add(
+          SchemaSsotViolation(
+            category: 'SSOT Parity',
+            message:
+                'Table "$tableName": index "$idx" definition mismatch '
+                '(schema.dbml: $dbmlIdx, Drift v$latestVersion: $driftIdx).',
+          ),
+        );
+      }
+    }
+  }
+
+  for (final fk in driftSchema.foreignKeys.difference(dbmlSchema.foreignKeys)) {
+    violations.add(
+      SchemaSsotViolation(
+        category: 'SSOT Parity',
+        message:
+            'Foreign key "$fk" present in Drift v$latestVersion but missing/mismatched in schema.dbml.',
+      ),
+    );
+  }
+  for (final fk in dbmlSchema.foreignKeys.difference(driftSchema.foreignKeys)) {
+    violations.add(
+      SchemaSsotViolation(
+        category: 'SSOT Parity',
+        message:
+            'Foreign key "$fk" present in schema.dbml but missing/mismatched in Drift v$latestVersion.',
+      ),
+    );
+  }
+
+  return violations;
+}
+
 void main(List<String> args) {
   final rootDir = Directory.current;
 
@@ -253,13 +332,13 @@ void main(List<String> args) {
     exit(1);
   }
 
-  final dbmlTables = parseDbmlTables(dbmlFile.readAsStringSync());
-  final driftTables = parseDriftJsonTables(driftJsonFile.readAsStringSync());
+  final dbmlSchema = parseDbmlSchema(dbmlFile.readAsStringSync());
+  final driftSchema = parseDriftJsonSchema(driftJsonFile.readAsStringSync());
   final archDocContent = archDocFile.readAsStringSync();
 
-  final violations = validateSchemaSsot(
-    dbmlTables: dbmlTables,
-    driftTables: driftTables,
+  final violations = validateFullSchemaSsot(
+    dbmlSchema: dbmlSchema,
+    driftSchema: driftSchema,
     latestVersion: schemaVersion,
     architectureDocContent: archDocContent,
   );

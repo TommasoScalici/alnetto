@@ -8,5 +8,8 @@ resolution: workspace
 environment:
   sdk: ^3.13.3
 
+dependencies:
+  analyzer: ^13.0.0
+
 dev_dependencies:
   test: ^1.25.6

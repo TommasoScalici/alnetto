@@ -127,5 +127,81 @@ void main() {
 ''');
       expect(valid, isEmpty);
     });
+
+    test('DomainPurityGuardRule enforces strict pure Dart allowlist via AST', () {
+      final rule = DomainPurityGuardRule();
+      const domainPath = 'packages/alnetto_domain/lib/src/services/service.dart';
+      const testingPath = 'packages/alnetto_domain/lib/src/testing/contract_tests.dart';
+
+      final rejected = rule.checkFile(domainPath, '''
+// import 'package:flutter/material.dart';
+import 'dart:io';
+import 'package:http/http.dart' as http;
+import 'package:test/test.dart';
+export 'package:flutter/widgets.dart';
+''');
+      expect(rejected, hasLength(4));
+      expect(rejected.every((v) => v.ruleId == 'domain_purity_guard'), isTrue);
+
+      final allowed = rule.checkFile(domainPath, '''
+import 'dart:async';
+import 'dart:math' as math;
+import 'package:meta/meta.dart';
+import 'package:alnetto_domain/src/money/money.dart';
+import 'relative_helper.dart';
+''');
+      expect(allowed, isEmpty);
+
+      expect(rule.checkFile(testingPath, "import 'package:test/test.dart';"), isEmpty);
+    });
+
+    test('NoHardcodedTextLiteralsRule catches multiline Text and ignores comments via AST', () {
+      final rule = NoHardcodedTextLiteralsRule();
+      const path = 'apps/alnetto/lib/features/expenses/presentation/widgets/card.dart';
+
+      final violations = rule.checkFile(path, '''
+Widget build(BuildContext context) {
+  // Text('Commented out text');
+  return Column(
+    children: [
+      const Text(
+        'Conferma operazione',
+      ),
+      IconButton(
+        onPressed: () {},
+        icon: const Icon(Icons.add),
+        tooltip: 'Aggiungi spesa',
+      ),
+    ],
+  );
+}
+''');
+      expect(violations, hasLength(2));
+      expect(violations.first.line, 5);
+      expect(violations[1].line, 11);
+    });
+
+    test('NoMutableControllerStateRule catches mutable public state via AST', () {
+      final rule = NoMutableControllerStateRule();
+      const path = 'apps/alnetto/lib/features/expenses/application/controller.dart';
+
+      final violations = rule.checkFile(path, r'''
+class SampleState {
+  // bool _isDisposed = false;
+  int mutableCounter = 0;
+  final int immutableCounter = 0;
+}
+
+class SampleController extends _$SampleController {
+  bool _isDisposed = false;
+  @visibleForTesting
+  int testOverride = 1;
+  int _privateInternal = 0;
+}
+''');
+      expect(violations, hasLength(2));
+      expect(violations.first.line, 3);
+      expect(violations[1].line, 8);
+    });
   });
 }

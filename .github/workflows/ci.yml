@@ -54,7 +54,6 @@ jobs:
 
           if [ -n "$FIREBASE_OPTIONS_DART" ]; then
             echo "$FIREBASE_OPTIONS_DART" > apps/alnetto/lib/firebase_options.dart
-            dart format apps/alnetto/lib/firebase_options.dart
           else
             cp apps/alnetto/lib/firebase_options.example.dart apps/alnetto/lib/firebase_options.dart
           fi
@@ -62,7 +61,7 @@ jobs:
       - name: Run deterministic workspace quality gates
         run: |
           echo "==> Checking Dart formatting..."
-          dart format --output=none --set-exit-if-changed apps/alnetto/lib apps/alnetto/test packages test tool
+          dart run tool/format_check_tool.dart check
 
           echo "==> Checking architectural file size limits..."
           dart run tool/file_limits_tool.dart check
@@ -87,8 +86,8 @@ jobs:
       - name: Generate localizations & code
         run: |
           (cd apps/alnetto && flutter gen-l10n)
-          (cd packages/alnetto_data && dart run build_runner build --delete-conflicting-outputs)
-          (cd apps/alnetto && dart run build_runner build --delete-conflicting-outputs)
+          (cd packages/alnetto_data && dart run build_runner build)
+          (cd apps/alnetto && dart run build_runner build)
 
       - name: Run static analysis
         run: flutter analyze --fatal-infos --fatal-warnings
