@@ -95,6 +95,7 @@ All'interno dell'applicazione (`apps/alnetto/lib/`), il codice è organizzato pe
 - **Comportamento dei Widget Foglia**: I widget di presentazione puri non leggono né manipolano lo stato globale; ricevono dati immutabili e notificano eventi tramite callback. Solo gli screen e i contenitori di pagina possono osservare i provider.
 - **Ricostruzioni Mirate**: I widget osservano porzioni atomiche dello stato per limitare i cicli di rebuild non necessari.
 - **Collezioni Protette**: Liste e mappe esposte verso l'esterno devono essere non modificabili per impedire mutazioni collaterali fuori dal controller.
+- **Rollover Temporale (Cambio Giorno/Mese)**: `CalendarRolloverCoordinator` (`@Riverpod(keepAlive: true)`) monitora `AppLifecycleState.resumed` tramite `AppLifecycleListener` confrontando `CalendarUtils.dateOnly(clock.now())` con l'ultima data osservata; al cambio giorno o mese invalida `currentMonthlyIncomeProvider`, i controller mensili (`DashboardController`, `AnalyticsController`, `ExpensesListController`, `ExpenseDetailController`) e riallinea i promemoria tramite `ReminderSyncCoordinator`.
 
 ---
 

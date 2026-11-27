@@ -57,6 +57,10 @@ class ReminderSyncCoordinator extends _$ReminderSyncCoordinator {
     }
   }
 
+  /// Re-evaluates and reschedules upcoming reminders against the current [Clock]
+  /// if profile and expense snapshots have already loaded.
+  void refreshReminders() => _resyncIfReady();
+
   void _resyncIfReady() {
     final profile = _latestProfile;
     final expenses = _latestExpenses;

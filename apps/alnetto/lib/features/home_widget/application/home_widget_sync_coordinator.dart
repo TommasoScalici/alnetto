@@ -64,7 +64,7 @@ class HomeWidgetSyncCoordinator extends _$HomeWidgetSyncCoordinator {
 
     var shouldSyncInitially = false;
     ref.listen(currentMonthlyIncomeProvider, (previous, next) {
-      if (!next.hasValue) return;
+      if (next.isLoading || !next.hasValue) return;
       _latestMonthlyIncome = next.value;
       if (previous != null) {
         _scheduleBackgroundSync();

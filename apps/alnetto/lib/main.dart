@@ -1,4 +1,5 @@
 import 'package:alnetto/app/bootstrap.dart';
+import 'package:alnetto/app/calendar_rollover_coordinator.dart';
 import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/app/router/app_router.dart';
 import 'package:alnetto/features/auth/application/auth_controller.dart';
@@ -44,6 +45,7 @@ class AlNettoApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref
+      ..watch(calendarRolloverCoordinatorProvider)
       ..watch(reminderSyncCoordinatorProvider)
       ..watch(autoCloudSyncCoordinatorProvider)
       ..watch(homeWidgetSyncCoordinatorProvider)
