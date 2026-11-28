@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:alnetto/features/expenses/infrastructure/gemini_smart_categorizer_config.dart';
 import 'package:alnetto/features/expenses/infrastructure/title_sanitizer.dart';
+import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:firebase_ai/firebase_ai.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -71,10 +72,11 @@ If the title is completely incomprehensible, random, or not a recurring expense,
             description: 'Concise name of the suggested sub-category or brand tag',
           ),
           'iconKey': Schema.string(
-            description: 'Matching visual icon key (e.g. spotify, netflix, bolt, car, home, etc.)',
+            description: 'Canonical visual icon key (e.g. spotify, tv, bolt, directions_car, home, sports_esports)',
           ),
-          'colorKey': Schema.string(
-            description: 'Accent color key (e.g. indigo, emerald, rose, amber, cyan, blue)',
+          'colorKey': Schema.enumString(
+            description: 'Canonical accent color key',
+            enumValues: AppCategoryColors.supportedKeys,
           ),
           'confidence': Schema.number(description: 'Confidence score between 0.0 and 1.0'),
         },
@@ -148,11 +150,11 @@ If the title is completely incomprehensible, random, or not a recurring expense,
           _ => null,
         };
         final iconKey = switch (item['iconKey']) {
-          final String s when s.trim().isNotEmpty => s.trim().toLowerCase(),
+          final String s when s.trim().isNotEmpty => AppCategoryIcons.canonicalKey(s),
           _ => 'subscriptions',
         };
         final colorKey = switch (item['colorKey']) {
-          final String s when s.trim().isNotEmpty => s.trim().toLowerCase(),
+          final String s when s.trim().isNotEmpty => AppCategoryColors.canonicalKey(s),
           _ => 'indigo',
         };
         final rawConfidence = item['confidence'];

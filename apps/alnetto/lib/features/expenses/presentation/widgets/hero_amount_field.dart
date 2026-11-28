@@ -162,7 +162,9 @@ class HeroAmountField extends StatelessWidget {
                           fontWeight: FontWeight.w600,
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
-                        backgroundColor: colorScheme.surfaceContainerLowest,
+                        backgroundColor: theme.brightness == Brightness.dark
+                            ? colorScheme.surfaceContainer
+                            : colorScheme.surfaceContainerLow,
                         side: BorderSide(
                           color: colorScheme.outlineVariant.withValues(
                             alpha: AppOpacity.cardBorder,

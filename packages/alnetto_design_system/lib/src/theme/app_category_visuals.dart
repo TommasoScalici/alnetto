@@ -67,6 +67,22 @@ abstract final class AppCategoryColors {
   /// Default color key when unspecified.
   static const String defaultKey = 'slate';
 
+  /// Returns the canonical color key in [supportedKeys] for any [colorKey] or legacy alias.
+  static String canonicalKey(String? colorKey) {
+    final normalized = colorKey?.trim().toLowerCase();
+    return switch (normalized) {
+      'emerald' || 'green' => 'emerald',
+      'indigo' => 'indigo',
+      'amber' || 'orange' || 'gold' => 'amber',
+      'cyan' || 'sky' => 'cyan',
+      'blue' || 'primary' => 'blue',
+      'rose' || 'red' || 'pink' => 'rose',
+      'purple' => 'purple',
+      'teal' => 'teal',
+      'slate' || 'gray' || 'grey' || _ => defaultKey,
+    };
+  }
+
   /// Resolves [colorKey] into a tonal [CategoryColorPair] for the given [brightness].
   static CategoryColorPair resolve(String? colorKey, {required Brightness brightness}) {
     final isDark = brightness == Brightness.dark;
@@ -83,10 +99,8 @@ abstract final class AppCategoryColors {
     String? colorKey, {
     Brightness? brightness,
   }) {
-    final normalized = colorKey?.trim().toLowerCase();
-
-    return switch (normalized) {
-      'emerald' || 'green' => CategoryColorPair(
+    return switch (canonicalKey(colorKey)) {
+      'emerald' => CategoryColorPair(
         foreground: semantic.categoryEmerald,
         container: semantic.categoryEmeraldContainer,
       ),
@@ -94,7 +108,7 @@ abstract final class AppCategoryColors {
         foreground: semantic.categoryIndigo,
         container: semantic.categoryIndigoContainer,
       ),
-      'amber' || 'orange' || 'gold' => CategoryColorPair(
+      'amber' => CategoryColorPair(
         foreground: semantic.categoryAmber,
         container: semantic.categoryAmberContainer,
       ),
@@ -102,11 +116,11 @@ abstract final class AppCategoryColors {
         foreground: semantic.categoryCyan,
         container: semantic.categoryCyanContainer,
       ),
-      'blue' || 'primary' => CategoryColorPair(
+      'blue' => CategoryColorPair(
         foreground: semantic.categoryBlue,
         container: semantic.categoryBlueContainer,
       ),
-      'rose' || 'red' || 'pink' => CategoryColorPair(
+      'rose' => CategoryColorPair(
         foreground: semantic.categoryRose,
         container: semantic.categoryRoseContainer,
       ),
@@ -118,7 +132,7 @@ abstract final class AppCategoryColors {
         foreground: semantic.categoryTeal,
         container: semantic.categoryTealContainer,
       ),
-      'slate' || 'gray' || 'grey' || _ => CategoryColorPair(
+      _ => CategoryColorPair(
         foreground: semantic.categorySlate,
         container: semantic.categorySlateContainer,
       ),

@@ -31,6 +31,7 @@ double contrastRatio(Color foreground, Color background) {
 void main() {
   group('WCAG 2.1 AA Contrast Ratio Tests', () {
     const minNormalText = 4.5; // WCAG AA for normal text (< 18pt or < 14pt bold)
+    const minUiComponent = 3.0; // WCAG 1.4.11 for UI components and graphical boundaries
 
     group('AppColorSchemes.light contrast compliance', () {
       const scheme = AppColorSchemes.light;
@@ -244,6 +245,39 @@ void main() {
             ),
             greaterThanOrEqualTo(minNormalText),
           );
+        }
+      });
+
+      test('InputDecorationTheme enabledBorder meets WCAG 1.4.11 (>= 3.0:1) against fillColor', () {
+        for (final theme in [AppTheme.light, AppTheme.dark]) {
+          final enabledBorder = theme.inputDecorationTheme.enabledBorder! as OutlineInputBorder;
+          final fillColor = theme.inputDecorationTheme.fillColor!;
+          expect(
+            contrastRatio(enabledBorder.borderSide.color, fillColor),
+            greaterThanOrEqualTo(minUiComponent),
+            reason: '${theme.brightness} enabledBorder fails WCAG 1.4.11 (3.0:1) on fillColor',
+          );
+        }
+      });
+
+      test('onSurface and onSurfaceVariant meet >= 4.5:1 on surface containers', () {
+        for (final scheme in [AppColorSchemes.light, AppColorSchemes.dark]) {
+          for (final container in [
+            scheme.surfaceContainerLow,
+            scheme.surfaceContainer,
+            scheme.surfaceContainerHighest,
+          ]) {
+            expect(
+              contrastRatio(scheme.onSurface, container),
+              greaterThanOrEqualTo(minNormalText),
+              reason: '${scheme.brightness} onSurface fails 4.5:1 on $container',
+            );
+            expect(
+              contrastRatio(scheme.onSurfaceVariant, container),
+              greaterThanOrEqualTo(minNormalText),
+              reason: '${scheme.brightness} onSurfaceVariant fails 4.5:1 on $container',
+            );
+          }
         }
       });
     });

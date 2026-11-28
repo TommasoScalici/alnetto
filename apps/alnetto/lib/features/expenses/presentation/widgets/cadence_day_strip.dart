@@ -97,10 +97,6 @@ class CadenceDayStrip extends StatelessWidget {
         // Row 1: Monthly | Every N Months
         SegmentedButton<CadenceMode>(
           emptySelectionAllowed: true,
-          style: const ButtonStyle(
-            visualDensity: VisualDensity.compact,
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          ),
           segments: [
             ButtonSegment(
               value: CadenceMode.monthly,
@@ -129,10 +125,6 @@ class CadenceDayStrip extends StatelessWidget {
         // Row 2: Weekly | Yearly
         SegmentedButton<CadenceMode>(
           emptySelectionAllowed: true,
-          style: const ButtonStyle(
-            visualDensity: VisualDensity.compact,
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          ),
           segments: [
             ButtonSegment(
               value: CadenceMode.weekly,

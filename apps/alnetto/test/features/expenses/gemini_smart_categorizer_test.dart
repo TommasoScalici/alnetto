@@ -93,9 +93,51 @@ void main() {
       expect(results, hasLength(1));
       expect(results.first.primaryCategoryId, SystemCategories.utilitiesId);
       expect(results.first.suggestedTag, 'Enel Energia');
-      expect(results.first.iconKey, 'bolletta');
+      expect(results.first.iconKey, 'bolt');
       expect(results.first.colorKey, 'amber');
     });
+
+    test(
+      'canonicalizes non-canonical and unknown iconKey/colorKey outputs into supportedKeys',
+      () async {
+        final categorizer = GeminiSmartCategorizer(
+          textGenerator: (_) async => '''
+[
+  {
+    "primaryCategoryId": "cat-subscriptions",
+    "suggestedTag": "Netflix",
+    "iconKey": "netflix",
+    "colorKey": "red",
+    "confidence": 0.96
+  },
+  {
+    "primaryCategoryId": "cat-subscriptions",
+    "suggestedTag": "Gaming",
+    "iconKey": "gamepad",
+    "colorKey": "sky",
+    "confidence": 0.90
+  },
+  {
+    "primaryCategoryId": "cat-leases",
+    "suggestedTag": "Noleggio Auto",
+    "iconKey": "car",
+    "colorKey": "unknown_palette",
+    "confidence": 0.88
+  }
+]
+''',
+        );
+
+        final results = await categorizer.suggest(title: 'Abbonamento streaming');
+        expect(results, hasLength(3));
+        expect(results[0].iconKey, 'tv');
+        expect(results[0].colorKey, 'rose');
+        expect(results[1].iconKey, 'sports_esports');
+        expect(results[1].colorKey, 'cyan');
+        expect(results[2].iconKey, 'directions_car');
+        expect(results[2].colorKey, 'slate');
+      },
+    );
 
     test('handles non-Exception errors gracefully and returns empty list', () async {
       final categorizer = GeminiSmartCategorizer(

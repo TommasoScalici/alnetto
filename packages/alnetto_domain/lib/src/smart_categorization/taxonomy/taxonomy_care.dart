@@ -56,7 +56,7 @@ const List<SemanticTaxonomyEntry> careTaxonomy = [
     tagTranslations: {'it': 'Mensa Scolastica', 'en': 'School Lunch'},
     primaryCategoryId: SystemCategories.careId,
     iconKey: 'school',
-    colorKey: 'orange',
+    colorKey: 'amber',
     keywords: [
       'mensa scolastica',
       'buoni mensa',
@@ -181,7 +181,7 @@ const List<SemanticTaxonomyEntry> careTaxonomy = [
     tagTranslations: {'it': 'Baby Sitter', 'en': 'Babysitter'},
     primaryCategoryId: SystemCategories.careId,
     iconKey: 'school',
-    colorKey: 'pink',
+    colorKey: 'rose',
     keywords: [
       'babysitter',
       'baby sitter',

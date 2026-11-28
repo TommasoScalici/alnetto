@@ -1,6 +1,7 @@
 import 'package:alnetto_design_system/src/theme/app_semantic_colors.dart';
 import 'package:alnetto_design_system/src/tokens/app_color_schemes.dart';
 import 'package:alnetto_design_system/src/tokens/app_opacity.dart';
+import 'package:alnetto_design_system/src/tokens/app_palette.dart';
 import 'package:alnetto_design_system/src/tokens/app_radii.dart';
 import 'package:alnetto_design_system/src/tokens/app_spacing.dart';
 import 'package:alnetto_design_system/src/tokens/app_typography.dart';
@@ -97,6 +98,78 @@ abstract final class AppTheme {
           textStyle: AppTypography.labelLarge,
         ),
       ),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(
+          minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.minTouchTarget),
+          tapTargetSize: MaterialTapTargetSize.padded,
+        ),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          minimumSize: const WidgetStatePropertyAll(
+            Size(AppSpacing.minTouchTarget, AppSpacing.minTouchTarget),
+          ),
+          tapTargetSize: MaterialTapTargetSize.padded,
+          shape: const WidgetStatePropertyAll(AppRadii.shapeFull),
+          side: WidgetStatePropertyAll(BorderSide(color: colorScheme.outline)),
+          textStyle: const WidgetStatePropertyAll(AppTypography.labelLarge),
+        ),
+      ),
+
+      // --- Selection Controls (Switch & Checkbox, >= 48dp touch target) ---
+      switchTheme: SwitchThemeData(
+        materialTapTargetSize: MaterialTapTargetSize.padded,
+        thumbColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) {
+            return colorScheme.onSurface.withValues(alpha: AppOpacity.disabled);
+          }
+          if (states.contains(WidgetState.selected)) {
+            return colorScheme.onPrimary;
+          }
+          return colorScheme.outline;
+        }),
+        trackColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) {
+            return colorScheme.surfaceContainerHighest.withValues(alpha: AppOpacity.hover);
+          }
+          if (states.contains(WidgetState.selected)) {
+            return colorScheme.primary;
+          }
+          return colorScheme.surfaceContainerHighest;
+        }),
+        trackOutlineColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return AppPalette.transparent;
+          }
+          return colorScheme.outline;
+        }),
+      ),
+      checkboxTheme: CheckboxThemeData(
+        materialTapTargetSize: MaterialTapTargetSize.padded,
+        shape: AppRadii.shapeXs,
+        fillColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) {
+            return colorScheme.onSurface.withValues(alpha: AppOpacity.disabled);
+          }
+          if (states.contains(WidgetState.selected)) {
+            return colorScheme.primary;
+          }
+          return AppPalette.transparent;
+        }),
+        checkColor: WidgetStatePropertyAll(colorScheme.onPrimary),
+        side: WidgetStateBorderSide.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) {
+            return BorderSide(
+              color: colorScheme.onSurface.withValues(alpha: AppOpacity.disabled),
+              width: AppSpacing.borderThick,
+            );
+          }
+          if (states.contains(WidgetState.selected)) {
+            return BorderSide(color: colorScheme.primary, width: AppSpacing.borderThick);
+          }
+          return BorderSide(color: colorScheme.outline, width: AppSpacing.borderThick);
+        }),
+      ),
 
       // --- Floating Action Button Theme ---
       floatingActionButtonTheme: FloatingActionButtonThemeData(
@@ -159,7 +232,7 @@ abstract final class AppTheme {
         border: const OutlineInputBorder(borderRadius: AppRadii.brMd, borderSide: BorderSide.none),
         enabledBorder: OutlineInputBorder(
           borderRadius: AppRadii.brMd,
-          borderSide: BorderSide(color: colorScheme.outlineVariant),
+          borderSide: BorderSide(color: colorScheme.outline),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: AppRadii.brMd,

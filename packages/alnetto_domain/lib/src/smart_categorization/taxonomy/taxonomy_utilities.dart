@@ -29,7 +29,7 @@ const List<SemanticTaxonomyEntry> utilitiesTaxonomy = [
     tag: 'Edison',
     primaryCategoryId: SystemCategories.utilitiesId,
     iconKey: 'bolt',
-    colorKey: 'orange',
+    colorKey: 'amber',
     keywords: ['edison', 'edison energia', 'bolletta edison', 'edison luce'],
   ),
   SemanticTaxonomyEntry(
@@ -78,7 +78,7 @@ const List<SemanticTaxonomyEntry> utilitiesTaxonomy = [
     tag: 'E.ON',
     primaryCategoryId: SystemCategories.utilitiesId,
     iconKey: 'bolt',
-    colorKey: 'red',
+    colorKey: 'rose',
     keywords: ['e.on', 'eon', 'eon energia', 'bolletta eon'],
   ),
   SemanticTaxonomyEntry(
@@ -129,7 +129,7 @@ const List<SemanticTaxonomyEntry> utilitiesTaxonomy = [
     tag: 'Vodafone',
     primaryCategoryId: SystemCategories.utilitiesId,
     iconKey: 'smartphone',
-    colorKey: 'red',
+    colorKey: 'rose',
     keywords: ['vodafone', 'vodafone fibra', 'vodafone mobile', 'bolletta vodafone'],
   ),
   SemanticTaxonomyEntry(
@@ -143,7 +143,7 @@ const List<SemanticTaxonomyEntry> utilitiesTaxonomy = [
     tag: 'WindTre',
     primaryCategoryId: SystemCategories.utilitiesId,
     iconKey: 'smartphone',
-    colorKey: 'orange',
+    colorKey: 'amber',
     keywords: ['windtre', 'wind tre', 'wind', 'tre', 'bolletta windtre'],
   ),
   SemanticTaxonomyEntry(
@@ -199,7 +199,7 @@ const List<SemanticTaxonomyEntry> utilitiesTaxonomy = [
     tag: 'Verizon',
     primaryCategoryId: SystemCategories.utilitiesId,
     iconKey: 'smartphone',
-    colorKey: 'red',
+    colorKey: 'rose',
     keywords: ['verizon', 'verizon fios', 'verizon wireless', 'verizon bill'],
   ),
   SemanticTaxonomyEntry(
@@ -213,7 +213,7 @@ const List<SemanticTaxonomyEntry> utilitiesTaxonomy = [
     tag: 'Orange',
     primaryCategoryId: SystemCategories.utilitiesId,
     iconKey: 'smartphone',
-    colorKey: 'orange',
+    colorKey: 'amber',
     keywords: ['orange', 'orange telecom', 'facture orange'],
   ),
   SemanticTaxonomyEntry(
@@ -282,7 +282,7 @@ const List<SemanticTaxonomyEntry> utilitiesTaxonomy = [
     tagTranslations: {'it': 'Bolletta Gas', 'en': 'Gas Bill'},
     primaryCategoryId: SystemCategories.utilitiesId,
     iconKey: 'bolt',
-    colorKey: 'orange',
+    colorKey: 'amber',
     keywords: ['bolletta gas', 'fattura gas', 'gas casa', 'gas bill', 'natural gas utility'],
   ),
   SemanticTaxonomyEntry(

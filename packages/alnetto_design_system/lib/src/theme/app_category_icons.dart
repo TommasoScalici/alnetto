@@ -1,8 +1,11 @@
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:alnetto_design_system/src/theme/category_icon_registry.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Resolves domain string icon keys into Material 3 or Brand [IconData] instances.
 abstract final class AppCategoryIcons {
+  /// Default canonical icon key when missing or unmapped.
+  static const String defaultKey = 'category';
+
   /// Default fallback icon when a key is missing or unmapped.
   static const IconData defaultIcon = Icons.category_rounded;
 
@@ -83,6 +86,7 @@ abstract final class AppCategoryIcons {
     'linkedin',
     'x_twitter',
     'meta',
+    'instagram',
     'telegram',
     'whatsapp',
     'tiktok',
@@ -114,113 +118,98 @@ abstract final class AppCategoryIcons {
     final normalized = _normalize(iconKey);
     return brandKeys.contains(normalized) ||
         normalized.startsWith('brand_') ||
-        _resolveBrand(normalized) != null;
+        _canonicalBrandKey(normalized) != null;
   }
 
-  /// Returns `true` if [iconKey] is a recognized canonical icon key.
+  /// Returns `true` if [iconKey] is a recognized canonical icon key or exact alias.
   static bool isSupported(String? iconKey) {
     if (iconKey == null) return false;
     final normalized = _normalize(iconKey);
-    return supportedKeys.contains(normalized) || _resolveExact(normalized) != null;
+    return supportedKeys.contains(normalized) ||
+        _canonicalBrandKey(normalized) != null ||
+        _canonicalMaterialKey(normalized) != null;
+  }
+
+  /// Resolves any [iconKey] or legacy alias into a canonical key in [supportedKeys].
+  ///
+  /// Resolution follows a 3-tier cascade:
+  /// 1. Exact match (Brand or Material canonical key / alias).
+  /// 2. Domain semantic fallback (keywords mapping to canonical Material keys).
+  /// 3. Universal default key ([defaultKey]).
+  static String canonicalKey(String? iconKey) {
+    if (iconKey == null) return defaultKey;
+    final normalized = _normalize(iconKey);
+    if (normalized.isEmpty) return defaultKey;
+
+    final brand = _canonicalBrandKey(normalized);
+    if (brand != null) return brand;
+
+    final material = _canonicalMaterialKey(normalized);
+    if (material != null) return material;
+
+    return _canonicalSemanticFallbackKey(normalized) ?? defaultKey;
   }
 
   /// Maps a semantic [iconKey] string into its corresponding [IconData].
-  ///
-  /// Resolution follows a 3-tier cascade:
-  /// 1. Exact match (Material or Brand alias).
-  /// 2. Domain semantic fallback (keywords mapping to related category icons).
-  /// 3. Universal default fallback ([defaultIcon]).
   static IconData resolve(String? iconKey) {
-    if (iconKey == null) return defaultIcon;
-    final normalized = _normalize(iconKey);
-    if (normalized.isEmpty) return defaultIcon;
-
-    // 1. Exact match
-    final exact = _resolveExact(normalized);
-    if (exact != null) return exact;
-
-    // 2. Domain semantic keyword fallback
-    final semanticFallback = _resolveSemanticFallback(normalized);
-    if (semanticFallback != null) return semanticFallback;
-
-    // 3. Default fallback
-    return defaultIcon;
+    return kCategoryIconRegistry[canonicalKey(iconKey)] ?? defaultIcon;
   }
 
   static String _normalize(String key) => key.trim().toLowerCase();
 
-  static IconData? _resolveExact(String key) {
-    // Check Brand icons
-    final brand = _resolveBrand(key);
-    if (brand != null) return brand;
-
-    // Check Material 3 icons
-    return _resolveMaterial(key);
-  }
-
-  static IconData? _resolveBrand(String key) {
+  static String? _canonicalBrandKey(String key) {
     return switch (key) {
-      'spotify' || 'brand_spotify' || 'spoti' => FontAwesomeIcons.spotify.data,
-      'amazon' || 'brand_amazon' || 'prime' || 'amazon_prime' => FontAwesomeIcons.amazon.data,
-      'apple' || 'brand_apple' || 'apple_music' || 'icloud' => FontAwesomeIcons.apple.data,
-      'google' || 'brand_google' || 'google_one' => FontAwesomeIcons.google.data,
-      'paypal' || 'brand_paypal' => FontAwesomeIcons.paypal.data,
-      'playstation' ||
-      'brand_playstation' ||
-      'psn' ||
-      'ps_plus' => FontAwesomeIcons.playstation.data,
-      'xbox' || 'brand_xbox' || 'game_pass' => FontAwesomeIcons.xbox.data,
-      'steam' || 'brand_steam' => FontAwesomeIcons.steam.data,
-      'youtube' || 'brand_youtube' || 'yt_premium' => FontAwesomeIcons.youtube.data,
-      'twitch' || 'brand_twitch' => FontAwesomeIcons.twitch.data,
-      'github' || 'brand_github' => FontAwesomeIcons.github.data,
-      'discord' || 'brand_discord' || 'discord_nitro' => FontAwesomeIcons.discord.data,
-      'stripe' || 'brand_stripe' => FontAwesomeIcons.stripe.data,
-      'uber' || 'brand_uber' || 'uber_eats' => FontAwesomeIcons.uber.data,
-      'airbnb' || 'brand_airbnb' => FontAwesomeIcons.airbnb.data,
-      'dropbox' || 'brand_dropbox' => FontAwesomeIcons.dropbox.data,
-      'microsoft' || 'brand_microsoft' || 'office365' || 'm365' => FontAwesomeIcons.microsoft.data,
-      'linkedin' || 'brand_linkedin' => FontAwesomeIcons.linkedin.data,
-      'x_twitter' || 'twitter' || 'brand_twitter' || 'x' => FontAwesomeIcons.xTwitter.data,
-      'meta' || 'facebook' || 'brand_facebook' => FontAwesomeIcons.facebook.data,
-      'instagram' || 'brand_instagram' => FontAwesomeIcons.instagram.data,
-      'telegram' || 'brand_telegram' || 'telegram_premium' => FontAwesomeIcons.telegram.data,
-      'whatsapp' || 'brand_whatsapp' => FontAwesomeIcons.whatsapp.data,
-      'tiktok' || 'brand_tiktok' => FontAwesomeIcons.tiktok.data,
-      'patreon' || 'brand_patreon' => FontAwesomeIcons.patreon.data,
-      'ebay' || 'brand_ebay' => FontAwesomeIcons.ebay.data,
-      'slack' || 'brand_slack' => FontAwesomeIcons.slack.data,
-      'app_store' || 'brand_app_store' => FontAwesomeIcons.appStore.data,
-      'google_play' || 'brand_google_play' => FontAwesomeIcons.googlePlay.data,
-      'google_drive' || 'brand_google_drive' => FontAwesomeIcons.googleDrive.data,
-      'apple_pay' || 'brand_apple_pay' => FontAwesomeIcons.applePay.data,
-      'google_pay' || 'brand_google_pay' => FontAwesomeIcons.googlePay.data,
-      'strava' || 'brand_strava' => FontAwesomeIcons.strava.data,
-      'digital_ocean' || 'brand_digital_ocean' => FontAwesomeIcons.digitalOcean.data,
-      'gitlab' || 'brand_gitlab' => FontAwesomeIcons.gitlab.data,
-      'trello' || 'brand_trello' => FontAwesomeIcons.trello.data,
-      'jira' || 'brand_jira' => FontAwesomeIcons.jira.data,
-      'soundcloud' || 'brand_soundcloud' => FontAwesomeIcons.soundcloud.data,
-      'vimeo' || 'brand_vimeo' => FontAwesomeIcons.vimeo.data,
-      'wordpress' || 'brand_wordpress' => FontAwesomeIcons.wordpress.data,
-      'cloudflare' || 'brand_cloudflare' => FontAwesomeIcons.cloudflare.data,
+      'spotify' || 'brand_spotify' || 'spoti' => 'spotify',
+      'amazon' || 'brand_amazon' || 'prime' || 'amazon_prime' => 'amazon',
+      'apple' || 'brand_apple' || 'apple_music' || 'icloud' => 'apple',
+      'google' || 'brand_google' || 'google_one' => 'google',
+      'paypal' || 'brand_paypal' => 'paypal',
+      'playstation' || 'brand_playstation' || 'psn' || 'ps_plus' => 'playstation',
+      'xbox' || 'brand_xbox' || 'game_pass' => 'xbox',
+      'steam' || 'brand_steam' => 'steam',
+      'youtube' || 'brand_youtube' || 'yt_premium' => 'youtube',
+      'twitch' || 'brand_twitch' => 'twitch',
+      'github' || 'brand_github' => 'github',
+      'discord' || 'brand_discord' || 'discord_nitro' => 'discord',
+      'stripe' || 'brand_stripe' => 'stripe',
+      'uber' || 'brand_uber' || 'uber_eats' => 'uber',
+      'airbnb' || 'brand_airbnb' => 'airbnb',
+      'dropbox' || 'brand_dropbox' => 'dropbox',
+      'microsoft' || 'brand_microsoft' || 'office365' || 'm365' => 'microsoft',
+      'linkedin' || 'brand_linkedin' => 'linkedin',
+      'x_twitter' || 'twitter' || 'brand_twitter' || 'x' => 'x_twitter',
+      'meta' || 'facebook' || 'brand_facebook' => 'meta',
+      'instagram' || 'brand_instagram' => 'instagram',
+      'telegram' || 'brand_telegram' || 'telegram_premium' => 'telegram',
+      'whatsapp' || 'brand_whatsapp' => 'whatsapp',
+      'tiktok' || 'brand_tiktok' => 'tiktok',
+      'patreon' || 'brand_patreon' => 'patreon',
+      'ebay' || 'brand_ebay' => 'ebay',
+      'slack' || 'brand_slack' => 'slack',
+      'app_store' || 'brand_app_store' => 'app_store',
+      'google_play' || 'brand_google_play' => 'google_play',
+      'google_drive' || 'brand_google_drive' => 'google_drive',
+      'apple_pay' || 'brand_apple_pay' => 'apple_pay',
+      'google_pay' || 'brand_google_pay' => 'google_pay',
+      'strava' || 'brand_strava' => 'strava',
+      'digital_ocean' || 'brand_digital_ocean' => 'digital_ocean',
+      'gitlab' || 'brand_gitlab' => 'gitlab',
+      'trello' || 'brand_trello' => 'trello',
+      'jira' || 'brand_jira' => 'jira',
+      'soundcloud' || 'brand_soundcloud' => 'soundcloud',
+      'vimeo' || 'brand_vimeo' => 'vimeo',
+      'wordpress' || 'brand_wordpress' => 'wordpress',
+      'cloudflare' || 'brand_cloudflare' => 'cloudflare',
       _ => null,
     };
   }
 
-  static IconData? _resolveMaterial(String key) {
+  static String? _canonicalMaterialKey(String key) {
     return switch (key) {
-      'home' || 'casa' || 'canoni' || 'locazioni' || 'leases' => Icons.home_rounded,
-      'subscriptions' ||
-      'subscription' ||
-      'abbonamenti' ||
-      'abbonamento' => Icons.subscriptions_rounded,
-      'directions_car' ||
-      'car' ||
-      'transport' ||
-      'trasporti' ||
-      'auto' => Icons.directions_car_rounded,
-      'bolt' || 'utilities' || 'utenze' || 'energy' || 'luce' || 'gas' => Icons.bolt_rounded,
+      'home' || 'casa' || 'canoni' || 'locazioni' || 'leases' => 'home',
+      'subscriptions' || 'subscription' || 'abbonamenti' || 'abbonamento' => 'subscriptions',
+      'directions_car' || 'car' || 'transport' || 'trasporti' || 'auto' => 'directions_car',
+      'bolt' || 'utilities' || 'utenze' || 'energy' || 'luce' || 'gas' => 'bolt',
       'account_balance' ||
       'bank' ||
       'mortgage' ||
@@ -229,115 +218,92 @@ abstract final class AppCategoryIcons {
       'loan' ||
       'prestito' ||
       'finanziamento' ||
-      'finanziamenti' => Icons.account_balance_rounded,
-      'fitness_center' ||
-      'fitness' ||
-      'gym' ||
-      'palestra' ||
-      'sport' => Icons.fitness_center_rounded,
+      'finanziamenti' => 'account_balance',
+      'fitness_center' || 'fitness' || 'gym' || 'palestra' || 'sport' => 'fitness_center',
       'health_and_safety' ||
-      'shield' ||
       'insurance' ||
       'assicurazione' ||
       'assicurazioni' ||
       'health' ||
       'medical' ||
-      'salute' => Icons.health_and_safety_rounded,
-      'apartment' || 'building' || 'condominio' || 'affitto' || 'rent' => Icons.apartment_rounded,
-      'smartphone' || 'phone' || 'mobile' || 'telefono' || 'telefonia' => Icons.smartphone_rounded,
-      'tv' || 'streaming' || 'televisione' || 'cinema' => Icons.tv_rounded,
+      'salute' => 'health_and_safety',
+      'apartment' || 'building' || 'condominio' || 'affitto' || 'rent' => 'apartment',
+      'smartphone' || 'phone' || 'mobile' || 'telefono' || 'telefonia' => 'smartphone',
+      'tv' || 'streaming' || 'televisione' => 'tv',
       'shopping_bag' ||
       'cart' ||
       'shopping' ||
       'spesa' ||
       'rateizzazioni' ||
       'rate' ||
-      'installments' => Icons.shopping_bag_rounded,
-      'restaurant' || 'food' || 'dining' || 'ristorante' => Icons.restaurant_rounded,
-      'play_circle' || 'music' || 'musica' || 'media' => Icons.play_circle_outline_rounded,
-      'star' || 'favorite' || 'preferiti' => Icons.star_rounded,
-      'school' ||
-      'education' ||
-      'studio' ||
-      'istruzione' ||
-      'rette' ||
-      'care' => Icons.school_rounded,
-      'receipt_long' ||
-      'receipt' ||
-      'tributi' ||
-      'tasse' ||
-      'taxes' ||
-      'tax' => Icons.receipt_long_rounded,
-      'flight' || 'travel' || 'viaggi' => Icons.flight_rounded,
-      'pets' || 'animali' => Icons.pets_rounded,
-      'work' || 'lavoro' => Icons.work_rounded,
-      'wifi' || 'internet' || 'fibra' => Icons.wifi_rounded,
-      'local_gas_station' ||
-      'gas_station' ||
-      'carburante' ||
-      'benzina' => Icons.local_gas_station_rounded,
-      'credit_card' || 'card' || 'carta' || 'carta_credito' => Icons.credit_card_rounded,
-      'medical_services' || 'farmacia' || 'medicinali' => Icons.medical_services_rounded,
-      'computer' || 'software' || 'pc' || 'tech' => Icons.computer_rounded,
-      'child_care' || 'nido' || 'asilo' || 'figli' => Icons.child_care_rounded,
-      'water_drop' || 'acqua' || 'water' => Icons.water_drop_rounded,
-      'local_fire_department' ||
-      'gas_heating' ||
-      'riscaldamento' => Icons.local_fire_department_rounded,
-      'solar_power' || 'fotovoltaico' || 'solar' => Icons.solar_power_rounded,
-      'delete_outline' || 'rifiuti' || 'tari' => Icons.delete_outline_rounded,
-      'router' || 'modem' => Icons.router_rounded,
-      'two_wheeler' || 'moto' || 'scooter' => Icons.two_wheeler_rounded,
-      'pedal_bike' || 'bici' || 'bicicletta' => Icons.pedal_bike_rounded,
-      'train' || 'treno' => Icons.train_rounded,
-      'directions_subway' || 'metro' => Icons.directions_subway_rounded,
-      'local_parking' || 'parcheggio' || 'garage' => Icons.local_parking_rounded,
-      'toll' || 'pedaggio' => Icons.toll_rounded,
-      'payments' || 'bollettini' => Icons.payments_rounded,
-      'savings' || 'risparmi' || 'pac' || 'investimenti' => Icons.savings_rounded,
-      'gavel' || 'legale' || 'notaio' => Icons.gavel_rounded,
-      'shield' || 'garanzia' => Icons.shield_rounded,
-      'movie' || 'cinema' => Icons.movie_rounded,
-      'music_note' || 'musica' => Icons.music_note_rounded,
-      'menu_book' || 'giornali' || 'riviste' => Icons.menu_book_rounded,
-      'spa' || 'terme' || 'massaggi' => Icons.spa_rounded,
-      'local_laundry_service' || 'lavanderia' => Icons.local_laundry_service_rounded,
-      'sports_esports' || 'gaming' || 'videogames' => Icons.sports_esports_rounded,
-      'phone_android' => Icons.phone_android_rounded,
-      'security' || 'allarme' => Icons.security_rounded,
-      'handyman' || 'manutenzione' => Icons.handyman_rounded,
-      'cleaning_services' || 'pulizie' => Icons.cleaning_services_rounded,
-      'category' => Icons.category_rounded,
+      'installments' => 'shopping_bag',
+      'restaurant' || 'food' || 'dining' || 'ristorante' => 'restaurant',
+      'play_circle' || 'music' || 'media' => 'play_circle',
+      'star' || 'favorite' || 'preferiti' => 'star',
+      'school' || 'education' || 'studio' || 'istruzione' || 'rette' || 'care' => 'school',
+      'receipt_long' || 'receipt' || 'tributi' || 'tasse' || 'taxes' || 'tax' => 'receipt_long',
+      'flight' || 'travel' || 'viaggi' => 'flight',
+      'pets' || 'animali' => 'pets',
+      'work' || 'lavoro' => 'work',
+      'wifi' || 'internet' || 'fibra' => 'wifi',
+      'local_gas_station' || 'gas_station' || 'carburante' || 'benzina' => 'local_gas_station',
+      'credit_card' || 'card' || 'carta' || 'carta_credito' => 'credit_card',
+      'medical_services' || 'farmacia' || 'medicinali' => 'medical_services',
+      'computer' || 'software' || 'pc' || 'tech' => 'computer',
+      'child_care' || 'nido' || 'asilo' || 'figli' => 'child_care',
+      'water_drop' || 'acqua' || 'water' => 'water_drop',
+      'local_fire_department' || 'gas_heating' || 'riscaldamento' => 'local_fire_department',
+      'solar_power' || 'fotovoltaico' || 'solar' => 'solar_power',
+      'delete_outline' || 'rifiuti' || 'tari' => 'delete_outline',
+      'router' || 'modem' => 'router',
+      'two_wheeler' || 'moto' || 'scooter' => 'two_wheeler',
+      'pedal_bike' || 'bici' || 'bicicletta' => 'pedal_bike',
+      'train' || 'treno' => 'train',
+      'directions_subway' || 'metro' => 'directions_subway',
+      'local_parking' || 'parcheggio' || 'garage' => 'local_parking',
+      'toll' || 'pedaggio' => 'toll',
+      'payments' || 'bollettini' => 'payments',
+      'savings' || 'risparmi' || 'pac' || 'investimenti' => 'savings',
+      'gavel' || 'legale' || 'notaio' => 'gavel',
+      'shield' || 'garanzia' => 'shield',
+      'movie' || 'cinema' => 'movie',
+      'music_note' || 'musica' => 'music_note',
+      'menu_book' || 'giornali' || 'riviste' => 'menu_book',
+      'spa' || 'terme' || 'massaggi' => 'spa',
+      'local_laundry_service' || 'lavanderia' => 'local_laundry_service',
+      'sports_esports' || 'gaming' || 'videogames' || 'gamepad' => 'sports_esports',
+      'phone_android' => 'phone_android',
+      'security' || 'allarme' => 'security',
+      'handyman' || 'manutenzione' => 'handyman',
+      'cleaning_services' || 'pulizie' => 'cleaning_services',
+      'category' => 'category',
       _ => null,
     };
   }
 
-  static IconData? _resolveSemanticFallback(String key) {
+  static String? _canonicalSemanticFallbackKey(String key) {
     const semanticRules = [
-      (['netflix', 'disney', 'dazn', 'stream', 'video', 'film', 'cinema'], Icons.tv_rounded),
-      (['music', 'musica', 'audio'], Icons.play_circle_outline_rounded),
-      (['telepass', 'car', 'auto', 'moto', 'guida'], Icons.directions_car_rounded),
-      (['fuel', 'benzin', 'diesel', 'metano'], Icons.local_gas_station_rounded),
+      (['netflix', 'disney', 'dazn', 'stream', 'video', 'film', 'cinema'], 'tv'),
+      (['music', 'musica', 'audio'], 'play_circle'),
+      (['telepass', 'car', 'auto', 'moto', 'guida'], 'directions_car'),
+      (['fuel', 'benzin', 'diesel', 'metano'], 'local_gas_station'),
       (
         ['bank', 'banc', 'finanz', 'prestit', 'mutuo', 'intesasanpaolo', 'unicredit'],
-        Icons.account_balance_rounded,
+        'account_balance',
       ),
-      (['card', 'cart'], Icons.credit_card_rounded),
-      (['affitt', 'condomin'], Icons.apartment_rounded),
-      (
-        ['iliad', 'vodafone', 'tim', 'windtre', 'telecom', 'telef', 'mobile'],
-        Icons.smartphone_rounded,
-      ),
-      (['wifi', 'fibra', 'connession', 'internet'], Icons.wifi_rounded),
-      (['enel', 'a2a', 'edison', 'luce', 'gas', 'energi', 'bollett'], Icons.bolt_rounded),
-      (['assicur', 'polizz'], Icons.health_and_safety_rounded),
-      (['tass', 'tribut', 'impost', 'fisco'], Icons.receipt_long_rounded),
-      (['palestr', 'gym', 'fit', 'sport'], Icons.fitness_center_rounded),
-      (['scuol', 'universit', 'cors', 'retta'], Icons.school_rounded),
+      (['card', 'cart'], 'credit_card'),
+      (['affitt', 'condomin'], 'apartment'),
+      (['iliad', 'vodafone', 'tim', 'windtre', 'telecom', 'telef', 'mobile'], 'smartphone'),
+      (['wifi', 'fibra', 'connession', 'internet'], 'wifi'),
+      (['enel', 'a2a', 'edison', 'luce', 'gas', 'energi', 'bollett'], 'bolt'),
+      (['assicur', 'polizz'], 'health_and_safety'),
+      (['tass', 'tribut', 'impost', 'fisco'], 'receipt_long'),
+      (['palestr', 'gym', 'fit', 'sport'], 'fitness_center'),
+      (['scuol', 'universit', 'cors', 'retta'], 'school'),
     ];
 
-    for (final (keywords, icon) in semanticRules) {
-      if (keywords.any(key.contains)) return icon;
+    for (final (keywords, canonical) in semanticRules) {
+      if (keywords.any(key.contains)) return canonical;
     }
     return null;
   }

@@ -39,7 +39,7 @@ const List<SemanticTaxonomyEntry> loansTaxonomy = [
     tag: 'Finanziamento Auto',
     tagTranslations: {'it': 'Finanziamento Auto', 'en': 'Auto Loan'},
     primaryCategoryId: SystemCategories.loansId,
-    iconKey: 'car',
+    iconKey: 'directions_car',
     colorKey: 'indigo',
     keywords: [
       'finanziamento auto',
@@ -78,7 +78,7 @@ const List<SemanticTaxonomyEntry> loansTaxonomy = [
     tag: 'UniCredit',
     primaryCategoryId: SystemCategories.loansId,
     iconKey: 'account_balance',
-    colorKey: 'red',
+    colorKey: 'rose',
     keywords: ['unicredit', 'banca unicredit', 'mutuo unicredit', 'prestito unicredit'],
   ),
   SemanticTaxonomyEntry(
@@ -157,14 +157,14 @@ const List<SemanticTaxonomyEntry> loansTaxonomy = [
     tag: 'Santander Consumer Bank',
     primaryCategoryId: SystemCategories.loansId,
     iconKey: 'account_balance',
-    colorKey: 'red',
+    colorKey: 'rose',
     keywords: ['santander', 'santander consumer', 'rata santander', 'prestito santander'],
   ),
   SemanticTaxonomyEntry(
     tag: 'Cofidis',
     primaryCategoryId: SystemCategories.loansId,
     iconKey: 'account_balance',
-    colorKey: 'red',
+    colorKey: 'rose',
     keywords: ['cofidis', 'rata cofidis', 'prestito cofidis'],
   ),
   SemanticTaxonomyEntry(
@@ -180,7 +180,7 @@ const List<SemanticTaxonomyEntry> loansTaxonomy = [
     tag: 'ING Direct',
     primaryCategoryId: SystemCategories.loansId,
     iconKey: 'account_balance',
-    colorKey: 'orange',
+    colorKey: 'amber',
     keywords: ['ing direct', 'ing conto arancio', 'mutuo arancio', 'prestito ing'],
   ),
   SemanticTaxonomyEntry(
@@ -208,7 +208,7 @@ const List<SemanticTaxonomyEntry> loansTaxonomy = [
     tag: 'Bank of America',
     primaryCategoryId: SystemCategories.loansId,
     iconKey: 'account_balance',
-    colorKey: 'red',
+    colorKey: 'rose',
     keywords: ['bank of america', 'bofa', 'bofa loan'],
   ),
   SemanticTaxonomyEntry(

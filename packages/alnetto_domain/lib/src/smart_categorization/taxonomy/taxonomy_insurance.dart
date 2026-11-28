@@ -27,7 +27,7 @@ const List<SemanticTaxonomyEntry> insuranceTaxonomy = [
     tagTranslations: {'it': 'Polizza Moto', 'en': 'Motorcycle Insurance'},
     primaryCategoryId: SystemCategories.insuranceId,
     iconKey: 'health_and_safety',
-    colorKey: 'orange',
+    colorKey: 'amber',
     keywords: [
       'assicurazione moto',
       'polizza moto',
@@ -118,7 +118,7 @@ const List<SemanticTaxonomyEntry> insuranceTaxonomy = [
     tag: 'Generali',
     primaryCategoryId: SystemCategories.insuranceId,
     iconKey: 'health_and_safety',
-    colorKey: 'red',
+    colorKey: 'rose',
     keywords: ['generali', 'generali italia', 'polizza generali', 'assicurazioni generali'],
   ),
   SemanticTaxonomyEntry(
@@ -181,7 +181,7 @@ const List<SemanticTaxonomyEntry> insuranceTaxonomy = [
     tag: 'Verti',
     primaryCategoryId: SystemCategories.insuranceId,
     iconKey: 'health_and_safety',
-    colorKey: 'red',
+    colorKey: 'rose',
     keywords: ['verti', 'verti assicurazioni', 'polizza verti'],
   ),
   SemanticTaxonomyEntry(
@@ -218,7 +218,7 @@ const List<SemanticTaxonomyEntry> insuranceTaxonomy = [
     tag: 'State Farm',
     primaryCategoryId: SystemCategories.insuranceId,
     iconKey: 'health_and_safety',
-    colorKey: 'red',
+    colorKey: 'rose',
     keywords: ['state farm', 'state farm insurance'],
   ),
   SemanticTaxonomyEntry(

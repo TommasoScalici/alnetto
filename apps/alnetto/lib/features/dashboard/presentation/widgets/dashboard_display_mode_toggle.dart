@@ -56,8 +56,6 @@ class DashboardDisplayModeToggle extends StatelessWidget {
         },
         showSelectedIcon: false,
         style: ButtonStyle(
-          visualDensity: VisualDensity.compact,
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           side: WidgetStatePropertyAll(
             BorderSide(color: colorScheme.outlineVariant.withValues(alpha: AppOpacity.cardBorder)),
           ),
