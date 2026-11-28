@@ -5,9 +5,7 @@ import 'package:material_ui/material_ui.dart';
 void main() {
   group('AppBreakpoints', () {
     test('breakpoint boundaries conform to Material 3 standard', () {
-      expect(AppBreakpoints.compactMaxWidth, equals(599.0));
       expect(AppBreakpoints.mediumMinWidth, equals(600.0));
-      expect(AppBreakpoints.mediumMaxWidth, equals(839.0));
       expect(AppBreakpoints.expandedMinWidth, equals(840.0));
     });
 

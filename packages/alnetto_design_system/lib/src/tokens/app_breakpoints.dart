@@ -23,14 +23,8 @@ abstract final class AppBreakpoints {
   // BREAKPOINT CONSTANTS (dp)
   // ===========================================================================
 
-  /// Upper bound for compact screens: 599.0 dp.
-  static const double compactMaxWidth = 599;
-
   /// Lower bound for medium screens: 600.0 dp.
   static const double mediumMinWidth = 600;
-
-  /// Upper bound for medium screens: 839.0 dp.
-  static const double mediumMaxWidth = 839;
 
   /// Lower bound for expanded screens: 840.0 dp.
   static const double expandedMinWidth = 840;

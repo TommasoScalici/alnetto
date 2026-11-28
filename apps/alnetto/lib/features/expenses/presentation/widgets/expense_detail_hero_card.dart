@@ -1,6 +1,6 @@
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/features/expenses/application/expense_detail_state.dart';
-import 'package:alnetto/l10n/app_localizations.dart';
+import 'package:alnetto/features/expenses/presentation/mappers/expense_tile_presentation_mapper.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:material_ui/material_ui.dart';
@@ -46,7 +46,7 @@ class ExpenseDetailHeroCard extends StatelessWidget {
                 ),
               ),
               Text(
-                _periodSuffix(state.recurrence, l10n),
+                ExpenseTilePresentationMapper.periodSuffix(state.recurrence, l10n),
                 style: theme.textTheme.titleMedium?.copyWith(color: colorScheme.onSurfaceVariant),
               ),
             ],
@@ -78,14 +78,5 @@ class ExpenseDetailHeroCard extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  String _periodSuffix(Recurrence recurrence, AppLocalizations l10n) {
-    return switch (recurrence) {
-      Weekly() => l10n.dashboardPeriodSuffixWeekly,
-      Monthly() => l10n.dashboardPeriodSuffixMonthly,
-      EveryNMonths(:final intervalMonths) => l10n.dashboardPeriodSuffixEveryNMonths(intervalMonths),
-      Yearly() => l10n.dashboardPeriodSuffixYearly,
-    };
   }
 }

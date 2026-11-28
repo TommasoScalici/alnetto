@@ -287,15 +287,5 @@ void main() {
         expect(CurrencyFormatter.tryParseCents('invalid'), isNull);
       });
     });
-
-    group('MoneyFormatter alias', () {
-      test('functions identically to CurrencyFormatter', () {
-        const money = Money.fromCents(148550);
-        expect(
-          MoneyFormatter.format(money, locale: 'it_IT'),
-          CurrencyFormatter.format(money, locale: 'it_IT'),
-        );
-      });
-    });
   });
 }

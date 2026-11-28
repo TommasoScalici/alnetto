@@ -41,7 +41,9 @@ class DataImportProGateDialog extends StatelessWidget {
         children: [
           Icon(
             Icons.workspace_premium_rounded,
-            color: semanticColors?.categoryAmber ?? theme.colorScheme.primary,
+            color:
+                semanticColors?.category(CategoryColorTone.amber).foreground ??
+                theme.colorScheme.primary,
           ),
           const SizedBox(width: AppSpacing.sm),
           Expanded(child: Text(l10n.dataImportProGateTitle)),

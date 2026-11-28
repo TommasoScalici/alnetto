@@ -222,8 +222,15 @@ void main() {
       const semantic = AppSemanticColors.light;
       final pair = AppCategoryColors.fromSemanticColors(semantic, 'emerald');
 
-      expect(pair.foreground, semantic.categoryEmerald);
-      expect(pair.container, semantic.categoryEmeraldContainer);
+      expect(pair.foreground, semantic.category(CategoryColorTone.emerald).foreground);
+      expect(pair.container, semantic.category(CategoryColorTone.emerald).container);
+    });
+
+    test('toneFor maps canonical keys and aliases exhaustively', () {
+      expect(AppCategoryColors.toneFor('emerald'), CategoryColorTone.emerald);
+      expect(AppCategoryColors.toneFor('sky'), CategoryColorTone.cyan);
+      expect(AppCategoryColors.toneFor('red'), CategoryColorTone.rose);
+      expect(AppCategoryColors.toneFor('unknown'), CategoryColorTone.slate);
     });
 
     test('CategoryColorPair implements value equality, hashCode, toString, and toRecord', () {
@@ -275,26 +282,16 @@ void main() {
       final icon = capturedContext.categoryIcon('home');
 
       expect(visual.icon, Icons.home_rounded);
-      expect(visual.colors.foreground, AppSemanticColors.light.categoryEmerald);
-      expect(visual.colors.container, AppSemanticColors.light.categoryEmeraldContainer);
+      expect(
+        visual.colors.foreground,
+        AppSemanticColors.light.category(CategoryColorTone.emerald).foreground,
+      );
+      expect(
+        visual.colors.container,
+        AppSemanticColors.light.category(CategoryColorTone.emerald).container,
+      );
       expect(colors, visual.colors);
       expect(icon, visual.icon);
-    });
-
-    test('CategoryVisuals type alias works identically to AppCategoryVisuals', () {
-      final visual1 = AppCategoryVisuals.resolve(
-        iconKey: 'bolt',
-        colorKey: 'cyan',
-        brightness: Brightness.dark,
-      );
-      final visual2 = CategoryVisuals.resolve(
-        iconKey: 'bolt',
-        colorKey: 'cyan',
-        brightness: Brightness.dark,
-      );
-
-      expect(visual1, equals(visual2));
-      expect(visual1.hashCode, equals(visual2.hashCode));
     });
   });
 }

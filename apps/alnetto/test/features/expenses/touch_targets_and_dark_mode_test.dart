@@ -120,12 +120,12 @@ void main() {
         ),
       );
       final dayDecoration = unselectedDayContainer.decoration! as BoxDecoration;
-      expect(dayDecoration.color, equals(AppColorSchemes.dark.surfaceContainer));
-      expect(dayDecoration.color, isNot(equals(AppColorSchemes.dark.surfaceContainerLowest)));
+      expect(dayDecoration.color, equals(AppTheme.dark.colorScheme.surfaceContainer));
+      expect(dayDecoration.color, isNot(equals(AppTheme.dark.colorScheme.surfaceContainerLowest)));
 
       final chip = tester.widget<ActionChip>(find.byType(ActionChip).first);
-      expect(chip.backgroundColor, equals(AppColorSchemes.dark.surfaceContainer));
-      expect(chip.backgroundColor, isNot(equals(AppColorSchemes.dark.surfaceContainerLowest)));
+      expect(chip.backgroundColor, equals(AppTheme.dark.colorScheme.surfaceContainer));
+      expect(chip.backgroundColor, isNot(equals(AppTheme.dark.colorScheme.surfaceContainerLowest)));
     });
   });
 }

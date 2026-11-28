@@ -1,39 +1,10 @@
 import 'package:alnetto_design_system/src/theme/app_category_icons.dart';
 import 'package:alnetto_design_system/src/theme/app_semantic_colors.dart';
+import 'package:alnetto_design_system/src/theme/category_color_pair.dart';
 import 'package:material_ui/material_ui.dart';
 
 export 'package:alnetto_design_system/src/theme/app_category_icons.dart';
-
-/// Represents a harmonized foreground and container color pair for category badges.
-@immutable
-final class CategoryColorPair {
-  /// Creates a [CategoryColorPair].
-  const new({required this.foreground, required this.container});
-
-  /// High-contrast icon and text tone.
-  final Color foreground;
-
-  /// Tonal surface container fill.
-  final Color container;
-
-  /// Destructuring record accessor for pattern matching.
-  ({Color foreground, Color container}) toRecord() =>
-      (foreground: foreground, container: container);
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is CategoryColorPair &&
-          runtimeType == other.runtimeType &&
-          foreground == other.foreground &&
-          container == other.container;
-
-  @override
-  int get hashCode => Object.hash(foreground, container);
-
-  @override
-  String toString() => 'CategoryColorPair(foreground: $foreground, container: $container)';
-}
+export 'package:alnetto_design_system/src/theme/category_color_pair.dart';
 
 /// Bundles the resolved [IconData] and [CategoryColorPair] for category presentation.
 @immutable
@@ -83,6 +54,21 @@ abstract final class AppCategoryColors {
     };
   }
 
+  /// Resolves [colorKey] into its corresponding [CategoryColorTone].
+  static CategoryColorTone toneFor(String? colorKey) {
+    return switch (canonicalKey(colorKey)) {
+      'emerald' => CategoryColorTone.emerald,
+      'indigo' => CategoryColorTone.indigo,
+      'amber' => CategoryColorTone.amber,
+      'cyan' => CategoryColorTone.cyan,
+      'blue' => CategoryColorTone.blue,
+      'rose' => CategoryColorTone.rose,
+      'purple' => CategoryColorTone.purple,
+      'teal' => CategoryColorTone.teal,
+      _ => CategoryColorTone.slate,
+    };
+  }
+
   /// Resolves [colorKey] into a tonal [CategoryColorPair] for the given [brightness].
   static CategoryColorPair resolve(String? colorKey, {required Brightness brightness}) {
     final isDark = brightness == Brightness.dark;
@@ -99,44 +85,7 @@ abstract final class AppCategoryColors {
     String? colorKey, {
     Brightness? brightness,
   }) {
-    return switch (canonicalKey(colorKey)) {
-      'emerald' => CategoryColorPair(
-        foreground: semantic.categoryEmerald,
-        container: semantic.categoryEmeraldContainer,
-      ),
-      'indigo' => CategoryColorPair(
-        foreground: semantic.categoryIndigo,
-        container: semantic.categoryIndigoContainer,
-      ),
-      'amber' => CategoryColorPair(
-        foreground: semantic.categoryAmber,
-        container: semantic.categoryAmberContainer,
-      ),
-      'cyan' => CategoryColorPair(
-        foreground: semantic.categoryCyan,
-        container: semantic.categoryCyanContainer,
-      ),
-      'blue' => CategoryColorPair(
-        foreground: semantic.categoryBlue,
-        container: semantic.categoryBlueContainer,
-      ),
-      'rose' => CategoryColorPair(
-        foreground: semantic.categoryRose,
-        container: semantic.categoryRoseContainer,
-      ),
-      'purple' => CategoryColorPair(
-        foreground: semantic.categoryPurple,
-        container: semantic.categoryPurpleContainer,
-      ),
-      'teal' => CategoryColorPair(
-        foreground: semantic.categoryTeal,
-        container: semantic.categoryTealContainer,
-      ),
-      _ => CategoryColorPair(
-        foreground: semantic.categorySlate,
-        container: semantic.categorySlateContainer,
-      ),
-    };
+    return semantic.category(toneFor(colorKey));
   }
 
   /// Resolves [colorKey] from [BuildContext] respecting the active theme.
@@ -189,6 +138,3 @@ abstract final class AppCategoryVisuals {
     );
   }
 }
-
-/// Type alias for [AppCategoryVisuals] matching standard naming conventions.
-typedef CategoryVisuals = AppCategoryVisuals;

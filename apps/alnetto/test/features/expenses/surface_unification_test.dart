@@ -60,7 +60,7 @@ void main() {
         final cards = tester.widgetList<Card>(find.byType(Card)).toList();
         expect(cards, hasLength(3));
         for (final card in cards) {
-          expect(card.color, isNot(equals(AppColorSchemes.dark.surfaceContainerLowest)));
+          expect(card.color, isNot(equals(AppTheme.dark.colorScheme.surfaceContainerLowest)));
         }
       },
     );

@@ -43,12 +43,6 @@ abstract final class AppSpacing {
   /// Zero insets.
   static const EdgeInsets insetsNone = EdgeInsets.zero;
 
-  /// Uniform insets of [xxs] (2.0 dp).
-  static const EdgeInsets insetsXxs = EdgeInsets.all(xxs);
-
-  /// Uniform insets of [xs] (4.0 dp).
-  static const EdgeInsets insetsXs = EdgeInsets.all(xs);
-
   /// Uniform insets of [sm] (8.0 dp).
   static const EdgeInsets insetsSm = EdgeInsets.all(sm);
 
@@ -60,15 +54,6 @@ abstract final class AppSpacing {
 
   /// Uniform insets of [xl] (24.0 dp).
   static const EdgeInsets insetsXl = EdgeInsets.all(xl);
-
-  /// Uniform insets of [xxl] (32.0 dp).
-  static const EdgeInsets insetsXxl = EdgeInsets.all(xxl);
-
-  /// Uniform insets of [xxxl] (48.0 dp).
-  static const EdgeInsets insetsXxxl = EdgeInsets.all(xxxl);
-
-  /// Standard screen horizontal padding (16.0 dp).
-  static const EdgeInsets insetsScreen = EdgeInsets.symmetric(horizontal: lg);
 
   /// Standard card internal padding (16.0 dp).
   static const EdgeInsets insetsCard = EdgeInsets.all(lg);
@@ -86,34 +71,6 @@ abstract final class AppSpacing {
   );
 
   // ===========================================================================
-  // PRECOMPUTED SIZEDBOX GAP HELPERS (Square)
-  // ===========================================================================
-
-  /// Square gap of 2.0 dp.
-  static const SizedBox gapXxs = SizedBox(width: xxs, height: xxs);
-
-  /// Square gap of 4.0 dp.
-  static const SizedBox gapXs = SizedBox(width: xs, height: xs);
-
-  /// Square gap of 8.0 dp.
-  static const SizedBox gapSm = SizedBox(width: sm, height: sm);
-
-  /// Square gap of 12.0 dp.
-  static const SizedBox gapMd = SizedBox(width: md, height: md);
-
-  /// Square gap of 16.0 dp.
-  static const SizedBox gapLg = SizedBox(width: lg, height: lg);
-
-  /// Square gap of 24.0 dp.
-  static const SizedBox gapXl = SizedBox(width: xl, height: xl);
-
-  /// Square gap of 32.0 dp.
-  static const SizedBox gapXxl = SizedBox(width: xxl, height: xxl);
-
-  /// Square gap of 48.0 dp.
-  static const SizedBox gapXxxl = SizedBox(width: xxxl, height: xxxl);
-
-  // ===========================================================================
   // PRECOMPUTED HORIZONTAL GAP HELPERS
   // ===========================================================================
 
@@ -125,15 +82,6 @@ abstract final class AppSpacing {
 
   /// Horizontal gap of 12.0 dp.
   static const SizedBox gapHMd = SizedBox(width: md);
-
-  /// Horizontal gap of 16.0 dp.
-  static const SizedBox gapHLg = SizedBox(width: lg);
-
-  /// Horizontal gap of 24.0 dp.
-  static const SizedBox gapHXl = SizedBox(width: xl);
-
-  /// Horizontal gap of 32.0 dp.
-  static const SizedBox gapHXxl = SizedBox(width: xxl);
 
   // ===========================================================================
   // PRECOMPUTED VERTICAL GAP HELPERS
@@ -156,9 +104,6 @@ abstract final class AppSpacing {
 
   /// Vertical gap of 32.0 dp.
   static const SizedBox gapVXxl = SizedBox(height: xxl);
-
-  /// Vertical gap of 48.0 dp.
-  static const SizedBox gapVXxxl = SizedBox(height: xxxl);
 
   // ===========================================================================
   // ICON SIZE TOKENS (dp)
@@ -185,9 +130,6 @@ abstract final class AppSpacing {
   // ===========================================================================
   // CONTAINER & BADGE DIMENSION TOKENS (dp)
   // ===========================================================================
-
-  /// Small square icon container size: 32.0 dp.
-  static const double badgeSm = 32;
 
   /// Medium square icon container size: 36.0 dp (e.g. budget gauge status icon).
   static const double badgeMd = 36;

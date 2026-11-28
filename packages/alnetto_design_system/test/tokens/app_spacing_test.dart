@@ -29,27 +29,15 @@ void main() {
 
     test('precomputed insets match corresponding scalar values', () {
       expect(AppSpacing.insetsNone, equals(EdgeInsets.zero));
-      expect(AppSpacing.insetsXxs, equals(const EdgeInsets.all(2)));
-      expect(AppSpacing.insetsXs, equals(const EdgeInsets.all(4)));
       expect(AppSpacing.insetsSm, equals(const EdgeInsets.all(8)));
       expect(AppSpacing.insetsMd, equals(const EdgeInsets.all(12)));
       expect(AppSpacing.insetsLg, equals(const EdgeInsets.all(16)));
       expect(AppSpacing.insetsXl, equals(const EdgeInsets.all(24)));
-      expect(AppSpacing.insetsXxl, equals(const EdgeInsets.all(32)));
-      expect(AppSpacing.insetsXxxl, equals(const EdgeInsets.all(48)));
-
-      expect(AppSpacing.insetsScreen, equals(const EdgeInsets.symmetric(horizontal: 16)));
       expect(AppSpacing.insetsCard, equals(const EdgeInsets.all(16)));
       expect(AppSpacing.insetsDialog, equals(const EdgeInsets.all(24)));
     });
 
     test('precomputed gap helpers have accurate dimensions', () {
-      expect(AppSpacing.gapXxs.width, equals(2));
-      expect(AppSpacing.gapXxs.height, equals(2));
-
-      expect(AppSpacing.gapLg.width, equals(16));
-      expect(AppSpacing.gapLg.height, equals(16));
-
       expect(AppSpacing.gapHSm.width, equals(8));
       expect(AppSpacing.gapHSm.height, isNull);
 
@@ -71,11 +59,9 @@ void main() {
       expect(AppSpacing.iconLg, lessThan(AppSpacing.iconXl));
       expect(AppSpacing.iconXl, lessThan(AppSpacing.iconHero));
 
-      expect(AppSpacing.badgeSm, equals(32));
       expect(AppSpacing.badgeMd, equals(36));
       expect(AppSpacing.badgeLg, equals(44));
       expect(AppSpacing.badgeHero, equals(72));
-      expect(AppSpacing.badgeSm, lessThan(AppSpacing.badgeMd));
       expect(AppSpacing.badgeMd, lessThan(AppSpacing.badgeLg));
       expect(AppSpacing.badgeLg, lessThan(AppSpacing.badgeHero));
     });

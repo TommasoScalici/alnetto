@@ -1,9 +1,7 @@
-import 'package:alnetto/app/extensions/category_l10n_extension.dart';
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
-import 'package:alnetto/l10n/app_localizations.dart';
+import 'package:alnetto/features/expenses/presentation/mappers/expense_tile_presentation_mapper.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Material 3 upcoming expenses section displaying an empty state or a list of [AnExpenseTile]s.
@@ -94,77 +92,37 @@ class _UpcomingExpenseItem extends StatelessWidget {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).languageCode;
     final primaryCategory = categoriesById[expense.primaryCategory];
-
-    final secondaryLabels = [
+    final secondaryCategories = [
       for (final id in expense.categoryIds.skip(1))
-        if (categoriesById.containsKey(id)) categoriesById[id]!.localizedName(l10n),
+        if (categoriesById.containsKey(id)) categoriesById[id]!,
     ];
 
-    final nextDueDate = expense.nextDueDate(from: referenceDate, includeToday: true);
-    final dueText = _formatDueDate(nextDueDate, referenceDate, locale, l10n);
-    final catName = primaryCategory?.localizedName(l10n) ?? '';
-    final subtitle = catName.isNotEmpty ? '$catName • $dueText' : dueText;
-
-    final periodSuffix = switch (expense.recurrence) {
-      Weekly() => l10n.dashboardPeriodSuffixWeekly,
-      Monthly() => l10n.dashboardPeriodSuffixMonthly,
-      EveryNMonths(:final intervalMonths) => l10n.dashboardPeriodSuffixEveryNMonths(intervalMonths),
-      Yearly() => l10n.dashboardPeriodSuffixYearly,
-    };
-
-    String? installmentStatusText;
-    String? installmentTrailingText;
-    double? installmentProgress;
-    final total = expense.totalInstallments;
-    if (total != null) {
-      final completed = expense.completedInstallmentsAt(referenceDate);
-      installmentStatusText = l10n.dashboardInstallmentProgress(completed, total);
-      installmentProgress = expense.installmentProgressAt(referenceDate);
-      if (installmentProgress != null) {
-        installmentTrailingText = '${(installmentProgress * 100).round()}%';
-      }
-    } else {
-      installmentStatusText = l10n.dashboardContinuousExpense;
-      installmentTrailingText = switch (expense.recurrence) {
-        Weekly() => l10n.dashboardContinuousInfinityWeekly,
-        Monthly() => l10n.dashboardContinuousInfinityMonthly,
-        EveryNMonths(:final intervalMonths) => l10n.dashboardContinuousInfinityEveryNMonths(
-          intervalMonths,
-        ),
-        Yearly() => l10n.dashboardContinuousInfinityYearly,
-      };
-    }
+    final mapped = ExpenseTilePresentationMapper.map(
+      expense: expense,
+      primaryCategory: primaryCategory,
+      secondaryCategories: secondaryCategories,
+      referenceDate: referenceDate,
+      locale: locale,
+      l10n: l10n,
+    );
 
     return AnExpenseTile(
       expense: expense,
-      subtitleText: subtitle,
-      categoryIconKey: primaryCategory?.iconKey,
-      categoryColorKey: primaryCategory?.colorKey,
-      secondaryCategoryLabels: secondaryLabels,
-      variableAmountLabel: expense.isVariableAmount ? l10n.expenseTileVariableBadge : null,
-      lastBilledLabel: expense.isVariableAmount && expense.lastBilledAmount != null
-          ? l10n.expenseTileLastBilledBadge(CurrencyFormatter.format(expense.lastBilledAmount!))
-          : null,
-      isEnded: expense.isEndedAt(referenceDate),
-      pausedSemanticsLabel: l10n.expenseTilePausedBadge,
-      endedBadgeLabel: l10n.expenseTileEndedBadge,
-      periodSuffix: periodSuffix,
-      installmentStatusText: installmentStatusText,
-      installmentTrailingText: installmentTrailingText,
-      installmentProgress: installmentProgress,
+      subtitleText: mapped.subtitleText,
+      categoryIconKey: mapped.categoryIconKey,
+      categoryColorKey: mapped.categoryColorKey,
+      secondaryCategoryLabels: mapped.secondaryCategoryLabels,
+      variableAmountLabel: mapped.variableAmountLabel,
+      lastBilledLabel: mapped.lastBilledLabel,
+      isEnded: mapped.isEnded,
+      isPaused: mapped.effectiveIsPaused,
+      pausedSemanticsLabel: mapped.pausedSemanticsLabel,
+      endedBadgeLabel: mapped.endedBadgeLabel,
+      periodSuffix: mapped.periodSuffix,
+      installmentStatusText: mapped.installmentStatusText,
+      installmentTrailingText: mapped.installmentTrailingText,
+      installmentProgress: mapped.installmentProgress,
       onTap: onTap,
     );
-  }
-
-  String _formatDueDate(DateTime? dueDate, DateTime now, String locale, AppLocalizations l10n) {
-    if (dueDate == null) return '';
-    if (DateUtils.isSameDay(dueDate, now)) {
-      return l10n.dashboardDueDateToday;
-    }
-    if (DateUtils.isSameDay(dueDate, now.add(const Duration(days: 1)))) {
-      return l10n.dashboardDueDateTomorrow;
-    }
-    final formattedDate = DateFormat.MMMd(locale).format(dueDate);
-    return l10n.dashboardDueDateFormatted(formattedDate);
   }
 }

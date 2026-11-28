@@ -344,6 +344,3 @@ abstract final class CurrencyFormatter {
     };
   }
 }
-
-/// Type alias for [CurrencyFormatter] aligning with domain naming conventions.
-typedef MoneyFormatter = CurrencyFormatter;

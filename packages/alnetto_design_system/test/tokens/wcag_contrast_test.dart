@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:alnetto_design_system/alnetto_design_system.dart';
+import 'package:alnetto_design_system/src/tokens/app_color_schemes.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -161,14 +162,6 @@ void main() {
           contrastRatio(semantic.onBudgetOverContainer, semantic.budgetOverContainer),
           greaterThanOrEqualTo(minNormalText),
         );
-        expect(
-          contrastRatio(semantic.onExpenseContainer, semantic.expenseContainer),
-          greaterThanOrEqualTo(minNormalText),
-        );
-        expect(
-          contrastRatio(semantic.onIncomeContainer, semantic.incomeContainer),
-          greaterThanOrEqualTo(minNormalText),
-        );
       });
 
       test('Dark semantic container pairs meet minimum contrast', () {
@@ -184,14 +177,6 @@ void main() {
         );
         expect(
           contrastRatio(semantic.onBudgetOverContainer, semantic.budgetOverContainer),
-          greaterThanOrEqualTo(minNormalText),
-        );
-        expect(
-          contrastRatio(semantic.onExpenseContainer, semantic.expenseContainer),
-          greaterThanOrEqualTo(minNormalText),
-        );
-        expect(
-          contrastRatio(semantic.onIncomeContainer, semantic.incomeContainer),
           greaterThanOrEqualTo(minNormalText),
         );
       });
