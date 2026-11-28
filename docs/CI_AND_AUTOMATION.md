@@ -50,7 +50,7 @@ Per le convenzioni su branch, commit e la strategia di rilascio deterministico, 
 
 ## 3. Pipeline di Continuous Deployment (Google Play)
 
-La pubblicazione verso Google Play avviene tramite la workflow `.github/workflows/deploy.yml`, attivabile manualmente (`workflow_dispatch`) o alla pubblicazione di una GitHub Release.
+La pubblicazione verso Google Play avviene tramite la workflow `.github/workflows/deploy.yml`, attivabile manualmente (`workflow_dispatch`).
 
 ### 3.1 Sequenza dei Passaggi di Deploy
 1. **Toolchain su Node 24**: GitHub Actions configurate con le versioni più recenti (`actions/checkout@v5`, `actions/setup-java@v5`, `subosito/flutter-action@v2`).
@@ -74,7 +74,7 @@ La pubblicazione verso Google Play avviene tramite la workflow `.github/workflow
    - Caricamento automatizzato del binario `.aab` e delle note di rilascio tramite `r0adkll/upload-google-play@v1` con parametro `tracks: internal` (o alpha/beta/production).
    - Autenticazione diretta tramite Service Account GCP (`alnetto-ci-deployer`) associato ai permessi applicativi in Google Play Console.
 7. **Sincronizzazione Automatica Schede Store & Grafiche (`tool/play_store_tool.dart`)**:
-   - Quando `sync_store_assets: true` (selezionabile via `workflow_dispatch`) o in caso di pubblicazione di una nuova release ufficiale, il tool nativo `tool/play_store_tool.dart sync-all` si autentica con le API AndroidPublisher v3 e aggiorna atomicamente testi e immagini promozionali.
+   - Quando `sync_store_assets: true` (selezionabile via `workflow_dispatch`), il tool nativo `tool/play_store_tool.dart sync-all` si autentica con le API AndroidPublisher v3 e aggiorna atomicamente testi e immagini promozionali.
 
 ---
 

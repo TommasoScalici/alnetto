@@ -58,9 +58,8 @@ Al posto di bot esterni che aprono PR ridondanti o disallineano i file sorgente,
 
 ## 4. Pipeline di Pubblicazione su Google Play (`deploy.yml`)
 
-La pubblicazione verso Google Play avviene tramite la workflow `.github/workflows/deploy.yml`, attivabile con un singolo comando (`gh workflow run "Deploy to Google Play" -f track=internal`) oppure creando una GitHub Release:
+La pubblicazione verso Google Play avviene tramite la workflow `.github/workflows/deploy.yml`, attivabile manualmente con un singolo comando (`gh workflow run "Deploy to Google Play" -f track=internal`):
 
 1. **Validazione Pre-Deploy**: Verifica la sincronizzazione della versione (`version_sync_tool.dart check`), le note di rilascio (`whatsnew_tool.dart validate`, max 500 caratteri) e gli asset dello store (`play_store_tool.dart validate`).
 2. **Compilazione Ottimizzata AAB**: Compila l'Android App Bundle (`.aab`) firmato per le sole architetture fisiche (`android-arm,android-arm64`) sfruttando il caching Gradle del monorepo e parametri JVM calibrati per i runner GitHub Actions.
 3. **Upload su Google Play**: Carica l'artefatto `.aab` e le note di rilascio sulla traccia selezionata (`internal`, `alpha`, `beta`, `production`) tramite Service Account GCP.
-4. **GitHub Release Automatica**: Se non esiste ancora una GitHub Release per la versione corrente, la workflow crea automaticamente il tag e la release `alnetto-v<version>` allegando le note di rilascio in italiano e inglese.

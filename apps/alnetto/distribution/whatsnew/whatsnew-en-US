@@ -1,5 +1,5 @@
 AlNetto v1.11.0:
-- Enhanced accuracy and reliability for cashflow projections and paused expenses.
-- Seamless and secure financial backup restore directly from the app.
-- Faster and more resilient Google Cloud Sync and spreadsheet import.
-- Refined Material 3 design system for an even smoother user experience.
+- New transparent privacy controls with clear, revocable choices for diagnostics and usage stats, with zero ads.
+- More reliable multi-device Cloud Sync and strengthened security for sign-in and account management.
+- More accurate reminders for variable bills, full income currency support, and smarter AI categorization.
+- Refined visuals and accessibility with clearer contrast across light and dark themes.

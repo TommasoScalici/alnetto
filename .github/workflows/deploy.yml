@@ -1,9 +1,7 @@
 name: Deploy to Google Play
-run-name: Deploy ${{ github.event.release.tag_name || 'manual' }} (${{ github.event.inputs.build_number || github.run_number }}) to ${{ github.event.inputs.track || 'internal' }}
+run-name: Deploy ${{ github.ref_name }} (${{ github.event.inputs.build_number || github.run_number }}) to ${{ github.event.inputs.track || 'internal' }}
 
 on:
-  release:
-    types: [published]
   workflow_dispatch:
     inputs:
       track:
@@ -32,7 +30,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   deploy:
@@ -154,25 +152,7 @@ jobs:
           status: completed
 
       - name: Synchronize store listings & graphics
-        if: ${{ github.event.inputs.sync_store_assets == 'true' || github.event_name == 'release' }}
+        if: ${{ github.event.inputs.sync_store_assets == 'true' }}
         env:
           PLAY_STORE_CREDENTIALS_JSON: ${{ secrets.PLAY_STORE_CREDENTIALS_JSON }}
         run: dart run tool/play_store_tool.dart sync-all
-
-      - name: Ensure GitHub Release exists
-        if: ${{ github.event_name == 'workflow_dispatch' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          VERSION=$(grep -E '^version:' apps/alnetto/pubspec.yaml | sed -E 's/version:[[:space:]]*([0-9]+\.[0-9]+\.[0-9]+).*/\1/')
-          TAG="alnetto-v${VERSION}"
-          if gh release view "$TAG" >/dev/null 2>&1 || gh release view "v${VERSION}" >/dev/null 2>&1; then
-            echo "GitHub Release for v${VERSION} already exists."
-          else
-            echo "Creating GitHub Release $TAG..."
-            NOTES_IT=$(cat apps/alnetto/distribution/whatsnew/whatsnew-it-IT)
-            NOTES_EN=$(cat apps/alnetto/distribution/whatsnew/whatsnew-en-US)
-            gh release create "$TAG" \
-              --title "AlNetto v${VERSION}" \
-              --notes "$(printf "## 🇮🇹 Novità\n%s\n\n## 🇬🇧 What's New\n%s\n" "$NOTES_IT" "$NOTES_EN")"
-          fi
