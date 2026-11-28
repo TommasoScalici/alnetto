@@ -25,7 +25,6 @@ class ExportBackupDialog extends StatelessWidget {
     final theme = Theme.of(context);
 
     return AlertDialog(
-      shape: const RoundedRectangleBorder(borderRadius: AppRadii.brLg),
       title: Text(l10n.settingsExportDialogTitle),
       content: SizedBox(
         width: double.maxFinite,
@@ -140,7 +139,6 @@ class _ImportBackupDialogState extends State<ImportBackupDialog> {
     final theme = Theme.of(context);
 
     return AlertDialog(
-      shape: const RoundedRectangleBorder(borderRadius: AppRadii.brLg),
       title: Text(l10n.settingsImportDialogTitle),
       content: SizedBox(
         width: double.maxFinite,

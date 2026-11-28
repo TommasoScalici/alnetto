@@ -45,10 +45,6 @@ class ExpenseFilterBottomSheet extends StatefulWidget {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      showDragHandle: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: AppRadii.radiusXl),
-      ),
       builder: (ctx) => ExpenseFilterBottomSheet(
         filter: filter,
         categories: categories,

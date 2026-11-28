@@ -104,54 +104,45 @@ class _OptionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
 
-    return Card(
-      elevation: 0,
-      color: isRecommended ? c.primaryContainer.withValues(alpha: 0.3) : c.surfaceContainerLow,
-      shape: RoundedRectangleBorder(
-        borderRadius: AppRadii.brMd,
-        side: BorderSide(
-          color: isRecommended ? c.primary : c.outlineVariant,
-          width: isRecommended ? 1.5 : 1.0,
-        ),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: AppRadii.brMd,
-        child: Padding(
-          padding: AppSpacing.insetsCard,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(
-                icon,
-                color: isRecommended ? c.primary : c.onSurfaceVariant,
-                size: AppSpacing.iconMd,
-              ),
-              AppSpacing.gapHMd,
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: context.text.titleSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: isRecommended ? c.primary : c.onSurface,
-                      ),
-                    ),
-                    AppSpacing.gapVXs,
-                    Text(
-                      subtitle,
-                      style: context.text.bodySmall?.copyWith(color: c.onSurfaceVariant),
-                    ),
-                  ],
-                ),
-              ),
-              AppSpacing.gapHSm,
-              Icon(Icons.chevron_right_rounded, color: c.onSurfaceVariant),
-            ],
+    return AnSurfaceCard(
+      variant: AnSurfaceCardVariant.outlined,
+      backgroundColor: isRecommended
+          ? c.primaryContainer.withValues(alpha: AppOpacity.containerTint)
+          : c.surfaceContainerHigh,
+      borderRadius: AppRadii.brMd,
+      borderSide: isRecommended
+          ? BorderSide(color: c.primary, width: AppSpacing.borderThick)
+          : null,
+      onTap: onTap,
+      padding: AppSpacing.insetsCard,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            icon,
+            color: isRecommended ? c.primary : c.onSurfaceVariant,
+            size: AppSpacing.iconMd,
           ),
-        ),
+          AppSpacing.gapHMd,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: context.text.titleSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: isRecommended ? c.primary : c.onSurface,
+                  ),
+                ),
+                AppSpacing.gapVXs,
+                Text(subtitle, style: context.text.bodySmall?.copyWith(color: c.onSurfaceVariant)),
+              ],
+            ),
+          ),
+          AppSpacing.gapHSm,
+          Icon(Icons.chevron_right_rounded, color: c.onSurfaceVariant),
+        ],
       ),
     );
   }

@@ -16,45 +16,36 @@ class DataImportProBanner extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return Card(
-      elevation: 0,
-      clipBehavior: Clip.antiAlias,
-      color: colorScheme.primaryContainer.withValues(alpha: 0.4),
-      shape: const RoundedRectangleBorder(borderRadius: AppRadii.brMd),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: AppRadii.brMd,
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Row(
-            children: [
-              Icon(Icons.auto_awesome_rounded, color: colorScheme.primary, size: AppSpacing.iconMd),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.dataImportAiProBadge,
-                      style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
-                    ),
-                    const SizedBox(height: AppSpacing.xxs),
-                    Text(
-                      l10n.dataImportAiProDescription,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
+    return AnSurfaceCard(
+      variant: AnSurfaceCardVariant.tonal,
+      backgroundColor: colorScheme.primaryContainer.withValues(alpha: AppOpacity.containerTint),
+      onTap: onTap,
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Row(
+        children: [
+          Icon(Icons.auto_awesome_rounded, color: colorScheme.primary, size: AppSpacing.iconMd),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.dataImportAiProBadge,
+                  style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
                 ),
-              ),
-              if (onTap != null) ...[
-                AppSpacing.gapHSm,
-                Icon(Icons.chevron_right_rounded, color: colorScheme.onSurfaceVariant),
+                const SizedBox(height: AppSpacing.xxs),
+                Text(
+                  l10n.dataImportAiProDescription,
+                  style: theme.textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
+                ),
               ],
-            ],
+            ),
           ),
-        ),
+          if (onTap != null) ...[
+            AppSpacing.gapHSm,
+            Icon(Icons.chevron_right_rounded, color: colorScheme.onSurfaceVariant),
+          ],
+        ],
       ),
     );
   }

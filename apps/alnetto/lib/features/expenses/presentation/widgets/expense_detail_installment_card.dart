@@ -23,15 +23,9 @@ class ExpenseDetailInstallmentCard extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    return Container(
+    return AnSurfaceCard(
+      variant: AnSurfaceCardVariant.outlined,
       padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(AppRadii.lg),
-        border: Border.all(
-          color: colorScheme.outlineVariant.withValues(alpha: AppOpacity.cardBorder),
-        ),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

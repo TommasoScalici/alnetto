@@ -62,7 +62,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: const RoundedRectangleBorder(borderRadius: AppRadii.brLg),
         title: Text(l10n.settingsIncomeRemoveConfirmTitle),
         content: Text(l10n.settingsIncomeRemoveConfirmMessage),
         actions: [

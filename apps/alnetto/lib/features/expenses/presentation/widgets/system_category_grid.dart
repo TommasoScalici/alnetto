@@ -99,61 +99,50 @@ class SystemCategoryGrid extends StatelessWidget {
                 ? rawName.replaceFirst(' & ', ' &\n')
                 : rawName;
 
-            return Material(
+            return AnSurfaceCard(
               key: Key('system_category_${category.id.value}'),
-              color: isSelected
-                  ? colorScheme.secondaryContainer
-                  : colorScheme.surfaceContainerLowest,
-              shape: RoundedRectangleBorder(
-                borderRadius: const BorderRadius.all(AppRadii.radiusMd),
-                side: BorderSide(
-                  color: isSelected
-                      ? colorScheme.primary
-                      : colorScheme.outlineVariant.withValues(alpha: AppOpacity.cardBorder),
-                  width: isSelected ? AppSpacing.borderThick : AppSpacing.borderThin,
-                ),
+              variant: AnSurfaceCardVariant.outlined,
+              backgroundColor: isSelected ? colorScheme.secondaryContainer : null,
+              borderRadius: const BorderRadius.all(AppRadii.radiusMd),
+              borderSide: isSelected
+                  ? BorderSide(color: colorScheme.primary, width: AppSpacing.borderThick)
+                  : null,
+              onTap: () => onPrimaryCategoryChanged(category.id),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.xxs,
+                vertical: AppSpacing.xs,
               ),
-              child: InkWell(
-                onTap: () => onPrimaryCategoryChanged(category.id),
-                borderRadius: const BorderRadius.all(AppRadii.radiusMd),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.xxs,
-                    vertical: AppSpacing.xs,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    icon,
+                    size: AppSpacing.iconMd,
+                    color: isSelected ? colorScheme.primary : colorScheme.onSurfaceVariant,
                   ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        icon,
-                        size: AppSpacing.iconMd,
-                        color: isSelected ? colorScheme.primary : colorScheme.onSurfaceVariant,
-                      ),
-                      const SizedBox(height: AppSpacing.xxs),
-                      SizedBox(
-                        height: 28,
-                        child: Center(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              formattedName,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              textAlign: TextAlign.center,
-                              style: textTheme.labelSmall?.copyWith(
-                                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                                color: isSelected
-                                    ? colorScheme.onSecondaryContainer
-                                    : colorScheme.onSurface,
-                                height: 1.15,
-                              ),
-                            ),
+                  const SizedBox(height: AppSpacing.xxs),
+                  SizedBox(
+                    height: 28,
+                    child: Center(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          formattedName,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                          style: textTheme.labelSmall?.copyWith(
+                            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                            color: isSelected
+                                ? colorScheme.onSecondaryContainer
+                                : colorScheme.onSurface,
+                            height: 1.15,
                           ),
                         ),
                       ),
-                    ],
+                    ),
                   ),
-                ),
+                ],
               ),
             );
           },

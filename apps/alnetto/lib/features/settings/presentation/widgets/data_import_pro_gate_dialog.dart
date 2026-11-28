@@ -37,7 +37,6 @@ class DataImportProGateDialog extends StatelessWidget {
     final semanticColors = theme.extension<AppSemanticColors>();
 
     return AlertDialog(
-      shape: const RoundedRectangleBorder(borderRadius: AppRadii.brLg),
       title: Row(
         children: [
           Icon(

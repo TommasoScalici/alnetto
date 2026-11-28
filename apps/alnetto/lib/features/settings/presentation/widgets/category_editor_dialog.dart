@@ -130,7 +130,6 @@ class _CategoryEditorDialogState extends State<CategoryEditorDialog> {
     final isEditing = widget.category != null;
 
     return AlertDialog(
-      shape: const RoundedRectangleBorder(borderRadius: AppRadii.brLg),
       title: Text(isEditing ? l10n.categoryEditorEditTitle : l10n.categoryEditorNewTitle),
       content: SizedBox(
         width: double.maxFinite,

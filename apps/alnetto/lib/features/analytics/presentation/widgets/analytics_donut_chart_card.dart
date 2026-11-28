@@ -26,73 +26,69 @@ class AnalyticsDonutChartCard extends StatelessWidget {
     final isLargeText = textScale > 1.35;
     final selectedShare = state.selectedCategoryShare;
 
-    return Card(
-      color: theme.colorScheme.surfaceContainer,
-      elevation: 0,
-      shape: const RoundedRectangleBorder(borderRadius: AppRadii.brLg),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          children: [
-            Center(
-              child: SizedBox(
-                width: 220,
-                height: 220,
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final size = Size(constraints.maxWidth, constraints.maxHeight);
-                    return GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTapUp: (details) {
-                        final tappedCategory = AnalyticsDonutPainter.resolveCategoryAt(
-                          localPosition: details.localPosition,
+    return AnSurfaceCard(
+      variant: AnSurfaceCardVariant.tonal,
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Column(
+        children: [
+          Center(
+            child: SizedBox(
+              width: 220,
+              height: 220,
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final size = Size(constraints.maxWidth, constraints.maxHeight);
+                  return GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTapUp: (details) {
+                      final tappedCategory = AnalyticsDonutPainter.resolveCategoryAt(
+                        localPosition: details.localPosition,
+                        size: size,
+                        shares: state.activeBreakdown,
+                      );
+                      onCategorySelected(tappedCategory);
+                    },
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        CustomPaint(
                           size: size,
-                          shares: state.activeBreakdown,
-                        );
-                        onCategorySelected(tappedCategory);
-                      },
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          CustomPaint(
-                            size: size,
-                            painter: AnalyticsDonutPainter(
-                              shares: state.activeBreakdown,
-                              selectedCategoryId: state.selectedCategoryId,
-                              brightness: theme.brightness,
-                              semanticColors: context.semantic,
-                              colorScheme: theme.colorScheme,
-                            ),
+                          painter: AnalyticsDonutPainter(
+                            shares: state.activeBreakdown,
+                            selectedCategoryId: state.selectedCategoryId,
+                            brightness: theme.brightness,
+                            semanticColors: context.semantic,
+                            colorScheme: theme.colorScheme,
                           ),
-                          if (!isLargeText)
-                            DonutCenterContent(
-                              selectedShare: selectedShare,
-                              state: state,
-                              onTapCenter: () => onCategorySelected(null),
-                            )
-                          else
-                            DonutLargeTextIcon(selectedShare: selectedShare),
-                        ],
-                      ),
-                    );
-                  },
-                ),
+                        ),
+                        if (!isLargeText)
+                          DonutCenterContent(
+                            selectedShare: selectedShare,
+                            state: state,
+                            onTapCenter: () => onCategorySelected(null),
+                          )
+                        else
+                          DonutLargeTextIcon(selectedShare: selectedShare),
+                      ],
+                    ),
+                  );
+                },
               ),
             ),
-            if (isLargeText) ...[
-              const SizedBox(height: AppSpacing.md),
-              _DonutExternalKpiPanel(selectedShare: selectedShare, state: state),
-            ],
-            if (state.isCategorySelected) ...[
-              const SizedBox(height: AppSpacing.sm),
-              TextButton.icon(
-                onPressed: () => onCategorySelected(null),
-                icon: const Icon(Icons.refresh_rounded, size: AppSpacing.iconSm),
-                label: Text(l10n.analyticsDonutDeselectHint),
-              ),
-            ],
+          ),
+          if (isLargeText) ...[
+            const SizedBox(height: AppSpacing.md),
+            _DonutExternalKpiPanel(selectedShare: selectedShare, state: state),
           ],
-        ),
+          if (state.isCategorySelected) ...[
+            const SizedBox(height: AppSpacing.sm),
+            TextButton.icon(
+              onPressed: () => onCategorySelected(null),
+              icon: const Icon(Icons.refresh_rounded, size: AppSpacing.iconSm),
+              label: Text(l10n.analyticsDonutDeselectHint),
+            ),
+          ],
+        ],
       ),
     );
   }

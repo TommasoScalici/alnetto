@@ -5,6 +5,7 @@ import 'package:alnetto/features/expenses/presentation/widgets/duration_plan_sec
 import 'package:alnetto/features/expenses/presentation/widgets/hero_amount_field.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/system_category_grid.dart';
 import 'package:alnetto_data/alnetto_data.dart';
+import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -374,11 +375,11 @@ void main() {
       await tester.pumpAndSettle();
 
       // Verify on-device autofill selected 'Abbonamenti' primary category
-      final subscriptionsCard = tester.widget<Material>(
+      final subscriptionsCard = tester.widget<AnSurfaceCard>(
         find.byKey(Key('system_category_${SystemCategories.subscriptions.id.value}')),
       );
       final theme = Theme.of(tester.element(titleField));
-      expect(subscriptionsCard.color, equals(theme.colorScheme.secondaryContainer));
+      expect(subscriptionsCard.backgroundColor, equals(theme.colorScheme.secondaryContainer));
 
       // Suggestions appear inside the tags section with spark icon
       expect(netflixChipFinder, findsOneWidget);

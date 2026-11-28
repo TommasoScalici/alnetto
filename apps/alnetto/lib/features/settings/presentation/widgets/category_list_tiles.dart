@@ -43,12 +43,8 @@ class SystemCategoryTile extends StatelessWidget {
       brightness: theme.brightness,
     );
 
-    return Card(
-      elevation: 0,
-      color: category.isHidden
-          ? theme.colorScheme.surfaceContainerLowest
-          : theme.colorScheme.surfaceContainerLow,
-      shape: const RoundedRectangleBorder(borderRadius: AppRadii.brMd),
+    return AnSurfaceCard(
+      variant: category.isHidden ? AnSurfaceCardVariant.outlined : AnSurfaceCardVariant.tonal,
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.lg,
@@ -164,10 +160,8 @@ class CustomCategoryTile extends StatelessWidget {
       brightness: theme.brightness,
     );
 
-    return Card(
-      elevation: 0,
-      color: theme.colorScheme.surfaceContainerLow,
-      shape: const RoundedRectangleBorder(borderRadius: AppRadii.brMd),
+    return AnSurfaceCard(
+      variant: AnSurfaceCardVariant.tonal,
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.lg,

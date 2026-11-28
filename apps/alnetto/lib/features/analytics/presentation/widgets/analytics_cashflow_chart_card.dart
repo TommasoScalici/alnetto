@@ -38,47 +38,43 @@ class AnalyticsCashflowChartCard extends StatelessWidget {
 
     final selectedPoint = state.selectedCashflowPoint;
 
-    return Card(
-      color: theme.colorScheme.surfaceContainer,
-      elevation: 0,
-      shape: const RoundedRectangleBorder(borderRadius: AppRadii.brLg),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              l10n.analyticsCashflowSectionTitle,
-              style: context.text.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: AppSpacing.xxs),
-            Text(
-              l10n.analyticsCashflowSectionSubtitle,
-              style: context.text.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            SizedBox(
-              height: 140,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  for (var i = 0; i < points.length; i++)
-                    Expanded(
-                      child: _CashflowBarColumn(
-                        point: points[i],
-                        index: i,
-                        isSelected: i == state.selectedMonthIndex,
-                        ceiling: ceiling,
-                        onTap: () => onMonthSelected(i),
-                      ),
+    return AnSurfaceCard(
+      variant: AnSurfaceCardVariant.tonal,
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l10n.analyticsCashflowSectionTitle,
+            style: context.text.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: AppSpacing.xxs),
+          Text(
+            l10n.analyticsCashflowSectionSubtitle,
+            style: context.text.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          SizedBox(
+            height: 140,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                for (var i = 0; i < points.length; i++)
+                  Expanded(
+                    child: _CashflowBarColumn(
+                      point: points[i],
+                      index: i,
+                      isSelected: i == state.selectedMonthIndex,
+                      ceiling: ceiling,
+                      onTap: () => onMonthSelected(i),
                     ),
-                ],
-              ),
+                  ),
+              ],
             ),
-            const SizedBox(height: AppSpacing.md),
-            if (selectedPoint != null) AnalyticsMomInspector(point: selectedPoint),
-          ],
-        ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          if (selectedPoint != null) AnalyticsMomInspector(point: selectedPoint),
+        ],
       ),
     );
   }

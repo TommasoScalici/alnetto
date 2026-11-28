@@ -18,10 +18,6 @@ class DataExportBottomSheet extends ConsumerWidget {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: AppRadii.radiusXl),
-      ),
       builder: (_) => const DataExportBottomSheet(),
     );
   }
@@ -115,9 +111,6 @@ class DataExportBottomSheet extends ConsumerWidget {
 
     showModalBottomSheet<void>(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: AppRadii.radiusLg),
-      ),
       builder: (ctx) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
@@ -169,10 +162,9 @@ class _ExportFormatTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Card(
-      elevation: 0,
-      color: theme.colorScheme.surfaceContainerHigh,
-      shape: const RoundedRectangleBorder(borderRadius: AppRadii.brMd),
+    return AnSurfaceCard(
+      variant: AnSurfaceCardVariant.tonal,
+      backgroundColor: theme.colorScheme.surfaceContainerHigh,
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.md,

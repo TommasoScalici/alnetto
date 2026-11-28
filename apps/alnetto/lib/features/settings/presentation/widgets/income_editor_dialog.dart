@@ -99,7 +99,6 @@ class _IncomeEditorDialogState extends State<IncomeEditorDialog> {
     final theme = Theme.of(context);
 
     return AlertDialog(
-      shape: const RoundedRectangleBorder(borderRadius: AppRadii.brLg),
       title: Text(l10n.settingsIncomeEditorDialogTitle),
       content: SingleChildScrollView(
         child: Column(

@@ -31,49 +31,45 @@ class SettingsPrivacyCard extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return Card(
-      elevation: 0,
-      color: colorScheme.surfaceContainerLow,
-      shape: const RoundedRectangleBorder(borderRadius: AppRadii.brMd),
-      child: Padding(
-        padding: AppSpacing.insetsLg,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(Icons.shield_outlined, size: AppSpacing.iconMd, color: colorScheme.primary),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: Text(
-                    l10n.settingsPrivacySubtitle,
-                    style: theme.textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
-                  ),
+    return AnSurfaceCard(
+      variant: AnSurfaceCardVariant.tonal,
+      padding: AppSpacing.insetsLg,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.shield_outlined, size: AppSpacing.iconMd, color: colorScheme.primary),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  l10n.settingsPrivacySubtitle,
+                  style: theme.textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
                 ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.md),
-            const Divider(height: 1),
-            const SizedBox(height: AppSpacing.sm),
-            _PrivacySwitchRow(
-              switchKey: const Key('settings_privacy_crashlytics_switch'),
-              title: l10n.privacyConsentCrashlyticsTitle,
-              subtitle: l10n.privacyConsentCrashlyticsSubtitle,
-              value: crashlyticsEnabled,
-              onChanged: onCrashlyticsChanged,
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            const Divider(height: 1),
-            const SizedBox(height: AppSpacing.sm),
-            _PrivacySwitchRow(
-              switchKey: const Key('settings_privacy_analytics_switch'),
-              title: l10n.privacyConsentAnalyticsTitle,
-              subtitle: l10n.privacyConsentAnalyticsSubtitle,
-              value: analyticsEnabled,
-              onChanged: onAnalyticsChanged,
-            ),
-          ],
-        ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          const Divider(height: 1),
+          const SizedBox(height: AppSpacing.sm),
+          _PrivacySwitchRow(
+            switchKey: const Key('settings_privacy_crashlytics_switch'),
+            title: l10n.privacyConsentCrashlyticsTitle,
+            subtitle: l10n.privacyConsentCrashlyticsSubtitle,
+            value: crashlyticsEnabled,
+            onChanged: onCrashlyticsChanged,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          const Divider(height: 1),
+          const SizedBox(height: AppSpacing.sm),
+          _PrivacySwitchRow(
+            switchKey: const Key('settings_privacy_analytics_switch'),
+            title: l10n.privacyConsentAnalyticsTitle,
+            subtitle: l10n.privacyConsentAnalyticsSubtitle,
+            value: analyticsEnabled,
+            onChanged: onAnalyticsChanged,
+          ),
+        ],
       ),
     );
   }

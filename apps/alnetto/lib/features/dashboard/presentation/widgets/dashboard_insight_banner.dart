@@ -81,7 +81,9 @@ class DashboardInsightBanner extends StatelessWidget {
             width: AppSpacing.badgeLg,
             height: AppSpacing.badgeLg,
             decoration: BoxDecoration(
-              color: colorScheme.surfaceContainerLowest,
+              color: theme.brightness == Brightness.dark
+                  ? colorScheme.surfaceContainer
+                  : colorScheme.surfaceContainerLowest,
               borderRadius: const BorderRadius.all(AppRadii.radiusMd),
             ),
             alignment: Alignment.center,

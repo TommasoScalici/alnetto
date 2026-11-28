@@ -22,10 +22,8 @@ class SettingsDataBackupCard extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
 
-    return Card(
-      elevation: 0,
-      color: theme.colorScheme.surfaceContainerLow,
-      shape: const RoundedRectangleBorder(borderRadius: AppRadii.brMd),
+    return AnSurfaceCard(
+      variant: AnSurfaceCardVariant.tonal,
       child: Column(
         children: [
           ListTile(

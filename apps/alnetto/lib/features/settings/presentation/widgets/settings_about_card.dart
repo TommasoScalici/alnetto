@@ -23,11 +23,8 @@ class SettingsAboutCard extends StatelessWidget {
       color: colorScheme.outlineVariant.withValues(alpha: 0.4),
     );
 
-    return Card(
-      elevation: 0,
-      clipBehavior: Clip.antiAlias,
-      color: colorScheme.surfaceContainerLow,
-      shape: const RoundedRectangleBorder(borderRadius: AppRadii.brMd),
+    return AnSurfaceCard(
+      variant: AnSurfaceCardVariant.tonal,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

@@ -92,103 +92,93 @@ class DurationPlanSection extends StatelessWidget {
         if (isContinuous) ...[
           ContinuousPlanBanner(yearlyEstimatedCost: yearlyEstimatedCost),
         ] else ...[
-          Material(
-            color: colorScheme.surfaceContainerLowest,
-            shape: RoundedRectangleBorder(
-              borderRadius: const BorderRadius.all(AppRadii.radiusLg),
-              side: BorderSide(
-                color: colorScheme.outlineVariant.withValues(alpha: AppOpacity.cardBorder),
-              ),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.calendar_today_rounded, color: colorScheme.primary),
-                    title: Text(
-                      l10n.expenseFormStartDateLabel,
-                      style: textTheme.labelSmall?.copyWith(color: colorScheme.onSurfaceVariant),
-                    ),
-                    subtitle: Text(
-                      dateFormat.format(startDate),
-                      style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-                    ),
-                    trailing: const Icon(Icons.arrow_forward_ios_rounded, size: AppSpacing.iconSm),
-                    onTap: () => _pickStartDate(context),
+          AnSurfaceCard(
+            variant: AnSurfaceCardVariant.outlined,
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.calendar_today_rounded, color: colorScheme.primary),
+                  title: Text(
+                    l10n.expenseFormStartDateLabel,
+                    style: textTheme.labelSmall?.copyWith(color: colorScheme.onSurfaceVariant),
                   ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Divider(
-                    color: colorScheme.outlineVariant.withValues(alpha: AppOpacity.cardBorder),
-                    height: 1,
+                  subtitle: Text(
+                    dateFormat.format(startDate),
+                    style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                   ),
-                  const SizedBox(height: AppSpacing.md),
-                  InstallmentsStepperSlider(
-                    totalInstallments: totalInstallments ?? 12,
-                    onInstallmentsChanged: onInstallmentsChanged,
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  Material(
-                    color: colorScheme.surfaceContainerLow,
-                    borderRadius: const BorderRadius.all(AppRadii.radiusMd),
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppSpacing.md),
-                      child: Column(
-                        children: [
-                          if (totalContractAmount != null) ...[
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    l10n.expenseFormTotalFinancingLabel,
-                                    style: textTheme.bodySmall?.copyWith(
-                                      color: colorScheme.onSurfaceVariant,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: AppSpacing.sm),
-                                AnAmountText(
-                                  amount: totalContractAmount!,
-                                  style: textTheme.titleSmall?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: AppSpacing.xs),
-                          ],
-                          if (endDate != null) ...[
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    l10n.expenseFormEstimatedEndDateLabel,
-                                    style: textTheme.bodySmall?.copyWith(
-                                      color: colorScheme.onSurfaceVariant,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: AppSpacing.sm),
-                                Text(
-                                  dateFormat.format(endDate!),
+                  trailing: const Icon(Icons.arrow_forward_ios_rounded, size: AppSpacing.iconSm),
+                  onTap: () => _pickStartDate(context),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Divider(
+                  color: colorScheme.outlineVariant.withValues(alpha: AppOpacity.cardBorder),
+                  height: 1,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                InstallmentsStepperSlider(
+                  totalInstallments: totalInstallments ?? 12,
+                  onInstallmentsChanged: onInstallmentsChanged,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Material(
+                  color: colorScheme.surfaceContainerLow,
+                  borderRadius: const BorderRadius.all(AppRadii.radiusMd),
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    child: Column(
+                      children: [
+                        if (totalContractAmount != null) ...[
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  l10n.expenseFormTotalFinancingLabel,
                                   style: textTheme.bodySmall?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                    color: colorScheme.primary,
+                                    color: colorScheme.onSurfaceVariant,
                                   ),
                                 ),
-                              ],
-                            ),
-                          ],
+                              ),
+                              const SizedBox(width: AppSpacing.sm),
+                              AnAmountText(
+                                amount: totalContractAmount!,
+                                style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
                         ],
-                      ),
+                        if (endDate != null) ...[
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  l10n.expenseFormEstimatedEndDateLabel,
+                                  style: textTheme.bodySmall?.copyWith(
+                                    color: colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: AppSpacing.sm),
+                              Text(
+                                dateFormat.format(endDate!),
+                                style: textTheme.bodySmall?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  color: colorScheme.primary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ],
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ],

@@ -25,7 +25,6 @@ class ExpenseDetailRecurrenceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     final nextDue = state.nextDueDate;
     final nextDueFormatted = nextDue != null
         ? DateFormat.yMMMMd(locale).format(nextDue)
@@ -36,15 +35,9 @@ class ExpenseDetailRecurrenceCard extends StatelessWidget {
         ? DateFormat.yMMMd(locale).format(state.endDate!)
         : l10n.expenseDetailIndefinite;
 
-    return Container(
+    return AnSurfaceCard(
+      variant: AnSurfaceCardVariant.outlined,
       padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(AppRadii.lg),
-        border: Border.all(
-          color: colorScheme.outlineVariant.withValues(alpha: AppOpacity.cardBorder),
-        ),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

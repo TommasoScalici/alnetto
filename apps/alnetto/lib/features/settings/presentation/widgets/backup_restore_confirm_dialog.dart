@@ -18,7 +18,6 @@ class BackupRestoreConfirmDialog extends StatelessWidget {
     final theme = Theme.of(context);
 
     return AlertDialog(
-      shape: const RoundedRectangleBorder(borderRadius: AppRadii.brLg),
       icon: Icon(Icons.restore_rounded, color: theme.colorScheme.primary, size: AppSpacing.iconXl),
       title: Text(l10n.settingsImportConfirmTitle),
       content: Text(l10n.settingsImportConfirmMessage),

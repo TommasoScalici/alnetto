@@ -26,10 +26,6 @@ class ImportReviewBottomSheet extends StatefulWidget {
     return showModalBottomSheet<int>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: AppRadii.radiusXl),
-      ),
       builder: (_) => ImportReviewBottomSheet(initialCandidates: candidates, fileName: fileName),
     );
   }
@@ -146,28 +142,25 @@ class _ImportReviewBottomSheetState extends State<ImportReviewBottomSheet> {
                         ],
                       ),
                       const SizedBox(height: AppSpacing.xs),
-                      Card(
-                        elevation: 0,
-                        color: colorScheme.surfaceContainerHigh,
-                        shape: const RoundedRectangleBorder(borderRadius: AppRadii.brMd),
-                        child: Padding(
-                          padding: const EdgeInsets.all(AppSpacing.md),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              ImportSourceBadge(source: source),
-                              const SizedBox(height: AppSpacing.sm),
-                              Text(
-                                l10n.dataImportReviewTotalCommitment(
-                                  CurrencyFormatter.format(_selectedMonthlyTotal),
-                                ),
-                                style: theme.textTheme.titleSmall?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                  fontFeatures: const [FontFeature.tabularFigures()],
-                                ),
+                      AnSurfaceCard(
+                        variant: AnSurfaceCardVariant.tonal,
+                        backgroundColor: colorScheme.surfaceContainerHigh,
+                        padding: const EdgeInsets.all(AppSpacing.md),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            ImportSourceBadge(source: source),
+                            const SizedBox(height: AppSpacing.sm),
+                            Text(
+                              l10n.dataImportReviewTotalCommitment(
+                                CurrencyFormatter.format(_selectedMonthlyTotal),
                               ),
-                            ],
-                          ),
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                fontFeatures: const [FontFeature.tabularFigures()],
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                       Row(

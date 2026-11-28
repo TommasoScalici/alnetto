@@ -16,18 +16,10 @@ class ExpenseFormCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return Material(
-      color: colorScheme.surfaceContainerLowest,
-      shape: RoundedRectangleBorder(
-        borderRadius: const BorderRadius.all(AppRadii.radiusXl),
-        side: BorderSide(
-          color: colorScheme.outlineVariant.withValues(alpha: AppOpacity.cardBorder),
-        ),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Padding(padding: AppSpacing.insetsLg, child: child),
+    return AnSurfaceCard(
+      variant: AnSurfaceCardVariant.outlined,
+      padding: AppSpacing.insetsLg,
+      child: child,
     );
   }
 }

@@ -55,96 +55,91 @@ class DashboardSummaryCard extends StatelessWidget {
         safeToSpendStatus?.safeToSpend ??
         (effectiveIncome != null ? (effectiveIncome - totalMonthlyExpenses) : null);
 
-    return Card(
-      color: colorScheme.surfaceContainerLow,
-      elevation: 0,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(AppRadii.radiusLg)),
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: AppSpacing.insetsLg,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.dashboardSafeToSpendTitle.toUpperCase(),
-                        style: textTheme.labelSmall?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                          letterSpacing: 0.8,
-                          fontWeight: FontWeight.w600,
-                        ),
+    return AnSurfaceCard(
+      variant: AnSurfaceCardVariant.tonal,
+      padding: AppSpacing.insetsLg,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.dashboardSafeToSpendTitle.toUpperCase(),
+                      style: textTheme.labelSmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                        letterSpacing: 0.8,
+                        fontWeight: FontWeight.w600,
                       ),
-                      const SizedBox(height: AppSpacing.xxs),
-                      if (safeToSpend != null)
-                        AnimatedSwitcher(
-                          duration: AppMotion.medium,
-                          transitionBuilder: (child, animation) =>
-                              FadeTransition(opacity: animation, child: child),
-                          child: AnAmountText(
-                            key: ValueKey(
-                              'safe_to_spend_${safeToSpend.minorUnits}_${displayMode.name}',
-                            ),
-                            amount: safeToSpend,
-                            emphasizeIntegerPart: true,
-                            style: textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: AppSpacing.xxs),
+                    if (safeToSpend != null)
+                      AnimatedSwitcher(
+                        duration: AppMotion.medium,
+                        transitionBuilder: (child, animation) =>
+                            FadeTransition(opacity: animation, child: child),
+                        child: AnAmountText(
+                          key: ValueKey(
+                            'safe_to_spend_${safeToSpend.minorUnits}_${displayMode.name}',
                           ),
-                        )
-                      else
-                        TextButton.icon(
-                          onPressed: onEditIncomePressed,
-                          icon: const Icon(Icons.add_circle_outline, size: AppSpacing.iconSm),
-                          label: Text(l10n.dashboardSetIncomeAction),
+                          amount: safeToSpend,
+                          emphasizeIntegerPart: true,
+                          style: textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
                         ),
-                    ],
-                  ),
+                      )
+                    else
+                      TextButton.icon(
+                        onPressed: onEditIncomePressed,
+                        icon: const Icon(Icons.add_circle_outline, size: AppSpacing.iconSm),
+                        label: Text(l10n.dashboardSetIncomeAction),
+                      ),
+                  ],
                 ),
-                if (safeToSpendStatus != null)
-                  AnSafeToSpendBadge(
-                    status: safeToSpendStatus!,
-                    label: switch (safeToSpendStatus!) {
-                      ComfortableMargin() => l10n.dashboardStatusComfortable,
-                      ConstrainedMargin() => l10n.dashboardStatusConstrained,
-                      Deficit() => l10n.dashboardStatusDeficit,
-                    },
-                  ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.md),
-            AnSafeToSpendBar(status: safeToSpendStatus),
-            const SizedBox(height: AppSpacing.md),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: IncomeKpiTile(
-                    income: effectiveIncome,
-                    isOverridden: monthlyIncome?.isOverridden ?? false,
-                    onTap: onEditIncomePressed,
-                  ),
+              ),
+              if (safeToSpendStatus != null)
+                AnSafeToSpendBadge(
+                  status: safeToSpendStatus!,
+                  label: switch (safeToSpendStatus!) {
+                    ComfortableMargin() => l10n.dashboardStatusComfortable,
+                    ConstrainedMargin() => l10n.dashboardStatusConstrained,
+                    Deficit() => l10n.dashboardStatusDeficit,
+                  },
                 ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: FixedExpensesKpiTile(
-                    totalExpenses: totalMonthlyExpenses,
-                    isCashFlow: displayMode.isCashFlow,
-                  ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          AnSafeToSpendBar(status: safeToSpendStatus),
+          const SizedBox(height: AppSpacing.md),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: IncomeKpiTile(
+                  income: effectiveIncome,
+                  isOverridden: monthlyIncome?.isOverridden ?? false,
+                  onTap: onEditIncomePressed,
                 ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.md),
-            DebitsProgressBar(
-              totalMonthlyExpenses: totalMonthlyExpenses,
-              debitedThisMonth: debitedThisMonth,
-            ),
-          ],
-        ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: FixedExpensesKpiTile(
+                  totalExpenses: totalMonthlyExpenses,
+                  isCashFlow: displayMode.isCashFlow,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          DebitsProgressBar(
+            totalMonthlyExpenses: totalMonthlyExpenses,
+            debitedThisMonth: debitedThisMonth,
+          ),
+        ],
       ),
     );
   }

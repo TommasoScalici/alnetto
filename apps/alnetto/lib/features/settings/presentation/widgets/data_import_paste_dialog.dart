@@ -1,5 +1,4 @@
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
-import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Modal dialog allowing the user to paste tabular or JSON text directly.
@@ -36,7 +35,6 @@ class _DataImportPasteDialogState extends State<DataImportPasteDialog> {
     final l10n = context.l10n;
 
     return AlertDialog(
-      shape: const RoundedRectangleBorder(borderRadius: AppRadii.brLg),
       title: Text(l10n.dataImportPasteTextAction),
       content: TextField(
         controller: _controller,

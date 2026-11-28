@@ -45,7 +45,6 @@ class SettingsAccountCard extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: const RoundedRectangleBorder(borderRadius: AppRadii.brLg),
         title: Text(l10n.settingsAccountSignOutConfirmTitle),
         content: Text(l10n.settingsAccountSignOutConfirmMessage),
         actions: [
@@ -77,106 +76,102 @@ class SettingsAccountCard extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
 
-    return Card(
-      elevation: 0,
-      color: theme.colorScheme.surfaceContainerLow,
-      shape: const RoundedRectangleBorder(borderRadius: AppRadii.brMd),
-      child: Padding(
-        padding: AppSpacing.insetsLg,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: AppSpacing.badgeLg,
-                  height: AppSpacing.badgeLg,
-                  decoration: BoxDecoration(
-                    color: isGuest
-                        ? theme.colorScheme.secondaryContainer
-                        : theme.colorScheme.primaryContainer,
-                    borderRadius: AppRadii.brMd,
+    return AnSurfaceCard(
+      variant: AnSurfaceCardVariant.tonal,
+      padding: AppSpacing.insetsLg,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: AppSpacing.badgeLg,
+                height: AppSpacing.badgeLg,
+                decoration: BoxDecoration(
+                  color: isGuest
+                      ? theme.colorScheme.secondaryContainer
+                      : theme.colorScheme.primaryContainer,
+                  borderRadius: AppRadii.brMd,
+                ),
+                child: Center(
+                  child: isGuest
+                      ? Icon(
+                          Icons.person_outline_rounded,
+                          size: AppSpacing.iconXl,
+                          color: theme.colorScheme.onSecondaryContainer,
+                        )
+                      : const AnGoogleLogo(size: AppSpacing.iconLg),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      isGuest
+                          ? l10n.settingsAccountGuestTitle
+                          : (userDisplayName ?? l10n.profileGoogleBadge),
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: theme.colorScheme.onSurface,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xxs),
+                    Text(
+                      isGuest ? l10n.settingsAccountGuestSubtitle : (userEmail ?? ''),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          const Divider(height: 1),
+          const SizedBox(height: AppSpacing.md),
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.xs,
+            alignment: WrapAlignment.end,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              if (isGuest)
+                OutlinedButton.icon(
+                  onPressed: isBusy ? null : onLinkGoogle,
+                  icon: isBusy
+                      ? const SizedBox.square(
+                          dimension: AppSpacing.iconSm,
+                          child: CircularProgressIndicator(strokeWidth: AppSpacing.borderThick),
+                        )
+                      : const AnGoogleLogo(size: AppSpacing.iconSm),
+                  label: Text(l10n.profileLinkGoogle),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.buttonHeightMd),
                   ),
-                  child: Center(
-                    child: isGuest
-                        ? Icon(
-                            Icons.person_outline_rounded,
-                            size: AppSpacing.iconXl,
-                            color: theme.colorScheme.onSecondaryContainer,
-                          )
-                        : const AnGoogleLogo(size: AppSpacing.iconLg),
+                )
+              else
+                TextButton.icon(
+                  onPressed: isBusy
+                      ? null
+                      : (showConfirmation ? () => _confirmSignOut(context) : onSignOut),
+                  icon: isBusy
+                      ? const SizedBox.square(
+                          dimension: AppSpacing.iconSm,
+                          child: CircularProgressIndicator(strokeWidth: AppSpacing.borderThick),
+                        )
+                      : const Icon(Icons.logout_rounded, size: AppSpacing.iconSm),
+                  label: Text(l10n.settingsAccountSignOutAction),
+                  style: TextButton.styleFrom(
+                    foregroundColor: theme.colorScheme.error,
+                    minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.buttonHeightMd),
                   ),
                 ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        isGuest
-                            ? l10n.settingsAccountGuestTitle
-                            : (userDisplayName ?? l10n.profileGoogleBadge),
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: theme.colorScheme.onSurface,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.xxs),
-                      Text(
-                        isGuest ? l10n.settingsAccountGuestSubtitle : (userEmail ?? ''),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.md),
-            const Divider(height: 1),
-            const SizedBox(height: AppSpacing.md),
-            Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.xs,
-              alignment: WrapAlignment.end,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                if (isGuest)
-                  OutlinedButton.icon(
-                    onPressed: isBusy ? null : onLinkGoogle,
-                    icon: isBusy
-                        ? const SizedBox.square(
-                            dimension: AppSpacing.iconSm,
-                            child: CircularProgressIndicator(strokeWidth: AppSpacing.borderThick),
-                          )
-                        : const AnGoogleLogo(size: AppSpacing.iconSm),
-                    label: Text(l10n.profileLinkGoogle),
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.buttonHeightMd),
-                    ),
-                  )
-                else
-                  TextButton.icon(
-                    onPressed: isBusy
-                        ? null
-                        : (showConfirmation ? () => _confirmSignOut(context) : onSignOut),
-                    icon: isBusy
-                        ? const SizedBox.square(
-                            dimension: AppSpacing.iconSm,
-                            child: CircularProgressIndicator(strokeWidth: AppSpacing.borderThick),
-                          )
-                        : const Icon(Icons.logout_rounded, size: AppSpacing.iconSm),
-                    label: Text(l10n.settingsAccountSignOutAction),
-                    style: TextButton.styleFrom(
-                      foregroundColor: theme.colorScheme.error,
-                      minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.buttonHeightMd),
-                    ),
-                  ),
-              ],
-            ),
-          ],
-        ),
+            ],
+          ),
+        ],
       ),
     );
   }

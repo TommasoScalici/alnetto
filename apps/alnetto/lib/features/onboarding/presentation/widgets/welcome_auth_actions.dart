@@ -35,7 +35,9 @@ class WelcomeAuthActions extends StatelessWidget {
           child: OutlinedButton(
             onPressed: isGoogleLoading ? null : onGoogleSignIn,
             style: OutlinedButton.styleFrom(
-              backgroundColor: context.colors.surfaceContainerLowest,
+              backgroundColor: Theme.of(context).brightness == Brightness.dark
+                  ? context.colors.surfaceContainerLow
+                  : context.colors.surfaceContainerLowest,
               foregroundColor: context.colors.onSurface,
               side: BorderSide(
                 color: context.colors.outlineVariant.withValues(alpha: AppOpacity.cardBorder),

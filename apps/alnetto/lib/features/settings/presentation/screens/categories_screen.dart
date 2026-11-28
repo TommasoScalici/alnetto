@@ -41,7 +41,6 @@ class CategoriesScreen extends ConsumerWidget {
           await showDialog<void>(
             context: context,
             builder: (ctx) => AlertDialog(
-              shape: const RoundedRectangleBorder(borderRadius: AppRadii.brLg),
               icon: Icon(
                 Icons.warning_amber_rounded,
                 color: theme.colorScheme.error,
@@ -77,7 +76,6 @@ class CategoriesScreen extends ConsumerWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: const RoundedRectangleBorder(borderRadius: AppRadii.brLg),
         title: Text(l10n.categoriesDeleteDialogTitle),
         content: Text(l10n.categoriesDeleteDialogMessage(category.name)),
         actions: [
@@ -188,17 +186,13 @@ class CategoriesScreen extends ConsumerWidget {
               ),
               const SizedBox(height: AppSpacing.xs),
               if (customCategories.isEmpty)
-                Card(
-                  elevation: 0,
-                  color: theme.colorScheme.surfaceContainerLow,
-                  shape: const RoundedRectangleBorder(borderRadius: AppRadii.brMd),
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.md),
-                    child: Text(
-                      l10n.categoriesCustomEmptyState,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
+                AnSurfaceCard(
+                  variant: AnSurfaceCardVariant.tonal,
+                  padding: AppSpacing.insetsMd,
+                  child: Text(
+                    l10n.categoriesCustomEmptyState,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
                 )

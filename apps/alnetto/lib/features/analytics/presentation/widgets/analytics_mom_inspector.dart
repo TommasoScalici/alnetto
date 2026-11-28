@@ -211,7 +211,9 @@ class _PeakDriverChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerLowest,
+        color: theme.brightness == Brightness.dark
+            ? theme.colorScheme.surfaceContainer
+            : theme.colorScheme.surfaceContainerLowest,
         borderRadius: AppRadii.brSm,
         border: Border.all(color: theme.colorScheme.outlineVariant),
       ),
