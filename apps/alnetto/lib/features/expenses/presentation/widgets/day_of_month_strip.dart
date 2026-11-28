@@ -89,29 +89,35 @@ class _CircularNumberButton extends StatelessWidget {
       width: 40,
       height: AppSpacing.minTouchTarget,
       child: Center(
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: const BorderRadius.all(AppRadii.radiusFull),
-          child: Container(
-            width: AppSpacing.badgeMd,
-            height: AppSpacing.badgeMd,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: isSelected ? colorScheme.primary : colorScheme.surfaceContainerLowest,
-              border: Border.all(
-                color: isSelected
-                    ? colorScheme.primary
-                    : colorScheme.outlineVariant.withValues(alpha: AppOpacity.cardBorder),
-                width: isSelected ? AppSpacing.borderThick : AppSpacing.borderThin,
+        child: Semantics(
+          button: true,
+          selected: isSelected,
+          label: context.l10n.expenseFormDebitDayA11yLabel(number),
+          excludeSemantics: true,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: const BorderRadius.all(AppRadii.radiusFull),
+            child: Container(
+              width: AppSpacing.badgeMd,
+              height: AppSpacing.badgeMd,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: isSelected ? colorScheme.primary : colorScheme.surfaceContainerLowest,
+                border: Border.all(
+                  color: isSelected
+                      ? colorScheme.primary
+                      : colorScheme.outlineVariant.withValues(alpha: AppOpacity.cardBorder),
+                  width: isSelected ? AppSpacing.borderThick : AppSpacing.borderThin,
+                ),
               ),
-            ),
-            child: Center(
-              child: Text(
-                '$number',
-                style: textTheme.labelMedium?.copyWith(
-                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                  color: isSelected ? colorScheme.onPrimary : colorScheme.onSurface,
-                  fontFeatures: const [FontFeature.tabularFigures()],
+              child: Center(
+                child: Text(
+                  '$number',
+                  style: textTheme.labelMedium?.copyWith(
+                    fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                    color: isSelected ? colorScheme.onPrimary : colorScheme.onSurface,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
                 ),
               ),
             ),

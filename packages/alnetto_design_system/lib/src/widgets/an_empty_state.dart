@@ -57,10 +57,6 @@ class AnEmptyState extends StatelessWidget {
     final colors = context.colors;
     final textTheme = context.text;
 
-    final effectiveSemantics =
-        semanticsLabel ??
-        '$title, $description${_hasAction ? ', pulsante $actionLabel disponibile' : ''}';
-
     final content = Center(
       child: Padding(
         padding: padding ?? AppSpacing.insetsXl,
@@ -68,7 +64,7 @@ class AnEmptyState extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            _EmptyStateIconBadge(icon: icon),
+            ExcludeSemantics(child: _EmptyStateIconBadge(icon: icon)),
             AppSpacing.gapVLg,
             Text(
               title,
@@ -100,7 +96,12 @@ class AnEmptyState extends StatelessWidget {
       ),
     );
 
-    return Semantics(label: effectiveSemantics, container: true, child: content);
+    return Semantics(
+      label: semanticsLabel,
+      excludeSemantics: semanticsLabel != null,
+      container: true,
+      child: content,
+    );
   }
 }
 

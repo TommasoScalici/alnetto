@@ -35,6 +35,16 @@ final List<PreviewEntry> kDesignSystemPreviewCatalog = List.unmodifiable([
     category: 'Safe to Spend',
     builder: previewBudgetGaugeOver,
   ),
+  const PreviewEntry(
+    name: 'AnSafeToSpendBadge — Status Variants',
+    category: 'Safe to Spend',
+    builder: previewSafeToSpendBadge,
+  ),
+  const PreviewEntry(
+    name: 'AnSafeToSpendBar — Progress Thresholds',
+    category: 'Safe to Spend',
+    builder: previewSafeToSpendBar,
+  ),
 
   // AnExpenseTile
   const PreviewEntry(

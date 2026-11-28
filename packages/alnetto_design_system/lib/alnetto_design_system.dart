@@ -28,5 +28,7 @@ export 'src/widgets/an_brand_logo.dart';
 export 'src/widgets/an_empty_state.dart';
 export 'src/widgets/an_expense_tile.dart';
 export 'src/widgets/an_google_logo.dart';
+export 'src/widgets/an_safe_to_spend_badge.dart';
+export 'src/widgets/an_safe_to_spend_bar.dart';
 export 'src/widgets/an_safe_to_spend_gauge.dart';
 export 'src/widgets/an_section_header.dart';

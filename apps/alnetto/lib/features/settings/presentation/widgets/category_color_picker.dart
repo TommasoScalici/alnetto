@@ -1,3 +1,4 @@
+import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -39,7 +40,7 @@ class _ColorTile extends StatelessWidget {
     return Semantics(
       button: true,
       selected: isSelected,
-      label: colorKey,
+      label: context.l10n.categoryColorLabel(colorKey),
       child: InkWell(
         onTap: onTap,
         borderRadius: AppRadii.brSm,

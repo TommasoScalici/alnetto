@@ -84,7 +84,7 @@ class DashboardSummaryCard extends StatelessWidget {
                       const SizedBox(height: AppSpacing.xxs),
                       if (safeToSpend != null)
                         AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 250),
+                          duration: AppMotion.medium,
                           transitionBuilder: (child, animation) =>
                               FadeTransition(opacity: animation, child: child),
                           child: AnAmountText(
@@ -105,14 +105,19 @@ class DashboardSummaryCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                _SafeToSpendStatusBadge(status: safeToSpendStatus),
+                if (safeToSpendStatus != null)
+                  AnSafeToSpendBadge(
+                    status: safeToSpendStatus!,
+                    label: switch (safeToSpendStatus!) {
+                      ComfortableMargin() => l10n.dashboardStatusComfortable,
+                      ConstrainedMargin() => l10n.dashboardStatusConstrained,
+                      Deficit() => l10n.dashboardStatusDeficit,
+                    },
+                  ),
               ],
             ),
             const SizedBox(height: AppSpacing.md),
-            _IncomeCommittedProgressBar(
-              effectiveIncome: effectiveIncome,
-              totalExpenses: totalMonthlyExpenses,
-            ),
+            AnSafeToSpendBar(status: safeToSpendStatus),
             const SizedBox(height: AppSpacing.md),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -140,87 +145,6 @@ class DashboardSummaryCard extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _SafeToSpendStatusBadge extends StatelessWidget {
-  const _SafeToSpendStatusBadge({required this.status});
-
-  final SafeToSpendStatus? status;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final l10n = context.l10n;
-
-    if (status == null) {
-      return const SizedBox.shrink();
-    }
-
-    final visual = context.semantic.resolveSafeToSpendStatus(status!);
-    final label = switch (status!) {
-      ComfortableMargin() => l10n.dashboardStatusComfortable,
-      ConstrainedMargin() => l10n.dashboardStatusConstrained,
-      Deficit() => l10n.dashboardStatusDeficit,
-    };
-
-    return Container(
-      padding: AppSpacing.insetsBadgePill,
-      decoration: BoxDecoration(
-        color: visual.container,
-        borderRadius: const BorderRadius.all(AppRadii.radiusSm),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(visual.icon, size: AppSpacing.iconXs, color: visual.foreground),
-          const SizedBox(width: AppSpacing.xxs),
-          Text(
-            label,
-            style: textTheme.labelSmall?.copyWith(
-              color: visual.onContainer,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _IncomeCommittedProgressBar extends StatelessWidget {
-  const _IncomeCommittedProgressBar({required this.effectiveIncome, required this.totalExpenses});
-
-  final Money? effectiveIncome;
-  final Money totalExpenses;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final semantic = context.semantic;
-
-    final double ratio;
-    if (effectiveIncome == null) {
-      ratio = 0.0;
-    } else if (effectiveIncome!.isZero) {
-      ratio = totalExpenses.isPositive ? 1.0 : 0.0;
-    } else {
-      ratio = (totalExpenses.minorUnits / effectiveIncome!.minorUnits).clamp(0.0, 1.0);
-    }
-
-    final barColor = ratio > SafeToSpendStatus.defaultWarningThreshold
-        ? (ratio >= 1.0 ? semantic.budgetOver : semantic.budgetWarning)
-        : semantic.budgetSafe;
-
-    return ClipRRect(
-      borderRadius: const BorderRadius.all(AppRadii.radiusFull),
-      child: LinearProgressIndicator(
-        value: ratio,
-        minHeight: AppSpacing.progressThick,
-        backgroundColor: colorScheme.surfaceContainerHighest,
-        color: barColor,
       ),
     );
   }

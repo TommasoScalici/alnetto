@@ -122,15 +122,13 @@ void main() {
       );
 
       final semanticsFinder = find.byWidgetPredicate(
-        (widget) =>
-            widget is Semantics &&
-            widget.properties.header == true &&
-            widget.properties.label != null &&
-            widget.properties.label!.contains('Rate & Scadenze') &&
-            widget.properties.label!.contains('3 rate attive') &&
-            widget.properties.label!.contains('azione Modifica disponibile'),
+        (widget) => widget is Semantics && widget.properties.header == true,
       );
       expect(semanticsFinder, findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('azione .* disponibile')), findsNothing);
+      expect(find.text('Rate & Scadenze'), findsOneWidget);
+      expect(find.text('3 rate attive'), findsOneWidget);
+      expect(find.widgetWithText(TextButton, 'Modifica'), findsOneWidget);
     });
 
     testWidgets('honors custom semanticsLabel when provided', (tester) async {

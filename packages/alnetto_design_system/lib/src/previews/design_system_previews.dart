@@ -1,11 +1,14 @@
 import 'package:alnetto_design_system/src/previews/alnetto_preview.dart';
 import 'package:alnetto_design_system/src/previews/preview_variant.dart';
 import 'package:alnetto_design_system/src/previews/preview_wrapper.dart';
+import 'package:alnetto_design_system/src/tokens/app_spacing.dart';
 import 'package:alnetto_design_system/src/widgets/an_amount_text.dart';
 import 'package:alnetto_design_system/src/widgets/an_brand_logo.dart';
 import 'package:alnetto_design_system/src/widgets/an_empty_state.dart';
 import 'package:alnetto_design_system/src/widgets/an_expense_tile.dart';
 import 'package:alnetto_design_system/src/widgets/an_google_logo.dart';
+import 'package:alnetto_design_system/src/widgets/an_safe_to_spend_badge.dart';
+import 'package:alnetto_design_system/src/widgets/an_safe_to_spend_bar.dart';
 import 'package:alnetto_design_system/src/widgets/an_safe_to_spend_gauge.dart';
 import 'package:alnetto_design_system/src/widgets/an_section_header.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
@@ -289,5 +292,87 @@ Widget previewGoogleLogo(BuildContext context, PreviewVariant variant) {
   return AlNettoPreviewWrapper(
     variant: variant,
     child: const Center(child: AnGoogleLogo()),
+  );
+}
+
+// ============================================================================
+// AN_SAFE_TO_SPEND_BADGE & AN_SAFE_TO_SPEND_BAR PREVIEWS
+// ============================================================================
+
+/// Preview of [AnSafeToSpendBadge] across all semantic margin states.
+@AlNettoPreview(name: 'AnSafeToSpendBadge — Status Variants', group: 'Safe to Spend')
+Widget previewSafeToSpendBadge(BuildContext context, PreviewVariant variant) {
+  return AlNettoPreviewWrapper(
+    variant: variant,
+    child: const Wrap(
+      spacing: AppSpacing.sm,
+      runSpacing: AppSpacing.sm,
+      children: [
+        AnSafeToSpendBadge(
+          status: ComfortableMargin(
+            totalExpenses: Money.fromCents(120000),
+            effectiveIncome: Money.fromCents(200000),
+            safeToSpend: Money.fromCents(80000),
+            committedRatio: 0.60,
+          ),
+          label: 'Nel limite',
+        ),
+        AnSafeToSpendBadge(
+          status: ConstrainedMargin(
+            totalExpenses: Money.fromCents(170000),
+            effectiveIncome: Money.fromCents(200000),
+            safeToSpend: Money.fromCents(30000),
+            committedRatio: 0.85,
+          ),
+          label: 'Margine ridotto',
+        ),
+        AnSafeToSpendBadge(
+          status: Deficit(
+            totalExpenses: Money.fromCents(220000),
+            effectiveIncome: Money.fromCents(200000),
+            deficit: Money.fromCents(20000),
+          ),
+          label: 'Disavanzo',
+        ),
+      ],
+    ),
+  );
+}
+
+/// Preview of [AnSafeToSpendBar] across margin thresholds.
+@AlNettoPreview(name: 'AnSafeToSpendBar — Progress Thresholds', group: 'Safe to Spend')
+Widget previewSafeToSpendBar(BuildContext context, PreviewVariant variant) {
+  return AlNettoPreviewWrapper(
+    variant: variant,
+    child: const Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        AnSafeToSpendBar(
+          status: ComfortableMargin(
+            totalExpenses: Money.fromCents(120000),
+            effectiveIncome: Money.fromCents(200000),
+            safeToSpend: Money.fromCents(80000),
+            committedRatio: 0.60,
+          ),
+        ),
+        AppSpacing.gapVMd,
+        AnSafeToSpendBar(
+          status: ConstrainedMargin(
+            totalExpenses: Money.fromCents(170000),
+            effectiveIncome: Money.fromCents(200000),
+            safeToSpend: Money.fromCents(30000),
+            committedRatio: 0.85,
+          ),
+        ),
+        AppSpacing.gapVMd,
+        AnSafeToSpendBar(
+          status: Deficit(
+            totalExpenses: Money.fromCents(220000),
+            effectiveIncome: Money.fromCents(200000),
+            deficit: Money.fromCents(20000),
+          ),
+        ),
+      ],
+    ),
   );
 }

@@ -129,6 +129,46 @@ void main() {
       final badgeCenter = tester.getCenter(find.text('Variata'));
       expect(badgeCenter.dy, greaterThan(amountCenter.dy));
     });
+
+    testWidgets(
+      'aligns AnSafeToSpendBadge and AnSafeToSpendBar colors at 0.85 and 1.00 boundaries',
+      (tester) async {
+        const ym = YearMonth.fromTrusted(2026, 10);
+        const income = MonthlyIncome(yearMonth: ym, baseIncome: Money.fromCents(100000));
+
+        for (final cents in [85000, 100000]) {
+          final expenses = Money.fromCents(cents);
+          final status = SafeToSpendStatus.calculate(
+            totalExpenses: expenses,
+            effectiveIncome: const Money.fromCents(100000),
+          );
+
+          await tester.pumpAlNetto(
+            child: DashboardSummaryCard(
+              totalMonthlyExpenses: expenses,
+              debitedThisMonth: const Money.zero(),
+              remainingThisMonth: expenses,
+              monthlyIncome: income,
+              safeToSpendStatus: status,
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          expect(find.byType(AnSafeToSpendBadge), findsOneWidget);
+          expect(find.byType(AnSafeToSpendBar), findsOneWidget);
+          expect(find.text('Margine ridotto'), findsOneWidget);
+
+          final fractionBox = tester.widget<FractionallySizedBox>(
+            find.descendant(
+              of: find.byType(AnSafeToSpendBar),
+              matching: find.byType(FractionallySizedBox),
+            ),
+          );
+          final fill = (fractionBox.child! as Container).decoration! as BoxDecoration;
+          expect(fill.color, equals(AppSemanticColors.light.budgetWarning));
+        }
+      },
+    );
   });
 
   group('DashboardMonthCapsule', () {

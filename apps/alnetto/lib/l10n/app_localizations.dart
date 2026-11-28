@@ -465,6 +465,18 @@ abstract class AppLocalizations {
   /// **'Attiva o disattiva la visibilità di questo pilastro'**
   String get categoriesToggleVisibilityTooltip;
 
+  /// Accessibility label for a brand icon tile in the category icon picker
+  ///
+  /// In it, this message translates to:
+  /// **'Icona {brand}'**
+  String categoryBrandIconA11yLabel(String brand);
+
+  /// Localized accessibility label for a category color tile in the category color picker
+  ///
+  /// In it, this message translates to:
+  /// **'{colorKey, select, emerald{Smeraldo} indigo{Indaco} amber{Ambra} cyan{Ciano} blue{Blu} rose{Rosa} purple{Viola} teal{Verde acqua} slate{Ardesia} other{Colore}}'**
+  String categoryColorLabel(String colorKey);
+
   /// Pulsante per annullare l'editor della categoria
   ///
   /// In it, this message translates to:
@@ -530,6 +542,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Salva'**
   String get categoryEditorSaveAction;
+
+  /// Localized accessibility label for a Material category icon tile in the category icon picker
+  ///
+  /// In it, this message translates to:
+  /// **'{iconKey, select, home{Casa} subscriptions{Abbonamenti} directions_car{Auto} bolt{Utenze} account_balance{Banca} fitness_center{Palestra} health_and_safety{Assicurazione} apartment{Appartamento} smartphone{Smartphone} tv{TV e streaming} shopping_bag{Acquisti} restaurant{Ristorazione} play_circle{Media} star{Preferiti} school{Istruzione} receipt_long{Tributi} flight{Viaggi} pets{Animali} work{Lavoro} wifi{Internet e Wi-Fi} local_gas_station{Carburante} credit_card{Carta di credito} medical_services{Salute} computer{Computer} child_care{Infanzia} water_drop{Acqua} local_fire_department{Riscaldamento} solar_power{Fotovoltaico} delete_outline{Rifiuti} router{Router} two_wheeler{Moto} pedal_bike{Bicicletta} train{Treno} directions_subway{Metropolitana} local_parking{Parcheggio} toll{Pedaggio} payments{Pagamenti} savings{Risparmi} gavel{Legale} shield{Protezione} movie{Cinema} music_note{Musica} menu_book{Libri e riviste} spa{Benessere} local_laundry_service{Lavanderia} sports_esports{Videogiochi} phone_android{Telefonia mobile} security{Sicurezza} handyman{Manutenzione} cleaning_services{Pulizie} category{Categoria} other{Categoria}}'**
+  String categoryIconLabel(String iconKey);
 
   /// Nome visualizzato per la categoria di sistema Rette
   ///
@@ -1694,6 +1712,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Spesa creata con successo'**
   String get expenseFormCreatedToast;
+
+  /// Accessibility label for a day-of-month button in the expense recurrence strip
+  ///
+  /// In it, this message translates to:
+  /// **'Giorno {day} del mese'**
+  String expenseFormDebitDayA11yLabel(int day);
 
   /// Etichetta per la selezione rapida del giorno del mese di addebito
   ///

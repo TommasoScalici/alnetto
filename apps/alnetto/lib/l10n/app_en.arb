@@ -356,6 +356,26 @@
   "@categoriesToggleVisibilityTooltip": {
     "description": "Tooltip for the switch toggling pillar category visibility"
   },
+  "categoryBrandIconA11yLabel": "{brand} icon",
+  "@categoryBrandIconA11yLabel": {
+    "description": "Accessibility label for a brand icon tile in the category icon picker",
+    "placeholders": {
+      "brand": {
+        "type": "String",
+        "example": "Spotify"
+      }
+    }
+  },
+  "categoryColorLabel": "{colorKey, select, emerald{Emerald} indigo{Indigo} amber{Amber} cyan{Cyan} blue{Blue} rose{Rose} purple{Purple} teal{Teal} slate{Slate} other{Color}}",
+  "@categoryColorLabel": {
+    "description": "Localized accessibility label for a category color tile in the category color picker",
+    "placeholders": {
+      "colorKey": {
+        "type": "String",
+        "example": "emerald"
+      }
+    }
+  },
   "categoryEditorCancelAction": "Cancel",
   "@categoryEditorCancelAction": {
     "description": "Cancel button in category editor dialog"
@@ -399,6 +419,16 @@
   "categoryEditorSaveAction": "Save",
   "@categoryEditorSaveAction": {
     "description": "Button label to save category"
+  },
+  "categoryIconLabel": "{iconKey, select, home{Home} subscriptions{Subscriptions} directions_car{Car} bolt{Utilities} account_balance{Bank} fitness_center{Fitness} health_and_safety{Insurance} apartment{Apartment} smartphone{Smartphone} tv{TV and streaming} shopping_bag{Shopping} restaurant{Dining} play_circle{Media} star{Favorites} school{Education} receipt_long{Taxes} flight{Travel} pets{Pets} work{Work} wifi{Internet and Wi-Fi} local_gas_station{Fuel} credit_card{Credit card} medical_services{Health} computer{Computer} child_care{Childcare} water_drop{Water} local_fire_department{Heating} solar_power{Solar power} delete_outline{Waste} router{Router} two_wheeler{Motorcycle} pedal_bike{Bicycle} train{Train} directions_subway{Subway} local_parking{Parking} toll{Toll} payments{Payments} savings{Savings} gavel{Legal} shield{Protection} movie{Movies} music_note{Music} menu_book{Books and magazines} spa{Wellness} local_laundry_service{Laundry} sports_esports{Gaming} phone_android{Mobile phone} security{Security} handyman{Maintenance} cleaning_services{Cleaning} category{Category} other{Category}}",
+  "@categoryIconLabel": {
+    "description": "Localized accessibility label for a Material category icon tile in the category icon picker",
+    "placeholders": {
+      "iconKey": {
+        "type": "String",
+        "example": "home"
+      }
+    }
   },
   "categoryNameCare": "Tuition & Care",
   "@categoryNameCare": {
@@ -1309,6 +1339,16 @@
   "expenseFormCreatedToast": "Expense created successfully",
   "@expenseFormCreatedToast": {
     "description": "Confirmation message shown in SnackBar after creating an expense"
+  },
+  "expenseFormDebitDayA11yLabel": "Day {day} of the month",
+  "@expenseFormDebitDayA11yLabel": {
+    "description": "Accessibility label for a day-of-month button in the expense recurrence strip",
+    "placeholders": {
+      "day": {
+        "type": "int",
+        "example": "15"
+      }
+    }
   },
   "expenseFormDebitDayLabel": "Debit day",
   "@expenseFormDebitDayLabel": {

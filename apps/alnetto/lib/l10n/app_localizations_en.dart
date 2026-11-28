@@ -270,6 +270,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categoriesToggleVisibilityTooltip => 'Enable or disable visibility for this pillar';
 
   @override
+  String categoryBrandIconA11yLabel(String brand) {
+    return '$brand icon';
+  }
+
+  @override
+  String categoryColorLabel(String colorKey) {
+    String _temp0 = intl.Intl.selectLogic(colorKey, {
+      'emerald': 'Emerald',
+      'indigo': 'Indigo',
+      'amber': 'Amber',
+      'cyan': 'Cyan',
+      'blue': 'Blue',
+      'rose': 'Rose',
+      'purple': 'Purple',
+      'teal': 'Teal',
+      'slate': 'Slate',
+      'other': 'Color',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get categoryEditorCancelAction => 'Cancel';
 
   @override
@@ -301,6 +323,65 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get categoryEditorSaveAction => 'Save';
+
+  @override
+  String categoryIconLabel(String iconKey) {
+    String _temp0 = intl.Intl.selectLogic(iconKey, {
+      'home': 'Home',
+      'subscriptions': 'Subscriptions',
+      'directions_car': 'Car',
+      'bolt': 'Utilities',
+      'account_balance': 'Bank',
+      'fitness_center': 'Fitness',
+      'health_and_safety': 'Insurance',
+      'apartment': 'Apartment',
+      'smartphone': 'Smartphone',
+      'tv': 'TV and streaming',
+      'shopping_bag': 'Shopping',
+      'restaurant': 'Dining',
+      'play_circle': 'Media',
+      'star': 'Favorites',
+      'school': 'Education',
+      'receipt_long': 'Taxes',
+      'flight': 'Travel',
+      'pets': 'Pets',
+      'work': 'Work',
+      'wifi': 'Internet and Wi-Fi',
+      'local_gas_station': 'Fuel',
+      'credit_card': 'Credit card',
+      'medical_services': 'Health',
+      'computer': 'Computer',
+      'child_care': 'Childcare',
+      'water_drop': 'Water',
+      'local_fire_department': 'Heating',
+      'solar_power': 'Solar power',
+      'delete_outline': 'Waste',
+      'router': 'Router',
+      'two_wheeler': 'Motorcycle',
+      'pedal_bike': 'Bicycle',
+      'train': 'Train',
+      'directions_subway': 'Subway',
+      'local_parking': 'Parking',
+      'toll': 'Toll',
+      'payments': 'Payments',
+      'savings': 'Savings',
+      'gavel': 'Legal',
+      'shield': 'Protection',
+      'movie': 'Movies',
+      'music_note': 'Music',
+      'menu_book': 'Books and magazines',
+      'spa': 'Wellness',
+      'local_laundry_service': 'Laundry',
+      'sports_esports': 'Gaming',
+      'phone_android': 'Mobile phone',
+      'security': 'Security',
+      'handyman': 'Maintenance',
+      'cleaning_services': 'Cleaning',
+      'category': 'Category',
+      'other': 'Category',
+    });
+    return '$_temp0';
+  }
 
   @override
   String get categoryNameCare => 'Tuition & Care';
@@ -975,6 +1056,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get expenseFormCreatedToast => 'Expense created successfully';
+
+  @override
+  String expenseFormDebitDayA11yLabel(int day) {
+    return 'Day $day of the month';
+  }
 
   @override
   String get expenseFormDebitDayLabel => 'Debit day';

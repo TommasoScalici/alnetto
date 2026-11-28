@@ -4,6 +4,7 @@ import 'package:alnetto_design_system/src/tokens/app_motion.dart';
 import 'package:alnetto_design_system/src/tokens/app_radii.dart';
 import 'package:alnetto_design_system/src/tokens/app_spacing.dart';
 import 'package:alnetto_design_system/src/tokens/app_typography.dart';
+import 'package:alnetto_design_system/src/widgets/an_safe_to_spend_bar.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -61,7 +62,7 @@ class AnSafeToSpendGauge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final visual = context.semantic.resolveSafeToSpendStatus(status);
-    final ratio = (progressRatio ?? _calculateRatio(status)).clamp(0.0, 1.0);
+    final ratio = (progressRatio ?? AnSafeToSpendBar.ratioForStatus(status)).clamp(0.0, 1.0);
 
     final effectiveSemantics =
         semanticsLabel ??
@@ -74,7 +75,7 @@ class AnSafeToSpendGauge extends StatelessWidget {
         _GaugeHeaderRow(visual: visual, statusTitle: statusTitle, statusSubtitle: statusSubtitle),
         if (showProgress) ...[
           AppSpacing.gapVMd,
-          _GaugeProgressBar(visual: visual, targetRatio: ratio),
+          AnSafeToSpendBar(status: status, progressRatio: ratio),
           if (_hasMetrics) ...[
             AppSpacing.gapVSm,
             _GaugeMetricsRow(progressLabel: progressLabel, progressValueText: progressValueText),
@@ -93,14 +94,6 @@ class AnSafeToSpendGauge extends StatelessWidget {
   bool get _hasMetrics =>
       (progressLabel != null && progressLabel!.trim().isNotEmpty) ||
       (progressValueText != null && progressValueText!.trim().isNotEmpty);
-
-  static double _calculateRatio(SafeToSpendStatus status) {
-    return switch (status) {
-      ComfortableMargin(:final committedRatio) => committedRatio,
-      ConstrainedMargin(:final committedRatio) => committedRatio,
-      Deficit() => 1.0,
-    };
-  }
 }
 
 class _GaugeHeaderRow extends StatelessWidget {
@@ -142,48 +135,6 @@ class _GaugeHeaderRow extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _GaugeProgressBar extends StatelessWidget {
-  const _GaugeProgressBar({required this.visual, required this.targetRatio});
-
-  final SafeToSpendVisual visual;
-  final double targetRatio;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        return ClipRRect(
-          borderRadius: AppRadii.brFull,
-          child: Container(
-            height: AppSpacing.progressThick,
-            width: constraints.maxWidth,
-            color: context.colors.surfaceContainerHighest,
-            child: TweenAnimationBuilder<double>(
-              tween: Tween<double>(begin: 0, end: targetRatio),
-              duration: AppMotion.medium,
-              curve: AppMotion.standard,
-              builder: (context, animatedRatio, _) {
-                return Align(
-                  alignment: Alignment.centerLeft,
-                  child: FractionallySizedBox(
-                    widthFactor: animatedRatio,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: visual.foreground,
-                        borderRadius: AppRadii.brFull,
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-        );
-      },
     );
   }
 }
