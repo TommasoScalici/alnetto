@@ -50,7 +50,7 @@ class SettingsPrivacyCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.md),
-          const Divider(height: 1),
+          const Divider(height: AppSpacing.borderThin),
           const SizedBox(height: AppSpacing.sm),
           _PrivacySwitchRow(
             switchKey: const Key('settings_privacy_crashlytics_switch'),
@@ -60,7 +60,7 @@ class SettingsPrivacyCard extends StatelessWidget {
             onChanged: onCrashlyticsChanged,
           ),
           const SizedBox(height: AppSpacing.sm),
-          const Divider(height: 1),
+          const Divider(height: AppSpacing.borderThin),
           const SizedBox(height: AppSpacing.sm),
           _PrivacySwitchRow(
             switchKey: const Key('settings_privacy_analytics_switch'),

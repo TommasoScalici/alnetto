@@ -72,7 +72,7 @@ class _DetailItem extends StatelessWidget {
 
     return Row(
       children: [
-        Icon(icon, size: 20, color: colorScheme.primary),
+        Icon(icon, size: AppSpacing.iconMd, color: colorScheme.primary),
         const SizedBox(width: AppSpacing.md),
         Expanded(
           child: Column(

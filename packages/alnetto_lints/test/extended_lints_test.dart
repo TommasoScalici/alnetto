@@ -203,5 +203,59 @@ class SampleController extends _$SampleController {
       expect(violations.first.line, 3);
       expect(violations[1].line, 8);
     });
+
+    test('NoHardcodedDesignTokensRule flags opacity, icon size, divider, UI duration, and EdgeInsets arithmetic', () {
+      final rule = NoHardcodedDesignTokensRule();
+      const uiPath = 'apps/alnetto/lib/features/profile/presentation/widgets/sample_card.dart';
+      const infraPath = 'apps/alnetto/lib/features/expenses/infrastructure/sync_worker.dart';
+
+      expect(rule.appliesTo(uiPath), isTrue);
+      expect(rule.appliesTo(infraPath), isTrue);
+      expect(
+        rule.appliesTo(
+          'packages/alnetto_design_system/lib/src/previews/design_system_previews.dart',
+        ),
+        isTrue,
+      );
+      expect(
+        rule.appliesTo('packages/alnetto_design_system/lib/src/tokens/app_spacing.dart'),
+        isFalse,
+      );
+
+      final uiViolations = rule.checkFile(uiPath, '''
+Widget build(BuildContext context) {
+  final c = color.withValues(alpha: 0.4);
+  final okColor = color.withValues(alpha: AppOpacity.containerTint);
+  return Column(
+    children: [
+      const Icon(Icons.add, size: 20),
+      const Icon(Icons.check, size: AppSpacing.iconMd),
+      const Divider(height: 1),
+      const Divider(height: AppSpacing.borderThin),
+      const AnimatedSwitcher(duration: Duration(milliseconds: 250), child: SizedBox()),
+      const AnimatedSwitcher(duration: AppMotion.medium, child: SizedBox()),
+      const Padding(padding: EdgeInsets.symmetric(horizontal: AppSpacing.xs + 2, vertical: AppSpacing.xs / 2)),
+      const Padding(padding: EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xxs)),
+    ],
+  );
+}
+''');
+      expect(uiViolations, hasLength(6));
+      expect(uiViolations.every((v) => v.ruleId == 'no_hardcoded_design_tokens'), isTrue);
+
+      final infraClean = rule.checkFile(infraPath, 'const debounce = Duration(milliseconds: 400);');
+      expect(infraClean, isEmpty);
+    });
+
+    test('NoHardcodedSpacingAndRadiiRule applies to design system previews and theme', () {
+      final rule = NoHardcodedSpacingAndRadiiRule();
+      expect(
+        rule.appliesTo(
+          'packages/alnetto_design_system/lib/src/previews/design_system_previews.dart',
+        ),
+        isTrue,
+      );
+      expect(rule.appliesTo('packages/alnetto_design_system/lib/src/theme/app_theme.dart'), isTrue);
+    });
   });
 }

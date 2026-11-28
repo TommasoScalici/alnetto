@@ -190,12 +190,16 @@ class _CategoryEditorDialogState extends State<CategoryEditorDialog> {
       actions: [
         TextButton(
           onPressed: _isSaving ? null : () => Navigator.of(context).pop(),
-          style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+          style: TextButton.styleFrom(
+            minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.minTouchTarget),
+          ),
           child: Text(l10n.categoryEditorCancelAction),
         ),
         FilledButton(
           onPressed: _isSaving ? null : _submit,
-          style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
+          style: FilledButton.styleFrom(
+            minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.minTouchTarget),
+          ),
           child: Text(l10n.categoryEditorSaveAction),
         ),
       ],

@@ -278,8 +278,8 @@ Widget previewBrandLogo(BuildContext context, PreviewVariant variant) {
         mainAxisSize: MainAxisSize.min,
         children: [
           AnBrandLogo(),
-          SizedBox(height: 24),
-          AnBrandLogo(size: 48, showContainer: false),
+          AppSpacing.gapVXl,
+          AnBrandLogo(size: AppSpacing.xxxl, showContainer: false),
         ],
       ),
     ),

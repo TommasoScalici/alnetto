@@ -8,6 +8,11 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'app_router.g.dart';
 
+/// Whether the internal Design System Showcase route is enabled.
+/// Defaults to `kDebugMode` so release builds redirect away from `/settings/design-system`.
+@Riverpod(keepAlive: true)
+bool designSystemShowcaseEnabled(Ref ref) => kDebugMode;
+
 /// Provider exposing the declarative application [GoRouter].
 @Riverpod(keepAlive: true)
 GoRouter appRouter(Ref ref) {
@@ -49,6 +54,10 @@ GoRouter appRouter(Ref ref) {
 
       if (isWelcomeRoute || isPrivacyConsentRoute || path == '/') {
         return '/dashboard';
+      }
+
+      if (path == '/settings/design-system' && !ref.read(designSystemShowcaseEnabledProvider)) {
+        return '/settings';
       }
 
       return null;

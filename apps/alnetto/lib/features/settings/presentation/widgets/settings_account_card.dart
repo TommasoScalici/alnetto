@@ -50,7 +50,9 @@ class SettingsAccountCard extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+            style: TextButton.styleFrom(
+              minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.minTouchTarget),
+            ),
             child: Text(l10n.categoryEditorCancelAction),
           ),
           FilledButton(
@@ -58,7 +60,7 @@ class SettingsAccountCard extends StatelessWidget {
             style: FilledButton.styleFrom(
               backgroundColor: theme.colorScheme.error,
               foregroundColor: theme.colorScheme.onError,
-              minimumSize: const Size(48, 48),
+              minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.minTouchTarget),
             ),
             child: Text(l10n.settingsAccountSignOutAction),
           ),
@@ -130,7 +132,7 @@ class SettingsAccountCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.md),
-          const Divider(height: 1),
+          const Divider(height: AppSpacing.borderThin),
           const SizedBox(height: AppSpacing.md),
           Wrap(
             spacing: AppSpacing.sm,

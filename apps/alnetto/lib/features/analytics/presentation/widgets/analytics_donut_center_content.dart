@@ -107,7 +107,7 @@ class _SelectedCategoryCenter extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(AppSpacing.xs),
           decoration: BoxDecoration(color: visual.colors.container, shape: BoxShape.circle),
-          child: Icon(visual.icon, size: 14, color: visual.colors.foreground),
+          child: Icon(visual.icon, size: AppSpacing.iconXs, color: visual.colors.foreground),
         ),
         const SizedBox(height: AppSpacing.xxs),
         Text(
@@ -143,13 +143,17 @@ class DonutLargeTextIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     if (selectedShare == null) {
-      return Icon(Icons.pie_chart_rounded, size: 36, color: theme.colorScheme.primary);
+      return Icon(
+        Icons.pie_chart_rounded,
+        size: AppSpacing.iconHero,
+        color: theme.colorScheme.primary,
+      );
     }
     final visual = AppCategoryVisuals.of(
       context,
       iconKey: selectedShare!.category.iconKey,
       colorKey: selectedShare!.category.colorKey,
     );
-    return Icon(visual.icon, size: 36, color: visual.colors.foreground);
+    return Icon(visual.icon, size: AppSpacing.iconHero, color: visual.colors.foreground);
   }
 }

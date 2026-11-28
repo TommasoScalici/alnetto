@@ -14,7 +14,7 @@ class ProPaywallFeatureList extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final colorScheme = Theme.of(context).colorScheme;
-    final dividerColor = colorScheme.outlineVariant.withValues(alpha: 0.4);
+    final dividerColor = colorScheme.outlineVariant.withValues(alpha: AppOpacity.containerTint);
 
     return DecoratedBox(
       decoration: BoxDecoration(color: colorScheme.surfaceContainer, borderRadius: AppRadii.brLg),

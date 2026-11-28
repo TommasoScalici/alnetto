@@ -102,7 +102,7 @@ class SettingsNotificationsCard extends StatelessWidget {
           ),
           if (notificationsEnabled) ...[
             const SizedBox(height: AppSpacing.md),
-            const Divider(height: 1),
+            const Divider(height: AppSpacing.borderThin),
             const SizedBox(height: AppSpacing.md),
             Text(
               l10n.settingsNotificationsLeadTimeLabel,

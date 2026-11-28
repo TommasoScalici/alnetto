@@ -156,7 +156,7 @@ class FixedExpensesKpiTile extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xxs),
           AnimatedSwitcher(
-            duration: const Duration(milliseconds: 250),
+            duration: AppMotion.medium,
             transitionBuilder: (child, animation) =>
                 FadeTransition(opacity: animation, child: child),
             child: Text(

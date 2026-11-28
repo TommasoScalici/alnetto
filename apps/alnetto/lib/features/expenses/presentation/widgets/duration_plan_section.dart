@@ -115,7 +115,7 @@ class DurationPlanSection extends StatelessWidget {
                 const SizedBox(height: AppSpacing.sm),
                 Divider(
                   color: colorScheme.outlineVariant.withValues(alpha: AppOpacity.cardBorder),
-                  height: 1,
+                  height: AppSpacing.borderThin,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 InstallmentsStepperSlider(

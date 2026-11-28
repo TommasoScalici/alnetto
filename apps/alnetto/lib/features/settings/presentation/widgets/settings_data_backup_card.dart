@@ -55,7 +55,11 @@ class SettingsDataBackupCard extends StatelessWidget {
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: onExportPressed,
           ),
-          const Divider(height: 1, indent: AppSpacing.md, endIndent: AppSpacing.md),
+          const Divider(
+            height: AppSpacing.borderThin,
+            indent: AppSpacing.md,
+            endIndent: AppSpacing.md,
+          ),
           ListTile(
             contentPadding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.lg,

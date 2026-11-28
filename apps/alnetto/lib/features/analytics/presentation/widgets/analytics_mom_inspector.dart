@@ -58,7 +58,7 @@ class AnalyticsMomInspector extends StatelessWidget {
                     children: [
                       Icon(
                         Icons.priority_high_rounded,
-                        size: 14,
+                        size: AppSpacing.iconXs,
                         color: context.semantic.budgetWarning,
                       ),
                       const SizedBox(width: AppSpacing.xxs),
@@ -177,7 +177,7 @@ class _MomDeltaBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 16, color: foreground),
+          Icon(icon, size: AppSpacing.iconSm, color: foreground),
           const SizedBox(width: AppSpacing.xs),
           Flexible(
             child: Text(

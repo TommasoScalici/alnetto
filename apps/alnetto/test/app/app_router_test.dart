@@ -127,6 +127,22 @@ void main() {
       expect(find.text('Design System Showcase'), findsOneWidget);
     });
 
+    testWidgets('redirects /settings/design-system to /settings when showcase is disabled', (
+      tester,
+    ) async {
+      await pumpTestApp(
+        tester,
+        overrides: [designSystemShowcaseEnabledProvider.overrideWithValue(false)],
+      );
+
+      final context = tester.element(find.byType(DashboardScreen));
+      const DesignSystemShowcaseRoute().go(context);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(DesignSystemShowcaseScreen), findsNothing);
+      expect(find.byType(SettingsScreen), findsOneWidget);
+    });
+
     testWidgets('navigates to Expense sub-routes: new, detail and edit', (tester) async {
       final container = ProviderContainer(
         overrides: [

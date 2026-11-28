@@ -20,7 +20,7 @@ class SettingsAboutCard extends StatelessWidget {
     final divider = Divider(
       height: AppSpacing.borderThin,
       thickness: AppSpacing.borderThin,
-      color: colorScheme.outlineVariant.withValues(alpha: 0.4),
+      color: colorScheme.outlineVariant.withValues(alpha: AppOpacity.containerTint),
     );
 
     return AnSurfaceCard(

@@ -69,8 +69,8 @@ class SystemCategoryTile extends StatelessWidget {
             ),
             Container(
               padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.xs + 2,
-                vertical: AppSpacing.xs / 2,
+                horizontal: AppSpacing.sm,
+                vertical: AppSpacing.xxs,
               ),
               decoration: BoxDecoration(
                 color: theme.colorScheme.secondaryContainer,

@@ -53,7 +53,7 @@ class ExpenseDetailInstallmentCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(AppRadii.full),
             child: LinearProgressIndicator(
               value: progress,
-              minHeight: 8,
+              minHeight: AppSpacing.progressThick,
               backgroundColor: colorScheme.surfaceContainerHighest,
               valueColor: AlwaysStoppedAnimation<Color>(colorScheme.primary),
             ),

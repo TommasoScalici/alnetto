@@ -48,7 +48,7 @@ class DebitsProgressBar extends StatelessWidget {
             ),
             const SizedBox(width: AppSpacing.xs),
             AnimatedSwitcher(
-              duration: const Duration(milliseconds: 250),
+              duration: AppMotion.medium,
               transitionBuilder: (child, animation) =>
                   FadeTransition(opacity: animation, child: child),
               child: Text(

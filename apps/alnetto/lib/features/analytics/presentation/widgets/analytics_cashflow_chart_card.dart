@@ -128,11 +128,11 @@ class _CashflowBarColumn extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               SizedBox(
-                height: 14,
+                height: AppSpacing.iconXs,
                 child: point.isPeakMonth
                     ? Icon(
                         Icons.priority_high_rounded,
-                        size: 12,
+                        size: AppSpacing.iconXs,
                         color: context.semantic.budgetWarning,
                       )
                     : null,

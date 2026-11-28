@@ -164,7 +164,7 @@ class CategoriesScreen extends ConsumerWidget {
               left: AppSpacing.md,
               right: AppSpacing.md,
               top: AppSpacing.sm,
-              bottom: AppSpacing.xxl * 2,
+              bottom: AppSpacing.xxl + AppSpacing.xxl,
             ),
             children: [
               AnSectionHeader(

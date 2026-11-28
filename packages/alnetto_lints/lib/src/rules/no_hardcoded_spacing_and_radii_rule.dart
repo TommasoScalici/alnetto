@@ -35,8 +35,10 @@ final class NoHardcodedSpacingAndRadiiRule extends LintRule {
     final isAppLib = p.startsWith('apps/alnetto/lib/');
     final isDesignSystemWidgets = p.startsWith('packages/alnetto_design_system/lib/src/widgets/');
     final isShowcase = p.startsWith('packages/alnetto_design_system/lib/src/showcase/');
+    final isPreviews = p.startsWith('packages/alnetto_design_system/lib/src/previews/');
+    final isTheme = p.startsWith('packages/alnetto_design_system/lib/src/theme/');
 
-    return isAppLib || isDesignSystemWidgets || isShowcase;
+    return isAppLib || isDesignSystemWidgets || isShowcase || isPreviews || isTheme;
   }
 
   @override

@@ -78,10 +78,10 @@ class ProfileMenuSection extends StatelessWidget {
                 _MenuTile(item: items[i]),
                 if (i < items.length - 1)
                   Divider(
-                    height: 1,
-                    thickness: 1,
+                    height: AppSpacing.borderThin,
+                    thickness: AppSpacing.borderThin,
                     indent: AppSpacing.xl + AppSpacing.md,
-                    color: colorScheme.outlineVariant.withValues(alpha: 0.4),
+                    color: colorScheme.outlineVariant.withValues(alpha: AppOpacity.containerTint),
                   ),
               ],
             ],
@@ -114,7 +114,7 @@ class _MenuTile extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
           child: Row(
             children: [
-              item.leading ?? Icon(item.icon, size: 24, color: iconColor),
+              item.leading ?? Icon(item.icon, size: AppSpacing.iconXl, color: iconColor),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
@@ -145,7 +145,11 @@ class _MenuTile extends StatelessWidget {
                 item.trailing!,
               ] else if (item.onTap != null) ...[
                 const SizedBox(width: AppSpacing.sm),
-                Icon(Icons.chevron_right_rounded, size: 20, color: colorScheme.onSurfaceVariant),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  size: AppSpacing.iconMd,
+                  color: colorScheme.onSurfaceVariant,
+                ),
               ],
             ],
           ),

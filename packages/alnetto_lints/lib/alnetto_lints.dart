@@ -12,6 +12,7 @@ export 'src/rules/no_direct_datetime_now_rule.dart';
 export 'src/rules/no_double_for_money_rule.dart';
 export 'src/rules/no_empty_test_groups_rule.dart';
 export 'src/rules/no_hardcoded_colors_rule.dart';
+export 'src/rules/no_hardcoded_design_tokens_rule.dart';
 export 'src/rules/no_hardcoded_spacing_and_radii_rule.dart';
 export 'src/rules/no_hardcoded_text_literals_rule.dart';
 export 'src/rules/no_hardcoded_version_literals_rule.dart';

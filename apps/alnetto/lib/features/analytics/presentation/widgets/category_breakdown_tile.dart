@@ -59,13 +59,17 @@ class CategoryBreakdownTile extends StatelessWidget {
             Row(
               children: [
                 Container(
-                  width: 36,
-                  height: 36,
+                  width: AppSpacing.badgeMd,
+                  height: AppSpacing.badgeMd,
                   decoration: BoxDecoration(
                     color: visual.colors.container,
                     borderRadius: AppRadii.brSm,
                   ),
-                  child: Icon(visual.icon, size: 20, color: visual.colors.foreground),
+                  child: Icon(
+                    visual.icon,
+                    size: AppSpacing.iconMd,
+                    color: visual.colors.foreground,
+                  ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
@@ -106,7 +110,7 @@ class CategoryBreakdownTile extends StatelessWidget {
               borderRadius: AppRadii.brFull,
               child: LinearProgressIndicator(
                 value: share.percentage.clamp(0.0, 1.0),
-                minHeight: 6,
+                minHeight: AppSpacing.progressThin,
                 color: visual.colors.foreground,
                 backgroundColor: visual.colors.container,
               ),

@@ -46,7 +46,11 @@ class AnalyticsOverviewCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Icon(Icons.calendar_today_outlined, size: 16, color: theme.colorScheme.primary),
+                    Icon(
+                      Icons.calendar_today_outlined,
+                      size: AppSpacing.iconSm,
+                      color: theme.colorScheme.primary,
+                    ),
                     const SizedBox(width: AppSpacing.xs),
                     Expanded(
                       child: Text(
@@ -104,7 +108,7 @@ class _TopCategoryBanner extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(AppSpacing.xs),
               decoration: BoxDecoration(color: visual.colors.container, shape: BoxShape.circle),
-              child: Icon(visual.icon, size: 16, color: visual.colors.foreground),
+              child: Icon(visual.icon, size: AppSpacing.iconSm, color: visual.colors.foreground),
             ),
             const SizedBox(width: AppSpacing.xs),
             Text(
