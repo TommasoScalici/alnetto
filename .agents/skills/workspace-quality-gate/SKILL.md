@@ -19,13 +19,14 @@ AlNetto enforces a strict, zero-dependency, deterministic verification pipeline:
 
 | Gate # | Name | Tool / Command | Verification Scope |
 | :---: | :--- | :--- | :--- |
-| **1** | **File Size Limits** | `dart run tool/file_limits_tool.dart check` | Max 250 lines for widget files, max 400 lines for any general file. |
-| **2** | **Localization Hygiene** | `dart run tool/arb_tool.dart sort && check && validate` | Alphabetical ordering, typed placeholders, mandatory descriptions in `.arb`. |
-| **3** | **Version Synchronization** | `dart run tool/version_sync_tool.dart check` | 100% alignment across `pubspec.yaml` and `DataBackupService`. |
-| **4** | **Schema SSOT Integrity** | `dart run tool/schema_ssot_tool.dart check` | `schema.dbml`, Drift schema, and `docs/ARCHITECTURE.md` are in sync. |
-| **5** | **Architectural & M3 Lints** | `dart run tool/alnetto_lints_tool.dart` | 12 rules: tokens, composition, no direct DateTime.now, no double for money, etc. |
-| **6** | **Static Analysis** | `flutter analyze --fatal-infos --fatal-warnings` | `very_good_analysis` strict mode (no dynamic, strict inference, strict casts). |
-| **7** | **Test Suites & Coverage** | `dart test test packages/*/test` & `flutter test` | 100% passing tests, >= 95% domain coverage, >= 80% workspace total. |
+| **1** | **Dart Formatting** | `dart run tool/format_check_tool.dart check` | Tracked non-generated `.dart` files conform to `dart format`. |
+| **2** | **File Size Limits** | `dart run tool/file_limits_tool.dart check` | Max 250 lines for widget files, max 400 lines for any `.dart`/`.kt` file. |
+| **3** | **Localization Hygiene** | `dart run tool/arb_tool.dart sort && check && validate` | Alphabetical ordering, typed placeholders, mandatory descriptions in `.arb`. |
+| **4** | **Version Synchronization** | `dart run tool/version_sync_tool.dart check` | 100% alignment across `pubspec.yaml`, `AppInfo.version`, and `DataBackupService`. |
+| **5** | **Schema SSOT Integrity** | `dart run tool/schema_ssot_tool.dart check` | `schema.dbml`, Drift schema, and `docs/ARCHITECTURE.md` are in sync. |
+| **6** | **Architectural & M3 Lints** | `dart run tool/alnetto_lints_tool.dart` | 17 rules: tokens, composition, no direct DateTime.now, no double for money, etc. |
+| **7** | **Static Analysis** | `flutter analyze --fatal-infos --fatal-warnings` | `very_good_analysis` strict mode (no dynamic, strict inference, strict casts). |
+| **8** | **Test Suites & Coverage** | Package-scoped `dart test` & `flutter test` | 100% passing tests, >= 95% domain coverage, >= 80% workspace total. |
 
 ---
 
@@ -34,31 +35,34 @@ AlNetto enforces a strict, zero-dependency, deterministic verification pipeline:
 Run the complete pipeline from repository root (`pwsh` on Windows or `bash` on Linux/macOS):
 
 ```powershell
-# 1. Architectural File Limits
+# 1. Dart Formatting (tracked non-generated files)
+dart run tool/format_check_tool.dart check
+
+# 2. Architectural File Limits
 dart run tool/file_limits_tool.dart check
 
-# 2. Localization Hygiene
+# 3. Localization Hygiene
 dart run tool/arb_tool.dart sort
 dart run tool/arb_tool.dart check
 dart run tool/arb_tool.dart validate
 
-# 3. Version Alignment Across Manifests and Code
+# 4. Version Alignment Across Manifests and Code
 dart run tool/version_sync_tool.dart check
 
-# 4. Database Schema SSOT
+# 5. Database Schema SSOT
 dart run tool/schema_ssot_tool.dart check
 
-# 5. Custom Architectural & Design System Lints
+# 6. Custom Architectural & Design System Lints
 dart run tool/alnetto_lints_tool.dart
 
-# 6. Static Analysis (Strict Mode)
+# 7. Static Analysis (Strict Mode)
 flutter analyze --fatal-infos --fatal-warnings
 
-# 7. Unit and Package Tests (run native-asset packages from their package directories)
+# 8. Unit and Package Tests (run native-asset packages from their package directories)
 dart test test packages/alnetto_domain/test packages/alnetto_lints/test
-(cd packages/alnetto_data && dart test)
-(cd packages/alnetto_design_system && flutter test)
-(cd apps/alnetto && flutter test --exclude-tags=store-assets)
+Push-Location packages/alnetto_data; dart test; Pop-Location
+Push-Location packages/alnetto_design_system; flutter test; Pop-Location
+Push-Location apps/alnetto; flutter test --exclude-tags=store-assets; Pop-Location
 ```
 
 ---
@@ -84,6 +88,7 @@ dart test test packages/alnetto_domain/test packages/alnetto_lints/test
 ### Gate 5: Architectural Lint Violations
 - **`no_hardcoded_colors`**: Replace `Colors.*` with `Theme.of(context).colorScheme` or `AppSemanticColors`.
 - **`no_hardcoded_spacing_and_radii`**: Replace raw `EdgeInsets` or `BorderRadius.circular` with `AppSpacing.*` and `AppRadii.*`.
+- **`no_hardcoded_design_tokens`**: Replace raw `Icon(..., size:)`, `Divider(height:)`, `withValues(alpha:)`, `Duration(...)`, or raw `letterSpacing`/`height` with `AppSpacing`, `AppOpacity`, and `AppMotion`.
 - **`prefer_composition_over_helper_methods`**: Convert `Widget _buildHeader()` into a private or package `StatelessWidget`.
 - **`adaptive_media_query`**: Replace `MediaQuery.of(context).size` with `MediaQuery.sizeOf(context)`.
 - **`no_direct_datetime_now`**: Inject `Clock` or use `ref.watch(clockProvider)`.

@@ -33,7 +33,7 @@ Per le convenzioni su branch, commit e la strategia di rilascio deterministico, 
 ### 2.1 Sequenza dei Passaggi di Verifica
 1. **Risoluzione Centralizzata**: Risoluzione di tutte le dipendenze del monorepo con caching automatico tramite `flutter pub get`.
 2. **Quality Gate Deterministici Rapidi**: Esecuzione in un unico step veloce di:
-   - Formattazione (`dart format --output=none --set-exit-if-changed`)
+   - Formattazione (`dart run tool/format_check_tool.dart check`)
    - Limiti di riga (`file_limits_tool.dart check`)
    - Audit localizzazioni ARB (`arb_tool.dart check` e `validate`)
    - Validazione asset store e note di rilascio (`store_assets_tool.dart validate` e `whatsnew_tool.dart validate`)
@@ -44,7 +44,7 @@ Per le convenzioni su branch, commit e la strategia di rilascio deterministico, 
 4. **Analisi Statica Bloccante**: Esecuzione dell'analyzer con flag `--fatal-infos` e `--fatal-warnings`.
 5. **Suite di Test Rapida**:
    - Esecuzione dei test unitari sui pacchetti Dart (`dart test`).
-   - Esecuzione dei test applicativi e widget (`flutter test --exclude-tags=store-assets`), escludendo la rigenerazione massiva dei 32 screenshot PNG dello store (eseguita solo on-demand tramite `store_assets_tool.dart generate`).
+   - Esecuzione dei test applicativi e widget (`flutter test --exclude-tags=store-assets`), escludendo la rigenerazione massiva dei 34 asset PNG dello store (30 screenshot, 2 feature graphic, 2 icone; eseguita solo on-demand tramite `store_assets_tool.dart generate`).
 
 ---
 
@@ -89,7 +89,7 @@ Il progetto fornisce tool nativi in Dart per la manutenzione del codice e la ges
 | `file_limits_tool.dart` | `dart run tool/file_limits_tool.dart check` | Verifica il rispetto dei limiti di riga (<= 250 per i widget, <= 400 per sorgenti `.dart` e `.kt`). |
 | `schema_ssot_tool.dart` | `dart run tool/schema_ssot_tool.dart check` | Valida che `schema.dbml`, il JSON Drift (tipi, nullability, PK, unique, indici, FK) e la documentazione architetturale siano sincronizzati al 100%. |
 | `version_sync_tool.dart` | `dart run tool/version_sync_tool.dart check` | Ispeziona, imposta (`set <X.Y.Z>`) e valida che `pubspec.yaml`, `AppInfo.version` e `DataBackupService` condividano la stessa versione senza letterali cablati. |
-| `alnetto_lints_tool.dart` | `dart run tool/alnetto_lints_tool.dart` | Esegue l'auditor deterministico delle 16 regole architetturali, SOLID, DRY e token del Design System. |
+| `alnetto_lints_tool.dart` | `dart run tool/alnetto_lints_tool.dart` | Esegue l'auditor deterministico delle 17 regole architetturali, SOLID, DRY e token del Design System. |
 | `store_assets_tool.dart` | `dart run tool/store_assets_tool.dart generate` | Renderizza in modalità headless 34 asset PNG ad alta risoluzione (banner, icone, screenshot). |
 | `store_assets_tool.dart` | `dart run tool/store_assets_tool.dart validate` | Verifica dimensioni e byte size di tutti gli asset grafici generati. |
 | `whatsnew_tool.dart` | `dart run tool/whatsnew_tool.dart validate` | Controlla il limite di 500 caratteri e la presenza di note per tutti i locale. |
@@ -103,15 +103,15 @@ Il progetto fornisce tool nativi in Dart per la manutenzione del codice e la ges
 
 Al fine di ridurre il carico cognitivo dello sviluppatore e prevenire modifiche accidentali ai file generati:
 
-### 3.1 Esclusione dei File
+### 5.1 Esclusione dei File
 Gli artefatti di compilazione temporanei (directory `.dart_tool/`, directory `build/`) sono nascosti dalla visualizzazione principale dell'albero dei file dell'IDE.
 
-### 3.2 Annidamento dei File (File Nesting)
+### 5.2 Annidamento dei File (File Nesting)
 Nell'esploratore file dell'editor vengono applicate regole di raggruppamento visivo:
 - I file generati automaticamente (`*.g.dart`, `*.freezed.dart`) sono annidati visivamente sotto il corrispondente file sorgente principale `*.dart`.
 - I file di configurazione secondari (`pubspec.lock`, `analysis_options.yaml`, `l10n.yaml`) sono raggruppati sotto il `pubspec.yaml`.
 
-### 3.3 Regole per Agenti AI (`AGENTS.md`)
+### 5.3 Regole per Agenti AI (`AGENTS.md`)
 Un file `AGENTS.md` posizionato alla radice del repository sintetizza le regole prescrittive per gli agenti e gli assistenti di programmazione:
 - Uso tassativo dei token del design system (nessun valore hardcoded).
 - Obbligo di attributi descrittivi e placeholder tipizzati per ogni stringa ARB.

@@ -30,8 +30,8 @@ Oltre al ruleset base, sono attive regole bloccanti fondamentali per l'integrit�
 - **Divieto di disattivazione indiscriminata**: È tassativamente vietato disattivare la regola che proibisce parametri posizionali booleani (`avoid_positional_boolean_parameters`), in modo da prevenire firme ambigue o anti-pattern (es. passare flag booleani per variare stili o temi).
 
 ### 1.4 Regole di Lint Personalizzate (`alnetto_lints`)
-Il progetto include un auditore deterministico (`packages/alnetto_lints`) con **16 regole** che verificano i vincoli architetturali, di dominio, di test e del design system:
-- **Design System & UI**: `no_hardcoded_colors`, `no_hardcoded_spacing_and_radii` (inclusi `SizedBox` spaziatore), `no_hardcoded_text_literals`, `no_ad_hoc_input_borders`, `multiline_hint_max_lines`, `prefer_composition_over_helper_methods`, `adaptive_media_query`, `no_hardcoded_version_literals`.
+Il progetto include un auditore deterministico (`packages/alnetto_lints`) con **17 regole** che verificano i vincoli architetturali, di dominio, di test e del design system:
+- **Design System & UI**: `no_hardcoded_colors`, `no_hardcoded_spacing_and_radii` (inclusi `SizedBox` spaziatore), `no_hardcoded_design_tokens`, `no_hardcoded_text_literals`, `no_ad_hoc_input_borders`, `multiline_hint_max_lines`, `prefer_composition_over_helper_methods`, `adaptive_media_query`, `no_hardcoded_version_literals`.
 - **Dominio & Integrità Finanziaria**: `domain_purity_guard`, `no_double_for_money`, `no_manual_minor_units_division`, `no_direct_datetime_now`, `no_raw_expense_is_paused_in_logic`.
 - **Stato, Produzione & Test**: `no_mutable_controller_state`, `no_print_in_production`, `no_empty_test_groups`.
 
@@ -93,6 +93,8 @@ La manutenzione delle traduzioni è supportata da uno script automatico integrat
 - **Privacy Finanziaria nei Log**: È severamente vietato inviare a Firebase Crashlytics o Firebase Analytics qualsiasi dato riconducibile a importi monetari, categorie create dall'utente, nomi di fornitori, note di spesa o identificatori personali (PII).
 - **Testabilità e Isolamento**: I componenti della UI e le logiche di dominio non devono invocare direttamente i singleton di Firebase (`FirebaseCrashlytics.instance`, ecc.). L'inizializzazione risiede unicamente nel bootstrap applicativo (`apps/alnetto/lib/app/bootstrap.dart`). Nelle suite di test e nelle anteprime visive (`@AlNettoPreview`), l'app deve funzionare senza dipendere da servizi nativi di Google.
 - **Segnalazione di Errori Controllata**: Gli errori previsti di logica di dominio (es. violazione di vincoli di budget o formati non validi) sono modellati come tipi algebrici del dominio (`AppFailure`) e non devono essere registrati come eccezioni fatali su Crashlytics. Crashlytics deve ricevere unicamente crash nativi, eccezioni asincrone impreviste ed errori di framework non intercettati.
+- **Determinismo degli Identificatori**: È vietato usare `.hashCode` per generare ID persistenti o ID di notifica (poiché non deterministico tra esecuzioni della VM Dart); utilizzare hash deterministici come FNV-1a a 31 bit.
+- **Privacy, Data Residency & AI Hygiene**: Firestore e Firebase AI (GEAP) operano con data residency UE (`europe-west1`) di default; ogni input verso servizi AI deve passare attraverso sanitizzazione PII (`TitleSanitizer`) e debounce; i dati di sessione e autenticazione sono persistiti esclusivamente su storage cifrato (`flutter_secure_storage`).
 
 ---
 
@@ -103,6 +105,6 @@ Per preservare la leggibilità, l'atomicità architetturale e la manutenibilità
 - **Qualsiasi Altro File del Progetto**: **massimo 400 righe** (controller, servizi, repository, entità, test, script).
 
 La conformità è garantita da uno script dedicato:
-- **`dart run tool/file_limits_tool.dart check`**: Scansiona ricorsivamente tutti i sorgenti Dart del workspace (escludendo i file generati `.g.dart`, `.freezed.dart`, `.drift.dart`, ecc.) e termina con codice di errore bloccante (`exit code 1`) in caso di violazioni.
+- **`dart run tool/file_limits_tool.dart check`**: Scansiona ricorsivamente tutti i sorgenti Dart (`.dart`) e Kotlin (`.kt`) del workspace (escludendo i file generati `.g.dart`, `.freezed.dart`, `.drift.dart`, ecc.) e termina con codice di errore bloccante (`exit code 1`) in caso di violazioni.
 - **`dart run tool/file_limits_tool.dart report`**: Genera un prospetto informativo sui file più lunghi del workspace con metrica del tasso di occupazione rispetto ai massimali.
 Lo script è invocato tassativamente dal git hook di pre-commit e verificato in CI.

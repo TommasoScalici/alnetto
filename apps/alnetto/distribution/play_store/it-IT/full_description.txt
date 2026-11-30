@@ -47,7 +47,7 @@ COSA RENDE SPECIALE ALNETTO
 • Design Material 3 reattivo (compatto ed esteso) con cifre tabulari.
 
 🔒 Privacy Assoluta e Offline-First
-• Nessuna pubblicità, nessun tracciamento o profilazione.
+• Nessuna pubblicità né profilazione; diagnostica crash e statistiche anonime disattivate di default e solo su tuo consenso esplicito.
 • Database SQLite locale: funziona al 100% senza internet.
 • Sincronizzazione cloud facoltativa e protetta con Google SSO.
 • Esporta e importa i tuoi dati in qualsiasi momento in formato JSON, CSV o Excel nativo (.xlsx).

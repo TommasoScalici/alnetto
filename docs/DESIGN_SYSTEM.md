@@ -102,6 +102,8 @@ Il modulo `alnetto_design_system` espone componenti di dominio riutilizzabili, c
 
 Inoltre, il design system esporta estensioni ergonomiche su `BuildContext` (`context.colors`, `context.text`, `context.semantic`, `context.isDark`) per eliminare boilerplate ripetitivo nelle classi di presentazione. La schermata di diagnostica `DesignSystemShowcaseScreen` (`/settings/design-system`) è protetta tramite `kDebugMode` e reindirizza a `/settings` nelle build release.
 
+- **Design System First & Zero Theme-Bypassing**: Riutilizzare sempre i componenti `An*`, i mapper di presentazione condivisi (es. `ExpenseTilePresentationMapper`) e i default globali di `AppTheme` prima di creare widget ad-hoc; evitare override locali di `color`/`shape`/`elevation` su componenti già tematizzati (`Card`, `AlertDialog`, `BottomSheet`) e non forzare `surfaceContainerLowest` su superfici elevate in tema scuro.
+
 > [!NOTE]
 > `package:material_ui` viene utilizzato come pacchetto ufficiale di disaccoppiamento Material 3 dell'ecosistema Flutter.
 

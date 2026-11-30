@@ -47,7 +47,7 @@ KEY FEATURES
 • Responsive Material 3 design (compact & wide) with high-legibility tabular figures.
 
 🔒 Total Privacy & Offline-First Architecture
-• Zero ads and no tracking or data profiling.
+• Zero ads or profiling; anonymous diagnostics & usage stats are strictly opt-in.
 • High-performance local SQLite database: works 100% without internet.
 • Optional encrypted cloud synchronization powered by Google SSO.
 • Export and import anytime as JSON, CSV, or Excel (.xlsx).

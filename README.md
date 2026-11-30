@@ -26,7 +26,7 @@ alnetto/
 ├── pubspec.lock                  # Single deterministic lockfile (tracked in git)
 ├── analysis_options.yaml         # Shared static analysis rules
 ├── docs/                         # Formal project engineering documentation
-├── tool/                         # Maintenance scripts (ARB localization, git hooks)
+├── tool/                         # Maintenance scripts (quality gates, store tooling, git hooks)
 ├── apps/
 │   └── alnetto/                  # Android Mobile App (presentation, routing & composition root)
 └── packages/
@@ -54,7 +54,7 @@ alnetto/
 
 ## 📖 Documentation
 
-Internal engineering documentation is located in [`docs/`](docs/README.md). Architecture rules and guidelines for AI coding agents are defined in [`AGENTS.md`](AGENTS.md).
+Internal engineering documentation is located in [`docs/`](docs/README.md). Architecture rules and guidelines for AI coding agents are defined in [`AGENTS.md`](AGENTS.md), and our accessibility commitment and current status are documented in [`ACCESSIBILITY.md`](ACCESSIBILITY.md).
 
 ---
 

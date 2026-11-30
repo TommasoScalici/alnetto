@@ -31,12 +31,12 @@ Il progetto è organizzato come monorepo gestito tramite **Dart Pub Workspace** 
 
 - **`pubspec.yaml` (Root Workspace)**: Definisce la versione minima dell'SDK Dart/Flutter, dichiara i membri del workspace e ospita le dipendenze di sviluppo condivise (analisi statica).
 - **`pubspec.lock`**: Unico file di lock per l'intero repository, obbligatoriamente tracciato in git per garantire build riproducibili.
-- **`apps/alnetto/`**: Applicazione Android Mobile. Contiene lo strato di presentazione, il router e l'unico Composition Root dell'app. Non si usano product flavor: la build di debug ha un suffisso dell'application ID e un nome visibile diverso, così può essere installata accanto alla versione del Play Store senza condividerne i dati (vedi [RELEASE_PROCESS.md](RELEASE_PROCESS.md)).
+- **`apps/alnetto/`**: Applicazione Android Mobile. Contiene lo strato di presentazione, il router e l'unico Composition Root dell'app (application ID unico `dev.tommasoscalici.alnetto`, senza product flavor; vedi [GIT_WORKFLOW.md](GIT_WORKFLOW.md) e [CI_AND_AUTOMATION.md](CI_AND_AUTOMATION.md)).
 - **`packages/alnetto_domain/`**: Cuore del sistema in **puro Dart**. Contiene entità, value object, logiche di calcolo del budget e interfacce dei repository. Non dichiara alcuna dipendenza da Flutter, motori di database o librerie UI.
 - **`packages/alnetto_data/`**: Implementazione della persistenza tramite SQLite (`drift`) e preferenze di sistema. Gestisce tabelle, migrazioni di schema, DTO e mapper di conversione da/verso il dominio.
 - **`packages/alnetto_design_system/`**: Libreria visiva Material Design 3. Espone token (colori, spaziature, tipografia, raggi, durate), component theme, widget riutilizzabili e wrapper per le preview.
 - **`packages/alnetto_lints/`**: Plugin dell'analyzer Dart per vietare stili hardcoded e violazioni delle convenzioni di progetto.
-- **`tool/`**: Script Dart di manutenzione (validazione e ordinamento ARB `tool/arb_tool.dart`, guardrail di conformità sui limiti di riga `tool/file_limits_tool.dart`, gestione What's New `tool/whatsnew_tool.dart`, sincronizzazione store `tool/play_store_tool.dart` e git hook pre-commit).
+- **`tool/`**: Script Dart di manutenzione, quality gate deterministici, tooling Google Play Store e git hook pre-commit (elenco completo in [CI_AND_AUTOMATION.md](CI_AND_AUTOMATION.md)).
 - **`.github/workflows/`**: Pipeline di CI (formattazione, analisi statica, localizzazioni, test) e di rilascio verso il Play Store (vedi [CI_AND_AUTOMATION.md](CI_AND_AUTOMATION.md)).
 
 ### 2.2 Direzione delle Dipendenze
@@ -94,15 +94,15 @@ All'interno dell'applicazione (`apps/alnetto/lib/`), il codice è organizzato pe
 - **Gestione Asincrona Unificata**: L'interfaccia utente consuma flussi asincroni rappresentati da strutture che distinguono in modo esclusivo gli stati di dato disponibile, caricamento ed errore. Non sono ammessi flag booleani disgiunti che permettano stati incoerenti.
 - **Comportamento dei Widget Foglia**: I widget di presentazione puri non leggono né manipolano lo stato globale; ricevono dati immutabili e notificano eventi tramite callback. Solo gli screen e i contenitori di pagina possono osservare i provider.
 - **Ricostruzioni Mirate**: I widget osservano porzioni atomiche dello stato per limitare i cicli di rebuild non necessari.
-- **Collezioni Protette**: Liste e mappe esposte verso l'esterno devono essere non modificabili per impedire mutazioni collaterali fuori dal controller.
-- **Rollover Temporale (Cambio Giorno/Mese)**: `CalendarRolloverCoordinator` (`@Riverpod(keepAlive: true)`) monitora `AppLifecycleState.resumed` tramite `AppLifecycleListener` confrontando `CalendarUtils.dateOnly(clock.now())` con l'ultima data osservata; al cambio giorno o mese invalida `currentMonthlyIncomeProvider`, i controller mensili (`DashboardController`, `AnalyticsController`, `ExpensesListController`, `ExpenseDetailController`) e riallinea i promemoria tramite `ReminderSyncCoordinator`.
+- **Collezioni Protette e Listener Reattivi**: Liste e mappe esposte verso l'esterno devono essere non modificabili per impedire mutazioni collaterali fuori dal controller. I listener reattivi confrontano le collezioni per contenuto (`listEquals`), mai per identità di riferimento.
+- **Rollover Temporale (Cambio Giorno/Mese)**: `CalendarRolloverCoordinator` (`@Riverpod(keepAlive: true)`) monitora `AppLifecycleState.resumed` tramite `AppLifecycleListener` confrontando `CalendarUtils.dateOnly(clock.now())` con l'ultima data osservata; ogni provider `keepAlive` sensibile alla data (`clockProvider`) deve essere registrato qui per invalidare `currentMonthlyIncomeProvider`, i controller mensili (`DashboardController`, `AnalyticsController`, `ExpensesListController`, `ExpenseDetailController`) e riallineare i promemoria tramite `ReminderSyncCoordinator`.
 
 ---
 
 ## 6. Persistenza Locale e Dati
 
 - **Motore di Persistenza**: SQLite tramite `drift`.
-- **Query Reattive**: Tutte le collezioni di dati sono esposte come stream reattivi tipizzati. I repository espongono le astrazioni del dominio (`CategoryRepository`, `ExpenseRepository`, `IncomeRepository`, `UserProfileRepository`).
+- **Query Reattive**: Tutte le collezioni di dati sono esposte come stream reattivi tipizzati. I repository espongono le astrazioni del dominio (`CategoryRepository`, `ExpenseRepository`, `IncomeRepository`, `UserProfileRepository`, `SyncMetadataRepository`).
 - **Aggregazioni nel Dominio (Decisione D6)**: La persistenza gestisce la memorizzazione atomica e le query filtrate (start/end date, stati attivi), mentre i calcoli di aggregazione finanziaria (equivalenti mensili, ripartizione per categoria, esposizione per tag, Safe to Spend via `MonthlyFinancialSummary`) risiedono nelle estensioni e nei servizi puri di `alnetto_domain`. Ciò garantisce che le regole contabili (arrotondamento `halfUp` sui centesimi, gestione spese in pausa, anni bisestili) non vengano duplicate in dialetto SQL, prevenendo divergenze di calcolo.
 - **Facade Pubblica (`AlNettoDataStore`)**: Il pacchetto `alnetto_data` espone una singola facciata pubblica `AlNettoDataStore`, costruibile tramite:
   - `AlNettoDataStore.fromExecutor(QueryExecutor executor)` per la connessione di produzione al file SQLite su disco.
@@ -144,8 +144,9 @@ All'interno dell'applicazione (`apps/alnetto/lib/`), il codice è organizzato pe
      dart run drift_dev schema generate drift_schemas/ test/generated_migrations/
      ```
   7. **Test di Validazione & Integrità Dati**: Aggiungere i test in [`schema_migration_test.dart`](../packages/alnetto_data/test/database/schema_migration_test.dart) verificando sia la corrispondenza dello schema (`verifier.migrateAndValidate(db, N+1)`) sia l'integrità dei dati pre-esistenti (`testWithDataIntegrity`).
-- **Rappresentazione Temporale e Numerica**:
-  - I valori monetari sono persistiti categoricamente come numeri interi rappresentanti centesimi (`cents`). Vietato l'uso di `double`.
+- **Rappresentazione Temporale, Valuta e Transazioni**:
+  - I valori monetari sono persistiti categoricamente come numeri interi rappresentanti centesimi (`cents`) e ogni importo persistito porta sempre il proprio `currency_code` (vietato forzare `Currency.eur` nei mapper). Vietato l'uso di `double`.
+  - Le scritture composite avvengono sempre in transazioni atomiche (`_db.transaction` / `runInTransaction`), i commit Firestore `WriteBatch` sono chunked (<= 400 operazioni) e la deserializzazione remota isola eventuali record malformati per singolo documento.
   - Le date e i timestamp sono memorizzati in formato ISO-8601 o epoch UTC, con fuso orario chiaramente definito.
 - **Preferenze Applicative Semplici**: Gestite tramite archiviazione asincrona delle preferenze di sistema, con chiavi definite come costanti o enum strongly-typed (nessuna stringa letterale dispersa nel codice).
 - **Backup Manuale Privacy-First e Cloud Sync Parity**:
@@ -173,7 +174,7 @@ L'architettura distingue categoricamente le **Categorie Primarie** (i pilastri d
 - **Traduzione Esaustiva**: La conversione di un fallimento in messaggio utente localizzato avviene tramite pattern matching esaustivo. Il compilatore deve segnalare un errore qualora un nuovo tipo di fallimento non venga tradotto.
 - **Confinamento delle Eccezioni**: Le eccezioni tecniche (es. errori di I/O o del database) vengono intercettate ai confini del data layer e incapsulate nei corrispondenti fallimenti di dominio prima di risalire verso l'applicazione.
 - **Logging Controllato**: I messaggi di diagnostica passano attraverso un'astrazione di logger con adapter configurabile. Le chiamate dirette a metodi di stampa standard a console sono vietate e bloccate dall'analyzer.
-- **Gestione Centralizzata dei Crash**: Cattura centralizzata degli errori non gestiti a livello di piattaforma e framework. Il crash reporting, se verrà introdotto, è facoltativo e strettamente opt-in.
+- **Gestione Centralizzata dei Crash**: Cattura centralizzata degli errori non gestiti a livello di piattaforma e framework. Il crash reporting (Firebase Crashlytics) è disabilitato di default al boot e strettamente opt-in (vedi §9).
 
 ---
 
@@ -188,9 +189,9 @@ L'architettura sposa un paradigma **Local-First con Cloud Sync opzionale**:
 
 ### 8.2 Sincronizzazione Multi-Device Opzionale (Google SSO & Cloud Sync)
 - **Attivazione su Scelta Esplicita**: Gli utenti che necessitano di sincronizzazione in tempo reale tra più device (es. smartphone e tablet) o di backup cloud continuativo possono effettuare l'accesso tramite **Google Sign-In (Google SSO)**.
-- **Persistenza Cloud Protetta**: La sincronizzazione remota si appoggia a Cloud Firestore, protetto da [`firestore.rules`](file:///c:/Tommaso/source/repos/alnetto/firestore.rules) con ownership `request.auth.uid == userId`, sottocollezioni esplicite (`expenses`, `categories`, `income_overrides`) validate su chiavi ammesse (`hasOnly`), tipi e dimensioni, `tier` protetto lato server e `/pro_waitlist/{userId}` vincolato a `request.auth.token.email`.
+- **Persistenza Cloud Protetta**: La sincronizzazione remota si appoggia a Cloud Firestore, protetto da [`firestore.rules`](../firestore.rules) con ownership `request.auth.uid == userId`, sottocollezioni esplicite (`expenses`, `categories`, `income_overrides`) validate su chiavi ammesse (`hasOnly`), tipi e dimensioni, `tier` protetto lato server e `/pro_waitlist/{userId}` vincolato a `request.auth.token.email`.
 - **Architettura Offline-First**: Anche con la sincronizzazione abilitata, la UI interagisce sempre primariamente con la replica locale, sincronizzando i delta in background tramite `AutoCloudSyncCoordinator` (listener su spese, categorie, `income_overrides`, `baseMonthlyIncome` e preferenze profilo sincronizzate con diff su contenuto `listEquals` e soppressione dell'eco post-sync) quando la connettività è disponibile.
-- **Conformità GDPR e Trasparenza**: Garantita la funzione di cancellazione immediata di account e dati remoti ("diritto all'oblio") e la portabilità dei dati: `ProfileController` serializza l'eliminazione drenando eventuali sync in corso, cancella dati cloud e account Firebase/OAuth, pulisce SQLite (`clearLocalData = true` di default), notifiche, snapshot Home Widget e `SharedPreferences`, e invalida tutti i controller finanziari/impostazioni. La persistenza locale della sessione usa `SecureAuthStorage` cifrato tramite `flutter_secure_storage`, con un unico punto d'ingresso SSO Google in `ProfileController` (`FirebaseAuthService` con supporto `serverClientId`).
+- **Conformità GDPR e Trasparenza**: Garantita la funzione di cancellazione immediata di account e dati remoti ("diritto all'oblio") e la portabilità dei dati: `ProfileController` serializza l'eliminazione drenando eventuali sync in corso, cancella dati cloud e account Firebase/OAuth, pulisce SQLite (`clearLocalData = true` di default), notifiche, snapshot Home Widget e `SharedPreferences`, e invalida tutti i controller finanziari/impostazioni. Ogni wipe completo dei dati locali (`clearLocalData`, `unlinkGoogleAccount(clearLocalData: true)`, `deleteAccountAndData`) svuota tutti gli storage ausiliari e riporta la sessione a `UnauthenticatedAuthState` (`/welcome`). La persistenza locale della sessione usa `SecureAuthStorage` cifrato tramite `flutter_secure_storage`, con un unico punto d'ingresso SSO Google in `ProfileController` (`FirebaseAuthService` con supporto `serverClientId`).
 
 ### 8.3 Asset Offline
 Font e risorse grafiche sono sempre incorporati localmente nel pacchetto applicativo, garantendo rendering istantaneo a prescindere dallo stato della connessione.
@@ -252,7 +253,7 @@ Per eliminare l'attrito di inserimento manuale delle categorie e dei tag seconda
 
 ### 10.1 Scelta Architetturale sui Modelli Locali (AICore)
 - **Scelta definitiva**: Google AICore (Gemini Nano on-device su Android) è **completamente escluso**.
-- **Motivazione tecnica**: L'assenza di plugin ufficiali per Flutter, l'accesso limitato e le restrizioni hardware (supportato solo su Pixel 8/9 e Galaxy S24, tagliando fuori oltre l'85% dei device Android in circolazione) ne precludono l'uso affidabile in un'applicazione di produzione.
+- **Motivazione tecnica**: L'assenza di plugin ufficiali per Flutter, l'accesso limitato e le restrizioni hardware (limitato a una minoranza di dispositivi flagship recenti, tagliando fuori la gran parte dei device Android in circolazione) ne precludono l'uso affidabile in un'applicazione di produzione.
 
 ### 10.2 I Tre Livelli della Cascata
 1. **Tier 1 — Memoria Storica Utente (Gratuito, Locale, 0ms)**:

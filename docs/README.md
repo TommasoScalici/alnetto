@@ -29,3 +29,6 @@ Benvenuto nella documentazione ufficiale di **AlNetto**. Questa raccolta di guid
 
 8. **[Definition of Done](DEFINITION_OF_DONE.md)**
    Checklist operativa di conformità per singoli widget, schermate, nuove feature, migrazioni di database, parità di backup/sync e pull request.
+
+9. **[Dichiarazione di Accessibilità](../ACCESSIBILITY.md)**
+   Impegno di conformità WCAG 2.1 AA, garanzie verificate in CI, tecnologie assistive supportate, limitazioni note in pre-beta e procedura di segnalazione.

@@ -290,8 +290,3 @@ Per gestire interruzioni stagionali (es. sospensione estiva dell'abbonamento in 
    - Riservata esclusivamente a inserimenti errati o spese fittizie.
    - È protetta da un dialogo di avviso critico ad alta visibilità che spiega la perdita irrecuperabile dello storico e invita l'utente a preferire la disdetta del contratto.
 
-
-
-
-
-
