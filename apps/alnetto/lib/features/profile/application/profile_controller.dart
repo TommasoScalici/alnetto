@@ -372,12 +372,12 @@ class ProfileController extends _$ProfileController {
     return deleted;
   }
 
-  /// Wipes all local expenses, income overrides, base income, custom categories,
-  /// and resets state for guest users without touching cloud accounts.
+  /// Wipes all local data and resets the session to Welcome ([UnauthenticatedAuthState]).
   Future<void> clearLocalData() async {
     await _runSerializedAuthTransition(
       () => ProfileAccountTransitions.clearLocalData(
         dataStore: ref.read(dataStoreProvider),
+        authService: ref.read(authServiceProvider),
         authStorage: ref.read(authStorageProvider),
         clock: ref.read(clockProvider),
         syncAuthSession: ref.read(authControllerProvider.notifier).syncSessionState,

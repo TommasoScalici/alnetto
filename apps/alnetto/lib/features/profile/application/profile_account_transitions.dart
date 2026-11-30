@@ -76,7 +76,8 @@ abstract final class ProfileAccountTransitions {
   }
 
   /// Unlinks Google identity under Model 1, preserving local data/preferences unless
-  /// [clearLocalData] is requested.
+  /// [clearLocalData] is requested (in which case local data is wiped and the
+  /// session returns to [UnauthenticatedAuthState] / Welcome screen).
   static Future<void> unlinkGoogleAccount({
     required AlNettoDataStore dataStore,
     required AuthService authService,
@@ -118,7 +119,11 @@ abstract final class ProfileAccountTransitions {
       );
     }
 
-    await syncAuthSession(const AuthenticatedAuthState(user: GuestAuthUser()));
+    await syncAuthSession(
+      clearLocalData
+          ? const UnauthenticatedAuthState()
+          : const AuthenticatedAuthState(user: GuestAuthUser()),
+    );
   }
 
   /// Downgrades a Google [UserProfile] in SQLite to offline Guest mode without losing
@@ -157,19 +162,24 @@ abstract final class ProfileAccountTransitions {
   }
 
   /// Wipes all local SQLite financial data for the current device without touching
-  /// remote cloud accounts or signing out to the Welcome screen.
+  /// remote cloud accounts, redirecting the session to [UnauthenticatedAuthState] (WelcomeScreen).
   static Future<void> clearLocalData({
     required AlNettoDataStore dataStore,
     required AuthStorage authStorage,
     required Clock clock,
     required Future<void> Function(AuthState) syncAuthSession,
     required VoidCallback invalidateFinancialControllers,
+    AuthService? authService,
     NotificationService? notificationService,
     HomeWidgetService? homeWidgetService,
     SharedPreferences? sharedPreferences,
   }) async {
     final repo = dataStore.userProfiles;
     final current = await repo.getProfile();
+
+    if (current != null && !current.isGuest && authService != null) {
+      await authService.signOut();
+    }
 
     await LocalDataStoreHelper.wipeFinancialData(dataStore);
     await authStorage.clearLastGoogleAccountHint();
@@ -185,7 +195,7 @@ abstract final class ProfileAccountTransitions {
       themeMode: current?.themeMode ?? ProfileThemeMode.system,
     );
     await repo.saveProfile(freshGuest);
-    await syncAuthSession(const AuthenticatedAuthState(user: GuestAuthUser()));
+    await syncAuthSession(const UnauthenticatedAuthState());
     invalidateFinancialControllers();
   }
 

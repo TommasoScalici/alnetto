@@ -199,6 +199,8 @@ void main() {
       expect(summary.hasAnyData, isFalse);
       expect(await authStorage.loadLastGoogleAccountHint(), isNull);
       expect(container.read(profileControllerProvider).value!.profile.baseMonthlyIncome, isNull);
+      expect(container.read(authControllerProvider), isA<UnauthenticatedAuthState>());
+      expect(await authStorage.loadSession(), isA<UnauthenticatedAuthState>());
     });
 
     test(

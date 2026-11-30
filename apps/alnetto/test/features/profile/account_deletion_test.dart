@@ -255,7 +255,7 @@ void main() {
     });
 
     test(
-      'clearLocalData resets local guest data without touching cloud or redirecting to Welcome',
+      'clearLocalData resets local guest data without touching cloud and returns to Welcome',
       () async {
         await store.incomes.setBaseIncome(const Money.fromCents(190000));
         final syncService = _RecordingCloudSyncService();
@@ -284,7 +284,8 @@ void main() {
         expect(syncService.deletedUserIds, isEmpty);
         expect(fakeAuth.deleteAccountCallCount, equals(0));
         expect(await store.incomes.getBaseIncome(), isNull);
-        expect(container.read(authControllerProvider).user, isA<GuestAuthUser>());
+        expect(container.read(authControllerProvider), isA<UnauthenticatedAuthState>());
+        expect(await authStorage.loadSession(), isA<UnauthenticatedAuthState>());
       },
     );
 
