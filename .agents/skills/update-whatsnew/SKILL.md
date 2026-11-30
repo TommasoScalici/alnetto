@@ -35,9 +35,7 @@ This skill guides the agent in generating and validating consumer-facing release
 
 ### 1. Identify Target Version and Recent Changes
 1. Read the target version from `apps/alnetto/pubspec.yaml` (e.g. `version: 1.8.0+19`).
-2. Read the latest changes:
-   - Check `CHANGELOG.md` under the upcoming/latest version header.
-   - Or run `git log main..HEAD --oneline` (or `git log -n 20 --oneline` on `main`) to inspect recent commits.
+2. Read the latest changes by running `git log main..HEAD --oneline` (or `git log -n 20 --oneline` on `main`) to inspect recent commits.
 
 ### 2. Synthesize High-Level Features
 Identify 3 to 4 major user-facing improvements or fixes.
