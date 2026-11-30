@@ -24,7 +24,7 @@ AlNetto enforces a strict, zero-dependency, deterministic verification pipeline:
 | **3** | **Localization Hygiene** | `dart run tool/arb_tool.dart sort && check && validate` | Alphabetical ordering, typed placeholders, mandatory descriptions in `.arb`. |
 | **4** | **Version Synchronization** | `dart run tool/version_sync_tool.dart check` | 100% alignment across `pubspec.yaml`, `AppInfo.version`, and `DataBackupService`. |
 | **5** | **Schema SSOT Integrity** | `dart run tool/schema_ssot_tool.dart check` | `schema.dbml`, Drift schema, and `docs/ARCHITECTURE.md` are in sync. |
-| **6** | **Architectural & M3 Lints** | `dart run tool/alnetto_lints_tool.dart` | 17 rules: tokens, composition, no direct DateTime.now, no double for money, etc. |
+| **6** | **Architectural & M3 Lints** | `dart run tool/alnetto_lints_tool.dart` | 19 rules: tokens, touch targets, telemetry isolation, no direct DateTime.now, no double for money, etc. |
 | **7** | **Static Analysis** | `flutter analyze --fatal-infos --fatal-warnings` | `very_good_analysis` strict mode (no dynamic, strict inference, strict casts). |
 | **8** | **Test Suites & Coverage** | Package-scoped `dart test` & `flutter test` | 100% passing tests, >= 95% domain coverage, >= 80% workspace total. |
 
@@ -95,6 +95,8 @@ Push-Location apps/alnetto; flutter test --exclude-tags=store-assets; Pop-Locati
 - **`no_double_for_money`**: Replace `double` with integer minor units wrapped in `Money`.
 - **`no_manual_minor_units_division`**: Use `CurrencyFormatter.format`.
 - **`no_raw_expense_is_paused_in_logic`**: Use `expense.isPausedAt(date)` or `expense.pausedUntil`.
+- **`no_shrink_wrap_tap_target`**: Remove `MaterialTapTargetSize.shrinkWrap` and rely on `MaterialTapTargetSize.padded` or `AppTheme` defaults (>= 48×48dp).
+- **`no_direct_firebase_telemetry_singleton`**: Route telemetry lifecycle through `bootstrap.dart` / `TelemetryConsentService` instead of calling `FirebaseAnalytics.instance` or `FirebaseCrashlytics.instance` directly.
 - **`no_hardcoded_text_literals`**: Move user-facing strings to `app_it.arb` and `app_en.arb`.
 
 ### Gate 6 & 7: Static Analysis & Tests

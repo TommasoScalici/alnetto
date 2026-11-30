@@ -145,7 +145,7 @@ alnetto/
    - ARB localization hygiene: `dart run tool/arb_tool.dart check` and `validate`.
    - Workspace version synchronization: `dart run tool/version_sync_tool.dart check`.
    - Relational database schema SSOT: `dart run tool/schema_ssot_tool.dart check`.
-   - Architectural & M3 lint auditor: `dart run tool/alnetto_lints_tool.dart` (17 deterministic rules).
+   - Architectural & M3 lint auditor: `dart run tool/alnetto_lints_tool.dart` (19 deterministic rules).
    - Strict static analysis: `flutter analyze --fatal-infos --fatal-warnings`.
    - Automated test suite: `dart test test packages/alnetto_domain/test packages/alnetto_lints/test`, package-scoped `dart test` in `packages/alnetto_data`, and `flutter test` in `packages/alnetto_design_system` and `apps/alnetto`.
 2. **Operational Skills (`.agents/skills/`)**:

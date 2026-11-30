@@ -7,6 +7,7 @@ import 'package:alnetto_lints/src/rules/domain_purity_guard_rule.dart';
 import 'package:alnetto_lints/src/rules/multiline_hint_max_lines_rule.dart';
 import 'package:alnetto_lints/src/rules/no_ad_hoc_input_borders_rule.dart';
 import 'package:alnetto_lints/src/rules/no_direct_datetime_now_rule.dart';
+import 'package:alnetto_lints/src/rules/no_direct_firebase_telemetry_singleton_rule.dart';
 import 'package:alnetto_lints/src/rules/no_double_for_money_rule.dart';
 import 'package:alnetto_lints/src/rules/no_empty_test_groups_rule.dart';
 import 'package:alnetto_lints/src/rules/no_hardcoded_colors_rule.dart';
@@ -18,6 +19,7 @@ import 'package:alnetto_lints/src/rules/no_manual_minor_units_division_rule.dart
 import 'package:alnetto_lints/src/rules/no_mutable_controller_state_rule.dart';
 import 'package:alnetto_lints/src/rules/no_print_in_production_rule.dart';
 import 'package:alnetto_lints/src/rules/no_raw_expense_is_paused_in_logic_rule.dart';
+import 'package:alnetto_lints/src/rules/no_shrink_wrap_tap_target_rule.dart';
 import 'package:alnetto_lints/src/rules/prefer_composition_over_helper_methods_rule.dart';
 
 /// Central auditor orchestrating all AlNetto architectural and design system lint rules.
@@ -45,6 +47,8 @@ final class AlNettoWorkspaceAuditor {
     NoDoubleForMoneyRule(),
     NoMutableControllerStateRule(),
     NoPrintInProductionRule(),
+    NoDirectFirebaseTelemetrySingletonRule(),
+    NoShrinkWrapTapTargetRule(),
   ];
 
   /// Configured active rules for this auditor.

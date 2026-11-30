@@ -257,5 +257,75 @@ Widget build(BuildContext context) {
       );
       expect(rule.appliesTo('packages/alnetto_design_system/lib/src/theme/app_theme.dart'), isTrue);
     });
+
+    test('NoDirectFirebaseTelemetrySingletonRule enforces GDPR opt-in lifecycle boundaries', () {
+      final rule = NoDirectFirebaseTelemetrySingletonRule();
+      const uiPath = 'apps/alnetto/lib/features/dashboard/presentation/dashboard_screen.dart';
+      const waitlistPath =
+          'apps/alnetto/lib/features/profile/infrastructure/pro_waitlist_service.dart';
+
+      expect(rule.appliesTo(uiPath), isTrue);
+      expect(rule.appliesTo('apps/alnetto/lib/app/bootstrap.dart'), isFalse);
+      expect(
+        rule.appliesTo(
+          'apps/alnetto/lib/features/settings/infrastructure/telemetry_consent_service.dart',
+        ),
+        isFalse,
+      );
+      expect(rule.appliesTo('apps/alnetto/test/app/bootstrap_test.dart'), isFalse);
+
+      final uiViolations = rule.checkFile(uiPath, '''
+import 'package:firebase_analytics/firebase_analytics.dart' as fa;
+void track() {
+  // FirebaseAnalytics.instance.logEvent(name: 'ignored');
+  const note = 'FirebaseCrashlytics.instance';
+  FirebaseAnalytics.instance.logEvent(name: 'bad');
+  fa.FirebaseCrashlytics.instance.recordError('e', null);
+}
+''');
+      expect(uiViolations, hasLength(2));
+      expect(
+        uiViolations.every((v) => v.ruleId == 'no_direct_firebase_telemetry_singleton'),
+        isTrue,
+      );
+
+      final waitlistViolations = rule.checkFile(waitlistPath, '''
+Future<void> log(String name) async {
+  await FirebaseAnalytics.instance.logEvent(name: name);
+  await FirebaseAnalytics.instance.setAnalyticsCollectionEnabled(true);
+  await FirebaseCrashlytics.instance.recordError('e', null);
+}
+''');
+      expect(waitlistViolations, hasLength(2));
+      expect(waitlistViolations.first.line, 3);
+      expect(waitlistViolations[1].line, 4);
+    });
+
+    test('NoShrinkWrapTapTargetRule forbids MaterialTapTargetSize.shrinkWrap', () {
+      final rule = NoShrinkWrapTapTargetRule();
+      const appPath = 'apps/alnetto/lib/features/expenses/presentation/widgets/chip.dart';
+      const dsPath = 'packages/alnetto_design_system/lib/src/widgets/an_chip.dart';
+
+      expect(rule.appliesTo(appPath), isTrue);
+      expect(rule.appliesTo(dsPath), isTrue);
+      expect(rule.appliesTo('apps/alnetto/test/chip_test.dart'), isFalse);
+
+      final violations = rule.checkFile(appPath, '''
+import 'package:flutter/material.dart' as ui;
+Widget build() {
+  // MaterialTapTargetSize.shrinkWrap
+  const s = 'MaterialTapTargetSize.shrinkWrap';
+  return const Column(
+    children: [
+      Switch(value: true, onChanged: null, materialTapTargetSize: MaterialTapTargetSize.shrinkWrap),
+      Switch(value: true, onChanged: null, materialTapTargetSize: ui.MaterialTapTargetSize.shrinkWrap),
+      Switch(value: true, onChanged: null, materialTapTargetSize: MaterialTapTargetSize.padded),
+    ],
+  );
+}
+''');
+      expect(violations, hasLength(2));
+      expect(violations.every((v) => v.ruleId == 'no_shrink_wrap_tap_target'), isTrue);
+    });
   });
 }
