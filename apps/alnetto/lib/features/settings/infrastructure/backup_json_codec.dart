@@ -15,18 +15,11 @@ abstract final class BackupJsonCodec {
   /// Decodes a domain [Category] from a JSON map.
   static Category decodeCategory(Object? item) {
     final map = _requireMap(item, 'Category');
-    final id = _optString(map, 'id');
-    final name = _optString(map, 'name');
+    final id = _requireNonEmptyString(map, 'id', 'Category is missing a valid id');
+    final name = _requireNonEmptyString(map, 'name', 'Category is missing a valid name');
     final iconKey = _optString(map, 'iconKey');
     final colorKey = _optString(map, 'colorKey');
     final isHidden = _optBool(map, 'isHidden', fallback: false);
-
-    if (id == null || id.trim().isEmpty) {
-      throw const FormatException('Category is missing a valid id');
-    }
-    if (name == null || name.trim().isEmpty) {
-      throw const FormatException('Category is missing a valid name');
-    }
 
     return Category(
       id: CategoryId(id),
@@ -58,6 +51,8 @@ abstract final class BackupJsonCodec {
     'reminderDaysBefore': p.reminderDaysBefore,
     'reminderHour': p.reminderHour,
     'reminderMinute': p.reminderMinute,
+    'analyticsConsent': p.analyticsConsent,
+    'crashlyticsConsent': p.crashlyticsConsent,
     'createdAt': p.createdAt.toIso8601String(),
     'updatedAt': p.updatedAt.toIso8601String(),
     if (p.lastSyncedAt != null) 'lastSyncedAt': p.lastSyncedAt!.toIso8601String(),
@@ -99,6 +94,11 @@ abstract final class BackupJsonCodec {
     final reminderDaysBefore = _optIntInRange(map, 'reminderDaysBefore', 0, 30, 1);
     final reminderHour = _optIntInRange(map, 'reminderHour', 0, 23, 9);
     final reminderMinute = _optIntInRange(map, 'reminderMinute', 0, 59, 0);
+    final crashlyticsConsent = _opt<bool>(map, 'crashlyticsConsent', 'boolean');
+    final rawAnalyticsConsent = _opt<bool>(map, 'analyticsConsent', 'boolean');
+    final analyticsConsent = rawAnalyticsConsent == true && crashlyticsConsent != true
+        ? false
+        : rawAnalyticsConsent;
 
     return UserProfile(
       id: UserProfileId(id),
@@ -115,6 +115,8 @@ abstract final class BackupJsonCodec {
       reminderDaysBefore: reminderDaysBefore,
       reminderHour: reminderHour,
       reminderMinute: reminderMinute,
+      analyticsConsent: analyticsConsent,
+      crashlyticsConsent: crashlyticsConsent,
       createdAt: createdAt,
       updatedAt: updatedAt,
       lastSyncedAt: lastSyncedAt,
@@ -207,21 +209,14 @@ abstract final class BackupJsonCodec {
   /// Decodes a domain [Expense] from a JSON map.
   static Expense decodeExpense(Object? item) {
     final map = _requireMap(item, 'Expense');
-    final id = _optString(map, 'id');
-    final title = _optString(map, 'title');
+    final id = _requireNonEmptyString(map, 'id', 'Expense is missing a valid id');
+    final title = _requireNonEmptyString(map, 'title', 'Expense is missing a title');
     final startDateStr = _optString(map, 'startDate');
     final endDateStr = _optString(map, 'endDate');
     final notes = _optString(map, 'notes');
     final isPaused = _optBool(map, 'isPaused', fallback: false);
     final reminderEnabled = _optBool(map, 'reminderEnabled', fallback: true);
     final isVariableAmount = _optBool(map, 'isVariableAmount', fallback: false);
-
-    if (id == null || id.trim().isEmpty) {
-      throw const FormatException('Expense is missing a valid id');
-    }
-    if (title == null || title.trim().isEmpty) {
-      throw const FormatException('Expense is missing a title');
-    }
 
     final amount = _parseMoney(map['amount'], label: 'Expense amount', requirePositive: true);
     final rawLastBilled = map['lastBilledAmount'];
@@ -249,9 +244,6 @@ abstract final class BackupJsonCodec {
           throw const FormatException('Expense categoryIds must contain non-empty strings'),
     ];
 
-    if (categoryIds.isEmpty) {
-      throw const FormatException('Expense must have at least one category');
-    }
     if (categoryIds.toSet().length != categoryIds.length) {
       throw const FormatException('Expense categoryIds must not contain duplicates');
     }
@@ -259,10 +251,9 @@ abstract final class BackupJsonCodec {
       throw const FormatException('Expense lastBilledAmount currency must match amount');
     }
 
-    final startDate = DateTime.tryParse(startDateStr ?? '');
-    if (startDate == null) {
-      throw const FormatException('Expense has invalid startDate');
-    }
+    final startDate =
+        DateTime.tryParse(startDateStr ?? '') ??
+        (throw const FormatException('Expense has invalid startDate'));
     final endDate = endDateStr != null ? DateTime.tryParse(endDateStr) : null;
     if (endDate != null && endDate.isBefore(startDate)) {
       throw const FormatException('Expense endDate cannot be before startDate');
@@ -367,10 +358,19 @@ abstract final class BackupJsonCodec {
     throw FormatException('Expected $typeName for "$key"');
   }
 
+  static String _requireNonEmptyString(Map<String, Object?> map, String key, String errorMessage) {
+    final value = _optString(map, key);
+    if (value == null || value.trim().isEmpty) {
+      throw FormatException(errorMessage);
+    }
+    return value;
+  }
+
   static String? _optString(Map<String, Object?> map, String key) =>
       _opt<String>(map, key, 'string');
-
   static int? _optInt(Map<String, Object?> map, String key) => _opt<int>(map, key, 'integer');
+  static bool _optBool(Map<String, Object?> map, String key, {required bool fallback}) =>
+      _opt<bool>(map, key, 'boolean') ?? fallback;
 
   static int _optIntInRange(Map<String, Object?> map, String key, int min, int max, int fallback) {
     final value = _optInt(map, key) ?? fallback;
@@ -379,9 +379,6 @@ abstract final class BackupJsonCodec {
     }
     return value;
   }
-
-  static bool _optBool(Map<String, Object?> map, String key, {required bool fallback}) =>
-      _opt<bool>(map, key, 'boolean') ?? fallback;
 
   static Money _parseMoney(Object? raw, {required String label, required bool requirePositive}) {
     final map = _requireMap(raw, label);

@@ -50,7 +50,16 @@ class DataExportImportService {
     this.inAppReviewService,
     DeterministicTabularImportParser? deterministicParser,
     GeminiTabularImportConverter? geminiConverter,
-  }) : deterministicParser = deterministicParser ?? DeterministicTabularImportParser(clock: clock),
+  }) : deterministicParser =
+           deterministicParser ??
+           DeterministicTabularImportParser(
+             categorizer: LocalSmartCategorizer(
+               expenseRepository: store.expenses,
+               categoryRepository: store.categories,
+             ),
+             categoryRepository: store.categories,
+             clock: clock,
+           ),
        geminiConverter = geminiConverter ?? GeminiTabularImportConverter(clock: clock);
 
   /// SQLite data store.
@@ -169,55 +178,59 @@ class DataExportImportService {
     final selected = candidates.where((c) => c.isSelected).toList();
     if (selected.isEmpty) return 0;
 
-    final existingCats = await store.categories.getCategories();
-    final catByName = {for (final c in existingCats) c.name.toLowerCase(): c};
+    final count = await store.runInTransaction(() async {
+      final existingCats = await store.categories.getCategories();
+      final catByName = {for (final c in existingCats) c.name.toLowerCase(): c};
 
-    var count = 0;
-    for (final candidate in selected) {
-      final tagCategoryIds = <CategoryId>[];
+      var savedCount = 0;
+      for (final candidate in selected) {
+        final tagCategoryIds = <CategoryId>[];
 
-      for (final tagName in candidate.secondaryTagNames) {
-        final key = tagName.trim().toLowerCase();
-        if (key.isEmpty) continue;
+        for (final tagName in candidate.secondaryTagNames) {
+          final key = tagName.trim().toLowerCase();
+          if (key.isEmpty) continue;
 
-        var cat = catByName[key];
-        if (cat == null) {
-          final newCat = Category(
-            id: CategoryId('cat_${clock.now().microsecondsSinceEpoch}_${catByName.length}'),
-            name: tagName.trim(),
-            iconKey: candidate.suggestedIconKey ?? 'subscriptions',
-            colorKey: candidate.suggestedColorKey ?? 'indigo',
-          );
-          await store.categories.saveCategory(newCat);
-          catByName[key] = newCat;
-          cat = newCat;
+          var cat = catByName[key];
+          if (cat == null) {
+            final newCat = Category(
+              id: CategoryId('cat_${clock.now().microsecondsSinceEpoch}_${catByName.length}'),
+              name: tagName.trim(),
+              iconKey: candidate.suggestedIconKey ?? 'subscriptions',
+              colorKey: candidate.suggestedColorKey ?? 'indigo',
+            );
+            await store.categories.saveCategory(newCat);
+            catByName[key] = newCat;
+            cat = newCat;
+          }
+          tagCategoryIds.add(cat.id);
         }
-        tagCategoryIds.add(cat.id);
+
+        await store.expenses.saveExpense(
+          Expense(
+            id: ExpenseId('exp_${clock.now().microsecondsSinceEpoch}_$savedCount'),
+            title: candidate.title,
+            amount: candidate.amount,
+            recurrence: candidate.recurrence,
+            categoryIds: [
+              candidate.primaryCategoryId,
+              for (final id in tagCategoryIds)
+                if (id != candidate.primaryCategoryId) id,
+            ],
+            startDate: candidate.startDate,
+            endDate: candidate.endDate,
+            isPaused: candidate.isPaused,
+            reminderEnabled: candidate.reminderEnabled,
+            isVariableAmount: candidate.isVariableAmount,
+            lastBilledAmount: candidate.lastBilledAmount,
+            lastBilledDate: candidate.lastBilledDate,
+            notes: candidate.notes,
+          ),
+        );
+        savedCount++;
       }
 
-      await store.expenses.saveExpense(
-        Expense(
-          id: ExpenseId('exp_${clock.now().microsecondsSinceEpoch}_$count'),
-          title: candidate.title,
-          amount: candidate.amount,
-          recurrence: candidate.recurrence,
-          categoryIds: [
-            candidate.primaryCategoryId,
-            for (final id in tagCategoryIds)
-              if (id != candidate.primaryCategoryId) id,
-          ],
-          startDate: candidate.startDate,
-          endDate: candidate.endDate,
-          isPaused: candidate.isPaused,
-          reminderEnabled: candidate.reminderEnabled,
-          isVariableAmount: candidate.isVariableAmount,
-          lastBilledAmount: candidate.lastBilledAmount,
-          lastBilledDate: candidate.lastBilledDate,
-          notes: candidate.notes,
-        ),
-      );
-      count++;
-    }
+      return savedCount;
+    });
 
     if (count > 0 && inAppReviewService != null) {
       try {

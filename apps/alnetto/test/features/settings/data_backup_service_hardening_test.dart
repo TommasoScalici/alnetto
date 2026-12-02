@@ -236,5 +236,93 @@ void main() {
       expect(restoredNew, isNotNull);
       expect(restoredNew!.previousExpenseId, equals(predecessor.id));
     });
+
+    test('restores themeMode and v9 consents when present, preserving device consents on legacy backups', () async {
+      await store.userProfiles.saveProfile(
+        UserProfile.guest(
+          id: const UserProfileId('usr-local'),
+          now: fakeClock.now(),
+          analyticsConsent: false,
+          crashlyticsConsent: true,
+        ),
+      );
+
+      final v9Backup = jsonEncode({
+        'version': 2,
+        'userProfile': {
+          'id': 'usr-foreign',
+          'isGuest': false,
+          'tier': 'pro',
+          'themeMode': 'dark',
+          'dashboardDisplayMode': 'cashFlow',
+          'analyticsConsent': true,
+          'crashlyticsConsent': true,
+        },
+        'categories': <Map<String, dynamic>>[],
+        'expenses': <Map<String, dynamic>>[],
+      });
+      await service.importBackupJson(v9Backup);
+
+      final updated = await store.userProfiles.getProfile();
+      expect(updated?.themeMode, equals(ProfileThemeMode.dark));
+      expect(updated?.analyticsConsent, isTrue);
+      expect(updated?.crashlyticsConsent, isTrue);
+
+      final legacyBackup = jsonEncode({
+        'version': 2,
+        'userProfile': {
+          'id': 'usr-foreign',
+          'themeMode': 'light',
+          'dashboardDisplayMode': 'accrual',
+        },
+        'categories': <Map<String, dynamic>>[],
+        'expenses': <Map<String, dynamic>>[],
+      });
+      await service.importBackupJson(legacyBackup);
+
+      final afterLegacy = await store.userProfiles.getProfile();
+      expect(afterLegacy?.themeMode, equals(ProfileThemeMode.light));
+      expect(afterLegacy?.analyticsConsent, isTrue);
+      expect(afterLegacy?.crashlyticsConsent, isTrue);
+    });
+
+    test('sanitizes foreign account privileges when restoring into an empty store', () async {
+      final foreignBackup = jsonEncode({
+        'version': 2,
+        'userProfile': {
+          'id': 'uid-foreign-pro',
+          'email': 'foreign@example.com',
+          'displayName': 'Foreign Pro',
+          'photoUrl': 'https://example.com/p.png',
+          'isGuest': false,
+          'tier': 'pro',
+          'cloudSyncEnabled': true,
+          'themeMode': 'dark',
+          'dashboardDisplayMode': 'cashFlow',
+          'baseMonthlyIncome': {'minorUnits': 300000, 'currency': 'EUR'},
+          'analyticsConsent': false,
+          'crashlyticsConsent': true,
+          'lastSyncedAt': kFixtureReferenceDate.toIso8601String(),
+        },
+        'categories': <Map<String, dynamic>>[],
+        'expenses': <Map<String, dynamic>>[],
+      });
+
+      await service.importBackupJson(foreignBackup);
+
+      final restored = await store.userProfiles.getProfile();
+      expect(restored, isNotNull);
+      expect(restored!.isGuest, isTrue);
+      expect(restored.tier, equals(SubscriptionTier.free));
+      expect(restored.cloudSyncEnabled, isFalse);
+      expect(restored.email, isNull);
+      expect(restored.displayName, isNull);
+      expect(restored.photoUrl, isNull);
+      expect(restored.lastSyncedAt, isNull);
+      expect(restored.themeMode, equals(ProfileThemeMode.dark));
+      expect(restored.baseMonthlyIncome, equals(const Money.fromCents(300000)));
+      expect(restored.analyticsConsent, isFalse);
+      expect(restored.crashlyticsConsent, isTrue);
+    });
   });
 }

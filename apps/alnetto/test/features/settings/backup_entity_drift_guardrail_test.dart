@@ -22,6 +22,8 @@ void main() {
         reminderMinute: 30,
         baseMonthlyIncome: const Money.fromCents(275000),
         dashboardDisplayMode: DashboardDisplayMode.cashFlow,
+        analyticsConsent: true,
+        crashlyticsConsent: true,
         lastSyncedAt: now,
         createdAt: now,
         updatedAt: now,
@@ -44,10 +46,29 @@ void main() {
       expect(decoded.reminderMinute, equals(profile.reminderMinute));
       expect(decoded.baseMonthlyIncome, equals(profile.baseMonthlyIncome));
       expect(decoded.dashboardDisplayMode, equals(profile.dashboardDisplayMode));
+      expect(decoded.analyticsConsent, isTrue);
+      expect(decoded.crashlyticsConsent, isTrue);
       expect(decoded.lastSyncedAt, equals(profile.lastSyncedAt));
       expect(decoded.createdAt, equals(profile.createdAt));
       expect(decoded.updatedAt, equals(profile.updatedAt));
     });
+
+    test(
+      'UserProfile decode handles legacy null consents and downgrades invalid analytics=true',
+      () {
+        final legacy = BackupJsonCodec.decodeUserProfile({'id': 'usr-legacy', 'isGuest': true});
+        expect(legacy.analyticsConsent, isNull);
+        expect(legacy.crashlyticsConsent, isNull);
+
+        final tampered = BackupJsonCodec.decodeUserProfile({
+          'id': 'usr-tampered',
+          'analyticsConsent': true,
+          'crashlyticsConsent': false,
+        });
+        expect(tampered.analyticsConsent, isFalse);
+        expect(tampered.crashlyticsConsent, isFalse);
+      },
+    );
 
     test('Category round-trips all fields including isHidden flag', () {
       final category = Category(

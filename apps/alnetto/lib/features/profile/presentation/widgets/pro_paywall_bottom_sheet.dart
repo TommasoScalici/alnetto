@@ -37,6 +37,7 @@ class ProPaywallBottomSheet extends ConsumerStatefulWidget {
 }
 
 class _ProPaywallBottomSheetState extends ConsumerState<ProPaywallBottomSheet> {
+  bool _hasTrackedView = false;
   bool _isCheckingStatus = false;
   bool _isSubmitting = false;
   String? _checkedUserId;
@@ -46,10 +47,19 @@ class _ProPaywallBottomSheetState extends ConsumerState<ProPaywallBottomSheet> {
   @override
   void initState() {
     super.initState();
-    unawaited(ref.read(proWaitlistServiceProvider).trackPaywallViewed(source: widget.source));
-    final profile = ref.read(profileControllerProvider).asData?.value.profile;
+    final profileState = ref.read(profileControllerProvider).asData?.value;
+    _maybeTrackPaywallViewed(profileState);
+    final profile = profileState?.profile;
     if (profile != null && !profile.isGuest && !profile.tier.isPro) {
       unawaited(_checkExistingEntry(profile.id.value));
+    }
+  }
+
+  void _maybeTrackPaywallViewed(ProfileState? profileState) {
+    if (_hasTrackedView || profileState == null) return;
+    _hasTrackedView = true;
+    if (!profileState.profile.tier.isPro) {
+      unawaited(ref.read(proWaitlistServiceProvider).trackPaywallViewed(source: widget.source));
     }
   }
 
@@ -166,6 +176,7 @@ class _ProPaywallBottomSheetState extends ConsumerState<ProPaywallBottomSheet> {
   @override
   Widget build(BuildContext context) {
     ref.listen<AsyncValue<ProfileState>>(profileControllerProvider, (_, next) {
+      _maybeTrackPaywallViewed(next.asData?.value);
       final profile = next.asData?.value.profile;
       if (profile == null) return;
       if (!profile.isGuest &&
@@ -202,12 +213,7 @@ class _ProPaywallBottomSheetState extends ConsumerState<ProPaywallBottomSheet> {
     return SafeArea(
       top: false,
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.lg,
-          AppSpacing.md,
-          AppSpacing.lg,
-          AppSpacing.xl,
-        ),
+        padding: AppSpacing.insetsLg.copyWith(top: AppSpacing.md, bottom: AppSpacing.xl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -9,10 +9,17 @@ import 'package:alnetto_domain/alnetto_domain.dart';
 /// [SemanticTaxonomy].
 final class DeterministicTabularImportParser {
   /// Creates a [DeterministicTabularImportParser].
-  const DeterministicTabularImportParser({this.categorizer, this.clock = const SystemClock()});
+  const DeterministicTabularImportParser({
+    this.categorizer,
+    this.categoryRepository,
+    this.clock = const SystemClock(),
+  });
 
   /// Optional smart categorizer for heuristic enrichment.
   final SmartCategorizer? categorizer;
+
+  /// Optional category repository used to exclude hidden pillars from enrichment.
+  final CategoryRepository? categoryRepository;
 
   /// Clock source for default timestamps.
   final Clock clock;
@@ -60,6 +67,7 @@ final class DeterministicTabularImportParser {
 
     final candidates = <ImportedExpenseCandidate>[];
     final now = clock.now();
+    final visiblePrimaryIds = await _resolveVisiblePrimaryIds();
 
     for (var r = 1; r < rows.length; r++) {
       final row = rows[r];
@@ -153,7 +161,7 @@ final class DeterministicTabularImportParser {
         primaryCatId = CategoryId.fromTrusted(rawCatId);
       } else {
         // Enrich via categorizer or taxonomy
-        final enriched = await _enrichFromTitle(title);
+        final enriched = await _enrichFromTitle(title, visiblePrimaryIds: visiblePrimaryIds);
         primaryCatId = enriched.primaryCategoryId;
         iconKey = enriched.iconKey;
         colorKey = enriched.colorKey;
@@ -188,24 +196,42 @@ final class DeterministicTabularImportParser {
     return candidates.isEmpty ? null : candidates;
   }
 
+  Future<Set<CategoryId>?> _resolveVisiblePrimaryIds() async {
+    if (categoryRepository == null) return null;
+    try {
+      final visibleCats = await categoryRepository!.getCategories(includeHidden: false);
+      final visibleSystem = {
+        for (final c in visibleCats)
+          if (c.isSystem) c.id,
+      };
+      return visibleSystem.isNotEmpty ? visibleSystem : null;
+    } on Object {
+      return null;
+    }
+  }
+
   Future<({CategoryId primaryCategoryId, String? iconKey, String? colorKey, String? tag})>
-  _enrichFromTitle(String title) async {
+  _enrichFromTitle(String title, {Set<CategoryId>? visiblePrimaryIds}) async {
+    bool isVisible(CategoryId id) => visiblePrimaryIds == null || visiblePrimaryIds.contains(id);
+
     if (categorizer != null) {
       final suggestions = await categorizer!.suggest(title: title);
-      if (suggestions.isNotEmpty) {
-        final top = suggestions.first;
-        return (
-          primaryCategoryId: top.primaryCategoryId,
-          iconKey: top.iconKey,
-          colorKey: top.colorKey,
-          tag: top.suggestedTag,
-        );
+      for (final top in suggestions) {
+        if (isVisible(top.primaryCategoryId)) {
+          return (
+            primaryCategoryId: top.primaryCategoryId,
+            iconKey: top.iconKey,
+            colorKey: top.colorKey,
+            tag: top.suggestedTag,
+          );
+        }
       }
     }
 
     // Direct Taxonomy keyword lookup
     final lower = title.toLowerCase();
     for (final entry in SemanticTaxonomy.all) {
+      if (!isVisible(entry.primaryCategoryId)) continue;
       for (final kw in entry.keywords) {
         if (lower.contains(kw)) {
           return (
@@ -218,10 +244,14 @@ final class DeterministicTabularImportParser {
       }
     }
 
+    final fallbackId = isVisible(SystemCategories.subscriptionsId)
+        ? SystemCategories.subscriptionsId
+        : visiblePrimaryIds!.first;
+    final fallbackCategory = SystemCategories.getById(fallbackId);
     return (
-      primaryCategoryId: SystemCategories.subscriptionsId,
-      iconKey: 'subscriptions',
-      colorKey: 'indigo',
+      primaryCategoryId: fallbackId,
+      iconKey: fallbackCategory?.iconKey ?? 'subscriptions',
+      colorKey: fallbackCategory?.colorKey ?? 'indigo',
       tag: null,
     );
   }

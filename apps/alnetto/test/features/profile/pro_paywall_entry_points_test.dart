@@ -141,6 +141,9 @@ void main() {
           child: const Scaffold(body: DataImportBottomSheet()),
         );
 
+        expect(find.textContaining('Gemini 3.5 Flash-Lite'), findsNothing);
+        expect(find.textContaining('In arrivo con PRO'), findsOneWidget);
+
         await tester.tap(find.byType(DataImportProBanner));
         await tester.pumpAndSettle();
 
@@ -160,7 +163,9 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(DataImportProGateDialog), findsOneWidget);
-        await tester.tap(find.text('Scopri AlNetto PRO'));
+        expect(find.textContaining('Gemini 3.5 Flash-Lite'), findsNothing);
+        expect(find.text('In arrivo con AlNetto PRO'), findsOneWidget);
+        await tester.tap(find.text('Accesso anticipato PRO'));
         await tester.pumpAndSettle();
 
         expect(find.byType(DataImportProGateDialog), findsNothing);

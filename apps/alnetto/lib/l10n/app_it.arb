@@ -920,13 +920,13 @@
   "@dataExportTitle": {
     "description": "Titolo del bottom sheet di esportazione dati"
   },
-  "dataImportAiProBadge": "AI Smart Import (PRO)",
+  "dataImportAiProBadge": "AI Smart Import · In arrivo con PRO",
   "@dataImportAiProBadge": {
-    "description": "Badge che contraddistingue l'importazione universale assistita da intelligenza artificiale"
+    "description": "Badge che contraddistingue l'importazione universale assistita da intelligenza artificiale in arrivo con AlNetto PRO"
   },
-  "dataImportAiProDescription": "Carica qualsiasi file CSV o Excel anche disordinato: Gemini 3.5 Flash-Lite convertirà le spese al volo.",
+  "dataImportAiProDescription": "In arrivo con AlNetto PRO: carica qualsiasi file CSV o Excel anche disordinato e l'AI convertirà le spese al volo. Tocca per l'accesso anticipato.",
   "@dataImportAiProDescription": {
-    "description": "Descrizione informativa della funzionalità di importazione AI per utenti PRO"
+    "description": "Descrizione informativa trasparente della funzionalità di importazione AI in arrivo con AlNetto PRO"
   },
   "dataImportDeselectAll": "Deseleziona tutte",
   "@dataImportDeselectAll": {
@@ -992,13 +992,13 @@
   "@dataImportPickFileAction": {
     "description": "Pulsante per aprire il selettore file di sistema per l'importazione"
   },
-  "dataImportProGateMessage": "Il file caricato ha una struttura libera che richiede l'elaborazione predittiva di Gemini 3.5 Flash-Lite. Passa ad AlNetto PRO o usa il template standard gratuito.",
+  "dataImportProGateMessage": "Questo file ha una struttura libera: l'importazione automatica con AI è in arrivo con AlNetto PRO. Iscriviti per l'accesso anticipato oppure usa subito il template standard gratuito.",
   "@dataImportProGateMessage": {
-    "description": "Messaggio visualizzato agli utenti Free quando caricano un file arbitrario non strutturato"
+    "description": "Messaggio visualizzato agli utenti Free quando caricano un file arbitrario non strutturato, chiarendo che l'import AI è in arrivo con AlNetto PRO"
   },
-  "dataImportProGateTitle": "Funzionalità esclusiva AlNetto PRO",
+  "dataImportProGateTitle": "In arrivo con AlNetto PRO",
   "@dataImportProGateTitle": {
-    "description": "Titolo del dialogo informativo per il requisito del piano PRO sull'importazione AI"
+    "description": "Titolo del dialogo informativo per la funzionalità AI smart import in arrivo con AlNetto PRO"
   },
   "dataImportReviewCommitAction": "Importa {count, plural, =1{1 spesa} other{{count} spese}}",
   "@dataImportReviewCommitAction": {
@@ -1020,7 +1020,7 @@
       }
     }
   },
-  "dataImportReviewSourceAi": "Convertito con Gemini 3.5 Flash-Lite (PRO)",
+  "dataImportReviewSourceAi": "Convertito con AI (PRO)",
   "@dataImportReviewSourceAi": {
     "description": "Badge che indica che le spese sono state estratte tramite intelligenza artificiale"
   },
@@ -2112,9 +2112,9 @@
   "@proPaywallBadgeComingSoon": {
     "description": "Status pill label in PRO paywall header during early-access waitlist phase"
   },
-  "proPaywallExploreAction": "Scopri AlNetto PRO",
+  "proPaywallExploreAction": "Accesso anticipato PRO",
   "@proPaywallExploreAction": {
-    "description": "Primary action button label inside PRO gate dialogs opening the AlNetto PRO paywall sheet"
+    "description": "Primary action button label inside PRO gate dialogs opening the AlNetto PRO early-access sheet"
   },
   "proPaywallFeatureAiImportDescription": "Carica qualsiasi file CSV o Excel: l'AI riconosce e converte le spese in pochi secondi.",
   "@proPaywallFeatureAiImportDescription": {

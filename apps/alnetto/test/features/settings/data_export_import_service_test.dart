@@ -300,5 +300,66 @@ Rent,"1.250,50",cat-leases
       expect(fakeReview.requestedMilestones, contains(ReviewMilestone.tenthExpenseSaved));
       expect(fakeReview.metrics.promptCount, 1);
     });
+
+    test('commitImportedCandidates rolls back atomically on persistence failure', () async {
+      final beforeExpenses = await store.expenses.getExpenses();
+      final beforeCategories = await store.categories.getCategories();
+
+      final candidates = [
+        ImportedExpenseCandidate(
+          id: 'ok-1',
+          title: 'Temp Valid Expense',
+          amount: const Money.fromCents(1990),
+          recurrence: const Monthly.fromTrusted(5),
+          primaryCategoryId: SystemCategories.subscriptions.id,
+          secondaryTagNames: const ['RollbackTag'],
+          startDate: DateTime.utc(2026),
+        ),
+        ImportedExpenseCandidate(
+          id: 'bad-fk-2',
+          title: 'Broken FK Expense',
+          amount: const Money.fromCents(2990),
+          recurrence: const Monthly.fromTrusted(5),
+          primaryCategoryId: const CategoryId.fromTrusted('cat-missing-fk'),
+          startDate: DateTime.utc(2026),
+        ),
+      ];
+
+      await expectLater(service.commitImportedCandidates(candidates), throwsA(anything));
+
+      final afterExpenses = await store.expenses.getExpenses();
+      final afterCategories = await store.categories.getCategories();
+      expect(afterExpenses, hasLength(beforeExpenses.length));
+      expect(afterExpenses.any((e) => e.title == 'Temp Valid Expense'), isFalse);
+      expect(afterCategories, hasLength(beforeCategories.length));
+      expect(afterCategories.any((c) => c.name == 'RollbackTag'), isFalse);
+    });
+
+    test('parseIncomingFile enriches template rows via LocalSmartCategorizer and respects hidden pillars', () async {
+      await store.categories.hideCategory(SystemCategories.utilitiesId);
+      await store.expenses.saveExpense(
+        Expense(
+          id: const ExpenseId.fromTrusted('exp-hist-gym'),
+          title: 'Palestra Virgin Active',
+          amount: const Money.fromCents(8900),
+          recurrence: const Monthly.fromTrusted(1),
+          categoryIds: const [SystemCategories.careId],
+          startDate: DateTime.utc(2026),
+        ),
+      );
+
+      const csv = 'Titolo,Importo\nPalestra Virgin Active,89.00\nBolletta Acqua,40.00\n';
+      final result = await service.parseIncomingFile(
+        fileName: 'template.csv',
+        bytes: csv.codeUnits,
+        isProUser: false,
+      );
+
+      expect(result, isA<ImportParseSuccess>());
+      final success = result as ImportParseSuccess;
+      expect(success.candidates, hasLength(2));
+      expect(success.candidates[0].primaryCategoryId, SystemCategories.careId);
+      expect(success.candidates[1].primaryCategoryId, isNot(SystemCategories.utilitiesId));
+    });
   });
 }

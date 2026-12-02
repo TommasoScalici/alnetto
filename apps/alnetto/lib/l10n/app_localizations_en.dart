@@ -722,11 +722,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dataExportTitle => 'Export data and expenses';
 
   @override
-  String get dataImportAiProBadge => 'AI Smart Import (PRO)';
+  String get dataImportAiProBadge => 'AI Smart Import · Coming with PRO';
 
   @override
   String get dataImportAiProDescription =>
-      'Upload any arbitrary or unformatted CSV or Excel file: Gemini 3.5 Flash-Lite converts your expenses on-the-fly.';
+      'Coming with AlNetto PRO: upload any unformatted CSV or Excel file and AI will convert your expenses on the fly. Tap for early access.';
 
   @override
   String get dataImportDeselectAll => 'Deselect all';
@@ -783,10 +783,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dataImportProGateMessage =>
-      'The uploaded file has an unstructured layout that requires Gemini 3.5 Flash-Lite predictive parsing. Upgrade to AlNetto PRO or use our free standard template.';
+      'This file uses a custom layout: automatic AI import is coming with AlNetto PRO. Join early access or use our free standard template right now.';
 
   @override
-  String get dataImportProGateTitle => 'Exclusive AlNetto PRO feature';
+  String get dataImportProGateTitle => 'Coming with AlNetto PRO';
 
   @override
   String dataImportReviewCommitAction(int count) {
@@ -811,7 +811,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get dataImportReviewSourceAi => 'Converted with Gemini 3.5 Flash-Lite (PRO)';
+  String get dataImportReviewSourceAi => 'Converted with AI (PRO)';
 
   @override
   String get dataImportReviewSourceStandard => 'AlNetto Standard Format';
@@ -1621,7 +1621,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get proPaywallBadgeComingSoon => 'Coming soon • Early access';
 
   @override
-  String get proPaywallExploreAction => 'Explore AlNetto PRO';
+  String get proPaywallExploreAction => 'PRO early access';
 
   @override
   String get proPaywallFeatureAiImportDescription =>

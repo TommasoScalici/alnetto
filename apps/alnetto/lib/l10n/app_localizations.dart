@@ -1149,16 +1149,16 @@ abstract class AppLocalizations {
   /// **'Esporta dati e spese'**
   String get dataExportTitle;
 
-  /// Badge che contraddistingue l'importazione universale assistita da intelligenza artificiale
+  /// Badge che contraddistingue l'importazione universale assistita da intelligenza artificiale in arrivo con AlNetto PRO
   ///
   /// In it, this message translates to:
-  /// **'AI Smart Import (PRO)'**
+  /// **'AI Smart Import · In arrivo con PRO'**
   String get dataImportAiProBadge;
 
-  /// Descrizione informativa della funzionalità di importazione AI per utenti PRO
+  /// Descrizione informativa trasparente della funzionalità di importazione AI in arrivo con AlNetto PRO
   ///
   /// In it, this message translates to:
-  /// **'Carica qualsiasi file CSV o Excel anche disordinato: Gemini 3.5 Flash-Lite convertirà le spese al volo.'**
+  /// **'In arrivo con AlNetto PRO: carica qualsiasi file CSV o Excel anche disordinato e l\'AI convertirà le spese al volo. Tocca per l\'accesso anticipato.'**
   String get dataImportAiProDescription;
 
   /// Azione per deselezionare tutte le spese candidate nella schermata di revisione
@@ -1257,16 +1257,16 @@ abstract class AppLocalizations {
   /// **'Seleziona file (.xlsx, .csv, .json)'**
   String get dataImportPickFileAction;
 
-  /// Messaggio visualizzato agli utenti Free quando caricano un file arbitrario non strutturato
+  /// Messaggio visualizzato agli utenti Free quando caricano un file arbitrario non strutturato, chiarendo che l'import AI è in arrivo con AlNetto PRO
   ///
   /// In it, this message translates to:
-  /// **'Il file caricato ha una struttura libera che richiede l\'elaborazione predittiva di Gemini 3.5 Flash-Lite. Passa ad AlNetto PRO o usa il template standard gratuito.'**
+  /// **'Questo file ha una struttura libera: l\'importazione automatica con AI è in arrivo con AlNetto PRO. Iscriviti per l\'accesso anticipato oppure usa subito il template standard gratuito.'**
   String get dataImportProGateMessage;
 
-  /// Titolo del dialogo informativo per il requisito del piano PRO sull'importazione AI
+  /// Titolo del dialogo informativo per la funzionalità AI smart import in arrivo con AlNetto PRO
   ///
   /// In it, this message translates to:
-  /// **'Funzionalità esclusiva AlNetto PRO'**
+  /// **'In arrivo con AlNetto PRO'**
   String get dataImportProGateTitle;
 
   /// Pulsante di conferma per salvare le spese selezionate nel database locale
@@ -1284,7 +1284,7 @@ abstract class AppLocalizations {
   /// Badge che indica che le spese sono state estratte tramite intelligenza artificiale
   ///
   /// In it, this message translates to:
-  /// **'Convertito con Gemini 3.5 Flash-Lite (PRO)'**
+  /// **'Convertito con AI (PRO)'**
   String get dataImportReviewSourceAi;
 
   /// Badge che indica che le spese provengono da un export standard AlNetto
@@ -2649,10 +2649,10 @@ abstract class AppLocalizations {
   /// **'In arrivo • Accesso anticipato'**
   String get proPaywallBadgeComingSoon;
 
-  /// Primary action button label inside PRO gate dialogs opening the AlNetto PRO paywall sheet
+  /// Primary action button label inside PRO gate dialogs opening the AlNetto PRO early-access sheet
   ///
   /// In it, this message translates to:
-  /// **'Scopri AlNetto PRO'**
+  /// **'Accesso anticipato PRO'**
   String get proPaywallExploreAction;
 
   /// Description of the Smart AI Import feature inside the AlNetto PRO paywall sheet

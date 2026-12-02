@@ -224,6 +224,7 @@ void main() {
       expect(find.text('Accesso PRO già attivo'), findsOneWidget);
       expect(find.text('Avvisami al lancio PRO'), findsNothing);
       expect(find.byIcon(Icons.check_circle_rounded), findsNWidgets(3));
+      expect(waitlistService.viewedSources, isEmpty);
     });
 
     testWidgets('offline device and transient join errors show inline banner and allow retry', (

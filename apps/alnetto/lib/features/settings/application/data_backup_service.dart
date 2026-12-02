@@ -154,19 +154,41 @@ class DataBackupService {
   Future<void> _restoreProfile(UserProfile? parsedProfile) async {
     final currentProfile = await store.userProfiles.getProfile();
     if (parsedProfile != null) {
+      final hasBackupConsents =
+          parsedProfile.analyticsConsent != null || parsedProfile.crashlyticsConsent != null;
       if (currentProfile != null) {
         final mergedProfile = currentProfile.copyWith(
           baseMonthlyIncome: parsedProfile.baseMonthlyIncome,
           clearBaseMonthlyIncome: parsedProfile.baseMonthlyIncome == null,
+          themeMode: parsedProfile.themeMode,
           dashboardDisplayMode: parsedProfile.dashboardDisplayMode,
           notificationsEnabled: parsedProfile.notificationsEnabled,
           reminderDaysBefore: parsedProfile.reminderDaysBefore,
           reminderHour: parsedProfile.reminderHour,
           reminderMinute: parsedProfile.reminderMinute,
+          analyticsConsent: hasBackupConsents
+              ? parsedProfile.analyticsConsent
+              : currentProfile.analyticsConsent,
+          clearAnalyticsConsent: hasBackupConsents && parsedProfile.analyticsConsent == null,
+          crashlyticsConsent: hasBackupConsents
+              ? parsedProfile.crashlyticsConsent
+              : currentProfile.crashlyticsConsent,
+          clearCrashlyticsConsent: hasBackupConsents && parsedProfile.crashlyticsConsent == null,
+          updatedAt: clock.now(),
         );
         await store.userProfiles.saveProfile(mergedProfile);
       } else {
-        await store.userProfiles.saveProfile(parsedProfile);
+        final sanitizedProfile = parsedProfile.copyWith(
+          clearEmail: true,
+          clearDisplayName: true,
+          clearPhotoUrl: true,
+          clearLastSyncedAt: true,
+          isGuest: true,
+          tier: SubscriptionTier.free,
+          cloudSyncEnabled: false,
+          updatedAt: clock.now(),
+        );
+        await store.userProfiles.saveProfile(sanitizedProfile);
       }
       await store.incomes.setBaseIncome(parsedProfile.baseMonthlyIncome);
     } else if (currentProfile?.baseMonthlyIncome != null) {

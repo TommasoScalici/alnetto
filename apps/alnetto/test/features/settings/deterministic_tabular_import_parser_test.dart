@@ -1,5 +1,7 @@
+import 'package:alnetto/app/bootstrap.dart';
 import 'package:alnetto/features/settings/domain/imported_expense_candidate.dart';
 import 'package:alnetto/features/settings/infrastructure/deterministic_tabular_import_parser.dart';
+import 'package:alnetto_data/alnetto_data.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -203,5 +205,53 @@ void main() {
       expect(c.lastBilledDate, DateTime.utc(2026, 3, 10));
       expect(c.reminderEnabled, isFalse);
     });
+
+    test(
+      'excludes hidden system pillars from categorizer, taxonomy, and fallback enrichment',
+      () async {
+        final store = AlNettoDataStore.inMemory(clock: fixedClock);
+        addTearDown(store.close);
+        await ensureDefaultCategoriesSeeded(store.categories);
+        await store.categories.hideCategory(SystemCategories.utilitiesId);
+        await store.categories.hideCategory(SystemCategories.subscriptionsId);
+
+        // Historical expense assigned to leases (visible)
+        await store.expenses.saveExpense(
+          Expense(
+            id: const ExpenseId.fromTrusted('exp-hist-rent'),
+            title: 'Affitto Studio',
+            amount: const Money.fromCents(75000),
+            recurrence: const Monthly.fromTrusted(1),
+            categoryIds: const [SystemCategories.leasesId],
+            startDate: DateTime.utc(2026),
+          ),
+        );
+
+        final enrichedParser = DeterministicTabularImportParser(
+          categorizer: LocalSmartCategorizer(
+            expenseRepository: store.expenses,
+            categoryRepository: store.categories,
+          ),
+          categoryRepository: store.categories,
+          clock: fixedClock,
+        );
+
+        final rows = [
+          ['Titolo', 'Importo'],
+          ['Enel Energia Luce', '75.00'], // taxonomy would match hidden utilities
+          ['Affitto Studio', '750.00'], // history matches visible leases
+          ['Spesa Generica XYZ', '12.00'], // fallback cannot pick hidden subscriptions
+        ];
+
+        final candidates = await enrichedParser.parse(rows);
+        expect(candidates, isNotNull);
+        final list = candidates!;
+        expect(list, hasLength(3));
+        expect(list[0].primaryCategoryId, isNot(SystemCategories.utilitiesId));
+        expect(list[0].primaryCategoryId, isNot(SystemCategories.subscriptionsId));
+        expect(list[1].primaryCategoryId, SystemCategories.leasesId);
+        expect(list[2].primaryCategoryId, isNot(SystemCategories.subscriptionsId));
+      },
+    );
   });
 }

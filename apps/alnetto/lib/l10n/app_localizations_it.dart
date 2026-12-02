@@ -727,11 +727,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dataExportTitle => 'Esporta dati e spese';
 
   @override
-  String get dataImportAiProBadge => 'AI Smart Import (PRO)';
+  String get dataImportAiProBadge => 'AI Smart Import · In arrivo con PRO';
 
   @override
   String get dataImportAiProDescription =>
-      'Carica qualsiasi file CSV o Excel anche disordinato: Gemini 3.5 Flash-Lite convertirà le spese al volo.';
+      'In arrivo con AlNetto PRO: carica qualsiasi file CSV o Excel anche disordinato e l\'AI convertirà le spese al volo. Tocca per l\'accesso anticipato.';
 
   @override
   String get dataImportDeselectAll => 'Deseleziona tutte';
@@ -789,10 +789,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get dataImportProGateMessage =>
-      'Il file caricato ha una struttura libera che richiede l\'elaborazione predittiva di Gemini 3.5 Flash-Lite. Passa ad AlNetto PRO o usa il template standard gratuito.';
+      'Questo file ha una struttura libera: l\'importazione automatica con AI è in arrivo con AlNetto PRO. Iscriviti per l\'accesso anticipato oppure usa subito il template standard gratuito.';
 
   @override
-  String get dataImportProGateTitle => 'Funzionalità esclusiva AlNetto PRO';
+  String get dataImportProGateTitle => 'In arrivo con AlNetto PRO';
 
   @override
   String dataImportReviewCommitAction(int count) {
@@ -817,7 +817,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get dataImportReviewSourceAi => 'Convertito con Gemini 3.5 Flash-Lite (PRO)';
+  String get dataImportReviewSourceAi => 'Convertito con AI (PRO)';
 
   @override
   String get dataImportReviewSourceStandard => 'Formato Standard AlNetto';
@@ -1629,7 +1629,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get proPaywallBadgeComingSoon => 'In arrivo • Accesso anticipato';
 
   @override
-  String get proPaywallExploreAction => 'Scopri AlNetto PRO';
+  String get proPaywallExploreAction => 'Accesso anticipato PRO';
 
   @override
   String get proPaywallFeatureAiImportDescription =>

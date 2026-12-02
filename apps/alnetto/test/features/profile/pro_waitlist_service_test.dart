@@ -111,6 +111,9 @@ void main() {
       expect(third.sources, equals(['profile_menu', 'cloud_sync_gate']));
       expect(third.createdAt, DateTime.utc(2026, 11, 20, 12));
       expect(third.updatedAt, DateTime.utc(2026, 11, 20, 15, 15));
+      expect(loggedEvents, hasLength(1));
+      expect(loggedEvents.single.$1, 'pro_waitlist_joined');
+      expect(loggedEvents.single.$2, {'source': 'profile_menu'});
     });
 
     test('trackPaywallViewed logs pro_paywall_viewed and swallows analytics failures', () async {
@@ -157,10 +160,7 @@ void main() {
         );
 
         expect(fake.viewedSources, equals([ProPaywallSource.profileMenu]));
-        expect(
-          fake.joinedSources,
-          equals([ProPaywallSource.profileMenu, ProPaywallSource.aiImportGate]),
-        );
+        expect(fake.joinedSources, equals([ProPaywallSource.profileMenu]));
         expect(second.sources, equals(['profile_menu', 'ai_import_gate']));
         expect(second.createdAt, equals(first.createdAt));
 

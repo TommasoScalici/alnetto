@@ -214,7 +214,9 @@ final class FirestoreProWaitlistService implements ProWaitlistService {
       'updated_at': nowIso,
     }, SetOptions(merge: true));
 
-    await trackWaitlistJoined(source: source);
+    if (!existingSnap.exists) {
+      await trackWaitlistJoined(source: source);
+    }
 
     final mergedSources = _mergeSources(existingData?['sources'], source.analyticsKey);
     final resolvedCreatedAt = hasCreatedAt ? (_parseTimestamp(existingCreatedAt) ?? now) : now;
@@ -338,7 +340,9 @@ final class FakeProWaitlistService implements ProWaitlistService {
       updatedAt: now,
     );
     _entries[userId] = entry;
-    await trackWaitlistJoined(source: source);
+    if (existing == null) {
+      await trackWaitlistJoined(source: source);
+    }
     return entry;
   }
 
