@@ -1928,9 +1928,33 @@
   "@homeWidgetExpensesLabel": {
     "description": "Total monthly expenses label displayed in the home screen widget"
   },
+  "homeWidgetExpensesPrefix": "Expenses",
+  "@homeWidgetExpensesPrefix": {
+    "description": "Compact prefix for the total expenses summary displayed in the home screen widget"
+  },
+  "homeWidgetModeAccrualLabel": "Amortized",
+  "@homeWidgetModeAccrualLabel": {
+    "description": "Label for the amortized display mode in the 4x2 home screen widget"
+  },
+  "homeWidgetModeAccrualShort": "Avg",
+  "@homeWidgetModeAccrualShort": {
+    "description": "Short label for the amortized display mode in the 2x2 home screen widget"
+  },
+  "homeWidgetModeCashFlowLabel": "Monthly cash",
+  "@homeWidgetModeCashFlowLabel": {
+    "description": "Label for the monthly cash flow display mode in the 4x2 home screen widget"
+  },
+  "homeWidgetModeCashFlowShort": "Cash",
+  "@homeWidgetModeCashFlowShort": {
+    "description": "Short label for the monthly cash flow display mode in the 2x2 home screen widget"
+  },
   "homeWidgetNextDueLabel": "Next due",
   "@homeWidgetNextDueLabel": {
     "description": "Next upcoming expense section label in the home screen widget"
+  },
+  "homeWidgetNoUpcomingExpense": "No upcoming expense",
+  "@homeWidgetNoUpcomingExpense": {
+    "description": "Message displayed in the home screen widget when there are no upcoming expenses"
   },
   "homeWidgetRemainingLabel": "Remaining",
   "@homeWidgetRemainingLabel": {

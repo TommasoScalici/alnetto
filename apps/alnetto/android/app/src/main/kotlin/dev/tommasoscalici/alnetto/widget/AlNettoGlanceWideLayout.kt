@@ -1,11 +1,7 @@
 package dev.tommasoscalici.alnetto.widget
 
 import android.content.Context
-import android.content.SharedPreferences
-import android.net.Uri
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
 import androidx.glance.action.clickable
@@ -22,7 +18,6 @@ import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
-import androidx.glance.layout.size
 import androidx.glance.layout.width
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
@@ -31,198 +26,216 @@ import dev.tommasoscalici.alnetto.MainActivity
 import es.antonborri.home_widget.actionStartActivity
 
 @Composable
-internal fun WideWidgetContent(context: Context, prefs: SharedPreferences) {
-    val hasBudget = prefs.getBoolean("has_budget", false)
-    val remainingAmount = prefs.getString("remaining_amount", "0,00 €") ?: "0,00 €"
-    val remainingLabel = prefs.getString("remaining_label", "Al Netto") ?: "Al Netto"
-    val budgetStatus = prefs.getString("budget_status", "no_budget") ?: "no_budget"
-    val budgetStatusLabel = prefs.getString("budget_status_label", "") ?: ""
-    val totalExpenses = prefs.getString("total_expenses", "0,00 €") ?: "0,00 €"
-    val budgetLimit = prefs.getString("budget_limit", "—") ?: "—"
-    val spentRatio = getSpentRatio(prefs)
-    val spentPercentage = prefs.getInt("spent_percentage", 0)
-
-    val hasNextExpense = prefs.getBoolean("has_next_expense", false)
-    val nextExpenseTitle = prefs.getString("next_expense_title", null)
-    val nextExpenseAmount = prefs.getString("next_expense_amount", null)
-    val nextExpenseDueDate = prefs.getString("next_expense_due_date", null)
-    val nextExpenseId = prefs.getString("next_expense_id", null)
-    val statusDotColor = statusDotColorFor(budgetStatus)
-
+internal fun WideWidgetContent(
+    context: Context,
+    presentation: AlNettoWidgetPresentation,
+) {
     Box(
         modifier = GlanceModifier
             .fillMaxSize()
-            .cornerRadius(24.dp)
+            .cornerRadius(AlNettoWidgetTokens.RadiusWideCard)
             .background(GlanceTheme.colors.surface)
-            .padding(14.dp)
+            .padding(AlNettoWidgetTokens.WideCardPadding),
     ) {
         Row(
             modifier = GlanceModifier.fillMaxSize(),
-            verticalAlignment = Alignment.Vertical.CenterVertically
+            verticalAlignment = Alignment.Vertical.CenterVertically,
         ) {
             Column(
                 modifier = GlanceModifier
                     .defaultWeight()
                     .fillMaxHeight()
-                    .clickable(actionStartActivity<MainActivity>(context, Uri.parse("alnetto://dashboard"))),
-                verticalAlignment = Alignment.Vertical.Top
+                    .clickable(actionStartActivity<MainActivity>(context, AlNettoWidgetTokens.DeepLinks.Dashboard)),
+                verticalAlignment = Alignment.Vertical.Top,
             ) {
-                Text(
-                    text = "AlNetto",
-                    style = TextStyle(
-                        color = GlanceTheme.colors.primary,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold
+                Row(verticalAlignment = Alignment.Vertical.CenterVertically) {
+                    Text(
+                        text = presentation.appName,
+                        style = TextStyle(
+                            color = GlanceTheme.colors.primary,
+                            fontSize = AlNettoWidgetTokens.TextBrand,
+                            fontWeight = FontWeight.Bold,
+                        ),
                     )
-                )
+                    Spacer(modifier = GlanceModifier.width(AlNettoWidgetTokens.StatusDotWide))
+                    Box(
+                        modifier = GlanceModifier
+                            .cornerRadius(AlNettoWidgetTokens.RadiusModePill)
+                            .background(GlanceTheme.colors.secondaryContainer)
+                            .padding(
+                                horizontal = AlNettoWidgetTokens.PillPaddingHorizontal,
+                                vertical = AlNettoWidgetTokens.PillPaddingVertical,
+                            ),
+                    ) {
+                        Text(
+                            text = presentation.modeLabel,
+                            style = TextStyle(
+                                color = GlanceTheme.colors.onSecondaryContainer,
+                                fontSize = AlNettoWidgetTokens.TextCaptionSm,
+                                fontWeight = FontWeight.Medium,
+                            ),
+                            maxLines = 1,
+                        )
+                    }
+                }
 
                 Spacer(modifier = GlanceModifier.defaultWeight())
 
                 Column {
                     Text(
-                        text = remainingLabel.uppercase(),
+                        text = presentation.remainingLabel,
                         style = TextStyle(
                             color = GlanceTheme.colors.onSurfaceVariant,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Medium
-                        )
+                            fontSize = AlNettoWidgetTokens.TextBodySm,
+                            fontWeight = FontWeight.Medium,
+                        ),
                     )
                     Text(
-                        text = remainingAmount,
+                        text = presentation.remainingAmount,
                         style = TextStyle(
                             color = GlanceTheme.colors.onSurface,
-                            fontSize = 22.sp,
-                            fontWeight = FontWeight.Bold
+                            fontSize = AlNettoWidgetTokens.TextAmountWide,
+                            fontWeight = FontWeight.Bold,
                         ),
-                        maxLines = 1
+                        maxLines = 1,
                     )
                 }
 
                 Spacer(modifier = GlanceModifier.defaultWeight())
 
-                if (hasBudget) {
+                if (presentation.hasBudget) {
                     Column(modifier = GlanceModifier.fillMaxWidth()) {
                         LinearProgressIndicator(
-                            progress = spentRatio,
-                            modifier = GlanceModifier.fillMaxWidth().height(6.dp).cornerRadius(3.dp)
+                            progress = presentation.spentRatio,
+                            modifier = GlanceModifier
+                                .fillMaxWidth()
+                                .height(AlNettoWidgetTokens.ProgressHeight)
+                                .cornerRadius(AlNettoWidgetTokens.RadiusProgress),
                         )
-                        Spacer(modifier = GlanceModifier.height(3.dp))
+                        Spacer(modifier = GlanceModifier.height(AlNettoWidgetTokens.RadiusProgress))
                         Text(
-                            text = "$totalExpenses / $budgetLimit ($spentPercentage%)",
+                            text = "${presentation.totalExpenses} / ${presentation.budgetLimit} (${presentation.spentPercentage}%)",
                             style = TextStyle(
                                 color = GlanceTheme.colors.onSurfaceVariant,
-                                fontSize = 10.sp
+                                fontSize = AlNettoWidgetTokens.TextCaption,
                             ),
-                            maxLines = 1
+                            maxLines = 1,
                         )
                     }
                 } else {
                     Text(
-                        text = "Spese: $totalExpenses",
+                        text = presentation.expensesSummary,
                         style = TextStyle(
                             color = GlanceTheme.colors.onSurfaceVariant,
-                            fontSize = 11.sp
+                            fontSize = AlNettoWidgetTokens.TextBodySm,
                         ),
-                        maxLines = 1
+                        maxLines = 1,
                     )
                 }
             }
 
-            Spacer(modifier = GlanceModifier.width(12.dp))
+            Spacer(modifier = GlanceModifier.width(AlNettoWidgetTokens.SpaceMd))
 
             Column(
                 modifier = GlanceModifier
                     .defaultWeight()
                     .fillMaxHeight(),
-                verticalAlignment = Alignment.Vertical.Top
+                verticalAlignment = Alignment.Vertical.Top,
             ) {
                 Row(
                     modifier = GlanceModifier.fillMaxWidth(),
                     verticalAlignment = Alignment.Vertical.CenterVertically,
-                    horizontalAlignment = Alignment.Horizontal.End
+                    horizontalAlignment = Alignment.Horizontal.End,
                 ) {
-                    if (budgetStatusLabel.isNotEmpty()) {
+                    if (presentation.budgetStatusLabel.isNotEmpty()) {
                         Row(
                             modifier = GlanceModifier
-                                .cornerRadius(12.dp)
+                                .cornerRadius(AlNettoWidgetTokens.RadiusMd)
                                 .background(GlanceTheme.colors.surfaceVariant)
-                                .padding(horizontal = 8.dp, vertical = 4.dp),
-                            verticalAlignment = Alignment.Vertical.CenterVertically
+                                .padding(
+                                    horizontal = AlNettoWidgetTokens.StatusPillPaddingHorizontal,
+                                    vertical = AlNettoWidgetTokens.StatusPillPaddingVertical,
+                                ),
+                            verticalAlignment = Alignment.Vertical.CenterVertically,
                         ) {
-                            Box(
-                                modifier = GlanceModifier
-                                    .size(6.dp)
-                                    .cornerRadius(3.dp)
-                                    .background(statusDotColor)
-                            ) {}
-                            Spacer(modifier = GlanceModifier.width(4.dp))
+                            WidgetStatusDot(
+                                budgetStatus = presentation.budgetStatus,
+                                size = AlNettoWidgetTokens.StatusDotWide,
+                                radius = AlNettoWidgetTokens.RadiusDotWide,
+                            )
+                            Spacer(modifier = GlanceModifier.width(AlNettoWidgetTokens.SpaceXs))
                             Text(
-                                text = budgetStatusLabel,
+                                text = presentation.budgetStatusLabel,
                                 style = TextStyle(
                                     color = GlanceTheme.colors.onSurfaceVariant,
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.Medium
+                                    fontSize = AlNettoWidgetTokens.TextCaption,
+                                    fontWeight = FontWeight.Medium,
                                 ),
-                                maxLines = 1
+                                maxLines = 1,
                             )
                         }
                     }
 
-                    Spacer(modifier = GlanceModifier.width(8.dp))
-                    WidgetQuickAddButton(context)
+                    Spacer(modifier = GlanceModifier.width(AlNettoWidgetTokens.SpaceSm))
+                    WidgetQuickAddButton(context, presentation.addExpenseLabel)
                 }
 
                 Spacer(modifier = GlanceModifier.defaultWeight())
 
-                if (hasNextExpense && nextExpenseTitle != null && nextExpenseAmount != null) {
-                    val targetUri = if (nextExpenseId != null) "alnetto://expenses/$nextExpenseId" else "alnetto://dashboard"
+                val nextExpense = presentation.nextExpense
+                if (nextExpense != null) {
+                    val targetUri = if (nextExpense.id != null) {
+                        AlNettoWidgetTokens.DeepLinks.expenseDetail(nextExpense.id)
+                    } else {
+                        AlNettoWidgetTokens.DeepLinks.Dashboard
+                    }
                     Column(
                         modifier = GlanceModifier
                             .fillMaxWidth()
-                            .cornerRadius(12.dp)
+                            .cornerRadius(AlNettoWidgetTokens.RadiusMd)
                             .background(GlanceTheme.colors.surfaceVariant)
-                            .padding(8.dp)
-                            .clickable(actionStartActivity<MainActivity>(context, Uri.parse(targetUri)))
+                            .padding(AlNettoWidgetTokens.SpaceSm)
+                            .clickable(actionStartActivity<MainActivity>(context, targetUri)),
                     ) {
                         Text(
-                            text = "PROSSIMA SCADENZA",
+                            text = presentation.nextDueLabel,
                             style = TextStyle(
                                 color = GlanceTheme.colors.onSurfaceVariant,
-                                fontSize = 9.sp,
-                                fontWeight = FontWeight.Medium
-                            )
+                                fontSize = AlNettoWidgetTokens.TextCaptionSm,
+                                fontWeight = FontWeight.Medium,
+                            ),
                         )
-                        Spacer(modifier = GlanceModifier.height(2.dp))
+                        Spacer(modifier = GlanceModifier.height(AlNettoWidgetTokens.SpaceXxs))
                         Row(
                             modifier = GlanceModifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.Vertical.CenterVertically
+                            verticalAlignment = Alignment.Vertical.CenterVertically,
                         ) {
                             Text(
-                                text = nextExpenseTitle,
+                                text = nextExpense.title,
                                 style = TextStyle(
                                     color = GlanceTheme.colors.onSurface,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Bold
+                                    fontSize = AlNettoWidgetTokens.TextBody,
+                                    fontWeight = FontWeight.Bold,
                                 ),
                                 modifier = GlanceModifier.defaultWeight(),
-                                maxLines = 1
+                                maxLines = 1,
                             )
                             Text(
-                                text = nextExpenseAmount,
+                                text = nextExpense.amount,
                                 style = TextStyle(
                                     color = GlanceTheme.colors.primary,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
+                                    fontSize = AlNettoWidgetTokens.TextBody,
+                                    fontWeight = FontWeight.Bold,
+                                ),
                             )
                         }
-                        if (nextExpenseDueDate != null && nextExpenseDueDate.isNotEmpty()) {
+                        if (!nextExpense.dueDate.isNullOrEmpty()) {
                             Text(
-                                text = nextExpenseDueDate,
+                                text = nextExpense.dueDate,
                                 style = TextStyle(
                                     color = GlanceTheme.colors.onSurfaceVariant,
-                                    fontSize = 10.sp
-                                )
+                                    fontSize = AlNettoWidgetTokens.TextCaption,
+                                ),
                             )
                         }
                     }
@@ -230,18 +243,18 @@ internal fun WideWidgetContent(context: Context, prefs: SharedPreferences) {
                     Box(
                         modifier = GlanceModifier
                             .fillMaxWidth()
-                            .cornerRadius(12.dp)
+                            .cornerRadius(AlNettoWidgetTokens.RadiusMd)
                             .background(GlanceTheme.colors.surfaceVariant)
-                            .padding(8.dp)
-                            .clickable(actionStartActivity<MainActivity>(context, Uri.parse("alnetto://dashboard"))),
-                        contentAlignment = Alignment.Center
+                            .padding(AlNettoWidgetTokens.SpaceSm)
+                            .clickable(actionStartActivity<MainActivity>(context, AlNettoWidgetTokens.DeepLinks.Dashboard)),
+                        contentAlignment = Alignment.Center,
                     ) {
                         Text(
-                            text = "Nessuna spesa imminente",
+                            text = presentation.noUpcomingExpenseLabel,
                             style = TextStyle(
                                 color = GlanceTheme.colors.onSurfaceVariant,
-                                fontSize = 11.sp
-                            )
+                                fontSize = AlNettoWidgetTokens.TextBodySm,
+                            ),
                         )
                     }
                 }

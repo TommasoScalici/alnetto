@@ -1491,7 +1491,25 @@ class AppLocalizationsIt extends AppLocalizations {
   String get homeWidgetExpensesLabel => 'Spese mensili';
 
   @override
+  String get homeWidgetExpensesPrefix => 'Spese';
+
+  @override
+  String get homeWidgetModeAccrualLabel => 'Spalmato';
+
+  @override
+  String get homeWidgetModeAccrualShort => 'Spalmato';
+
+  @override
+  String get homeWidgetModeCashFlowLabel => 'Cassa mese';
+
+  @override
+  String get homeWidgetModeCashFlowShort => 'Cassa';
+
+  @override
   String get homeWidgetNextDueLabel => 'Prossima scadenza';
+
+  @override
+  String get homeWidgetNoUpcomingExpense => 'Nessuna spesa imminente';
 
   @override
   String get homeWidgetRemainingLabel => 'Al Netto';

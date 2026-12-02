@@ -1,3 +1,5 @@
+import 'dart:ui' show PlatformDispatcher;
+
 import 'package:alnetto/app/bootstrap.dart';
 import 'package:alnetto/app/calendar_rollover_coordinator.dart';
 import 'package:alnetto/app/providers.dart';
@@ -8,6 +10,7 @@ import 'package:alnetto/features/home_widget/application/home_widget_sync_coordi
 import 'package:alnetto/features/home_widget/data/fake_home_widget_service.dart';
 import 'package:alnetto/features/settings/application/reminder_sync_coordinator.dart';
 import 'package:alnetto/features/settings/infrastructure/notification_service.dart';
+import 'package:alnetto/l10n/app_localizations.dart';
 import 'package:alnetto_data/alnetto_data.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter/widgets.dart';
@@ -231,6 +234,54 @@ void main() {
         expect(
           container.read(expensesListControllerProvider).requireValue.now,
           DateTime(2026, 10, 15, 0, 10),
+        );
+      },
+    );
+
+    test(
+      'same-month day rollover explicitly refreshes HomeWidgetSnapshot due date label',
+      () async {
+        clock = FakeClock(DateTime(2026, 10, 19, 23, 50));
+        await store.close();
+        store = AlNettoDataStore.inMemory(clock: clock);
+        await seedFinancialData(initialNow: clock.now());
+
+        final container = buildContainer();
+        addTearDown(container.dispose);
+
+        final subs = [
+          container.listen(calendarRolloverCoordinatorProvider, (_, _) {}),
+          container.listen(homeWidgetSyncCoordinatorProvider, (_, _) {}),
+        ];
+        addTearDown(() {
+          for (final sub in subs) {
+            sub.close();
+          }
+        });
+
+        await flushStreams();
+        final platformLocaleCode = PlatformDispatcher.instance.locale.languageCode == 'it'
+            ? 'it'
+            : 'en';
+        final expectedL10n = lookupAppLocalizations(Locale(platformLocaleCode));
+        expect(
+          fakeHomeWidget.latestSnapshot?.nextExpenseDueDateFormatted,
+          expectedL10n.dashboardDueDateTomorrow,
+        );
+        final updatesBefore = fakeHomeWidget.updateCount;
+
+        // Cross midnight from Oct 19 to Oct 20 (due date of exp-1).
+        clock.advance(const Duration(minutes: 20));
+        final rolledOver = container
+            .read(calendarRolloverCoordinatorProvider.notifier)
+            .checkDateRollover();
+        await flushStreams();
+
+        expect(rolledOver, isTrue);
+        expect(fakeHomeWidget.updateCount, greaterThan(updatesBefore));
+        expect(
+          fakeHomeWidget.latestSnapshot?.nextExpenseDueDateFormatted,
+          expectedL10n.dashboardDueDateToday,
         );
       },
     );

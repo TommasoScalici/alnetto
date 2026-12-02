@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_config_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/alnetto_surface"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/alnetto_spacing_xl">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/widget_config_title"
+            android:textColor="@color/alnetto_on_surface"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/alnetto_spacing_sm"
+            android:text="@string/widget_config_subtitle"
+            android:textColor="@color/alnetto_on_surface_variant"
+            android:textSize="14sp" />
+
+        <LinearLayout
+            android:id="@+id/option_accrual"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/alnetto_spacing_xl"
+            android:background="@drawable/widget_config_card_selected_bg"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:minHeight="@dimen/alnetto_config_card_min_height"
+            android:orientation="horizontal"
+            android:padding="@dimen/alnetto_spacing_lg">
+
+            <RadioButton
+                android:id="@+id/radio_accrual"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:buttonTint="@color/alnetto_primary"
+                android:clickable="false"
+                android:focusable="false"
+                android:importantForAccessibility="no" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/alnetto_spacing_md"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/widget_config_accrual_title"
+                    android:textColor="@color/alnetto_on_surface"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/alnetto_spacing_xs"
+                    android:text="@string/widget_config_accrual_description"
+                    android:textColor="@color/alnetto_on_surface_variant"
+                    android:textSize="13sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/option_cash_flow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/alnetto_spacing_md"
+            android:background="@drawable/widget_config_card_bg"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:minHeight="@dimen/alnetto_config_card_min_height"
+            android:orientation="horizontal"
+            android:padding="@dimen/alnetto_spacing_lg">
+
+            <RadioButton
+                android:id="@+id/radio_cash_flow"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:buttonTint="@color/alnetto_primary"
+                android:clickable="false"
+                android:focusable="false"
+                android:importantForAccessibility="no" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/alnetto_spacing_md"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/widget_config_cash_flow_title"
+                    android:textColor="@color/alnetto_on_surface"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/alnetto_spacing_xs"
+                    android:text="@string/widget_config_cash_flow_description"
+                    android:textColor="@color/alnetto_on_surface_variant"
+                    android:textSize="13sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/alnetto_spacing_xl"
+            android:gravity="end"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/button_cancel"
+                style="?android:attr/borderlessButtonStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/alnetto_min_touch_target"
+                android:minWidth="@dimen/alnetto_button_min_width"
+                android:paddingHorizontal="@dimen/alnetto_spacing_lg"
+                android:text="@string/widget_config_cancel"
+                android:textAllCaps="false"
+                android:textColor="@color/alnetto_primary" />
+
+            <Button
+                android:id="@+id/button_save"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/alnetto_min_touch_target"
+                android:layout_marginStart="@dimen/alnetto_spacing_md"
+                android:background="@drawable/widget_config_primary_button_bg"
+                android:minWidth="@dimen/alnetto_button_min_width"
+                android:paddingHorizontal="@dimen/alnetto_spacing_xl"
+                android:text="@string/widget_config_save"
+                android:textAllCaps="false"
+                android:textColor="@color/alnetto_on_primary"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

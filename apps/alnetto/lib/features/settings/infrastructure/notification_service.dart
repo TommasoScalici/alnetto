@@ -54,7 +54,12 @@ class FlutterLocalNotificationService implements NotificationService {
   final LocalTimezoneResolver _timezoneResolver;
   final Clock _clock;
   bool _isInitialized = false;
+  bool _launchDetailsChecked = false;
+  String? _pendingLaunchPayload;
   OnExpenseNotificationTapped? _onNotificationTapped;
+
+  /// Android monochrome status bar notification icon resource.
+  static const String androidNotificationIcon = '@drawable/ic_stat_alnetto';
 
   static const String _channelId = 'alnetto_expense_reminders';
   static const String _defaultChannelName = 'AlNetto Expense Reminders';
@@ -82,6 +87,11 @@ class FlutterLocalNotificationService implements NotificationService {
   Future<void> initialize({OnExpenseNotificationTapped? onNotificationTapped}) async {
     if (onNotificationTapped != null) {
       _onNotificationTapped = onNotificationTapped;
+      final pending = _pendingLaunchPayload;
+      if (pending != null) {
+        _pendingLaunchPayload = null;
+        _onNotificationTapped?.call(pending);
+      }
     }
     if (_isInitialized) return;
 
@@ -92,13 +102,13 @@ class FlutterLocalNotificationService implements NotificationService {
     }
 
     try {
-      const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
+      const androidSettings = AndroidInitializationSettings(androidNotificationIcon);
       const initSettings = InitializationSettings(android: androidSettings);
 
       await _plugin.initialize(
         initSettings,
         onDidReceiveNotificationResponse: (response) {
-          final payload = response.payload;
+          final payload = response.payload?.trim();
           if (payload != null && payload.isNotEmpty) {
             _onNotificationTapped?.call(payload);
           }
@@ -109,6 +119,25 @@ class FlutterLocalNotificationService implements NotificationService {
     } on Object catch (_) {
       // Gracefully ignore initialization failure in headless or test environments
       // without active platform channels.
+    }
+
+    if (_isInitialized && !_launchDetailsChecked) {
+      _launchDetailsChecked = true;
+      try {
+        final launchDetails = await _plugin.getNotificationAppLaunchDetails();
+        final launchPayload = launchDetails?.didNotificationLaunchApp == true
+            ? launchDetails?.notificationResponse?.payload?.trim()
+            : null;
+        if (launchPayload != null && launchPayload.isNotEmpty) {
+          if (_onNotificationTapped != null) {
+            _onNotificationTapped!(launchPayload);
+          } else {
+            _pendingLaunchPayload = launchPayload;
+          }
+        }
+      } on Object catch (_) {
+        // Gracefully ignore launch details errors when platform channels are unavailable.
+      }
     }
   }
 
@@ -149,9 +178,10 @@ class FlutterLocalNotificationService implements NotificationService {
       _channelId,
       channelName ?? _defaultChannelName,
       channelDescription: channelDescription ?? _defaultChannelDescription,
+      icon: androidNotificationIcon,
       importance: Importance.high,
       priority: Priority.high,
-      visibility: NotificationVisibility.public,
+      visibility: NotificationVisibility.private,
     );
     final notificationDetails = NotificationDetails(android: androidDetails);
     final nowTz = resolveScheduledDate(_clock.now());
@@ -189,6 +219,14 @@ class FlutterLocalNotificationService implements NotificationService {
 
 /// In-memory fake implementation of [NotificationService] for unit tests and previews.
 class FakeNotificationService implements NotificationService {
+  /// Creates a [FakeNotificationService].
+  FakeNotificationService({this.initialLaunchExpenseId});
+
+  /// Optional expense ID simulating a cold-start notification launch payload.
+  final String? initialLaunchExpenseId;
+
+  bool _launchConsumed = false;
+
   /// Stored list of currently scheduled reminders.
   final List<ScheduledExpenseReminder> scheduledReminders = [];
 
@@ -224,6 +262,11 @@ class FakeNotificationService implements NotificationService {
     initializeCount++;
     if (onNotificationTapped != null) {
       tappedCallback = onNotificationTapped;
+      final launchId = initialLaunchExpenseId?.trim();
+      if (launchId != null && launchId.isNotEmpty && !_launchConsumed) {
+        _launchConsumed = true;
+        tappedCallback!(launchId);
+      }
     }
   }
 

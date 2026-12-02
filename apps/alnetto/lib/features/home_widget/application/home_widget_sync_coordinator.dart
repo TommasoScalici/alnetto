@@ -174,19 +174,24 @@ class HomeWidgetSyncCoordinator extends _$HomeWidgetSyncCoordinator {
 
     final monthlyIncome =
         monthlyIncomeOverride ??
-        _latestMonthlyIncome ??
+        (_latestMonthlyIncome != null && _latestMonthlyIncome!.yearMonth == ym
+            ? _latestMonthlyIncome
+            : null) ??
         await ref.read(incomeRepositoryProvider).getMonthlyIncome(ym);
     if (!ref.mounted) return;
 
-    final summary = MonthlyFinancialSummary.compute(
+    final accrualSummary = MonthlyFinancialSummary.compute(
       expenses: expenses,
       mode: DashboardDisplayMode.accrual,
       evalDate: now,
       income: monthlyIncome,
     );
-
-    final totalMonthly = summary.totalExpenses;
-    final safeToSpendStatus = summary.safeToSpendStatus;
+    final cashFlowSummary = MonthlyFinancialSummary.compute(
+      expenses: expenses,
+      mode: DashboardDisplayMode.cashFlow,
+      evalDate: now,
+      income: monthlyIncome,
+    );
 
     final candidateExpenses = [
       for (final e in expenses)
@@ -202,13 +207,15 @@ class HomeWidgetSyncCoordinator extends _$HomeWidgetSyncCoordinator {
     final nextExpense = sortedCandidates.isNotEmpty ? sortedCandidates.first.expense : null;
 
     final snapshot = HomeWidgetSnapshot.fromDomain(
-      totalMonthlyExpenses: totalMonthly,
+      totalMonthlyExpenses: accrualSummary.totalExpenses,
       hasExpenses: expenses.isNotEmpty,
       locale: localeCode,
       l10n: l10n,
       now: now,
       monthlyIncome: monthlyIncome,
-      safeToSpendStatus: safeToSpendStatus,
+      safeToSpendStatus: accrualSummary.safeToSpendStatus,
+      cashFlowTotalExpenses: cashFlowSummary.totalExpenses,
+      cashFlowSafeToSpendStatus: cashFlowSummary.safeToSpendStatus,
       nextExpense: nextExpense,
     );
 

@@ -1928,9 +1928,33 @@
   "@homeWidgetExpensesLabel": {
     "description": "Etichetta delle spese mensili complessive visualizzata nel widget della schermata Home"
   },
+  "homeWidgetExpensesPrefix": "Spese",
+  "@homeWidgetExpensesPrefix": {
+    "description": "Prefisso compatto per il totale spese visualizzato nel widget della schermata Home"
+  },
+  "homeWidgetModeAccrualLabel": "Spalmato",
+  "@homeWidgetModeAccrualLabel": {
+    "description": "Etichetta della modalità di visualizzazione Spalmato nel widget 4x2 della schermata Home"
+  },
+  "homeWidgetModeAccrualShort": "Spalmato",
+  "@homeWidgetModeAccrualShort": {
+    "description": "Etichetta breve della modalità di visualizzazione Spalmato nel widget 2x2 della schermata Home"
+  },
+  "homeWidgetModeCashFlowLabel": "Cassa mese",
+  "@homeWidgetModeCashFlowLabel": {
+    "description": "Etichetta della modalità di visualizzazione Cassa mese nel widget 4x2 della schermata Home"
+  },
+  "homeWidgetModeCashFlowShort": "Cassa",
+  "@homeWidgetModeCashFlowShort": {
+    "description": "Etichetta breve della modalità di visualizzazione Cassa mese nel widget 2x2 della schermata Home"
+  },
   "homeWidgetNextDueLabel": "Prossima scadenza",
   "@homeWidgetNextDueLabel": {
     "description": "Etichetta della sezione con la prossima spesa in arrivo nel widget della schermata Home"
+  },
+  "homeWidgetNoUpcomingExpense": "Nessuna spesa imminente",
+  "@homeWidgetNoUpcomingExpense": {
+    "description": "Messaggio mostrato nel widget della schermata Home quando non ci sono spese imminenti"
   },
   "homeWidgetRemainingLabel": "Al Netto",
   "@homeWidgetRemainingLabel": {

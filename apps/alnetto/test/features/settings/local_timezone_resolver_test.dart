@@ -6,7 +6,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 class _FakeNotificationsPlugin extends Fake implements FlutterLocalNotificationsPlugin {
+  _FakeNotificationsPlugin({this.launchDetails});
+
+  final NotificationAppLaunchDetails? launchDetails;
   int initializeCalls = 0;
+  InitializationSettings? lastInitSettings;
   DidReceiveNotificationResponseCallback? onDidReceiveResponse;
   final List<
     ({
@@ -28,9 +32,13 @@ class _FakeNotificationsPlugin extends Fake implements FlutterLocalNotifications
     DidReceiveBackgroundNotificationResponseCallback? onDidReceiveBackgroundNotificationResponse,
   }) async {
     initializeCalls++;
+    lastInitSettings = initializationSettings;
     onDidReceiveResponse = onDidReceiveNotificationResponse;
     return true;
   }
+
+  @override
+  Future<NotificationAppLaunchDetails?> getNotificationAppLaunchDetails() async => launchDetails;
 
   @override
   Future<void> cancelAll() async {
@@ -194,10 +202,90 @@ void main() {
       expect(fakePlugin.cancelAllCalls, equals(1));
       expect(fakePlugin.scheduledCalls, hasLength(1));
       final call = fakePlugin.scheduledCalls.single;
+      expect(
+        fakePlugin.lastInitSettings?.android?.defaultIcon,
+        equals('@drawable/ic_stat_alnetto'),
+      );
       expect(call.date.location.name, equals('Europe/Rome'));
       expect(call.date.hour, equals(9));
+      expect(call.details?.android?.icon, equals('@drawable/ic_stat_alnetto'));
+      expect(call.details?.android?.visibility, equals(NotificationVisibility.private));
       expect(call.details?.android?.channelName, equals('Promemoria scadenze AlNetto'));
       expect(call.details?.android?.channelDescription, equals('Descrizione localizzata'));
+    });
+
+    test(
+      'initialize routes cold-start launch payload immediately when callback is provided',
+      () async {
+        final fakePlugin = _FakeNotificationsPlugin(
+          launchDetails: const NotificationAppLaunchDetails(
+            true,
+            notificationResponse: NotificationResponse(
+              notificationResponseType: NotificationResponseType.selectedNotification,
+              payload: 'exp-cold-start',
+            ),
+          ),
+        );
+        final service = FlutterLocalNotificationService(
+          plugin: fakePlugin,
+          timezoneResolver: LocalTimezoneResolver(
+            platformTimezoneLoader: () async => 'Europe/Rome',
+          ),
+          clock: FakeClock(DateTime(2026, 7, 15, 8)),
+        );
+
+        final tappedIds = <String>[];
+        await service.initialize(onNotificationTapped: tappedIds.add);
+        await service.initialize(onNotificationTapped: tappedIds.add);
+
+        expect(tappedIds, equals(['exp-cold-start']));
+      },
+    );
+
+    test('initialize buffers cold-start payload until tap callback is registered', () async {
+      final fakePlugin = _FakeNotificationsPlugin(
+        launchDetails: const NotificationAppLaunchDetails(
+          true,
+          notificationResponse: NotificationResponse(
+            notificationResponseType: NotificationResponseType.selectedNotification,
+            payload: '  exp-buffered  ',
+          ),
+        ),
+      );
+      final service = FlutterLocalNotificationService(
+        plugin: fakePlugin,
+        timezoneResolver: LocalTimezoneResolver(platformTimezoneLoader: () async => 'Europe/Rome'),
+        clock: FakeClock(DateTime(2026, 7, 15, 8)),
+      );
+
+      await service.initialize();
+      final tappedIds = <String>[];
+      await service.initialize(onNotificationTapped: tappedIds.add);
+      await service.initialize(onNotificationTapped: tappedIds.add);
+
+      expect(tappedIds, equals(['exp-buffered']));
+    });
+
+    test('initialize ignores launch details when app was not launched from notification', () async {
+      final fakePlugin = _FakeNotificationsPlugin(
+        launchDetails: const NotificationAppLaunchDetails(
+          false,
+          notificationResponse: NotificationResponse(
+            notificationResponseType: NotificationResponseType.selectedNotification,
+            payload: 'exp-ignored',
+          ),
+        ),
+      );
+      final service = FlutterLocalNotificationService(
+        plugin: fakePlugin,
+        timezoneResolver: LocalTimezoneResolver(platformTimezoneLoader: () async => 'Europe/Rome'),
+        clock: FakeClock(DateTime(2026, 7, 15, 8)),
+      );
+
+      final tappedIds = <String>[];
+      await service.initialize(onNotificationTapped: tappedIds.add);
+
+      expect(tappedIds, isEmpty);
     });
   });
 }

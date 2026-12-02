@@ -2391,11 +2391,47 @@ abstract class AppLocalizations {
   /// **'Spese mensili'**
   String get homeWidgetExpensesLabel;
 
+  /// Prefisso compatto per il totale spese visualizzato nel widget della schermata Home
+  ///
+  /// In it, this message translates to:
+  /// **'Spese'**
+  String get homeWidgetExpensesPrefix;
+
+  /// Etichetta della modalità di visualizzazione Spalmato nel widget 4x2 della schermata Home
+  ///
+  /// In it, this message translates to:
+  /// **'Spalmato'**
+  String get homeWidgetModeAccrualLabel;
+
+  /// Etichetta breve della modalità di visualizzazione Spalmato nel widget 2x2 della schermata Home
+  ///
+  /// In it, this message translates to:
+  /// **'Spalmato'**
+  String get homeWidgetModeAccrualShort;
+
+  /// Etichetta della modalità di visualizzazione Cassa mese nel widget 4x2 della schermata Home
+  ///
+  /// In it, this message translates to:
+  /// **'Cassa mese'**
+  String get homeWidgetModeCashFlowLabel;
+
+  /// Etichetta breve della modalità di visualizzazione Cassa mese nel widget 2x2 della schermata Home
+  ///
+  /// In it, this message translates to:
+  /// **'Cassa'**
+  String get homeWidgetModeCashFlowShort;
+
   /// Etichetta della sezione con la prossima spesa in arrivo nel widget della schermata Home
   ///
   /// In it, this message translates to:
   /// **'Prossima scadenza'**
   String get homeWidgetNextDueLabel;
+
+  /// Messaggio mostrato nel widget della schermata Home quando non ci sono spese imminenti
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna spesa imminente'**
+  String get homeWidgetNoUpcomingExpense;
 
   /// Etichetta principale del saldo residuo disponibile visualizzata nel widget della schermata Home
   ///

@@ -79,7 +79,17 @@
             </intent-filter>
         </receiver>
 
-        <!-- AlNetto Home Screen Glance Widget Receiver -->
+        <!-- AlNetto Home Screen Glance Widget Receiver & Configuration Activity -->
+        <activity
+            android:name=".widget.AlNettoWidgetConfigActivity"
+            android:exported="true"
+            android:label="@string/widget_config_title"
+            android:theme="@style/WidgetConfigTheme">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
         <receiver
             android:name=".widget.AlNettoGlanceWidgetReceiver"
             android:exported="true"

@@ -269,5 +269,36 @@ Rent,"1.250,50",cat-leases
         expect(restored.reminderEnabled, isFalse);
       }
     });
+
+    test('commitImportedCandidates evaluates expense review milestones after import', () async {
+      final reviewClock = FakeClock(DateTime.utc(2026, 4));
+      final fakeReview = FakeInAppReviewService(clock: reviewClock);
+      reviewClock.advance(const Duration(days: 10));
+
+      final reviewImportService = DataExportImportService(
+        store: store,
+        clock: reviewClock,
+        fileTransfer: fileTransfer,
+        backupService: backupService,
+        inAppReviewService: fakeReview,
+      );
+
+      final candidates = [
+        for (var i = 0; i < 10; i++)
+          ImportedExpenseCandidate(
+            id: 'imp_$i',
+            title: 'Imported Service $i',
+            amount: const Money.fromCents(999),
+            recurrence: const Monthly.fromTrusted(1),
+            primaryCategoryId: SystemCategories.subscriptions.id,
+            startDate: DateTime.utc(2026),
+          ),
+      ];
+
+      final committed = await reviewImportService.commitImportedCandidates(candidates);
+      expect(committed, 10);
+      expect(fakeReview.requestedMilestones, contains(ReviewMilestone.tenthExpenseSaved));
+      expect(fakeReview.metrics.promptCount, 1);
+    });
   });
 }

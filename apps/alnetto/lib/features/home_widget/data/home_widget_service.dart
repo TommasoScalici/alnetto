@@ -78,6 +78,19 @@ final class FlutterHomeWidgetService implements HomeWidgetService {
     'empty_budget_label',
     'add_expense_label',
     'updated_at_millis',
+    'expenses_prefix',
+    'next_due_label',
+    'no_upcoming_expense_label',
+    'mode_accrual_label',
+    'mode_accrual_short_label',
+    'mode_cash_flow_label',
+    'mode_cash_flow_short_label',
+    'cash_flow_remaining_amount',
+    'cash_flow_total_expenses',
+    'cash_flow_spent_ratio',
+    'cash_flow_spent_percentage',
+    'cash_flow_budget_status',
+    'cash_flow_budget_status_label',
   ];
 
   @override

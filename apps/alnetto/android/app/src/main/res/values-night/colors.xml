@@ -1,4 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Canonical Dark tokens mirrored 1:1 from packages/alnetto_design_system/lib/src/tokens/app_palette.dart (Tonal Obsidian). -->
 <resources>
     <color name="launch_bg_color">#141218</color>
+    <color name="alnetto_primary">#D0BCFF</color>
+    <color name="alnetto_on_primary">#381E72</color>
+    <color name="alnetto_primary_container">#381E72</color>
+    <color name="alnetto_on_primary_container">#E9DDFF</color>
+    <color name="alnetto_surface">#141218</color>
+    <color name="alnetto_surface_container_low">#1D1B21</color>
+    <color name="alnetto_surface_container">#211F26</color>
+    <color name="alnetto_on_surface">#E6E1E5</color>
+    <color name="alnetto_on_surface_variant">#CAC4D0</color>
+    <color name="alnetto_outline">#938F99</color>
+    <color name="alnetto_outline_variant">#49454F</color>
+    <color name="alnetto_budget_safe">#8BD69A</color>
+    <color name="alnetto_budget_warning">#F5BF42</color>
+    <color name="alnetto_budget_over">#FFB4AB</color>
 </resources>

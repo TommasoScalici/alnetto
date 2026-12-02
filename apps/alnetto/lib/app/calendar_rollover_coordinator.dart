@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/features/analytics/application/analytics_controller.dart';
 import 'package:alnetto/features/dashboard/application/dashboard_controller.dart';
 import 'package:alnetto/features/expenses/application/expense_detail_controller.dart';
 import 'package:alnetto/features/expenses/application/expenses_list_controller.dart';
+import 'package:alnetto/features/home_widget/application/home_widget_sync_coordinator.dart';
 import 'package:alnetto/features/settings/application/reminder_sync_coordinator.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter/widgets.dart';
@@ -63,6 +66,12 @@ class CalendarRolloverCoordinator extends _$CalendarRolloverCoordinator {
       ..invalidate(expenseDetailControllerProvider);
 
     ref.read(reminderSyncCoordinatorProvider.notifier).refreshReminders();
+    unawaited(
+      ref
+          .read(homeWidgetSyncCoordinatorProvider.notifier)
+          .syncHomeWidget()
+          .then<void>((_) {}, onError: (Object _) {}),
+    );
 
     return true;
   }

@@ -115,6 +115,13 @@ void main() {
           emptyBudgetLabel: 'Nessun budget',
           addExpenseLabel: 'Aggiungi',
           updatedAtMillis: 1,
+          expensesPrefixLabel: 'Spese',
+          nextDueLabel: 'Prossima scadenza',
+          noUpcomingExpenseLabel: 'Nessuna spesa imminente',
+          accrualModeLabel: 'Spalmato',
+          accrualModeShortLabel: 'Spalmato',
+          cashFlowModeLabel: 'Cassa mese',
+          cashFlowModeShortLabel: 'Cassa',
         ),
       );
     });
