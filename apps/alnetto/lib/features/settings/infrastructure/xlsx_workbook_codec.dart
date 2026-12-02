@@ -234,9 +234,11 @@ abstract final class XlsxWorkbookCodec {
   }
 
   static List<List<String>> _parseSheetRows(String xml, List<String> sharedStrings) {
+    const maxColumnIndex = 1024;
     final rows = <List<String>>[];
     final rowRegex = RegExp(r'<row\b[^>]*>(.*?)</row>', dotAll: true);
-    final cellRegex = RegExp(r'<c\b([^>]*)>(.*?)</c>', dotAll: true);
+    final cellRegex = RegExp(r'<c\b([^>]*?)(?:/>|>(.*?)</c>)', dotAll: true);
+    final refRegex = RegExp(r'\br="([A-Za-z]+)\d+"');
     final valRegex = RegExp('<v>(.*?)</v>', dotAll: true);
     final inlineTextRegex = RegExp(r'<t\b[^>]*>(.*?)</t>', dotAll: true);
     final typeRegex = RegExp('t="([^"]+)"');
@@ -248,6 +250,10 @@ abstract final class XlsxWorkbookCodec {
       for (final cellMatch in cellRegex.allMatches(rowContent)) {
         final attrs = cellMatch.group(1) ?? '';
         final body = cellMatch.group(2) ?? '';
+        final refMatch = refRegex.firstMatch(attrs);
+        final targetIdx = refMatch != null ? _columnToIndex(refMatch.group(1)!) : cells.length;
+        if (targetIdx < 0 || targetIdx >= maxColumnIndex) continue;
+
         final tMatch = typeRegex.firstMatch(attrs);
         final type = tMatch?.group(1);
 
@@ -261,20 +267,28 @@ abstract final class XlsxWorkbookCodec {
             }
           }
         } else if (type == 'inlineStr') {
-          final tMatch2 = inlineTextRegex.firstMatch(body);
-          text = _unescapeXml(tMatch2?.group(1) ?? '');
+          final buffer = StringBuffer();
+          for (final tMatch2 in inlineTextRegex.allMatches(body)) {
+            buffer.write(_unescapeXml(tMatch2.group(1) ?? ''));
+          }
+          text = buffer.toString();
         } else {
           final vMatch = valRegex.firstMatch(body);
           if (vMatch != null) {
             text = _unescapeXml(vMatch.group(1) ?? '');
           } else {
-            final tMatch2 = inlineTextRegex.firstMatch(body);
-            if (tMatch2 != null) {
-              text = _unescapeXml(tMatch2.group(1) ?? '');
+            final buffer = StringBuffer();
+            for (final tMatch2 in inlineTextRegex.allMatches(body)) {
+              buffer.write(_unescapeXml(tMatch2.group(1) ?? ''));
             }
+            text = buffer.toString();
           }
         }
-        cells.add(text);
+
+        while (cells.length <= targetIdx) {
+          cells.add('');
+        }
+        cells[targetIdx] = text;
       }
       if (cells.isNotEmpty) {
         rows.add(cells);
@@ -304,6 +318,17 @@ abstract final class XlsxWorkbookCodec {
       final name = m.group(1);
       if (name != null) target.add(_unescapeXml(name));
     }
+  }
+
+  static int _columnToIndex(String col) {
+    var index = 0;
+    final upper = col.toUpperCase();
+    for (var i = 0; i < upper.length; i++) {
+      final code = upper.codeUnitAt(i);
+      if (code < 65 || code > 90) return -1;
+      index = index * 26 + (code - 64);
+    }
+    return index - 1;
   }
 
   static String _indexToColumn(int index) {

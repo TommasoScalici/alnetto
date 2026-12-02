@@ -30,6 +30,10 @@ final class ImportedExpenseCandidate {
     this.suggestedColorKey,
     this.endDate,
     this.isPaused = false,
+    this.reminderEnabled = true,
+    this.isVariableAmount = false,
+    this.lastBilledAmount,
+    this.lastBilledDate,
     this.notes,
     this.isSelected = true,
     this.source = ImportCandidateSource.deterministicStandard,
@@ -68,6 +72,18 @@ final class ImportedExpenseCandidate {
   /// Whether the recurring expense is initially paused.
   final bool isPaused;
 
+  /// Whether reminder notifications are enabled for this expense.
+  final bool reminderEnabled;
+
+  /// Whether the expense has a variable/floating billed amount.
+  final bool isVariableAmount;
+
+  /// Last actual billed amount for variable expenses.
+  final Money? lastBilledAmount;
+
+  /// Date of the last actual bill for variable expenses.
+  final DateTime? lastBilledDate;
+
   /// Optional user notes.
   final String? notes;
 
@@ -90,6 +106,10 @@ final class ImportedExpenseCandidate {
     DateTime? startDate,
     DateTime? endDate,
     bool? isPaused,
+    bool? reminderEnabled,
+    bool? isVariableAmount,
+    Money? lastBilledAmount,
+    DateTime? lastBilledDate,
     String? notes,
     bool? isSelected,
     ImportCandidateSource? source,
@@ -106,6 +126,10 @@ final class ImportedExpenseCandidate {
       startDate: startDate ?? this.startDate,
       endDate: endDate ?? this.endDate,
       isPaused: isPaused ?? this.isPaused,
+      reminderEnabled: reminderEnabled ?? this.reminderEnabled,
+      isVariableAmount: isVariableAmount ?? this.isVariableAmount,
+      lastBilledAmount: lastBilledAmount ?? this.lastBilledAmount,
+      lastBilledDate: lastBilledDate ?? this.lastBilledDate,
       notes: notes ?? this.notes,
       isSelected: isSelected ?? this.isSelected,
       source: source ?? this.source,
@@ -128,12 +152,16 @@ final class ImportedExpenseCandidate {
           startDate == other.startDate &&
           endDate == other.endDate &&
           isPaused == other.isPaused &&
+          reminderEnabled == other.reminderEnabled &&
+          isVariableAmount == other.isVariableAmount &&
+          lastBilledAmount == other.lastBilledAmount &&
+          lastBilledDate == other.lastBilledDate &&
           notes == other.notes &&
           isSelected == other.isSelected &&
           source == other.source;
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     title,
     amount,
@@ -145,8 +173,12 @@ final class ImportedExpenseCandidate {
     startDate,
     endDate,
     isPaused,
+    reminderEnabled,
+    isVariableAmount,
+    lastBilledAmount,
+    lastBilledDate,
     notes,
     isSelected,
     source,
-  );
+  ]);
 }

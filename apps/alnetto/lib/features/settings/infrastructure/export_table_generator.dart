@@ -5,6 +5,57 @@ import 'package:alnetto_domain/alnetto_domain.dart';
 
 /// Helper generating formatted tabular CSV and OpenXML Excel bytes for user exports and templates.
 abstract final class ExportTableGenerator {
+  static const List<String> _expenseHeaders = [
+    'title',
+    'amount_cents',
+    'amount_formatted',
+    'currency',
+    'recurrence_kind',
+    'day_of_month',
+    'weekday',
+    'interval_months',
+    'month_of_year',
+    'primary_category_id',
+    'secondary_tags',
+    'start_date',
+    'end_date',
+    'is_paused',
+    'notes',
+    'is_variable_amount',
+    'last_billed_amount_cents',
+    'last_billed_date',
+    'reminder_enabled',
+  ];
+
+  static List<String> _buildExpenseRow(
+    Expense exp,
+    Map<CategoryId, String> categoryNameById,
+    DateTime now,
+  ) {
+    final tags = exp.secondaryCategories.map((id) => categoryNameById[id] ?? id.value).join('; ');
+    return [
+      exp.title,
+      exp.amount.minorUnits.toString(),
+      (exp.amount.minorUnits / 100).toStringAsFixed(2),
+      exp.amount.currency.code,
+      exp.recurrence.kindName,
+      exp.recurrence.dayOfMonth?.toString() ?? '',
+      exp.recurrence.weekday?.toString() ?? '',
+      exp.recurrence.intervalMonths?.toString() ?? '',
+      exp.recurrence.monthOfYear?.toString() ?? '',
+      exp.primaryCategory.value,
+      tags,
+      exp.startDate.toIso8601String().substring(0, 10),
+      exp.endDate?.toIso8601String().substring(0, 10) ?? '',
+      if (exp.isPausedAt(now)) '1' else '0',
+      exp.notes ?? '',
+      if (exp.isVariableAmount) '1' else '0',
+      exp.lastBilledAmount?.minorUnits.toString() ?? '',
+      exp.lastBilledDate?.toIso8601String().substring(0, 10) ?? '',
+      if (exp.reminderEnabled) '1' else '0',
+    ];
+  }
+
   /// Generates RFC-4180 CSV bytes with UTF-8 BOM for all expenses in [store].
   static Future<List<int>> generateCsvBytes({
     required AlNettoDataStore store,
@@ -15,45 +66,9 @@ abstract final class ExportTableGenerator {
     final categoryNameById = {for (final c in categories) c.id: c.name};
 
     final rows = <List<String>>[
-      [
-        'title',
-        'amount_cents',
-        'amount_formatted',
-        'currency',
-        'recurrence_kind',
-        'day_of_month',
-        'weekday',
-        'interval_months',
-        'month_of_year',
-        'primary_category_id',
-        'secondary_tags',
-        'start_date',
-        'end_date',
-        'is_paused',
-        'notes',
-      ],
+      _expenseHeaders,
+      for (final exp in expenses) _buildExpenseRow(exp, categoryNameById, now),
     ];
-
-    for (final exp in expenses) {
-      final tags = exp.secondaryCategories.map((id) => categoryNameById[id] ?? id.value).join('; ');
-      rows.add([
-        exp.title,
-        exp.amount.minorUnits.toString(),
-        (exp.amount.minorUnits / 100).toStringAsFixed(2),
-        exp.amount.currency.code,
-        exp.recurrence.kindName,
-        exp.recurrence.dayOfMonth?.toString() ?? '',
-        exp.recurrence.weekday?.toString() ?? '',
-        exp.recurrence.intervalMonths?.toString() ?? '',
-        exp.recurrence.monthOfYear?.toString() ?? '',
-        exp.primaryCategory.value,
-        tags,
-        exp.startDate.toIso8601String().substring(0, 10),
-        exp.endDate?.toIso8601String().substring(0, 10) ?? '',
-        if (exp.isPausedAt(now)) '1' else '0',
-        exp.notes ?? '',
-      ]);
-    }
 
     return CsvCodec.encodeToBytes(rows);
   }
@@ -110,45 +125,9 @@ abstract final class ExportTableGenerator {
 
     // Tab 2: Expenses detail sheet
     final expenseRows = <List<String>>[
-      [
-        'title',
-        'amount_cents',
-        'amount_formatted',
-        'currency',
-        'recurrence_kind',
-        'day_of_month',
-        'weekday',
-        'interval_months',
-        'month_of_year',
-        'primary_category_id',
-        'secondary_tags',
-        'start_date',
-        'end_date',
-        'is_paused',
-        'notes',
-      ],
+      _expenseHeaders,
+      for (final exp in expenses) _buildExpenseRow(exp, categoryNameById, now),
     ];
-
-    for (final exp in expenses) {
-      final tags = exp.secondaryCategories.map((id) => categoryNameById[id] ?? id.value).join('; ');
-      expenseRows.add([
-        exp.title,
-        exp.amount.minorUnits.toString(),
-        (exp.amount.minorUnits / 100).toStringAsFixed(2),
-        exp.amount.currency.code,
-        exp.recurrence.kindName,
-        exp.recurrence.dayOfMonth?.toString() ?? '',
-        exp.recurrence.weekday?.toString() ?? '',
-        exp.recurrence.intervalMonths?.toString() ?? '',
-        exp.recurrence.monthOfYear?.toString() ?? '',
-        exp.primaryCategory.value,
-        tags,
-        exp.startDate.toIso8601String().substring(0, 10),
-        exp.endDate?.toIso8601String().substring(0, 10) ?? '',
-        if (exp.isPausedAt(now)) '1' else '0',
-        exp.notes ?? '',
-      ]);
-    }
 
     return XlsxWorkbookCodec.encode([
       XlsxSheet(name: 'Riepilogo', rows: summaryRows),

@@ -209,6 +209,10 @@ class DataExportImportService {
           startDate: candidate.startDate,
           endDate: candidate.endDate,
           isPaused: candidate.isPaused,
+          reminderEnabled: candidate.reminderEnabled,
+          isVariableAmount: candidate.isVariableAmount,
+          lastBilledAmount: candidate.lastBilledAmount,
+          lastBilledDate: candidate.lastBilledDate,
           notes: candidate.notes,
         ),
       );

@@ -219,5 +219,55 @@ Rent,"1.250,50",cat-leases
       expect(success.candidates[1].amount, equals(const Money.fromCents(4500)));
       expect(success.candidates[2].amount, equals(const Money.fromCents(125050)));
     });
+
+    test('CSV and XLSX round-trip preserves variable-bill and reminder fields', () async {
+      final variableExpense = Expense(
+        id: const ExpenseId.fromTrusted('exp_variable_gas'),
+        title: 'Bolletta Gas Casa',
+        amount: const Money.fromCents(8500),
+        recurrence: const EveryNMonths.fromTrusted(intervalMonths: 2, dayOfMonth: 12),
+        categoryIds: const [SystemCategories.utilitiesId],
+        startDate: DateTime.utc(2026),
+        isVariableAmount: true,
+        lastBilledAmount: const Money.fromCents(9125),
+        lastBilledDate: DateTime.utc(2026, 3, 20),
+        reminderEnabled: false,
+      );
+      await store.expenses.saveExpense(variableExpense);
+
+      for (final format in [ExportFormat.csv, ExportFormat.xlsx]) {
+        final bytes = await service.generateExportBytes(format);
+        final parsed = await service.parseIncomingFile(
+          fileName: 'roundtrip.${format.extension}',
+          bytes: bytes,
+          isProUser: false,
+        );
+        expect(parsed, isA<ImportParseSuccess>());
+        final success = parsed as ImportParseSuccess;
+
+        final targetStore = AlNettoDataStore.inMemory();
+        addTearDown(targetStore.close);
+        for (final cat in SystemCategories.all) {
+          await targetStore.categories.saveCategory(cat);
+        }
+        final targetImport = DataExportImportService(
+          store: targetStore,
+          clock: fixedClock,
+          fileTransfer: fileTransfer,
+          backupService: DataBackupService(store: targetStore, clock: fixedClock),
+        );
+
+        await targetImport.commitImportedCandidates(success.candidates);
+        final restored = (await targetStore.expenses.getExpenses()).firstWhere(
+          (e) => e.title == 'Bolletta Gas Casa',
+        );
+        expect(restored.isVariableAmount, isTrue);
+        expect(restored.lastBilledAmount, const Money.fromCents(9125));
+        expect(restored.lastBilledDate?.year, 2026);
+        expect(restored.lastBilledDate?.month, 3);
+        expect(restored.lastBilledDate?.day, 20);
+        expect(restored.reminderEnabled, isFalse);
+      }
+    });
   });
 }

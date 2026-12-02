@@ -124,5 +124,84 @@ void main() {
       final candidates = await parser.parse(arbitraryRows);
       expect(candidates, isNull);
     });
+
+    test(
+      'parses IEEE-754 floats, scientific notation, and rejects malformed decimal separators',
+      () async {
+        final rows = [
+          ['title', 'amount'],
+          ['FourDecimals', '19.9900'],
+          ['IeeeFloat', '17.989999999999998'],
+          ['HalfUpRound', '19.995'],
+          ['SciPositive', '1.5E+3'],
+          ['SciSmall', '1.999e+1'],
+          ['MalformedComma', '1,200,50'],
+        ];
+
+        final candidates = await parser.parse(rows);
+        expect(candidates, isNotNull);
+        final list = candidates!;
+        expect(list.map((c) => c.title).toList(), [
+          'FourDecimals',
+          'IeeeFloat',
+          'HalfUpRound',
+          'SciPositive',
+          'SciSmall',
+        ]);
+        expect(list[0].amount, const Money.fromCents(1999));
+        expect(list[1].amount, const Money.fromCents(1799));
+        expect(list[2].amount, const Money.fromCents(2000));
+        expect(list[3].amount, const Money.fromCents(150000));
+        expect(list[4].amount, const Money.fromCents(1999));
+      },
+    );
+
+    test('parses Excel serial dates, MM/DD/YYYY fallback, and ignores invalid calendar dates without rollover', () async {
+      final rows = [
+        ['title', 'amount_cents', 'start_date', 'end_date'],
+        ['SerialDates', '1799.0', '46188', '46553.5'],
+        ['UsSlashDate', '2500', '06/15/2026', '31/02/2026'],
+        ['InvalidIsoEnd', '3000', '2026-04-01', '2026-02-31'],
+      ];
+
+      final candidates = await parser.parse(rows);
+      expect(candidates, isNotNull);
+      final list = candidates!;
+      expect(list, hasLength(3));
+
+      expect(list[0].amount, const Money.fromCents(1799));
+      expect(list[0].startDate, DateTime.utc(2026, 6, 15));
+      expect(list[0].endDate, DateTime.utc(2027, 6, 15));
+
+      expect(list[1].startDate, DateTime.utc(2026, 6, 15));
+      expect(list[1].endDate, isNull);
+
+      expect(list[2].startDate, DateTime.utc(2026, 4));
+      expect(list[2].endDate, isNull);
+    });
+
+    test('parses currency, variable-bill fields, and reminder_enabled columns', () async {
+      final rows = [
+        [
+          'title',
+          'amount_cents',
+          'currency',
+          'is_variable_amount',
+          'last_billed_amount_cents',
+          'last_billed_date',
+          'reminder_enabled',
+        ],
+        ['Bolletta Gas', '8500', 'USD', '1', '9125', '2026-03-10', '0'],
+      ];
+
+      final candidates = await parser.parse(rows);
+      expect(candidates, isNotNull);
+      final c = candidates!.single;
+      expect(c.amount, const Money.fromCents(8500, Currency.usd));
+      expect(c.isVariableAmount, isTrue);
+      expect(c.lastBilledAmount, const Money.fromCents(9125, Currency.usd));
+      expect(c.lastBilledDate, DateTime.utc(2026, 3, 10));
+      expect(c.reminderEnabled, isFalse);
+    });
   });
 }
