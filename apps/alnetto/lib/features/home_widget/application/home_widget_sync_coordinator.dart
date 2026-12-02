@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/app/router/app_router.dart';
+import 'package:alnetto/app/router/deep_link_uri.dart';
 import 'package:alnetto/features/home_widget/data/home_widget_service.dart';
 import 'package:alnetto/features/home_widget/domain/home_widget_snapshot.dart';
 import 'package:alnetto/l10n/app_localizations.dart';
@@ -103,38 +104,13 @@ class HomeWidgetSyncCoordinator extends _$HomeWidgetSyncCoordinator {
   }
 
   void _handleDeepLink(Uri uri) {
-    if (uri.scheme != 'alnetto') return;
+    final target = DeepLinkUri.normalizeAppPath(uri);
+    if (target == null) return;
 
     final router = ref.read(appRouterProvider);
-
-    // Matches alnetto://expenses/new or alnetto:///expenses/new
-    if ((uri.host == 'expenses' && uri.pathSegments.contains('new')) ||
-        uri.path == '/expenses/new') {
-      router.go('/expenses/new');
-      return;
-    }
-
-    // Matches alnetto://dashboard or alnetto:///dashboard
-    if (uri.host == 'dashboard' || uri.path == '/dashboard') {
-      router.go('/dashboard');
-      return;
-    }
-
-    // Matches alnetto://expenses/:id or alnetto:///expenses/:id
-    if (uri.host == 'expenses' && uri.pathSegments.isNotEmpty) {
-      final expenseId = uri.pathSegments.first;
-      if (expenseId != 'new') {
-        router.go('/expenses/$expenseId');
-        return;
-      }
-    }
-
-    if (uri.path.startsWith('/expenses/')) {
-      final segments = uri.pathSegments;
-      if (segments.length >= 2 && segments.last != 'new') {
-        router.go('/expenses/${segments.last}');
-      }
-    }
+    final currentLocation = router.routerDelegate.currentConfiguration.uri.toString();
+    if (currentLocation == target) return;
+    router.go(target);
   }
 
   void _scheduleBackgroundSync() {

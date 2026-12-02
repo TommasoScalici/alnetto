@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:alnetto/app/bootstrap.dart';
 import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/app/router/app_router.dart';
+import 'package:alnetto/app/router/not_found_screen.dart';
 import 'package:alnetto/features/auth/application/auth_controller.dart';
 import 'package:alnetto/features/auth/data/auth_storage.dart';
 import 'package:alnetto/features/auth/domain/auth_state.dart';
@@ -168,6 +169,44 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(ExpenseFormScreen), findsNothing);
     });
+
+    testWidgets(
+      'survives simultaneous widget click and native NavigationChannel deep link without 404',
+      (tester) async {
+        final container = ProviderContainer(
+          overrides: [
+            clockProvider.overrideWithValue(clock),
+            dataStoreProvider.overrideWithValue(store),
+            homeWidgetServiceProvider.overrideWithValue(fakeHomeWidget),
+            notificationServiceProvider.overrideWithValue(fakeNotifications),
+            initialAuthStateProvider.overrideWithValue(
+              const AuthenticatedAuthState(user: GuestAuthUser()),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: const AlNettoApp(locale: Locale('it')),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        container.read(homeWidgetSyncCoordinatorProvider);
+        final router = container.read(appRouterProvider);
+
+        fakeHomeWidget.simulateWidgetClick(Uri.parse('alnetto://expenses/new'));
+        await router.routeInformationProvider.didPushRouteInformation(
+          RouteInformation(uri: Uri.parse('alnetto://expenses/new')),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(NotFoundScreen), findsNothing);
+        expect(find.byType(ExpenseFormScreen), findsOneWidget);
+      },
+    );
 
     testWidgets(
       'consumes initial launch URI once without hijacking navigation on subsequent DB mutations',

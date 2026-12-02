@@ -1,5 +1,6 @@
 import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/app/router/app_routes.dart';
+import 'package:alnetto/app/router/deep_link_uri.dart';
 import 'package:alnetto/app/router/not_found_screen.dart';
 import 'package:alnetto/features/auth/application/auth_controller.dart';
 import 'package:flutter/foundation.dart';
@@ -40,16 +41,17 @@ GoRouter appRouter(Ref ref) {
       final authState = ref.read(authControllerProvider);
       final profile = ref.read(currentProfileProvider).value;
       final needsConsent = profile != null && !profile.hasAnsweredTelemetryConsent;
-      final path = state.uri.path;
+      final deepLinkTarget = DeepLinkUri.normalizeAppPath(state.uri);
+      final path = deepLinkTarget != null ? Uri.parse(deepLinkTarget).path : state.uri.path;
       final isWelcomeRoute = path == '/welcome';
       final isPrivacyConsentRoute = path == '/privacy-consent';
 
       if (!authState.isAuthenticated) {
-        return isWelcomeRoute ? null : '/welcome';
+        return isWelcomeRoute ? deepLinkTarget : '/welcome';
       }
 
       if (needsConsent) {
-        return isPrivacyConsentRoute ? null : '/privacy-consent';
+        return isPrivacyConsentRoute ? deepLinkTarget : '/privacy-consent';
       }
 
       if (isWelcomeRoute || isPrivacyConsentRoute || path == '/') {
@@ -60,7 +62,7 @@ GoRouter appRouter(Ref ref) {
         return '/settings';
       }
 
-      return null;
+      return deepLinkTarget;
     },
     errorBuilder: (context, state) => NotFoundScreen(error: state.error),
   );
