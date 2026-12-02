@@ -94,7 +94,7 @@ class HeroAmountField extends StatelessWidget {
                         textAlign: TextAlign.center,
                         maxLength: 10,
                         maxLengthEnforcement: MaxLengthEnforcement.enforced,
-                        inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[\d,\.]'))],
+                        inputFormatters: [CurrencyFormatter.amountInputFormatter],
                         style: textTheme.displaySmall?.copyWith(
                           fontWeight: FontWeight.bold,
                           color: colorScheme.onSurface,

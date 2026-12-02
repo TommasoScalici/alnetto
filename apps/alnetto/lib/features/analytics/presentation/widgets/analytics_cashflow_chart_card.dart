@@ -115,7 +115,7 @@ class _CashflowBarColumn extends StatelessWidget {
 
     return Semantics(
       label:
-          '$shortMonth: ${CurrencyFormatter.formatSemantics(point.actualOutflow)}'
+          '$shortMonth: ${CurrencyFormatter.formatSemantics(point.actualOutflow, locale: locale)}'
           '${point.isPeakMonth ? ', ${l10n.analyticsCashflowPeakMonth}' : ''}',
       selected: isSelected,
       button: true,

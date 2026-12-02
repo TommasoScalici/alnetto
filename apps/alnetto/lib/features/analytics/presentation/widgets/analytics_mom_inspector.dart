@@ -89,7 +89,7 @@ class AnalyticsMomInspector extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: AppSpacing.xs),
                   child: Text(
                     l10n.analyticsMomBaselineDiff(
-                      '${isHigherThanBaseline ? '+' : ''}${CurrencyFormatter.format(baselineDiff)}',
+                      '${isHigherThanBaseline ? '+' : ''}${CurrencyFormatter.format(baselineDiff, locale: Localizations.localeOf(context).toLanguageTag())}',
                     ),
                     style: context.text.bodySmall?.copyWith(
                       color: isHigherThanBaseline
@@ -152,7 +152,10 @@ class _MomDeltaBadge extends StatelessWidget {
     final String label;
 
     final pctText = (ratio.abs() * 100).toStringAsFixed(1);
-    final amtText = CurrencyFormatter.format(delta.abs());
+    final amtText = CurrencyFormatter.format(
+      delta.abs(),
+      locale: Localizations.localeOf(context).toLanguageTag(),
+    );
 
     if (delta.isPositive) {
       icon = Icons.trending_up_rounded;
@@ -226,7 +229,10 @@ class _PeakDriverChip extends StatelessWidget {
           ),
           const SizedBox(width: AppSpacing.xs),
           Text(
-            CurrencyFormatter.format(outflow),
+            CurrencyFormatter.format(
+              outflow,
+              locale: Localizations.localeOf(context).toLanguageTag(),
+            ),
             style: context.text.labelSmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
               fontFeatures: const [FontFeature.tabularFigures()],

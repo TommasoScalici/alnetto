@@ -52,6 +52,7 @@ class IncomeEditorDialog extends StatefulWidget {
 
 class _IncomeEditorDialogState extends State<IncomeEditorDialog> {
   late final TextEditingController _controller;
+  bool _initialized = false;
   String? _errorText;
 
   Currency get _currency => widget.currency ?? widget.currentIncome?.currency ?? Currency.eur;
@@ -59,10 +60,19 @@ class _IncomeEditorDialogState extends State<IncomeEditorDialog> {
   @override
   void initState() {
     super.initState();
-    final initialEuros = widget.currentIncome != null
-        ? CurrencyFormatter.format(widget.currentIncome!, includeSymbol: false)
-        : '';
-    _controller = TextEditingController(text: initialEuros);
+    _controller = TextEditingController();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_initialized) {
+      _initialized = true;
+      final locale = Localizations.localeOf(context).toLanguageTag();
+      _controller.text = widget.currentIncome != null
+          ? CurrencyFormatter.format(widget.currentIncome!, locale: locale, includeSymbol: false)
+          : '';
+    }
   }
 
   @override
@@ -73,7 +83,8 @@ class _IncomeEditorDialogState extends State<IncomeEditorDialog> {
 
   void _submit() {
     final rawText = _controller.text.trim();
-    final money = CurrencyFormatter.tryParse(rawText, currency: _currency);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final money = CurrencyFormatter.tryParse(rawText, currency: _currency, locale: locale);
 
     if (money == null || !money.isPositive) {
       setState(() {
@@ -97,6 +108,7 @@ class _IncomeEditorDialogState extends State<IncomeEditorDialog> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
 
     return AlertDialog(
       title: Text(l10n.settingsIncomeEditorDialogTitle),
@@ -124,12 +136,13 @@ class _IncomeEditorDialogState extends State<IncomeEditorDialog> {
                 required isFocused,
                 required maxLength,
               }) => null,
-              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[\d,\.]'))],
+              inputFormatters: [CurrencyFormatter.amountInputFormatter],
               style: theme.textTheme.headlineSmall?.tabular.copyWith(fontWeight: FontWeight.w700),
               decoration: InputDecoration(
                 labelText: l10n.settingsIncomeEditorAmountLabel,
                 hintText: CurrencyFormatter.format(
                   Money.fromCents(250000, _currency),
+                  locale: locale,
                   includeSymbol: false,
                 ),
                 prefixText: '${_currency.symbol} ',

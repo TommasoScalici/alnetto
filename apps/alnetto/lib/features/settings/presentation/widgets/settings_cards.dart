@@ -119,7 +119,12 @@ class SettingsIncomeCard extends StatelessWidget {
                   children: [
                     Text(
                       income != null
-                          ? l10n.settingsIncomeConfigured(CurrencyFormatter.format(income))
+                          ? l10n.settingsIncomeConfigured(
+                              CurrencyFormatter.format(
+                                income,
+                                locale: Localizations.localeOf(context).toLanguageTag(),
+                              ),
+                            )
                           : l10n.settingsIncomeNotConfigured,
                       style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
                     ),

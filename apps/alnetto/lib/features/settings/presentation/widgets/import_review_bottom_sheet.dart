@@ -47,9 +47,11 @@ class _ImportReviewBottomSheetState extends State<ImportReviewBottomSheet> {
   int get _selectedCount => _candidates.where((c) => c.isSelected).length;
 
   Money get _selectedMonthlyTotal {
-    var total = const Money.zero();
-    for (final c in _candidates) {
-      if (!c.isSelected) continue;
+    final selected = _candidates.where((c) => c.isSelected);
+    final primaryCurrency = selected.firstOrNull?.amount.currency ?? Currency.eur;
+    var total = Money.zero(primaryCurrency);
+    for (final c in selected) {
+      if (c.amount.currency != primaryCurrency) continue;
       total = total + c.recurrence.toMonthlyEquivalent(c.amount);
     }
     return total;
@@ -153,7 +155,10 @@ class _ImportReviewBottomSheetState extends State<ImportReviewBottomSheet> {
                             const SizedBox(height: AppSpacing.sm),
                             Text(
                               l10n.dataImportReviewTotalCommitment(
-                                CurrencyFormatter.format(_selectedMonthlyTotal),
+                                CurrencyFormatter.format(
+                                  _selectedMonthlyTotal,
+                                  locale: Localizations.localeOf(context).toLanguageTag(),
+                                ),
                               ),
                               style: theme.textTheme.titleSmall?.copyWith(
                                 fontWeight: FontWeight.bold,

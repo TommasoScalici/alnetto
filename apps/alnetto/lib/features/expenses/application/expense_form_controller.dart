@@ -4,6 +4,7 @@ import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/features/expenses/application/expense_cadence_synchronizer.dart';
 import 'package:alnetto/features/expenses/application/expense_form_state.dart';
 import 'package:alnetto/features/expenses/application/expense_form_submission.dart';
+import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -134,9 +135,23 @@ class ExpenseFormController extends _$ExpenseFormController {
     }
   }
 
+  /// Updates the active locale tag used for formatting and parsing amount inputs.
+  void setLocale(String locale) => _updateState((current) {
+    if (current.locale == locale) return current;
+    final original = current.originalExpense;
+    final shouldReformat = original != null && !current.hasUnsavedChanges;
+    return current.copyWith(
+      locale: locale,
+      amountText: shouldReformat
+          ? CurrencyFormatter.format(original.amount, locale: locale, includeSymbol: false)
+          : current.amountText,
+    );
+  });
+
   /// Updates the raw amount text input.
-  void setAmountText(String value) =>
-      _updateState((current) => current.copyWith(amountText: value));
+  void setAmountText(String value, {String? locale}) => _updateState(
+    (current) => current.copyWith(amountText: value, locale: locale ?? current.locale),
+  );
 
   /// Updates the recurrence cadence rule and aligns the start date to match.
   void setRecurrence(Recurrence recurrence) => _updateState(

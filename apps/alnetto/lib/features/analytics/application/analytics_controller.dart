@@ -40,11 +40,17 @@ class AnalyticsController extends _$AnalyticsController {
         final categoriesById = {for (final c in _latestCategories!) c.id: c};
         final overridesMap = {for (final o in _latestOverrides!) o.yearMonth: o};
 
-        final totalMonthly = activeExpenses.totalMonthlyEquivalent();
+        final currency =
+            _latestBaseIncome?.currency ??
+            _latestOverrides?.firstOrNull?.amount.currency ??
+            _latestExpenses!.firstOrNull?.amount.currency ??
+            Currency.eur;
+
+        final totalMonthly = activeExpenses.totalMonthlyEquivalent(currency: currency);
         final totalYearly = totalMonthly * 12;
 
         // 1. Primary Category Partition (100% mathematical partitioning)
-        final primaryPartition = activeExpenses.partitionByPrimaryCategory();
+        final primaryPartition = activeExpenses.partitionByPrimaryCategory(currency: currency);
         final primaryShares = <CategoryShare>[];
         for (final entry in primaryPartition.entries) {
           if (!entry.value.isPositive) continue;
@@ -68,7 +74,7 @@ class AnalyticsController extends _$AnalyticsController {
         primaryShares.sort((a, b) => b.monthlyAmount.compareTo(a.monthlyAmount));
 
         // 2. All Tags Exposure (inclusive cross-category commitments)
-        final allTagsExposure = activeExpenses.exposureByAllTags();
+        final allTagsExposure = activeExpenses.exposureByAllTags(currency: currency);
         final tagShares = <CategoryShare>[];
         for (final entry in allTagsExposure.entries) {
           if (!entry.value.isPositive) continue;
@@ -92,10 +98,6 @@ class AnalyticsController extends _$AnalyticsController {
         tagShares.sort((a, b) => b.monthlyAmount.compareTo(a.monthlyAmount));
 
         // 3. Multi-month cashflow projection (12 months starting from now)
-        final currency =
-            _latestBaseIncome?.currency ??
-            _latestOverrides?.firstOrNull?.amount.currency ??
-            Currency.eur;
         final cashflow = CashflowProjectionCalculator.projectMonths(
           expenses: _latestExpenses!,
           startMonth: now,

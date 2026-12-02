@@ -45,19 +45,32 @@ class _QuickUpdateBillSheetState extends State<QuickUpdateBillSheet> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _amountController;
   late DateTime _selectedDate;
+  bool _initialized = false;
   bool _isSaving = false;
 
   @override
   void initState() {
     super.initState();
-    final initialAmount = widget.expense.lastBilledAmount ?? widget.expense.amount;
-    _amountController = TextEditingController(
-      text: CurrencyFormatter.format(initialAmount, includeSymbol: false),
-    );
+    _amountController = TextEditingController();
     _selectedDate = _resolveInitialDate(
       lastBilledDate: widget.expense.lastBilledDate,
       referenceNow: widget.now,
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_initialized) {
+      _initialized = true;
+      final locale = Localizations.localeOf(context).toLanguageTag();
+      final initialAmount = widget.expense.lastBilledAmount ?? widget.expense.amount;
+      _amountController.text = CurrencyFormatter.format(
+        initialAmount,
+        locale: locale,
+        includeSymbol: false,
+      );
+    }
   }
 
   static DateTime _resolveInitialDate({
@@ -96,7 +109,12 @@ class _QuickUpdateBillSheetState extends State<QuickUpdateBillSheet> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     final currency = widget.expense.amount.currency;
-    final parsed = CurrencyFormatter.tryParse(_amountController.text, currency: currency);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final parsed = CurrencyFormatter.tryParse(
+      _amountController.text,
+      currency: currency,
+      locale: locale,
+    );
     if (parsed == null || !parsed.isPositive || parsed.minorUnits > Money.maxAllowedMinorUnits) {
       return;
     }
@@ -164,14 +182,18 @@ class _QuickUpdateBillSheetState extends State<QuickUpdateBillSheet> {
                   required isFocused,
                   required maxLength,
                 }) => null,
-                inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[\d,\.]'))],
+                inputFormatters: [CurrencyFormatter.amountInputFormatter],
                 style: theme.textTheme.headlineSmall?.tabular.copyWith(fontWeight: FontWeight.w700),
                 decoration: InputDecoration(
                   labelText: l10n.quickUpdateBillAmountLabel,
                   prefixText: '${currency.symbol} ',
                 ),
                 validator: (val) {
-                  final parsed = CurrencyFormatter.tryParse(val ?? '', currency: currency);
+                  final parsed = CurrencyFormatter.tryParse(
+                    val ?? '',
+                    currency: currency,
+                    locale: locale,
+                  );
                   if (parsed == null || !parsed.isPositive) {
                     return l10n.expenseFormAmountInvalid;
                   }

@@ -1,5 +1,6 @@
 import 'package:alnetto_design_system/src/formatters/currency_parts.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
 export 'currency_parts.dart';
@@ -7,6 +8,11 @@ export 'currency_parts.dart';
 /// Provides localized formatting, typographic segmentation, and resilient
 /// parsing for [Money] values.
 abstract final class CurrencyFormatter {
+  /// Shared text input formatter allowing digits and decimal/grouping separators (`.` and `,`).
+  static final TextInputFormatter amountInputFormatter = FilteringTextInputFormatter.allow(
+    RegExp(r'[\d,\.]'),
+  );
+
   /// Formats a [Money] instance according to the specified [locale].
   ///
   /// - [locale]: The BCP 47 language tag (e.g. 'it' or 'en_US'). Defaults to
@@ -240,7 +246,9 @@ abstract final class CurrencyFormatter {
         sanitized = sanitized.replaceAll(',', '');
       } else {
         final parts = sanitized.split(',');
-        if (currency.decimalDigits == 0 && parts[1].length == 3) {
+        final effectiveLocale = _resolveLocale(locale);
+        final isIt = effectiveLocale.toLowerCase().startsWith('it');
+        if (parts[1].length == 3 && (currency.decimalDigits == 0 || !isIt)) {
           sanitized = sanitized.replaceAll(',', '');
         } else {
           sanitized = sanitized.replaceFirst(',', '.');

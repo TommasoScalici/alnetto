@@ -37,7 +37,7 @@ class CategoryBreakdownTile extends StatelessWidget {
 
     return Semantics(
       label:
-          '${share.category.localizedName(l10n)}: ${CurrencyFormatter.formatSemantics(share.monthlyAmount)}, '
+          '${share.category.localizedName(l10n)}: ${CurrencyFormatter.formatSemantics(share.monthlyAmount, locale: Localizations.localeOf(context).toLanguageTag())}, '
           '${l10n.analyticsPercentageLabel(percentageText)}, '
           '${l10n.analyticsExpenseCount(share.expenseCount)}',
       container: true,

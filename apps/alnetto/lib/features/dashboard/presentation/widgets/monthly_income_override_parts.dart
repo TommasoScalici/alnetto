@@ -83,6 +83,39 @@ class BaseSalaryInfoBadge extends StatelessWidget {
 /// Validation status for monthly income override input.
 enum AmountValidationStatus { empty, valid, invalid, tooHigh }
 
+/// Evaluates raw monthly income override inputs into validation state and savability.
+({bool isValid, AmountValidationStatus status}) evaluateMonthlyIncomeOverrideAmount({
+  required String rawAmount,
+  required String rawNotes,
+  required Currency activeCurrency,
+  required String locale,
+  required Money? baseIncome,
+  required MonthlyIncomeOverride? currentOverride,
+}) {
+  final trimmed = rawAmount.trim();
+  if (trimmed.isEmpty) {
+    return (isValid: false, status: AmountValidationStatus.empty);
+  }
+
+  final parsed = CurrencyFormatter.tryParse(trimmed, currency: activeCurrency, locale: locale);
+  if (parsed == null || parsed.isNegative) {
+    return (isValid: false, status: AmountValidationStatus.invalid);
+  }
+  if (parsed.minorUnits > Money.maxAllowedMinorUnits) {
+    return (isValid: false, status: AmountValidationStatus.tooHigh);
+  }
+
+  final trimmedNotes = rawNotes.trim();
+  final effectiveNotes = trimmedNotes.isNotEmpty ? trimmedNotes : null;
+  final equalsBaseIncome = baseIncome != null && parsed == baseIncome;
+  final unchangedOverride =
+      currentOverride != null &&
+      parsed == currentOverride.amount &&
+      effectiveNotes == currentOverride.notes;
+
+  return (isValid: !equalsBaseIncome && !unchangedOverride, status: AmountValidationStatus.valid);
+}
+
 /// Bottom action buttons for the monthly income override sheet.
 class MonthlyIncomeOverrideActions extends StatelessWidget {
   /// Creates a [MonthlyIncomeOverrideActions].
