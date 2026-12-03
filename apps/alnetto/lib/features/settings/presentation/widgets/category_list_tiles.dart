@@ -56,15 +56,16 @@ class SystemCategoryTile extends StatelessWidget {
           decoration: BoxDecoration(color: visual.colors.container, borderRadius: AppRadii.brSm),
           child: Icon(visual.icon, color: visual.colors.foreground, size: AppSpacing.iconLg),
         ),
-        title: Row(
+        title: Wrap(
+          spacing: AppSpacing.xs,
+          runSpacing: AppSpacing.xxs,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Expanded(
-              child: Text(
-                category.localizedName(l10n),
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: category.isHidden ? theme.colorScheme.onSurfaceVariant : null,
-                ),
+            Text(
+              category.localizedName(l10n),
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+                color: category.isHidden ? theme.colorScheme.onSurfaceVariant : null,
               ),
             ),
             Container(
@@ -84,8 +85,7 @@ class SystemCategoryTile extends StatelessWidget {
                 ),
               ),
             ),
-            if (category.isHidden) ...[
-              const SizedBox(width: AppSpacing.xs),
+            if (category.isHidden)
               Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.xs + 2,
@@ -103,7 +103,6 @@ class SystemCategoryTile extends StatelessWidget {
                   ),
                 ),
               ),
-            ],
           ],
         ),
         subtitle: subtitle != null

@@ -135,7 +135,7 @@ Widget previewSettingsNotificationsCardEnabled(BuildContext context, PreviewVari
     state: state,
     child: Scaffold(
       body: Center(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.lg),
           child: SettingsNotificationsCard(
             notificationsEnabled: true,
@@ -163,7 +163,7 @@ Widget previewSettingsNotificationsCardDisabled(BuildContext context, PreviewVar
     state: state,
     child: Scaffold(
       body: Center(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.lg),
           child: SettingsNotificationsCard(
             notificationsEnabled: false,

@@ -96,6 +96,7 @@ class _ImportReviewBottomSheetState extends State<ImportReviewBottomSheet> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final locale = Localizations.localeOf(context).toLanguageTag();
     final source = _candidates.isNotEmpty
         ? _candidates.first.source
         : ImportCandidateSource.deterministicStandard;
@@ -105,142 +106,140 @@ class _ImportReviewBottomSheetState extends State<ImportReviewBottomSheet> {
       minChildSize: 0.5,
       maxChildSize: 0.95,
       expand: false,
-      builder: (context, scrollController) {
-        return Consumer(
-          builder: (context, ref, _) {
-            return Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      builder: (context, scrollController) => Consumer(
+        builder: (context, ref, _) => Column(
+          children: [
+            Expanded(
+              child: CustomScrollView(
+                controller: scrollController,
+                slivers: [
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Expanded(
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      l10n.dataImportReviewTitle,
+                                      style: theme.textTheme.titleMedium?.copyWith(
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    Text(
+                                      l10n.dataImportReviewDetected(_candidates.length),
+                                      style: theme.textTheme.bodySmall?.copyWith(
+                                        color: colorScheme.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              IconButton(
+                                icon: const Icon(Icons.close_rounded),
+                                onPressed: () => Navigator.of(context).pop(),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          AnSurfaceCard(
+                            variant: AnSurfaceCardVariant.tonal,
+                            backgroundColor: colorScheme.surfaceContainerHigh,
+                            padding: AppSpacing.insetsMd,
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
+                                ImportSourceBadge(source: source),
+                                const SizedBox(height: AppSpacing.sm),
                                 Text(
-                                  l10n.dataImportReviewTitle,
-                                  style: theme.textTheme.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.bold,
+                                  l10n.dataImportReviewTotalCommitment(
+                                    CurrencyFormatter.format(_selectedMonthlyTotal, locale: locale),
                                   ),
-                                ),
-                                Text(
-                                  l10n.dataImportReviewDetected(_candidates.length),
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: colorScheme.onSurfaceVariant,
+                                  style: theme.textTheme.titleSmall?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                    fontFeatures: const [FontFeature.tabularFigures()],
                                   ),
                                 ),
                               ],
                             ),
                           ),
-                          IconButton(
-                            icon: const Icon(Icons.close_rounded),
-                            onPressed: () => Navigator.of(context).pop(),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: AppSpacing.xs),
-                      AnSurfaceCard(
-                        variant: AnSurfaceCardVariant.tonal,
-                        backgroundColor: colorScheme.surfaceContainerHigh,
-                        padding: const EdgeInsets.all(AppSpacing.md),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            ImportSourceBadge(source: source),
-                            const SizedBox(height: AppSpacing.sm),
-                            Text(
-                              l10n.dataImportReviewTotalCommitment(
-                                CurrencyFormatter.format(
-                                  _selectedMonthlyTotal,
-                                  locale: Localizations.localeOf(context).toLanguageTag(),
+                          SizedBox(
+                            width: double.infinity,
+                            child: Wrap(
+                              spacing: AppSpacing.xs,
+                              alignment: WrapAlignment.spaceBetween,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                Text(
+                                  l10n.dataImportSelectedCandidatesCount(
+                                    _selectedCount,
+                                    _candidates.length,
+                                  ),
+                                  style: theme.textTheme.labelMedium?.copyWith(
+                                    color: colorScheme.onSurfaceVariant,
+                                  ),
                                 ),
-                              ),
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.bold,
-                                fontFeatures: const [FontFeature.tabularFigures()],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              l10n.dataImportSelectedCandidatesCount(
-                                _selectedCount,
-                                _candidates.length,
-                              ),
-                              style: theme.textTheme.labelMedium?.copyWith(
-                                color: colorScheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ),
-                          TextButton(
-                            onPressed: _toggleSelectAll,
-                            child: Text(
-                              _selectedCount == _candidates.length
-                                  ? l10n.dataImportDeselectAll
-                                  : l10n.dataImportSelectAll,
+                                TextButton(
+                                  onPressed: _toggleSelectAll,
+                                  child: Text(
+                                    _selectedCount == _candidates.length
+                                        ? l10n.dataImportDeselectAll
+                                        : l10n.dataImportSelectAll,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ],
                       ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Expanded(
-                  child: ListView.separated(
-                    controller: scrollController,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.lg,
-                      vertical: AppSpacing.xs,
-                    ),
-                    itemCount: _candidates.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.xs),
-                    itemBuilder: (context, i) => ImportCandidateTile(
-                      candidate: _candidates[i],
-                      onToggle: () => _toggleCandidate(i),
                     ),
                   ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.lg,
-                    AppSpacing.sm,
-                    AppSpacing.lg,
-                    AppSpacing.lg,
-                  ),
-                  child: FilledButton(
-                    onPressed: (_selectedCount == 0 || _isCommitting) ? null : () => _commit(ref),
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size(double.infinity, AppSpacing.buttonHeightMd),
-                      shape: const RoundedRectangleBorder(borderRadius: AppRadii.brMd),
+                  SliverPadding(
+                    padding: AppSpacing.insetsLg.copyWith(
+                      top: AppSpacing.sm,
+                      bottom: AppSpacing.xs,
                     ),
-                    child: _isCommitting
-                        ? SizedBox(
-                            width: AppSpacing.iconMd,
-                            height: AppSpacing.iconMd,
-                            child: CircularProgressIndicator(
-                              strokeWidth: AppSpacing.borderThick,
-                              color: colorScheme.onPrimary,
-                            ),
-                          )
-                        : Text(l10n.dataImportReviewCommitAction(_selectedCount)),
+                    sliver: SliverList.separated(
+                      itemCount: _candidates.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.xs),
+                      itemBuilder: (context, i) => ImportCandidateTile(
+                        candidate: _candidates[i],
+                        onToggle: () => _toggleCandidate(i),
+                      ),
+                    ),
                   ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: AppSpacing.insetsLg.copyWith(top: AppSpacing.sm),
+              child: FilledButton(
+                onPressed: (_selectedCount == 0 || _isCommitting) ? null : () => _commit(ref),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(double.infinity, AppSpacing.buttonHeightMd),
+                  shape: const RoundedRectangleBorder(borderRadius: AppRadii.brMd),
                 ),
-              ],
-            );
-          },
-        );
-      },
+                child: _isCommitting
+                    ? SizedBox(
+                        width: AppSpacing.iconMd,
+                        height: AppSpacing.iconMd,
+                        child: CircularProgressIndicator(
+                          strokeWidth: AppSpacing.borderThick,
+                          color: colorScheme.onPrimary,
+                        ),
+                      )
+                    : Text(l10n.dataImportReviewCommitAction(_selectedCount)),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

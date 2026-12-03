@@ -184,9 +184,10 @@ class AnalyticsController extends _$AnalyticsController {
   void setMode(AnalyticsBreakdownMode mode) {
     if (_currentMode == mode) return;
     _currentMode = mode;
+    _selectedCategoryId = null;
     final current = state.asData?.value;
     if (current != null) {
-      state = AsyncData(current.copyWith(mode: mode));
+      state = AsyncData(current.copyWith(mode: mode, selectedCategoryId: null));
     }
   }
 }

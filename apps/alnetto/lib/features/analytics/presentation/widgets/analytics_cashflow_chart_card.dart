@@ -37,6 +37,9 @@ class AnalyticsCashflowChartCard extends StatelessWidget {
     final ceiling = effectiveMax > 0 ? effectiveMax : 1;
 
     final selectedPoint = state.selectedCashflowPoint;
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
+    final barWidth = AppSpacing.minTouchTarget * textScale.clamp(1.0, 1.5);
+    final chartHeight = 140.0 + (textScale - 1.0).clamp(0.0, 1.0) * 32.0;
 
     return AnSurfaceCard(
       variant: AnSurfaceCardVariant.tonal,
@@ -55,21 +58,25 @@ class AnalyticsCashflowChartCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.md),
           SizedBox(
-            height: 140,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                for (var i = 0; i < points.length; i++)
-                  Expanded(
-                    child: _CashflowBarColumn(
-                      point: points[i],
-                      index: i,
-                      isSelected: i == state.selectedMonthIndex,
-                      ceiling: ceiling,
-                      onTap: () => onMonthSelected(i),
+            height: chartHeight,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  for (var i = 0; i < points.length; i++)
+                    SizedBox(
+                      width: barWidth,
+                      child: _CashflowBarColumn(
+                        point: points[i],
+                        index: i,
+                        isSelected: i == state.selectedMonthIndex,
+                        ceiling: ceiling,
+                        onTap: () => onMonthSelected(i),
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
           const SizedBox(height: AppSpacing.md),
@@ -99,7 +106,7 @@ class _CashflowBarColumn extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final locale = Localizations.localeOf(context).toString();
+    final locale = Localizations.localeOf(context).toLanguageTag();
     final shortMonth = DateFormat.MMM(locale).format(point.date);
 
     final ratio = (point.actualOutflow.minorUnits / ceiling).clamp(0.08, 1.0);
@@ -119,11 +126,12 @@ class _CashflowBarColumn extends StatelessWidget {
           '${point.isPeakMonth ? ', ${l10n.analyticsCashflowPeakMonth}' : ''}',
       selected: isSelected,
       button: true,
+      excludeSemantics: true,
       child: InkWell(
         borderRadius: AppRadii.brSm,
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [

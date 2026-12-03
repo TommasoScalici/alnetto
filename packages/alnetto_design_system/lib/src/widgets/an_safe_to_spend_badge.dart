@@ -31,11 +31,13 @@ class AnSafeToSpendBadge extends StatelessWidget {
         children: [
           Icon(visual.icon, size: AppSpacing.iconXs, color: visual.foreground),
           const SizedBox(width: AppSpacing.xxs),
-          Text(
-            label,
-            style: context.text.labelSmall?.copyWith(
-              color: visual.onContainer,
-              fontWeight: FontWeight.bold,
+          Flexible(
+            child: Text(
+              label,
+              style: context.text.labelSmall?.copyWith(
+                color: visual.onContainer,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
         ],

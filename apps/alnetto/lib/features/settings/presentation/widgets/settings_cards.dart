@@ -23,6 +23,29 @@ class SettingsThemeSelectorCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final isLargeText =
+        MediaQuery.textScalerOf(context).scale(1) >= AppTypography.largeTextScaleThreshold;
+    final segmentedButton = SegmentedButton<ThemeMode>(
+      segments: [
+        ButtonSegment(
+          value: ThemeMode.system,
+          icon: const Icon(Icons.brightness_auto_rounded),
+          label: Text(l10n.settingsThemeModeSystem),
+        ),
+        ButtonSegment(
+          value: ThemeMode.light,
+          icon: const Icon(Icons.light_mode_rounded),
+          label: Text(l10n.settingsThemeModeLight),
+        ),
+        ButtonSegment(
+          value: ThemeMode.dark,
+          icon: const Icon(Icons.dark_mode_rounded),
+          label: Text(l10n.settingsThemeModeDark),
+        ),
+      ],
+      selected: {currentMode},
+      onSelectionChanged: (selected) => onModeSelected(selected.first),
+    );
 
     return AnSurfaceCard(
       variant: AnSurfaceCardVariant.tonal,
@@ -35,27 +58,10 @@ class SettingsThemeSelectorCard extends StatelessWidget {
             style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: AppSpacing.sm),
-          SegmentedButton<ThemeMode>(
-            segments: [
-              ButtonSegment(
-                value: ThemeMode.system,
-                icon: const Icon(Icons.brightness_auto_rounded),
-                label: Text(l10n.settingsThemeModeSystem),
-              ),
-              ButtonSegment(
-                value: ThemeMode.light,
-                icon: const Icon(Icons.light_mode_rounded),
-                label: Text(l10n.settingsThemeModeLight),
-              ),
-              ButtonSegment(
-                value: ThemeMode.dark,
-                icon: const Icon(Icons.dark_mode_rounded),
-                label: Text(l10n.settingsThemeModeDark),
-              ),
-            ],
-            selected: {currentMode},
-            onSelectionChanged: (selected) => onModeSelected(selected.first),
-          ),
+          if (isLargeText)
+            SingleChildScrollView(scrollDirection: Axis.horizontal, child: segmentedButton)
+          else
+            segmentedButton,
         ],
       ),
     );
@@ -141,35 +147,39 @@ class SettingsIncomeCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.md),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              if (income != null) ...[
-                TextButton(
-                  onPressed: onRemovePressed,
-                  style: TextButton.styleFrom(
-                    foregroundColor: theme.colorScheme.error,
-                    minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.buttonHeightMd),
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.end,
+              spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xs,
+              children: [
+                if (income != null) ...[
+                  TextButton(
+                    onPressed: onRemovePressed,
+                    style: TextButton.styleFrom(
+                      foregroundColor: theme.colorScheme.error,
+                      minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.buttonHeightMd),
+                    ),
+                    child: Text(l10n.settingsIncomeRemoveAction),
                   ),
-                  child: Text(l10n.settingsIncomeRemoveAction),
-                ),
-                const SizedBox(width: AppSpacing.xs),
-                FilledButton.tonal(
-                  onPressed: onConfigurePressed,
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.buttonHeightMd),
+                  FilledButton.tonal(
+                    onPressed: onConfigurePressed,
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.buttonHeightMd),
+                    ),
+                    child: Text(l10n.settingsIncomeEditAction),
                   ),
-                  child: Text(l10n.settingsIncomeEditAction),
-                ),
-              ] else
-                FilledButton(
-                  onPressed: onConfigurePressed,
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.buttonHeightMd),
+                ] else
+                  FilledButton(
+                    onPressed: onConfigurePressed,
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.buttonHeightMd),
+                    ),
+                    child: Text(l10n.dashboardSetIncomeAction),
                   ),
-                  child: Text(l10n.dashboardSetIncomeAction),
-                ),
-            ],
+              ],
+            ),
           ),
         ],
       ),

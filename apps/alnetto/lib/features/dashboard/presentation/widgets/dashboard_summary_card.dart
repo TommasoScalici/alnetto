@@ -61,12 +61,14 @@ class DashboardSummaryCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Column(
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.xs,
+              alignment: WrapAlignment.spaceBetween,
+              children: [
+                Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
@@ -100,17 +102,17 @@ class DashboardSummaryCard extends StatelessWidget {
                       ),
                   ],
                 ),
-              ),
-              if (safeToSpendStatus != null)
-                AnSafeToSpendBadge(
-                  status: safeToSpendStatus!,
-                  label: switch (safeToSpendStatus!) {
-                    ComfortableMargin() => l10n.dashboardStatusComfortable,
-                    ConstrainedMargin() => l10n.dashboardStatusConstrained,
-                    Deficit() => l10n.dashboardStatusDeficit,
-                  },
-                ),
-            ],
+                if (safeToSpendStatus != null)
+                  AnSafeToSpendBadge(
+                    status: safeToSpendStatus!,
+                    label: switch (safeToSpendStatus!) {
+                      ComfortableMargin() => l10n.dashboardStatusComfortable,
+                      ConstrainedMargin() => l10n.dashboardStatusConstrained,
+                      Deficit() => l10n.dashboardStatusDeficit,
+                    },
+                  ),
+              ],
+            ),
           ),
           const SizedBox(height: AppSpacing.md),
           AnSafeToSpendBar(status: safeToSpendStatus),

@@ -42,7 +42,7 @@ class SettingsAboutCard extends StatelessWidget {
               l10n.profileAppInfo,
               style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
-            trailing: Text(
+            subtitle: Text(
               l10n.profileAppVersion(AppInfo.version),
               style: theme.textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
             ),

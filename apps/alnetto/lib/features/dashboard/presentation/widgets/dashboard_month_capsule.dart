@@ -47,7 +47,7 @@ class DashboardMonthCapsule extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Container(
-          height: AppSpacing.minTouchTarget,
+          constraints: const BoxConstraints(minHeight: AppSpacing.minTouchTarget),
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
           decoration: BoxDecoration(
             color: colorScheme.surfaceContainerLow,
@@ -62,7 +62,6 @@ class DashboardMonthCapsule extends StatelessWidget {
               IconButton(
                 icon: const Icon(Icons.arrow_back_ios_new_rounded, size: AppSpacing.iconSm),
                 tooltip: l10n.dashboardMonthCapsulePrev,
-                visualDensity: VisualDensity.compact,
                 onPressed: onPreviousMonth,
               ),
               InkWell(
@@ -110,7 +109,6 @@ class DashboardMonthCapsule extends StatelessWidget {
               IconButton(
                 icon: const Icon(Icons.arrow_forward_ios_rounded, size: AppSpacing.iconSm),
                 tooltip: l10n.dashboardMonthCapsuleNext,
-                visualDensity: VisualDensity.compact,
                 onPressed: onNextMonth,
               ),
             ],

@@ -44,7 +44,7 @@ Widget previewSettingsPrivacyCard(BuildContext context, PreviewVariant variant) 
     variant,
     Scaffold(
       body: Center(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.lg),
           child: SettingsPrivacyCard(
             crashlyticsEnabled: true,

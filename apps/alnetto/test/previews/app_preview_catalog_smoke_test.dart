@@ -25,8 +25,11 @@ void main() {
           expect(tester.takeException(), isNull);
         });
 
-        testWidgets('renders cleanly in 200% Text Scale variant without overflow', (tester) async {
-          tester.view.physicalSize = const Size(800, 1600);
+        testWidgets('renders cleanly in 200% Text Scale variant on 360x800 without overflow', (
+          tester,
+        ) async {
+          // Verify on a standard 360x800 logical-dp mobile viewport (devicePixelRatio = 1).
+          tester.view.physicalSize = const Size(360, 800);
           tester.view.devicePixelRatio = 1;
           addTearDown(tester.view.reset);
 

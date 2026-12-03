@@ -47,27 +47,38 @@ class _ExpensesContent extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final notifier = ref.read(expensesListControllerProvider.notifier);
+    final isEmpty = !state.hasExpenses || !state.hasFilteredResults;
 
-    return Column(
-      children: [
-        ExpenseFilterBar(
-          filter: state.filter,
-          categories: state.categoriesById.values.toList(growable: false),
-          onSearchChanged: notifier.setSearchQuery,
-          onLifecycleFilterChanged: notifier.setLifecycleFilter,
-          onCategorySelected: notifier.setSelectedCategory,
-          onReset: notifier.resetFilters,
+    return CustomScrollView(
+      slivers: [
+        SliverToBoxAdapter(
+          child: ExpenseFilterBar(
+            filter: state.filter,
+            categories: state.categoriesById.values.toList(growable: false),
+            onSearchChanged: notifier.setSearchQuery,
+            onLifecycleFilterChanged: notifier.setLifecycleFilter,
+            onCategorySelected: notifier.setSelectedCategory,
+            onReset: notifier.resetFilters,
+          ),
         ),
-        const SizedBox(height: AppSpacing.sm),
-        ExpensesSummaryHeader(
-          totalMonthlyEquivalent: state.totalFilteredMonthlyEquivalent,
-          count: state.filteredCount,
-          lifecycleFilter: state.filter.lifecycleFilter,
+        const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.sm)),
+        SliverToBoxAdapter(
+          child: ExpensesSummaryHeader(
+            totalMonthlyEquivalent: state.totalFilteredMonthlyEquivalent,
+            count: state.filteredCount,
+            lifecycleFilter: state.filter.lifecycleFilter,
+          ),
         ),
-        const SizedBox(height: AppSpacing.sm),
-        Expanded(
-          child: ExpensesListView(state: state, onResetFilters: notifier.resetFilters),
-        ),
+        const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.sm)),
+        if (isEmpty)
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: ExpensesListView(state: state, onResetFilters: notifier.resetFilters),
+          )
+        else
+          SliverFillRemaining(
+            child: ExpensesListView(state: state, onResetFilters: notifier.resetFilters),
+          ),
       ],
     );
   }

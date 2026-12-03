@@ -127,11 +127,13 @@ class _CategoryBadge extends StatelessWidget {
         children: [
           Icon(visual.icon, size: AppSpacing.iconSm, color: visual.colors.foreground),
           const SizedBox(width: AppSpacing.xs),
-          Text(
-            category.localizedName(context.l10n),
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              fontWeight: isPrimary ? FontWeight.bold : FontWeight.normal,
-              color: visual.colors.foreground,
+          Flexible(
+            child: Text(
+              category.localizedName(context.l10n),
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                fontWeight: isPrimary ? FontWeight.bold : FontWeight.normal,
+                color: visual.colors.foreground,
+              ),
             ),
           ),
         ],

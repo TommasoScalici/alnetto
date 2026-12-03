@@ -25,6 +25,10 @@ class AnalyticsDonutChartCard extends StatelessWidget {
     final textScale = MediaQuery.textScalerOf(context).scale(1);
     final isLargeText = textScale > 1.35;
     final selectedShare = state.selectedCategoryShare;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final donutSemanticsLabel = selectedShare != null
+        ? '${selectedShare.category.localizedName(l10n)}: ${CurrencyFormatter.formatSemantics(selectedShare.monthlyAmount, locale: locale)}'
+        : '${l10n.analyticsDonutOverviewTitle}: ${CurrencyFormatter.formatSemantics(state.totalMonthly, locale: locale)}';
 
     return AnSurfaceCard(
       variant: AnSurfaceCardVariant.tonal,
@@ -38,38 +42,42 @@ class AnalyticsDonutChartCard extends StatelessWidget {
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   final size = Size(constraints.maxWidth, constraints.maxHeight);
-                  return GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTapUp: (details) {
-                      final tappedCategory = AnalyticsDonutPainter.resolveCategoryAt(
-                        localPosition: details.localPosition,
-                        size: size,
-                        shares: state.activeBreakdown,
-                      );
-                      onCategorySelected(tappedCategory);
-                    },
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        CustomPaint(
+                  return Semantics(
+                    label: donutSemanticsLabel,
+                    button: true,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTapUp: (details) {
+                        final tappedCategory = AnalyticsDonutPainter.resolveCategoryAt(
+                          localPosition: details.localPosition,
                           size: size,
-                          painter: AnalyticsDonutPainter(
-                            shares: state.activeBreakdown,
-                            selectedCategoryId: state.selectedCategoryId,
-                            brightness: theme.brightness,
-                            semanticColors: context.semantic,
-                            colorScheme: theme.colorScheme,
+                          shares: state.activeBreakdown,
+                        );
+                        onCategorySelected(tappedCategory);
+                      },
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          CustomPaint(
+                            size: size,
+                            painter: AnalyticsDonutPainter(
+                              shares: state.activeBreakdown,
+                              selectedCategoryId: state.selectedCategoryId,
+                              brightness: theme.brightness,
+                              semanticColors: context.semantic,
+                              colorScheme: theme.colorScheme,
+                            ),
                           ),
-                        ),
-                        if (!isLargeText)
-                          DonutCenterContent(
-                            selectedShare: selectedShare,
-                            state: state,
-                            onTapCenter: () => onCategorySelected(null),
-                          )
-                        else
-                          DonutLargeTextIcon(selectedShare: selectedShare),
-                      ],
+                          if (!isLargeText)
+                            DonutCenterContent(
+                              selectedShare: selectedShare,
+                              state: state,
+                              onTapCenter: () => onCategorySelected(null),
+                            )
+                          else
+                            DonutLargeTextIcon(selectedShare: selectedShare),
+                        ],
+                      ),
                     ),
                   );
                 },

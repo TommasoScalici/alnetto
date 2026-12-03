@@ -40,7 +40,7 @@ class CategoryBreakdownTile extends StatelessWidget {
           '${share.category.localizedName(l10n)}: ${CurrencyFormatter.formatSemantics(share.monthlyAmount, locale: Localizations.localeOf(context).toLanguageTag())}, '
           '${l10n.analyticsPercentageLabel(percentageText)}, '
           '${l10n.analyticsExpenseCount(share.expenseCount)}',
-      container: true,
+      button: true,
       selected: isSelected,
       child: AnSurfaceCard(
         backgroundColor: isSelected
@@ -53,69 +53,86 @@ class CategoryBreakdownTile extends StatelessWidget {
         margin: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
         onTap: onTap,
         padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: AppSpacing.badgeMd,
-                  height: AppSpacing.badgeMd,
-                  decoration: BoxDecoration(
-                    color: visual.colors.container,
-                    borderRadius: AppRadii.brSm,
+        child: ExcludeSemantics(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: AppSpacing.badgeMd,
+                    height: AppSpacing.badgeMd,
+                    decoration: BoxDecoration(
+                      color: visual.colors.container,
+                      borderRadius: AppRadii.brSm,
+                    ),
+                    child: Icon(
+                      visual.icon,
+                      size: AppSpacing.iconMd,
+                      color: visual.colors.foreground,
+                    ),
                   ),
-                  child: Icon(
-                    visual.icon,
-                    size: AppSpacing.iconMd,
-                    color: visual.colors.foreground,
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        share.category.localizedName(l10n),
-                        style: context.text.titleSmall?.copyWith(fontWeight: FontWeight.bold),
-                      ),
-                      Text(
-                        l10n.analyticsExpenseCount(share.expenseCount),
-                        style: context.text.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.xs),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    AnAmountText(amount: share.monthlyAmount, style: context.text.titleSmall),
-                    Text(
-                      l10n.analyticsPercentageLabel(percentageText),
-                      style: context.text.labelSmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                        fontFeatures: const [FontFeature.tabularFigures()],
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: Wrap(
+                        spacing: AppSpacing.sm,
+                        runSpacing: AppSpacing.xxs,
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                share.category.localizedName(l10n),
+                                style: context.text.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              Text(
+                                l10n.analyticsExpenseCount(share.expenseCount),
+                                style: context.text.bodySmall?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              AnAmountText(
+                                amount: share.monthlyAmount,
+                                style: context.text.titleSmall,
+                              ),
+                              Text(
+                                l10n.analyticsPercentageLabel(percentageText),
+                                style: context.text.labelSmall?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                  fontFeatures: const [FontFeature.tabularFigures()],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
                     ),
-                  ],
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            ClipRRect(
-              borderRadius: AppRadii.brFull,
-              child: LinearProgressIndicator(
-                value: share.percentage.clamp(0.0, 1.0),
-                minHeight: AppSpacing.progressThin,
-                color: visual.colors.foreground,
-                backgroundColor: visual.colors.container,
+                  ),
+                ],
               ),
-            ),
-          ],
+              const SizedBox(height: AppSpacing.sm),
+              ClipRRect(
+                borderRadius: AppRadii.brFull,
+                child: LinearProgressIndicator(
+                  value: share.percentage.clamp(0.0, 1.0),
+                  minHeight: AppSpacing.progressThin,
+                  color: visual.colors.foreground,
+                  backgroundColor: visual.colors.container,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

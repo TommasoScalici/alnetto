@@ -95,33 +95,46 @@ class _ExpenseFilterBarState extends State<ExpenseFilterBar> {
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-          child: SearchBar(
+          child: TextField(
             controller: _searchController,
-            hintText: l10n.expensesSearchPlaceholder,
-            leading: const Icon(Icons.search),
-            trailing: [
-              if (_searchController.text.isNotEmpty)
-                IconButton(
-                  key: const Key('expense_filter_clear_search_button'),
-                  icon: const Icon(Icons.clear_rounded),
-                  tooltip: l10n.commonCancel,
-                  onPressed: () {
-                    _searchController.clear();
-                    widget.onSearchChanged('');
-                  },
-                ),
-              IconButton(
-                key: const Key('expense_filter_sheet_button'),
-                tooltip: l10n.expensesFilterButtonTooltip,
-                icon: activeCriteriaCount > 0
-                    ? Badge.count(count: activeCriteriaCount, child: const Icon(Icons.tune_rounded))
-                    : const Icon(Icons.tune_rounded),
-                onPressed: () => _openFilterSheet(context),
-              ),
-            ],
-            elevation: const WidgetStatePropertyAll(0),
-            backgroundColor: WidgetStatePropertyAll(colorScheme.surfaceContainerHighest),
+            textInputAction: TextInputAction.search,
             onChanged: widget.onSearchChanged,
+            decoration: InputDecoration(
+              hintText: l10n.expensesSearchPlaceholder,
+              filled: true,
+              fillColor: colorScheme.surfaceContainerHighest,
+              prefixIcon: const Icon(Icons.search),
+              suffixIcon: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (_searchController.text.isNotEmpty)
+                    IconButton(
+                      key: const Key('expense_filter_clear_search_button'),
+                      icon: const Icon(Icons.clear_rounded),
+                      tooltip: l10n.commonCancel,
+                      onPressed: () {
+                        _searchController.clear();
+                        widget.onSearchChanged('');
+                      },
+                    ),
+                  IconButton(
+                    key: const Key('expense_filter_sheet_button'),
+                    tooltip: l10n.expensesFilterButtonTooltip,
+                    icon: activeCriteriaCount > 0
+                        ? Badge.count(
+                            count: activeCriteriaCount,
+                            child: const Icon(Icons.tune_rounded),
+                          )
+                        : const Icon(Icons.tune_rounded),
+                    onPressed: () => _openFilterSheet(context),
+                  ),
+                ],
+              ),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: AppSpacing.md,
+              ),
+            ),
           ),
         ),
         if (activeCriteriaCount > 0) ...[

@@ -36,33 +36,35 @@ class DebitsProgressBar extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Flexible(
-              child: Text(
+        SizedBox(
+          width: double.infinity,
+          child: Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xxs,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
                 l10n.dashboardDebitsCompletionLabel,
                 style: textTheme.labelSmall?.copyWith(color: colorScheme.onSurfaceVariant),
-                overflow: TextOverflow.ellipsis,
               ),
-            ),
-            const SizedBox(width: AppSpacing.xs),
-            AnimatedSwitcher(
-              duration: AppMotion.medium,
-              transitionBuilder: (child, animation) =>
-                  FadeTransition(opacity: animation, child: child),
-              child: Text(
-                key: ValueKey(
-                  'debits_val_${debitedThisMonth.minorUnits}_${totalMonthlyExpenses.minorUnits}',
-                ),
-                l10n.dashboardDebitsCompletionValue(formattedDebited, formattedTotal, pct),
-                style: textTheme.labelSmall?.tabular.copyWith(
-                  color: colorScheme.primary,
-                  fontWeight: FontWeight.bold,
+              AnimatedSwitcher(
+                duration: AppMotion.medium,
+                transitionBuilder: (child, animation) =>
+                    FadeTransition(opacity: animation, child: child),
+                child: Text(
+                  key: ValueKey(
+                    'debits_val_${debitedThisMonth.minorUnits}_${totalMonthlyExpenses.minorUnits}',
+                  ),
+                  l10n.dashboardDebitsCompletionValue(formattedDebited, formattedTotal, pct),
+                  style: textTheme.labelSmall?.tabular.copyWith(
+                    color: colorScheme.primary,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         const SizedBox(height: AppSpacing.xs),
         ClipRRect(
