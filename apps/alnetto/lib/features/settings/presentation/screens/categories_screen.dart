@@ -1,4 +1,5 @@
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
+import 'package:alnetto/app/widgets/app_error_view.dart';
 import 'package:alnetto/features/settings/application/settings_controller.dart';
 import 'package:alnetto/features/settings/presentation/widgets/category_editor_dialog.dart';
 import 'package:alnetto/features/settings/presentation/widgets/category_list_tiles.dart';
@@ -135,7 +136,7 @@ class CategoriesScreen extends ConsumerWidget {
       ),
       body: asyncState.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, _) => Center(child: Text(err.toString())),
+        error: (_, _) => AppErrorView(onRetry: () => ref.invalidate(settingsControllerProvider)),
         data: (state) {
           if (state.categories.isEmpty) {
             return Center(

@@ -508,6 +508,10 @@
       }
     }
   },
+  "commonActionFailedSnackbar": "Operazione non riuscita. Riprova.",
+  "@commonActionFailedSnackbar": {
+    "description": "Fallback SnackBar message shown when an unexpected error occurs during a user action."
+  },
   "commonCancel": "Annulla",
   "@commonCancel": {
     "description": "Etichetta generica del pulsante per annullare un'operazione o chiudere un dialogo"
@@ -523,6 +527,18 @@
   "commonIncrement": "Incrementa",
   "@commonIncrement": {
     "description": "Tooltip di accessibilità per il pulsante di incremento numerico"
+  },
+  "commonLoadErrorDescription": "Si è verificato un problema imprevisto. Riprova tra un momento.",
+  "@commonLoadErrorDescription": {
+    "description": "Generic explanatory subtitle shown below the load error heading."
+  },
+  "commonLoadErrorTitle": "Impossibile caricare i dati",
+  "@commonLoadErrorTitle": {
+    "description": "Generic error heading displayed when a screen fails to load its data."
+  },
+  "commonRetryAction": "Riprova",
+  "@commonRetryAction": {
+    "description": "Button label to retry a failed data load operation."
   },
   "contractChangeFixTypoSubtitle": "Rettifica retroattivamente un refuso o un errore di digitazione.",
   "@contractChangeFixTypoSubtitle": {
@@ -2221,10 +2237,6 @@
         "example": "1.9.0"
       }
     }
-  },
-  "profileBackupAndRestore": "Backup e ripristino dati",
-  "@profileBackupAndRestore": {
-    "description": "Voce di menu per accedere alle funzioni di esportazione e importazione dati"
   },
   "profileDeleteAccount": "Elimina Account e Dati",
   "@profileDeleteAccount": {

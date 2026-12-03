@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/app/legal/legal_navigation.dart';
 import 'package:alnetto/app/providers.dart';
+import 'package:alnetto/app/widgets/app_error_view.dart';
 import 'package:alnetto/features/auth/application/auth_controller.dart';
 import 'package:alnetto/features/auth/domain/auth_state.dart';
 import 'package:alnetto/features/profile/application/profile_controller.dart';
@@ -90,6 +91,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
   }
 
+  void _runAccountFlow(Future<void> Function() action) => unawaited(_guardAccountAction(action));
+
   Future<void> _guardAccountAction(Future<void> Function() action) async {
     if (_isActionLocked) return;
     _isActionLocked = true;
@@ -117,7 +120,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       appBar: AppBar(title: Text(l10n.settingsTitle), actions: const [AlNettoTopAppBarActions()]),
       body: asyncState.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, _) => Center(child: Text(err.toString())),
+        error: (_, _) => AppErrorView(onRetry: () => ref.invalidate(settingsControllerProvider)),
         data: (state) => SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
           child: Column(
@@ -194,14 +197,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                   ),
                 ),
-                onSignOut: () => unawaited(
-                  _guardAccountAction(
-                    () => AuthAccountFlowHelper.signOutWithConfirmation(
-                      context,
-                      ref,
-                      profileState: ref.read(profileControllerProvider).asData?.value,
-                      onBusyChanged: _setAccountBusy,
-                    ),
+                onSignOut: () => _runAccountFlow(
+                  () => AuthAccountFlowHelper.signOutWithConfirmation(
+                    context,
+                    ref,
+                    profileState: ref.read(profileControllerProvider).asData?.value,
+                    onBusyChanged: _setAccountBusy,
+                  ),
+                ),
+                onDeleteAccount: () => _runAccountFlow(
+                  () => AuthAccountFlowHelper.deleteAccountWithConfirmation(
+                    context,
+                    ref,
+                    onBusyChanged: _setAccountBusy,
                   ),
                 ),
               ),

@@ -442,6 +442,9 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get commonActionFailedSnackbar => 'Operazione non riuscita. Riprova.';
+
+  @override
   String get commonCancel => 'Annulla';
 
   @override
@@ -452,6 +455,16 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get commonIncrement => 'Incrementa';
+
+  @override
+  String get commonLoadErrorDescription =>
+      'Si è verificato un problema imprevisto. Riprova tra un momento.';
+
+  @override
+  String get commonLoadErrorTitle => 'Impossibile caricare i dati';
+
+  @override
+  String get commonRetryAction => 'Riprova';
 
   @override
   String get contractChangeFixTypoSubtitle =>
@@ -1712,9 +1725,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String profileAppVersion(String version) {
     return 'Versione $version';
   }
-
-  @override
-  String get profileBackupAndRestore => 'Backup e ripristino dati';
 
   @override
   String get profileDeleteAccount => 'Elimina Account e Dati';

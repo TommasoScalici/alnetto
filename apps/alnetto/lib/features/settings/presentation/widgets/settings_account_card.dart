@@ -8,6 +8,7 @@ class SettingsAccountCard extends StatelessWidget {
   const SettingsAccountCard({
     required this.onSignOut,
     this.onLinkGoogle,
+    this.onDeleteAccount,
     this.isGuest = true,
     this.userDisplayName,
     this.userEmail,
@@ -21,6 +22,9 @@ class SettingsAccountCard extends StatelessWidget {
 
   /// Optional callback for linking a Google account.
   final VoidCallback? onLinkGoogle;
+
+  /// Optional callback for permanently deleting the linked account and data.
+  final VoidCallback? onDeleteAccount;
 
   /// Whether the user session is currently operating as a guest.
   final bool isGuest;
@@ -154,7 +158,7 @@ class SettingsAccountCard extends StatelessWidget {
                     minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.buttonHeightMd),
                   ),
                 )
-              else
+              else ...[
                 TextButton.icon(
                   onPressed: isBusy
                       ? null
@@ -171,6 +175,18 @@ class SettingsAccountCard extends StatelessWidget {
                     minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.buttonHeightMd),
                   ),
                 ),
+                if (onDeleteAccount != null)
+                  TextButton.icon(
+                    key: const Key('settings_account_delete_button'),
+                    onPressed: isBusy ? null : onDeleteAccount,
+                    icon: const Icon(Icons.delete_forever_rounded, size: AppSpacing.iconSm),
+                    label: Text(l10n.profileDeleteAccount),
+                    style: TextButton.styleFrom(
+                      foregroundColor: theme.colorScheme.error,
+                      minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.buttonHeightMd),
+                    ),
+                  ),
+              ],
             ],
           ),
         ],

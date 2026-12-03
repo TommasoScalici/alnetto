@@ -1,6 +1,7 @@
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/app/router/app_routes.dart';
+import 'package:alnetto/app/widgets/app_error_view.dart';
 import 'package:alnetto/features/expenses/application/expense_form_controller.dart';
 import 'package:alnetto/features/expenses/application/expense_form_state.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/contract_change_intent_sheet.dart';
@@ -141,7 +142,9 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
         ),
         body: asyncState.when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (err, _) => Center(child: Text(err.toString())),
+          error: (_, _) => AppErrorView(
+            onRetry: () => ref.invalidate(expenseFormControllerProvider(widget.expenseId)),
+          ),
           data: (formState) {
             _syncControllers(formState, localeTag, notifier);
             return ExpenseFormBody(

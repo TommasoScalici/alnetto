@@ -1,8 +1,10 @@
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
+import 'package:alnetto/app/widgets/app_error_view.dart';
 import 'package:alnetto/features/expenses/application/expense_detail_controller.dart';
 import 'package:alnetto/features/expenses/application/expense_detail_state.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/expense_pause_sheet.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
+import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -21,20 +23,26 @@ class ExpenseDetailLifecycleActions extends ConsumerWidget {
     final l10n = context.l10n;
     final notifier = ref.read(expenseDetailControllerProvider(expenseId).notifier);
 
-    if (state.isPaused) {
-      await notifier.resumeExpense();
-      if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(l10n.expenseDetailResumedToast)));
+    try {
+      if (state.isPaused) {
+        await notifier.resumeExpense();
+        if (context.mounted) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(l10n.expenseDetailResumedToast)));
+        }
+      } else {
+        final choice = await ExpensePauseSheet.show(context);
+        if (choice == null || !context.mounted) return;
+        await notifier.pauseExpense(until: choice.untilDate);
+        if (context.mounted) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(l10n.expenseDetailPausedToast)));
+        }
       }
-    } else {
-      final choice = await ExpensePauseSheet.show(context);
-      if (choice == null || !context.mounted) return;
-      await notifier.pauseExpense(until: choice.untilDate);
-      if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(l10n.expenseDetailPausedToast)));
-      }
+    } on AppFailureException catch (e) {
+      if (context.mounted) showAppErrorSnackBar(context, context.localizeFailure(e.failure));
+    } on Object {
+      if (context.mounted) showAppErrorSnackBar(context, l10n.commonActionFailedSnackbar);
     }
   }
 
@@ -59,10 +67,16 @@ class ExpenseDetailLifecycleActions extends ConsumerWidget {
     );
 
     if (confirmed == true && context.mounted) {
-      await ref.read(expenseDetailControllerProvider(expenseId).notifier).terminateContract();
-      if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(l10n.expenseDetailTerminatedToast)));
+      try {
+        await ref.read(expenseDetailControllerProvider(expenseId).notifier).terminateContract();
+        if (context.mounted) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(l10n.expenseDetailTerminatedToast)));
+        }
+      } on AppFailureException catch (e) {
+        if (context.mounted) showAppErrorSnackBar(context, context.localizeFailure(e.failure));
+      } on Object {
+        if (context.mounted) showAppErrorSnackBar(context, l10n.commonActionFailedSnackbar);
       }
     }
   }

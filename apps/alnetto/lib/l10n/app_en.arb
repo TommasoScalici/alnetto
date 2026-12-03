@@ -508,6 +508,10 @@
       }
     }
   },
+  "commonActionFailedSnackbar": "Operation failed. Please try again.",
+  "@commonActionFailedSnackbar": {
+    "description": "Fallback SnackBar message shown when an unexpected error occurs during a user action."
+  },
   "commonCancel": "Cancel",
   "@commonCancel": {
     "description": "Generic button label to cancel an action or dismiss a dialog"
@@ -523,6 +527,18 @@
   "commonIncrement": "Increment",
   "@commonIncrement": {
     "description": "Accessibility tooltip for numeric increment button"
+  },
+  "commonLoadErrorDescription": "An unexpected problem occurred. Please try again in a moment.",
+  "@commonLoadErrorDescription": {
+    "description": "Generic explanatory subtitle shown below the load error heading."
+  },
+  "commonLoadErrorTitle": "Unable to load data",
+  "@commonLoadErrorTitle": {
+    "description": "Generic error heading displayed when a screen fails to load its data."
+  },
+  "commonRetryAction": "Try again",
+  "@commonRetryAction": {
+    "description": "Button label to retry a failed data load operation."
   },
   "contractChangeFixTypoSubtitle": "Retroactively corrects a typo or entry error.",
   "@contractChangeFixTypoSubtitle": {
@@ -2221,10 +2237,6 @@
         "example": "1.9.0"
       }
     }
-  },
-  "profileBackupAndRestore": "Backup & restore data",
-  "@profileBackupAndRestore": {
-    "description": "Voce di menu per accedere alle funzioni di esportazione e importazione dati"
   },
   "profileDeleteAccount": "Delete Account & Data",
   "@profileDeleteAccount": {

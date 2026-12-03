@@ -1,6 +1,7 @@
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/app/router/app_routes.dart';
+import 'package:alnetto/app/widgets/app_error_view.dart';
 import 'package:alnetto/features/expenses/application/expense_detail_controller.dart';
 import 'package:alnetto/features/expenses/application/expense_detail_state.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/expense_detail_cards.dart';
@@ -10,6 +11,7 @@ import 'package:alnetto/features/expenses/presentation/widgets/expense_detail_li
 import 'package:alnetto/features/expenses/presentation/widgets/expense_detail_reminder_card.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/expense_detail_variable_card.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
+import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -57,7 +59,8 @@ class ExpenseDetailScreen extends ConsumerWidget {
       ),
       body: stateAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, _) => Center(child: Text(err.toString())),
+        error: (_, _) =>
+            AppErrorView(onRetry: () => ref.invalidate(expenseDetailControllerProvider(expenseId))),
         data: (state) {
           if (state == null) {
             return Center(
@@ -97,15 +100,21 @@ class ExpenseDetailScreen extends ConsumerWidget {
     );
 
     if (confirmed == true && context.mounted) {
-      await ref.read(expenseDetailControllerProvider(expenseId).notifier).deleteExpense();
-      if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(l10n.expenseDetailDeletedToast)));
-        if (Navigator.of(context).canPop()) {
-          Navigator.of(context).pop();
-        } else if (GoRouter.maybeOf(context) != null) {
-          const ExpensesRoute().go(context);
+      try {
+        await ref.read(expenseDetailControllerProvider(expenseId).notifier).deleteExpense();
+        if (context.mounted) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(l10n.expenseDetailDeletedToast)));
+          if (Navigator.of(context).canPop()) {
+            Navigator.of(context).pop();
+          } else if (GoRouter.maybeOf(context) != null) {
+            const ExpensesRoute().go(context);
+          }
         }
+      } on AppFailureException catch (e) {
+        if (context.mounted) showAppErrorSnackBar(context, context.localizeFailure(e.failure));
+      } on Object {
+        if (context.mounted) showAppErrorSnackBar(context, l10n.commonActionFailedSnackbar);
       }
     }
   }
@@ -151,12 +160,22 @@ class _ExpenseDetailBody extends ConsumerWidget {
             ExpenseDetailVariableCard(
               state: state,
               onBillUpdated: ({required amount, required date}) async {
-                await ref
-                    .read(expenseDetailControllerProvider(expenseId).notifier)
-                    .updateLastBill(amount: amount, date: date);
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context)
-                      .showSnackBar(SnackBar(content: Text(l10n.quickUpdateBillSavedToast)));
+                try {
+                  await ref
+                      .read(expenseDetailControllerProvider(expenseId).notifier)
+                      .updateLastBill(amount: amount, date: date);
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context)
+                        .showSnackBar(SnackBar(content: Text(l10n.quickUpdateBillSavedToast)));
+                  }
+                } on AppFailureException catch (e) {
+                  if (context.mounted) {
+                    showAppErrorSnackBar(context, context.localizeFailure(e.failure));
+                  }
+                } on Object {
+                  if (context.mounted) {
+                    showAppErrorSnackBar(context, l10n.commonActionFailedSnackbar);
+                  }
                 }
               },
             ),
@@ -169,14 +188,25 @@ class _ExpenseDetailBody extends ConsumerWidget {
               reminderDaysBefore: daysBefore,
               reminderTimeFormatted: timeFormatted,
               onReminderToggled: (_) async {
-                await ref
-                    .read(expenseDetailControllerProvider(expenseId).notifier)
-                    .toggleReminder();
-                if (context.mounted) {
-                  final toast = state.expense.reminderEnabled
-                      ? l10n.expenseDetailReminderToggledDisabledToast
-                      : l10n.expenseDetailReminderToggledActiveToast;
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(toast)));
+                final wasEnabled = state.expense.reminderEnabled;
+                try {
+                  await ref
+                      .read(expenseDetailControllerProvider(expenseId).notifier)
+                      .toggleReminder();
+                  if (context.mounted) {
+                    final toast = wasEnabled
+                        ? l10n.expenseDetailReminderToggledDisabledToast
+                        : l10n.expenseDetailReminderToggledActiveToast;
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(toast)));
+                  }
+                } on AppFailureException catch (e) {
+                  if (context.mounted) {
+                    showAppErrorSnackBar(context, context.localizeFailure(e.failure));
+                  }
+                } on Object {
+                  if (context.mounted) {
+                    showAppErrorSnackBar(context, l10n.commonActionFailedSnackbar);
+                  }
                 }
               },
             ),

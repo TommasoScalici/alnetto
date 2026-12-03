@@ -1,4 +1,5 @@
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
+import 'package:alnetto/app/utils/safe_date_picker_bounds.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/continuous_plan_banner.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/installments_stepper_slider.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
@@ -50,11 +51,16 @@ class DurationPlanSection extends StatelessWidget {
   final ValueChanged<int> onInstallmentsChanged;
 
   Future<void> _pickStartDate(BuildContext context) async {
+    final bounds = resolveSafeDatePickerBounds(
+      initialDate: startDate,
+      minDate: DateTime(2000),
+      maxDate: DateTime(2100),
+    );
     final picked = await showDatePicker(
       context: context,
       initialDate: startDate,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
+      firstDate: bounds.firstDate,
+      lastDate: bounds.lastDate,
     );
     if (picked != null) {
       onStartDateChanged(picked);

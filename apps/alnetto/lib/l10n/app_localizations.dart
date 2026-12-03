@@ -651,6 +651,12 @@ abstract class AppLocalizations {
   /// **'{action} ({seconds}s)'**
   String commonActionCountdown(String action, int seconds);
 
+  /// Fallback SnackBar message shown when an unexpected error occurs during a user action.
+  ///
+  /// In it, this message translates to:
+  /// **'Operazione non riuscita. Riprova.'**
+  String get commonActionFailedSnackbar;
+
   /// Etichetta generica del pulsante per annullare un'operazione o chiudere un dialogo
   ///
   /// In it, this message translates to:
@@ -674,6 +680,24 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Incrementa'**
   String get commonIncrement;
+
+  /// Generic explanatory subtitle shown below the load error heading.
+  ///
+  /// In it, this message translates to:
+  /// **'Si è verificato un problema imprevisto. Riprova tra un momento.'**
+  String get commonLoadErrorDescription;
+
+  /// Generic error heading displayed when a screen fails to load its data.
+  ///
+  /// In it, this message translates to:
+  /// **'Impossibile caricare i dati'**
+  String get commonLoadErrorTitle;
+
+  /// Button label to retry a failed data load operation.
+  ///
+  /// In it, this message translates to:
+  /// **'Riprova'**
+  String get commonRetryAction;
 
   /// Sottotitolo opzione correzione refuso nel foglio di modifica contrattuale
   ///
@@ -2786,12 +2810,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Versione {version}'**
   String profileAppVersion(String version);
-
-  /// Voce di menu per accedere alle funzioni di esportazione e importazione dati
-  ///
-  /// In it, this message translates to:
-  /// **'Backup e ripristino dati'**
-  String get profileBackupAndRestore;
 
   /// Azione distruttiva per cancellare tutti i dati e il profilo
   ///

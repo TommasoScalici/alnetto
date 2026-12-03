@@ -1,5 +1,6 @@
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/app/providers.dart';
+import 'package:alnetto/app/utils/safe_date_picker_bounds.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -36,11 +37,17 @@ class _ExpensePauseSheetState extends ConsumerState<ExpensePauseSheet> {
 
   Future<void> _pickDate() async {
     final now = widget.referenceDate ?? ref.read(clockProvider).now();
+    final initial = _scheduledDate ?? now.add(const Duration(days: 30));
+    final bounds = resolveSafeDatePickerBounds(
+      initialDate: initial,
+      minDate: now.add(const Duration(days: 1)),
+      maxDate: now.add(const Duration(days: 365 * 3)),
+    );
     final picked = await showDatePicker(
       context: context,
-      initialDate: _scheduledDate ?? now.add(const Duration(days: 30)),
-      firstDate: now.add(const Duration(days: 1)),
-      lastDate: now.add(const Duration(days: 365 * 3)),
+      initialDate: initial,
+      firstDate: bounds.firstDate,
+      lastDate: bounds.lastDate,
     );
     if (picked != null) {
       setState(() {

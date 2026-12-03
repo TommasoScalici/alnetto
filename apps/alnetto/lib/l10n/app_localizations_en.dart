@@ -438,6 +438,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get commonActionFailedSnackbar => 'Operation failed. Please try again.';
+
+  @override
   String get commonCancel => 'Cancel';
 
   @override
@@ -448,6 +451,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonIncrement => 'Increment';
+
+  @override
+  String get commonLoadErrorDescription =>
+      'An unexpected problem occurred. Please try again in a moment.';
+
+  @override
+  String get commonLoadErrorTitle => 'Unable to load data';
+
+  @override
+  String get commonRetryAction => 'Try again';
 
   @override
   String get contractChangeFixTypoSubtitle => 'Retroactively corrects a typo or entry error.';
@@ -1704,9 +1717,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String profileAppVersion(String version) {
     return 'Version $version';
   }
-
-  @override
-  String get profileBackupAndRestore => 'Backup & restore data';
 
   @override
   String get profileDeleteAccount => 'Delete Account & Data';

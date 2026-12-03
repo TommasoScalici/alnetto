@@ -1,4 +1,5 @@
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
+import 'package:alnetto/app/utils/safe_date_picker_bounds.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter/services.dart';
@@ -95,11 +96,16 @@ class _QuickUpdateBillSheetState extends State<QuickUpdateBillSheet> {
   }
 
   Future<void> _pickDate() async {
+    final bounds = resolveSafeDatePickerBounds(
+      initialDate: _selectedDate,
+      minDate: DateTime(2020),
+      maxDate: DateTime(2100),
+    );
     final picked = await showDatePicker(
       context: context,
       initialDate: _selectedDate,
-      firstDate: DateTime(2020),
-      lastDate: DateTime(2100),
+      firstDate: bounds.firstDate,
+      lastDate: bounds.lastDate,
     );
     if (picked != null && mounted) {
       setState(() => _selectedDate = picked);
@@ -120,9 +126,11 @@ class _QuickUpdateBillSheetState extends State<QuickUpdateBillSheet> {
     }
 
     setState(() => _isSaving = true);
-    await widget.onSave(amount: parsed, date: _selectedDate);
-    if (mounted) {
-      Navigator.of(context).pop();
+    try {
+      await widget.onSave(amount: parsed, date: _selectedDate);
+      if (mounted) Navigator.of(context).pop();
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
     }
   }
 
@@ -135,7 +143,7 @@ class _QuickUpdateBillSheetState extends State<QuickUpdateBillSheet> {
 
     return SingleChildScrollView(
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
+        padding: AppSpacing.insetsLg,
         child: Form(
           key: _formKey,
           child: Column(
@@ -176,17 +184,12 @@ class _QuickUpdateBillSheetState extends State<QuickUpdateBillSheet> {
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 maxLength: 10,
                 maxLengthEnforcement: MaxLengthEnforcement.enforced,
-                buildCounter: (
-                  context, {
-                  required currentLength,
-                  required isFocused,
-                  required maxLength,
-                }) => null,
                 inputFormatters: [CurrencyFormatter.amountInputFormatter],
                 style: theme.textTheme.headlineSmall?.tabular.copyWith(fontWeight: FontWeight.w700),
                 decoration: InputDecoration(
                   labelText: l10n.quickUpdateBillAmountLabel,
                   prefixText: '${currency.symbol} ',
+                  counterText: '',
                 ),
                 validator: (val) {
                   final parsed = CurrencyFormatter.tryParse(
