@@ -41,10 +41,21 @@ class DashboardInsightBanner extends StatelessWidget {
       title = l10n.dashboardInsightAllDebited;
       subtitle = l10n.dashboardInsightAllDebitedSub;
     } else {
-      final next = upcomingExpenses.first;
-      final dueDate = next.nextDueDate(from: referenceDate, includeToday: true);
+      Expense? next;
+      DateTime? dueDate;
+      for (final candidate in upcomingExpenses) {
+        final candidateDue = candidate.nextDueDate(from: referenceDate, includeToday: true);
+        if (candidateDue == null) continue;
+        if (dueDate == null ||
+            candidateDue.isBefore(dueDate) ||
+            (candidateDue.isAtSameMomentAs(dueDate) &&
+                candidate.id.value.compareTo(next!.id.value) < 0)) {
+          next = candidate;
+          dueDate = candidateDue;
+        }
+      }
 
-      if (dueDate == null) {
+      if (next == null || dueDate == null) {
         title = l10n.dashboardInsightAllDebited;
         subtitle = l10n.dashboardInsightAllDebitedSub;
       } else {

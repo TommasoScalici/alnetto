@@ -41,23 +41,40 @@ Widget previewAmountTextEmphasized(BuildContext context, PreviewVariant variant)
 }
 
 // ============================================================================
+// AN_SAFE_TO_SPEND SHARED STATUS FIXTURES
+// ============================================================================
+
+const _kSafeStatus = ComfortableMargin(
+  totalExpenses: Money.fromCents(85000),
+  effectiveIncome: Money.fromCents(200000),
+  safeToSpend: Money.fromCents(115000),
+  committedRatio: 0.425,
+);
+
+const _kWarningStatus = ConstrainedMargin(
+  totalExpenses: Money.fromCents(180000),
+  effectiveIncome: Money.fromCents(200000),
+  safeToSpend: Money.fromCents(20000),
+  committedRatio: 0.90,
+);
+
+const _kDeficitStatus = Deficit(
+  totalExpenses: Money.fromCents(225000),
+  effectiveIncome: Money.fromCents(200000),
+  deficit: Money.fromCents(25000),
+);
+
+// ============================================================================
 // AN_SAFE_TO_SPEND_GAUGE PREVIEWS
 // ============================================================================
 
 /// Preview of [AnSafeToSpendGauge] under safe comfortable margin status.
 @AlNettoPreview(name: 'AnSafeToSpendGauge — Comfortable Margin (Safe)', group: 'Safe to Spend')
 Widget previewBudgetGaugeSafe(BuildContext context, PreviewVariant variant) {
-  const status = ComfortableMargin(
-    totalExpenses: Money.fromCents(85000),
-    effectiveIncome: Money.fromCents(200000),
-    safeToSpend: Money.fromCents(115000),
-    committedRatio: 0.425,
-  );
-
   return AlNettoPreviewWrapper(
     variant: variant,
     child: const AnSafeToSpendGauge(
-      status: status,
+      status: _kSafeStatus,
       statusTitle: 'Al Netto per te',
       statusSubtitle: 'Margine confortevole (43% del reddito)',
       progressLabel: 'Spese fisse',
@@ -69,17 +86,10 @@ Widget previewBudgetGaugeSafe(BuildContext context, PreviewVariant variant) {
 /// Preview of [AnSafeToSpendGauge] near critical limit.
 @AlNettoPreview(name: 'AnSafeToSpendGauge — Constrained Margin (Warning)', group: 'Safe to Spend')
 Widget previewBudgetGaugeWarning(BuildContext context, PreviewVariant variant) {
-  const status = ConstrainedMargin(
-    totalExpenses: Money.fromCents(180000),
-    effectiveIncome: Money.fromCents(200000),
-    safeToSpend: Money.fromCents(20000),
-    committedRatio: 0.90,
-  );
-
   return AlNettoPreviewWrapper(
     variant: variant,
     child: const AnSafeToSpendGauge(
-      status: status,
+      status: _kWarningStatus,
       statusTitle: 'Al Netto per te',
       statusSubtitle: 'Attenzione: soglia critica (90% del reddito)',
       progressLabel: 'Spese fisse',
@@ -91,16 +101,10 @@ Widget previewBudgetGaugeWarning(BuildContext context, PreviewVariant variant) {
 /// Preview of [AnSafeToSpendGauge] over budget ceiling (deficit).
 @AlNettoPreview(name: 'AnSafeToSpendGauge — Deficit (Over)', group: 'Safe to Spend')
 Widget previewBudgetGaugeOver(BuildContext context, PreviewVariant variant) {
-  const status = Deficit(
-    totalExpenses: Money.fromCents(225000),
-    effectiveIncome: Money.fromCents(200000),
-    deficit: Money.fromCents(25000),
-  );
-
   return AlNettoPreviewWrapper(
     variant: variant,
     child: const AnSafeToSpendGauge(
-      status: status,
+      status: _kDeficitStatus,
       statusTitle: 'Al Netto per te',
       statusSubtitle: 'Disavanzo (+250,00 €)',
       progressLabel: 'Spese fisse',
@@ -308,32 +312,9 @@ Widget previewSafeToSpendBadge(BuildContext context, PreviewVariant variant) {
       spacing: AppSpacing.sm,
       runSpacing: AppSpacing.sm,
       children: [
-        AnSafeToSpendBadge(
-          status: ComfortableMargin(
-            totalExpenses: Money.fromCents(120000),
-            effectiveIncome: Money.fromCents(200000),
-            safeToSpend: Money.fromCents(80000),
-            committedRatio: 0.60,
-          ),
-          label: 'Nel limite',
-        ),
-        AnSafeToSpendBadge(
-          status: ConstrainedMargin(
-            totalExpenses: Money.fromCents(170000),
-            effectiveIncome: Money.fromCents(200000),
-            safeToSpend: Money.fromCents(30000),
-            committedRatio: 0.85,
-          ),
-          label: 'Margine ridotto',
-        ),
-        AnSafeToSpendBadge(
-          status: Deficit(
-            totalExpenses: Money.fromCents(220000),
-            effectiveIncome: Money.fromCents(200000),
-            deficit: Money.fromCents(20000),
-          ),
-          label: 'Disavanzo',
-        ),
+        AnSafeToSpendBadge(status: _kSafeStatus, label: 'Nel limite'),
+        AnSafeToSpendBadge(status: _kWarningStatus, label: 'Margine ridotto'),
+        AnSafeToSpendBadge(status: _kDeficitStatus, label: 'Disavanzo'),
       ],
     ),
   );
@@ -347,31 +328,11 @@ Widget previewSafeToSpendBar(BuildContext context, PreviewVariant variant) {
     child: const Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        AnSafeToSpendBar(
-          status: ComfortableMargin(
-            totalExpenses: Money.fromCents(120000),
-            effectiveIncome: Money.fromCents(200000),
-            safeToSpend: Money.fromCents(80000),
-            committedRatio: 0.60,
-          ),
-        ),
+        AnSafeToSpendBar(status: _kSafeStatus),
         AppSpacing.gapVMd,
-        AnSafeToSpendBar(
-          status: ConstrainedMargin(
-            totalExpenses: Money.fromCents(170000),
-            effectiveIncome: Money.fromCents(200000),
-            safeToSpend: Money.fromCents(30000),
-            committedRatio: 0.85,
-          ),
-        ),
+        AnSafeToSpendBar(status: _kWarningStatus),
         AppSpacing.gapVMd,
-        AnSafeToSpendBar(
-          status: Deficit(
-            totalExpenses: Money.fromCents(220000),
-            effectiveIncome: Money.fromCents(200000),
-            deficit: Money.fromCents(20000),
-          ),
-        ),
+        AnSafeToSpendBar(status: _kDeficitStatus),
       ],
     ),
   );

@@ -213,6 +213,79 @@ void main() {
       expect(find.text('Nessuna spesa fissa attiva al momento'), findsOneWidget);
       expect(find.text('Aggiungi la tua prima spesa per monitorare le scadenze.'), findsOneWidget);
     });
+
+    testWidgets('picks earliest upcoming expense even when list is unsorted', (tester) async {
+      final refDate = DateTime(2026, 6, 15);
+      final dueIn10Days = Expense(
+        id: const ExpenseId.fromTrusted('exp-late'),
+        title: 'Club Later',
+        amount: const Money.fromCents(2000),
+        recurrence: Monthly(25),
+        categoryIds: [catCasa.id],
+        startDate: DateTime(2026),
+      );
+      final dueTomorrow = Expense(
+        id: const ExpenseId.fromTrusted('exp-tomorrow'),
+        title: 'Fiber Soon',
+        amount: const Money.fromCents(3500),
+        recurrence: Monthly(16),
+        categoryIds: [catUtenze.id],
+        startDate: DateTime(2026),
+      );
+      final dueIn5Days = Expense(
+        id: const ExpenseId.fromTrusted('exp-mid'),
+        title: 'Gym Mid',
+        amount: const Money.fromCents(5000),
+        recurrence: Monthly(20),
+        categoryIds: [catCasa.id],
+        startDate: DateTime(2026),
+      );
+
+      await tester.pumpAlNetto(
+        child: DashboardInsightBanner(
+          upcomingExpenses: [dueIn10Days, dueTomorrow, dueIn5Days],
+          referenceDate: refDate,
+          hasExpenses: true,
+        ),
+      );
+
+      expect(find.text('1 spesa in scadenza domani'), findsOneWidget);
+      expect(find.textContaining('Fiber Soon'), findsOneWidget);
+    });
+
+    testWidgets('skips null nextDueDate entries and selects valid upcoming expense', (
+      tester,
+    ) async {
+      final refDate = DateTime(2026, 6, 15);
+      final endedExpense = Expense(
+        id: const ExpenseId.fromTrusted('exp-ended'),
+        title: 'Old Contract',
+        amount: const Money.fromCents(1500),
+        recurrence: Monthly(10),
+        categoryIds: [catCasa.id],
+        startDate: DateTime(2025),
+        endDate: DateTime(2026, 5, 10),
+      );
+      final activeUpcoming = Expense(
+        id: const ExpenseId.fromTrusted('exp-active'),
+        title: 'Active Utility',
+        amount: const Money.fromCents(4500),
+        recurrence: Monthly(15),
+        categoryIds: [catUtenze.id],
+        startDate: DateTime(2026),
+      );
+
+      await tester.pumpAlNetto(
+        child: DashboardInsightBanner(
+          upcomingExpenses: [endedExpense, activeUpcoming],
+          referenceDate: refDate,
+          hasExpenses: true,
+        ),
+      );
+
+      expect(find.text('1 spesa in scadenza oggi'), findsOneWidget);
+      expect(find.textContaining('Active Utility'), findsOneWidget);
+    });
   });
 
   group('DashboardUpcomingList', () {

@@ -1,7 +1,9 @@
+import 'package:alnetto/app/router/not_found_previews.dart';
 import 'package:alnetto/features/analytics/presentation/previews/analytics_previews.dart';
 import 'package:alnetto/features/dashboard/presentation/previews/dashboard_previews.dart';
 import 'package:alnetto/features/dashboard/presentation/previews/display_mode_toggle_previews.dart';
 import 'package:alnetto/features/dashboard/presentation/previews/income_override_sheet_previews.dart';
+import 'package:alnetto/features/expenses/presentation/previews/expense_reminder_previews.dart';
 import 'package:alnetto/features/expenses/presentation/previews/expenses_previews.dart';
 import 'package:alnetto/features/onboarding/presentation/previews/welcome_previews.dart';
 import 'package:alnetto/features/profile/presentation/previews/pro_paywall_previews.dart';
@@ -37,6 +39,11 @@ final List<PreviewEntry> kAppPreviewCatalog = List.unmodifiable([
     name: 'Dashboard — Deficit',
     category: 'Dashboard',
     builder: previewDashboardDeficit,
+  ),
+  const PreviewEntry(
+    name: 'Dashboard — Cash Flow Mode',
+    category: 'Dashboard',
+    builder: previewDashboardCashFlow,
   ),
   const PreviewEntry(
     name: 'Dashboard — Error Failure',
@@ -76,6 +83,11 @@ final List<PreviewEntry> kAppPreviewCatalog = List.unmodifiable([
     builder: previewExpensesListEmpty,
   ),
   const PreviewEntry(
+    name: 'Expenses List — Error Failure',
+    category: 'Expenses',
+    builder: previewExpensesListError,
+  ),
+  const PreviewEntry(
     name: 'Expense Detail — Ongoing Rent',
     category: 'Expenses',
     builder: previewExpenseDetailOngoing,
@@ -89,6 +101,16 @@ final List<PreviewEntry> kAppPreviewCatalog = List.unmodifiable([
     name: 'Expense Detail — Ended Contract',
     category: 'Expenses',
     builder: previewExpenseDetailEnded,
+  ),
+  const PreviewEntry(
+    name: 'Expense Detail — Not Found',
+    category: 'Expenses',
+    builder: previewExpenseDetailNotFound,
+  ),
+  const PreviewEntry(
+    name: 'Expense Detail — Error Failure',
+    category: 'Expenses',
+    builder: previewExpenseDetailError,
   ),
   const PreviewEntry(
     name: 'Expense Form — New Expense',
@@ -142,6 +164,11 @@ final List<PreviewEntry> kAppPreviewCatalog = List.unmodifiable([
     category: 'Analytics',
     builder: previewAnalyticsEmpty,
   ),
+  const PreviewEntry(
+    name: 'Analytics — Error Failure',
+    category: 'Analytics',
+    builder: previewAnalyticsError,
+  ),
 
   // Settings
   const PreviewEntry(
@@ -155,6 +182,11 @@ final List<PreviewEntry> kAppPreviewCatalog = List.unmodifiable([
     builder: previewSettingsNoBudget,
   ),
   const PreviewEntry(
+    name: 'Settings — Error Failure',
+    category: 'Settings',
+    builder: previewSettingsError,
+  ),
+  const PreviewEntry(
     name: 'Categories — Populated List',
     category: 'Settings',
     builder: previewCategoriesPopulated,
@@ -163,6 +195,11 @@ final List<PreviewEntry> kAppPreviewCatalog = List.unmodifiable([
     name: 'Categories — Empty State',
     category: 'Settings',
     builder: previewCategoriesEmpty,
+  ),
+  const PreviewEntry(
+    name: 'Categories — Error Failure',
+    category: 'Settings',
+    builder: previewCategoriesError,
   ),
   const PreviewEntry(
     name: 'Settings — Notifications Card (Enabled)',
@@ -209,6 +246,11 @@ final List<PreviewEntry> kAppPreviewCatalog = List.unmodifiable([
     builder: previewProfileOfflinePending,
   ),
   const PreviewEntry(
+    name: 'Profile — Error Failure',
+    category: 'Profile',
+    builder: previewProfileError,
+  ),
+  const PreviewEntry(
     name: 'Pro Paywall — Guest / Free',
     category: 'Profile',
     builder: previewProPaywallGuest,
@@ -244,5 +286,12 @@ final List<PreviewEntry> kAppPreviewCatalog = List.unmodifiable([
     name: 'Data Transfer — Candidate Tile',
     category: 'DataTransfer',
     builder: previewImportCandidateTile,
+  ),
+
+  // Router
+  const PreviewEntry(
+    name: 'Router — Not Found Screen',
+    category: 'Router',
+    builder: previewNotFoundScreen,
   ),
 ]);

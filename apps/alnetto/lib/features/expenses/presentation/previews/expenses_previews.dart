@@ -1,4 +1,3 @@
-import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/features/expenses/application/expense_detail_controller.dart';
 import 'package:alnetto/features/expenses/application/expense_detail_state.dart';
 import 'package:alnetto/features/expenses/application/expense_form_controller.dart';
@@ -9,54 +8,14 @@ import 'package:alnetto/features/expenses/application/expenses_list_state.dart';
 import 'package:alnetto/features/expenses/presentation/screens/expense_detail_screen.dart';
 import 'package:alnetto/features/expenses/presentation/screens/expense_form_screen.dart';
 import 'package:alnetto/features/expenses/presentation/screens/expenses_screen.dart';
-import 'package:alnetto/features/expenses/presentation/widgets/expense_detail_reminder_card.dart';
-import 'package:alnetto/features/expenses/presentation/widgets/expense_reminder_card.dart';
-import 'package:alnetto/l10n/app_localizations.dart';
+import 'package:alnetto/previews/app_preview_host.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 // ============================================================================
 // PREVIEW HOST HELPERS
 // ============================================================================
-
-Widget _buildPreviewApp({
-  required BuildContext context,
-  required PreviewVariant variant,
-  required List<Override> overrides,
-  required Widget child,
-}) {
-  final themeMode = variant.brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light;
-  final effectiveLocale = Localizations.maybeLocaleOf(context) ?? const Locale('it');
-
-  return UncontrolledProviderScope(
-    container: ProviderContainer(
-      overrides: [
-        currentProfileProvider.overrideWith((ref) => Stream.value(kFixtureUserProfileGuest)),
-        ...overrides,
-      ],
-    ),
-    child: MaterialApp(
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      themeMode: themeMode,
-      locale: effectiveLocale,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        ...GlobalMaterialLocalizations.delegates,
-      ],
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: MediaQuery(
-        data: MediaQuery.of(context)
-            .copyWith(textScaler: variant.textScaler, platformBrightness: variant.brightness),
-        child: child,
-      ),
-    ),
-  );
-}
 
 class _StaticExpensesListController extends ExpensesListController {
   _StaticExpensesListController(this._stream);
@@ -100,8 +59,7 @@ Widget previewExpensesListPopulated(BuildContext context, PreviewVariant variant
     now: kFixtureReferenceDate,
   );
 
-  return _buildPreviewApp(
-    context: context,
+  return AppPreviewHost(
     variant: variant,
     overrides: [
       expensesListControllerProvider.overrideWith(
@@ -124,12 +82,27 @@ Widget previewExpensesListEmpty(BuildContext context, PreviewVariant variant) {
     now: kFixtureReferenceDate,
   );
 
-  return _buildPreviewApp(
-    context: context,
+  return AppPreviewHost(
     variant: variant,
     overrides: [
       expensesListControllerProvider.overrideWith(
         () => _StaticExpensesListController(Stream.value(state)),
+      ),
+    ],
+    child: const ExpensesScreen(),
+  );
+}
+
+/// Error state when loading expenses fails.
+@AlNettoPreview(name: 'Expenses List — Error Failure', group: 'Expenses')
+Widget previewExpensesListError(BuildContext context, PreviewVariant variant) {
+  return AppPreviewHost(
+    variant: variant,
+    overrides: [
+      expensesListControllerProvider.overrideWith(
+        () => _StaticExpensesListController(
+          Stream.error(const StorageFailure(operation: 'watchExpenses', reason: 'Database lock')),
+        ),
       ),
     ],
     child: const ExpensesScreen(),
@@ -165,8 +138,7 @@ Widget previewExpenseDetailOngoing(BuildContext context, PreviewVariant variant)
     now: kFixtureReferenceDate,
   );
 
-  return _buildPreviewApp(
-    context: context,
+  return AppPreviewHost(
     variant: variant,
     overrides: [
       expenseDetailControllerProvider(kFixtureExpenseRent.id.value)
@@ -199,8 +171,7 @@ Widget previewExpenseDetailLoan(BuildContext context, PreviewVariant variant) {
     now: kFixtureReferenceDate,
   );
 
-  return _buildPreviewApp(
-    context: context,
+  return AppPreviewHost(
     variant: variant,
     overrides: [
       expenseDetailControllerProvider(expense.id.value)
@@ -220,14 +191,42 @@ Widget previewExpenseDetailEnded(BuildContext context, PreviewVariant variant) {
     now: kFixtureReferenceDate,
   );
 
-  return _buildPreviewApp(
-    context: context,
+  return AppPreviewHost(
     variant: variant,
     overrides: [
       expenseDetailControllerProvider(kFixtureExpenseExpiredService.id.value)
           .overrideWith(() => _StaticExpenseDetailController(Stream.value(state))),
     ],
     child: ExpenseDetailScreen(expenseId: kFixtureExpenseExpiredService.id.value),
+  );
+}
+
+/// Detail screen when the requested expense ID does not exist.
+@AlNettoPreview(name: 'Expense Detail — Not Found', group: 'Expenses')
+Widget previewExpenseDetailNotFound(BuildContext context, PreviewVariant variant) {
+  return AppPreviewHost(
+    variant: variant,
+    overrides: [
+      expenseDetailControllerProvider('missing-expense-id')
+          .overrideWith(() => _StaticExpenseDetailController(Stream.value(null))),
+    ],
+    child: const ExpenseDetailScreen(expenseId: 'missing-expense-id'),
+  );
+}
+
+/// Detail screen when loading the expense fails asynchronously.
+@AlNettoPreview(name: 'Expense Detail — Error Failure', group: 'Expenses')
+Widget previewExpenseDetailError(BuildContext context, PreviewVariant variant) {
+  return AppPreviewHost(
+    variant: variant,
+    overrides: [
+      expenseDetailControllerProvider(kFixtureExpenseRent.id.value).overrideWith(
+        () => _StaticExpenseDetailController(
+          Stream.error(const StorageFailure(operation: 'watchExpense', reason: 'Database lock')),
+        ),
+      ),
+    ],
+    child: ExpenseDetailScreen(expenseId: kFixtureExpenseRent.id.value),
   );
 }
 
@@ -249,8 +248,7 @@ Widget previewExpenseFormNew(BuildContext context, PreviewVariant variant) {
     availableCategories: kFixtureCategories,
   );
 
-  return _buildPreviewApp(
-    context: context,
+  return AppPreviewHost(
     variant: variant,
     overrides: [
       expenseFormControllerProvider(null).overrideWith(() => _StaticExpenseFormController(state)),
@@ -273,8 +271,7 @@ Widget previewExpenseFormEdit(BuildContext context, PreviewVariant variant) {
     availableCategories: kFixtureCategories,
   );
 
-  return _buildPreviewApp(
-    context: context,
+  return AppPreviewHost(
     variant: variant,
     overrides: [
       expenseFormControllerProvider(kFixtureExpenseNetflix.id.value)
@@ -299,85 +296,12 @@ Widget previewExpenseFormError(BuildContext context, PreviewVariant variant) {
     errorMessage: 'save_failed',
   );
 
-  return _buildPreviewApp(
-    context: context,
+  return AppPreviewHost(
     variant: variant,
     overrides: [
       expenseFormControllerProvider(kFixtureExpenseNetflix.id.value)
           .overrideWith(() => _StaticExpenseFormController(state)),
     ],
     child: ExpenseFormScreen(expenseId: kFixtureExpenseNetflix.id.value),
-  );
-}
-
-// ============================================================================
-// 4. REMINDER WIDGET PREVIEWS
-// ============================================================================
-
-/// Expense form reminder toggle card in enabled state.
-@AlNettoPreview(name: 'Expense Reminder Card — Enabled', group: 'Expenses')
-Widget previewExpenseReminderCardEnabled(BuildContext context, PreviewVariant variant) {
-  return _buildPreviewApp(
-    context: context,
-    variant: variant,
-    overrides: const [],
-    child: Scaffold(
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: ExpenseReminderCard(
-            reminderEnabled: true,
-            isGloballyEnabled: true,
-            onReminderToggled: (_) {},
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
-/// Expense form reminder toggle card when reminders are globally disabled.
-@AlNettoPreview(name: 'Expense Reminder Card — Globally Disabled', group: 'Expenses')
-Widget previewExpenseReminderCardGloballyDisabled(BuildContext context, PreviewVariant variant) {
-  return _buildPreviewApp(
-    context: context,
-    variant: variant,
-    overrides: const [],
-    child: Scaffold(
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: ExpenseReminderCard(
-            reminderEnabled: true,
-            isGloballyEnabled: false,
-            onReminderToggled: (_) {},
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
-/// Expense detail reminder info and toggle card.
-@AlNettoPreview(name: 'Expense Detail Reminder Card — Active', group: 'Expenses')
-Widget previewExpenseDetailReminderCardActive(BuildContext context, PreviewVariant variant) {
-  return _buildPreviewApp(
-    context: context,
-    variant: variant,
-    overrides: const [],
-    child: Scaffold(
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: ExpenseDetailReminderCard(
-            reminderEnabled: true,
-            isGloballyEnabled: true,
-            reminderDaysBefore: 1,
-            reminderTimeFormatted: '09:00',
-            onReminderToggled: (_) {},
-          ),
-        ),
-      ),
-    ),
   );
 }

@@ -43,13 +43,13 @@ void main() {
     }
 
     test('Catalog Integrity: all @AlNettoPreview annotations in apps/alnetto are registered', () {
-      final baseDir = Directory('lib/features');
-      final rootBaseDir = Directory('apps/alnetto/lib/features');
-      final featuresDir = baseDir.existsSync() ? baseDir : rootBaseDir;
+      final baseDir = Directory('lib');
+      final rootBaseDir = Directory('apps/alnetto/lib');
+      final libDir = baseDir.existsSync() ? baseDir : rootBaseDir;
 
-      expect(featuresDir.existsSync(), isTrue, reason: 'features directory must exist');
+      expect(libDir.existsSync(), isTrue, reason: 'lib directory must exist');
 
-      final previewFiles = featuresDir
+      final previewFiles = libDir
           .listSync(recursive: true)
           .whereType<File>()
           .where((f) => f.path.endsWith('_previews.dart'))
