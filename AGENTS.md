@@ -10,7 +10,8 @@ Before designing, implementing, or refactoring any code, consult the relevant pr
 
 - [System Architecture](docs/ARCHITECTURE.md) – Workspace layout, module boundaries, state management & dependency rules.
 - [Domain Guidelines](docs/DOMAIN_GUIDELINES.md) – Financial precision, Money value object, recurrence models, time injection.
-- [Design System (Material 3)](docs/DESIGN_SYSTEM.md) – M3 guidelines, token hierarchy, accessibility, zero hardcoded styles.
+- [Visual Design Specification](DESIGN.md) – Brand identity, Stitch themes (*Material Tonal Dynamics* / *Tonal Obsidian*), and exact color/type/spacing/shape/motion tokens (verified by parity tests).
+- [Design System (Material 3)](docs/DESIGN_SYSTEM.md) – Flutter implementation guide, `An*` component catalog, `BuildContext` extensions, and `alnetto_lints` enforcement.
 - [Development Standards](docs/DEVELOPMENT_STANDARDS.md) – Static analysis, strict mode, ARB localization, typed routing.
 - [Testing & Previews](docs/TESTING_AND_PREVIEWS.md) – Widget previews (`@AlNettoPreview`), smoke tests, golden tests, test pyramid.
 - [CI & Automation](docs/CI_AND_AUTOMATION.md) – Pre-commit hooks, CI workflows, workspace hygiene.

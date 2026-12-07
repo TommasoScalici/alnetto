@@ -32,3 +32,6 @@ Benvenuto nella documentazione ufficiale di **AlNetto**. Questa raccolta di guid
 
 9. **[Dichiarazione di Accessibilità](../ACCESSIBILITY.md)**
    Impegno di conformità WCAG 2.1 AA, garanzie verificate in CI, tecnologie assistive supportate, limitazioni note in pre-beta e procedura di segnalazione.
+
+10. **[Specifica Visiva e Brand (`DESIGN.md`)](../DESIGN.md)**
+    Identità visiva framework-agnostic e compatibile con Google Stitch (*Material Tonal Dynamics* e *Tonal Obsidian*), palette esadecimale M3/semantica/categorie, scala tipografica, spaziature, raggi, motion e breakpoint con parità verificata automaticamente dai test.

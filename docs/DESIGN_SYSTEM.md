@@ -1,6 +1,6 @@
 # Design System di AlNetto (Material Design 3)
 
-Questo documento definisce le regole visive, la gerarchia dei token e i vincoli di interfaccia grafica dell'applicazione **AlNetto**, conformi allo standard **Material Design 3 (M3)** per dispositivi mobili Android.
+Questo documento definisce le regole implementative Flutter, la gerarchia dei token nel package `alnetto_design_system` e i vincoli di interfaccia grafica dell'applicazione **AlNetto**, conformi allo standard **Material Design 3 (M3)** per dispositivi mobili Android. Per la specifica visiva e di brand framework-agnostic (temi Google Stitch *Material Tonal Dynamics* e *Tonal Obsidian*, codici colore esadecimali e scale numeriche complete), consultare [`DESIGN.md`](../DESIGN.md).
 
 ---
 
@@ -41,7 +41,7 @@ Tutti i distanziamenti, i margini, le dimensioni di icone/badge e gli spessori s
 
 ### 2.5 Token di Raggio (`AppRadii`)
 La curvatura degli angoli usa una scala fissa allineata alla **shape scale di Material 3**, esposta come `double` (`xs`..`xl`, `full`), `Radius` (`radiusXs`..`radiusXl`, `radiusFull`), `BorderRadius` (`brXs`..`brXl`, `brFull`) e `RoundedRectangleBorder` (`shapeXs`..`shapeXl`, `shapeFull`):
-- `xs`: 4dp · `sm`: 8dp · `md`: 12dp · `lg`: 16dp · `xl`: 28dp · `full`: 999dp.
+- `xs`: 4dp · `sm`: 8dp · `md`: 12dp · `lg`: 16dp · `xl`: 28dp · `full`: 9999dp.
 
 ### 2.6 Token di Movimento e Durate (`AppMotion`)
 Le animazioni di transizione, i feedback e le micro-interazioni utilizzano durate e curve standardizzate: `fast` (150ms), `short4` (200ms), `medium` (250ms), `medium2` (300ms), `slow` (400ms) e curva `standard` (`Curves.easeInOutCubicEmphasized`).

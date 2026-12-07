@@ -54,7 +54,7 @@ alnetto/
 
 ## 📖 Documentation
 
-Internal engineering documentation is located in [`docs/`](docs/README.md). Architecture rules and guidelines for AI coding agents are defined in [`AGENTS.md`](AGENTS.md), and our accessibility commitment and current status are documented in [`ACCESSIBILITY.md`](ACCESSIBILITY.md).
+Internal engineering documentation is located in [`docs/`](docs/README.md). Architecture rules and guidelines for AI coding agents are defined in [`AGENTS.md`](AGENTS.md), the visual/brand design specification is documented in [`DESIGN.md`](DESIGN.md), and our accessibility commitment and current status are documented in [`ACCESSIBILITY.md`](ACCESSIBILITY.md).
 
 ---
 
