@@ -1,39 +1,48 @@
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/app/widgets/app_error_view.dart';
-import 'package:alnetto/features/expenses/application/expense_detail_controller.dart';
 import 'package:alnetto/features/expenses/application/expense_detail_state.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/expense_pause_sheet.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Section providing contractual suspension (pause/resume) and termination actions.
-class ExpenseDetailLifecycleActions extends ConsumerWidget {
+class ExpenseDetailLifecycleActions extends StatelessWidget {
   /// Creates an [ExpenseDetailLifecycleActions].
-  const ExpenseDetailLifecycleActions({required this.state, required this.expenseId, super.key});
+  const ExpenseDetailLifecycleActions({
+    required this.state,
+    required this.onPause,
+    required this.onResume,
+    required this.onTerminate,
+    super.key,
+  });
 
   /// The active expense detail state.
   final ExpenseDetailState state;
 
-  /// The unique identifier of the expense.
-  final String expenseId;
+  /// Callback invoked to pause the expense indefinitely or until `until`.
+  final Future<void> Function({DateTime? until}) onPause;
 
-  Future<void> _handlePauseResume(BuildContext context, WidgetRef ref) async {
+  /// Callback invoked to resume a paused expense.
+  final Future<void> Function() onResume;
+
+  /// Callback invoked after confirming contract termination.
+  final Future<void> Function() onTerminate;
+
+  Future<void> _handlePauseResume(BuildContext context) async {
     final l10n = context.l10n;
-    final notifier = ref.read(expenseDetailControllerProvider(expenseId).notifier);
 
     try {
       if (state.isPaused) {
-        await notifier.resumeExpense();
+        await onResume();
         if (context.mounted) {
           ScaffoldMessenger.of(context)
               .showSnackBar(SnackBar(content: Text(l10n.expenseDetailResumedToast)));
         }
       } else {
-        final choice = await ExpensePauseSheet.show(context);
+        final choice = await ExpensePauseSheet.show(context, referenceDate: state.now);
         if (choice == null || !context.mounted) return;
-        await notifier.pauseExpense(until: choice.untilDate);
+        await onPause(until: choice.untilDate);
         if (context.mounted) {
           ScaffoldMessenger.of(context)
               .showSnackBar(SnackBar(content: Text(l10n.expenseDetailPausedToast)));
@@ -46,7 +55,7 @@ class ExpenseDetailLifecycleActions extends ConsumerWidget {
     }
   }
 
-  Future<void> _handleTerminate(BuildContext context, WidgetRef ref) async {
+  Future<void> _handleTerminate(BuildContext context) async {
     final l10n = context.l10n;
     final theme = Theme.of(context);
 
@@ -68,7 +77,7 @@ class ExpenseDetailLifecycleActions extends ConsumerWidget {
 
     if (confirmed == true && context.mounted) {
       try {
-        await ref.read(expenseDetailControllerProvider(expenseId).notifier).terminateContract();
+        await onTerminate();
         if (context.mounted) {
           ScaffoldMessenger.of(context)
               .showSnackBar(SnackBar(content: Text(l10n.expenseDetailTerminatedToast)));
@@ -82,7 +91,7 @@ class ExpenseDetailLifecycleActions extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     if (state.isEnded) {
       return const SizedBox.shrink();
     }
@@ -93,7 +102,7 @@ class ExpenseDetailLifecycleActions extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         FilledButton.tonalIcon(
-          onPressed: () => _handlePauseResume(context, ref),
+          onPressed: () => _handlePauseResume(context),
           icon: Icon(state.isPaused ? Icons.play_arrow_rounded : Icons.pause_rounded),
           label: Text(
             state.isPaused ? l10n.expenseDetailResumeAction : l10n.expenseDetailPauseAction,
@@ -101,7 +110,7 @@ class ExpenseDetailLifecycleActions extends ConsumerWidget {
         ),
         AppSpacing.gapVMd,
         OutlinedButton.icon(
-          onPressed: () => _handleTerminate(context, ref),
+          onPressed: () => _handleTerminate(context),
           icon: const Icon(Icons.event_busy_rounded),
           label: Text(l10n.expenseDetailTerminateAction),
         ),

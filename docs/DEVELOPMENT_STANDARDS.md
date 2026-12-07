@@ -30,10 +30,10 @@ Oltre al ruleset base, sono attive regole bloccanti fondamentali per l'integrit�
 - **Divieto di disattivazione indiscriminata**: È tassativamente vietato disattivare la regola che proibisce parametri posizionali booleani (`avoid_positional_boolean_parameters`), in modo da prevenire firme ambigue o anti-pattern (es. passare flag booleani per variare stili o temi).
 
 ### 1.4 Regole di Lint Personalizzate (`alnetto_lints`)
-Il progetto include un auditore deterministico (`packages/alnetto_lints`) con **19 regole** che verificano i vincoli architetturali, di dominio, di test e del design system:
-- **Design System & UI**: `no_hardcoded_colors`, `no_hardcoded_spacing_and_radii` (inclusi `SizedBox` spaziatore), `no_hardcoded_design_tokens`, `no_shrink_wrap_tap_target`, `no_hardcoded_text_literals`, `no_ad_hoc_input_borders`, `multiline_hint_max_lines`, `prefer_composition_over_helper_methods`, `adaptive_media_query`, `no_hardcoded_version_literals`.
-- **Dominio & Integrità Finanziaria**: `domain_purity_guard`, `no_double_for_money`, `no_manual_minor_units_division`, `no_direct_datetime_now`, `no_raw_expense_is_paused_in_logic`.
-- **Stato, Produzione & Test**: `no_mutable_controller_state`, `no_direct_firebase_telemetry_singleton`, `no_print_in_production`, `no_empty_test_groups`.
+Il progetto include un auditore deterministico (`packages/alnetto_lints`) con **23 regole** che verificano i vincoli architetturali, di dominio, di test e del design system:
+- **Design System & UI**: `no_hardcoded_colors`, `no_hardcoded_spacing_and_radii` (inclusi `SizedBox` spaziatore), `no_hardcoded_design_tokens`, `no_shrink_wrap_tap_target`, `no_hardcoded_text_literals`, `no_ad_hoc_input_borders`, `multiline_hint_max_lines`, `prefer_composition_over_helper_methods`, `adaptive_media_query`, `no_hardcoded_version_literals`, `enforce_preview_host_pattern`.
+- **Dominio & Integrità Finanziaria**: `domain_purity_guard`, `no_double_for_money`, `no_manual_minor_units_division`, `no_direct_datetime_now`, `no_raw_expense_is_paused_in_logic`, `require_currency_formatter_locale`.
+- **Stato, Tipizzazione, Produzione & Test**: `no_dynamic_types`, `no_leaf_widget_riverpod`, `no_mutable_controller_state`, `no_direct_firebase_telemetry_singleton`, `no_print_in_production`, `no_empty_test_groups`.
 
 ---
 

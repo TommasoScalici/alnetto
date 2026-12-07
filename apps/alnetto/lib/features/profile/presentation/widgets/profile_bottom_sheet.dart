@@ -14,6 +14,7 @@ import 'package:alnetto/features/profile/presentation/widgets/profile_account_se
 import 'package:alnetto/features/profile/presentation/widgets/profile_hero_card.dart';
 import 'package:alnetto/features/profile/presentation/widgets/profile_legal_section.dart';
 import 'package:alnetto/features/profile/presentation/widgets/profile_menu_section.dart';
+import 'package:alnetto/features/settings/application/data_export_import_service.dart';
 import 'package:alnetto/features/settings/presentation/widgets/data_export_bottom_sheet.dart';
 import 'package:alnetto/features/settings/presentation/widgets/data_import_bottom_sheet.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
@@ -129,7 +130,17 @@ class _ProfileBottomSheetState extends ConsumerState<ProfileBottomSheet> {
                       ProfileMenuItem(
                         title: l10n.dataExportTitle,
                         icon: Icons.upload_file_rounded,
-                        onTap: () => unawaited(DataExportBottomSheet.show(context)),
+                        onTap: () => unawaited(
+                          DataExportBottomSheet.show(
+                            context,
+                            onExportSelected: (format) => ref
+                                .read(dataExportImportServiceProvider)
+                                .exportAndShare(
+                                  format,
+                                  locale: Localizations.localeOf(context).languageCode,
+                                ),
+                          ),
+                        ),
                       ),
                       ProfileMenuItem(
                         title: l10n.dataImportTitle,

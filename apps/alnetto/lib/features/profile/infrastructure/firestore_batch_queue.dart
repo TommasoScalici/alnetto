@@ -9,7 +9,7 @@ sealed class _BatchOp {
 final class _SetOp extends _BatchOp {
   const _SetOp(super.ref, this.data, this.options);
 
-  final Map<String, dynamic> data;
+  final Map<String, Object?> data;
   final SetOptions? options;
 }
 
@@ -39,7 +39,7 @@ final class FirestoreBatchQueue {
   /// Enqueues a `set` operation on [ref].
   void set(
     DocumentReference<Map<String, dynamic>> ref,
-    Map<String, dynamic> data, [
+    Map<String, Object?> data, [
     SetOptions? options,
   ]) {
     _ops.add(_SetOp(ref, data, options));

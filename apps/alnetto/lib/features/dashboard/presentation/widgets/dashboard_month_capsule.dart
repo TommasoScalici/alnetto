@@ -38,10 +38,7 @@ class DashboardMonthCapsule extends StatelessWidget {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).languageCode;
 
-    final rawFormatted = DateFormat.yMMMM(locale).format(referenceDate);
-    final formattedMonth = rawFormatted.isNotEmpty
-        ? rawFormatted[0].toUpperCase() + rawFormatted.substring(1)
-        : rawFormatted;
+    final formattedMonth = DateFormat.yMMMM(locale).format(referenceDate).capitalizeFirst();
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,

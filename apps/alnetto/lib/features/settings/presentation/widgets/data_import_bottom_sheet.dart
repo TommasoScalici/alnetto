@@ -100,6 +100,8 @@ class _DataImportBottomSheetState extends ConsumerState<DataImportBottomSheet> {
           context,
           candidates: candidates,
           fileName: fileName,
+          onCommit: (selected) =>
+              ref.read(dataExportImportServiceProvider).commitImportedCandidates(selected),
         );
         if (!mounted) return;
         if (count != null && count > 0) {
@@ -224,8 +226,15 @@ class _DataImportBottomSheetState extends ConsumerState<DataImportBottomSheet> {
             // Notice: Download template
             TextButton(
               onPressed: () {
+                final locale = Localizations.localeOf(context).languageCode;
+                final service = ref.read(dataExportImportServiceProvider);
                 Navigator.of(context).pop();
-                unawaited(DataExportBottomSheet.show(context));
+                unawaited(
+                  DataExportBottomSheet.show(
+                    context,
+                    onExportSelected: (format) => service.exportAndShare(format, locale: locale),
+                  ),
+                );
               },
               child: Text(
                 l10n.dataImportDownloadTemplateNotice,

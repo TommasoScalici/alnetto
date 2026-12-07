@@ -11,7 +11,7 @@ final class PreviousGoogleAccountHint {
   const PreviousGoogleAccountHint({required this.id, required this.email});
 
   /// Restores a [PreviousGoogleAccountHint] from JSON, or returns `null` if invalid.
-  static PreviousGoogleAccountHint? tryFromJson(Map<String, dynamic> json) {
+  static PreviousGoogleAccountHint? tryFromJson(Map<String, Object?> json) {
     final id = json['id'] as String?;
     final email = json['email'] as String?;
     if (id == null || id.isEmpty || email == null || email.isEmpty) {
@@ -27,7 +27,7 @@ final class PreviousGoogleAccountHint {
   final String email;
 
   /// Serializes this hint to a JSON map.
-  Map<String, dynamic> toJson() => {'id': id, 'email': email};
+  Map<String, Object?> toJson() => {'id': id, 'email': email};
 
   @override
   bool operator ==(Object other) =>
@@ -120,7 +120,7 @@ class SecureAuthStorage implements AuthStorage {
         return const UnauthenticatedAuthState();
       }
       final decoded = jsonDecode(contents);
-      if (decoded is! Map<String, dynamic>) {
+      if (decoded is! Map<String, Object?>) {
         return const UnauthenticatedAuthState();
       }
       return AuthState.fromJson(decoded);
@@ -155,7 +155,7 @@ class SecureAuthStorage implements AuthStorage {
         return null;
       }
       final decoded = jsonDecode(contents);
-      if (decoded is! Map<String, dynamic>) {
+      if (decoded is! Map<String, Object?>) {
         return null;
       }
       return PreviousGoogleAccountHint.tryFromJson(decoded);

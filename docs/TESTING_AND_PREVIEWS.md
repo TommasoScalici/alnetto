@@ -49,7 +49,7 @@ Tutte le anteprime adottano un'annotazione di progetto unificata che genera auto
 La configurazione dell'ambiente di anteprima (tema, localizzazione, wrapper con dipendenze fake) risiede in un unico punto del design system, evitando configurazioni duplicate nei singoli file.
 
 ### 3.2 Copertura dei Componenti
-- **Ogni widget pubblico** deve possedere almeno una preview dedicata che ne mostri l'aspetto standard e le sue varianti grafiche.
+- **Ogni widget pubblico autonomo, schermata e modal bottom sheet** deve possedere almeno una preview dedicata che ne mostri l'aspetto standard e le sue varianti grafiche (i sotto-widget interni estratti esclusivamente per rispettare il limite di 250 righe per file sono coperti dalle preview dello screen o dello sheet genitore).
 - **Ogni schermata (Screen)** deve possedere preview che coprano tutti gli stati significativi:
   - Stato iniziale / vuoto (nessuna spesa presente, onboarding/primo accesso)
   - Stato margine confortevole (`ComfortableMargin`, spesa sostenibile al di sotto dell'85% dell'entrata)

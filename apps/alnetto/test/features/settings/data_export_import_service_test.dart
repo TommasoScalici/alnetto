@@ -68,8 +68,14 @@ void main() {
       final decodedSheets = XlsxWorkbookCodec.decode(xlsxBytes);
       expect(decodedSheets.length, 2); // Tab 1: Riepilogo, Tab 2: Spese Ricorrenti
       final summarySheet = decodedSheets.firstWhere((s) => s.name == 'Riepilogo');
-      expect(summarySheet.rows.any((r) => r[0] == 'Monthly Income / Salary'), isTrue);
-      expect(summarySheet.rows.any((r) => r[0] == 'Safe to Spend'), isTrue);
+      expect(summarySheet.rows.any((r) => r[0] == 'Entrata / Stipendio Mensile'), isTrue);
+      expect(summarySheet.rows.any((r) => r[0] == 'Al Netto per te'), isTrue);
+
+      final enXlsxBytes = await service.generateExportBytes(ExportFormat.xlsx, locale: 'en');
+      final decodedEnSheets = XlsxWorkbookCodec.decode(enXlsxBytes);
+      final enSummarySheet = decodedEnSheets.firstWhere((s) => s.name == 'Summary');
+      expect(enSummarySheet.rows.any((r) => r[0] == 'Monthly Income / Salary'), isTrue);
+      expect(enSummarySheet.rows.any((r) => r[0] == 'Safe to Spend'), isTrue);
 
       final tplCsv = await service.generateExportBytes(ExportFormat.templateCsv);
       expect(tplCsv, isNotEmpty);

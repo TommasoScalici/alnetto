@@ -124,7 +124,7 @@ alnetto/
 
 ## 8. Widget Previews & Testing Rules
 
-1. **`@AlNettoPreview` Mandatory**: Every public widget must have at least one multi-preview.
+1. **`@AlNettoPreview` Mandatory**: Every standalone public widget, screen, and modal bottom sheet must have at least one multi-preview (internal sub-widgets extracted solely to respect the 250-line file limit are covered via their parent screen/sheet preview).
 2. **Screen Preview Fidelity**: Screen previews must render the **REAL screen widget** using provider overrides in `ProviderScope`. NEVER reconstruct parallel UI layouts in preview files.
 3. **No Logic in Previews**: Previews are purely visual. No state mutations, no alerts; callbacks are empty or log-only.
 4. **Shared Fixtures**: Example data must be imported from centralized fixtures shared identically between tests and previews.
@@ -145,7 +145,7 @@ alnetto/
    - ARB localization hygiene: `dart run tool/arb_tool.dart check` and `validate`.
    - Workspace version synchronization: `dart run tool/version_sync_tool.dart check`.
    - Relational database schema SSOT: `dart run tool/schema_ssot_tool.dart check`.
-   - Architectural & M3 lint auditor: `dart run tool/alnetto_lints_tool.dart` (19 deterministic rules).
+   - Architectural & M3 lint auditor: `dart run tool/alnetto_lints_tool.dart` (23 deterministic rules).
    - Strict static analysis: `flutter analyze --fatal-infos --fatal-warnings`.
    - Automated test suite: `dart test test packages/alnetto_domain/test packages/alnetto_lints/test`, package-scoped `dart test` in `packages/alnetto_data`, and `flutter test` in `packages/alnetto_design_system` and `apps/alnetto`.
 2. **Operational Skills (`.agents/skills/`)**:

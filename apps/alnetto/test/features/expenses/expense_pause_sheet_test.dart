@@ -5,9 +5,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../helpers/pump_alnetto.dart';
 
 void main() {
+  final referenceDate = DateTime(2026, 6, 10);
+
   group('ExpensePauseSheet Widget Tests', () {
     testWidgets('renders title, subtitle, and segmented button options', (tester) async {
-      await tester.pumpAlNetto(child: const Scaffold(body: ExpensePauseSheet()));
+      await tester.pumpAlNetto(
+        child: Scaffold(body: ExpensePauseSheet(referenceDate: referenceDate)),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('Metti in pausa spesa'), findsOneWidget);
@@ -32,7 +36,7 @@ void main() {
           builder: (context) => Scaffold(
             body: ElevatedButton(
               onPressed: () async {
-                result = await ExpensePauseSheet.show(context);
+                result = await ExpensePauseSheet.show(context, referenceDate: referenceDate);
               },
               child: const Text('Open'),
             ),
@@ -53,7 +57,9 @@ void main() {
     });
 
     testWidgets('selecting scheduled pause displays date button', (tester) async {
-      await tester.pumpAlNetto(child: const Scaffold(body: ExpensePauseSheet()));
+      await tester.pumpAlNetto(
+        child: Scaffold(body: ExpensePauseSheet(referenceDate: referenceDate)),
+      );
       await tester.pumpAndSettle();
 
       expect(find.byIcon(Icons.calendar_today_rounded), findsNothing);

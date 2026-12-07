@@ -84,19 +84,23 @@ class DataExportImportService {
   final GeminiTabularImportConverter geminiConverter;
 
   /// Generates the raw binary bytes for the specified [format].
-  Future<List<int>> generateExportBytes(ExportFormat format) async {
+  Future<List<int>> generateExportBytes(ExportFormat format, {String locale = 'it'}) async {
     final now = clock.now();
     return switch (format) {
       ExportFormat.json => utf8.encode(await backupService.exportBackupJson()),
       ExportFormat.csv => await ExportTableGenerator.generateCsvBytes(store: store, now: now),
-      ExportFormat.xlsx => await ExportTableGenerator.generateXlsxBytes(store: store, now: now),
-      ExportFormat.templateCsv => ExportTableGenerator.generateTemplateCsvBytes(),
-      ExportFormat.templateXlsx => ExportTableGenerator.generateTemplateXlsxBytes(),
+      ExportFormat.xlsx => await ExportTableGenerator.generateXlsxBytes(
+        store: store,
+        now: now,
+        locale: locale,
+      ),
+      ExportFormat.templateCsv => ExportTableGenerator.generateTemplateCsvBytes(locale: locale),
+      ExportFormat.templateXlsx => ExportTableGenerator.generateTemplateXlsxBytes(locale: locale),
     };
   }
 
   /// Exports the given [format] and prompts the native system Share Sheet.
-  Future<void> exportAndShare(ExportFormat format) async {
+  Future<void> exportAndShare(ExportFormat format, {String locale = 'it'}) async {
     final now = clock.now();
     final dateStr =
         '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}';
@@ -106,7 +110,7 @@ class DataExportImportService {
 
     await fileTransfer.shareFile(
       fileName: fileName,
-      bytes: await generateExportBytes(format),
+      bytes: await generateExportBytes(format, locale: locale),
       mimeType: format.mimeType,
       subject: 'AlNetto Export ($dateStr)',
     );

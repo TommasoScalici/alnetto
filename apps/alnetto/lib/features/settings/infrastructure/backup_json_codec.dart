@@ -4,7 +4,7 @@ import 'package:alnetto_domain/alnetto_domain.dart';
 /// used in backup exports and restores.
 abstract final class BackupJsonCodec {
   /// Encodes a domain [Category] to a JSON-compatible map.
-  static Map<String, dynamic> encodeCategory(Category c) => {
+  static Map<String, Object?> encodeCategory(Category c) => {
     'id': c.id.value,
     'name': c.name,
     'iconKey': c.iconKey,
@@ -31,7 +31,7 @@ abstract final class BackupJsonCodec {
   }
 
   /// Encodes a domain [UserProfile] to a JSON-compatible map.
-  static Map<String, dynamic> encodeUserProfile(UserProfile p) => {
+  static Map<String, Object?> encodeUserProfile(UserProfile p) => {
     'id': p.id.value,
     'email': p.email,
     'displayName': p.displayName,
@@ -124,7 +124,7 @@ abstract final class BackupJsonCodec {
   }
 
   /// Encodes a domain [MonthlyIncomeOverride] to a JSON-compatible map.
-  static Map<String, dynamic> encodeIncomeOverride(MonthlyIncomeOverride o) => {
+  static Map<String, Object?> encodeIncomeOverride(MonthlyIncomeOverride o) => {
     'id': o.id.value,
     'yearMonth': o.yearMonth.toString(),
     'amount': {'minorUnits': o.amount.minorUnits, 'currency': o.amount.currency.code},
@@ -175,7 +175,7 @@ abstract final class BackupJsonCodec {
   }
 
   /// Encodes a domain [Expense] to a JSON-compatible map.
-  static Map<String, dynamic> encodeExpense(Expense e) => {
+  static Map<String, Object?> encodeExpense(Expense e) => {
     'id': e.id.value,
     'title': e.title,
     'amount': {'minorUnits': e.amount.minorUnits, 'currency': e.amount.currency.code},
@@ -279,7 +279,7 @@ abstract final class BackupJsonCodec {
   }
 
   /// Encodes a domain [Recurrence] to a JSON-compatible map.
-  static Map<String, dynamic> encodeRecurrence(Recurrence r) {
+  static Map<String, Object?> encodeRecurrence(Recurrence r) {
     return switch (r) {
       Weekly(:final weekday) => {'type': 'weekly', 'weekday': weekday},
       Monthly(:final dayOfMonth) => {'type': 'monthly', 'dayOfMonth': dayOfMonth},

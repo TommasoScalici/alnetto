@@ -3,13 +3,7 @@ import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/app/router/app_routes.dart';
 import 'package:alnetto/app/widgets/app_error_view.dart';
 import 'package:alnetto/features/expenses/application/expense_detail_controller.dart';
-import 'package:alnetto/features/expenses/application/expense_detail_state.dart';
-import 'package:alnetto/features/expenses/presentation/widgets/expense_detail_cards.dart';
-import 'package:alnetto/features/expenses/presentation/widgets/expense_detail_hero_card.dart';
-import 'package:alnetto/features/expenses/presentation/widgets/expense_detail_installment_card.dart';
-import 'package:alnetto/features/expenses/presentation/widgets/expense_detail_lifecycle_actions.dart';
-import 'package:alnetto/features/expenses/presentation/widgets/expense_detail_reminder_card.dart';
-import 'package:alnetto/features/expenses/presentation/widgets/expense_detail_variable_card.dart';
+import 'package:alnetto/features/expenses/presentation/widgets/expense_detail_body.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -27,6 +21,7 @@ class ExpenseDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final stateAsync = ref.watch(expenseDetailControllerProvider(expenseId));
+    final profile = ref.watch(currentProfileProvider).value;
 
     return Scaffold(
       appBar: AppBar(
@@ -73,10 +68,62 @@ class ExpenseDetailScreen extends ConsumerWidget {
               ),
             );
           }
-          return _ExpenseDetailBody(state: state, expenseId: expenseId);
+          final notifier = ref.read(expenseDetailControllerProvider(expenseId).notifier);
+          return ExpenseDetailBody(
+            state: state,
+            profile: profile,
+            onUpdateLastBill: ({required amount, required date}) =>
+                _handleUpdateLastBill(context, notifier, amount: amount, date: date),
+            onToggleReminder: () =>
+                _handleToggleReminder(context, notifier, state.expense.reminderEnabled),
+            onPause: notifier.pauseExpense,
+            onResume: notifier.resumeExpense,
+            onTerminate: notifier.terminateContract,
+          );
         },
       ),
     );
+  }
+
+  Future<void> _handleUpdateLastBill(
+    BuildContext context,
+    ExpenseDetailController notifier, {
+    required Money amount,
+    required DateTime date,
+  }) async {
+    final l10n = context.l10n;
+    try {
+      await notifier.updateLastBill(amount: amount, date: date);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l10n.quickUpdateBillSavedToast)));
+      }
+    } on AppFailureException catch (e) {
+      if (context.mounted) showAppErrorSnackBar(context, context.localizeFailure(e.failure));
+    } on Object {
+      if (context.mounted) showAppErrorSnackBar(context, l10n.commonActionFailedSnackbar);
+    }
+  }
+
+  Future<void> _handleToggleReminder(
+    BuildContext context,
+    ExpenseDetailController notifier,
+    bool wasEnabled,
+  ) async {
+    final l10n = context.l10n;
+    try {
+      await notifier.toggleReminder();
+      if (context.mounted) {
+        final toast = wasEnabled
+            ? l10n.expenseDetailReminderToggledDisabledToast
+            : l10n.expenseDetailReminderToggledActiveToast;
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(toast)));
+      }
+    } on AppFailureException catch (e) {
+      if (context.mounted) showAppErrorSnackBar(context, context.localizeFailure(e.failure));
+    } on Object {
+      if (context.mounted) showAppErrorSnackBar(context, l10n.commonActionFailedSnackbar);
+    }
   }
 
   Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
@@ -117,115 +164,5 @@ class ExpenseDetailScreen extends ConsumerWidget {
         if (context.mounted) showAppErrorSnackBar(context, l10n.commonActionFailedSnackbar);
       }
     }
-  }
-}
-
-class _ExpenseDetailBody extends ConsumerWidget {
-  const _ExpenseDetailBody({required this.state, required this.expenseId});
-
-  final ExpenseDetailState state;
-  final String expenseId;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final locale = Localizations.localeOf(context).toString();
-    final l10n = context.l10n;
-    final profileAsync = ref.watch(currentProfileProvider);
-    final profile = profileAsync.value;
-    final globallyEnabled = profile?.notificationsEnabled ?? false;
-    final daysBefore = profile?.reminderDaysBefore ?? 1;
-    final hour = profile?.reminderHour ?? 9;
-    final minute = profile?.reminderMinute ?? 0;
-    final timeFormatted = '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
-
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (state.isEnded) ...[
-            ExpenseDetailEndedBanner(message: l10n.expenseDetailEndedBanner),
-            const SizedBox(height: AppSpacing.md),
-          ] else if (state.isPaused) ...[
-            ExpenseDetailPausedBanner(message: l10n.expenseDetailPausedBanner),
-            const SizedBox(height: AppSpacing.md),
-          ],
-          ExpenseDetailHeroCard(state: state),
-          const SizedBox(height: AppSpacing.lg),
-          ExpenseDetailCategoriesSection(state: state),
-          const SizedBox(height: AppSpacing.lg),
-          ExpenseDetailRecurrenceCard(state: state, locale: locale, l10n: l10n),
-          if (state.expense.isVariableAmount) ...[
-            const SizedBox(height: AppSpacing.lg),
-            ExpenseDetailVariableCard(
-              state: state,
-              onBillUpdated: ({required amount, required date}) async {
-                try {
-                  await ref
-                      .read(expenseDetailControllerProvider(expenseId).notifier)
-                      .updateLastBill(amount: amount, date: date);
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context)
-                        .showSnackBar(SnackBar(content: Text(l10n.quickUpdateBillSavedToast)));
-                  }
-                } on AppFailureException catch (e) {
-                  if (context.mounted) {
-                    showAppErrorSnackBar(context, context.localizeFailure(e.failure));
-                  }
-                } on Object {
-                  if (context.mounted) {
-                    showAppErrorSnackBar(context, l10n.commonActionFailedSnackbar);
-                  }
-                }
-              },
-            ),
-          ],
-          if (!state.isEnded) ...[
-            const SizedBox(height: AppSpacing.lg),
-            ExpenseDetailReminderCard(
-              reminderEnabled: state.expense.reminderEnabled,
-              isGloballyEnabled: globallyEnabled,
-              reminderDaysBefore: daysBefore,
-              reminderTimeFormatted: timeFormatted,
-              onReminderToggled: (_) async {
-                final wasEnabled = state.expense.reminderEnabled;
-                try {
-                  await ref
-                      .read(expenseDetailControllerProvider(expenseId).notifier)
-                      .toggleReminder();
-                  if (context.mounted) {
-                    final toast = wasEnabled
-                        ? l10n.expenseDetailReminderToggledDisabledToast
-                        : l10n.expenseDetailReminderToggledActiveToast;
-                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(toast)));
-                  }
-                } on AppFailureException catch (e) {
-                  if (context.mounted) {
-                    showAppErrorSnackBar(context, context.localizeFailure(e.failure));
-                  }
-                } on Object {
-                  if (context.mounted) {
-                    showAppErrorSnackBar(context, l10n.commonActionFailedSnackbar);
-                  }
-                }
-              },
-            ),
-          ],
-          if (state.isInstallment) ...[
-            const SizedBox(height: AppSpacing.lg),
-            ExpenseDetailInstallmentCard(state: state),
-          ],
-          if (state.notes != null) ...[
-            const SizedBox(height: AppSpacing.lg),
-            ExpenseDetailNotesCard(notes: state.notes!),
-          ],
-          if (!state.isEnded) ...[
-            const SizedBox(height: AppSpacing.xl),
-            ExpenseDetailLifecycleActions(state: state, expenseId: expenseId),
-          ],
-          const SizedBox(height: AppSpacing.xxl),
-        ],
-      ),
-    );
   }
 }

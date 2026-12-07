@@ -98,7 +98,7 @@ class StoreDeviceBezel extends StatelessWidget {
                     width: logicalSize.width,
                     height: logicalSize.height,
                     child: MediaQuery(
-                      data: MediaQuery.of(context).copyWith(
+                      data: MediaQueryData.fromView(View.of(context)).copyWith(
                         size: logicalSize,
                         padding: const EdgeInsets.only(top: 28, bottom: 16),
                         viewPadding: const EdgeInsets.only(top: 28, bottom: 16),

@@ -262,7 +262,7 @@ abstract final class FirestoreCategorySyncHelper {
     }
   }
 
-  static Category? _tryParseCategory(Map<String, dynamic> data) {
+  static Category? _tryParseCategory(Map<String, Object?> data) {
     try {
       return FirestoreCategoryMapper.fromFirestore(data);
     } on Object {

@@ -9,6 +9,7 @@ import 'package:alnetto/features/auth/domain/auth_state.dart';
 import 'package:alnetto/features/profile/application/profile_controller.dart';
 import 'package:alnetto/features/profile/presentation/auth_account_flow_helper.dart';
 import 'package:alnetto/features/profile/presentation/widgets/alnetto_top_app_bar_actions.dart';
+import 'package:alnetto/features/settings/application/data_export_import_service.dart';
 import 'package:alnetto/features/settings/application/reminder_sync_coordinator.dart';
 import 'package:alnetto/features/settings/application/settings_controller.dart';
 import 'package:alnetto/features/settings/application/settings_state.dart';
@@ -106,6 +107,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final telemetry = ref.read(telemetryConsentCoordinatorProvider.notifier);
     final asyncState = ref.watch(settingsControllerProvider);
     final profile = ref.watch(currentProfileProvider).value;
     final authState = ref.watch(authControllerProvider);
@@ -176,7 +178,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               AnSectionHeader(title: l10n.settingsSectionData),
               const SizedBox(height: AppSpacing.sm),
               SettingsDataBackupCard(
-                onExportPressed: () => DataExportBottomSheet.show(context),
+                onExportPressed: () => DataExportBottomSheet.show(
+                  context,
+                  onExportSelected: (f) => ref
+                      .read(dataExportImportServiceProvider)
+                      .exportAndShare(f, locale: Localizations.localeOf(context).languageCode),
+                ),
                 onImportPressed: () => DataImportBottomSheet.show(context),
               ),
               const SizedBox(height: AppSpacing.xl),
@@ -220,16 +227,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 crashlyticsEnabled:
                     (profile?.analyticsConsent == true) || (profile?.crashlyticsConsent == true),
                 analyticsEnabled: profile?.analyticsConsent == true,
-                onCrashlyticsChanged: (enabled) => unawaited(
-                  ref
-                      .read(telemetryConsentCoordinatorProvider.notifier)
-                      .setCrashlyticsConsent(enabled: enabled),
-                ),
-                onAnalyticsChanged: (enabled) => unawaited(
-                  ref
-                      .read(telemetryConsentCoordinatorProvider.notifier)
-                      .setAnalyticsConsent(enabled: enabled),
-                ),
+                onCrashlyticsChanged: (v) => unawaited(telemetry.setCrashlyticsConsent(enabled: v)),
+                onAnalyticsChanged: (v) => unawaited(telemetry.setAnalyticsConsent(enabled: v)),
               ),
               const SizedBox(height: AppSpacing.xl),
               AnSectionHeader(title: l10n.settingsSectionAbout),

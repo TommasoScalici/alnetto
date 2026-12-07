@@ -1,6 +1,8 @@
 import 'dart:convert';
 
+import 'package:alnetto/features/settings/infrastructure/xlsx_xml_templates.dart';
 import 'package:archive/archive.dart';
+import 'package:xml/xml.dart';
 
 /// Representation of a single worksheet table with a name and 2D row data.
 final class XlsxSheet {
@@ -14,121 +16,48 @@ final class XlsxSheet {
   final List<List<String>> rows;
 }
 
-/// Robust, zero-dependency OpenXML (.xlsx) encoder and decoder in pure Dart.
+/// OpenXML (.xlsx) encoder and decoder backed by `package:xml` and `package:archive`.
 ///
 /// Features:
 /// - Generates standard multi-tab workbooks readable by Excel, Google Sheets, Numbers, LibreOffice.
 /// - Reads incoming .xlsx workbooks supporting both shared strings and inline strings.
-/// - Handles special character escaping (&, <, >, quotes).
+/// - Enforces XML structural validation and decompression memory budgets.
 abstract final class XlsxWorkbookCodec {
-  /// Encodes a list of [sheets] into standard .xlsx binary bytes.
-  static List<int> encode(List<XlsxSheet> sheets) {
-    final archive = Archive();
-
-    // 1. [Content_Types].xml
-    final contentTypesBuffer = StringBuffer()
-      ..write('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>')
-      ..write('<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">')
-      ..write(
-        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>',
-      )
-      ..write('<Default Extension="xml" ContentType="application/xml"/>')
-      ..write(
-        '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>',
-      )
-      ..write(
-        '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>',
-      );
-
-    for (var i = 0; i < sheets.length; i++) {
-      contentTypesBuffer.write(
-        '<Override PartName="/xl/worksheets/sheet${i + 1}.xml" '
-        'ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>',
-      );
-    }
-    contentTypesBuffer.write('</Types>');
-    archive.addFile(ArchiveFile.string('[Content_Types].xml', contentTypesBuffer.toString()));
-
-    // 2. _rels/.rels
-    const rootRels = '''
-<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
-<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
-</Relationships>''';
-    archive.addFile(ArchiveFile.string('_rels/.rels', rootRels));
-
-    // 3. xl/_rels/workbook.xml.rels
-    final wbRelsBuffer = StringBuffer()
-      ..write('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>')
-      ..write(
-        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">',
-      );
-
-    for (var i = 0; i < sheets.length; i++) {
-      wbRelsBuffer.write(
-        '<Relationship Id="rId${i + 1}" '
-        'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" '
-        'Target="worksheets/sheet${i + 1}.xml"/>',
-      );
-    }
-    wbRelsBuffer
-      ..write(
-        '<Relationship Id="rId${sheets.length + 1}" '
-        'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" '
-        'Target="styles.xml"/>',
-      )
-      ..write('</Relationships>');
-    archive.addFile(ArchiveFile.string('xl/_rels/workbook.xml.rels', wbRelsBuffer.toString()));
-
-    // 4. xl/workbook.xml
-    final wbBuffer = StringBuffer()
-      ..write('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>')
-      ..write(
-        '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
-        'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
-        '<sheets>',
-      );
-
-    for (var i = 0; i < sheets.length; i++) {
-      final safeName = _escapeXml(sheets[i].name);
-      wbBuffer.write('<sheet name="$safeName" sheetId="${i + 1}" r:id="rId${i + 1}"/>');
-    }
-    wbBuffer.write('</sheets></workbook>');
-    archive.addFile(ArchiveFile.string('xl/workbook.xml', wbBuffer.toString()));
-
-    // 5. xl/styles.xml (Standard fonts: 0=normal, 1=bold)
-    const styles = '''
-<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
-<fonts count="2">
-<font><name val="Calibri"/><sz val="11"/></font>
-<font><b/><name val="Calibri"/><sz val="11"/></font>
-</fonts>
-<fills count="2">
-<fill><patternFill patternType="none"/></fill>
-<fill><patternFill patternType="gray125"/></fill>
-</fills>
-<borders count="1"><border><left/><right/><top/><bottom/></border></borders>
-<cellStyleXfs count="1"><xf/></cellStyleXfs>
-<cellXfs count="2">
-<xf fontId="0" fillId="0" borderId="0"/>
-<xf fontId="1" fillId="0" borderId="0"/>
-</cellXfs>
-</styleSheet>''';
-    archive.addFile(ArchiveFile.string('xl/styles.xml', styles));
-
-    // 6. xl/worksheets/sheetN.xml
-    for (var i = 0; i < sheets.length; i++) {
-      final sheetXml = _buildSheetXml(sheets[i]);
-      archive.addFile(ArchiveFile.string('xl/worksheets/sheet${i + 1}.xml', sheetXml));
-    }
-
-    final encoded = ZipEncoder().encode(archive);
-    return encoded;
-  }
-
   /// Default cumulative uncompressed XML budget (20 MB) protecting against malformed/zip-bomb archives.
   static const int defaultMaxUncompressedBytes = 20 * 1024 * 1024;
+
+  /// Encodes a list of [sheets] into standard .xlsx binary bytes.
+  static List<int> encode(List<XlsxSheet> sheets) {
+    final archive = Archive()
+      ..addFile(
+        ArchiveFile.string(
+          '[Content_Types].xml',
+          XlsxXmlTemplates.buildContentTypesXml(sheets.length),
+        ),
+      )
+      ..addFile(ArchiveFile.string('_rels/.rels', XlsxXmlTemplates.buildRootRelsXml()))
+      ..addFile(
+        ArchiveFile.string(
+          'xl/_rels/workbook.xml.rels',
+          XlsxXmlTemplates.buildWorkbookRelsXml(sheets.length),
+        ),
+      )
+      ..addFile(
+        ArchiveFile.string(
+          'xl/workbook.xml',
+          XlsxXmlTemplates.buildWorkbookXml([for (final s in sheets) s.name]),
+        ),
+      )
+      ..addFile(ArchiveFile.string('xl/styles.xml', XlsxXmlTemplates.buildStylesXml()));
+
+    for (var i = 0; i < sheets.length; i++) {
+      archive.addFile(
+        ArchiveFile.string('xl/worksheets/sheet${i + 1}.xml', _buildSheetXml(sheets[i])),
+      );
+    }
+
+    return ZipEncoder().encode(archive);
+  }
 
   /// Decodes binary .xlsx bytes into a list of [XlsxSheet]s.
   static List<XlsxSheet> decode(
@@ -146,7 +75,6 @@ abstract final class XlsxWorkbookCodec {
 
     var remainingBudget = maxUncompressedBytes;
 
-    // 1. Parse shared strings if present
     final sharedStrings = <String>[];
     final sharedFile = filesMap['xl/sharedStrings.xml'];
     if (sharedFile != null) {
@@ -155,7 +83,6 @@ abstract final class XlsxWorkbookCodec {
       _extractSharedStrings(entry.xml, sharedStrings);
     }
 
-    // 2. Parse sheet names from workbook.xml
     final sheetNames = <String>[];
     final wbFile = filesMap['xl/workbook.xml'];
     if (wbFile != null) {
@@ -164,7 +91,6 @@ abstract final class XlsxWorkbookCodec {
       _extractSheetNames(entry.xml, sheetNames);
     }
 
-    // 3. Parse individual worksheets
     final result = <XlsxSheet>[];
     var sheetIndex = 1;
     while (true) {
@@ -183,6 +109,46 @@ abstract final class XlsxWorkbookCodec {
     }
 
     return result;
+  }
+
+  static String _buildSheetXml(XlsxSheet sheet) {
+    final builder = XlsxXmlTemplates.newBuilder();
+    builder.element(
+      'worksheet',
+      attributes: {'xmlns': XlsxXmlTemplates.nsSpreadsheetMl},
+      nest: () {
+        builder.element(
+          'sheetData',
+          nest: () {
+            for (var r = 0; r < sheet.rows.length; r++) {
+              final row = sheet.rows[r];
+              final rowNum = r + 1;
+              builder.element(
+                'row',
+                attributes: {'r': '$rowNum'},
+                nest: () {
+                  for (var c = 0; c < row.length; c++) {
+                    final cellRef = '${_indexToColumn(c)}$rowNum';
+                    final attrs = <String, String>{
+                      'r': cellRef,
+                      't': 'inlineStr',
+                      if (r == 0) 's': '1',
+                    };
+                    builder.element(
+                      'c',
+                      attributes: attrs,
+                      nest: () =>
+                          builder.element('is', nest: () => builder.element('t', nest: row[c])),
+                    );
+                  }
+                },
+              );
+            }
+          },
+        );
+      },
+    );
+    return builder.buildDocument().toXmlString();
   }
 
   static ({String xml, int remainingBudget}) _readXmlEntry(
@@ -205,86 +171,29 @@ abstract final class XlsxWorkbookCodec {
     );
   }
 
-  static String _buildSheetXml(XlsxSheet sheet) {
-    final buffer = StringBuffer()
-      ..write('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>')
-      ..write('<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">')
-      ..write('<sheetData>');
-
-    for (var r = 0; r < sheet.rows.length; r++) {
-      final row = sheet.rows[r];
-      final rowNum = r + 1;
-      buffer.write('<row r="$rowNum">');
-      for (var c = 0; c < row.length; c++) {
-        final colRef = _indexToColumn(c);
-        final cellRef = '$colRef$rowNum';
-        final val = row[c];
-        final isHeader = r == 0;
-        final styleAttr = isHeader ? ' s="1"' : '';
-
-        buffer.write(
-          '<c r="$cellRef" t="inlineStr"$styleAttr><is><t>${_escapeXml(val)}</t></is></c>',
-        );
-      }
-      buffer.write('</row>');
+  static XmlDocument _parseXml(String xml) {
+    try {
+      return XmlDocument.parse(xml);
+    } on XmlException catch (e) {
+      throw FormatException('Invalid Excel XML structure: ${e.message}');
     }
-
-    buffer.write('</sheetData></worksheet>');
-    return buffer.toString();
   }
 
   static List<List<String>> _parseSheetRows(String xml, List<String> sharedStrings) {
     const maxColumnIndex = 1024;
+    final colRefRegex = RegExp(r'^([A-Za-z]+)\d+$');
+    final document = _parseXml(xml);
     final rows = <List<String>>[];
-    final rowRegex = RegExp(r'<row\b[^>]*>(.*?)</row>', dotAll: true);
-    final cellRegex = RegExp(r'<c\b([^>]*?)(?:/>|>(.*?)</c>)', dotAll: true);
-    final refRegex = RegExp(r'\br="([A-Za-z]+)\d+"');
-    final valRegex = RegExp('<v>(.*?)</v>', dotAll: true);
-    final inlineTextRegex = RegExp(r'<t\b[^>]*>(.*?)</t>', dotAll: true);
-    final typeRegex = RegExp('t="([^"]+)"');
 
-    for (final rowMatch in rowRegex.allMatches(xml)) {
-      final rowContent = rowMatch.group(1) ?? '';
+    for (final rowEl in document.findAllElements('row')) {
       final cells = <String>[];
-
-      for (final cellMatch in cellRegex.allMatches(rowContent)) {
-        final attrs = cellMatch.group(1) ?? '';
-        final body = cellMatch.group(2) ?? '';
-        final refMatch = refRegex.firstMatch(attrs);
-        final targetIdx = refMatch != null ? _columnToIndex(refMatch.group(1)!) : cells.length;
+      for (final cellEl in rowEl.findElements('c')) {
+        final refAttr = cellEl.getAttribute('r');
+        final colMatch = refAttr != null ? colRefRegex.firstMatch(refAttr) : null;
+        final targetIdx = colMatch != null ? _columnToIndex(colMatch.group(1)!) : cells.length;
         if (targetIdx < 0 || targetIdx >= maxColumnIndex) continue;
 
-        final tMatch = typeRegex.firstMatch(attrs);
-        final type = tMatch?.group(1);
-
-        var text = '';
-        if (type == 's') {
-          final vMatch = valRegex.firstMatch(body);
-          if (vMatch != null) {
-            final idx = int.tryParse(vMatch.group(1)?.trim() ?? '');
-            if (idx != null && idx >= 0 && idx < sharedStrings.length) {
-              text = sharedStrings[idx];
-            }
-          }
-        } else if (type == 'inlineStr') {
-          final buffer = StringBuffer();
-          for (final tMatch2 in inlineTextRegex.allMatches(body)) {
-            buffer.write(_unescapeXml(tMatch2.group(1) ?? ''));
-          }
-          text = buffer.toString();
-        } else {
-          final vMatch = valRegex.firstMatch(body);
-          if (vMatch != null) {
-            text = _unescapeXml(vMatch.group(1) ?? '');
-          } else {
-            final buffer = StringBuffer();
-            for (final tMatch2 in inlineTextRegex.allMatches(body)) {
-              buffer.write(_unescapeXml(tMatch2.group(1) ?? ''));
-            }
-            text = buffer.toString();
-          }
-        }
-
+        final text = _extractCellText(cellEl, sharedStrings);
         while (cells.length <= targetIdx) {
           cells.add('');
         }
@@ -298,25 +207,36 @@ abstract final class XlsxWorkbookCodec {
     return rows;
   }
 
-  static void _extractSharedStrings(String xml, List<String> target) {
-    final siRegex = RegExp(r'<si\b[^>]*>(.*?)</si>', dotAll: true);
-    final tRegex = RegExp(r'<t\b[^>]*>(.*?)</t>', dotAll: true);
-
-    for (final siMatch in siRegex.allMatches(xml)) {
-      final siBody = siMatch.group(1) ?? '';
-      final tBuffer = StringBuffer();
-      for (final tMatch in tRegex.allMatches(siBody)) {
-        tBuffer.write(_unescapeXml(tMatch.group(1) ?? ''));
+  static String _extractCellText(XmlElement cellEl, List<String> sharedStrings) {
+    final type = cellEl.getAttribute('t');
+    if (type == 's') {
+      final rawIdx = cellEl.findElements('v').firstOrNull?.innerText.trim() ?? '';
+      final idx = int.tryParse(rawIdx);
+      if (idx != null && idx >= 0 && idx < sharedStrings.length) {
+        return sharedStrings[idx];
       }
-      target.add(tBuffer.toString());
+      return '';
+    }
+    if (type == 'inlineStr') {
+      return cellEl.findAllElements('t').map((t) => t.innerText).join();
+    }
+    final vEl = cellEl.findElements('v').firstOrNull;
+    if (vEl != null) return vEl.innerText;
+    return cellEl.findAllElements('t').map((t) => t.innerText).join();
+  }
+
+  static void _extractSharedStrings(String xml, List<String> target) {
+    final document = _parseXml(xml);
+    for (final siEl in document.findAllElements('si')) {
+      target.add(siEl.findAllElements('t').map((t) => t.innerText).join());
     }
   }
 
   static void _extractSheetNames(String xml, List<String> target) {
-    final sheetRegex = RegExp(r'<sheet\b[^>]*name="([^"]+)"');
-    for (final m in sheetRegex.allMatches(xml)) {
-      final name = m.group(1);
-      if (name != null) target.add(_unescapeXml(name));
+    final document = _parseXml(xml);
+    for (final sheetEl in document.findAllElements('sheet')) {
+      final name = sheetEl.getAttribute('name');
+      if (name != null) target.add(name);
     }
   }
 
@@ -339,23 +259,5 @@ abstract final class XlsxWorkbookCodec {
       n = (n ~/ 26) - 1;
     }
     return col;
-  }
-
-  static String _escapeXml(String text) {
-    return text
-        .replaceAll('&', '&amp;')
-        .replaceAll('<', '&lt;')
-        .replaceAll('>', '&gt;')
-        .replaceAll('"', '&quot;')
-        .replaceAll("'", '&apos;');
-  }
-
-  static String _unescapeXml(String xml) {
-    return xml
-        .replaceAll('&quot;', '"')
-        .replaceAll('&apos;', "'")
-        .replaceAll('&gt;', '>')
-        .replaceAll('&lt;', '<')
-        .replaceAll('&amp;', '&');
   }
 }

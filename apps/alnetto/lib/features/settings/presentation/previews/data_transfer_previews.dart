@@ -49,7 +49,10 @@ final _kSampleCandidates = [
 /// Preview for the data export bottom sheet.
 @AlNettoPreview(name: 'Data Transfer — Export Sheet', group: 'DataTransfer')
 Widget previewDataExportBottomSheet(BuildContext context, PreviewVariant variant) {
-  return AppPreviewHost.sheet(variant: variant, child: const DataExportBottomSheet());
+  return AppPreviewHost.sheet(
+    variant: variant,
+    child: DataExportBottomSheet(onExportSelected: (_) async {}),
+  );
 }
 
 /// Preview for the data import bottom sheet.
@@ -65,6 +68,7 @@ Widget previewImportReviewBottomSheet(BuildContext context, PreviewVariant varia
     variant: variant,
     child: ImportReviewBottomSheet(
       initialCandidates: _kSampleCandidates,
+      onCommit: (_) async => 0,
       fileName: 'estratto_spese_2026.xlsx',
     ),
   );

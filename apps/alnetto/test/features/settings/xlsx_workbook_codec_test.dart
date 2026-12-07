@@ -101,5 +101,14 @@ void main() {
       expect(rows[2][0], 'Wide');
       expect(rows[2][26], '42');
     });
+
+    test('throws FormatException on malformed XML inside xlsx archive', () {
+      const brokenSheetXml = '<worksheet><sheetData><row><c r="A1"><v>unclosed';
+      final archive = Archive()
+        ..addFile(ArchiveFile.string('xl/worksheets/sheet1.xml', brokenSheetXml));
+      final bytes = ZipEncoder().encode(archive);
+
+      expect(() => XlsxWorkbookCodec.decode(bytes), throwsFormatException);
+    });
   });
 }

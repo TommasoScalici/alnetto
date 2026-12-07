@@ -78,7 +78,7 @@ void main() {
         QuickUpdateBillSheet(expense: expense, onSave: ({required amount, required date}) async {}),
         ExpensePauseSheet(referenceDate: DateTime(2026, 6, 15)),
         const ContractChangeIntentSheet(),
-        const DataExportBottomSheet(),
+        DataExportBottomSheet(onExportSelected: (_) async {}),
         const DataImportBottomSheet(),
       ]) {
         await tester.pumpWidget(wrapCompact200(sheet, size: const Size(360, 480)));

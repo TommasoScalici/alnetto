@@ -293,7 +293,9 @@ void main() {
           store: store,
           clock: fakeClock,
           locale: const Locale('en', 'US'),
-          child: Scaffold(body: ImportReviewBottomSheet(initialCandidates: candidates)),
+          child: Scaffold(
+            body: ImportReviewBottomSheet(initialCandidates: candidates, onCommit: (_) async => 0),
+          ),
         );
 
         expect(tester.takeException(), isNull);

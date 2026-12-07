@@ -217,7 +217,7 @@ abstract final class FirestoreExpenseSyncHelper {
     }
   }
 
-  static Expense? _tryParseExpense(Map<String, dynamic> data) {
+  static Expense? _tryParseExpense(Map<String, Object?> data) {
     try {
       return FirestoreExpenseMapper.fromFirestore(data);
     } on Object {

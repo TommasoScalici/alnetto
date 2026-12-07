@@ -1,7 +1,7 @@
 # Accessibility Statement for AlNetto
 
 **Status:** Pre-beta / Active development  
-**Last updated:** 2026-12-02
+**Last updated:** 2026-12-07
 
 ## 1. Accessibility Commitment
 
@@ -16,7 +16,7 @@ The following accessibility safeguards are actively implemented and enforced thr
 - **Touch Target Size:** Interactive controls enforce a minimum **48×48dp** touch target via `AppTheme` and widget tests, including `WelcomeCarousel` navigation/indicator controls, `DashboardMonthCapsule` arrows, and horizontally scrollable `AnalyticsCashflowChartCard` bars (`>= 48dp` wide with `excludeSemantics: true`).
 - **Pause, Stop, Hide (WCAG 2.2.2) & Reduced Motion:** `WelcomeCarousel` automatically suspends auto-scroll when `MediaQuery.accessibleNavigationOf(context)` (TalkBack) or `MediaQuery.disableAnimationsOf(context)` is active, and performs instant page transitions when animations are disabled.
 - **Automated Full-Screen Guidelines Verification:** `expectMeetsAccessibilityGuidelines()` (`androidTapTargetGuideline`, `labeledTapTargetGuideline`, `textContrastGuideline`) is enforced in CI across all 10 application screens (`PrivacyConsentScreen`, `WelcomeScreen`, `DashboardScreen`, `ExpensesScreen`, `ExpenseDetailScreen`, `ExpenseFormScreen`, `AnalyticsScreen`, `SettingsScreen`, `CategoriesScreen`, `NotFoundScreen`).
-- **Dynamic Text Scaling (up to 200% on 360×800dp):** All 43 catalog previews are smoke-tested at **200% text scale** on a standard **360×800 logical-dp** mobile viewport in both Light and Dark themes with zero overflow.
+- **Dynamic Text Scaling (up to 200% on 360×800dp):** All 52 app catalog previews (including `NotFoundScreen` scroll reflow) and 19 design system previews are smoke-tested at **200% text scale** on a standard **360×800 logical-dp** mobile viewport in both Light and Dark themes with zero overflow.
 - **Screen Reader Semantics (TalkBack):** Controls, pickers, section headers, analytics cards/charts, and monetary amounts expose localized `Semantics` labels, headers, and selection states in Italian (`it-IT`) and English (`en-US`).
 - **Numeric Legibility:** Monetary figures use the locally bundled *Plus Jakarta Sans* typeface with `FontFeature.tabularFigures()` for consistent vertical digit alignment.
 

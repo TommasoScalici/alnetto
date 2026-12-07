@@ -103,13 +103,8 @@ abstract final class TabularValueParser {
 
     final isoMatch = _isoDateRegex.firstMatch(trimmed);
     if (isoMatch != null) {
-      final year = int.tryParse(isoMatch.group(1)!);
-      final month = int.tryParse(isoMatch.group(2)!);
-      final day = int.tryParse(isoMatch.group(3)!);
-      if (year == null || month == null || day == null || year < 1900 || year > 2200) {
-        return null;
-      }
-      return _validatedUtcDate(year, month, day);
+      final isoPart = '${isoMatch.group(1)}-${isoMatch.group(2)}-${isoMatch.group(3)}';
+      return CalendarUtils.tryParseIsoDate(isoPart, asUtc: true, minYear: 1900, maxYear: 2200);
     }
 
     return null;
@@ -123,10 +118,9 @@ abstract final class TabularValueParser {
   }
 
   static DateTime? _validatedUtcDate(int year, int month, int day) {
-    if (month < 1 || month > 12 || day < 1 || day > 31) return null;
-    final dt = DateTime.utc(year, month, day);
-    if (dt.year != year || dt.month != month || dt.day != day) return null;
-    return dt;
+    if (month < 1 || month > 12) return null;
+    if (day < 1 || day > CalendarUtils.daysInMonth(year, month)) return null;
+    return DateTime.utc(year, month, day);
   }
 
   static String _stripCurrencyAndWhitespace(String raw) {

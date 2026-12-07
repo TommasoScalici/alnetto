@@ -72,6 +72,37 @@ abstract final class CalendarUtils {
         : DateTime(targetYear, targetMonth, targetDay);
   }
 
+  static final RegExp _isoDatePattern = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$');
+
+  /// Formats [date] as a zero-padded ISO-8601 calendar date (`YYYY-MM-DD`).
+  static String formatIsoDate(DateTime date) {
+    final year = date.year.toString().padLeft(4, '0');
+    final month = date.month.toString().padLeft(2, '0');
+    final day = date.day.toString().padLeft(2, '0');
+    return '$year-$month-$day';
+  }
+
+  /// Parses a strict `YYYY-MM-DD` string into a midnight [DateTime], or returns `null`
+  /// if [raw] is malformed, represents an impossible calendar date, or falls outside
+  /// `[minYear, maxYear]`.
+  static DateTime? tryParseIsoDate(String raw, {bool asUtc = false, int? minYear, int? maxYear}) {
+    final match = _isoDatePattern.firstMatch(raw.trim());
+    if (match == null) return null;
+
+    final year = int.tryParse(match.group(1)!);
+    final month = int.tryParse(match.group(2)!);
+    final day = int.tryParse(match.group(3)!);
+    if (year == null || month == null || day == null) return null;
+    if (minYear != null && year < minYear) return null;
+    if (maxYear != null && year > maxYear) return null;
+    if (month < 1 || month > 12) return null;
+
+    final maxDays = daysInMonth(year, month);
+    if (day < 1 || day > maxDays) return null;
+
+    return asUtc ? DateTime.utc(year, month, day) : DateTime(year, month, day);
+  }
+
   /// Calculates the next occurrence of [targetWeekday] (1 = Monday, 7 = Sunday)
   /// starting from [from].
   ///

@@ -208,7 +208,7 @@ abstract final class FirestoreIncomeOverrideSyncHelper {
     }
   }
 
-  static String? _resolveYearMonthKey(String docId, Map<String, dynamic> data) {
+  static String? _resolveYearMonthKey(String docId, Map<String, Object?> data) {
     final year = data['year'];
     final month = data['month'];
     if (year is int && month is int && month >= 1 && month <= 12) {
@@ -220,7 +220,7 @@ abstract final class FirestoreIncomeOverrideSyncHelper {
     return null;
   }
 
-  static MonthlyIncomeOverride? _tryParseOverride(Map<String, dynamic> data) {
+  static MonthlyIncomeOverride? _tryParseOverride(Map<String, Object?> data) {
     try {
       return FirestoreIncomeOverrideMapper.fromFirestore(data);
     } on Object {

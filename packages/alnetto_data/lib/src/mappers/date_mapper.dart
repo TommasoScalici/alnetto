@@ -11,12 +11,7 @@ abstract final class DateMapper {
   static final RegExp _datePattern = RegExp(r'^\d{4}-\d{2}-\d{2}$');
 
   /// Formats a [DateTime] into a `YYYY-MM-DD` string.
-  static String toDateString(DateTime date) {
-    final year = date.year.toString().padLeft(4, '0');
-    final month = date.month.toString().padLeft(2, '0');
-    final day = date.day.toString().padLeft(2, '0');
-    return '$year-$month-$day';
-  }
+  static String toDateString(DateTime date) => CalendarUtils.formatIsoDate(date);
 
   /// Parses a `YYYY-MM-DD` string into a local midnight [DateTime].
   ///
@@ -33,30 +28,13 @@ abstract final class DateMapper {
       );
     }
 
-    try {
-      final parts = trimmed.split('-');
-      final year = int.parse(parts[0]);
-      final month = int.parse(parts[1]);
-      final day = int.parse(parts[2]);
-
-      if (month < 1 || month > 12) {
-        throw const FormatException('Month out of range.');
-      }
-      final maxDays = CalendarUtils.daysInMonth(year, month);
-      if (day < 1 || day > maxDays) {
-        throw const FormatException('Day out of range.');
-      }
-
-      return DateTime(year, month, day);
-    } on FormatException catch (e) {
-      throw AppFailureException(
-        StorageFailure(
-          operation: 'read',
-          reason: 'Corrupt calendar date value in database.',
-          cause: e,
-        ),
+    final parsed = CalendarUtils.tryParseIsoDate(trimmed);
+    if (parsed == null) {
+      throw const AppFailureException(
+        StorageFailure(operation: 'read', reason: 'Corrupt calendar date value in database.'),
       );
     }
+    return parsed;
   }
 
   /// Formats an optional [DateTime] into a nullable `YYYY-MM-DD` string.
