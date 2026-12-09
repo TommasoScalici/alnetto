@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AlNetto</string>
+    <string name="widget_name">AlNetto</string>
+    <string name="widget_description">Panoramica saldo residuo e spese mensili</string>
+    <string name="widget_remaining_label">Al Netto</string>
+    <string name="widget_zero_amount">0,00 €</string>
+    <string name="widget_expenses_prefix">Spese</string>
+    <string name="widget_next_due_label">Prossima scadenza</string>
+    <string name="widget_no_upcoming_expense">Nessuna spesa imminente</string>
+    <string name="widget_add_expense_label">Aggiungi spesa</string>
+    <string name="widget_mode_accrual_short">Spalmato</string>
+    <string name="widget_mode_cash_flow_short">Cassa</string>
+    <string name="widget_mode_accrual_label">Spalmato</string>
+    <string name="widget_mode_cash_flow_label">Cassa mese</string>
+    <string name="widget_config_title">Configura widget</string>
+    <string name="widget_config_subtitle">Scegli come visualizzare il saldo su questo widget</string>
+    <string name="widget_config_accrual_title">Spalmato</string>
+    <string name="widget_config_accrual_description">Quota mensile media di tutte le spese fisse e annuali</string>
+    <string name="widget_config_cash_flow_title">Cassa mese</string>
+    <string name="widget_config_cash_flow_description">Addebiti reali previsti sul conto nel mese corrente</string>
+    <string name="widget_config_save">Salva</string>
+    <string name="widget_config_cancel">Annulla</string>
+</resources>

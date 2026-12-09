@@ -197,7 +197,7 @@ internal object AlNettoWidgetPresentationMapper {
             null
         }
 
-        val locale = Locale.getDefault()
+        val locale = Locale.ROOT
         val upperRemaining = remainingLabel.uppercase(locale)
         val upperShortMode = modeShortLabel.uppercase(locale)
 
