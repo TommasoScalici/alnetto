@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Static vector preview fallback for Android 7.0-11 (API 24-30) widget picker. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="180dp"
+    android:height="150dp"
+    android:viewportWidth="180"
+    android:viewportHeight="150">
+    <!-- Card background -->
+    <path
+        android:fillColor="@color/alnetto_surface"
+        android:strokeColor="@color/alnetto_outline_variant"
+        android:strokeWidth="1.5"
+        android:pathData="M24,4 L156,4 A20,20 0 0 1 176,24 L176,126 A20,20 0 0 1 156,146 L24,146 A20,20 0 0 1 4,126 L4,24 A20,20 0 0 1 24,4 Z" />
+    <!-- Brand bar placeholder (top-left) -->
+    <path
+        android:fillColor="@color/alnetto_primary"
+        android:pathData="M20,26 L70,26 A4,4 0 0 1 74,30 L74,34 A4,4 0 0 1 70,38 L20,38 A4,4 0 0 1 16,34 L16,30 A4,4 0 0 1 20,26 Z" />
+    <!-- Quick-add circular button (top-right) -->
+    <path
+        android:fillColor="@color/alnetto_primary_container"
+        android:pathData="M144,16 A18,18 0 1 1 143.99,16 Z" />
+    <path
+        android:fillColor="@color/alnetto_on_primary_container"
+        android:pathData="M142.5,26 L145.5,26 L145.5,32.5 L152,32.5 L152,35.5 L145.5,35.5 L145.5,42 L142.5,42 L142.5,35.5 L136,35.5 L136,32.5 L142.5,32.5 Z" />
+    <!-- Remaining subtitle placeholder -->
+    <path
+        android:fillColor="@color/alnetto_on_surface_variant"
+        android:pathData="M19,74 L92,74 A3,3 0 0 1 95,77 L95,79 A3,3 0 0 1 92,82 L19,82 A3,3 0 0 1 16,79 L16,77 A3,3 0 0 1 19,74 Z" />
+    <!-- Hero net balance placeholder -->
+    <path
+        android:fillColor="@color/alnetto_on_surface"
+        android:pathData="M20,90 L132,90 A5,5 0 0 1 137,95 L137,103 A5,5 0 0 1 132,108 L20,108 A5,5 0 0 1 15,103 L15,95 A5,5 0 0 1 20,90 Z" />
+    <!-- Safe-to-spend status dot + label placeholder -->
+    <path
+        android:fillColor="@color/alnetto_budget_safe"
+        android:pathData="M20,122 A4,4 0 1 1 19.99,122 Z" />
+    <path
+        android:fillColor="@color/alnetto_on_surface_variant"
+        android:pathData="M32,122 L114,122 A3,3 0 0 1 117,125 L117,127 A3,3 0 0 1 114,130 L32,130 A3,3 0 0 1 29,127 L29,125 A3,3 0 0 1 32,122 Z" />
+</vector>

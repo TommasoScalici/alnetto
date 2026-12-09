@@ -4,6 +4,8 @@
     android:configure="dev.tommasoscalici.alnetto.widget.AlNettoWidgetConfigActivity"
     android:description="@string/widget_description"
     android:initialLayout="@layout/glance_default_loading_layout"
+    android:previewImage="@drawable/alnetto_widget_preview"
+    android:previewLayout="@layout/alnetto_widget_preview"
     android:minWidth="130dp"
     android:minHeight="110dp"
     android:targetCellWidth="2"

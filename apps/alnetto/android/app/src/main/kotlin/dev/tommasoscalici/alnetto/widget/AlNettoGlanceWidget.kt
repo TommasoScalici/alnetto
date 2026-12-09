@@ -78,20 +78,26 @@ internal fun WidgetStatusDot(budgetStatus: String, size: Dp, radius: Dp) {
 internal fun WidgetQuickAddButton(context: Context, contentDescription: String) {
     Box(
         modifier = GlanceModifier
-            .size(AlNettoWidgetTokens.QuickAddSize)
-            .cornerRadius(AlNettoWidgetTokens.RadiusQuickAdd)
-            .background(GlanceTheme.colors.primaryContainer)
+            .size(AlNettoWidgetTokens.QuickAddTouchTarget)
             .semantics { this.contentDescription = contentDescription }
             .clickable(actionStartActivity<MainActivity>(context, AlNettoWidgetTokens.DeepLinks.NewExpense)),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            text = "+",
-            style = TextStyle(
-                color = GlanceTheme.colors.onPrimaryContainer,
-                fontSize = AlNettoWidgetTokens.TextQuickAdd,
-                fontWeight = FontWeight.Bold,
-            ),
-        )
+        Box(
+            modifier = GlanceModifier
+                .size(AlNettoWidgetTokens.QuickAddVisualSize)
+                .cornerRadius(AlNettoWidgetTokens.RadiusQuickAdd)
+                .background(GlanceTheme.colors.primaryContainer),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = "+",
+                style = TextStyle(
+                    color = GlanceTheme.colors.onPrimaryContainer,
+                    fontSize = AlNettoWidgetTokens.TextQuickAdd,
+                    fontWeight = FontWeight.Bold,
+                ),
+            )
+        }
     }
 }

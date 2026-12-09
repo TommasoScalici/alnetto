@@ -7,6 +7,7 @@ import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.view.WindowInsets
+import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.RadioButton
@@ -59,7 +60,12 @@ class AlNettoWidgetConfigActivity : Activity() {
         saveButton = findViewById(R.id.button_save)
         val cancelButton: Button = findViewById(R.id.button_cancel)
 
-        selectedMode = AlNettoWidgetPreferences.readMode(HomeWidgetPlugin.getData(this), appWidgetId)
+        selectedMode = savedInstanceState
+            ?.getString(STATE_SELECTED_MODE)
+            ?.let(AlNettoWidgetMode::fromStorage)
+            ?: AlNettoWidgetPreferences.readMode(HomeWidgetPlugin.getData(this), appWidgetId)
+        attachRadioAccessibilityDelegate(optionAccrual, AlNettoWidgetMode.ACCRUAL)
+        attachRadioAccessibilityDelegate(optionCashFlow, AlNettoWidgetMode.CASH_FLOW)
         renderSelection()
 
         optionAccrual.setOnClickListener {
@@ -76,6 +82,11 @@ class AlNettoWidgetConfigActivity : Activity() {
         saveButton.setOnClickListener {
             saveAndFinish()
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(STATE_SELECTED_MODE, selectedMode.storageValue)
     }
 
     override fun onDestroy() {
@@ -148,5 +159,20 @@ class AlNettoWidgetConfigActivity : Activity() {
             )
             finish()
         }
+    }
+
+    private fun attachRadioAccessibilityDelegate(container: View, mode: AlNettoWidgetMode) {
+        container.accessibilityDelegate = object : View.AccessibilityDelegate() {
+            override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
+                super.onInitializeAccessibilityNodeInfo(host, info)
+                info.className = RadioButton::class.java.name
+                info.isCheckable = true
+                info.isChecked = selectedMode == mode
+            }
+        }
+    }
+
+    private companion object {
+        private const val STATE_SELECTED_MODE = "selected_mode"
     }
 }

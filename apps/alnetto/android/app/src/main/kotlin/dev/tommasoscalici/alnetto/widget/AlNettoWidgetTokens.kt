@@ -21,7 +21,8 @@ internal object AlNettoWidgetTokens {
     val ProgressHeight = 6.dp
     val StatusDotCompact = 8.dp
     val StatusDotWide = 6.dp
-    val QuickAddSize = 36.dp
+    val QuickAddTouchTarget = 48.dp
+    val QuickAddVisualSize = 36.dp
     val WideBreakpoint = 240.dp
     val PillPaddingHorizontal = 6.dp
     val PillPaddingVertical = 2.dp

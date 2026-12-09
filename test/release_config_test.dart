@@ -89,6 +89,48 @@ void main() {
       expect(widgetMode, isNot(contains('Locale.getDefault()')));
     });
 
+    test('Glance widget configures picker previews, 48dp touch target, and accessible config', () {
+      final providerFile = File(
+        'apps/alnetto/android/app/src/main/res/xml/alnetto_glance_widget_info.xml',
+      );
+      expect(providerFile.existsSync(), isTrue);
+      final provider = providerFile.readAsStringSync();
+      expect(provider, contains('android:previewLayout="@layout/alnetto_widget_preview"'));
+      expect(provider, contains('android:previewImage="@drawable/alnetto_widget_preview"'));
+
+      final previewLayoutFile = File(
+        'apps/alnetto/android/app/src/main/res/layout/alnetto_widget_preview.xml',
+      );
+      expect(previewLayoutFile.existsSync(), isTrue);
+      expect(previewLayoutFile.readAsStringSync(), isNot(contains('<View')));
+
+      final previewDrawableFile = File(
+        'apps/alnetto/android/app/src/main/res/drawable/alnetto_widget_preview.xml',
+      );
+      expect(previewDrawableFile.existsSync(), isTrue);
+
+      final tokensFile = File(
+        'apps/alnetto/android/app/src/main/kotlin/dev/tommasoscalici/alnetto/widget/AlNettoWidgetTokens.kt',
+      );
+      expect(tokensFile.readAsStringSync(), contains('val QuickAddTouchTarget = 48.dp'));
+
+      final widgetFile = File(
+        'apps/alnetto/android/app/src/main/kotlin/dev/tommasoscalici/alnetto/widget/AlNettoGlanceWidget.kt',
+      );
+      expect(widgetFile.readAsStringSync(), contains('AlNettoWidgetTokens.QuickAddTouchTarget'));
+
+      final configActivityFile = File(
+        'apps/alnetto/android/app/src/main/kotlin/dev/tommasoscalici/alnetto/widget/AlNettoWidgetConfigActivity.kt',
+      );
+      final configActivity = configActivityFile.readAsStringSync();
+      expect(configActivity, contains('override fun onSaveInstanceState(outState: Bundle)'));
+      expect(configActivity, contains('savedInstanceState'));
+      expect(configActivity, contains('View.AccessibilityDelegate()'));
+      expect(configActivity, contains('RadioButton::class.java.name'));
+      expect(configActivity, contains('info.isCheckable = true'));
+      expect(configActivity, contains('info.isChecked ='));
+    });
+
     test('deploy workflow fails fast when Firebase or signing secrets are missing', () {
       final workflowFile = File('.github/workflows/deploy.yml');
       expect(workflowFile.existsSync(), isTrue);

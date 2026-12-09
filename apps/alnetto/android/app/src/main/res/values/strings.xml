@@ -21,4 +21,7 @@
     <string name="widget_config_cash_flow_description">Actual charges scheduled on your account this month</string>
     <string name="widget_config_save">Save</string>
     <string name="widget_config_cancel">Cancel</string>
+    <string name="widget_preview_header">REMAINING · AVG</string>
+    <string name="widget_preview_amount">€1,184.00</string>
+    <string name="widget_preview_status">Comfortable margin</string>
 </resources>
