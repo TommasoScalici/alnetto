@@ -12,6 +12,7 @@ Future<void> main(List<String> args) async {
 
   final command = args.first.toLowerCase();
   final dryRun = args.contains('--dry-run');
+  final metadataOnly = args.contains('--metadata-only');
   final verbose = args.contains('--verbose') || args.contains('-v');
   final changesNotSentForReview = args.contains('--changes-not-sent-for-review');
 
@@ -35,6 +36,7 @@ Future<void> main(List<String> args) async {
       distributionDir,
       locales: locales,
       verbose: verbose,
+      requireImages: !metadataOnly,
     );
 
     // Test credentials resolution
@@ -180,6 +182,7 @@ Options:
   --dir=<path>                   Directory containing store assets (default: apps/alnetto/distribution/play_store).
   --locale=<locale>              Filter target locale (e.g. it-IT or en-US; default: all).
   --dry-run                      Creates and verifies edit transaction, then discards it without committing.
+  --metadata-only                Validates only text metadata files (skips generated PNG checks).
   --changes-not-sent-for-review  Commits without sending changes directly to review.
   --verbose, -v                  Prints detailed progress and file details.
 

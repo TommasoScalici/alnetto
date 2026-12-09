@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 
 const int _maxPlayStoreChars = 500;
 const int _warningCharsThreshold = 450;
@@ -55,7 +56,7 @@ void _validate(Directory dir) {
     }
 
     final content = file.readAsStringSync();
-    final charCount = content.runes.length;
+    final charCount = math.max(content.length, content.runes.length);
 
     if (charCount == 0) {
       stderr.writeln('  [EMPTY] $requiredLocale is empty!');
@@ -95,7 +96,7 @@ void _showStatus(Directory dir) {
     }
 
     final content = file.readAsStringSync();
-    final charCount = content.runes.length;
+    final charCount = math.max(content.length, content.runes.length);
     stdout
       ..writeln('--- $requiredLocale ($charCount/$_maxPlayStoreChars chars) ---')
       ..writeln(content.trimRight())

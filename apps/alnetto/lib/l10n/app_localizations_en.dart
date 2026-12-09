@@ -2236,16 +2236,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTitle => 'Settings';
 
   @override
-  String get storeBadgeAiImport => 'Smart AI';
+  String get storeBadgeBudgets => 'Charts & Analytics';
 
   @override
-  String get storeBadgeBudgets => 'Charts & Analytics';
+  String get storeBadgeHomeWidget => 'Home Widget & Excel';
 
   @override
   String get storeBadgeNetBalance => 'Real Net Calculation';
 
   @override
-  String get storeBadgePrivacy => 'Protected Data & Cloud Sync';
+  String get storeBadgePrivacy => 'Privacy & Encrypted Backup';
 
   @override
   String get storeBadgeRecurring => 'Recurring Expenses & Loans';

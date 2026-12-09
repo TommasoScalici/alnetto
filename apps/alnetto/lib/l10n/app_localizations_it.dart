@@ -2250,16 +2250,16 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsTitle => 'Impostazioni';
 
   @override
-  String get storeBadgeAiImport => 'Smart AI';
+  String get storeBadgeBudgets => 'Grafici & Analisi';
 
   @override
-  String get storeBadgeBudgets => 'Grafici & Analisi';
+  String get storeBadgeHomeWidget => 'Widget Home & Excel';
 
   @override
   String get storeBadgeNetBalance => 'Calcolo netto reale';
 
   @override
-  String get storeBadgePrivacy => 'Dati protetti & Cloud Sync';
+  String get storeBadgePrivacy => 'Privacy & Backup cifrato';
 
   @override
   String get storeBadgeRecurring => 'Spese ricorrenti & Rate';

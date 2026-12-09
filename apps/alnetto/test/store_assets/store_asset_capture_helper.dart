@@ -1,12 +1,13 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:alnetto/features/store_assets/domain/store_asset_dimensions.dart';
 import 'package:alnetto/l10n/app_localizations.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'src/domain/store_asset_dimensions.dart';
 
 /// Helper to render and capture Store Asset widgets into PNG files during tests.
 abstract final class StoreAssetCaptureHelper {
@@ -18,6 +19,7 @@ abstract final class StoreAssetCaptureHelper {
     required Locale locale,
     required String targetPath,
     bool isDark = false,
+    Future<void> Function(WidgetTester tester)? onAfterPump,
   }) async {
     final targetSize = Size(assetType.width.toDouble(), assetType.height.toDouble());
     tester.view.physicalSize = targetSize;
@@ -43,6 +45,10 @@ abstract final class StoreAssetCaptureHelper {
     );
 
     await tester.pumpAndSettle();
+    if (onAfterPump != null) {
+      await onAfterPump(tester);
+      await tester.pumpAndSettle();
+    }
 
     final boundary = repaintKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
     final image = await tester.runAsync(boundary.toImage);

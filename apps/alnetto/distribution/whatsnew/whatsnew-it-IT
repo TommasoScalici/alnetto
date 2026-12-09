@@ -1,5 +1,5 @@
 AlNetto v1.11.0:
 - Nuova gestione della privacy con consensi chiari e revocabili per diagnostica e statistiche, senza pubblicità.
-- Sincronizzazione Cloud multi-dispositivo più affidabile e sicurezza rafforzata per accesso e account.
-- Promemoria più precisi per spese variabili, supporto valuta del reddito e categorizzazione AI migliorata.
-- Grafica e accessibilità migliorate con contrasti più leggibili in tema chiaro e scuro.
+- Widget Home configurabile in modalità Spalmato o Cassa mese, con anteprima dedicata nel selettore widget.
+- Promemoria più precisi per bollette variabili e import/export affidabile in Excel, CSV e backup JSON.
+- Accessibilità e contrasti migliorati in tema chiaro e scuro, con supporto completo al testo al 200%.

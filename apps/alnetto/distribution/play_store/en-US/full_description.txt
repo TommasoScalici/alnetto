@@ -3,7 +3,7 @@ Do you know exactly how much of your paycheck remains after paying all your recu
 AlNetto is the personal finance app designed to provide crystal-clear visibility into your true disposable spending money ("Safe to Spend"), with zero stress and no daily logging.
 
 ⚠️ NOTE: AlNetto is NOT a receipt scanner or daily micro-expense ledger (coffees, groceries, restaurant checks). If you are looking to track daily pocket change, AlNetto is not built for that.
-AlNetto's mission is to free you from financial anxiety: once your mandatory fixed commitments are covered, how much can you spend freely with complete peace of mind?
+AlNetto's mission is to free you from financial anxiety: once fixed commitments are covered, how much can you spend freely with peace of mind?
 
 KEY FEATURES
 
@@ -13,8 +13,8 @@ KEY FEATURES
 • Multimodal status indicator with clear warning thresholds: Comfortable Margin, Constrained Margin, or Deficit.
 
 ⚖️ Dual Perspectives: Accrual vs Real Cashflow
-• Accrual View (Normalized Average): amortizes yearly or quarterly outgoings (insurance, taxes, seasonal fees) into smooth monthly equivalents for realistic lifestyle budgeting.
-• Cashflow View (Actual Monthly Debits): shows the exact out-of-pocket sum leaving your account in the active calendar month, safeguarding day-to-day liquidity.
+• Accrual View (Normalized Average): amortizes yearly or quarterly outgoings (insurance, taxes, fees) into monthly equivalents for lifestyle budgeting.
+• Cashflow View (Actual Monthly Debits): shows the exact out-of-pocket sum leaving your account this month, protecting day-to-day liquidity.
 
 ⚡ Variable Bills & Floating Utilities
 • Manage fluctuating electricity, heating, water, or phone bills by setting a baseline average estimate.
@@ -23,7 +23,7 @@ KEY FEATURES
 🛡️ Contractual Lifecycle & Historical Integrity
 • Contract Succession: when subscription rates or mortgage terms change, updates apply from today forward without altering past months' accounting.
 • Temporal Pauses: pause seasonal expenses (e.g. summer gym memberships) without erasing past payment history.
-• Clean Termination: formally end completed contracts while preserving them in your archives and charts, keeping destructive deletion strictly for mistaken entries.
+• Clean Termination: end completed contracts while preserving history and charts, keeping deletion only for mistakes.
 
 🧠 Zero-Latency On-Device Smart Autofill
 • Instant offline heuristics (0 ms): as you type an expense name, the primary pillar category is pre-selected automatically.
@@ -43,13 +43,12 @@ KEY FEATURES
 • Customize advance warning days and preferred notification time.
 
 📱 Android Home Screen Widget (Glance)
-• Check your "Safe to Spend" balance and next upcoming bill right from your Home screen, without opening the app.
-• Responsive Material 3 design (compact & wide) with high-legibility tabular figures.
+• Check your "Safe to Spend" balance and next upcoming bill right from your Home screen.
+• Per-widget configurable modes (Amortized or Monthly cash) in responsive Material 3 design with tabular figures.
 
 🔒 Total Privacy & Offline-First Architecture
 • Zero ads or profiling; anonymous diagnostics & usage stats are strictly opt-in.
-• High-performance local SQLite database: works 100% without internet.
-• Optional encrypted cloud synchronization powered by Google SSO.
+• Encrypted local SQLite database: works 100% without internet.
 • Export and import anytime as JSON, CSV, or Excel (.xlsx).
 
 🎨 Pure Material 3 Design System

@@ -69,3 +69,7 @@ firebase.json
 !.env.example
 # Widget Preview related
 .widget_preview/
+
+# Generated Google Play Store graphic assets (regenerated deterministically via store_assets_tool.dart)
+apps/alnetto/distribution/play_store/*/images/*.png
+apps/alnetto/distribution/play_store/*/images/**/*.png

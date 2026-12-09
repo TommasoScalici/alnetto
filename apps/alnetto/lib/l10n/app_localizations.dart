@@ -3657,17 +3657,17 @@ abstract class AppLocalizations {
   /// **'Impostazioni'**
   String get settingsTitle;
 
-  /// Funzionalità di intelligenza artificiale smart per il tracciamento spese nel banner dello store
-  ///
-  /// In it, this message translates to:
-  /// **'Smart AI'**
-  String get storeBadgeAiImport;
-
   /// Funzionalità di grafici a ciambella e analisi di cassa nel banner dello store
   ///
   /// In it, this message translates to:
   /// **'Grafici & Analisi'**
   String get storeBadgeBudgets;
+
+  /// Funzionalità di widget schermata Home e importazione Excel nel banner dello store
+  ///
+  /// In it, this message translates to:
+  /// **'Widget Home & Excel'**
+  String get storeBadgeHomeWidget;
 
   /// Funzionalità di calcolo del netto mensile safe to spend nel banner dello store
   ///
@@ -3675,10 +3675,10 @@ abstract class AppLocalizations {
   /// **'Calcolo netto reale'**
   String get storeBadgeNetBalance;
 
-  /// Funzionalità di protezione locale e sincronizzazione cloud nel banner dello store
+  /// Funzionalità di privacy offline-first e backup cifrato locale nel banner dello store
   ///
   /// In it, this message translates to:
-  /// **'Dati protetti & Cloud Sync'**
+  /// **'Privacy & Backup cifrato'**
   String get storeBadgePrivacy;
 
   /// Funzionalità di gestione delle spese periodiche e delle rate nel banner dello store

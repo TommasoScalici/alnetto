@@ -1,5 +1,5 @@
 AlNetto v1.11.0:
 - New transparent privacy controls with clear, revocable choices for diagnostics and usage stats, with zero ads.
-- More reliable multi-device Cloud Sync and strengthened security for sign-in and account management.
-- More accurate reminders for variable bills, full income currency support, and smarter AI categorization.
-- Refined visuals and accessibility with clearer contrast across light and dark themes.
+- Configurable Home Screen widget with Amortized and Monthly Cash modes, plus a dedicated widget picker preview.
+- More accurate reminders for variable bills and reliable import/export for Excel, CSV, and JSON backups.
+- Improved accessibility and contrast across light and dark themes, with full 200% text scaling support.

@@ -2870,21 +2870,21 @@
   "@settingsTitle": {
     "description": "Titolo dell'app bar nella schermata impostazioni"
   },
-  "storeBadgeAiImport": "Smart AI",
-  "@storeBadgeAiImport": {
-    "description": "Funzionalità di intelligenza artificiale smart per il tracciamento spese nel banner dello store"
-  },
   "storeBadgeBudgets": "Grafici & Analisi",
   "@storeBadgeBudgets": {
     "description": "Funzionalità di grafici a ciambella e analisi di cassa nel banner dello store"
+  },
+  "storeBadgeHomeWidget": "Widget Home & Excel",
+  "@storeBadgeHomeWidget": {
+    "description": "Funzionalità di widget schermata Home e importazione Excel nel banner dello store"
   },
   "storeBadgeNetBalance": "Calcolo netto reale",
   "@storeBadgeNetBalance": {
     "description": "Funzionalità di calcolo del netto mensile safe to spend nel banner dello store"
   },
-  "storeBadgePrivacy": "Dati protetti & Cloud Sync",
+  "storeBadgePrivacy": "Privacy & Backup cifrato",
   "@storeBadgePrivacy": {
-    "description": "Funzionalità di protezione locale e sincronizzazione cloud nel banner dello store"
+    "description": "Funzionalità di privacy offline-first e backup cifrato locale nel banner dello store"
   },
   "storeBadgeRecurring": "Spese ricorrenti & Rate",
   "@storeBadgeRecurring": {

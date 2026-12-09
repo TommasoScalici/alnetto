@@ -2870,21 +2870,21 @@
   "@settingsTitle": {
     "description": "App bar title in settings screen"
   },
-  "storeBadgeAiImport": "Smart AI",
-  "@storeBadgeAiImport": {
-    "description": "Smart AI feature badge in promotional store banner"
-  },
   "storeBadgeBudgets": "Charts & Analytics",
   "@storeBadgeBudgets": {
     "description": "Donut charts and cashflow analytics feature badge in store banner"
+  },
+  "storeBadgeHomeWidget": "Home Widget & Excel",
+  "@storeBadgeHomeWidget": {
+    "description": "Home screen widget and Excel import feature badge in store banner"
   },
   "storeBadgeNetBalance": "Real Net Calculation",
   "@storeBadgeNetBalance": {
     "description": "Real disposable safe to spend net calculation feature badge in store banner"
   },
-  "storeBadgePrivacy": "Protected Data & Cloud Sync",
+  "storeBadgePrivacy": "Privacy & Encrypted Backup",
   "@storeBadgePrivacy": {
-    "description": "Local privacy protection and encrypted cloud sync feature badge in store banner"
+    "description": "Offline-first privacy and local encrypted backup feature badge in store banner"
   },
   "storeBadgeRecurring": "Recurring Expenses & Loans",
   "@storeBadgeRecurring": {

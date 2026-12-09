@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:googleapis/androidpublisher/v3.dart';
 
@@ -29,6 +30,7 @@ class PlayStoreSyncService {
     Directory distributionDir, {
     List<String> locales = const ['it-IT', 'en-US'],
     bool verbose = false,
+    bool requireImages = true,
   }) {
     var valid = true;
     stdout.writeln('Validating store metadata and graphics in ${distributionDir.path}...');
@@ -51,6 +53,7 @@ class PlayStoreSyncService {
       if (!_validateTextFile(fullDescFile, 'full description', maxFullDescLength)) valid = false;
 
       // Check graphics
+      if (!requireImages) continue;
       final imagesDir = Directory('${localeDir.path}/images');
       if (!imagesDir.existsSync()) {
         stderr.writeln('  [MISSING] Images directory does not exist for $locale');
@@ -97,7 +100,7 @@ class PlayStoreSyncService {
       return false;
     }
     final content = file.readAsStringSync().trim();
-    final count = content.runes.length;
+    final count = math.max(content.length, content.runes.length);
     if (count == 0) {
       stderr.writeln('  [EMPTY] ${file.path} is empty!');
       return false;

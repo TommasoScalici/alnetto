@@ -44,12 +44,11 @@ COSA RENDE SPECIALE ALNETTO
 
 📱 Widget Schermata Home (Glance)
 • Controlla il tuo "Al Netto per te" e la prossima scadenza dalla Home, senza aprire l'app.
-• Design Material 3 reattivo (compatto ed esteso) con cifre tabulari.
+• Configurabile per singola istanza in modalità Spalmato o Cassa mese, con design Material 3 reattivo e cifre tabulari.
 
 🔒 Privacy Assoluta e Offline-First
 • Nessuna pubblicità né profilazione; diagnostica crash e statistiche anonime disattivate di default e solo su tuo consenso esplicito.
-• Database SQLite locale: funziona al 100% senza internet.
-• Sincronizzazione cloud facoltativa e protetta con Google SSO.
+• Database SQLite locale cifrato: funziona al 100% senza internet.
 • Esporta e importa i tuoi dati in qualsiasi momento in formato JSON, CSV o Excel nativo (.xlsx).
 
 🎨 Design System Material 3 Puro
