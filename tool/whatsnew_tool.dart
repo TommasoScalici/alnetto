@@ -45,6 +45,7 @@ Directory? _findWhatsNewDirectory() {
 
 void _validate(Directory dir) {
   stdout.writeln("Validating What's New files in: ${dir.path}");
+  final canonicalVersion = _readCanonicalAppVersion();
   var hasErrors = false;
 
   for (final requiredLocale in _requiredLocales) {
@@ -57,11 +58,26 @@ void _validate(Directory dir) {
 
     final content = file.readAsStringSync();
     final charCount = math.max(content.length, content.runes.length);
+    final firstNonEmptyLine = content
+        .split('\n')
+        .map((line) => line.trim())
+        .firstWhere((line) => line.isNotEmpty, orElse: () => '');
 
     if (charCount == 0) {
       stderr.writeln('  [EMPTY] $requiredLocale is empty!');
       hasErrors = true;
-    } else if (charCount > _maxPlayStoreChars) {
+      continue;
+    }
+
+    if (canonicalVersion != null && firstNonEmptyLine != 'AlNetto v$canonicalVersion:') {
+      stderr.writeln(
+        '  [VERSION MISMATCH] $requiredLocale first line is "$firstNonEmptyLine" '
+        '(expected "AlNetto v$canonicalVersion:")!',
+      );
+      hasErrors = true;
+    }
+
+    if (charCount > _maxPlayStoreChars) {
       stderr.writeln(
         '  [EXCEEDED] $requiredLocale has $charCount chars '
         '(limit: $_maxPlayStoreChars chars)!',
@@ -83,6 +99,19 @@ void _validate(Directory dir) {
   }
 
   stdout.writeln("\nAll What's New release notes are VALID.");
+}
+
+String? _readCanonicalAppVersion() {
+  for (final candidate in ['apps/alnetto/pubspec.yaml', 'pubspec.yaml']) {
+    final file = File(candidate);
+    if (!file.existsSync()) continue;
+    final match = RegExp(
+      r'^version:\s*([0-9]+\.[0-9]+\.[0-9]+)',
+      multiLine: true,
+    ).firstMatch(file.readAsStringSync());
+    if (match != null) return match.group(1);
+  }
+  return null;
 }
 
 void _showStatus(Directory dir) {

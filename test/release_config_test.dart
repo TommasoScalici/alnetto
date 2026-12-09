@@ -144,5 +144,36 @@ void main() {
       expect(workflow, contains('::error::Missing required secret FIREBASE_OPTIONS_DART'));
       expect(workflow, contains('::error::Missing required Android signing keystore secrets.'));
     });
+
+    test(
+      'CI and Deploy workflows enforce SHA pinning, Android build, coverage, and rollout safety',
+      () {
+        final ci = File('.github/workflows/ci.yml').readAsStringSync();
+        expect(ci, contains('workflow_call:'));
+        expect(ci, isNot(contains("'**.md'")));
+        expect(ci, isNot(contains("'docs/**'")));
+        expect(ci, contains('build-android:'));
+        expect(ci, contains('dart run tool/coverage_check_tool.dart check'));
+        expect(ci, contains('dart run tool/store_assets_tool.dart validate --metadata-only'));
+        expect(ci, contains('actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09'));
+        expect(ci, contains('subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2'));
+
+        final deploy = File('.github/workflows/deploy.yml').readAsStringSync();
+        expect(deploy, contains('uses: ./.github/workflows/ci.yml'));
+        expect(deploy, contains('needs: quality_gate'));
+        expect(deploy, contains('refs/heads/main'));
+        expect(deploy, isNot(contains('github.run_number')));
+        expect(deploy, contains('dart run tool/version_sync_tool.dart print-build-number'));
+        expect(deploy, contains('--obfuscate'));
+        expect(deploy, contains('--split-debug-info=build/debug-info'));
+        expect(deploy, contains('status=inProgress'));
+        expect(deploy, contains('dart run tool/store_assets_tool.dart generate'));
+        expect(deploy, contains('if: always()'));
+        expect(
+          deploy,
+          contains('r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5'),
+        );
+      },
+    );
   });
 }
