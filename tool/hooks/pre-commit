@@ -11,6 +11,11 @@ echo "==> [Pre-Commit] Checking ARB sort & validating translations..."
 dart run tool/arb_tool.dart check
 dart run tool/arb_tool.dart validate
 
+if git diff --cached --name-only | grep -qE '\.arb$'; then
+  echo "==> [Pre-Commit] Generating localizations (apps/alnetto)..."
+  (cd apps/alnetto && flutter gen-l10n)
+fi
+
 if git diff --cached --name-only | grep -qE '^packages/alnetto_data/lib/'; then
   echo "==> [Pre-Commit] Generating code (alnetto_data)..."
   (cd packages/alnetto_data && dart run build_runner build)

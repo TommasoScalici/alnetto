@@ -97,6 +97,18 @@ void main() {
         isEmpty,
       );
     });
+
+    test('scans tool/ directory and flags explicit dynamic', () {
+      const badCode = '''
+        Map<String, dynamic> decode() => {};
+      ''';
+      const goodCode = '''
+        Map<String, Object?> decode() => {};
+      ''';
+      expect(rule.appliesTo('tool/arb_tool.dart'), isTrue);
+      expect(rule.checkFile('tool/arb_tool.dart', badCode), hasLength(1));
+      expect(rule.checkFile('tool/arb_tool.dart', goodCode), isEmpty);
+    });
   });
 
   group('EnforcePreviewHostPatternRule', () {

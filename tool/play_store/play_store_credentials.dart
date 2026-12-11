@@ -85,7 +85,7 @@ class PlayStoreCredentialsResolver {
   static Future<AutoRefreshingAuthClient?> _clientFromJson(String jsonContent) async {
     try {
       final map = json.decode(jsonContent);
-      if (map is! Map<String, dynamic>) {
+      if (map is! Map<String, Object?>) {
         stderr.writeln('Error: Credentials JSON is not a valid JSON object.');
         return null;
       }

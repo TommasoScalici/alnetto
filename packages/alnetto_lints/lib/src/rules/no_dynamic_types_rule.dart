@@ -42,7 +42,8 @@ final class NoDynamicTypesRule extends LintRule {
         p.startsWith('packages/alnetto_domain/lib/') ||
         p.startsWith('packages/alnetto_data/lib/') ||
         p.startsWith('packages/alnetto_design_system/lib/') ||
-        p.startsWith('packages/alnetto_lints/lib/');
+        p.startsWith('packages/alnetto_lints/lib/') ||
+        p.startsWith('tool/');
   }
 
   @override

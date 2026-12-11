@@ -175,5 +175,21 @@ void main() {
         );
       },
     );
+
+    test('pre-commit hook, setup_hooks.dart, and quality-gate skill stay aligned', () {
+      final preCommit = File('tool/hooks/pre-commit').readAsStringSync();
+      expect(preCommit, contains(r'\.arb$'));
+      expect(preCommit, contains('flutter gen-l10n'));
+
+      final setupHooks = File('tool/setup_hooks.dart');
+      expect(setupHooks.existsSync(), isTrue);
+      final setupHooksSource = setupHooks.readAsStringSync();
+      expect(setupHooksSource, contains('core.hooksPath'));
+      expect(setupHooksSource, contains('tool/hooks'));
+
+      final skill = File('.agents/skills/workspace-quality-gate/SKILL.md').readAsStringSync();
+      expect(skill, contains('23 rules'));
+      expect(skill, isNot(contains('19 rules')));
+    });
   });
 }

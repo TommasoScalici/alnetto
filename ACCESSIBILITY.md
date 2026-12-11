@@ -1,7 +1,7 @@
 # Accessibility Statement for AlNetto
 
 **Status:** Pre-beta / Active development  
-**Last updated:** 2026-12-07
+**Last updated:** 2026-12-10
 
 ## 1. Accessibility Commitment
 
@@ -19,6 +19,7 @@ The following accessibility safeguards are actively implemented and enforced thr
 - **Dynamic Text Scaling (up to 200% on 360×800dp):** All 52 app catalog previews (including `NotFoundScreen` scroll reflow) and 19 design system previews are smoke-tested at **200% text scale** on a standard **360×800 logical-dp** mobile viewport in both Light and Dark themes with zero overflow.
 - **Screen Reader Semantics (TalkBack):** Controls, pickers, section headers, analytics cards/charts, and monetary amounts expose localized `Semantics` labels, headers, and selection states in Italian (`it-IT`) and English (`en-US`).
 - **Numeric Legibility:** Monetary figures use the locally bundled *Plus Jakarta Sans* typeface with `FontFeature.tabularFigures()` for consistent vertical digit alignment.
+- **Android Home Widget (Jetpack Glance) & Configuration Activity:** The quick-add button enforces a **48×48dp** touch target (`AlNettoWidgetTokens.QuickAddTouchTarget`), `AlNettoWidgetConfigActivity` exposes `RadioButton` checkable semantics (`View.AccessibilityDelegate` with `isCheckable` / `isChecked`) and preserves selection across rotation (`onSaveInstanceState`), and the Android Widget Picker provides both `previewLayout` and `previewImage`.
 
 ## 3. Supported Environments
 
@@ -31,7 +32,7 @@ The following accessibility safeguards are actively implemented and enforced thr
 Because AlNetto is currently in **pre-beta** development, the following areas are still being refined before public beta release:
 
 - **Analytics Charts:** Interactive charts on the Analytics screen are accompanied by textual summaries, while fine-grained TalkBack node traversal inside custom chart painters is still being improved.
-- **Android Home Widget (Jetpack Glance):** Additional TalkBack label refinement across all widget sizes is tracked for pre-beta hardening.
+- **Android Home Widget (Jetpack Glance):** Touch targets (`48×48dp`), `AlNettoWidgetConfigActivity` TalkBack `RadioButton` semantics, and Widget Picker previews are implemented; physical-device TalkBack verification across all widget sizes is tracked for pre-beta hardening.
 - **Physical Device Assistive Audit:** A full end-to-end manual pass with Android TalkBack and Switch Access on physical devices will be completed prior to public beta rollout.
 
 ## 5. Contributor & Maintenance Expectations
