@@ -16,12 +16,41 @@ Future<void> bootstrap({bool enableTelemetry = true}) async {
   WidgetsFlutterBinding.ensureInitialized();
 
   if (enableTelemetry) {
-    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-
-    await _configureAppCheck();
-    await _configureCrashlytics();
-    await _configureAnalytics();
+    await initializeFirebaseTelemetry();
   }
+}
+
+/// Initializes Firebase and telemetry subsystems with isolated error handling so
+/// offline-first startup never crashes on devices without Google Play Services.
+@visibleForTesting
+Future<void> initializeFirebaseTelemetry({
+  Future<void> Function()? initializeApp,
+  Future<void> Function()? configureAppCheck,
+  Future<void> Function()? configureCrashlytics,
+  Future<void> Function()? configureAnalytics,
+}) async {
+  try {
+    await (initializeApp ?? _defaultInitializeFirebaseApp)();
+  } on Object {
+    // Keep Firebase.apps empty so composition-root providers fall back offline.
+    return;
+  }
+
+  for (final step in [
+    configureAppCheck ?? _configureAppCheck,
+    configureCrashlytics ?? _configureCrashlytics,
+    configureAnalytics ?? _configureAnalytics,
+  ]) {
+    try {
+      await step();
+    } on Object {
+      // Continue offline-first startup on degraded or restricted GMS devices.
+    }
+  }
+}
+
+Future<void> _defaultInitializeFirebaseApp() async {
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 }
 
 /// Creates the production [AlNettoDataStore] backed by a private SQLite file via [driftDatabase].

@@ -202,13 +202,10 @@ void main() {
       expect(fakePlugin.cancelAllCalls, equals(1));
       expect(fakePlugin.scheduledCalls, hasLength(1));
       final call = fakePlugin.scheduledCalls.single;
-      expect(
-        fakePlugin.lastInitSettings?.android?.defaultIcon,
-        equals('@drawable/ic_stat_alnetto'),
-      );
+      expect(fakePlugin.lastInitSettings?.android?.defaultIcon, equals('ic_stat_alnetto'));
       expect(call.date.location.name, equals('Europe/Rome'));
       expect(call.date.hour, equals(9));
-      expect(call.details?.android?.icon, equals('@drawable/ic_stat_alnetto'));
+      expect(call.details?.android?.icon, equals('ic_stat_alnetto'));
       expect(call.details?.android?.visibility, equals(NotificationVisibility.private));
       expect(call.details?.android?.channelName, equals('Promemoria scadenze AlNetto'));
       expect(call.details?.android?.channelDescription, equals('Descrizione localizzata'));

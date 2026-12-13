@@ -29,6 +29,11 @@ on:
         required: false
         default: false
         type: boolean
+      changes_not_sent_for_review:
+        description: 'Commit Play Store edits without sending for review (required when app is in Draft or Managed Publishing state)'
+        required: false
+        default: false
+        type: boolean
 
 concurrency:
   group: deploy-google-play
@@ -180,14 +185,17 @@ jobs:
             apps/alnetto/build/app/outputs/mapping/release/mapping.txt
 
       - name: Upload Dart debug symbols to Firebase Crashlytics
-        if: ${{ secrets.FIREBASE_APP_ID_ANDROID != '' && secrets.FIREBASE_TOKEN != '' }}
         env:
           FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
           FIREBASE_APP_ID_ANDROID: ${{ secrets.FIREBASE_APP_ID_ANDROID }}
         run: |
-          npx --yes firebase-tools crashlytics:symbols:upload \
-            --app="$FIREBASE_APP_ID_ANDROID" \
-            apps/alnetto/build/debug-info
+          if [ -n "$FIREBASE_APP_ID_ANDROID" ] && [ -n "$FIREBASE_TOKEN" ]; then
+            npx --yes firebase-tools@13.30.0 crashlytics:symbols:upload \
+              --app="$FIREBASE_APP_ID_ANDROID" \
+              apps/alnetto/build/debug-info
+          else
+            echo "Skipping Crashlytics Dart symbols upload (FIREBASE_APP_ID_ANDROID or FIREBASE_TOKEN not configured)."
+          fi
 
       - name: Resolve Play Store rollout status
         id: rollout
@@ -224,6 +232,7 @@ jobs:
           whatsNewDirectory: apps/alnetto/distribution/whatsnew
           status: ${{ steps.rollout.outputs.status }}
           userFraction: ${{ steps.rollout.outputs.user_fraction }}
+          changesNotSentForReview: ${{ github.event.inputs.changes_not_sent_for_review }}
 
       - name: Generate & validate store PNG assets on-the-fly
         if: ${{ github.event.inputs.sync_store_assets == 'true' }}
@@ -243,7 +252,12 @@ jobs:
         if: ${{ github.event.inputs.sync_store_assets == 'true' }}
         env:
           PLAY_STORE_CREDENTIALS_JSON: ${{ secrets.PLAY_STORE_CREDENTIALS_JSON }}
-        run: dart run tool/play_store_tool.dart sync-all
+        run: |
+          EXTRA_ARGS=""
+          if [ "${{ github.event.inputs.changes_not_sent_for_review }}" = "true" ]; then
+            EXTRA_ARGS="--changes-not-sent-for-review"
+          fi
+          dart run tool/play_store_tool.dart sync-all $EXTRA_ARGS
 
       - name: Clean up sensitive credentials & keystore from workspace
         if: always()

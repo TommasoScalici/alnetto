@@ -154,6 +154,10 @@ jobs:
           (cd packages/alnetto_data && dart run build_runner build)
           (cd apps/alnetto && dart run build_runner build)
 
-      - name: Build Android debug APK (Kotlin, Glance & XML resources check)
-        run: flutter build apk --debug --target-platform android-arm64
+      - name: Build Android release APK (R8, shrinking, Kotlin, Glance & XML check)
+        env:
+          ORG_GRADLE_PROJECT_allowDebugSigningInRelease: 'true'
+        run: |
+          flutter build apk --release --target-platform android-arm64
+          test -f build/app/outputs/mapping/release/mapping.txt
         working-directory: apps/alnetto

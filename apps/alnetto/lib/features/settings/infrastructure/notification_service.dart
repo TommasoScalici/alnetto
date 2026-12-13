@@ -59,7 +59,7 @@ class FlutterLocalNotificationService implements NotificationService {
   OnExpenseNotificationTapped? _onNotificationTapped;
 
   /// Android monochrome status bar notification icon resource.
-  static const String androidNotificationIcon = '@drawable/ic_stat_alnetto';
+  static const String androidNotificationIcon = 'ic_stat_alnetto';
 
   static const String _channelId = 'alnetto_expense_reminders';
   static const String _defaultChannelName = 'AlNetto Expense Reminders';

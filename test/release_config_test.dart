@@ -77,6 +77,10 @@ void main() {
       expect(gradle, contains('debugSymbolLevel = "FULL"'));
       expect(gradle, contains('localeFilters += listOf("it", "en")'));
       expect(gradle, contains('throw GradleException('));
+
+      final keepXmlFile = File('apps/alnetto/android/app/src/main/res/raw/keep.xml');
+      expect(keepXmlFile.existsSync(), isTrue);
+      expect(keepXmlFile.readAsStringSync(), contains('tools:keep="@drawable/ic_stat_alnetto"'));
     });
 
     test('AlNettoWidgetMode uses Locale.ROOT instead of Locale.getDefault()', () {
@@ -153,6 +157,9 @@ void main() {
         expect(ci, isNot(contains("'**.md'")));
         expect(ci, isNot(contains("'docs/**'")));
         expect(ci, contains('build-android:'));
+        expect(ci, contains('ORG_GRADLE_PROJECT_allowDebugSigningInRelease'));
+        expect(ci, contains('flutter build apk --release --target-platform android-arm64'));
+        expect(ci, contains('build/app/outputs/mapping/release/mapping.txt'));
         expect(ci, contains('dart run tool/coverage_check_tool.dart check'));
         expect(ci, contains('dart run tool/store_assets_tool.dart validate --metadata-only'));
         expect(ci, contains('actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09'));
@@ -166,6 +173,10 @@ void main() {
         expect(deploy, contains('dart run tool/version_sync_tool.dart print-build-number'));
         expect(deploy, contains('--obfuscate'));
         expect(deploy, contains('--split-debug-info=build/debug-info'));
+        expect(deploy, contains('firebase-tools@13.30.0'));
+        expect(deploy, contains('changes_not_sent_for_review'));
+        expect(deploy, contains('changesNotSentForReview'));
+        expect(deploy, contains('--changes-not-sent-for-review'));
         expect(deploy, contains('status=inProgress'));
         expect(deploy, contains('dart run tool/store_assets_tool.dart generate'));
         expect(deploy, contains('if: always()'));
@@ -173,6 +184,23 @@ void main() {
           deploy,
           contains('r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5'),
         );
+
+        final ifLinePattern = RegExp(r'^\s*if:');
+        final workflowFiles = Directory('.github/workflows')
+            .listSync()
+            .whereType<File>()
+            .where((f) => f.path.endsWith('.yml') || f.path.endsWith('.yaml'));
+        for (final file in workflowFiles) {
+          for (final line in file.readAsLinesSync()) {
+            if (ifLinePattern.hasMatch(line)) {
+              expect(
+                line,
+                isNot(contains('secrets.')),
+                reason: '${file.path} must not reference secrets.* inside an if: expression.',
+              );
+            }
+          }
+        }
       },
     );
 

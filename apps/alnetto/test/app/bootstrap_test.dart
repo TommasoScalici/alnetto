@@ -101,4 +101,45 @@ void main() {
       expect(care.isHidden, isTrue);
     });
   });
+
+  group('initializeFirebaseTelemetry', () {
+    test('skips subsystem configuration when Firebase.initializeApp fails', () async {
+      final calls = <String>[];
+
+      await initializeFirebaseTelemetry(
+        initializeApp: () async => throw StateError('GMS unavailable'),
+        configureAppCheck: () async => calls.add('app_check'),
+        configureCrashlytics: () async => calls.add('crashlytics'),
+        configureAnalytics: () async => calls.add('analytics'),
+      );
+
+      expect(calls, isEmpty);
+    });
+
+    test('continues configuring Crashlytics and Analytics when App Check fails', () async {
+      final calls = <String>[];
+
+      await initializeFirebaseTelemetry(
+        initializeApp: () async => calls.add('init'),
+        configureAppCheck: () async => throw StateError('Play Integrity unavailable'),
+        configureCrashlytics: () async => calls.add('crashlytics'),
+        configureAnalytics: () async => calls.add('analytics'),
+      );
+
+      expect(calls, equals(['init', 'crashlytics', 'analytics']));
+    });
+
+    test('continues configuring Analytics when Crashlytics fails', () async {
+      final calls = <String>[];
+
+      await initializeFirebaseTelemetry(
+        initializeApp: () async => calls.add('init'),
+        configureAppCheck: () async => calls.add('app_check'),
+        configureCrashlytics: () async => throw StateError('Crashlytics error'),
+        configureAnalytics: () async => calls.add('analytics'),
+      );
+
+      expect(calls, equals(['init', 'app_check', 'analytics']));
+    });
+  });
 }
