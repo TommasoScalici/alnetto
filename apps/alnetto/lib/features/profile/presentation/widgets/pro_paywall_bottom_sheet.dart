@@ -1,13 +1,11 @@
 import 'dart:async';
 
-import 'package:alnetto/app/app_info.dart';
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/features/profile/application/profile_controller.dart';
 import 'package:alnetto/features/profile/application/profile_state.dart';
-import 'package:alnetto/features/profile/infrastructure/cloud_sync_service.dart';
 import 'package:alnetto/features/profile/infrastructure/pro_waitlist_service.dart';
-import 'package:alnetto/features/profile/presentation/auth_account_flow_helper.dart';
+import 'package:alnetto/features/profile/presentation/pro_paywall_waitlist_helper.dart';
 import 'package:alnetto/features/profile/presentation/widgets/pro_paywall_header.dart';
 import 'package:alnetto/features/profile/presentation/widgets/pro_paywall_sections.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
@@ -84,93 +82,74 @@ class _ProPaywallBottomSheetState extends ConsumerState<ProPaywallBottomSheet> {
 
   Future<void> _handleJoinWaitlist() async {
     if (_isSubmitting) return;
-    final l10n = context.l10n;
     final messenger = ScaffoldMessenger.maybeOf(context);
-    final localeCode = Localizations.maybeLocaleOf(context)?.languageCode ?? 'it';
-    final connectivity = ref.read(networkConnectivityServiceProvider);
+    final successMessage = context.l10n.proPaywallWaitlistJoinedSnackbar;
 
     setState(() {
       _isSubmitting = true;
       _errorMessage = null;
     });
 
-    if (!await connectivity.isConnected()) {
-      _failWaitlist(l10n.proPaywallOfflineError);
-      return;
-    }
+    final result = await ProPaywallWaitlistHelper.joinWaitlist(
+      context: context,
+      ref: ref,
+      source: widget.source,
+    );
+    if (!mounted) return;
 
-    var activeProfile =
-        ref.read(profileControllerProvider).asData?.value.profile ??
-        await ref.read(userProfileRepositoryProvider).getProfile();
-
-    if (activeProfile == null || activeProfile.isGuest) {
-      if (!mounted) return;
-      final linked = await AuthAccountFlowHelper.linkGoogleWithUserConfirmation(context, ref);
-      if (!linked || !mounted) {
-        if (mounted) setState(() => _isSubmitting = false);
-        return;
+    setState(() {
+      if (result.completed && result.entry != null) {
+        _checkedUserId = result.entry!.userId;
+        _waitlistEntry = result.entry;
       }
-      activeProfile = await ref.read(userProfileRepositoryProvider).getProfile();
-    }
+      _errorMessage = result.errorMessage;
+      _isSubmitting = false;
+    });
 
-    if (activeProfile == null || activeProfile.isGuest || activeProfile.tier.isPro) {
-      if (mounted) setState(() => _isSubmitting = false);
-      return;
-    }
-
-    final email = activeProfile.email?.trim() ?? '';
-    if (email.isEmpty) {
-      _failWaitlist(l10n.proPaywallJoinError);
-      return;
-    }
-    if (!await connectivity.isConnected()) {
-      _failWaitlist(l10n.proPaywallOfflineError);
-      return;
-    }
-
-    try {
-      final entry = await ref
-          .read(proWaitlistServiceProvider)
-          .joinWaitlist(
-            userId: activeProfile.id.value,
-            email: email,
-            displayName: activeProfile.displayName,
-            source: widget.source,
-            localeCode: localeCode,
-            appVersion: AppInfo.version,
-          );
-      if (!mounted) return;
-      setState(() {
-        _checkedUserId = activeProfile!.id.value;
-        _waitlistEntry = entry;
-        _isSubmitting = false;
-        _errorMessage = null;
-      });
-      if (messenger != null && messenger.mounted) {
-        messenger
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(
-              content: Text(l10n.proPaywallWaitlistJoinedSnackbar),
-              behavior: SnackBarBehavior.floating,
-            ),
-          );
-      }
-    } on Object catch (error) {
-      _failWaitlist(
-        CloudSyncErrorClassifier.isTransientNetworkError(error)
-            ? l10n.proPaywallOfflineError
-            : l10n.proPaywallJoinError,
-      );
+    if (result.completed) {
+      _showSnackBar(messenger, successMessage);
     }
   }
 
-  void _failWaitlist(String message) {
-    if (!mounted) return;
+  Future<void> _handleLeaveWaitlist() async {
+    if (_isSubmitting) return;
+    final userId = _waitlistEntry?.userId;
+    if (userId == null || userId.isEmpty) return;
+
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final leftMessage = context.l10n.proPaywallWaitlistLeftSnackbar;
+
     setState(() {
-      _errorMessage = message;
+      _isSubmitting = true;
+      _errorMessage = null;
+    });
+
+    final result = await ProPaywallWaitlistHelper.leaveWaitlist(
+      context: context,
+      ref: ref,
+      userId: userId,
+    );
+    if (!mounted) return;
+
+    setState(() {
+      if (result.completed) {
+        _waitlistEntry = null;
+      }
+      _errorMessage = result.errorMessage;
       _isSubmitting = false;
     });
+
+    if (result.completed) {
+      _showSnackBar(messenger, leftMessage);
+    }
+  }
+
+  void _showSnackBar(ScaffoldMessengerState? messenger, String message) {
+    if (messenger != null && messenger.mounted) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(message), behavior: SnackBarBehavior.floating));
+    }
   }
 
   @override
@@ -236,6 +215,7 @@ class _ProPaywallBottomSheetState extends ConsumerState<ProPaywallBottomSheet> {
               isCheckingStatus: _isCheckingStatus,
               userEmail: profile?.email,
               onJoin: () => unawaited(_handleJoinWaitlist()),
+              onLeave: () => unawaited(_handleLeaveWaitlist()),
               onClose: () => Navigator.of(context).pop(),
             ),
           ],

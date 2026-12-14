@@ -48,7 +48,7 @@ KEY FEATURES
 
 🔒 Total Privacy & Offline-First Architecture
 • Zero ads or profiling; anonymous diagnostics & usage stats are strictly opt-in.
-• Encrypted local SQLite database: works 100% without internet.
+• Private local SQLite database in your device sandbox: works 100% without internet.
 • Export and import anytime as JSON, CSV, or Excel (.xlsx).
 
 🎨 Pure Material 3 Design System

@@ -312,5 +312,59 @@ void main() {
         expect(ctaSize.height, greaterThanOrEqualTo(48));
       },
     );
+
+    testWidgets('joined user can leave waitlist and handles offline error cleanly', (tester) async {
+      await seedLinkedProfile(tier: SubscriptionTier.free);
+      final joinedService = FakeProWaitlistService(
+        clock: clock,
+        initialEntries: {
+          'uid-mario': ProWaitlistEntry(
+            userId: 'uid-mario',
+            email: 'mario.rossi@gmail.com',
+            sources: const ['profile_menu'],
+            lastSource: 'profile_menu',
+            locale: 'it',
+            appVersion: AppInfo.version,
+            createdAt: clock.now(),
+            updatedAt: clock.now(),
+          ),
+        },
+      );
+
+      await tester.pumpAlNetto(
+        store: store,
+        clock: clock,
+        initialAuthState: const AuthenticatedAuthState(
+          user: GoogleAuthUser(id: 'uid-mario', email: 'mario.rossi@gmail.com'),
+        ),
+        connectivityService: connectivity,
+        overrides: [proWaitlistServiceProvider.overrideWithValue(joinedService)],
+        child: const Scaffold(body: ProPaywallBottomSheet(source: ProPaywallSource.profileMenu)),
+      );
+
+      final leaveButton = find.byKey(const Key('pro_paywall_leave_waitlist_button'));
+      expect(leaveButton, findsOneWidget);
+
+      connectivity.setConnected(isConnected: false);
+      await tester.ensureVisible(leaveButton);
+      await tester.tap(leaveButton);
+      await tester.pumpAndSettle();
+
+      expect(joinedService.entries.containsKey('uid-mario'), isTrue);
+      expect(
+        find.text(
+          "Connessione Internet necessaria per iscriverti alla lista d'attesa. Riprova quando sei online.",
+        ),
+        findsOneWidget,
+      );
+
+      connectivity.setConnected(isConnected: true);
+      await tester.tap(leaveButton);
+      await tester.pumpAndSettle();
+
+      expect(joinedService.entries, isEmpty);
+      expect(find.text("Iscrizione alla lista d'attesa PRO annullata."), findsOneWidget);
+      expect(find.text('Avvisami al lancio PRO'), findsOneWidget);
+    });
   });
 }

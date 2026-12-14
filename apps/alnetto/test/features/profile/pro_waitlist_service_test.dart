@@ -178,7 +178,36 @@ void main() {
           ),
           throwsA(isA<SocketException>()),
         );
+
+        fake.fetchError = null;
+        await fake.leaveWaitlist(userId: 'u1');
+        expect(await fake.fetchEntry(userId: 'u1'), isNull);
+
+        fake.leaveError = const SocketException('Offline');
+        await expectLater(fake.leaveWaitlist(userId: 'u1'), throwsA(isA<SocketException>()));
       },
     );
+
+    test('FirestoreProWaitlistService.leaveWaitlist deletes /pro_waitlist/{uid}', () async {
+      final firestore = FakeFirebaseFirestore();
+      final clock = FakeClock(DateTime.utc(2026, 12, 14, 12));
+      final service = FirestoreProWaitlistService(
+        firestore: firestore,
+        analyticsLogger: (_, _) async {},
+        clock: clock,
+      );
+
+      await service.joinWaitlist(
+        userId: 'uid-leave',
+        email: 'leave@gmail.com',
+        source: ProPaywallSource.profileMenu,
+        localeCode: 'it',
+        appVersion: AppInfo.version,
+      );
+      expect(await service.fetchEntry(userId: 'uid-leave'), isNotNull);
+
+      await service.leaveWaitlist(userId: 'uid-leave');
+      expect(await service.fetchEntry(userId: 'uid-leave'), isNull);
+    });
   });
 }

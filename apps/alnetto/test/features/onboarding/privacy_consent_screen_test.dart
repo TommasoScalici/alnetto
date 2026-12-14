@@ -1,3 +1,8 @@
+import 'dart:async';
+
+import 'package:alnetto/app/legal/external_url_launcher.dart';
+import 'package:alnetto/app/legal/legal_links.dart';
+import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/features/dashboard/presentation/screens/dashboard_screen.dart';
 import 'package:alnetto/features/onboarding/application/privacy_consent_form_controller.dart';
 import 'package:alnetto/features/onboarding/presentation/screens/privacy_consent_screen.dart';
@@ -9,6 +14,29 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/pump_alnetto.dart';
+
+class _DelayedSaveUserProfileRepository implements UserProfileRepository {
+  _DelayedSaveUserProfileRepository({required UserProfile initialProfile})
+    : _delegate = FakeUserProfileRepository(initialProfile: initialProfile);
+
+  final FakeUserProfileRepository _delegate;
+  final Completer<void> saveCompleter = Completer<void>();
+
+  @override
+  Future<UserProfile?> getProfile() => _delegate.getProfile();
+
+  @override
+  Stream<UserProfile?> watchProfile() => _delegate.watchProfile();
+
+  @override
+  Future<void> saveProfile(UserProfile profile) async {
+    await saveCompleter.future;
+    await _delegate.saveProfile(profile);
+  }
+
+  @override
+  Future<void> deleteProfile() => _delegate.deleteProfile();
+}
 
 void main() {
   group('PrivacyConsentFormController', () {
@@ -151,6 +179,84 @@ void main() {
 
       await tester.pumpAlNetto(child: const PrivacyConsentScreen());
       await tester.expectMeetsAccessibilityGuidelines();
+    });
+
+    testWidgets('Privacy Policy link opens LegalLinks.privacyPolicyUri', (tester) async {
+      final urlLauncher = FakeExternalUrlLauncher();
+
+      await tester.pumpAlNetto(urlLauncher: urlLauncher, child: const PrivacyConsentScreen());
+
+      final linkButton = find.byKey(const Key('telemetry_consent_privacy_policy_button'));
+      expect(linkButton, findsOneWidget);
+      await tester.ensureVisible(linkButton);
+      await tester.tap(linkButton);
+      await tester.pumpAndSettle();
+
+      expect(urlLauncher.openedUrls, equals([LegalLinks.privacyPolicyUri]));
+    });
+
+    testWidgets('disables checkboxes and submit buttons while consent save is in flight', (
+      tester,
+    ) async {
+      final clock = FakeClock(DateTime.utc(2026, 12, 14, 10));
+      final delayedRepo = _DelayedSaveUserProfileRepository(
+        initialProfile: UserProfile.guest(id: const UserProfileId('usr-guest'), now: clock.now()),
+      );
+
+      await tester.pumpAlNetto(
+        clock: clock,
+        overrides: [userProfileRepositoryProvider.overrideWithValue(delayedRepo)],
+        child: const PrivacyConsentScreen(),
+      );
+
+      final confirmButton = find.byKey(const Key('telemetry_consent_confirm_button'));
+      await tester.ensureVisible(confirmButton);
+      await tester.tap(confirmButton);
+      await tester.pump();
+
+      expect(tester.widget<FilledButton>(confirmButton).onPressed, isNull);
+      expect(
+        tester
+            .widget<OutlinedButton>(find.byKey(const Key('telemetry_consent_decline_button')))
+            .onPressed,
+        isNull,
+      );
+      expect(
+        tester
+            .widget<CheckboxListTile>(
+              find.byKey(const Key('telemetry_consent_crashlytics_checkbox')),
+            )
+            .onChanged,
+        isNull,
+      );
+
+      delayedRepo.saveCompleter.complete();
+      await tester.pumpAndSettle();
+      expect(tester.widget<FilledButton>(confirmButton).onPressed, isNotNull);
+    });
+
+    testWidgets('initialUserProfileProvider prevents /dashboard flash while stream loads', (
+      tester,
+    ) async {
+      final clock = FakeClock(DateTime.utc(2026, 12, 14, 10));
+      final store = AlNettoDataStore.inMemory(clock: clock);
+      addTearDown(store.close);
+      final pendingProfile = UserProfile.guest(
+        id: const UserProfileId('usr-boot'),
+        now: clock.now(),
+      );
+
+      await tester.pumpAlNetto(
+        store: store,
+        clock: clock,
+        overrides: [
+          initialUserProfileProvider.overrideWithValue(pendingProfile),
+          currentProfileProvider.overrideWith((ref) => const Stream<UserProfile?>.empty()),
+        ],
+      );
+
+      expect(find.byType(PrivacyConsentScreen), findsOneWidget);
+      expect(find.byType(DashboardScreen), findsNothing);
     });
   });
 }

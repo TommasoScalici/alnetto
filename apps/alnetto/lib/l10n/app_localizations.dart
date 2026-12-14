@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
@@ -76,19 +76,13 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
-        delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ];
+      <LocalizationsDelegate<dynamic>>[delegate, ...GlobalMaterialLocalizations.delegates];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('en'), Locale('it')];
@@ -2661,6 +2655,12 @@ abstract class AppLocalizations {
   /// **'La tua privacy prima di tutto'**
   String get privacyConsentModalTitle;
 
+  /// Text button label on the GDPR consent screen opening the public Privacy Policy
+  ///
+  /// In it, this message translates to:
+  /// **'Leggi l\'Informativa Privacy'**
+  String get privacyConsentReadPolicyAction;
+
   /// Status pill label in PRO paywall header when user already has active PRO tier
   ///
   /// In it, this message translates to:
@@ -2745,6 +2745,24 @@ abstract class AppLocalizations {
   /// **'Registrazione in corso...'**
   String get proPaywallJoinLoading;
 
+  /// Secondary button label allowing registered users to leave the PRO waitlist
+  ///
+  /// In it, this message translates to:
+  /// **'Annulla iscrizione alla lista d\'attesa'**
+  String get proPaywallLeaveAction;
+
+  /// Inline error banner message shown when leaving the PRO waitlist fails
+  ///
+  /// In it, this message translates to:
+  /// **'Impossibile annullare l\'iscrizione al momento. Riprova.'**
+  String get proPaywallLeaveError;
+
+  /// Loading label shown while removing the user from the PRO waitlist
+  ///
+  /// In it, this message translates to:
+  /// **'Rimozione in corso...'**
+  String get proPaywallLeaveLoading;
+
   /// Inline error banner message when attempting to join the PRO waitlist while offline
   ///
   /// In it, this message translates to:
@@ -2798,6 +2816,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Sei in lista d\'attesa'**
   String get proPaywallWaitlistJoinedTitle;
+
+  /// Confirmation SnackBar shown after leaving the PRO waitlist
+  ///
+  /// In it, this message translates to:
+  /// **'Iscrizione alla lista d\'attesa PRO annullata.'**
+  String get proPaywallWaitlistLeftSnackbar;
 
   /// Voce di menu per visualizzare i dettagli di versione dell'applicazione
   ///
@@ -3675,10 +3699,10 @@ abstract class AppLocalizations {
   /// **'Calcolo netto reale'**
   String get storeBadgeNetBalance;
 
-  /// Funzionalità di privacy offline-first e backup cifrato locale nel banner dello store
+  /// Funzionalità di privacy offline-first e backup locale nel banner dello store
   ///
   /// In it, this message translates to:
-  /// **'Privacy & Backup cifrato'**
+  /// **'Privacy & Backup locale'**
   String get storeBadgePrivacy;
 
   /// Funzionalità di gestione delle spese periodiche e delle rate nel banner dello store
@@ -3882,7 +3906,7 @@ abstract class AppLocalizations {
   /// Descrizione della quinta card del carosello di benvenuto
   ///
   /// In it, this message translates to:
-  /// **'I tuoi dati finanziari restano al sicuro sul tuo dispositivo. Sincronizzazione cloud facoltativa e protetta.'**
+  /// **'I tuoi dati finanziari restano al sicuro sul tuo dispositivo. Esportazione e backup locale in JSON, CSV ed Excel.'**
   String get welcomeFeature5Description;
 
   /// Titolo della quinta card del carosello di benvenuto
@@ -3906,7 +3930,7 @@ abstract class AppLocalizations {
   /// Nota informativa sotto l'accesso come ospite
   ///
   /// In it, this message translates to:
-  /// **'I tuoi dati restano sul tuo dispositivo. Sincronizzazione cloud facoltativa'**
+  /// **'I tuoi dati restano privati sul tuo dispositivo, 100% offline.'**
   String get welcomeGuestFootnote;
 
   /// Sottotitolo descrittivo nella schermata di benvenuto
@@ -3957,10 +3981,10 @@ abstract class AppLocalizations {
   /// **'Informativa Privacy'**
   String get welcomePrivacyPolicy;
 
-  /// Testo del badge di sicurezza per la cifratura locale
+  /// Testo del badge di sicurezza per l'archiviazione privata locale
   ///
   /// In it, this message translates to:
-  /// **'Cifratura AES-256 e crittografia attiva'**
+  /// **'Archiviazione privata 100% sul dispositivo'**
   String get welcomeSecurityBadge;
 
   /// Descrizione di accessibilità per il selettore delle slide del carosello

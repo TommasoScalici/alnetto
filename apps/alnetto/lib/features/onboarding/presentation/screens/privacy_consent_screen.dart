@@ -1,6 +1,9 @@
 import 'dart:async';
 
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
+import 'package:alnetto/app/legal/legal_links.dart';
+import 'package:alnetto/app/legal/legal_navigation.dart';
+import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/features/onboarding/application/privacy_consent_form_controller.dart';
 import 'package:alnetto/features/settings/application/telemetry_consent_coordinator.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
@@ -8,12 +11,36 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Post-onboarding GDPR consent screen allowing opt-in to Crashlytics and Analytics.
-class PrivacyConsentScreen extends ConsumerWidget {
+class PrivacyConsentScreen extends ConsumerStatefulWidget {
   /// Creates a [PrivacyConsentScreen].
   const PrivacyConsentScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<PrivacyConsentScreen> createState() => _PrivacyConsentScreenState();
+}
+
+class _PrivacyConsentScreenState extends ConsumerState<PrivacyConsentScreen> {
+  bool _isSaving = false;
+
+  Future<void> _saveConsent({
+    required bool crashlyticsEnabled,
+    required bool analyticsEnabled,
+  }) async {
+    if (_isSaving) return;
+    setState(() => _isSaving = true);
+    try {
+      await ref
+          .read(telemetryConsentCoordinatorProvider.notifier)
+          .saveConsent(crashlyticsEnabled: crashlyticsEnabled, analyticsEnabled: analyticsEnabled);
+    } finally {
+      if (mounted) {
+        setState(() => _isSaving = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
@@ -71,7 +98,9 @@ class PrivacyConsentScreen extends ConsumerWidget {
                       title: l10n.privacyConsentCrashlyticsTitle,
                       subtitle: l10n.privacyConsentCrashlyticsSubtitle,
                       value: draft.crashlyticsEnabled,
-                      onChanged: (v) => formNotifier.setCrashlytics(enabled: v ?? false),
+                      onChanged: _isSaving
+                          ? null
+                          : (v) => formNotifier.setCrashlytics(enabled: v ?? false),
                     ),
                     const SizedBox(height: AppSpacing.md),
                     _ConsentOptionTile(
@@ -79,19 +108,21 @@ class PrivacyConsentScreen extends ConsumerWidget {
                       title: l10n.privacyConsentAnalyticsTitle,
                       subtitle: l10n.privacyConsentAnalyticsSubtitle,
                       value: draft.analyticsEnabled,
-                      onChanged: (v) => formNotifier.setAnalytics(enabled: v ?? false),
+                      onChanged: _isSaving
+                          ? null
+                          : (v) => formNotifier.setAnalytics(enabled: v ?? false),
                     ),
                     const SizedBox(height: AppSpacing.xl),
                     FilledButton(
                       key: const Key('telemetry_consent_confirm_button'),
-                      onPressed: () => unawaited(
-                        ref
-                            .read(telemetryConsentCoordinatorProvider.notifier)
-                            .saveConsent(
-                              crashlyticsEnabled: draft.crashlyticsEnabled,
-                              analyticsEnabled: draft.analyticsEnabled,
+                      onPressed: _isSaving
+                          ? null
+                          : () => unawaited(
+                              _saveConsent(
+                                crashlyticsEnabled: draft.crashlyticsEnabled,
+                                analyticsEnabled: draft.analyticsEnabled,
+                              ),
                             ),
-                      ),
                       style: FilledButton.styleFrom(
                         minimumSize: const Size(
                           AppSpacing.minTouchTarget,
@@ -103,11 +134,11 @@ class PrivacyConsentScreen extends ConsumerWidget {
                     const SizedBox(height: AppSpacing.sm),
                     OutlinedButton(
                       key: const Key('telemetry_consent_decline_button'),
-                      onPressed: () => unawaited(
-                        ref
-                            .read(telemetryConsentCoordinatorProvider.notifier)
-                            .saveConsent(crashlyticsEnabled: false, analyticsEnabled: false),
-                      ),
+                      onPressed: _isSaving
+                          ? null
+                          : () => unawaited(
+                              _saveConsent(crashlyticsEnabled: false, analyticsEnabled: false),
+                            ),
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size(
                           AppSpacing.minTouchTarget,
@@ -115,6 +146,24 @@ class PrivacyConsentScreen extends ConsumerWidget {
                         ),
                       ),
                       child: Text(l10n.privacyConsentDeclineAction),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    TextButton(
+                      key: const Key('telemetry_consent_privacy_policy_button'),
+                      onPressed: () => unawaited(
+                        openLegalDocument(
+                          context,
+                          ref.read(externalUrlLauncherProvider),
+                          LegalDocument.privacyPolicy,
+                        ),
+                      ),
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(
+                          AppSpacing.minTouchTarget,
+                          AppSpacing.minTouchTarget,
+                        ),
+                      ),
+                      child: Text(l10n.privacyConsentReadPolicyAction),
                     ),
                   ],
                 ),
@@ -140,7 +189,7 @@ class _ConsentOptionTile extends StatelessWidget {
   final String title;
   final String subtitle;
   final bool value;
-  final ValueChanged<bool?> onChanged;
+  final ValueChanged<bool?>? onChanged;
 
   @override
   Widget build(BuildContext context) {

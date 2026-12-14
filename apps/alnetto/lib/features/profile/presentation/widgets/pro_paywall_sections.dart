@@ -127,6 +127,7 @@ class ProPaywallFooterActions extends StatelessWidget {
     required this.isSubmitting,
     required this.isCheckingStatus,
     required this.onJoin,
+    required this.onLeave,
     required this.onClose,
     this.userEmail,
     super.key,
@@ -153,6 +154,9 @@ class ProPaywallFooterActions extends StatelessWidget {
   /// Callback invoked when the user taps the join waitlist CTA.
   final VoidCallback onJoin;
 
+  /// Callback invoked when the user taps the leave waitlist action.
+  final VoidCallback onLeave;
+
   /// Callback invoked when the user closes the sheet.
   final VoidCallback onClose;
 
@@ -162,7 +166,7 @@ class ProPaywallFooterActions extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    if (isPro || isJoined) {
+    if (isPro) {
       return FilledButton.tonal(
         onPressed: onClose,
         style: FilledButton.styleFrom(
@@ -170,6 +174,31 @@ class ProPaywallFooterActions extends StatelessWidget {
           shape: AppRadii.shapeMd,
         ),
         child: Text(l10n.commonClose),
+      );
+    }
+
+    if (isJoined) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          FilledButton.tonal(
+            onPressed: onClose,
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(double.infinity, AppSpacing.buttonHeightMd),
+              shape: AppRadii.shapeMd,
+            ),
+            child: Text(l10n.commonClose),
+          ),
+          AppSpacing.gapVSm,
+          TextButton(
+            key: const Key('pro_paywall_leave_waitlist_button'),
+            onPressed: isSubmitting ? null : onLeave,
+            style: TextButton.styleFrom(
+              minimumSize: const Size(double.infinity, AppSpacing.minTouchTarget),
+            ),
+            child: Text(isSubmitting ? l10n.proPaywallLeaveLoading : l10n.proPaywallLeaveAction),
+          ),
+        ],
       );
     }
 

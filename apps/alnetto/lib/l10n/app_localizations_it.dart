@@ -1636,6 +1636,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get privacyConsentModalTitle => 'La tua privacy prima di tutto';
 
   @override
+  String get privacyConsentReadPolicyAction => 'Leggi l\'Informativa Privacy';
+
+  @override
   String get proPaywallBadgeActive => 'Piano PRO attivo';
 
   @override
@@ -1685,6 +1688,15 @@ class AppLocalizationsIt extends AppLocalizations {
   String get proPaywallJoinLoading => 'Registrazione in corso...';
 
   @override
+  String get proPaywallLeaveAction => 'Annulla iscrizione alla lista d\'attesa';
+
+  @override
+  String get proPaywallLeaveError => 'Impossibile annullare l\'iscrizione al momento. Riprova.';
+
+  @override
+  String get proPaywallLeaveLoading => 'Rimozione in corso...';
+
+  @override
   String get proPaywallOfflineError =>
       'Connessione Internet necessaria per iscriverti alla lista d\'attesa. Riprova quando sei online.';
 
@@ -1717,6 +1729,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get proPaywallWaitlistJoinedTitle => 'Sei in lista d\'attesa';
+
+  @override
+  String get proPaywallWaitlistLeftSnackbar => 'Iscrizione alla lista d\'attesa PRO annullata.';
 
   @override
   String get profileAppInfo => 'Informazioni sull\'app';
@@ -2259,7 +2274,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get storeBadgeNetBalance => 'Calcolo netto reale';
 
   @override
-  String get storeBadgePrivacy => 'Privacy & Backup cifrato';
+  String get storeBadgePrivacy => 'Privacy & Backup locale';
 
   @override
   String get storeBadgeRecurring => 'Spese ricorrenti & Rate';
@@ -2370,7 +2385,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get welcomeFeature5Description =>
-      'I tuoi dati finanziari restano al sicuro sul tuo dispositivo. Sincronizzazione cloud facoltativa e protetta.';
+      'I tuoi dati finanziari restano al sicuro sul tuo dispositivo. Esportazione e backup locale in JSON, CSV ed Excel.';
 
   @override
   String get welcomeFeature5Title => '100% Locale e Offline-First';
@@ -2383,7 +2398,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get welcomeGuestFootnote =>
-      'I tuoi dati restano sul tuo dispositivo. Sincronizzazione cloud facoltativa';
+      'I tuoi dati restano privati sul tuo dispositivo, 100% offline.';
 
   @override
   String get welcomeHeroSubtitle => 'Zero scontrini. Proteggi i tuoi costi fissi, goditi il resto.';
@@ -2410,7 +2425,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get welcomePrivacyPolicy => 'Informativa Privacy';
 
   @override
-  String get welcomeSecurityBadge => 'Cifratura AES-256 e crittografia attiva';
+  String get welcomeSecurityBadge => 'Archiviazione privata 100% sul dispositivo';
 
   @override
   String welcomeSlideIndicatorA11y(int index) {

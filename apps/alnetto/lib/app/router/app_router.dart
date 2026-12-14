@@ -23,8 +23,9 @@ GoRouter appRouter(Ref ref) {
       refreshTick.value++;
     })
     ..listen(currentProfileProvider, (prev, next) {
-      final prevProfile = prev?.value;
-      final nextProfile = next.value;
+      final fallbackProfile = ref.read(initialUserProfileProvider);
+      final prevProfile = prev?.value ?? fallbackProfile;
+      final nextProfile = next.value ?? fallbackProfile;
       final prevNeeds = prevProfile != null && !prevProfile.hasAnsweredTelemetryConsent;
       final nextNeeds = nextProfile != null && !nextProfile.hasAnsweredTelemetryConsent;
       if (prevNeeds != nextNeeds) {
@@ -39,7 +40,8 @@ GoRouter appRouter(Ref ref) {
     routes: $appRoutes,
     redirect: (context, state) {
       final authState = ref.read(authControllerProvider);
-      final profile = ref.read(currentProfileProvider).value;
+      final profile =
+          ref.read(currentProfileProvider).value ?? ref.read(initialUserProfileProvider);
       final needsConsent = profile != null && !profile.hasAnsweredTelemetryConsent;
       final deepLinkTarget = DeepLinkUri.normalizeAppPath(state.uri);
       final path = deepLinkTarget != null ? Uri.parse(deepLinkTarget).path : state.uri.path;

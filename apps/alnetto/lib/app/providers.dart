@@ -58,6 +58,11 @@ IncomeRepository incomeRepository(Ref ref) {
   return ref.watch(dataStoreProvider).incomes;
 }
 
+/// Optional pre-seeded [UserProfile] loaded before `runApp()` so the initial router
+/// redirect evaluates consent status without flashing `/dashboard`.
+@Riverpod(keepAlive: true)
+UserProfile? initialUserProfile(Ref ref) => null;
+
 /// Stream provider emitting updates to the active [UserProfile].
 @Riverpod(keepAlive: true)
 Stream<UserProfile?> currentProfile(Ref ref) {

@@ -2120,6 +2120,10 @@
   "@privacyConsentModalTitle": {
     "description": "Title of the post-onboarding GDPR consent modal"
   },
+  "privacyConsentReadPolicyAction": "Read Privacy Policy",
+  "@privacyConsentReadPolicyAction": {
+    "description": "Text button label on the GDPR consent screen opening the public Privacy Policy"
+  },
   "proPaywallBadgeActive": "PRO Plan Active",
   "@proPaywallBadgeActive": {
     "description": "Status pill label in PRO paywall header when user already has active PRO tier"
@@ -2182,6 +2186,18 @@
   "@proPaywallJoinLoading": {
     "description": "Loading label shown on the primary CTA while submitting waitlist registration"
   },
+  "proPaywallLeaveAction": "Leave waitlist",
+  "@proPaywallLeaveAction": {
+    "description": "Secondary button label allowing registered users to leave the PRO waitlist"
+  },
+  "proPaywallLeaveError": "Could not leave the waitlist right now. Please try again.",
+  "@proPaywallLeaveError": {
+    "description": "Inline error banner message shown when leaving the PRO waitlist fails"
+  },
+  "proPaywallLeaveLoading": "Leaving waitlist...",
+  "@proPaywallLeaveLoading": {
+    "description": "Loading label shown while removing the user from the PRO waitlist"
+  },
   "proPaywallOfflineError": "An Internet connection is required to join the waitlist. Please try again when online.",
   "@proPaywallOfflineError": {
     "description": "Inline error banner message when attempting to join the PRO waitlist while offline"
@@ -2223,6 +2239,10 @@
   "proPaywallWaitlistJoinedTitle": "You're on the waitlist",
   "@proPaywallWaitlistJoinedTitle": {
     "description": "Status banner title shown after the user has joined the PRO waitlist"
+  },
+  "proPaywallWaitlistLeftSnackbar": "You have left the PRO waitlist.",
+  "@proPaywallWaitlistLeftSnackbar": {
+    "description": "Confirmation SnackBar shown after leaving the PRO waitlist"
   },
   "profileAppInfo": "About the app",
   "@profileAppInfo": {
@@ -2882,9 +2902,9 @@
   "@storeBadgeNetBalance": {
     "description": "Real disposable safe to spend net calculation feature badge in store banner"
   },
-  "storeBadgePrivacy": "Privacy & Encrypted Backup",
+  "storeBadgePrivacy": "Offline Privacy & Local Backup",
   "@storeBadgePrivacy": {
-    "description": "Offline-first privacy and local encrypted backup feature badge in store banner"
+    "description": "Offline-first privacy and local backup feature badge in store banner"
   },
   "storeBadgeRecurring": "Recurring Expenses & Loans",
   "@storeBadgeRecurring": {
@@ -3018,7 +3038,7 @@
   "@welcomeFeature5Category": {
     "description": "Category for the fifth carousel card on welcome screen"
   },
-  "welcomeFeature5Description": "Your financial records stay secure on your device. Optional encrypted cloud synchronization.",
+  "welcomeFeature5Description": "Your financial records stay secure on your device. Local backup and export in JSON, CSV, and Excel.",
   "@welcomeFeature5Description": {
     "description": "Description for the fifth carousel card on welcome screen"
   },
@@ -3034,7 +3054,7 @@
   "@welcomeGuestAction": {
     "description": "Label for continue as guest button"
   },
-  "welcomeGuestFootnote": "Your data stays on your device. Cloud sync is optional",
+  "welcomeGuestFootnote": "Your data stays private on your device, 100% offline.",
   "@welcomeGuestFootnote": {
     "description": "Informational footnote under guest access"
   },
@@ -3070,9 +3090,9 @@
   "@welcomePrivacyPolicy": {
     "description": "Privacy Policy link"
   },
-  "welcomeSecurityBadge": "AES-256 encryption & on-device security",
+  "welcomeSecurityBadge": "100% on-device private storage",
   "@welcomeSecurityBadge": {
-    "description": "Security badge text for on-device encryption"
+    "description": "Security badge text for private on-device storage"
   },
   "welcomeSlideIndicatorA11y": "Go to slide {index}",
   "@welcomeSlideIndicatorA11y": {

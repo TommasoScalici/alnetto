@@ -19,7 +19,7 @@ Future<void> main() async {
   await bootstrap();
   final dataStore = createProductionDataStore();
   await ensureDefaultCategoriesSeeded(dataStore.categories);
-  await ensureDefaultProfileSeeded(dataStore.userProfiles);
+  final initialProfile = await ensureDefaultProfileSeeded(dataStore.userProfiles);
 
   const authStorage = SecureAuthStorage();
   final initialAuth = await authStorage.loadSession();
@@ -30,6 +30,7 @@ Future<void> main() async {
       overrides: [
         dataStoreProvider.overrideWithValue(dataStore),
         initialAuthStateProvider.overrideWithValue(initialAuth),
+        initialUserProfileProvider.overrideWithValue(initialProfile),
         sharedPreferencesProvider.overrideWithValue(prefs),
       ],
       child: const AlNettoApp(),

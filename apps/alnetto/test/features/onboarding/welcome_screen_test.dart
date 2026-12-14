@@ -33,10 +33,10 @@ void main() {
       expect(find.text('OPPURE'), findsOneWidget);
       expect(find.text('Accedi come Ospite'), findsOneWidget);
       expect(
-        find.text('I tuoi dati restano sul tuo dispositivo. Sincronizzazione cloud facoltativa'),
+        find.text('I tuoi dati restano privati sul tuo dispositivo, 100% offline.'),
         findsOneWidget,
       );
-      expect(find.text('Cifratura AES-256 e crittografia attiva'), findsOneWidget);
+      expect(find.text('Archiviazione privata 100% sul dispositivo'), findsOneWidget);
       expect(find.text('Termini di Servizio'), findsOneWidget);
       expect(find.text('Informativa Privacy'), findsOneWidget);
     });

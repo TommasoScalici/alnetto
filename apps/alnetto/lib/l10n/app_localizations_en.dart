@@ -1628,6 +1628,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get privacyConsentModalTitle => 'Your privacy comes first';
 
   @override
+  String get privacyConsentReadPolicyAction => 'Read Privacy Policy';
+
+  @override
   String get proPaywallBadgeActive => 'PRO Plan Active';
 
   @override
@@ -1677,6 +1680,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get proPaywallJoinLoading => 'Joining waitlist...';
 
   @override
+  String get proPaywallLeaveAction => 'Leave waitlist';
+
+  @override
+  String get proPaywallLeaveError => 'Could not leave the waitlist right now. Please try again.';
+
+  @override
+  String get proPaywallLeaveLoading => 'Leaving waitlist...';
+
+  @override
   String get proPaywallOfflineError =>
       'An Internet connection is required to join the waitlist. Please try again when online.';
 
@@ -1709,6 +1721,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get proPaywallWaitlistJoinedTitle => 'You\'re on the waitlist';
+
+  @override
+  String get proPaywallWaitlistLeftSnackbar => 'You have left the PRO waitlist.';
 
   @override
   String get profileAppInfo => 'About the app';
@@ -2245,7 +2260,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeBadgeNetBalance => 'Real Net Calculation';
 
   @override
-  String get storeBadgePrivacy => 'Privacy & Encrypted Backup';
+  String get storeBadgePrivacy => 'Offline Privacy & Local Backup';
 
   @override
   String get storeBadgeRecurring => 'Recurring Expenses & Loans';
@@ -2354,7 +2369,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get welcomeFeature5Description =>
-      'Your financial records stay secure on your device. Optional encrypted cloud synchronization.';
+      'Your financial records stay secure on your device. Local backup and export in JSON, CSV, and Excel.';
 
   @override
   String get welcomeFeature5Title => '100% Local & Offline-First';
@@ -2366,7 +2381,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get welcomeGuestAction => 'Continue as Guest';
 
   @override
-  String get welcomeGuestFootnote => 'Your data stays on your device. Cloud sync is optional';
+  String get welcomeGuestFootnote => 'Your data stays private on your device, 100% offline.';
 
   @override
   String get welcomeHeroSubtitle => 'Zero receipts. Protect your fixed costs, enjoy what\'s left.';
@@ -2393,7 +2408,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get welcomePrivacyPolicy => 'Privacy Policy';
 
   @override
-  String get welcomeSecurityBadge => 'AES-256 encryption & on-device security';
+  String get welcomeSecurityBadge => '100% on-device private storage';
 
   @override
   String welcomeSlideIndicatorA11y(int index) {

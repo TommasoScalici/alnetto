@@ -2120,6 +2120,10 @@
   "@privacyConsentModalTitle": {
     "description": "Titolo della modale post-onboarding di consenso GDPR per diagnostica e statistiche"
   },
+  "privacyConsentReadPolicyAction": "Leggi l'Informativa Privacy",
+  "@privacyConsentReadPolicyAction": {
+    "description": "Text button label on the GDPR consent screen opening the public Privacy Policy"
+  },
   "proPaywallBadgeActive": "Piano PRO attivo",
   "@proPaywallBadgeActive": {
     "description": "Status pill label in PRO paywall header when user already has active PRO tier"
@@ -2182,6 +2186,18 @@
   "@proPaywallJoinLoading": {
     "description": "Loading label shown on the primary CTA while submitting waitlist registration"
   },
+  "proPaywallLeaveAction": "Annulla iscrizione alla lista d'attesa",
+  "@proPaywallLeaveAction": {
+    "description": "Secondary button label allowing registered users to leave the PRO waitlist"
+  },
+  "proPaywallLeaveError": "Impossibile annullare l'iscrizione al momento. Riprova.",
+  "@proPaywallLeaveError": {
+    "description": "Inline error banner message shown when leaving the PRO waitlist fails"
+  },
+  "proPaywallLeaveLoading": "Rimozione in corso...",
+  "@proPaywallLeaveLoading": {
+    "description": "Loading label shown while removing the user from the PRO waitlist"
+  },
   "proPaywallOfflineError": "Connessione Internet necessaria per iscriverti alla lista d'attesa. Riprova quando sei online.",
   "@proPaywallOfflineError": {
     "description": "Inline error banner message when attempting to join the PRO waitlist while offline"
@@ -2223,6 +2239,10 @@
   "proPaywallWaitlistJoinedTitle": "Sei in lista d'attesa",
   "@proPaywallWaitlistJoinedTitle": {
     "description": "Status banner title shown after the user has joined the PRO waitlist"
+  },
+  "proPaywallWaitlistLeftSnackbar": "Iscrizione alla lista d'attesa PRO annullata.",
+  "@proPaywallWaitlistLeftSnackbar": {
+    "description": "Confirmation SnackBar shown after leaving the PRO waitlist"
   },
   "profileAppInfo": "Informazioni sull'app",
   "@profileAppInfo": {
@@ -2882,9 +2902,9 @@
   "@storeBadgeNetBalance": {
     "description": "Funzionalità di calcolo del netto mensile safe to spend nel banner dello store"
   },
-  "storeBadgePrivacy": "Privacy & Backup cifrato",
+  "storeBadgePrivacy": "Privacy & Backup locale",
   "@storeBadgePrivacy": {
-    "description": "Funzionalità di privacy offline-first e backup cifrato locale nel banner dello store"
+    "description": "Funzionalità di privacy offline-first e backup locale nel banner dello store"
   },
   "storeBadgeRecurring": "Spese ricorrenti & Rate",
   "@storeBadgeRecurring": {
@@ -3018,7 +3038,7 @@
   "@welcomeFeature5Category": {
     "description": "Categoria della quinta card del carosello di benvenuto"
   },
-  "welcomeFeature5Description": "I tuoi dati finanziari restano al sicuro sul tuo dispositivo. Sincronizzazione cloud facoltativa e protetta.",
+  "welcomeFeature5Description": "I tuoi dati finanziari restano al sicuro sul tuo dispositivo. Esportazione e backup locale in JSON, CSV ed Excel.",
   "@welcomeFeature5Description": {
     "description": "Descrizione della quinta card del carosello di benvenuto"
   },
@@ -3034,7 +3054,7 @@
   "@welcomeGuestAction": {
     "description": "Etichetta del pulsante per accedere come ospite in modalità locale"
   },
-  "welcomeGuestFootnote": "I tuoi dati restano sul tuo dispositivo. Sincronizzazione cloud facoltativa",
+  "welcomeGuestFootnote": "I tuoi dati restano privati sul tuo dispositivo, 100% offline.",
   "@welcomeGuestFootnote": {
     "description": "Nota informativa sotto l'accesso come ospite"
   },
@@ -3070,9 +3090,9 @@
   "@welcomePrivacyPolicy": {
     "description": "Link all'Informativa Privacy"
   },
-  "welcomeSecurityBadge": "Cifratura AES-256 e crittografia attiva",
+  "welcomeSecurityBadge": "Archiviazione privata 100% sul dispositivo",
   "@welcomeSecurityBadge": {
-    "description": "Testo del badge di sicurezza per la cifratura locale"
+    "description": "Testo del badge di sicurezza per l'archiviazione privata locale"
   },
   "welcomeSlideIndicatorA11y": "Vai alla scheda {index}",
   "@welcomeSlideIndicatorA11y": {
