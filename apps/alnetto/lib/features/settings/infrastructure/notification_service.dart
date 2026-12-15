@@ -46,13 +46,15 @@ class FlutterLocalNotificationService implements NotificationService {
   FlutterLocalNotificationService({
     FlutterLocalNotificationsPlugin? plugin,
     LocalTimezoneResolver? timezoneResolver,
-    this._clock = const SystemClock(),
+    this.clock = const SystemClock(),
   }) : _plugin = plugin ?? FlutterLocalNotificationsPlugin(),
        _timezoneResolver = timezoneResolver ?? const LocalTimezoneResolver();
 
   final FlutterLocalNotificationsPlugin _plugin;
   final LocalTimezoneResolver _timezoneResolver;
-  final Clock _clock;
+
+  /// Monotonic clock for deterministic reminder scheduling.
+  final Clock clock;
   bool _isInitialized = false;
   bool _launchDetailsChecked = false;
   String? _pendingLaunchPayload;
@@ -60,6 +62,9 @@ class FlutterLocalNotificationService implements NotificationService {
 
   /// Android monochrome status bar notification icon resource.
   static const String androidNotificationIcon = 'ic_stat_alnetto';
+
+  /// Conservative cap below Android's 500 concurrent AlarmManager alarms-per-app limit.
+  static const int maxScheduledAlarms = 400;
 
   static const String _channelId = 'alnetto_expense_reminders';
   static const String _defaultChannelName = 'AlNetto Expense Reminders';
@@ -96,7 +101,7 @@ class FlutterLocalNotificationService implements NotificationService {
     if (_isInitialized) return;
 
     try {
-      await _timezoneResolver.configureLocalTimezone(clock: _clock);
+      await _timezoneResolver.configureLocalTimezone(clock: clock);
     } on Object catch (_) {
       // Continue initialization even if timezone lookup fails on headless targets.
     }
@@ -184,23 +189,28 @@ class FlutterLocalNotificationService implements NotificationService {
       visibility: NotificationVisibility.private,
     );
     final notificationDetails = NotificationDetails(android: androidDetails);
-    final nowTz = resolveScheduledDate(_clock.now());
+    final nowTz = resolveScheduledDate(clock.now());
+    final upcoming = <({ScheduledExpenseReminder reminder, tz.TZDateTime scheduledDate})>[];
 
     for (final reminder in reminders) {
       final scheduledDate = resolveScheduledDate(reminder.scheduledAt);
-
-      // Only schedule if strictly in the future
       if (scheduledDate.isAfter(nowTz)) {
-        await _plugin.zonedSchedule(
-          reminder.notificationId,
-          titleBuilder(reminder),
-          bodyBuilder(reminder),
-          scheduledDate,
-          notificationDetails,
-          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-          payload: reminder.expenseId.value,
-        );
+        upcoming.add((reminder: reminder, scheduledDate: scheduledDate));
       }
+    }
+
+    upcoming.sort((a, b) => a.scheduledDate.compareTo(b.scheduledDate));
+
+    for (final entry in upcoming.take(maxScheduledAlarms)) {
+      await _plugin.zonedSchedule(
+        entry.reminder.notificationId,
+        titleBuilder(entry.reminder),
+        bodyBuilder(entry.reminder),
+        entry.scheduledDate,
+        notificationDetails,
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        payload: entry.reminder.expenseId.value,
+      );
     }
   }
 

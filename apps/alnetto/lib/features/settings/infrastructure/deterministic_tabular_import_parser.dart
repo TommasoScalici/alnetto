@@ -313,9 +313,7 @@ final class DeterministicTabularImportParser {
         kindRaw == 'bimestrale' ||
         kindRaw == 'trimestrale' ||
         kindRaw == 'semestrale') {
-      final clampedInterval = intervalMonths != null
-          ? (intervalMonths >= 2 ? intervalMonths : 2)
-          : null;
+      final clampedInterval = intervalMonths?.clamp(2, 120);
       final interval =
           clampedInterval ?? (kindRaw == 'trimestrale' ? 3 : (kindRaw == 'semestrale' ? 6 : 2));
       return EveryNMonths(

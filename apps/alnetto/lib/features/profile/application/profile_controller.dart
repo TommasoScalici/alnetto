@@ -344,6 +344,7 @@ class ProfileController extends _$ProfileController {
         sharedPreferences: ref.read(sharedPreferencesProvider),
         clearLocalData: clearLocalData,
       ),
+      waitForActiveSync: clearLocalData,
     );
     _resetSyncState();
   }
@@ -386,6 +387,7 @@ class ProfileController extends _$ProfileController {
         homeWidgetService: ref.read(homeWidgetServiceProvider),
         sharedPreferences: ref.read(sharedPreferencesProvider),
       ),
+      waitForActiveSync: true,
     );
     _resetSyncState();
   }

@@ -198,9 +198,11 @@ final class FirebaseAuthService implements AuthService {
     if (user == null) return true;
 
     final lastSignIn = user.metadata.lastSignInTime;
-    if (lastSignIn != null &&
-        clock.now().toUtc().difference(lastSignIn.toUtc()) < _recentAuthThreshold) {
-      return true;
+    if (lastSignIn != null) {
+      final elapsed = clock.now().toUtc().difference(lastSignIn.toUtc());
+      if (!elapsed.isNegative && elapsed < _recentAuthThreshold) {
+        return true;
+      }
     }
 
     return await _reauthenticateUser(user);

@@ -174,10 +174,13 @@ class FirestoreCloudSyncService implements CloudSyncService {
     await batchQueue.commitChunked(_firestore);
 
     // 4. Apply all inbound SQLite mutations atomically in a single transaction.
+    // Upsert categories first so new expenses have valid FKs; delete categories last
+    // so removed expenses no longer trigger ON DELETE RESTRICT / CategoryInUseFailure.
     await dataStore.runInTransaction(() async {
-      await FirestoreCategorySyncHelper.applyInboundPlan(dataStore, categoryPlan);
+      await FirestoreCategorySyncHelper.applyInboundUpserts(dataStore, categoryPlan);
       await FirestoreIncomeOverrideSyncHelper.applyInboundPlan(dataStore, overridePlan);
       await FirestoreExpenseSyncHelper.applyInboundPlan(dataStore, expensePlan);
+      await FirestoreCategorySyncHelper.applyInboundDeletes(dataStore, categoryPlan);
       if (profilePlan != null) {
         await FirestoreProfileReconciler.applyReconciledProfile(
           dataStore: dataStore,

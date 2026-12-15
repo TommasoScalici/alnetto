@@ -106,10 +106,7 @@ abstract final class LegacyJsonImportParser {
 
     return switch (kind) {
       'weekly' => Weekly(weekday),
-      'everyNMonths' => EveryNMonths(
-        intervalMonths: rawInterval >= 2 ? rawInterval : 2,
-        dayOfMonth: dom,
-      ),
+      'everyNMonths' => EveryNMonths(intervalMonths: rawInterval.clamp(2, 120), dayOfMonth: dom),
       'yearly' => Yearly(month: month, dayOfMonth: dom),
       _ => Monthly(dom),
     };

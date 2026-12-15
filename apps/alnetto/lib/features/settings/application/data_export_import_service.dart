@@ -124,6 +124,21 @@ class DataExportImportService {
   /// Maximum accepted raw import file size (10 MB) to guard mobile memory.
   static const int maxImportFileBytes = 10 * 1024 * 1024;
 
+  /// Maximum expense title length enforced by Firestore security rules.
+  static const int maxExpenseTitleLength = 200;
+
+  /// Maximum expense notes length enforced by Firestore security rules.
+  static const int maxExpenseNotesLength = 2000;
+
+  /// Maximum custom category name length enforced by Firestore security rules.
+  static const int maxCategoryNameLength = 100;
+
+  /// Maximum categories per expense enforced by Firestore security rules.
+  static const int maxCategoryIdsPerExpense = 20;
+
+  static String _clampLength(String value, int maxLen) =>
+      value.length <= maxLen ? value : value.substring(0, maxLen).trimRight();
+
   static ImportParseFailure _fail(String message, ImportParseErrorCode code) =>
       ImportParseFailure(errorMessage: message, errorCode: code);
 
@@ -188,17 +203,28 @@ class DataExportImportService {
 
       var savedCount = 0;
       for (final candidate in selected) {
-        final tagCategoryIds = <CategoryId>[];
+        final safeTitle = _clampLength(candidate.title.trim(), maxExpenseTitleLength);
+        if (safeTitle.isEmpty) continue;
+
+        final rawNotes = candidate.notes?.trim();
+        final safeNotes = (rawNotes != null && rawNotes.isNotEmpty)
+            ? _clampLength(rawNotes, maxExpenseNotesLength)
+            : null;
+
+        final seenCategoryIds = <CategoryId>{candidate.primaryCategoryId};
+        final categoryIds = <CategoryId>[candidate.primaryCategoryId];
 
         for (final tagName in candidate.secondaryTagNames) {
-          final key = tagName.trim().toLowerCase();
+          if (categoryIds.length >= maxCategoryIdsPerExpense) break;
+          final safeTagName = _clampLength(tagName.trim(), maxCategoryNameLength);
+          final key = safeTagName.toLowerCase();
           if (key.isEmpty) continue;
 
           var cat = catByName[key];
           if (cat == null) {
             final newCat = Category(
               id: CategoryId('cat_${clock.now().microsecondsSinceEpoch}_${catByName.length}'),
-              name: tagName.trim(),
+              name: safeTagName,
               iconKey: candidate.suggestedIconKey ?? 'subscriptions',
               colorKey: candidate.suggestedColorKey ?? 'indigo',
             );
@@ -206,20 +232,18 @@ class DataExportImportService {
             catByName[key] = newCat;
             cat = newCat;
           }
-          tagCategoryIds.add(cat.id);
+          if (seenCategoryIds.add(cat.id)) {
+            categoryIds.add(cat.id);
+          }
         }
 
         await store.expenses.saveExpense(
           Expense(
             id: ExpenseId('exp_${clock.now().microsecondsSinceEpoch}_$savedCount'),
-            title: candidate.title,
+            title: safeTitle,
             amount: candidate.amount,
             recurrence: candidate.recurrence,
-            categoryIds: [
-              candidate.primaryCategoryId,
-              for (final id in tagCategoryIds)
-                if (id != candidate.primaryCategoryId) id,
-            ],
+            categoryIds: categoryIds,
             startDate: candidate.startDate,
             endDate: candidate.endDate,
             isPaused: candidate.isPaused,
@@ -227,7 +251,7 @@ class DataExportImportService {
             isVariableAmount: candidate.isVariableAmount,
             lastBilledAmount: candidate.lastBilledAmount,
             lastBilledDate: candidate.lastBilledDate,
-            notes: candidate.notes,
+            notes: safeNotes,
           ),
         );
         savedCount++;

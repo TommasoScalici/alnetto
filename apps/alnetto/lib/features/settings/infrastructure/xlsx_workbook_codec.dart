@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:alnetto/features/settings/infrastructure/xlsx_xml_templates.dart';
 import 'package:archive/archive.dart';
@@ -158,16 +159,12 @@ abstract final class XlsxWorkbookCodec {
     if (file.size < 0 || file.size > remainingBudget) {
       throw const FormatException('Excel archive entry exceeds maximum allowed uncompressed size.');
     }
-    final Object content = file.content;
-    if (content is! List<int>) {
-      throw const FormatException('Unexpected non-binary Excel archive entry.');
-    }
-    if (content.length > remainingBudget) {
-      throw const FormatException('Excel archive entry exceeds maximum allowed uncompressed size.');
-    }
+    final output = _BoundedOutputMemoryStream(maxBytes: remainingBudget);
+    file.writeContent(output);
+    final bytes = output.getBytes();
     return (
-      xml: utf8.decode(content, allowMalformed: true),
-      remainingBudget: remainingBudget - content.length,
+      xml: utf8.decode(bytes, allowMalformed: true),
+      remainingBudget: remainingBudget - bytes.length,
     );
   }
 
@@ -241,6 +238,7 @@ abstract final class XlsxWorkbookCodec {
   }
 
   static int _columnToIndex(String col) {
+    if (col.isEmpty || col.length > 3) return -1;
     var index = 0;
     final upper = col.toUpperCase();
     for (var i = 0; i < upper.length; i++) {
@@ -259,5 +257,42 @@ abstract final class XlsxWorkbookCodec {
       n = (n ~/ 26) - 1;
     }
     return col;
+  }
+}
+
+final class _BoundedOutputMemoryStream extends OutputMemoryStream {
+  _BoundedOutputMemoryStream({required this.maxBytes})
+    : super(size: math.max(1, math.min(maxBytes, OutputMemoryStream.defaultBufferSize)));
+
+  final int maxBytes;
+
+  void _checkRemaining(int incoming) {
+    if (incoming < 0 || length + incoming > maxBytes) {
+      throw const FormatException('Excel archive entry exceeds maximum allowed uncompressed size.');
+    }
+  }
+
+  @override
+  void writeByte(int value) {
+    _checkRemaining(1);
+    super.writeByte(value);
+  }
+
+  @override
+  void writeBytes(List<int> bytes, {int? length}) {
+    _checkRemaining(length ?? bytes.length);
+    super.writeBytes(bytes, length: length);
+  }
+
+  @override
+  void writeStream(InputStream stream) {
+    _checkRemaining(stream.length);
+    super.writeStream(stream);
+  }
+
+  @override
+  void writeBackReference(int distance, int count) {
+    _checkRemaining(count);
+    super.writeBackReference(distance, count);
   }
 }

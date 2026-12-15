@@ -81,26 +81,30 @@ abstract final class LocalDataStoreHelper {
   }
 
   /// Purges all local expenses, income overrides, base income, and custom categories,
-  /// and restores all canonical system pillars to visible defaults.
+  /// restores all canonical system pillars to visible defaults, and clears sync tombstones
+  /// so subsequent cloud syncs do not propagate local wipes to Firestore.
   static Future<void> wipeFinancialData(AlNettoDataStore store) async {
-    final expenses = await store.expenses.getExpenses();
-    for (final exp in expenses) {
-      await store.expenses.deleteExpense(exp.id);
-    }
-    final overrides = await store.incomes.getOverrides();
-    for (final o in overrides) {
-      await store.incomes.deleteOverride(o.yearMonth);
-    }
-    await store.incomes.setBaseIncome(null);
-
-    final categories = await store.categories.getCategories();
-    for (final category in categories) {
-      if (!SystemCategories.isSystem(category.id)) {
-        await store.categories.deleteCategory(category.id);
-      } else if (category.isHidden) {
-        await store.categories.unhideCategory(category.id);
+    await store.runInTransaction(() async {
+      final expenses = await store.expenses.getExpenses();
+      for (final exp in expenses) {
+        await store.expenses.deleteExpense(exp.id);
       }
-    }
-    await ensureDefaultCategoriesSeeded(store.categories);
+      final overrides = await store.incomes.getOverrides();
+      for (final o in overrides) {
+        await store.incomes.deleteOverride(o.yearMonth);
+      }
+      await store.incomes.setBaseIncome(null);
+
+      final categories = await store.categories.getCategories();
+      for (final category in categories) {
+        if (!SystemCategories.isSystem(category.id)) {
+          await store.categories.deleteCategory(category.id);
+        } else if (category.isHidden) {
+          await store.categories.unhideCategory(category.id);
+        }
+      }
+      await ensureDefaultCategoriesSeeded(store.categories);
+      await store.syncMetadata.clearAllTombstones();
+    });
   }
 }

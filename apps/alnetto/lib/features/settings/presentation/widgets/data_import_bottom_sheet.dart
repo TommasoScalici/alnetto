@@ -8,6 +8,7 @@ import 'package:alnetto/features/profile/presentation/widgets/pro_paywall_bottom
 import 'package:alnetto/features/settings/application/data_export_import_service.dart';
 import 'package:alnetto/features/settings/domain/export_format.dart';
 import 'package:alnetto/features/settings/domain/import_parse_result.dart';
+import 'package:alnetto/features/settings/infrastructure/file_transfer_service.dart';
 import 'package:alnetto/features/settings/presentation/import_error_localizer.dart';
 import 'package:alnetto/features/settings/presentation/widgets/backup_restore_confirm_dialog.dart';
 import 'package:alnetto/features/settings/presentation/widgets/data_export_bottom_sheet.dart';
@@ -56,6 +57,8 @@ class _DataImportBottomSheetState extends ConsumerState<DataImportBottomSheet> {
       final picked = await ref.read(fileTransferServiceProvider).pickFile();
       if (picked == null || !mounted) return;
       await _processBytes(picked.name, picked.bytes);
+    } on PickedFileTooLargeException {
+      if (mounted) _showErrorSnackBar(context.l10n.dataImportErrorFileTooLarge);
     } on Object {
       if (mounted) _showErrorSnackBar(context.l10n.dataImportErrorGeneric);
     }
@@ -148,9 +151,7 @@ class _DataImportBottomSheetState extends ConsumerState<DataImportBottomSheet> {
       DataImportProGateDialog.show(
         context,
         onDownloadTemplate: () {
-          if (mounted) {
-            Navigator.of(context).pop();
-          }
+          if (mounted) Navigator.of(context).pop();
           unawaited(
             ref.read(dataExportImportServiceProvider).exportAndShare(ExportFormat.templateXlsx),
           );
@@ -190,16 +191,12 @@ class _DataImportBottomSheetState extends ConsumerState<DataImportBottomSheet> {
               style: theme.textTheme.bodyMedium?.copyWith(color: colorScheme.onSurfaceVariant),
             ),
             const SizedBox(height: AppSpacing.lg),
-
-            // AI Smart Import (PRO) banner
             DataImportProBanner(
               onTap: () => unawaited(
                 ProPaywallBottomSheet.show(context, source: ProPaywallSource.aiImportGate),
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
-
-            // Main Action 1: Pick File
             FilledButton.icon(
               onPressed: _isLoading ? null : _handlePickFile,
               icon: const Icon(Icons.file_upload_rounded),
@@ -210,8 +207,6 @@ class _DataImportBottomSheetState extends ConsumerState<DataImportBottomSheet> {
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
-
-            // Main Action 2: Paste Text
             OutlinedButton.icon(
               onPressed: _isLoading ? null : _handlePasteText,
               icon: const Icon(Icons.paste_rounded),
@@ -222,8 +217,6 @@ class _DataImportBottomSheetState extends ConsumerState<DataImportBottomSheet> {
               ),
             ),
             const SizedBox(height: AppSpacing.md),
-
-            // Notice: Download template
             TextButton(
               onPressed: () {
                 final locale = Localizations.localeOf(context).languageCode;

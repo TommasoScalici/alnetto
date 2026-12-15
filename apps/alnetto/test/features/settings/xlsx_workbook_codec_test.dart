@@ -110,5 +110,39 @@ void main() {
 
       expect(() => XlsxWorkbookCodec.decode(bytes), throwsFormatException);
     });
+
+    test('aborts decompression when entry exceeds maxUncompressedBytes budget', () {
+      final paddedText = 'A' * 4096;
+      final sheetXml =
+          '''
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>$paddedText</t></is></c></row></sheetData>
+</worksheet>''';
+      final archive = Archive()..addFile(ArchiveFile.string('xl/worksheets/sheet1.xml', sheetXml));
+      final bytes = ZipEncoder().encode(archive);
+
+      expect(
+        () => XlsxWorkbookCodec.decode(bytes, maxUncompressedBytes: 512),
+        throwsFormatException,
+      );
+    });
+
+    test('safely ignores pathological multi-letter column prefixes without integer overflow', () {
+      const sheetXml = '''
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <sheetData>
+    <row r="1">
+      <c r="A1" t="inlineStr"><is><t>Valid</t></is></c>
+      <c r="AAAAAAAAAAAAAAAAAAAA1" t="inlineStr"><is><t>Overflow</t></is></c>
+    </row>
+  </sheetData>
+</worksheet>''';
+      final archive = Archive()..addFile(ArchiveFile.string('xl/worksheets/sheet1.xml', sheetXml));
+      final bytes = ZipEncoder().encode(archive);
+
+      final decoded = XlsxWorkbookCodec.decode(bytes);
+      expect(decoded, hasLength(1));
+      expect(decoded.single.rows.single, ['Valid']);
+    });
   });
 }

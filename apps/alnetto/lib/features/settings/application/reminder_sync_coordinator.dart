@@ -123,6 +123,13 @@ class ReminderSyncCoordinator extends _$ReminderSyncCoordinator {
       return;
     }
 
+    final granted = await notificationService.arePermissionsGranted();
+    if (!ref.mounted) return;
+    if (!granted) {
+      await notificationService.cancelAllReminders();
+      return;
+    }
+
     final reminders = ExpenseReminderCalculator.calculateReminders(
       expenses: expenses,
       now: clock.now(),

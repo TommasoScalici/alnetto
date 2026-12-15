@@ -17,10 +17,15 @@ abstract final class DeepLinkUri {
   }) {
     if (uri.scheme.toLowerCase() != scheme.toLowerCase()) return null;
 
-    final segments = <String>[
-      if (uri.host.isNotEmpty) Uri.decodeComponent(uri.host),
-      ...uri.pathSegments.where((s) => s.isNotEmpty),
-    ];
+    final List<String> segments;
+    try {
+      segments = <String>[
+        if (uri.host.isNotEmpty) Uri.decodeComponent(uri.host),
+        ...uri.pathSegments.where((s) => s.isNotEmpty),
+      ];
+    } on FormatException {
+      return _canonicalDefaultPath(defaultPath);
+    }
 
     final effectiveSegments = segments.isEmpty
         ? Uri.parse(defaultPath).pathSegments.where((s) => s.isNotEmpty).toList()
@@ -32,6 +37,14 @@ abstract final class DeepLinkUri {
       queryParameters: uri.queryParametersAll.isEmpty ? null : uri.queryParametersAll,
     );
     return canonicalUri.toString();
+  }
+
+  static String _canonicalDefaultPath(String defaultPath) {
+    final segments = Uri.parse(defaultPath).pathSegments.where((s) => s.isNotEmpty).toList();
+    return Uri(
+      path: segments.isEmpty ? '/' : null,
+      pathSegments: segments.isEmpty ? null : ['', ...segments],
+    ).toString();
   }
 
   /// Normalizes an `alnetto://` deep link URI into a canonical application route location.

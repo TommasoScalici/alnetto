@@ -213,14 +213,12 @@ abstract final class FirestoreCategorySyncHelper {
 
   /// Applies [plan] to SQLite (intended to run inside `dataStore.runInTransaction`).
   static Future<void> applyInboundPlan(AlNettoDataStore dataStore, CategorySyncPlan plan) async {
-    for (final id in plan.customIdsToDelete) {
-      await dataStore.categories.deleteCategory(id);
-      await dataStore.syncMetadata.removeTombstone(
-        entityType: SyncEntityType.category,
-        entityId: id.value,
-      );
-    }
+    await applyInboundUpserts(dataStore, plan);
+    await applyInboundDeletes(dataStore, plan);
+  }
 
+  /// Applies category upserts, visibility updates, and tombstone cleanups from [plan].
+  static Future<void> applyInboundUpserts(AlNettoDataStore dataStore, CategorySyncPlan plan) async {
     for (final entry in plan.customToSave) {
       await dataStore.categories.saveCategory(entry.category);
       if (entry.category.isHidden) {
@@ -258,6 +256,17 @@ abstract final class FirestoreCategorySyncHelper {
       await dataStore.syncMetadata.removeTombstone(
         entityType: SyncEntityType.category,
         entityId: entityId,
+      );
+    }
+  }
+
+  /// Applies custom category deletions from [plan] after dependent expenses are updated/removed.
+  static Future<void> applyInboundDeletes(AlNettoDataStore dataStore, CategorySyncPlan plan) async {
+    for (final id in plan.customIdsToDelete) {
+      await dataStore.categories.deleteCategory(id);
+      await dataStore.syncMetadata.removeTombstone(
+        entityType: SyncEntityType.category,
+        entityId: id.value,
       );
     }
   }

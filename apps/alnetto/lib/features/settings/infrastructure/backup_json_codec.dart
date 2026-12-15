@@ -111,7 +111,7 @@ abstract final class BackupJsonCodec {
       dashboardDisplayMode: mode,
       baseMonthlyIncome: baseIncome,
       cloudSyncEnabled: _optBool(map, 'cloudSyncEnabled', fallback: false),
-      notificationsEnabled: _optBool(map, 'notificationsEnabled', fallback: true),
+      notificationsEnabled: _optBool(map, 'notificationsEnabled', fallback: false),
       reminderDaysBefore: reminderDaysBefore,
       reminderHour: reminderHour,
       reminderMinute: reminderMinute,
