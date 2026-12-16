@@ -34,6 +34,11 @@ on:
         required: false
         default: false
         type: boolean
+      is_draft_app:
+        description: 'Create release with status=draft (required by Google Play API for apps never published yet)'
+        required: false
+        default: false
+        type: boolean
 
 concurrency:
   group: deploy-google-play
@@ -202,11 +207,16 @@ jobs:
         run: |
           TRACK="${{ github.event.inputs.track || 'internal' }}"
           RAW_FRACTION="${{ github.event.inputs.user_fraction || '0.2' }}"
-          python3 - "$TRACK" "$RAW_FRACTION" <<'PY' >> "$GITHUB_OUTPUT"
+          IS_DRAFT="${{ github.event.inputs.is_draft_app || 'false' }}"
+          python3 - "$TRACK" "$RAW_FRACTION" "$IS_DRAFT" <<'PY' >> "$GITHUB_OUTPUT"
           import sys
           track = sys.argv[1]
           raw_fraction = sys.argv[2]
-          if track == 'production':
+          is_draft = sys.argv[3].lower() == 'true'
+          if is_draft:
+              print('status=draft')
+              print('user_fraction=')
+          elif track == 'production':
               fraction = float(raw_fraction)
               if fraction <= 0.0 or fraction > 1.0:
                   print(f'::error::user_fraction must be in (0.0, 1.0], got {fraction}', file=sys.stderr)
