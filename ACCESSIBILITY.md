@@ -1,7 +1,7 @@
 # Accessibility Statement for AlNetto
 
-**Status:** Pre-beta / Active development  
-**Last updated:** 2026-12-10
+**Status:** Production release (v1.12.0) / Ongoing improvements  
+**Last updated:** 2026-12-16
 
 ## 1. Accessibility Commitment
 
@@ -29,11 +29,11 @@ The following accessibility safeguards are actively implemented and enforced thr
 
 ## 4. Known Limitations & Ongoing Work
 
-Because AlNetto is currently in **pre-beta** development, the following areas are still being refined before public beta release:
+The following accessibility areas are currently known limitations and are tracked for upcoming releases:
 
 - **Analytics Charts:** Interactive charts on the Analytics screen are accompanied by textual summaries, while fine-grained TalkBack node traversal inside custom chart painters is still being improved.
-- **Android Home Widget (Jetpack Glance):** Touch targets (`48×48dp`), `AlNettoWidgetConfigActivity` TalkBack `RadioButton` semantics, and Widget Picker previews are implemented; physical-device TalkBack verification across all widget sizes is tracked for pre-beta hardening.
-- **Physical Device Assistive Audit:** A full end-to-end manual pass with Android TalkBack and Switch Access on physical devices will be completed prior to public beta rollout.
+- **Android Home Widget (Jetpack Glance):** Touch targets (`48×48dp`), `AlNettoWidgetConfigActivity` TalkBack `RadioButton` semantics, and Widget Picker previews are implemented; physical-device TalkBack verification across all widget sizes is tracked for upcoming releases.
+- **Physical Device Assistive Audit:** A full end-to-end manual pass with Android TalkBack and Switch Access on physical devices is scheduled as part of post-launch accessibility verification.
 
 ## 5. Contributor & Maintenance Expectations
 

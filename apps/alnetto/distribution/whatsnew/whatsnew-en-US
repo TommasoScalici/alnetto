@@ -1,5 +1,5 @@
-AlNetto v1.11.0:
-- New transparent privacy controls with clear, revocable choices for diagnostics and usage stats, with zero ads.
-- Configurable Home Screen widget with Amortized and Monthly Cash modes, plus a dedicated widget picker preview.
-- More accurate reminders for variable bills and reliable import/export for Excel, CSV, and JSON backups.
-- Improved accessibility and contrast across light and dark themes, with full 200% text scaling support.
+AlNetto v1.12.0:
+- Transparent privacy: zero ads, revocable consent choices, and easy account and PRO waitlist management.
+- Configurable Home Screen widget (Amortized or Monthly Cash) with quick-add and picker preview.
+- Accurate reminders for fixed expenses and variable bills, plus reliable JSON, CSV, and Excel import/export.
+- High-contrast Material 3 light and dark themes with full support for 200% text scaling.
