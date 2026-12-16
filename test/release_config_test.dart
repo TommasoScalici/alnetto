@@ -178,6 +178,14 @@ void main() {
         expect(deploy, contains('changesNotSentForReview'));
         expect(deploy, contains('--changes-not-sent-for-review'));
         expect(deploy, contains('status=inProgress'));
+        expect(deploy, contains('is_draft_app'));
+        expect(deploy, contains('status=draft'));
+        final publisherClient = File('tool/play_store/play_store_publisher_client.dart')
+            .readAsStringSync();
+        expect(
+          publisherClient,
+          contains('changesNotSentForReview: changesNotSentForReview ? true : null'),
+        );
         expect(deploy, contains('dart run tool/store_assets_tool.dart generate'));
         expect(deploy, contains('if: always()'));
         expect(

@@ -40,7 +40,7 @@ class PlayStorePublisherClient {
       await _api.edits.commit(
         packageName,
         editId,
-        changesNotSentForReview: changesNotSentForReview,
+        changesNotSentForReview: changesNotSentForReview ? true : null,
       );
     } catch (e) {
       throw _wrapException('Failed to commit Play Store edit $editId', e);
