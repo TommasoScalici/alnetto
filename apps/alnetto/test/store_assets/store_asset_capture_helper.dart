@@ -26,39 +26,47 @@ abstract final class StoreAssetCaptureHelper {
     tester.view.devicePixelRatio = 1.0;
 
     final repaintKey = GlobalKey();
+    final previousDisableShadows = debugDisableShadows;
+    debugDisableShadows = false;
 
-    await tester.pumpWidget(
-      MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: isDark ? AppTheme.dark : AppTheme.light,
-        locale: locale,
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          ...GlobalMaterialLocalizations.delegates,
-        ],
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          backgroundColor: Colors.transparent,
-          body: RepaintBoundary(key: repaintKey, child: widget),
+    try {
+      await tester.pumpWidget(
+        MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: isDark ? AppTheme.dark : AppTheme.light,
+          locale: locale,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            backgroundColor: Colors.transparent,
+            body: RepaintBoundary(key: repaintKey, child: widget),
+          ),
         ),
-      ),
-    );
+      );
 
-    await tester.pumpAndSettle();
-    if (onAfterPump != null) {
-      await onAfterPump(tester);
       await tester.pumpAndSettle();
+      if (onAfterPump != null) {
+        await onAfterPump(tester);
+        await tester.pumpAndSettle();
+      }
+
+      final boundary = repaintKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+      final image = await tester.runAsync(boundary.toImage);
+      final byteData = await tester.runAsync(
+        () => image!.toByteData(format: ui.ImageByteFormat.png),
+      );
+
+      final pngBytes = byteData!.buffer.asUint8List();
+      final outputFile = File(targetPath);
+      outputFile.parent.createSync(recursive: true);
+      outputFile.writeAsBytesSync(pngBytes);
+
+      return outputFile;
+    } finally {
+      debugDisableShadows = previousDisableShadows;
     }
-
-    final boundary = repaintKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-    final image = await tester.runAsync(boundary.toImage);
-    final byteData = await tester.runAsync(() => image!.toByteData(format: ui.ImageByteFormat.png));
-
-    final pngBytes = byteData!.buffer.asUint8List();
-    final outputFile = File(targetPath);
-    outputFile.parent.createSync(recursive: true);
-    outputFile.writeAsBytesSync(pngBytes);
-
-    return outputFile;
   }
 }

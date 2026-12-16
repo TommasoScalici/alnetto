@@ -48,17 +48,17 @@ class StoreDeviceBezel extends StatelessWidget {
     final isLargeTablet = deviceWidth > 1100;
     final isMediumTablet = deviceWidth > 850 && !isLargeTablet;
 
-    final statusBarHeight = isLargeTablet ? 64.0 : (isMediumTablet ? 56.0 : 50.0);
-    final horizontalPadding = isLargeTablet ? 44.0 : (isMediumTablet ? 36.0 : 32.0);
-    final clockFontSize = isLargeTablet ? 26.0 : (isMediumTablet ? 22.0 : 20.0);
-    final cameraSize = isLargeTablet ? 22.0 : (isMediumTablet ? 18.0 : 16.0);
-    final cellularSize = isLargeTablet ? 26.0 : (isMediumTablet ? 22.0 : 20.0);
-    final wifiSize = isLargeTablet ? 28.0 : (isMediumTablet ? 24.0 : 22.0);
-    final batterySize = isLargeTablet ? 28.0 : (isMediumTablet ? 24.0 : 22.0);
-    final iconSpacing = isLargeTablet ? 10.0 : (isMediumTablet ? 9.0 : 8.0);
-    final gestureWidth = isLargeTablet ? 240.0 : (isMediumTablet ? 200.0 : 160.0);
-    final gestureHeight = isLargeTablet ? 7.0 : 6.0;
-    final gestureBarHeight = isLargeTablet ? 32.0 : 26.0;
+    final statusBarHeight = isLargeTablet ? 64.0 : (isMediumTablet ? 56.0 : 44.0);
+    final horizontalPadding = isLargeTablet ? 44.0 : (isMediumTablet ? 36.0 : 28.0);
+    final clockFontSize = isLargeTablet ? 26.0 : (isMediumTablet ? 22.0 : 18.0);
+    final cameraSize = isLargeTablet ? 22.0 : (isMediumTablet ? 18.0 : 14.0);
+    final cellularSize = isLargeTablet ? 26.0 : (isMediumTablet ? 22.0 : 18.0);
+    final wifiSize = isLargeTablet ? 28.0 : (isMediumTablet ? 24.0 : 20.0);
+    final batterySize = isLargeTablet ? 28.0 : (isMediumTablet ? 24.0 : 20.0);
+    final iconSpacing = isLargeTablet ? 10.0 : (isMediumTablet ? 9.0 : 7.0);
+    final gestureWidth = isLargeTablet ? 240.0 : (isMediumTablet ? 200.0 : 136.0);
+    final gestureHeight = isLargeTablet ? 7.0 : 5.5;
+    final gestureBarHeight = isLargeTablet ? 32.0 : 24.0;
 
     final fgColor = isDark ? Colors.white : const Color(0xFF1D1B20);
     final cameraBg = isDark ? const Color(0xFF0D0A14) : const Color(0xFF1E1A24);
@@ -123,18 +123,29 @@ class StoreDeviceBezel extends StatelessWidget {
       ),
     );
 
-    final scaledScreen = FittedBox(
-      fit: BoxFit.fill,
-      alignment: Alignment.topCenter,
-      child: SizedBox(
-        width: logicalSize.width,
-        height: logicalSize.height,
-        child: MediaQuery(
-          data: MediaQueryData.fromView(View.of(context))
-              .copyWith(size: logicalSize, padding: EdgeInsets.zero, viewPadding: EdgeInsets.zero),
-          child: child,
-        ),
-      ),
+    final scaledScreen = LayoutBuilder(
+      builder: (context, constraints) {
+        final boxWidth = constraints.maxWidth;
+        final boxHeight = constraints.maxHeight;
+        final effectiveLogicalSize = (boxWidth > 0 && boxHeight > 0)
+            ? Size(logicalSize.width, logicalSize.width * (boxHeight / boxWidth))
+            : logicalSize;
+        return FittedBox(
+          alignment: Alignment.topCenter,
+          child: SizedBox(
+            width: effectiveLogicalSize.width,
+            height: effectiveLogicalSize.height,
+            child: MediaQuery(
+              data: MediaQueryData.fromView(View.of(context)).copyWith(
+                size: effectiveLogicalSize,
+                padding: EdgeInsets.zero,
+                viewPadding: EdgeInsets.zero,
+              ),
+              child: child,
+            ),
+          ),
+        );
+      },
     );
 
     return Container(

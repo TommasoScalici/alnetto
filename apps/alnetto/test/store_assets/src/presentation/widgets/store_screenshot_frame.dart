@@ -61,18 +61,18 @@ class StoreScreenshotFrame extends StatelessWidget {
 
     switch (assetType) {
       case StoreAssetType.phoneScreenshot:
-        topPadding = 96;
+        topPadding = 76;
         headerMargin = 64;
         tagSize = 18;
         tagPadding = const EdgeInsets.symmetric(horizontal: 20, vertical: 8);
-        headlineSize = 54;
-        subtitleSize = 27;
-        deviceWidth = 840;
-        deviceHeight = 1480;
-        bezelWidth = 14;
-        bezelRadius = 50;
+        headlineSize = 52;
+        subtitleSize = 26;
+        deviceWidth = 672;
+        deviceHeight = 1400;
+        bezelWidth = 12;
+        bezelRadius = 48;
         bottomMargin = 48;
-        logicalSize = const Size(412, 760);
+        logicalSize = const Size(412, 832);
       case StoreAssetType.sevenInchScreenshot:
         topPadding = 96;
         headerMargin = 72;
@@ -80,12 +80,12 @@ class StoreScreenshotFrame extends StatelessWidget {
         tagPadding = const EdgeInsets.symmetric(horizontal: 20, vertical: 8);
         headlineSize = 54;
         subtitleSize = 27;
-        deviceWidth = 980;
-        deviceHeight = 1470;
+        deviceWidth = 960;
+        deviceHeight = 1420;
         bezelWidth = 16;
         bezelRadius = 46;
         bottomMargin = 48;
-        logicalSize = const Size(600, 910);
+        logicalSize = const Size(600, 860);
       case StoreAssetType.tenInchScreenshot:
         topPadding = 128;
         headerMargin = 96;
@@ -93,12 +93,12 @@ class StoreScreenshotFrame extends StatelessWidget {
         tagPadding = const EdgeInsets.symmetric(horizontal: 26, vertical: 10);
         headlineSize = 70;
         subtitleSize = 35;
-        deviceWidth = 1320;
-        deviceHeight = 1960;
+        deviceWidth = 1280;
+        deviceHeight = 1920;
         bezelWidth = 20;
         bezelRadius = 54;
         bottomMargin = 64;
-        logicalSize = const Size(800, 1200);
+        logicalSize = const Size(800, 1160);
       case StoreAssetType.featureGraphic:
       case StoreAssetType.appIcon:
         topPadding = 40;

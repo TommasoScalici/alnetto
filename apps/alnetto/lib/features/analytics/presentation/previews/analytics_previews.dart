@@ -32,11 +32,12 @@ List<MonthlyCashflowPoint> _generateSampleCashflow(DateTime now, {bool isIt = tr
   const baseline = Money.fromCents(121600);
   var prev = baseline;
 
+  final peakDate = CalendarUtils.addMonths(now, 9);
   final annualInsurance = Expense.fromTrusted(
     id: const ExpenseId.fromTrusted('exp-insurance'),
     title: isIt ? 'Assicurazione Auto' : 'Car Insurance',
     amount: const Money.fromCents(72000),
-    recurrence: const Yearly.fromTrusted(month: 10, dayOfMonth: 15),
+    recurrence: Yearly.fromTrusted(month: peakDate.month, dayOfMonth: 15),
     categoryIds: const [CategoryId.fromTrusted('cat-insurance')],
     startDate: kFixtureReferenceDate,
   );
