@@ -1,9 +1,7 @@
 name: Deploy to Google Play
-run-name: Deploy ${{ github.event.release.tag_name || 'manual' }} (${{ github.event.inputs.build_number || github.run_number }}) to ${{ github.event.inputs.track || 'internal' }}
+run-name: Deploy ${{ github.ref_name }} to ${{ github.event.inputs.track || 'internal' }}
 
 on:
-  release:
-    types: [published]
   workflow_dispatch:
     inputs:
       track:
@@ -17,12 +15,22 @@ on:
           - beta
           - production
       build_number:
-        description: 'Override build number / versionCode (defaults to github.run_number)'
+        description: 'Optional override for versionCode (defaults to +buildNumber in apps/alnetto/pubspec.yaml)'
         required: false
         default: ''
         type: string
+      user_fraction:
+        description: 'Staged rollout fraction for production (0.05..1.0; <1.0 uses status: inProgress)'
+        required: false
+        default: '0.2'
+        type: string
       sync_store_assets:
-        description: 'Sync store metadata & images (screenshots, banner, icon)'
+        description: 'Generate & sync store metadata & images (screenshots, banner, icon)'
+        required: false
+        default: false
+        type: boolean
+      changes_not_sent_for_review:
+        description: 'Commit Play Store edits without sending for review (required when app is in Draft or Managed Publishing state)'
         required: false
         default: false
         type: boolean
@@ -32,19 +40,34 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
+  quality_gate:
+    uses: ./.github/workflows/ci.yml
+    secrets: inherit
+
   deploy:
+    needs: quality_gate
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
     steps:
+      - name: Verify release branch policy
+        run: |
+          TRACK="${{ github.event.inputs.track || 'internal' }}"
+          if [[ "$TRACK" == "beta" || "$TRACK" == "production" ]]; then
+            if [[ "${{ github.ref }}" != "refs/heads/main" ]]; then
+              echo "::error::Track '$TRACK' can only be deployed from refs/heads/main (got ${{ github.ref }})."
+              exit 1
+            fi
+          fi
+
       - name: Checkout repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
       - name: Set up Java
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: 'temurin'
           java-version: '17'
@@ -55,7 +78,7 @@ jobs:
             pubspec.lock
 
       - name: Set up Flutter
-        uses: subosito/flutter-action@v2
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           channel: stable
           cache: true
@@ -67,13 +90,13 @@ jobs:
         run: |
           dart run tool/version_sync_tool.dart check
           dart run tool/whatsnew_tool.dart validate
-          dart run tool/play_store_tool.dart validate
+          dart run tool/play_store_tool.dart validate --metadata-only
 
       - name: Generate localizations & code
         run: |
           (cd apps/alnetto && flutter gen-l10n)
-          (cd packages/alnetto_data && dart run build_runner build --delete-conflicting-outputs)
-          (cd apps/alnetto && dart run build_runner build --delete-conflicting-outputs)
+          (cd packages/alnetto_data && dart run build_runner build)
+          (cd apps/alnetto && dart run build_runner build)
 
       - name: Configure Firebase credentials
         env:
@@ -85,13 +108,33 @@ jobs:
             exit 1
           fi
           echo "$GOOGLE_SERVICES_JSON" > apps/alnetto/android/app/google-services.json
+          python3 - <<'PY'
+          import json, sys
+          with open('apps/alnetto/android/app/google-services.json', encoding='utf-8') as f:
+            data = json.load(f)
+          clients = data.get('client', [])
+          target = next(
+            (c for c in clients if c.get('client_info', {}).get('android_client_info', {}).get('package_name') == 'dev.tommasoscalici.alnetto'),
+            None,
+          )
+          if target is None:
+            print('::error::google-services.json missing client for dev.tommasoscalici.alnetto')
+            sys.exit(1)
+          oauth_types = {o.get('client_type') for o in target.get('oauth_client', [])}
+          if 3 not in oauth_types:
+            print('::error::google-services.json missing Web OAuth client (client_type == 3) required by google_sign_in.')
+            sys.exit(1)
+          if 1 not in oauth_types:
+            print('::error::google-services.json missing Android OAuth client (client_type == 1 / SHA-1).')
+            sys.exit(1)
+          print('Validated google-services.json OAuth clients (client_type 1 & 3 present).')
+          PY
 
           if [ -z "$FIREBASE_OPTIONS_DART" ]; then
             echo "::error::Missing required secret FIREBASE_OPTIONS_DART for release deployment."
             exit 1
           fi
           echo "$FIREBASE_OPTIONS_DART" > apps/alnetto/lib/firebase_options.dart
-          dart format apps/alnetto/lib/firebase_options.dart
 
       - name: Set up Android Keystore
         env:
@@ -112,47 +155,114 @@ jobs:
           storeFile=upload-keystore.jks
           EOF
 
-      - name: Build Android App Bundle
+      - name: Resolve build number (versionCode)
+        id: build_num
         run: |
           if [ -n "${{ github.event.inputs.build_number }}" ]; then
             BUILD_NUM="${{ github.event.inputs.build_number }}"
           else
-            BUILD_NUM="${{ github.run_number }}"
+            BUILD_NUM="$(dart run tool/version_sync_tool.dart print-build-number)"
           fi
-          echo "Building AAB with build number (versionCode): $BUILD_NUM"
-          flutter build appbundle --release --target-platform android-arm,android-arm64 --build-number=$BUILD_NUM
+          echo "Resolved versionCode: $BUILD_NUM"
+          echo "value=$BUILD_NUM" >> "$GITHUB_OUTPUT"
+
+      - name: Build Android App Bundle
+        run: |
+          flutter build appbundle --release \
+            --target-platform android-arm,android-arm64 \
+            --build-number="${{ steps.build_num.outputs.value }}" \
+            --obfuscate \
+            --split-debug-info=build/debug-info
         working-directory: apps/alnetto
 
+      - name: Archive Dart debug symbols & R8 mapping
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-symbols-v${{ steps.build_num.outputs.value }}
+          retention-days: 90
+          path: |
+            apps/alnetto/build/debug-info
+            apps/alnetto/build/app/outputs/mapping/release/mapping.txt
+
+      - name: Upload Dart debug symbols to Firebase Crashlytics
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+          FIREBASE_APP_ID_ANDROID: ${{ secrets.FIREBASE_APP_ID_ANDROID }}
+        run: |
+          if [ -n "$FIREBASE_APP_ID_ANDROID" ] && [ -n "$FIREBASE_TOKEN" ]; then
+            npx --yes firebase-tools@13.30.0 crashlytics:symbols:upload \
+              --app="$FIREBASE_APP_ID_ANDROID" \
+              apps/alnetto/build/debug-info
+          else
+            echo "Skipping Crashlytics Dart symbols upload (FIREBASE_APP_ID_ANDROID or FIREBASE_TOKEN not configured)."
+          fi
+
+      - name: Resolve Play Store rollout status
+        id: rollout
+        run: |
+          TRACK="${{ github.event.inputs.track || 'internal' }}"
+          RAW_FRACTION="${{ github.event.inputs.user_fraction || '0.2' }}"
+          python3 - "$TRACK" "$RAW_FRACTION" <<'PY' >> "$GITHUB_OUTPUT"
+          import sys
+          track = sys.argv[1]
+          raw_fraction = sys.argv[2]
+          if track == 'production':
+              fraction = float(raw_fraction)
+              if fraction <= 0.0 or fraction > 1.0:
+                  print(f'::error::user_fraction must be in (0.0, 1.0], got {fraction}', file=sys.stderr)
+                  sys.exit(1)
+              if fraction < 1.0:
+                  print('status=inProgress')
+                  print(f'user_fraction={fraction}')
+              else:
+                  print('status=completed')
+                  print('user_fraction=')
+          else:
+              print('status=completed')
+              print('user_fraction=')
+          PY
+
       - name: Deploy to Google Play
-        uses: r0adkll/upload-google-play@v1
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_STORE_CREDENTIALS_JSON }}
           packageName: dev.tommasoscalici.alnetto
           releaseFiles: apps/alnetto/build/app/outputs/bundle/release/app-release.aab
           tracks: ${{ github.event.inputs.track || 'internal' }}
           whatsNewDirectory: apps/alnetto/distribution/whatsnew
-          status: completed
+          status: ${{ steps.rollout.outputs.status }}
+          userFraction: ${{ steps.rollout.outputs.user_fraction }}
+          changesNotSentForReview: ${{ github.event.inputs.changes_not_sent_for_review }}
+
+      - name: Generate & validate store PNG assets on-the-fly
+        if: ${{ github.event.inputs.sync_store_assets == 'true' }}
+        run: |
+          dart run tool/store_assets_tool.dart generate
+          dart run tool/store_assets_tool.dart validate
+
+      - name: Archive generated store PNG assets
+        if: ${{ github.event.inputs.sync_store_assets == 'true' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: store-assets-pngs
+          retention-days: 14
+          path: apps/alnetto/distribution/play_store/*/images
 
       - name: Synchronize store listings & graphics
-        if: ${{ github.event.inputs.sync_store_assets == 'true' || github.event_name == 'release' }}
+        if: ${{ github.event.inputs.sync_store_assets == 'true' }}
         env:
           PLAY_STORE_CREDENTIALS_JSON: ${{ secrets.PLAY_STORE_CREDENTIALS_JSON }}
-        run: dart run tool/play_store_tool.dart sync-all
-
-      - name: Ensure GitHub Release exists
-        if: ${{ github.event_name == 'workflow_dispatch' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
-          VERSION=$(grep -E '^version:' apps/alnetto/pubspec.yaml | sed -E 's/version:[[:space:]]*([0-9]+\.[0-9]+\.[0-9]+).*/\1/')
-          TAG="alnetto-v${VERSION}"
-          if gh release view "$TAG" >/dev/null 2>&1 || gh release view "v${VERSION}" >/dev/null 2>&1; then
-            echo "GitHub Release for v${VERSION} already exists."
-          else
-            echo "Creating GitHub Release $TAG..."
-            NOTES_IT=$(cat apps/alnetto/distribution/whatsnew/whatsnew-it-IT)
-            NOTES_EN=$(cat apps/alnetto/distribution/whatsnew/whatsnew-en-US)
-            gh release create "$TAG" \
-              --title "AlNetto v${VERSION}" \
-              --notes "$(printf "## 🇮🇹 Novità\n%s\n\n## 🇬🇧 What's New\n%s\n" "$NOTES_IT" "$NOTES_EN")"
+          EXTRA_ARGS=""
+          if [ "${{ github.event.inputs.changes_not_sent_for_review }}" = "true" ]; then
+            EXTRA_ARGS="--changes-not-sent-for-review"
           fi
+          dart run tool/play_store_tool.dart sync-all $EXTRA_ARGS
+
+      - name: Clean up sensitive credentials & keystore from workspace
+        if: always()
+        run: |
+          rm -f apps/alnetto/android/app/upload-keystore.jks \
+                apps/alnetto/android/key.properties \
+                apps/alnetto/android/app/google-services.json \
+                apps/alnetto/lib/firebase_options.dart

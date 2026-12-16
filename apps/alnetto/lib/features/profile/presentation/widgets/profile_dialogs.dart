@@ -39,7 +39,6 @@ class _SignOutConfirmationDialogState extends State<_SignOutConfirmationDialog> 
     final colorScheme = theme.colorScheme;
 
     return AlertDialog(
-      shape: AppRadii.shapeXl,
       title: Text(l10n.profileSignOutDialogTitle),
       content: SingleChildScrollView(
         child: Column(
@@ -189,7 +188,6 @@ class _CountdownConfirmationDialogState extends State<_CountdownConfirmationDial
     final isLocked = _remainingSeconds > 0;
 
     return AlertDialog(
-      shape: AppRadii.shapeXl,
       title: Text(widget.title),
       content: Text(widget.message),
       actions: [

@@ -11,6 +11,8 @@ final UserProfile kFixtureUserProfileGuest = UserProfile.guest(
   id: const UserProfileId('usr_guest_fixture'),
   now: kFixtureReferenceDate,
   notificationsEnabled: true,
+  analyticsConsent: false,
+  crashlyticsConsent: true,
 );
 
 /// Pro subscribed user profile fixture with custom notification settings.
@@ -26,6 +28,8 @@ final UserProfile kFixtureUserProfilePro = UserProfile(
   reminderDaysBefore: 3,
   reminderHour: 10,
   reminderMinute: 30,
+  analyticsConsent: false,
+  crashlyticsConsent: true,
   createdAt: DateTime(2026),
   updatedAt: kFixtureReferenceDate,
 );

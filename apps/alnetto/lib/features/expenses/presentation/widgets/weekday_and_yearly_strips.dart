@@ -66,29 +66,46 @@ class _WeekdayButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final textTheme = theme.textTheme;
+    final unselectedBackground = theme.brightness == Brightness.dark
+        ? colorScheme.surfaceContainer
+        : colorScheme.surfaceContainerLow;
 
-    return InkWell(
-      onTap: onTap,
-      borderRadius: const BorderRadius.all(AppRadii.radiusSm),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.sm),
-        decoration: BoxDecoration(
-          color: isSelected ? colorScheme.primary : colorScheme.surfaceContainerLowest,
-          borderRadius: const BorderRadius.all(AppRadii.radiusSm),
-          border: Border.all(
-            color: isSelected
-                ? colorScheme.primary
-                : colorScheme.outlineVariant.withValues(alpha: AppOpacity.cardBorder),
-            width: isSelected ? AppSpacing.borderThick : AppSpacing.borderThin,
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: const BorderRadius.all(AppRadii.radiusSm),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minWidth: AppSpacing.minTouchTarget,
+            minHeight: AppSpacing.minTouchTarget,
           ),
-        ),
-        child: Text(
-          label,
-          style: textTheme.labelSmall?.copyWith(
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-            color: isSelected ? colorScheme.onPrimary : colorScheme.onSurface,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.sm),
+            decoration: BoxDecoration(
+              color: isSelected ? colorScheme.primary : unselectedBackground,
+              borderRadius: const BorderRadius.all(AppRadii.radiusSm),
+              border: Border.all(
+                color: isSelected
+                    ? colorScheme.primary
+                    : colorScheme.outlineVariant.withValues(alpha: AppOpacity.cardBorder),
+                width: isSelected ? AppSpacing.borderThick : AppSpacing.borderThin,
+              ),
+            ),
+            child: Center(
+              widthFactor: 1,
+              child: Text(
+                label,
+                style: textTheme.labelSmall?.copyWith(
+                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                  color: isSelected ? colorScheme.onPrimary : colorScheme.onSurface,
+                ),
+              ),
+            ),
           ),
         ),
       ),

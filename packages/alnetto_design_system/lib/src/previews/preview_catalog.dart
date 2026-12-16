@@ -1,3 +1,4 @@
+import 'package:alnetto_design_system/src/previews/an_surface_card_previews.dart';
 import 'package:alnetto_design_system/src/previews/design_system_previews.dart';
 import 'package:alnetto_design_system/src/previews/preview_entry.dart';
 
@@ -34,6 +35,16 @@ final List<PreviewEntry> kDesignSystemPreviewCatalog = List.unmodifiable([
     name: 'AnSafeToSpendGauge — Deficit (Over)',
     category: 'Safe to Spend',
     builder: previewBudgetGaugeOver,
+  ),
+  const PreviewEntry(
+    name: 'AnSafeToSpendBadge — Status Variants',
+    category: 'Safe to Spend',
+    builder: previewSafeToSpendBadge,
+  ),
+  const PreviewEntry(
+    name: 'AnSafeToSpendBar — Progress Thresholds',
+    category: 'Safe to Spend',
+    builder: previewSafeToSpendBar,
   ),
 
   // AnExpenseTile
@@ -99,6 +110,13 @@ final List<PreviewEntry> kDesignSystemPreviewCatalog = List.unmodifiable([
     name: 'AnGoogleLogo — Official Brand Vector',
     category: 'Brand',
     builder: previewGoogleLogo,
+  ),
+
+  // AnSurfaceCard
+  const PreviewEntry(
+    name: 'AnSurfaceCard — Surface Variants',
+    category: 'Surfaces',
+    builder: previewSurfaceCardVariants,
   ),
 ]);
 

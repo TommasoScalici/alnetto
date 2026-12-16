@@ -2,6 +2,7 @@ import 'package:alnetto_data/src/database/app_database.dart';
 import 'package:alnetto_data/src/repositories/drift_category_repository.dart';
 import 'package:alnetto_data/src/repositories/drift_expense_repository.dart';
 import 'package:alnetto_data/src/repositories/drift_income_repository.dart';
+import 'package:alnetto_data/src/repositories/drift_sync_metadata_repository.dart';
 import 'package:alnetto_data/src/repositories/drift_user_profile_repository.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:drift/drift.dart' show QueryExecutor;
@@ -12,7 +13,8 @@ class AlNettoDataStore {
     : categories = DriftCategoryRepository(_database, clock: clock),
       expenses = DriftExpenseRepository(_database, clock: clock),
       incomes = DriftIncomeRepository(_database, clock: clock),
-      userProfiles = DriftUserProfileRepository(_database, clock: clock);
+      userProfiles = DriftUserProfileRepository(_database, clock: clock),
+      syncMetadata = DriftSyncMetadataRepository(_database);
 
   /// Creates a data store operating on the provided Drift [QueryExecutor].
   factory fromExecutor(QueryExecutor executor, {Clock clock = const SystemClock()}) {
@@ -39,6 +41,9 @@ class AlNettoDataStore {
 
   /// Repository for managing user profile and synchronization status.
   final UserProfileRepository userProfiles;
+
+  /// Repository for querying sync timestamps and offline deletion tombstones.
+  final SyncMetadataRepository syncMetadata;
 
   /// Executes [action] inside a single atomic SQLite database transaction.
   Future<T> runInTransaction<T>(Future<T> Function() action) => _database.transaction(action);

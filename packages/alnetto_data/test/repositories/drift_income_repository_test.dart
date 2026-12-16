@@ -97,5 +97,20 @@ void main() {
       expect(DateTime.parse(row.createdAt), equals(initialOverride.createdAt));
       expect(DateTime.parse(row.updatedAt), equals(updateTime));
     });
+
+    test(
+      'preserves non-EUR currency on setBaseIncome, getBaseIncome and watchBaseIncome',
+      () async {
+        const usdSalary = Money.fromCents(450000, Currency.usd);
+        await repository.setBaseIncome(usdSalary);
+
+        expect(await repository.getBaseIncome(), equals(usdSalary));
+        expect(await repository.watchBaseIncome().first, equals(usdSalary));
+
+        const chfSalary = Money.fromCents(520000, Currency.chf);
+        await repository.setBaseIncome(chfSalary);
+        expect(await repository.getBaseIncome(), equals(chfSalary));
+      },
+    );
   });
 }

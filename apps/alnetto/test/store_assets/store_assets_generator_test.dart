@@ -1,15 +1,15 @@
 @Tags(['store-assets'])
 library;
 
-import 'package:alnetto/features/store_assets/domain/store_asset_dimensions.dart';
-import 'package:alnetto/features/store_assets/presentation/widgets/store_app_icon.dart';
-import 'package:alnetto/features/store_assets/presentation/widgets/store_feature_banner.dart';
-import 'package:alnetto/features/store_assets/presentation/widgets/store_screenshot_frame.dart';
-import 'package:alnetto/features/store_assets/store_slide_registry.dart';
 import 'package:alnetto/l10n/app_localizations.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'src/domain/store_asset_dimensions.dart';
+import 'src/presentation/widgets/store_app_icon.dart';
+import 'src/presentation/widgets/store_feature_banner.dart';
+import 'src/presentation/widgets/store_screenshot_frame.dart';
+import 'src/store_slide_registry.dart';
 import 'store_asset_capture_helper.dart';
 import 'store_font_loader.dart';
 
@@ -31,7 +31,7 @@ void main() {
 
       testWidgets('generates Feature Graphic and App Icon for $folder', (tester) async {
         // 1. Feature Graphic (1024x500)
-        final bannerPath = 'apps/alnetto/distribution/play_store/$folder/images/featureGraphic.png';
+        final bannerPath = 'distribution/play_store/$folder/images/featureGraphic.png';
         final bannerFile = await StoreAssetCaptureHelper.captureAndSave(
           tester: tester,
           widget: StoreFeatureBanner(l10n: l10n),
@@ -47,7 +47,7 @@ void main() {
         expect(_extractPngHeight(bannerBytes), equals(500));
 
         // 2. High-Res App Icon (512x512)
-        final iconPath = 'apps/alnetto/distribution/play_store/$folder/images/icon.png';
+        final iconPath = 'distribution/play_store/$folder/images/icon.png';
         final iconFile = await StoreAssetCaptureHelper.captureAndSave(
           tester: tester,
           widget: const StoreAppIcon(),
@@ -66,7 +66,7 @@ void main() {
       testWidgets('generates 5 Phone Screenshots (1080x1920) for $folder', (tester) async {
         for (final slide in StoreSlideRegistry.allSlides) {
           final targetPath =
-              'apps/alnetto/distribution/play_store/$folder/images/phoneScreenshots/${slide.id}.png';
+              'distribution/play_store/$folder/images/phoneScreenshots/${slide.id}.png';
 
           final file = await StoreAssetCaptureHelper.captureAndSave(
             tester: tester,
@@ -79,6 +79,7 @@ void main() {
             locale: locale,
             targetPath: targetPath,
             isDark: slide.isDark,
+            onAfterPump: slide.onAfterPump,
           );
 
           expect(file.existsSync(), isTrue);
@@ -92,7 +93,7 @@ void main() {
       testWidgets('generates 5 Tablet 7-inch Screenshots (1200x1920) for $folder', (tester) async {
         for (final slide in StoreSlideRegistry.allSlides) {
           final targetPath =
-              'apps/alnetto/distribution/play_store/$folder/images/sevenInchScreenshots/${slide.id}.png';
+              'distribution/play_store/$folder/images/sevenInchScreenshots/${slide.id}.png';
 
           final file = await StoreAssetCaptureHelper.captureAndSave(
             tester: tester,
@@ -105,6 +106,7 @@ void main() {
             locale: locale,
             targetPath: targetPath,
             isDark: slide.isDark,
+            onAfterPump: slide.onAfterPump,
           );
 
           expect(file.existsSync(), isTrue);
@@ -118,7 +120,7 @@ void main() {
       testWidgets('generates 5 Tablet 10-inch Screenshots (1600x2560) for $folder', (tester) async {
         for (final slide in StoreSlideRegistry.allSlides) {
           final targetPath =
-              'apps/alnetto/distribution/play_store/$folder/images/tenInchScreenshots/${slide.id}.png';
+              'distribution/play_store/$folder/images/tenInchScreenshots/${slide.id}.png';
 
           final file = await StoreAssetCaptureHelper.captureAndSave(
             tester: tester,
@@ -131,6 +133,7 @@ void main() {
             locale: locale,
             targetPath: targetPath,
             isDark: slide.isDark,
+            onAfterPump: slide.onAfterPump,
           );
 
           expect(file.existsSync(), isTrue);

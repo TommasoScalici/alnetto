@@ -127,11 +127,13 @@ class _CategoryBadge extends StatelessWidget {
         children: [
           Icon(visual.icon, size: AppSpacing.iconSm, color: visual.colors.foreground),
           const SizedBox(width: AppSpacing.xs),
-          Text(
-            category.localizedName(context.l10n),
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              fontWeight: isPrimary ? FontWeight.bold : FontWeight.normal,
-              color: visual.colors.foreground,
+          Flexible(
+            child: Text(
+              category.localizedName(context.l10n),
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                fontWeight: isPrimary ? FontWeight.bold : FontWeight.normal,
+                color: visual.colors.foreground,
+              ),
             ),
           ),
         ],
@@ -153,15 +155,9 @@ class ExpenseDetailNotesCard extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return Container(
+    return AnSurfaceCard(
+      variant: AnSurfaceCardVariant.outlined,
       padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(AppRadii.md),
-        border: Border.all(
-          color: colorScheme.outlineVariant.withValues(alpha: AppOpacity.cardBorder),
-        ),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

@@ -20,14 +20,11 @@ class SettingsAboutCard extends StatelessWidget {
     final divider = Divider(
       height: AppSpacing.borderThin,
       thickness: AppSpacing.borderThin,
-      color: colorScheme.outlineVariant.withValues(alpha: 0.4),
+      color: colorScheme.outlineVariant.withValues(alpha: AppOpacity.containerTint),
     );
 
-    return Card(
-      elevation: 0,
-      clipBehavior: Clip.antiAlias,
-      color: colorScheme.surfaceContainerLow,
-      shape: const RoundedRectangleBorder(borderRadius: AppRadii.brMd),
+    return AnSurfaceCard(
+      variant: AnSurfaceCardVariant.tonal,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -45,7 +42,7 @@ class SettingsAboutCard extends StatelessWidget {
               l10n.profileAppInfo,
               style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
-            trailing: Text(
+            subtitle: Text(
               l10n.profileAppVersion(AppInfo.version),
               style: theme.textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
             ),

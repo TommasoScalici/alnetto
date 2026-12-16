@@ -1,19 +1,19 @@
 import 'package:alnetto_lints/src/models/lint_rule.dart';
 import 'package:alnetto_lints/src/models/lint_violation.dart';
+import 'package:analyzer/dart/analysis/utilities.dart';
+import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:analyzer/source/line_info.dart';
 
-/// Enforces targeted adaptive queries instead of direct property access on `MediaQuery.of(context)`
-/// per AGENTS.md §6.4 to eliminate redundant widget rebuilds.
+/// Enforces targeted adaptive queries or `MediaQueryData.fromView` instead of
+/// `MediaQuery.of(context)` per AGENTS.md §6.4 to eliminate redundant widget rebuilds.
 final class AdaptiveMediaQueryRule extends LintRule {
   @override
   String get id => 'adaptive_media_query';
 
   @override
   String get description =>
-      'Enforces targeted adaptive MediaQuery queries (sizeOf, paddingOf, etc.) instead of MediaQuery.of(context).<prop>.';
-
-  static final _adaptiveQueryPattern = RegExp(
-    r'\bMediaQuery\.of\([^)]+\)\.(size|padding|viewInsets|orientation|textScaler|platformBrightness)\b',
-  );
+      'Enforces targeted adaptive MediaQuery queries (*Of(context)) or MediaQueryData.fromView instead of MediaQuery.of(context).';
 
   @override
   bool appliesTo(String relativePath) {
@@ -29,34 +29,43 @@ final class AdaptiveMediaQueryRule extends LintRule {
 
   @override
   List<LintViolation> checkFile(String relativePath, String content) {
-    final violations = <LintViolation>[];
-    final lines = content.split('\n');
+    final result = parseString(content: content, throwIfDiagnostics: false);
+    final visitor = _AdaptiveMediaQueryVisitor(
+      ruleId: id,
+      relativePath: relativePath,
+      lineInfo: result.lineInfo,
+    );
+    result.unit.accept(visitor);
+    return visitor.violations;
+  }
+}
 
-    for (var i = 0; i < lines.length; i++) {
-      final lineNum = i + 1;
-      final line = lines[i];
-      final trimmed = line.trim();
+final class _AdaptiveMediaQueryVisitor extends RecursiveAstVisitor<void> {
+  _AdaptiveMediaQueryVisitor({
+    required this.ruleId,
+    required this.relativePath,
+    required this.lineInfo,
+  });
 
-      if (trimmed.startsWith('//') || trimmed.startsWith('/*') || trimmed.startsWith('*')) {
-        continue;
-      }
+  final String ruleId;
+  final String relativePath;
+  final LineInfo lineInfo;
+  final List<LintViolation> violations = [];
 
-      final match = _adaptiveQueryPattern.firstMatch(line);
-      if (match != null) {
-        final prop = match.group(1);
-        violations.add(
-          LintViolation(
-            ruleId: id,
-            file: relativePath,
-            line: lineNum,
-            message:
-                "Do not access '.$prop' on 'MediaQuery.of(context)'. Use 'MediaQuery.${prop}Of(context)' to avoid unnecessary rebuilds (AGENTS.md §6.4).",
-            snippet: trimmed,
-          ),
-        );
-      }
+  @override
+  void visitMethodInvocation(MethodInvocation node) {
+    final target = node.target;
+    if (target is SimpleIdentifier && target.name == 'MediaQuery' && node.methodName.name == 'of') {
+      violations.add(
+        LintViolation(
+          ruleId: ruleId,
+          file: relativePath,
+          line: lineInfo.getLocation(node.offset).lineNumber,
+          message: 'Avoid MediaQuery.of(context). Use targeted MediaQuery.*Of(context) (sizeOf, paddingOf, viewInsetsOf, textScalerOf) or MediaQueryData.fromView(View.of(context)) (AGENTS.md §6.4).',
+          snippet: node.toSource().split('\n').first.trim(),
+        ),
+      );
     }
-
-    return violations;
+    super.visitMethodInvocation(node);
   }
 }

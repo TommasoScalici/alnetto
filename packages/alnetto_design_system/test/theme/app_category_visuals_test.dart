@@ -103,6 +103,42 @@ void main() {
       expect(AppCategoryIcons.isSupported('unknown'), isFalse);
       expect(AppCategoryIcons.isSupported(null), isFalse);
     });
+
+    test('resolves previously shadowed keys (shield, cinema, musica) and gamepad distinctly', () {
+      expect(AppCategoryIcons.resolve('shield'), Icons.shield_rounded);
+      expect(AppCategoryIcons.resolve('shield'), isNot(Icons.health_and_safety_rounded));
+      expect(AppCategoryIcons.resolve('cinema'), Icons.movie_rounded);
+      expect(AppCategoryIcons.resolve('cinema'), isNot(Icons.tv_rounded));
+      expect(AppCategoryIcons.resolve('musica'), Icons.music_note_rounded);
+      expect(AppCategoryIcons.resolve('musica'), isNot(Icons.play_circle_outline_rounded));
+      expect(AppCategoryIcons.resolve('gamepad'), Icons.sports_esports_rounded);
+    });
+
+    test('canonicalKey maps canonical keys, legacy aliases, and unknowns into supportedKeys', () {
+      expect(AppCategoryIcons.canonicalKey('car'), 'directions_car');
+      expect(AppCategoryIcons.canonicalKey('gamepad'), 'sports_esports');
+      expect(AppCategoryIcons.canonicalKey('netflix'), 'tv');
+      expect(AppCategoryIcons.canonicalKey('bolletta'), 'bolt');
+      expect(AppCategoryIcons.canonicalKey('brand_spotify'), 'spotify');
+      expect(AppCategoryIcons.canonicalKey('instagram'), 'instagram');
+      expect(AppCategoryIcons.canonicalKey('shield'), 'shield');
+      expect(AppCategoryIcons.canonicalKey('cinema'), 'movie');
+      expect(AppCategoryIcons.canonicalKey('musica'), 'music_note');
+      expect(AppCategoryIcons.canonicalKey(null), AppCategoryIcons.defaultKey);
+      expect(AppCategoryIcons.canonicalKey(''), AppCategoryIcons.defaultKey);
+      expect(AppCategoryIcons.canonicalKey('unknown_custom_key'), AppCategoryIcons.defaultKey);
+
+      for (final key in AppCategoryIcons.supportedKeys) {
+        expect(AppCategoryIcons.canonicalKey(key), key);
+        if (key != AppCategoryIcons.defaultKey) {
+          expect(
+            AppCategoryIcons.resolve(key),
+            isNot(AppCategoryIcons.defaultIcon),
+            reason: 'Canonical icon key "$key" must resolve to a dedicated icon',
+          );
+        }
+      }
+    });
   });
 
   group('AppCategoryColors', () {
@@ -152,6 +188,25 @@ void main() {
         AppCategoryColors.resolve('primary', brightness: brightness),
         equals(AppCategoryColors.resolve('blue', brightness: brightness)),
       );
+      expect(
+        AppCategoryColors.resolve('sky', brightness: brightness),
+        equals(AppCategoryColors.resolve('cyan', brightness: brightness)),
+      );
+    });
+
+    test('canonicalKey normalizes aliases and unknown keys into supportedKeys', () {
+      expect(AppCategoryColors.canonicalKey('green'), 'emerald');
+      expect(AppCategoryColors.canonicalKey('orange'), 'amber');
+      expect(AppCategoryColors.canonicalKey('red'), 'rose');
+      expect(AppCategoryColors.canonicalKey('pink'), 'rose');
+      expect(AppCategoryColors.canonicalKey('sky'), 'cyan');
+      expect(AppCategoryColors.canonicalKey('primary'), 'blue');
+      expect(AppCategoryColors.canonicalKey(null), AppCategoryColors.defaultKey);
+      expect(AppCategoryColors.canonicalKey('unknown'), AppCategoryColors.defaultKey);
+
+      for (final key in AppCategoryColors.supportedKeys) {
+        expect(AppCategoryColors.canonicalKey(key), key);
+      }
     });
 
     test('falls back safely to secondary neutral tone for unmapped or null keys', () {
@@ -167,8 +222,15 @@ void main() {
       const semantic = AppSemanticColors.light;
       final pair = AppCategoryColors.fromSemanticColors(semantic, 'emerald');
 
-      expect(pair.foreground, semantic.categoryEmerald);
-      expect(pair.container, semantic.categoryEmeraldContainer);
+      expect(pair.foreground, semantic.category(CategoryColorTone.emerald).foreground);
+      expect(pair.container, semantic.category(CategoryColorTone.emerald).container);
+    });
+
+    test('toneFor maps canonical keys and aliases exhaustively', () {
+      expect(AppCategoryColors.toneFor('emerald'), CategoryColorTone.emerald);
+      expect(AppCategoryColors.toneFor('sky'), CategoryColorTone.cyan);
+      expect(AppCategoryColors.toneFor('red'), CategoryColorTone.rose);
+      expect(AppCategoryColors.toneFor('unknown'), CategoryColorTone.slate);
     });
 
     test('CategoryColorPair implements value equality, hashCode, toString, and toRecord', () {
@@ -220,26 +282,16 @@ void main() {
       final icon = capturedContext.categoryIcon('home');
 
       expect(visual.icon, Icons.home_rounded);
-      expect(visual.colors.foreground, AppSemanticColors.light.categoryEmerald);
-      expect(visual.colors.container, AppSemanticColors.light.categoryEmeraldContainer);
+      expect(
+        visual.colors.foreground,
+        AppSemanticColors.light.category(CategoryColorTone.emerald).foreground,
+      );
+      expect(
+        visual.colors.container,
+        AppSemanticColors.light.category(CategoryColorTone.emerald).container,
+      );
       expect(colors, visual.colors);
       expect(icon, visual.icon);
-    });
-
-    test('CategoryVisuals type alias works identically to AppCategoryVisuals', () {
-      final visual1 = AppCategoryVisuals.resolve(
-        iconKey: 'bolt',
-        colorKey: 'cyan',
-        brightness: Brightness.dark,
-      );
-      final visual2 = CategoryVisuals.resolve(
-        iconKey: 'bolt',
-        colorKey: 'cyan',
-        brightness: Brightness.dark,
-      );
-
-      expect(visual1, equals(visual2));
-      expect(visual1.hashCode, equals(visual2.hashCode));
     });
   });
 }

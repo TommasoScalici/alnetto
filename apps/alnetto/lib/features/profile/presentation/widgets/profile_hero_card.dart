@@ -42,7 +42,11 @@ class ProfileHeroCard extends StatelessWidget {
                 backgroundImage: profile.photoUrl != null ? NetworkImage(profile.photoUrl!) : null,
                 onBackgroundImageError: profile.photoUrl != null ? (_, _) {} : null,
                 child: profile.photoUrl == null
-                    ? Icon(Icons.person_rounded, size: 32, color: colorScheme.primary)
+                    ? Icon(
+                        Icons.person_rounded,
+                        size: AppSpacing.iconHero,
+                        color: colorScheme.primary,
+                      )
                     : null,
               ),
               const SizedBox(width: AppSpacing.md),
@@ -50,17 +54,17 @@ class ProfileHeroCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
+                    Wrap(
+                      spacing: AppSpacing.xs,
+                      runSpacing: AppSpacing.xxs,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Flexible(
-                          child: Text(
-                            displayName,
-                            style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
+                        Text(
+                          displayName,
+                          style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        const SizedBox(width: AppSpacing.xs),
                         _IdentityBadge(isGuest: profile.isGuest),
                       ],
                     ),
@@ -169,7 +173,7 @@ class _SyncStatusBanner extends StatelessWidget {
       decoration: BoxDecoration(color: bannerBg, borderRadius: AppRadii.brMd),
       child: Row(
         children: [
-          Icon(bannerIcon, size: 22, color: bannerFg),
+          Icon(bannerIcon, size: AppSpacing.iconLg, color: bannerFg),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Column(
@@ -188,7 +192,7 @@ class _SyncStatusBanner extends StatelessWidget {
                 Text(
                   subtitle,
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: bannerFg.withValues(alpha: 0.85),
+                    color: bannerFg.withValues(alpha: AppOpacity.high),
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

@@ -1,4 +1,5 @@
 import 'package:alnetto_design_system/src/theme/app_theme_extensions.dart';
+import 'package:alnetto_design_system/src/theme/category_color_pair.dart';
 import 'package:alnetto_design_system/src/tokens/app_radii.dart';
 import 'package:alnetto_design_system/src/tokens/app_spacing.dart';
 import 'package:alnetto_design_system/src/tokens/app_typography.dart';
@@ -60,46 +61,12 @@ class ShowcaseColorsSection extends StatelessWidget {
           spacing: AppSpacing.xs,
           runSpacing: AppSpacing.xs,
           children: [
-            _Badge(
-              label: 'Emerald',
-              color: semantic.categoryEmeraldContainer,
-              onColor: semantic.categoryEmerald,
-            ),
-            _Badge(
-              label: 'Indigo',
-              color: semantic.categoryIndigoContainer,
-              onColor: semantic.categoryIndigo,
-            ),
-            _Badge(
-              label: 'Amber',
-              color: semantic.categoryAmberContainer,
-              onColor: semantic.categoryAmber,
-            ),
-            _Badge(
-              label: 'Cyan',
-              color: semantic.categoryCyanContainer,
-              onColor: semantic.categoryCyan,
-            ),
-            _Badge(
-              label: 'Blue',
-              color: semantic.categoryBlueContainer,
-              onColor: semantic.categoryBlue,
-            ),
-            _Badge(
-              label: 'Rose',
-              color: semantic.categoryRoseContainer,
-              onColor: semantic.categoryRose,
-            ),
-            _Badge(
-              label: 'Purple',
-              color: semantic.categoryPurpleContainer,
-              onColor: semantic.categoryPurple,
-            ),
-            _Badge(
-              label: 'Teal',
-              color: semantic.categoryTealContainer,
-              onColor: semantic.categoryTeal,
-            ),
+            for (final tone in CategoryColorTone.values)
+              _Badge(
+                label: '${tone.key[0].toUpperCase()}${tone.key.substring(1)}',
+                color: semantic.category(tone).container,
+                onColor: semantic.category(tone).foreground,
+              ),
           ],
         ),
       ],

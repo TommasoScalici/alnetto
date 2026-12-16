@@ -90,7 +90,7 @@ class TestEntity {
           'apps/alnetto/lib/features/settings/infrastructure/export_table_generator.dart';
 
       expect(rule.appliesTo(path), isTrue);
-      expect(rule.appliesTo(exportPath), isFalse);
+      expect(rule.appliesTo(exportPath), isTrue);
 
       final violations = rule.checkFile(path, r'''
 final str = "${(amount.minorUnits / 100).toStringAsFixed(2)} €";

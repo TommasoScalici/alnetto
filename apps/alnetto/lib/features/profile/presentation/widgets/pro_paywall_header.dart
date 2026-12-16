@@ -117,6 +117,14 @@ class ProPaywallStatusSection extends StatelessWidget {
         foregroundColor: semantic.budgetSafe,
       );
     }
+    if (errorMessage != null) {
+      return ProPaywallStatusBanner(
+        icon: Icons.error_outline_rounded,
+        body: errorMessage!,
+        containerColor: colorScheme.errorContainer,
+        foregroundColor: colorScheme.onErrorContainer,
+      );
+    }
     if (isJoined && joinedEmail != null) {
       return ProPaywallStatusBanner(
         icon: Icons.mark_email_read_rounded,
@@ -124,14 +132,6 @@ class ProPaywallStatusSection extends StatelessWidget {
         body: l10n.proPaywallWaitlistJoinedBody(joinedEmail!),
         containerColor: colorScheme.primaryContainer,
         foregroundColor: colorScheme.onPrimaryContainer,
-      );
-    }
-    if (errorMessage != null) {
-      return ProPaywallStatusBanner(
-        icon: Icons.error_outline_rounded,
-        body: errorMessage!,
-        containerColor: colorScheme.errorContainer,
-        foregroundColor: colorScheme.onErrorContainer,
       );
     }
     return const SizedBox.shrink();

@@ -35,7 +35,7 @@ class HeroAmountField extends StatelessWidget {
   /// Optional validation error text.
   final String? errorText;
 
-  static const List<String> _presets = ['9,99', '19,99', '29,90', '49,00', '99,00', '149,00'];
+  static const List<int> _presetMinorUnits = [999, 1999, 2990, 4900, 9900, 14900];
 
   @override
   Widget build(BuildContext context) {
@@ -43,6 +43,7 @@ class HeroAmountField extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     final textTheme = theme.textTheme;
     final l10n = context.l10n;
+    final effectiveLocale = Localizations.maybeLocaleOf(context)?.toLanguageTag();
     final hasError = errorText != null && errorText!.isNotEmpty;
 
     return Column(
@@ -93,7 +94,7 @@ class HeroAmountField extends StatelessWidget {
                         textAlign: TextAlign.center,
                         maxLength: 10,
                         maxLengthEnforcement: MaxLengthEnforcement.enforced,
-                        inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[\d,\.]'))],
+                        inputFormatters: [CurrencyFormatter.amountInputFormatter],
                         style: textTheme.displaySmall?.copyWith(
                           fontWeight: FontWeight.bold,
                           color: colorScheme.onSurface,
@@ -110,7 +111,8 @@ class HeroAmountField extends StatelessWidget {
                           isDense: true,
                           counterText: '',
                           hintText: CurrencyFormatter.format(
-                            const Money.zero(),
+                            Money.zero(currency),
+                            locale: effectiveLocale,
                             includeSymbol: false,
                           ),
                           hintStyle: textTheme.displaySmall?.copyWith(
@@ -144,24 +146,37 @@ class HeroAmountField extends StatelessWidget {
           scrollDirection: Axis.horizontal,
           child: Row(
             children: [
-              for (final preset in _presets) ...[
-                Padding(
-                  padding: const EdgeInsets.only(right: AppSpacing.xs),
-                  child: ActionChip(
-                    label: Text('${currency.symbol} $preset'),
-                    labelStyle: textTheme.labelSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                    backgroundColor: colorScheme.surfaceContainerLowest,
-                    side: BorderSide(
-                      color: colorScheme.outlineVariant.withValues(alpha: AppOpacity.cardBorder),
-                    ),
-                    onPressed: () {
-                      controller.text = preset;
-                      onPresetSelected(preset);
-                    },
-                  ),
+              for (final minorUnits in _presetMinorUnits) ...[
+                Builder(
+                  builder: (context) {
+                    final formattedPreset = CurrencyFormatter.format(
+                      Money.fromCents(minorUnits, currency),
+                      locale: effectiveLocale,
+                      includeSymbol: false,
+                    );
+                    return Padding(
+                      padding: const EdgeInsets.only(right: AppSpacing.xs),
+                      child: ActionChip(
+                        label: Text('${currency.symbol} $formattedPreset'),
+                        labelStyle: textTheme.labelSmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                        backgroundColor: theme.brightness == Brightness.dark
+                            ? colorScheme.surfaceContainer
+                            : colorScheme.surfaceContainerLow,
+                        side: BorderSide(
+                          color: colorScheme.outlineVariant.withValues(
+                            alpha: AppOpacity.cardBorder,
+                          ),
+                        ),
+                        onPressed: () {
+                          controller.text = formattedPreset;
+                          onPresetSelected(formattedPreset);
+                        },
+                      ),
+                    );
+                  },
                 ),
               ],
             ],

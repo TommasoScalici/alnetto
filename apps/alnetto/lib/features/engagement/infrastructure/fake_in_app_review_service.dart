@@ -45,15 +45,12 @@ class FakeInAppReviewService implements InAppReviewService {
       now: now,
     );
 
-    final updatedMilestones = {...metrics.completedMilestones, milestone};
-
     if (!eligible || !isAvailable) {
-      metrics = metrics.copyWith(completedMilestones: updatedMilestones);
       return false;
     }
 
     metrics = metrics.copyWith(
-      completedMilestones: updatedMilestones,
+      completedMilestones: {...metrics.completedMilestones, milestone},
       lastPromptedAt: now,
       promptCount: metrics.promptCount + 1,
     );
@@ -73,14 +70,17 @@ class FakeInAppReviewService implements InAppReviewService {
   }
 
   @override
-  Future<bool> checkExpenseMilestone(int activeExpenseCount) {
-    if (activeExpenseCount == 10) {
-      return requestReviewIfEligible(milestone: ReviewMilestone.tenthExpenseSaved);
+  Future<bool> checkExpenseMilestone(int activeExpenseCount) async {
+    if (activeExpenseCount >= 10) {
+      final promptedTenth = await requestReviewIfEligible(
+        milestone: ReviewMilestone.tenthExpenseSaved,
+      );
+      if (promptedTenth) return true;
     }
-    if (activeExpenseCount == 25) {
-      return requestReviewIfEligible(milestone: ReviewMilestone.twentyFifthExpenseSaved);
+    if (activeExpenseCount >= 25) {
+      return await requestReviewIfEligible(milestone: ReviewMilestone.twentyFifthExpenseSaved);
     }
-    return Future.value(false);
+    return false;
   }
 
   @override

@@ -46,15 +46,25 @@ class FlutterLocalNotificationService implements NotificationService {
   FlutterLocalNotificationService({
     FlutterLocalNotificationsPlugin? plugin,
     LocalTimezoneResolver? timezoneResolver,
-    this._clock = const SystemClock(),
+    this.clock = const SystemClock(),
   }) : _plugin = plugin ?? FlutterLocalNotificationsPlugin(),
        _timezoneResolver = timezoneResolver ?? const LocalTimezoneResolver();
 
   final FlutterLocalNotificationsPlugin _plugin;
   final LocalTimezoneResolver _timezoneResolver;
-  final Clock _clock;
+
+  /// Monotonic clock for deterministic reminder scheduling.
+  final Clock clock;
   bool _isInitialized = false;
+  bool _launchDetailsChecked = false;
+  String? _pendingLaunchPayload;
   OnExpenseNotificationTapped? _onNotificationTapped;
+
+  /// Android monochrome status bar notification icon resource.
+  static const String androidNotificationIcon = 'ic_stat_alnetto';
+
+  /// Conservative cap below Android's 500 concurrent AlarmManager alarms-per-app limit.
+  static const int maxScheduledAlarms = 400;
 
   static const String _channelId = 'alnetto_expense_reminders';
   static const String _defaultChannelName = 'AlNetto Expense Reminders';
@@ -82,23 +92,28 @@ class FlutterLocalNotificationService implements NotificationService {
   Future<void> initialize({OnExpenseNotificationTapped? onNotificationTapped}) async {
     if (onNotificationTapped != null) {
       _onNotificationTapped = onNotificationTapped;
+      final pending = _pendingLaunchPayload;
+      if (pending != null) {
+        _pendingLaunchPayload = null;
+        _onNotificationTapped?.call(pending);
+      }
     }
     if (_isInitialized) return;
 
     try {
-      await _timezoneResolver.configureLocalTimezone(clock: _clock);
+      await _timezoneResolver.configureLocalTimezone(clock: clock);
     } on Object catch (_) {
       // Continue initialization even if timezone lookup fails on headless targets.
     }
 
     try {
-      const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
+      const androidSettings = AndroidInitializationSettings(androidNotificationIcon);
       const initSettings = InitializationSettings(android: androidSettings);
 
       await _plugin.initialize(
         initSettings,
         onDidReceiveNotificationResponse: (response) {
-          final payload = response.payload;
+          final payload = response.payload?.trim();
           if (payload != null && payload.isNotEmpty) {
             _onNotificationTapped?.call(payload);
           }
@@ -109,6 +124,25 @@ class FlutterLocalNotificationService implements NotificationService {
     } on Object catch (_) {
       // Gracefully ignore initialization failure in headless or test environments
       // without active platform channels.
+    }
+
+    if (_isInitialized && !_launchDetailsChecked) {
+      _launchDetailsChecked = true;
+      try {
+        final launchDetails = await _plugin.getNotificationAppLaunchDetails();
+        final launchPayload = launchDetails?.didNotificationLaunchApp == true
+            ? launchDetails?.notificationResponse?.payload?.trim()
+            : null;
+        if (launchPayload != null && launchPayload.isNotEmpty) {
+          if (_onNotificationTapped != null) {
+            _onNotificationTapped!(launchPayload);
+          } else {
+            _pendingLaunchPayload = launchPayload;
+          }
+        }
+      } on Object catch (_) {
+        // Gracefully ignore launch details errors when platform channels are unavailable.
+      }
     }
   }
 
@@ -149,28 +183,34 @@ class FlutterLocalNotificationService implements NotificationService {
       _channelId,
       channelName ?? _defaultChannelName,
       channelDescription: channelDescription ?? _defaultChannelDescription,
+      icon: androidNotificationIcon,
       importance: Importance.high,
       priority: Priority.high,
-      visibility: NotificationVisibility.public,
+      visibility: NotificationVisibility.private,
     );
     final notificationDetails = NotificationDetails(android: androidDetails);
-    final nowTz = resolveScheduledDate(_clock.now());
+    final nowTz = resolveScheduledDate(clock.now());
+    final upcoming = <({ScheduledExpenseReminder reminder, tz.TZDateTime scheduledDate})>[];
 
     for (final reminder in reminders) {
       final scheduledDate = resolveScheduledDate(reminder.scheduledAt);
-
-      // Only schedule if strictly in the future
       if (scheduledDate.isAfter(nowTz)) {
-        await _plugin.zonedSchedule(
-          reminder.notificationId,
-          titleBuilder(reminder),
-          bodyBuilder(reminder),
-          scheduledDate,
-          notificationDetails,
-          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-          payload: reminder.expenseId.value,
-        );
+        upcoming.add((reminder: reminder, scheduledDate: scheduledDate));
       }
+    }
+
+    upcoming.sort((a, b) => a.scheduledDate.compareTo(b.scheduledDate));
+
+    for (final entry in upcoming.take(maxScheduledAlarms)) {
+      await _plugin.zonedSchedule(
+        entry.reminder.notificationId,
+        titleBuilder(entry.reminder),
+        bodyBuilder(entry.reminder),
+        entry.scheduledDate,
+        notificationDetails,
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        payload: entry.reminder.expenseId.value,
+      );
     }
   }
 
@@ -189,6 +229,14 @@ class FlutterLocalNotificationService implements NotificationService {
 
 /// In-memory fake implementation of [NotificationService] for unit tests and previews.
 class FakeNotificationService implements NotificationService {
+  /// Creates a [FakeNotificationService].
+  FakeNotificationService({this.initialLaunchExpenseId});
+
+  /// Optional expense ID simulating a cold-start notification launch payload.
+  final String? initialLaunchExpenseId;
+
+  bool _launchConsumed = false;
+
   /// Stored list of currently scheduled reminders.
   final List<ScheduledExpenseReminder> scheduledReminders = [];
 
@@ -224,6 +272,11 @@ class FakeNotificationService implements NotificationService {
     initializeCount++;
     if (onNotificationTapped != null) {
       tappedCallback = onNotificationTapped;
+      final launchId = initialLaunchExpenseId?.trim();
+      if (launchId != null && launchId.isNotEmpty && !_launchConsumed) {
+        _launchConsumed = true;
+        tappedCallback!(launchId);
+      }
     }
   }
 

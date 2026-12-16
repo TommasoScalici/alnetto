@@ -209,5 +209,32 @@ void main() {
         expect(mondayLocal.isUtc, isFalse);
       });
     });
+
+    group('formatIsoDate & tryParseIsoDate', () {
+      test('formats zero-padded YYYY-MM-DD', () {
+        expect(CalendarUtils.formatIsoDate(DateTime.utc(2026, 3, 5)), equals('2026-03-05'));
+        expect(CalendarUtils.formatIsoDate(DateTime(2026, 12, 31)), equals('2026-12-31'));
+      });
+
+      test('parses valid leap and non-leap dates in local or UTC', () {
+        final local = CalendarUtils.tryParseIsoDate('2024-02-29');
+        expect(local, equals(DateTime(2024, 2, 29)));
+        expect(local?.isUtc, isFalse);
+
+        final utc = CalendarUtils.tryParseIsoDate('2026-06-15', asUtc: true);
+        expect(utc, equals(DateTime.utc(2026, 6, 15)));
+        expect(utc?.isUtc, isTrue);
+      });
+
+      test('rejects invalid format, month, day rollover, and out-of-bounds years', () {
+        expect(CalendarUtils.tryParseIsoDate('2026-02-29'), isNull);
+        expect(CalendarUtils.tryParseIsoDate('2026-04-31'), isNull);
+        expect(CalendarUtils.tryParseIsoDate('2026-13-01'), isNull);
+        expect(CalendarUtils.tryParseIsoDate('2026-00-10'), isNull);
+        expect(CalendarUtils.tryParseIsoDate('2026/06/15'), isNull);
+        expect(CalendarUtils.tryParseIsoDate('1899-12-31', minYear: 1900, maxYear: 2200), isNull);
+        expect(CalendarUtils.tryParseIsoDate('2201-01-01', minYear: 1900, maxYear: 2200), isNull);
+      });
+    });
   });
 }

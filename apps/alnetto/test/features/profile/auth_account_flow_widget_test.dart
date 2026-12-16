@@ -45,7 +45,10 @@ void main() {
       store = AlNettoDataStore.inMemory(clock: fakeClock);
       fakeConnectivity = FakeNetworkConnectivityService();
       await ensureDefaultCategoriesSeeded(store.categories);
-      await ensureDefaultProfileSeeded(store.userProfiles, clock: fakeClock);
+      final seeded = await ensureDefaultProfileSeeded(store.userProfiles, clock: fakeClock);
+      await store.userProfiles.saveProfile(
+        seeded.withTelemetryConsent(analyticsConsent: false, crashlyticsConsent: false),
+      );
 
       final binding = TestWidgetsFlutterBinding.ensureInitialized();
       binding.platformDispatcher.views.first.physicalSize = const Size(1080, 2400);

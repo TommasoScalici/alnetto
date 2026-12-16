@@ -2,10 +2,13 @@ import 'package:alnetto/app/bootstrap.dart';
 import 'package:alnetto/features/auth/data/auth_service.dart';
 import 'package:alnetto/features/auth/data/auth_storage.dart';
 import 'package:alnetto/features/auth/domain/auth_state.dart';
+import 'package:alnetto/features/home_widget/data/home_widget_service.dart';
 import 'package:alnetto/features/profile/application/local_user_data_summary.dart';
 import 'package:alnetto/features/profile/infrastructure/cloud_sync_service.dart';
+import 'package:alnetto/features/settings/infrastructure/notification_service.dart';
 import 'package:alnetto_data/alnetto_data.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Encapsulates persistence and identity transitions between Guest and Google profiles.
 abstract final class ProfileAccountTransitions {
@@ -73,7 +76,8 @@ abstract final class ProfileAccountTransitions {
   }
 
   /// Unlinks Google identity under Model 1, preserving local data/preferences unless
-  /// [clearLocalData] is requested.
+  /// [clearLocalData] is requested (in which case local data is wiped and the
+  /// session returns to [UnauthenticatedAuthState] / Welcome screen).
   static Future<void> unlinkGoogleAccount({
     required AlNettoDataStore dataStore,
     required AuthService authService,
@@ -81,6 +85,9 @@ abstract final class ProfileAccountTransitions {
     required Clock clock,
     required Future<void> Function(AuthState) syncAuthSession,
     required VoidCallback invalidateFinancialControllers,
+    NotificationService? notificationService,
+    HomeWidgetService? homeWidgetService,
+    SharedPreferences? sharedPreferences,
     bool clearLocalData = false,
   }) async {
     await authService.signOut();
@@ -91,6 +98,11 @@ abstract final class ProfileAccountTransitions {
     if (clearLocalData) {
       await LocalDataStoreHelper.wipeFinancialData(dataStore);
       await authStorage.clearLastGoogleAccountHint();
+      await _clearLocalAuxiliaryData(
+        notificationService: notificationService,
+        homeWidgetService: homeWidgetService,
+        sharedPreferences: sharedPreferences,
+      );
       await repo.saveProfile(
         UserProfile.guest(
           id: UserProfileId.generate(clock),
@@ -107,7 +119,11 @@ abstract final class ProfileAccountTransitions {
       );
     }
 
-    await syncAuthSession(const AuthenticatedAuthState(user: GuestAuthUser()));
+    await syncAuthSession(
+      clearLocalData
+          ? const UnauthenticatedAuthState()
+          : const AuthenticatedAuthState(user: GuestAuthUser()),
+    );
   }
 
   /// Downgrades a Google [UserProfile] in SQLite to offline Guest mode without losing
@@ -146,19 +162,32 @@ abstract final class ProfileAccountTransitions {
   }
 
   /// Wipes all local SQLite financial data for the current device without touching
-  /// remote cloud accounts or signing out to the Welcome screen.
+  /// remote cloud accounts, redirecting the session to [UnauthenticatedAuthState] (WelcomeScreen).
   static Future<void> clearLocalData({
     required AlNettoDataStore dataStore,
     required AuthStorage authStorage,
     required Clock clock,
     required Future<void> Function(AuthState) syncAuthSession,
     required VoidCallback invalidateFinancialControllers,
+    AuthService? authService,
+    NotificationService? notificationService,
+    HomeWidgetService? homeWidgetService,
+    SharedPreferences? sharedPreferences,
   }) async {
     final repo = dataStore.userProfiles;
     final current = await repo.getProfile();
 
+    if (current != null && !current.isGuest && authService != null) {
+      await authService.signOut();
+    }
+
     await LocalDataStoreHelper.wipeFinancialData(dataStore);
     await authStorage.clearLastGoogleAccountHint();
+    await _clearLocalAuxiliaryData(
+      notificationService: notificationService,
+      homeWidgetService: homeWidgetService,
+      sharedPreferences: sharedPreferences,
+    );
 
     final freshGuest = UserProfile.guest(
       id: UserProfileId.generate(clock),
@@ -166,7 +195,7 @@ abstract final class ProfileAccountTransitions {
       themeMode: current?.themeMode ?? ProfileThemeMode.system,
     );
     await repo.saveProfile(freshGuest);
-    await syncAuthSession(const AuthenticatedAuthState(user: GuestAuthUser()));
+    await syncAuthSession(const UnauthenticatedAuthState());
     invalidateFinancialControllers();
   }
 
@@ -183,7 +212,10 @@ abstract final class ProfileAccountTransitions {
     required Clock clock,
     required Future<void> Function(AuthState) syncAuthSession,
     required VoidCallback invalidateFinancialControllers,
-    bool clearLocalData = false,
+    NotificationService? notificationService,
+    HomeWidgetService? homeWidgetService,
+    SharedPreferences? sharedPreferences,
+    bool clearLocalData = true,
   }) async {
     final repo = dataStore.userProfiles;
     final previousProfile = await repo.getProfile();
@@ -204,6 +236,11 @@ abstract final class ProfileAccountTransitions {
     if (clearLocalData) {
       await LocalDataStoreHelper.wipeFinancialData(dataStore);
       await authStorage.clearLastGoogleAccountHint();
+      await _clearLocalAuxiliaryData(
+        notificationService: notificationService,
+        homeWidgetService: homeWidgetService,
+        sharedPreferences: sharedPreferences,
+      );
     }
 
     final freshGuest = UserProfile.guest(
@@ -218,6 +255,28 @@ abstract final class ProfileAccountTransitions {
       invalidateFinancialControllers();
     }
     return true;
+  }
+
+  static Future<void> _clearLocalAuxiliaryData({
+    NotificationService? notificationService,
+    HomeWidgetService? homeWidgetService,
+    SharedPreferences? sharedPreferences,
+  }) async {
+    try {
+      await notificationService?.cancelAllReminders();
+    } on Object {
+      // Ignore platform channel failures in headless or unsupported environments.
+    }
+    try {
+      await homeWidgetService?.clearSnapshot();
+    } on Object {
+      // Ignore platform channel failures in headless or unsupported environments.
+    }
+    try {
+      await sharedPreferences?.clear();
+    } on Object {
+      // Ignore platform channel failures in headless or unsupported environments.
+    }
   }
 }
 

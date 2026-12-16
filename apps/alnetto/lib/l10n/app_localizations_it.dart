@@ -272,6 +272,28 @@ class AppLocalizationsIt extends AppLocalizations {
       'Attiva o disattiva la visibilità di questo pilastro';
 
   @override
+  String categoryBrandIconA11yLabel(String brand) {
+    return 'Icona $brand';
+  }
+
+  @override
+  String categoryColorLabel(String colorKey) {
+    String _temp0 = intl.Intl.selectLogic(colorKey, {
+      'emerald': 'Smeraldo',
+      'indigo': 'Indaco',
+      'amber': 'Ambra',
+      'cyan': 'Ciano',
+      'blue': 'Blu',
+      'rose': 'Rosa',
+      'purple': 'Viola',
+      'teal': 'Verde acqua',
+      'slate': 'Ardesia',
+      'other': 'Colore',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get categoryEditorCancelAction => 'Annulla';
 
   @override
@@ -303,6 +325,65 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get categoryEditorSaveAction => 'Salva';
+
+  @override
+  String categoryIconLabel(String iconKey) {
+    String _temp0 = intl.Intl.selectLogic(iconKey, {
+      'home': 'Casa',
+      'subscriptions': 'Abbonamenti',
+      'directions_car': 'Auto',
+      'bolt': 'Utenze',
+      'account_balance': 'Banca',
+      'fitness_center': 'Palestra',
+      'health_and_safety': 'Assicurazione',
+      'apartment': 'Appartamento',
+      'smartphone': 'Smartphone',
+      'tv': 'TV e streaming',
+      'shopping_bag': 'Acquisti',
+      'restaurant': 'Ristorazione',
+      'play_circle': 'Media',
+      'star': 'Preferiti',
+      'school': 'Istruzione',
+      'receipt_long': 'Tributi',
+      'flight': 'Viaggi',
+      'pets': 'Animali',
+      'work': 'Lavoro',
+      'wifi': 'Internet e Wi-Fi',
+      'local_gas_station': 'Carburante',
+      'credit_card': 'Carta di credito',
+      'medical_services': 'Salute',
+      'computer': 'Computer',
+      'child_care': 'Infanzia',
+      'water_drop': 'Acqua',
+      'local_fire_department': 'Riscaldamento',
+      'solar_power': 'Fotovoltaico',
+      'delete_outline': 'Rifiuti',
+      'router': 'Router',
+      'two_wheeler': 'Moto',
+      'pedal_bike': 'Bicicletta',
+      'train': 'Treno',
+      'directions_subway': 'Metropolitana',
+      'local_parking': 'Parcheggio',
+      'toll': 'Pedaggio',
+      'payments': 'Pagamenti',
+      'savings': 'Risparmi',
+      'gavel': 'Legale',
+      'shield': 'Protezione',
+      'movie': 'Cinema',
+      'music_note': 'Musica',
+      'menu_book': 'Libri e riviste',
+      'spa': 'Benessere',
+      'local_laundry_service': 'Lavanderia',
+      'sports_esports': 'Videogiochi',
+      'phone_android': 'Telefonia mobile',
+      'security': 'Sicurezza',
+      'handyman': 'Manutenzione',
+      'cleaning_services': 'Pulizie',
+      'category': 'Categoria',
+      'other': 'Categoria',
+    });
+    return '$_temp0';
+  }
 
   @override
   String get categoryNameCare => 'Rette';
@@ -361,6 +442,9 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get commonActionFailedSnackbar => 'Operazione non riuscita. Riprova.';
+
+  @override
   String get commonCancel => 'Annulla';
 
   @override
@@ -371,6 +455,16 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get commonIncrement => 'Incrementa';
+
+  @override
+  String get commonLoadErrorDescription =>
+      'Si è verificato un problema imprevisto. Riprova tra un momento.';
+
+  @override
+  String get commonLoadErrorTitle => 'Impossibile caricare i dati';
+
+  @override
+  String get commonRetryAction => 'Riprova';
 
   @override
   String get contractChangeFixTypoSubtitle =>
@@ -646,11 +740,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dataExportTitle => 'Esporta dati e spese';
 
   @override
-  String get dataImportAiProBadge => 'AI Smart Import (PRO)';
+  String get dataImportAiProBadge => 'AI Smart Import · In arrivo con PRO';
 
   @override
   String get dataImportAiProDescription =>
-      'Carica qualsiasi file CSV o Excel anche disordinato: Gemini 3.5 Flash-Lite convertirà le spese al volo.';
+      'In arrivo con AlNetto PRO: carica qualsiasi file CSV o Excel anche disordinato e l\'AI convertirà le spese al volo. Tocca per l\'accesso anticipato.';
 
   @override
   String get dataImportDeselectAll => 'Deseleziona tutte';
@@ -708,10 +802,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get dataImportProGateMessage =>
-      'Il file caricato ha una struttura libera che richiede l\'elaborazione predittiva di Gemini 3.5 Flash-Lite. Passa ad AlNetto PRO o usa il template standard gratuito.';
+      'Questo file ha una struttura libera: l\'importazione automatica con AI è in arrivo con AlNetto PRO. Iscriviti per l\'accesso anticipato oppure usa subito il template standard gratuito.';
 
   @override
-  String get dataImportProGateTitle => 'Funzionalità esclusiva AlNetto PRO';
+  String get dataImportProGateTitle => 'In arrivo con AlNetto PRO';
 
   @override
   String dataImportReviewCommitAction(int count) {
@@ -736,7 +830,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get dataImportReviewSourceAi => 'Convertito con Gemini 3.5 Flash-Lite (PRO)';
+  String get dataImportReviewSourceAi => 'Convertito con AI (PRO)';
 
   @override
   String get dataImportReviewSourceStandard => 'Formato Standard AlNetto';
@@ -981,6 +1075,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get expenseFormCreatedToast => 'Spesa creata con successo';
+
+  @override
+  String expenseFormDebitDayA11yLabel(int day) {
+    return 'Giorno $day del mese';
+  }
 
   @override
   String get expenseFormDebitDayLabel => 'Giorno di addebito';
@@ -1326,6 +1425,11 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String failureCategoryNameAlreadyExists(String name) {
+    return 'Esiste già una categoria chiamata \"$name\".';
+  }
+
+  @override
   String failureCurrencyMismatch(String expectedCode, String actualCode) {
     return 'Incompatibilità di valuta: attesa $expectedCode, ma ricevuta $actualCode.';
   }
@@ -1400,7 +1504,25 @@ class AppLocalizationsIt extends AppLocalizations {
   String get homeWidgetExpensesLabel => 'Spese mensili';
 
   @override
+  String get homeWidgetExpensesPrefix => 'Spese';
+
+  @override
+  String get homeWidgetModeAccrualLabel => 'Spalmato';
+
+  @override
+  String get homeWidgetModeAccrualShort => 'Spalmato';
+
+  @override
+  String get homeWidgetModeCashFlowLabel => 'Cassa mese';
+
+  @override
+  String get homeWidgetModeCashFlowShort => 'Cassa';
+
+  @override
   String get homeWidgetNextDueLabel => 'Prossima scadenza';
+
+  @override
+  String get homeWidgetNoUpcomingExpense => 'Nessuna spesa imminente';
 
   @override
   String get homeWidgetRemainingLabel => 'Al Netto';
@@ -1487,13 +1609,43 @@ class AppLocalizationsIt extends AppLocalizations {
   String get notFoundTitle => 'Pagina non trovata';
 
   @override
+  String get privacyConsentAnalyticsSubtitle =>
+      'Misura quali funzioni sono più utili, senza importi, titoli spesa o ID pubblicitari. Attiva automaticamente anche la diagnostica crash.';
+
+  @override
+  String get privacyConsentAnalyticsTitle => 'Statistiche di utilizzo anonime';
+
+  @override
+  String get privacyConsentConfirmAction => 'Salva preferenze';
+
+  @override
+  String get privacyConsentCrashlyticsSubtitle =>
+      'Invia report tecnici anonimi in caso di errori imprevisti per correggere i bug più velocemente.';
+
+  @override
+  String get privacyConsentCrashlyticsTitle => 'Diagnostica crash';
+
+  @override
+  String get privacyConsentDeclineAction => 'Continua senza';
+
+  @override
+  String get privacyConsentModalDescription =>
+      'I tuoi dati finanziari restano privati sul dispositivo e non vengono mai usati per pubblicità. Scegli liberamente se aiutarci a migliorare stabilità e funzioni di AlNetto: potrai cambiare idea in qualsiasi momento nelle Impostazioni.';
+
+  @override
+  String get privacyConsentModalTitle => 'La tua privacy prima di tutto';
+
+  @override
+  String get privacyConsentReadPolicyAction => 'Leggi l\'Informativa Privacy';
+
+  @override
   String get proPaywallBadgeActive => 'Piano PRO attivo';
 
   @override
   String get proPaywallBadgeComingSoon => 'In arrivo • Accesso anticipato';
 
   @override
-  String get proPaywallExploreAction => 'Scopri AlNetto PRO';
+  String get proPaywallExploreAction => 'Accesso anticipato PRO';
 
   @override
   String get proPaywallFeatureAiImportDescription =>
@@ -1536,6 +1688,15 @@ class AppLocalizationsIt extends AppLocalizations {
   String get proPaywallJoinLoading => 'Registrazione in corso...';
 
   @override
+  String get proPaywallLeaveAction => 'Annulla iscrizione alla lista d\'attesa';
+
+  @override
+  String get proPaywallLeaveError => 'Impossibile annullare l\'iscrizione al momento. Riprova.';
+
+  @override
+  String get proPaywallLeaveLoading => 'Rimozione in corso...';
+
+  @override
   String get proPaywallOfflineError =>
       'Connessione Internet necessaria per iscriverti alla lista d\'attesa. Riprova quando sei online.';
 
@@ -1570,15 +1731,15 @@ class AppLocalizationsIt extends AppLocalizations {
   String get proPaywallWaitlistJoinedTitle => 'Sei in lista d\'attesa';
 
   @override
+  String get proPaywallWaitlistLeftSnackbar => 'Iscrizione alla lista d\'attesa PRO annullata.';
+
+  @override
   String get profileAppInfo => 'Informazioni sull\'app';
 
   @override
   String profileAppVersion(String version) {
     return 'Versione $version';
   }
-
-  @override
-  String get profileBackupAndRestore => 'Backup e ripristino dati';
 
   @override
   String get profileDeleteAccount => 'Elimina Account e Dati';
@@ -2061,6 +2222,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsNotificationsTitle => 'Promemoria scadenze';
 
   @override
+  String get settingsPrivacySubtitle =>
+      'Nessun dato finanziario o ID pubblicitario viene mai raccolto.';
+
+  @override
   String get settingsSectionAbout => 'Informazioni';
 
   @override
@@ -2082,6 +2247,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsSectionNotifications => 'Notifiche & Promemoria';
 
   @override
+  String get settingsSectionPrivacy => 'Privacy e diagnostica';
+
+  @override
   String get settingsThemeModeDark => 'Scuro';
 
   @override
@@ -2097,16 +2265,16 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsTitle => 'Impostazioni';
 
   @override
-  String get storeBadgeAiImport => 'Smart AI';
+  String get storeBadgeBudgets => 'Grafici & Analisi';
 
   @override
-  String get storeBadgeBudgets => 'Grafici & Analisi';
+  String get storeBadgeHomeWidget => 'Widget Home & Excel';
 
   @override
   String get storeBadgeNetBalance => 'Calcolo netto reale';
 
   @override
-  String get storeBadgePrivacy => 'Dati protetti & Cloud Sync';
+  String get storeBadgePrivacy => 'Privacy & Backup locale';
 
   @override
   String get storeBadgeRecurring => 'Spese ricorrenti & Rate';
@@ -2217,7 +2385,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get welcomeFeature5Description =>
-      'I tuoi dati finanziari restano al sicuro sul tuo dispositivo. Sincronizzazione cloud facoltativa e protetta.';
+      'I tuoi dati finanziari restano al sicuro sul tuo dispositivo. Esportazione e backup locale in JSON, CSV ed Excel.';
 
   @override
   String get welcomeFeature5Title => '100% Locale e Offline-First';
@@ -2230,7 +2398,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get welcomeGuestFootnote =>
-      'I tuoi dati restano sul tuo dispositivo. Sincronizzazione cloud facoltativa';
+      'I tuoi dati restano privati sul tuo dispositivo, 100% offline.';
 
   @override
   String get welcomeHeroSubtitle => 'Zero scontrini. Proteggi i tuoi costi fissi, goditi il resto.';
@@ -2257,7 +2425,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get welcomePrivacyPolicy => 'Informativa Privacy';
 
   @override
-  String get welcomeSecurityBadge => 'Cifratura AES-256 e crittografia attiva';
+  String get welcomeSecurityBadge => 'Archiviazione privata 100% sul dispositivo';
 
   @override
   String welcomeSlideIndicatorA11y(int index) {

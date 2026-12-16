@@ -25,23 +25,27 @@ class AnalyticsDonutChartCard extends StatelessWidget {
     final textScale = MediaQuery.textScalerOf(context).scale(1);
     final isLargeText = textScale > 1.35;
     final selectedShare = state.selectedCategoryShare;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final donutSemanticsLabel = selectedShare != null
+        ? '${selectedShare.category.localizedName(l10n)}: ${CurrencyFormatter.formatSemantics(selectedShare.monthlyAmount, locale: locale)}'
+        : '${l10n.analyticsDonutOverviewTitle}: ${CurrencyFormatter.formatSemantics(state.totalMonthly, locale: locale)}';
 
-    return Card(
-      color: theme.colorScheme.surfaceContainer,
-      elevation: 0,
-      shape: const RoundedRectangleBorder(borderRadius: AppRadii.brLg),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          children: [
-            Center(
-              child: SizedBox(
-                width: 220,
-                height: 220,
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final size = Size(constraints.maxWidth, constraints.maxHeight);
-                    return GestureDetector(
+    return AnSurfaceCard(
+      variant: AnSurfaceCardVariant.tonal,
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Column(
+        children: [
+          Center(
+            child: SizedBox(
+              width: 220,
+              height: 220,
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final size = Size(constraints.maxWidth, constraints.maxHeight);
+                  return Semantics(
+                    label: donutSemanticsLabel,
+                    button: true,
+                    child: GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       onTapUp: (details) {
                         final tappedCategory = AnalyticsDonutPainter.resolveCategoryAt(
@@ -74,25 +78,25 @@ class AnalyticsDonutChartCard extends StatelessWidget {
                             DonutLargeTextIcon(selectedShare: selectedShare),
                         ],
                       ),
-                    );
-                  },
-                ),
+                    ),
+                  );
+                },
               ),
             ),
-            if (isLargeText) ...[
-              const SizedBox(height: AppSpacing.md),
-              _DonutExternalKpiPanel(selectedShare: selectedShare, state: state),
-            ],
-            if (state.isCategorySelected) ...[
-              const SizedBox(height: AppSpacing.sm),
-              TextButton.icon(
-                onPressed: () => onCategorySelected(null),
-                icon: const Icon(Icons.refresh_rounded, size: AppSpacing.iconSm),
-                label: Text(l10n.analyticsDonutDeselectHint),
-              ),
-            ],
+          ),
+          if (isLargeText) ...[
+            const SizedBox(height: AppSpacing.md),
+            _DonutExternalKpiPanel(selectedShare: selectedShare, state: state),
           ],
-        ),
+          if (state.isCategorySelected) ...[
+            const SizedBox(height: AppSpacing.sm),
+            TextButton.icon(
+              onPressed: () => onCategorySelected(null),
+              icon: const Icon(Icons.refresh_rounded, size: AppSpacing.iconSm),
+              label: Text(l10n.analyticsDonutDeselectHint),
+            ),
+          ],
+        ],
       ),
     );
   }

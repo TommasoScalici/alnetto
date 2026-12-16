@@ -124,6 +124,7 @@ class AnExpenseTile extends StatelessWidget {
       amount: expense.amount,
       suffixLabel: periodSuffix,
       locale: effectiveLocale,
+      textAlign: isLargeText ? null : TextAlign.end,
       style: context.text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
     );
 
@@ -187,7 +188,7 @@ class AnExpenseTile extends StatelessWidget {
                   ],
                 ),
               ),
-              if (!isLargeText) ...[AppSpacing.gapHMd, amountWidget],
+              if (!isLargeText) ...[AppSpacing.gapHMd, Flexible(child: amountWidget)],
             ],
           ),
           if (_hasInstallmentSection) ...[

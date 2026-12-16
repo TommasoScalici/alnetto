@@ -1,4 +1,4 @@
-import 'package:alnetto_design_system/alnetto_design_system.dart';
+import 'package:alnetto_design_system/src/tokens/app_color_schemes.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

@@ -84,5 +84,28 @@ void main() {
 
       expect(linked, isTrue);
     });
+
+    testWidgets('shows delete account button only for authenticated users when provided', (
+      tester,
+    ) async {
+      var deleted = false;
+      await tester.pumpAlNetto(
+        child: Scaffold(
+          body: SettingsAccountCard(
+            isGuest: false,
+            userDisplayName: 'Mario Rossi',
+            userEmail: 'mario.rossi@example.com',
+            onSignOut: () {},
+            onDeleteAccount: () => deleted = true,
+          ),
+        ),
+      );
+
+      final deleteButton = find.byKey(const Key('settings_account_delete_button'));
+      expect(deleteButton, findsOneWidget);
+      await tester.tap(deleteButton);
+      await tester.pump();
+      expect(deleted, isTrue);
+    });
   });
 }

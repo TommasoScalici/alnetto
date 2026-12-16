@@ -350,5 +350,28 @@ void testCategoryRepositoryContract({
         }
       },
     );
+
+    test('saveCategory throws CategoryNameAlreadyExistsFailure on duplicate name', () async {
+      await repository.saveCategory(housingCategory);
+      final duplicate = Category(
+        id: const CategoryId.fromTrusted('cat-housing-dup'),
+        name: '  housing  ',
+        iconKey: 'home',
+        colorKey: 'blue',
+      );
+      await expectLater(
+        repository.saveCategory(duplicate),
+        throwsA(
+          isA<AppFailureException>().having(
+            (e) => e.failure,
+            'failure',
+            isA<CategoryNameAlreadyExistsFailure>(),
+          ),
+        ),
+      );
+      // Updating the same category ID with recased name is allowed.
+      await repository.saveCategory(housingCategory.copyWith(name: 'housing'));
+      expect((await repository.getCategoryById(housingCategory.id))?.name, equals('housing'));
+    });
   });
 }

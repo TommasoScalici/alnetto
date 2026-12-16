@@ -18,71 +18,62 @@ class AnalyticsOverviewCard extends StatelessWidget {
     final theme = Theme.of(context);
     final top = state.topCategory;
 
-    return Card(
-      color: theme.colorScheme.surfaceContainer,
-      elevation: 0,
-      shape: const RoundedRectangleBorder(borderRadius: AppRadii.brLg),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              l10n.analyticsMonthlyTotalLabel,
-              style: context.text.titleSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+    return AnSurfaceCard(
+      variant: AnSurfaceCardVariant.tonal,
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l10n.analyticsMonthlyTotalLabel,
+            style: context.text.titleSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          AnAmountText(
+            amount: state.totalMonthly,
+            style: context.text.headlineMedium,
+            emphasizeIntegerPart: true,
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surfaceContainerHigh,
+              borderRadius: AppRadii.brMd,
             ),
-            const SizedBox(height: AppSpacing.xs),
-            AnAmountText(
-              amount: state.totalMonthly,
-              style: context.text.headlineMedium,
-              emphasizeIntegerPart: true,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.surfaceContainerHigh,
-                borderRadius: AppRadii.brMd,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.calendar_today_outlined,
-                        size: 16,
-                        color: theme.colorScheme.primary,
-                      ),
-                      const SizedBox(width: AppSpacing.xs),
-                      Expanded(
-                        child: Text(
-                          l10n.analyticsYearlyProjectionLabel,
-                          style: context.text.labelLarge?.copyWith(
-                            color: theme.colorScheme.primary,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  AnAmountText(amount: state.totalYearly, style: context.text.titleLarge),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    l10n.analyticsYearlyProjectionHelp,
-                    style: context.text.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      Icons.calendar_today_outlined,
+                      size: AppSpacing.iconSm,
+                      color: theme.colorScheme.primary,
                     ),
+                    const SizedBox(width: AppSpacing.xs),
+                    Expanded(
+                      child: Text(
+                        l10n.analyticsYearlyProjectionLabel,
+                        style: context.text.labelLarge?.copyWith(color: theme.colorScheme.primary),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                AnAmountText(amount: state.totalYearly, style: context.text.titleLarge),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  l10n.analyticsYearlyProjectionHelp,
+                  style: context.text.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-            if (top != null) ...[
-              const SizedBox(height: AppSpacing.md),
-              _TopCategoryBanner(top: top),
-            ],
-          ],
-        ),
+          ),
+          if (top != null) ...[const SizedBox(height: AppSpacing.md), _TopCategoryBanner(top: top)],
+        ],
       ),
     );
   }
@@ -117,7 +108,7 @@ class _TopCategoryBanner extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(AppSpacing.xs),
               decoration: BoxDecoration(color: visual.colors.container, shape: BoxShape.circle),
-              child: Icon(visual.icon, size: 16, color: visual.colors.foreground),
+              child: Icon(visual.icon, size: AppSpacing.iconSm, color: visual.colors.foreground),
             ),
             const SizedBox(width: AppSpacing.xs),
             Text(

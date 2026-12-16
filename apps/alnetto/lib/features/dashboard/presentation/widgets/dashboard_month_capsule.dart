@@ -38,16 +38,13 @@ class DashboardMonthCapsule extends StatelessWidget {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).languageCode;
 
-    final rawFormatted = DateFormat.yMMMM(locale).format(referenceDate);
-    final formattedMonth = rawFormatted.isNotEmpty
-        ? rawFormatted[0].toUpperCase() + rawFormatted.substring(1)
-        : rawFormatted;
+    final formattedMonth = DateFormat.yMMMM(locale).format(referenceDate).capitalizeFirst();
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Container(
-          height: AppSpacing.minTouchTarget,
+          constraints: const BoxConstraints(minHeight: AppSpacing.minTouchTarget),
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
           decoration: BoxDecoration(
             color: colorScheme.surfaceContainerLow,
@@ -62,7 +59,6 @@ class DashboardMonthCapsule extends StatelessWidget {
               IconButton(
                 icon: const Icon(Icons.arrow_back_ios_new_rounded, size: AppSpacing.iconSm),
                 tooltip: l10n.dashboardMonthCapsulePrev,
-                visualDensity: VisualDensity.compact,
                 onPressed: onPreviousMonth,
               ),
               InkWell(
@@ -110,7 +106,6 @@ class DashboardMonthCapsule extends StatelessWidget {
               IconButton(
                 icon: const Icon(Icons.arrow_forward_ios_rounded, size: AppSpacing.iconSm),
                 tooltip: l10n.dashboardMonthCapsuleNext,
-                visualDensity: VisualDensity.compact,
                 onPressed: onNextMonth,
               ),
             ],

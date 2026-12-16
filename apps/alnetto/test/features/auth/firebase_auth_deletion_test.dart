@@ -96,11 +96,11 @@ void main() {
     final now = DateTime.utc(2026, 6, 15, 12);
 
     test(
-      'ensureRecentReauthentication skips Google prompt when sign-in is < 4 minutes old',
+      'ensureRecentReauthentication skips Google prompt when sign-in is < 2 minutes old',
       () async {
         final user = _DeletableFakeUser(
           uid: 'uid-recent',
-          lastSignInTime: now.subtract(const Duration(minutes: 2)),
+          lastSignInTime: now.subtract(const Duration(minutes: 1)),
         );
         var googleAuthCalls = 0;
         final service = FirebaseAuthService(
@@ -253,5 +253,32 @@ void main() {
       expect(user.deleteCalls, equals(1));
       expect(fakeAuth.signOutCalls, equals(0));
     });
+
+    test(
+      'ensureRecentReauthentication forces interactive prompt on negative device clock skew',
+      () async {
+        final futureSignIn = now.add(const Duration(minutes: 5));
+        final user = _DeletableFakeUser(uid: 'uid-skew', lastSignInTime: futureSignIn);
+        var googleAuthCalls = 0;
+
+        final service = FirebaseAuthService(
+          firebaseAuth: _FakeFirebaseAuth(activeUser: user),
+          googleSignIn: _FakeGoogleSignIn(),
+          googleHooks: GoogleSignInTestHooks(
+            initialize: () async {},
+            supportsAuthenticate: () => true,
+            authenticate: () async {
+              googleAuthCalls++;
+              return _FakeGoogleSignInAccount();
+            },
+          ),
+        );
+
+        final ok = await service.ensureRecentReauthentication(clock: FixedClock(now));
+        expect(ok, isTrue);
+        expect(googleAuthCalls, equals(1));
+        expect(user.reauthCalls, equals(1));
+      },
+    );
   });
 }

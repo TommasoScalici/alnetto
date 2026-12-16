@@ -1,45 +1,21 @@
 import 'package:alnetto/features/analytics/application/analytics_controller.dart';
 import 'package:alnetto/features/analytics/application/analytics_state.dart';
 import 'package:alnetto/features/analytics/presentation/screens/analytics_screen.dart';
-import 'package:alnetto/l10n/app_localizations.dart';
+import 'package:alnetto/previews/app_preview_host.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 Widget _buildPreviewApp({
-  required BuildContext context,
   required PreviewVariant variant,
-  required AnalyticsState state,
+  required Stream<AnalyticsState> stateStream,
 }) {
-  final themeMode = variant.brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light;
-  final effectiveLocale = Localizations.maybeLocaleOf(context) ?? const Locale('it');
-
-  return UncontrolledProviderScope(
-    container: ProviderContainer(
-      overrides: [
-        analyticsControllerProvider.overrideWith(
-          () => _StaticAnalyticsController(Stream.value(state)),
-        ),
-      ],
-    ),
-    child: MaterialApp(
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      themeMode: themeMode,
-      locale: effectiveLocale,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        ...GlobalMaterialLocalizations.delegates,
-      ],
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: MediaQuery(
-        data: MediaQuery.of(context)
-            .copyWith(textScaler: variant.textScaler, platformBrightness: variant.brightness),
-        child: const AnalyticsScreen(),
-      ),
-    ),
+  return AppPreviewHost(
+    variant: variant,
+    overrides: [
+      analyticsControllerProvider.overrideWith(() => _StaticAnalyticsController(stateStream)),
+    ],
+    child: const AnalyticsScreen(),
   );
 }
 
@@ -56,11 +32,12 @@ List<MonthlyCashflowPoint> _generateSampleCashflow(DateTime now, {bool isIt = tr
   const baseline = Money.fromCents(121600);
   var prev = baseline;
 
+  final peakDate = CalendarUtils.addMonths(now, 9);
   final annualInsurance = Expense.fromTrusted(
     id: const ExpenseId.fromTrusted('exp-insurance'),
     title: isIt ? 'Assicurazione Auto' : 'Car Insurance',
     amount: const Money.fromCents(72000),
-    recurrence: const Yearly.fromTrusted(month: 10, dayOfMonth: 15),
+    recurrence: Yearly.fromTrusted(month: peakDate.month, dayOfMonth: 15),
     categoryIds: const [CategoryId.fromTrusted('cat-insurance')],
     startDate: kFixtureReferenceDate,
   );
@@ -144,7 +121,7 @@ Widget previewAnalyticsPopulatedPrimary(BuildContext context, PreviewVariant var
     cashflowProjection: _generateSampleCashflow(kFixtureReferenceDate, isIt: isIt),
   );
 
-  return _buildPreviewApp(context: context, variant: variant, state: state);
+  return _buildPreviewApp(variant: variant, stateStream: Stream.value(state));
 }
 
 /// Populated analytics screen with category selection and peak month highlighted.
@@ -164,7 +141,7 @@ Widget previewAnalyticsCategorySelectedAndPeak(BuildContext context, PreviewVari
     cashflowProjection: _generateSampleCashflow(kFixtureReferenceDate, isIt: isIt),
   );
 
-  return _buildPreviewApp(context: context, variant: variant, state: state);
+  return _buildPreviewApp(variant: variant, stateStream: Stream.value(state));
 }
 
 /// Populated analytics screen displaying cross-tag exposure.
@@ -195,7 +172,7 @@ Widget previewAnalyticsPopulatedAllTags(BuildContext context, PreviewVariant var
     cashflowProjection: _generateSampleCashflow(kFixtureReferenceDate, isIt: isIt),
   );
 
-  return _buildPreviewApp(context: context, variant: variant, state: state);
+  return _buildPreviewApp(variant: variant, stateStream: Stream.value(state));
 }
 
 /// Empty analytics screen when no expenses are recorded.
@@ -210,5 +187,16 @@ Widget previewAnalyticsEmpty(BuildContext context, PreviewVariant variant) {
     now: kFixtureReferenceDate,
   );
 
-  return _buildPreviewApp(context: context, variant: variant, state: state);
+  return _buildPreviewApp(variant: variant, stateStream: Stream.value(state));
+}
+
+/// Error state when the analytics controller emits an asynchronous failure.
+@AlNettoPreview(name: 'Analytics — Error Failure', group: 'Analytics')
+Widget previewAnalyticsError(BuildContext context, PreviewVariant variant) {
+  return _buildPreviewApp(
+    variant: variant,
+    stateStream: Stream.error(
+      const StorageFailure(operation: 'watchAnalytics', reason: 'Database lock'),
+    ),
+  );
 }

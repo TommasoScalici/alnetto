@@ -57,6 +57,10 @@ class ReminderSyncCoordinator extends _$ReminderSyncCoordinator {
     }
   }
 
+  /// Re-evaluates and reschedules upcoming reminders against the current [Clock]
+  /// if profile and expense snapshots have already loaded.
+  void refreshReminders() => _resyncIfReady();
+
   void _resyncIfReady() {
     final profile = _latestProfile;
     final expenses = _latestExpenses;
@@ -115,6 +119,13 @@ class ReminderSyncCoordinator extends _$ReminderSyncCoordinator {
     final clock = ref.read(clockProvider);
 
     if (!profile.notificationsEnabled) {
+      await notificationService.cancelAllReminders();
+      return;
+    }
+
+    final granted = await notificationService.arePermissionsGranted();
+    if (!ref.mounted) return;
+    if (!granted) {
       await notificationService.cancelAllReminders();
       return;
     }

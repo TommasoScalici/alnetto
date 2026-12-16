@@ -18,6 +18,7 @@ class _WelcomeCarouselState extends State<WelcomeCarousel> {
   late final PageController _pageController;
   Timer? _autoScrollTimer;
   int _currentIndex = 0;
+  bool _autoScrollSuspended = false;
 
   static const Duration _autoScrollInterval = Duration(seconds: 4);
 
@@ -25,7 +26,22 @@ class _WelcomeCarouselState extends State<WelcomeCarousel> {
   void initState() {
     super.initState();
     _pageController = PageController(viewportFraction: 0.88);
-    _startAutoScroll();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final shouldSuspend =
+        MediaQuery.accessibleNavigationOf(context) || MediaQuery.disableAnimationsOf(context);
+    if (shouldSuspend) {
+      _autoScrollSuspended = true;
+      _pauseAutoScroll();
+    } else {
+      _autoScrollSuspended = false;
+      if (_autoScrollTimer == null) {
+        _startAutoScroll();
+      }
+    }
   }
 
   @override
@@ -36,9 +52,10 @@ class _WelcomeCarouselState extends State<WelcomeCarousel> {
   }
 
   void _startAutoScroll() {
+    if (_autoScrollSuspended) return;
     _autoScrollTimer?.cancel();
     _autoScrollTimer = Timer.periodic(_autoScrollInterval, (_) {
-      if (!mounted || !_pageController.hasClients) return;
+      if (!mounted || !_pageController.hasClients || _autoScrollSuspended) return;
       final nextIndex = (_currentIndex + 1) % 5;
       _goToPage(nextIndex, 5);
     });
@@ -46,13 +63,17 @@ class _WelcomeCarouselState extends State<WelcomeCarousel> {
 
   void _pauseAutoScroll() {
     _autoScrollTimer?.cancel();
+    _autoScrollTimer = null;
   }
 
   void _goToPage(int page, int totalPages) {
     final target = page.clamp(0, totalPages - 1);
-    if (_pageController.hasClients) {
-      _pageController.animateToPage(target, duration: AppMotion.medium2, curve: AppMotion.standard);
+    if (!_pageController.hasClients) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _pageController.jumpToPage(target);
+      return;
     }
+    _pageController.animateToPage(target, duration: AppMotion.medium2, curve: AppMotion.standard);
   }
 
   List<WelcomeFeatureItem> _getItems(BuildContext context) {
@@ -101,6 +122,7 @@ class _WelcomeCarouselState extends State<WelcomeCarousel> {
     final l10n = context.l10n;
     final items = _getItems(context);
     final textScale = MediaQuery.textScalerOf(context).scale(1);
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
     final carouselHeight = (AppSpacing.welcomeCarouselHeight * textScale).clamp(
       AppSpacing.welcomeCarouselHeight,
       260.0,
@@ -116,16 +138,16 @@ class _WelcomeCarouselState extends State<WelcomeCarousel> {
             children: [
               Icon(Icons.stars_rounded, size: AppSpacing.iconMd, color: context.colors.primary),
               const SizedBox(width: AppSpacing.xs),
-              Text(
-                l10n.welcomeKeyFeaturesTitle,
-                style: context.text.titleSmall?.copyWith(
-                  color: context.colors.onSurface,
-                  fontWeight: FontWeight.bold,
+              Expanded(
+                child: Text(
+                  l10n.welcomeKeyFeaturesTitle,
+                  style: context.text.titleSmall?.copyWith(
+                    color: context.colors.onSurface,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
-              const Spacer(),
               IconButton(
-                visualDensity: VisualDensity.compact,
                 iconSize: AppSpacing.iconSm,
                 tooltip: l10n.welcomePrevSlideTooltip,
                 onPressed: _currentIndex > 0
@@ -138,7 +160,6 @@ class _WelcomeCarouselState extends State<WelcomeCarousel> {
                 icon: const Icon(Icons.chevron_left_rounded),
               ),
               IconButton(
-                visualDensity: VisualDensity.compact,
                 iconSize: AppSpacing.iconSm,
                 tooltip: l10n.welcomeNextSlideTooltip,
                 onPressed: _currentIndex < items.length - 1
@@ -187,21 +208,34 @@ class _WelcomeCarouselState extends State<WelcomeCarousel> {
             return Semantics(
               label: l10n.welcomeSlideIndicatorA11y(index + 1),
               button: true,
-              child: GestureDetector(
-                onTap: () {
-                  _pauseAutoScroll();
-                  _goToPage(index, items.length);
-                  _startAutoScroll();
-                },
-                child: AnimatedContainer(
-                  duration: AppMotion.short4,
-                  curve: AppMotion.standard,
-                  margin: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
-                  width: isSelected ? AppSpacing.xl : AppSpacing.sm,
-                  height: AppSpacing.sm,
-                  decoration: BoxDecoration(
-                    color: isSelected ? context.colors.primary : context.colors.outlineVariant,
-                    borderRadius: const BorderRadius.all(AppRadii.radiusFull),
+              selected: isSelected,
+              excludeSemantics: true,
+              child: Material(
+                type: MaterialType.transparency,
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: () {
+                    _pauseAutoScroll();
+                    _goToPage(index, items.length);
+                    _startAutoScroll();
+                  },
+                  child: SizedBox(
+                    width: AppSpacing.minTouchTarget,
+                    height: AppSpacing.minTouchTarget,
+                    child: Center(
+                      child: AnimatedContainer(
+                        duration: disableAnimations ? Duration.zero : AppMotion.short4,
+                        curve: AppMotion.standard,
+                        width: isSelected ? AppSpacing.xl : AppSpacing.sm,
+                        height: AppSpacing.sm,
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? context.colors.primary
+                              : context.colors.outlineVariant,
+                          borderRadius: const BorderRadius.all(AppRadii.radiusFull),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),

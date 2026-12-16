@@ -168,7 +168,7 @@ void main() {
 
       final deleted = await container
           .read(profileControllerProvider.notifier)
-          .deleteAccountAndData(clearLocalData: true);
+          .deleteAccountAndData();
       await pumpEventQueue();
 
       expect(deleted, isTrue);
@@ -212,7 +212,7 @@ void main() {
 
         final deleted = await container
             .read(profileControllerProvider.notifier)
-            .deleteAccountAndData(clearLocalData: true);
+            .deleteAccountAndData();
         await pumpEventQueue();
 
         expect(deleted, isFalse);
@@ -245,9 +245,7 @@ void main() {
       await container.read(profileControllerProvider.future);
 
       await expectLater(
-        container
-            .read(profileControllerProvider.notifier)
-            .deleteAccountAndData(clearLocalData: true),
+        container.read(profileControllerProvider.notifier).deleteAccountAndData(),
         throwsA(isA<SocketException>()),
       );
 
@@ -257,7 +255,7 @@ void main() {
     });
 
     test(
-      'clearLocalData resets local guest data without touching cloud or redirecting to Welcome',
+      'clearLocalData resets local guest data without touching cloud and returns to Welcome',
       () async {
         await store.incomes.setBaseIncome(const Money.fromCents(190000));
         final syncService = _RecordingCloudSyncService();
@@ -286,7 +284,8 @@ void main() {
         expect(syncService.deletedUserIds, isEmpty);
         expect(fakeAuth.deleteAccountCallCount, equals(0));
         expect(await store.incomes.getBaseIncome(), isNull);
-        expect(container.read(authControllerProvider).user, isA<GuestAuthUser>());
+        expect(container.read(authControllerProvider), isA<UnauthenticatedAuthState>());
+        expect(await authStorage.loadSession(), isA<UnauthenticatedAuthState>());
       },
     );
 

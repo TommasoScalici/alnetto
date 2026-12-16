@@ -265,9 +265,7 @@ abstract final class AuthAccountFlowHelper {
 
     onBusyChanged?.call(true);
     try {
-      final deleted = await ref
-          .read(profileControllerProvider.notifier)
-          .deleteAccountAndData(clearLocalData: true);
+      final deleted = await ref.read(profileControllerProvider.notifier).deleteAccountAndData();
       if (deleted) {
         showMessage(l10n.profileDeleteAccountSuccessSnackbar);
       }

@@ -1,5 +1,6 @@
 import java.io.FileInputStream
 import java.util.Properties
+import org.gradle.api.GradleException
 
 plugins {
     id("com.android.application")
@@ -18,6 +19,8 @@ val keystoreProperties = Properties().apply {
         load(FileInputStream(keystorePropertiesFile))
     }
 }
+val allowDebugSigningInRelease =
+    project.findProperty("allowDebugSigningInRelease")?.toString()?.toBoolean() == true
 
 android {
     namespace = "dev.tommasoscalici.alnetto"
@@ -42,6 +45,10 @@ android {
         compose = true
     }
 
+    androidResources {
+        localeFilters += listOf("it", "en")
+    }
+
     signingConfigs {
         create("release") {
             if (keystorePropertiesFile.exists()) {
@@ -55,12 +62,36 @@ android {
 
     buildTypes {
         release {
-            signingConfig = if (keystorePropertiesFile.exists()) {
-                signingConfigs.getByName("release")
-            } else {
-                signingConfigs.getByName("debug")
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
+            ndk {
+                debugSymbolLevel = "FULL"
+            }
+            signingConfig = when {
+                keystorePropertiesFile.exists() -> signingConfigs.getByName("release")
+                allowDebugSigningInRelease -> signingConfigs.getByName("debug")
+                else -> null
             }
         }
+    }
+}
+
+gradle.taskGraph.whenReady {
+    val isReleasePackagingTask = allTasks.any { task ->
+        task.project.path == project.path &&
+            (task.name.contains("bundleRelease", ignoreCase = true) ||
+                task.name.contains("assembleRelease", ignoreCase = true) ||
+                task.name.contains("packageRelease", ignoreCase = true))
+    }
+    if (isReleasePackagingTask && !keystorePropertiesFile.exists() && !allowDebugSigningInRelease) {
+        throw GradleException(
+            "Missing android/key.properties for release build. " +
+                "Provide release signing credentials or pass -PallowDebugSigningInRelease=true for local-only testing.",
+        )
     }
 }
 

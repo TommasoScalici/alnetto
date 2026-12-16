@@ -37,33 +37,36 @@ class AnalyticsCashflowChartCard extends StatelessWidget {
     final ceiling = effectiveMax > 0 ? effectiveMax : 1;
 
     final selectedPoint = state.selectedCashflowPoint;
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
+    final barWidth = AppSpacing.minTouchTarget * textScale.clamp(1.0, 1.5);
+    final chartHeight = 140.0 + (textScale - 1.0).clamp(0.0, 1.0) * 32.0;
 
-    return Card(
-      color: theme.colorScheme.surfaceContainer,
-      elevation: 0,
-      shape: const RoundedRectangleBorder(borderRadius: AppRadii.brLg),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              l10n.analyticsCashflowSectionTitle,
-              style: context.text.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: AppSpacing.xxs),
-            Text(
-              l10n.analyticsCashflowSectionSubtitle,
-              style: context.text.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            SizedBox(
-              height: 140,
+    return AnSurfaceCard(
+      variant: AnSurfaceCardVariant.tonal,
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l10n.analyticsCashflowSectionTitle,
+            style: context.text.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: AppSpacing.xxs),
+          Text(
+            l10n.analyticsCashflowSectionSubtitle,
+            style: context.text.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          SizedBox(
+            height: chartHeight,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   for (var i = 0; i < points.length; i++)
-                    Expanded(
+                    SizedBox(
+                      width: barWidth,
                       child: _CashflowBarColumn(
                         point: points[i],
                         index: i,
@@ -75,10 +78,10 @@ class AnalyticsCashflowChartCard extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: AppSpacing.md),
-            if (selectedPoint != null) AnalyticsMomInspector(point: selectedPoint),
-          ],
-        ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          if (selectedPoint != null) AnalyticsMomInspector(point: selectedPoint),
+        ],
       ),
     );
   }
@@ -103,7 +106,7 @@ class _CashflowBarColumn extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final locale = Localizations.localeOf(context).toString();
+    final locale = Localizations.localeOf(context).toLanguageTag();
     final shortMonth = DateFormat.MMM(locale).format(point.date);
 
     final ratio = (point.actualOutflow.minorUnits / ceiling).clamp(0.08, 1.0);
@@ -119,24 +122,25 @@ class _CashflowBarColumn extends StatelessWidget {
 
     return Semantics(
       label:
-          '$shortMonth: ${CurrencyFormatter.formatSemantics(point.actualOutflow)}'
+          '$shortMonth: ${CurrencyFormatter.formatSemantics(point.actualOutflow, locale: locale)}'
           '${point.isPeakMonth ? ', ${l10n.analyticsCashflowPeakMonth}' : ''}',
       selected: isSelected,
       button: true,
+      excludeSemantics: true,
       child: InkWell(
         borderRadius: AppRadii.brSm,
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               SizedBox(
-                height: 14,
+                height: AppSpacing.iconXs,
                 child: point.isPeakMonth
                     ? Icon(
                         Icons.priority_high_rounded,
-                        size: 12,
+                        size: AppSpacing.iconXs,
                         color: context.semantic.budgetWarning,
                       )
                     : null,

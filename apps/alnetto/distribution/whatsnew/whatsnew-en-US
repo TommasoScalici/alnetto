@@ -1,5 +1,5 @@
-AlNetto v1.11.0:
-- Enhanced accuracy and reliability for cashflow projections and paused expenses.
-- Seamless and secure financial backup restore directly from the app.
-- Faster and more resilient Google Cloud Sync and spreadsheet import.
-- Refined Material 3 design system for an even smoother user experience.
+AlNetto v1.12.0:
+- Transparent privacy: zero ads, revocable consent choices, and easy account and PRO waitlist management.
+- Configurable Home Screen widget (Amortized or Monthly Cash) with quick-add and picker preview.
+- Accurate reminders for fixed expenses and variable bills, plus reliable JSON, CSV, and Excel import/export.
+- High-contrast Material 3 light and dark themes with full support for 200% text scaling.

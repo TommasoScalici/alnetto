@@ -1,3 +1,4 @@
+import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/app/legal/external_url_launcher.dart';
 import 'package:alnetto/app/legal/legal_links.dart';
 import 'package:alnetto/features/onboarding/presentation/screens/welcome_screen.dart';
@@ -32,10 +33,10 @@ void main() {
       expect(find.text('OPPURE'), findsOneWidget);
       expect(find.text('Accedi come Ospite'), findsOneWidget);
       expect(
-        find.text('I tuoi dati restano sul tuo dispositivo. Sincronizzazione cloud facoltativa'),
+        find.text('I tuoi dati restano privati sul tuo dispositivo, 100% offline.'),
         findsOneWidget,
       );
-      expect(find.text('Cifratura AES-256 e crittografia attiva'), findsOneWidget);
+      expect(find.text('Archiviazione privata 100% sul dispositivo'), findsOneWidget);
       expect(find.text('Termini di Servizio'), findsOneWidget);
       expect(find.text('Informativa Privacy'), findsOneWidget);
     });
@@ -185,5 +186,63 @@ void main() {
         findsOneWidget,
       );
     });
+
+    testWidgets('WelcomeCarousel touch targets meet 48x48dp minimum', (tester) async {
+      await tester.pumpAlNetto(child: const WelcomeScreen());
+
+      final carouselFinder = find.byType(WelcomeCarousel);
+      final carouselContext = tester.element(carouselFinder);
+      final l10n = carouselContext.l10n;
+
+      for (final tooltip in [l10n.welcomePrevSlideTooltip, l10n.welcomeNextSlideTooltip]) {
+        final button = find.descendant(of: carouselFinder, matching: find.byTooltip(tooltip));
+        final size = tester.getSize(button);
+        expect(size.width, greaterThanOrEqualTo(48));
+        expect(size.height, greaterThanOrEqualTo(48));
+      }
+
+      for (var i = 1; i <= 5; i++) {
+        final indicator = find.descendant(
+          of: carouselFinder,
+          matching: find.bySemanticsLabel(l10n.welcomeSlideIndicatorA11y(i)),
+        );
+        final size = tester.getSize(indicator);
+        expect(size.width, greaterThanOrEqualTo(48));
+        expect(size.height, greaterThanOrEqualTo(48));
+      }
+    });
+
+    testWidgets(
+      'WelcomeCarousel pauses auto-scroll when accessibleNavigation or disableAnimations is active',
+      (tester) async {
+        for (final mediaData in const [
+          MediaQueryData(accessibleNavigation: true),
+          MediaQueryData(disableAnimations: true),
+        ]) {
+          await tester.pumpAlNetto(
+            child: MediaQuery(
+              data: mediaData,
+              child: const Scaffold(body: WelcomeCarousel()),
+            ),
+          );
+
+          final l10n = tester.element(find.byType(WelcomeCarousel)).l10n;
+          expect(find.text(l10n.welcomeFeature1Title), findsOneWidget);
+
+          await tester.pump(const Duration(seconds: 5));
+          await tester.pump();
+          expect(find.text(l10n.welcomeFeature1Title), findsOneWidget);
+
+          // Tapping next button must not re-enable auto-scroll while suspended.
+          await tester.tap(find.byTooltip(l10n.welcomeNextSlideTooltip));
+          await tester.pumpAndSettle();
+          expect(find.text(l10n.welcomeFeature2Title), findsOneWidget);
+
+          await tester.pump(const Duration(seconds: 5));
+          await tester.pump();
+          expect(find.text(l10n.welcomeFeature2Title), findsOneWidget);
+        }
+      },
+    );
   });
 }

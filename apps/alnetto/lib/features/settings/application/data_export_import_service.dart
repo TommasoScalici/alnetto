@@ -7,12 +7,12 @@ import 'package:alnetto/features/settings/application/data_backup_service.dart';
 import 'package:alnetto/features/settings/domain/export_format.dart';
 import 'package:alnetto/features/settings/domain/import_parse_result.dart';
 import 'package:alnetto/features/settings/domain/imported_expense_candidate.dart';
-import 'package:alnetto/features/settings/infrastructure/backup_json_codec.dart';
 import 'package:alnetto/features/settings/infrastructure/csv_codec.dart';
 import 'package:alnetto/features/settings/infrastructure/deterministic_tabular_import_parser.dart';
 import 'package:alnetto/features/settings/infrastructure/export_table_generator.dart';
 import 'package:alnetto/features/settings/infrastructure/file_transfer_service.dart';
 import 'package:alnetto/features/settings/infrastructure/gemini_tabular_import_converter.dart';
+import 'package:alnetto/features/settings/infrastructure/legacy_json_import_parser.dart';
 import 'package:alnetto/features/settings/infrastructure/xlsx_workbook_codec.dart';
 import 'package:alnetto_data/alnetto_data.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
@@ -50,7 +50,16 @@ class DataExportImportService {
     this.inAppReviewService,
     DeterministicTabularImportParser? deterministicParser,
     GeminiTabularImportConverter? geminiConverter,
-  }) : deterministicParser = deterministicParser ?? DeterministicTabularImportParser(clock: clock),
+  }) : deterministicParser =
+           deterministicParser ??
+           DeterministicTabularImportParser(
+             categorizer: LocalSmartCategorizer(
+               expenseRepository: store.expenses,
+               categoryRepository: store.categories,
+             ),
+             categoryRepository: store.categories,
+             clock: clock,
+           ),
        geminiConverter = geminiConverter ?? GeminiTabularImportConverter(clock: clock);
 
   /// SQLite data store.
@@ -75,19 +84,23 @@ class DataExportImportService {
   final GeminiTabularImportConverter geminiConverter;
 
   /// Generates the raw binary bytes for the specified [format].
-  Future<List<int>> generateExportBytes(ExportFormat format) async {
+  Future<List<int>> generateExportBytes(ExportFormat format, {String locale = 'it'}) async {
     final now = clock.now();
     return switch (format) {
       ExportFormat.json => utf8.encode(await backupService.exportBackupJson()),
       ExportFormat.csv => await ExportTableGenerator.generateCsvBytes(store: store, now: now),
-      ExportFormat.xlsx => await ExportTableGenerator.generateXlsxBytes(store: store, now: now),
-      ExportFormat.templateCsv => ExportTableGenerator.generateTemplateCsvBytes(),
-      ExportFormat.templateXlsx => ExportTableGenerator.generateTemplateXlsxBytes(),
+      ExportFormat.xlsx => await ExportTableGenerator.generateXlsxBytes(
+        store: store,
+        now: now,
+        locale: locale,
+      ),
+      ExportFormat.templateCsv => ExportTableGenerator.generateTemplateCsvBytes(locale: locale),
+      ExportFormat.templateXlsx => ExportTableGenerator.generateTemplateXlsxBytes(locale: locale),
     };
   }
 
   /// Exports the given [format] and prompts the native system Share Sheet.
-  Future<void> exportAndShare(ExportFormat format) async {
+  Future<void> exportAndShare(ExportFormat format, {String locale = 'it'}) async {
     final now = clock.now();
     final dateStr =
         '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}';
@@ -97,7 +110,7 @@ class DataExportImportService {
 
     await fileTransfer.shareFile(
       fileName: fileName,
-      bytes: await generateExportBytes(format),
+      bytes: await generateExportBytes(format, locale: locale),
       mimeType: format.mimeType,
       subject: 'AlNetto Export ($dateStr)',
     );
@@ -110,6 +123,21 @@ class DataExportImportService {
 
   /// Maximum accepted raw import file size (10 MB) to guard mobile memory.
   static const int maxImportFileBytes = 10 * 1024 * 1024;
+
+  /// Maximum expense title length enforced by Firestore security rules.
+  static const int maxExpenseTitleLength = 200;
+
+  /// Maximum expense notes length enforced by Firestore security rules.
+  static const int maxExpenseNotesLength = 2000;
+
+  /// Maximum custom category name length enforced by Firestore security rules.
+  static const int maxCategoryNameLength = 100;
+
+  /// Maximum categories per expense enforced by Firestore security rules.
+  static const int maxCategoryIdsPerExpense = 20;
+
+  static String _clampLength(String value, int maxLen) =>
+      value.length <= maxLen ? value : value.substring(0, maxLen).trimRight();
 
   static ImportParseFailure _fail(String message, ImportParseErrorCode code) =>
       ImportParseFailure(errorMessage: message, errorCode: code);
@@ -169,50 +197,76 @@ class DataExportImportService {
     final selected = candidates.where((c) => c.isSelected).toList();
     if (selected.isEmpty) return 0;
 
-    final existingCats = await store.categories.getCategories();
-    final catByName = {for (final c in existingCats) c.name.toLowerCase(): c};
+    final count = await store.runInTransaction(() async {
+      final existingCats = await store.categories.getCategories();
+      final catByName = {for (final c in existingCats) c.name.toLowerCase(): c};
 
-    var count = 0;
-    for (final candidate in selected) {
-      final tagCategoryIds = <CategoryId>[];
+      var savedCount = 0;
+      for (final candidate in selected) {
+        final safeTitle = _clampLength(candidate.title.trim(), maxExpenseTitleLength);
+        if (safeTitle.isEmpty) continue;
 
-      for (final tagName in candidate.secondaryTagNames) {
-        final key = tagName.trim().toLowerCase();
-        if (key.isEmpty) continue;
+        final rawNotes = candidate.notes?.trim();
+        final safeNotes = (rawNotes != null && rawNotes.isNotEmpty)
+            ? _clampLength(rawNotes, maxExpenseNotesLength)
+            : null;
 
-        var cat = catByName[key];
-        if (cat == null) {
-          final newCat = Category(
-            id: CategoryId('cat_${clock.now().microsecondsSinceEpoch}_${catByName.length}'),
-            name: tagName.trim(),
-            iconKey: candidate.suggestedIconKey ?? 'subscriptions',
-            colorKey: candidate.suggestedColorKey ?? 'indigo',
-          );
-          await store.categories.saveCategory(newCat);
-          catByName[key] = newCat;
-          cat = newCat;
+        final seenCategoryIds = <CategoryId>{candidate.primaryCategoryId};
+        final categoryIds = <CategoryId>[candidate.primaryCategoryId];
+
+        for (final tagName in candidate.secondaryTagNames) {
+          if (categoryIds.length >= maxCategoryIdsPerExpense) break;
+          final safeTagName = _clampLength(tagName.trim(), maxCategoryNameLength);
+          final key = safeTagName.toLowerCase();
+          if (key.isEmpty) continue;
+
+          var cat = catByName[key];
+          if (cat == null) {
+            final newCat = Category(
+              id: CategoryId('cat_${clock.now().microsecondsSinceEpoch}_${catByName.length}'),
+              name: safeTagName,
+              iconKey: candidate.suggestedIconKey ?? 'subscriptions',
+              colorKey: candidate.suggestedColorKey ?? 'indigo',
+            );
+            await store.categories.saveCategory(newCat);
+            catByName[key] = newCat;
+            cat = newCat;
+          }
+          if (seenCategoryIds.add(cat.id)) {
+            categoryIds.add(cat.id);
+          }
         }
-        tagCategoryIds.add(cat.id);
+
+        await store.expenses.saveExpense(
+          Expense(
+            id: ExpenseId('exp_${clock.now().microsecondsSinceEpoch}_$savedCount'),
+            title: safeTitle,
+            amount: candidate.amount,
+            recurrence: candidate.recurrence,
+            categoryIds: categoryIds,
+            startDate: candidate.startDate,
+            endDate: candidate.endDate,
+            isPaused: candidate.isPaused,
+            reminderEnabled: candidate.reminderEnabled,
+            isVariableAmount: candidate.isVariableAmount,
+            lastBilledAmount: candidate.lastBilledAmount,
+            lastBilledDate: candidate.lastBilledDate,
+            notes: safeNotes,
+          ),
+        );
+        savedCount++;
       }
 
-      await store.expenses.saveExpense(
-        Expense(
-          id: ExpenseId('exp_${clock.now().microsecondsSinceEpoch}_$count'),
-          title: candidate.title,
-          amount: candidate.amount,
-          recurrence: candidate.recurrence,
-          categoryIds: [
-            candidate.primaryCategoryId,
-            for (final id in tagCategoryIds)
-              if (id != candidate.primaryCategoryId) id,
-          ],
-          startDate: candidate.startDate,
-          endDate: candidate.endDate,
-          isPaused: candidate.isPaused,
-          notes: candidate.notes,
-        ),
-      );
-      count++;
+      return savedCount;
+    });
+
+    if (count > 0 && inAppReviewService != null) {
+      try {
+        final totalExpenses = await store.expenses.getExpenses();
+        await inAppReviewService!.checkExpenseMilestone(totalExpenses.length);
+      } on Object {
+        // Review prompt failures must not fail an already committed import.
+      }
     }
 
     return count;
@@ -279,117 +333,12 @@ class DataExportImportService {
           fileName: fileName,
         );
       }
-      return _parseLegacyJsonToCandidates(decoded, fileName);
+      return LegacyJsonImportParser.parse(decoded, fileName: fileName, now: clock.now());
     } on Object catch (e) {
       return ImportParseFailure(
         errorMessage: 'Failed to read JSON backup: $e',
         errorCode: ImportParseErrorCode.invalidJsonFormat,
       );
     }
-  }
-
-  ImportParseResult _parseLegacyJsonToCandidates(Map<String, Object?> decoded, String fileName) {
-    final rawExpenses = decoded['expenses'];
-    if (rawExpenses is! List<Object?>) {
-      return const ImportParseFailure(
-        errorMessage: 'No expenses found in the JSON backup.',
-        errorCode: ImportParseErrorCode.noJsonExpenses,
-      );
-    }
-
-    final candidates = <ImportedExpenseCandidate>[];
-    for (var i = 0; i < rawExpenses.length; i++) {
-      final exp = rawExpenses[i];
-      if (exp is! Map<String, Object?>) continue;
-
-      final title = exp['title'] is String ? (exp['title']! as String).trim() : '';
-      var cents = 0;
-      var currency = Currency.eur;
-      final rawAmount = exp['amount'];
-      if (rawAmount is Map<String, Object?>) {
-        if (rawAmount['minorUnits'] is int) cents = rawAmount['minorUnits']! as int;
-        if (rawAmount['currency'] is String) {
-          currency =
-              Currency.tryFromCode((rawAmount['currency']! as String).trim()) ?? Currency.eur;
-        }
-      } else if (exp['amountMinorUnits'] is int) {
-        cents = exp['amountMinorUnits']! as int;
-      }
-      if (title.isEmpty || cents <= 0 || cents > Money.maxAllowedMinorUnits) continue;
-
-      final start = exp['startDate'] is String
-          ? (DateTime.tryParse(exp['startDate']! as String) ?? clock.now())
-          : clock.now();
-      final rawEnd = exp['endDate'] is String ? DateTime.tryParse(exp['endDate']! as String) : null;
-      final end = rawEnd != null && !rawEnd.isBefore(start) ? rawEnd : null;
-
-      final recurrence = _parseLegacyRecurrence(exp, start);
-      if (recurrence == null) continue;
-
-      final rawCatIds = exp['categoryIds'];
-      final firstCatId =
-          rawCatIds is List<Object?> && rawCatIds.isNotEmpty && rawCatIds.first is String
-          ? (rawCatIds.first! as String).trim()
-          : '';
-      final primaryCatId = SystemCategories.isSystemId(firstCatId)
-          ? CategoryId.fromTrusted(firstCatId)
-          : SystemCategories.subscriptionsId;
-      final rawNotes = exp['notes'] is String ? (exp['notes']! as String).trim() : '';
-
-      candidates.add(
-        ImportedExpenseCandidate(
-          id: 'json_candidate_$i',
-          title: title,
-          amount: Money.fromCents(cents, currency),
-          recurrence: recurrence,
-          primaryCategoryId: primaryCatId,
-          startDate: start,
-          endDate: end,
-          isPaused: exp['isPaused'] is bool && exp['isPaused']! as bool,
-          notes: rawNotes.isNotEmpty ? rawNotes : null,
-        ),
-      );
-    }
-
-    if (candidates.isEmpty) {
-      return const ImportParseFailure(
-        errorMessage: 'No expenses found in the JSON backup.',
-        errorCode: ImportParseErrorCode.noJsonExpenses,
-      );
-    }
-    return ImportParseSuccess(
-      candidates: candidates,
-      source: ImportCandidateSource.deterministicStandard,
-      fileName: fileName,
-    );
-  }
-
-  static int _intOr(Object? value, int fallback) => value is int ? value : fallback;
-
-  Recurrence? _parseLegacyRecurrence(Map<String, Object?> exp, DateTime start) {
-    final rawRecurrence = exp['recurrence'];
-    if (rawRecurrence is Map<String, Object?>) {
-      try {
-        return BackupJsonCodec.decodeRecurrence(rawRecurrence);
-      } on Object {
-        return null;
-      }
-    }
-
-    final kind = exp['recurrenceKind'] is String ? exp['recurrenceKind']! as String : 'monthly';
-    final dom = _intOr(exp['recurrenceDayOfMonth'], start.day).clamp(1, 31);
-    final weekday = _intOr(exp['recurrenceWeekday'], start.weekday).clamp(1, 7);
-    final rawInterval = _intOr(exp['recurrenceIntervalMonths'], 2);
-    final month = _intOr(exp['recurrenceMonth'], start.month).clamp(1, 12);
-
-    return switch (kind) {
-      'weekly' => Weekly(weekday),
-      'everyNMonths' => EveryNMonths(
-        intervalMonths: rawInterval >= 2 ? rawInterval : 2,
-        dayOfMonth: dom,
-      ),
-      'yearly' => Yearly(month: month, dayOfMonth: dom),
-      _ => Monthly(dom),
-    };
   }
 }

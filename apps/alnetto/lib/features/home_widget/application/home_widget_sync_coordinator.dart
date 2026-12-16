@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/app/router/app_router.dart';
+import 'package:alnetto/app/router/deep_link_uri.dart';
 import 'package:alnetto/features/home_widget/data/home_widget_service.dart';
 import 'package:alnetto/features/home_widget/domain/home_widget_snapshot.dart';
 import 'package:alnetto/l10n/app_localizations.dart';
@@ -64,7 +65,7 @@ class HomeWidgetSyncCoordinator extends _$HomeWidgetSyncCoordinator {
 
     var shouldSyncInitially = false;
     ref.listen(currentMonthlyIncomeProvider, (previous, next) {
-      if (!next.hasValue) return;
+      if (next.isLoading || !next.hasValue) return;
       _latestMonthlyIncome = next.value;
       if (previous != null) {
         _scheduleBackgroundSync();
@@ -103,38 +104,13 @@ class HomeWidgetSyncCoordinator extends _$HomeWidgetSyncCoordinator {
   }
 
   void _handleDeepLink(Uri uri) {
-    if (uri.scheme != 'alnetto') return;
+    final target = DeepLinkUri.normalizeAppPath(uri);
+    if (target == null) return;
 
     final router = ref.read(appRouterProvider);
-
-    // Matches alnetto://expenses/new or alnetto:///expenses/new
-    if ((uri.host == 'expenses' && uri.pathSegments.contains('new')) ||
-        uri.path == '/expenses/new') {
-      router.go('/expenses/new');
-      return;
-    }
-
-    // Matches alnetto://dashboard or alnetto:///dashboard
-    if (uri.host == 'dashboard' || uri.path == '/dashboard') {
-      router.go('/dashboard');
-      return;
-    }
-
-    // Matches alnetto://expenses/:id or alnetto:///expenses/:id
-    if (uri.host == 'expenses' && uri.pathSegments.isNotEmpty) {
-      final expenseId = uri.pathSegments.first;
-      if (expenseId != 'new') {
-        router.go('/expenses/$expenseId');
-        return;
-      }
-    }
-
-    if (uri.path.startsWith('/expenses/')) {
-      final segments = uri.pathSegments;
-      if (segments.length >= 2 && segments.last != 'new') {
-        router.go('/expenses/${segments.last}');
-      }
-    }
+    final currentLocation = router.routerDelegate.currentConfiguration.uri.toString();
+    if (currentLocation == target) return;
+    router.go(target);
   }
 
   void _scheduleBackgroundSync() {
@@ -198,19 +174,24 @@ class HomeWidgetSyncCoordinator extends _$HomeWidgetSyncCoordinator {
 
     final monthlyIncome =
         monthlyIncomeOverride ??
-        _latestMonthlyIncome ??
+        (_latestMonthlyIncome != null && _latestMonthlyIncome!.yearMonth == ym
+            ? _latestMonthlyIncome
+            : null) ??
         await ref.read(incomeRepositoryProvider).getMonthlyIncome(ym);
     if (!ref.mounted) return;
 
-    final summary = MonthlyFinancialSummary.compute(
+    final accrualSummary = MonthlyFinancialSummary.compute(
       expenses: expenses,
       mode: DashboardDisplayMode.accrual,
       evalDate: now,
       income: monthlyIncome,
     );
-
-    final totalMonthly = summary.totalExpenses;
-    final safeToSpendStatus = summary.safeToSpendStatus;
+    final cashFlowSummary = MonthlyFinancialSummary.compute(
+      expenses: expenses,
+      mode: DashboardDisplayMode.cashFlow,
+      evalDate: now,
+      income: monthlyIncome,
+    );
 
     final candidateExpenses = [
       for (final e in expenses)
@@ -226,13 +207,15 @@ class HomeWidgetSyncCoordinator extends _$HomeWidgetSyncCoordinator {
     final nextExpense = sortedCandidates.isNotEmpty ? sortedCandidates.first.expense : null;
 
     final snapshot = HomeWidgetSnapshot.fromDomain(
-      totalMonthlyExpenses: totalMonthly,
+      totalMonthlyExpenses: accrualSummary.totalExpenses,
       hasExpenses: expenses.isNotEmpty,
       locale: localeCode,
       l10n: l10n,
       now: now,
       monthlyIncome: monthlyIncome,
-      safeToSpendStatus: safeToSpendStatus,
+      safeToSpendStatus: accrualSummary.safeToSpendStatus,
+      cashFlowTotalExpenses: cashFlowSummary.totalExpenses,
+      cashFlowSafeToSpendStatus: cashFlowSummary.safeToSpendStatus,
       nextExpense: nextExpense,
     );
 

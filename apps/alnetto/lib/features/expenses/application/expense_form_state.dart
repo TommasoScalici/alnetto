@@ -15,6 +15,7 @@ final class ExpenseFormState {
     required this.secondaryCategoryIds,
     required this.startDate,
     this.currency = Currency.eur,
+    this.locale,
     this.originalExpense,
     this.endDate,
     this.notes,
@@ -38,12 +39,14 @@ final class ExpenseFormState {
     required DateTime today,
     required Currency currency,
     required List<Category> categories,
+    String? locale,
   }) {
     return ExpenseFormState(
       expenseId: null,
       title: '',
       amountText: '',
       currency: currency,
+      locale: locale,
       recurrence: Monthly(today.day),
       primaryCategoryId: categories.isNotEmpty ? categories.first.id : null,
       secondaryCategoryIds: const {},
@@ -56,12 +59,14 @@ final class ExpenseFormState {
   factory ExpenseFormState.fromExpense({
     required Expense expense,
     required List<Category> categories,
+    String? locale,
   }) {
     return ExpenseFormState(
       expenseId: expense.id.value,
       title: expense.title,
-      amountText: CurrencyFormatter.format(expense.amount, includeSymbol: false),
+      amountText: CurrencyFormatter.format(expense.amount, locale: locale, includeSymbol: false),
       currency: expense.amount.currency,
+      locale: locale,
       recurrence: expense.recurrence,
       primaryCategoryId: expense.primaryCategory,
       secondaryCategoryIds: expense.secondaryCategories.toSet(),
@@ -95,6 +100,9 @@ final class ExpenseFormState {
 
   /// Currency for this recurring expense amount (defaults to EUR or inherited from base income).
   final Currency currency;
+
+  /// Active locale tag used to format and parse [amountText].
+  final String? locale;
 
   /// Recurrence rule defining how frequently the expense repeats.
   final Recurrence recurrence;
@@ -198,7 +206,8 @@ final class ExpenseFormState {
   static const int maxExpenseMinorUnits = Money.maxAllowedMinorUnits;
 
   /// Parsed monetary amount from [amountText].
-  Money? get parsedAmount => CurrencyFormatter.tryParse(amountText, currency: currency);
+  Money? get parsedAmount =>
+      CurrencyFormatter.tryParse(amountText, currency: currency, locale: locale);
 
   /// Whether the title is non-empty.
   bool get isTitleValid => title.trim().isNotEmpty;
@@ -292,6 +301,7 @@ final class ExpenseFormState {
     String? title,
     String? amountText,
     Currency? currency,
+    Object? locale = _sentinel,
     Recurrence? recurrence,
     Object? primaryCategoryId = _sentinel,
     Set<CategoryId>? secondaryCategoryIds,
@@ -320,6 +330,7 @@ final class ExpenseFormState {
       title: title ?? this.title,
       amountText: amountText ?? this.amountText,
       currency: currency ?? this.currency,
+      locale: identical(locale, _sentinel) ? this.locale : locale as String?,
       recurrence: recurrence ?? this.recurrence,
       primaryCategoryId: identical(primaryCategoryId, _sentinel)
           ? this.primaryCategoryId

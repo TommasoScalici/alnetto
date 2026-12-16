@@ -3,7 +3,6 @@ import 'package:flutter/widgets.dart';
 /// Material 3 corner radius and shape border tokens for AlNetto.
 ///
 /// Follows Material 3 corner rounding guidelines:
-/// - [none]: Sharp corners (0.0 dp)
 /// - [xs]: Extra small rounding (4.0 dp)
 /// - [sm]: Small rounding (8.0 dp)
 /// - [md]: Medium rounding (12.0 dp - text fields, small cards)
@@ -14,9 +13,6 @@ abstract final class AppRadii {
   // ===========================================================================
   // RAW CORNER RADIUS VALUES (dp)
   // ===========================================================================
-
-  /// Zero radius (sharp corners).
-  static const double none = 0;
 
   /// Extra small corner radius: 4.0 dp.
   static const double xs = 4;
@@ -40,9 +36,6 @@ abstract final class AppRadii {
   // PRECOMPUTED RADIUS OBJECTS
   // ===========================================================================
 
-  /// Zero radius.
-  static const Radius radiusNone = Radius.zero;
-
   /// Circular radius of 4.0 dp.
   static const Radius radiusXs = Radius.circular(xs);
 
@@ -64,9 +57,6 @@ abstract final class AppRadii {
   // ===========================================================================
   // PRECOMPUTED BORDER RADIUS OBJECTS
   // ===========================================================================
-
-  /// Zero border radius.
-  static const BorderRadius brNone = BorderRadius.zero;
 
   /// Uniform border radius of 4.0 dp.
   static const BorderRadius brXs = BorderRadius.all(radiusXs);

@@ -30,27 +30,37 @@ void main() {
       expect(service.metrics.completedMilestones, contains(ReviewMilestone.tenthExpenseSaved));
     });
 
-    test('requestReviewIfEligible respects availability and eligibility', () async {
-      // Ineligible initially (< 7 days)
-      final res1 = await service.requestReviewIfEligible(
-        milestone: ReviewMilestone.tenthExpenseSaved,
-      );
-      expect(res1, isFalse);
-      expect(service.metrics.promptCount, equals(0));
+    test(
+      'requestReviewIfEligible respects availability and eligibility without burning milestones',
+      () async {
+        // Ineligible initially (< 7 days)
+        final res1 = await service.requestReviewIfEligible(
+          milestone: ReviewMilestone.tenthExpenseSaved,
+        );
+        expect(res1, isFalse);
+        expect(service.metrics.promptCount, equals(0));
+        expect(
+          service.metrics.completedMilestones,
+          isNot(contains(ReviewMilestone.tenthExpenseSaved)),
+        );
 
-      // Eligible after 8 days
-      clock.advance(const Duration(days: 8));
-      final res2 = await service.requestReviewIfEligible(
-        milestone: ReviewMilestone.twentyFifthExpenseSaved,
-      );
-      expect(res2, isTrue);
-      expect(service.metrics.promptCount, equals(1));
-    });
+        // Eligible after 8 days: same milestone can still be prompted
+        clock.advance(const Duration(days: 8));
+        final res2 = await service.requestReviewIfEligible(
+          milestone: ReviewMilestone.tenthExpenseSaved,
+        );
+        expect(res2, isTrue);
+        expect(service.metrics.promptCount, equals(1));
+        expect(service.metrics.completedMilestones, contains(ReviewMilestone.tenthExpenseSaved));
+      },
+    );
 
-    test('checkExpenseMilestone triggers 10th and 25th', () async {
+    test('checkExpenseMilestone triggers >= 10 and >= 25 thresholds', () async {
       clock.advance(const Duration(days: 8));
-      expect(await service.checkExpenseMilestone(10), isTrue);
+      expect(await service.checkExpenseMilestone(12), isTrue);
       expect(await service.checkExpenseMilestone(15), isFalse);
+      clock.advance(const Duration(days: 61));
+      expect(await service.checkExpenseMilestone(30), isTrue);
     });
 
     test('checkSafeToSpendMonthClose evaluates end of month margin', () async {

@@ -17,6 +17,7 @@ class TrackingCloudSyncService implements CloudSyncService {
   DateTime? returnTime;
   Exception? errorToThrow;
   RemoteAccountInfo? remoteAccountInfo;
+  Future<void> Function(UserProfile profile)? onSync;
 
   @override
   Future<RemoteAccountInfo?> fetchRemoteAccountInfo({required String userId}) async =>
@@ -26,6 +27,7 @@ class TrackingCloudSyncService implements CloudSyncService {
   Future<DateTime> sync({required UserProfile profile}) async {
     syncCallCount++;
     if (errorToThrow != null) throw errorToThrow!;
+    if (onSync != null) await onSync!(profile);
     return returnTime ?? DateTime(2026, 10, 28, 12);
   }
 
@@ -222,6 +224,125 @@ void main() {
       // Advance time past cooldown
       clock.advance(const Duration(seconds: 25));
       coordinator.handleResumeForTest();
+      await pumpEventQueue();
+      expect(trackingSync.syncCallCount, equals(2));
+    });
+
+    test('triggers sync on income override mutations and synced profile preferences', () async {
+      container.read(autoCloudSyncCoordinatorProvider.notifier).debounceDuration = const Duration(
+        milliseconds: 20,
+      );
+      final profileController = container.read(profileControllerProvider.notifier);
+      await pumpEventQueue();
+
+      await profileController.linkGoogleAccount(
+        id: 'google-user-1',
+        email: 'user@example.com',
+        tierOverrideForTesting: SubscriptionTier.pro,
+      );
+      await pumpEventQueue();
+      trackingSync.syncCallCount = 0;
+
+      await store.incomes.setOverride(
+        MonthlyIncomeOverride(
+          id: const IncomeOverrideId.fromTrusted('ovr-1'),
+          yearMonth: const YearMonth.fromTrusted(2026, 11),
+          amount: const Money.fromCents(280000),
+          createdAt: fixedNow,
+          updatedAt: fixedNow,
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await pumpEventQueue();
+      expect(trackingSync.syncCallCount, equals(1));
+
+      await store.incomes.deleteOverride(const YearMonth.fromTrusted(2026, 11));
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await pumpEventQueue();
+      expect(trackingSync.syncCallCount, equals(2));
+
+      final current = await store.userProfiles.getProfile();
+      await store.userProfiles.saveProfile(
+        current!.copyWith(
+          dashboardDisplayMode: DashboardDisplayMode.cashFlow,
+          notificationsEnabled: false,
+          reminderHour: 11,
+          updatedAt: fixedNow.add(const Duration(minutes: 1)),
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await pumpEventQueue();
+      expect(trackingSync.syncCallCount, equals(3));
+
+      // Local-only themeMode changes must not trigger cloud sync.
+      await profileController.setThemeMode(ProfileThemeMode.dark);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await pumpEventQueue();
+      expect(trackingSync.syncCallCount, equals(3));
+    });
+
+    test('suppresses redundant list emissions and post-sync inbound echo', () async {
+      container.read(autoCloudSyncCoordinatorProvider.notifier).debounceDuration = const Duration(
+        milliseconds: 20,
+      );
+      final profileController = container.read(profileControllerProvider.notifier);
+      await pumpEventQueue();
+
+      await profileController.linkGoogleAccount(
+        id: 'google-user-1',
+        email: 'user@example.com',
+        tierOverrideForTesting: SubscriptionTier.pro,
+      );
+      await pumpEventQueue();
+
+      final exp = Expense(
+        id: const ExpenseId.fromTrusted('exp-stable'),
+        title: 'Fiber',
+        amount: const Money.fromCents(2990),
+        recurrence: Monthly(5),
+        categoryIds: [catId],
+        startDate: fixedNow,
+      );
+      await store.expenses.saveExpense(exp);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await pumpEventQueue();
+      trackingSync.syncCallCount = 0;
+
+      // Re-saving identical expense content should not trigger sync via listEquals.
+      await store.expenses.saveExpense(exp);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await pumpEventQueue();
+      expect(trackingSync.syncCallCount, equals(0));
+
+      // Inbound writes during syncNow() must not trigger a post-sync echo.
+      trackingSync.onSync = (profile) async {
+        await store.incomes.setOverride(
+          MonthlyIncomeOverride(
+            id: const IncomeOverrideId.fromTrusted('ovr-remote'),
+            yearMonth: const YearMonth.fromTrusted(2026, 12),
+            amount: const Money.fromCents(310000),
+            createdAt: fixedNow,
+            updatedAt: fixedNow,
+          ),
+        );
+        final latest = await store.userProfiles.getProfile();
+        await store.userProfiles.saveProfile(
+          latest!.copyWith(
+            dashboardDisplayMode: DashboardDisplayMode.cashFlow,
+            updatedAt: fixedNow,
+          ),
+        );
+      };
+
+      await profileController.syncNow();
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+      await pumpEventQueue();
+      expect(trackingSync.syncCallCount, equals(1));
+
+      // Subsequent genuine local mutation still triggers sync cleanly.
+      trackingSync.onSync = null;
+      await store.expenses.saveExpense(exp.copyWith(title: 'Fiber Pro'));
+      await Future<void>.delayed(const Duration(milliseconds: 50));
       await pumpEventQueue();
       expect(trackingSync.syncCallCount, equals(2));
     });

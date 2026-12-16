@@ -82,7 +82,7 @@ const List<SemanticTaxonomyEntry> subscriptionsServicesTaxonomy = [
     tag: 'Adobe Creative Cloud',
     primaryCategoryId: SystemCategories.subscriptionsId,
     iconKey: 'subscriptions',
-    colorKey: 'red',
+    colorKey: 'rose',
     keywords: ['adobe', 'creative cloud', 'photoshop', 'illustrator', 'lightroom'],
   ),
   SemanticTaxonomyEntry(
@@ -131,7 +131,7 @@ const List<SemanticTaxonomyEntry> subscriptionsServicesTaxonomy = [
     tag: 'ExpressVPN',
     primaryCategoryId: SystemCategories.subscriptionsId,
     iconKey: 'subscriptions',
-    colorKey: 'red',
+    colorKey: 'rose',
     keywords: ['expressvpn', 'express vpn'],
   ),
   SemanticTaxonomyEntry(
@@ -171,7 +171,7 @@ const List<SemanticTaxonomyEntry> subscriptionsServicesTaxonomy = [
     tag: 'Virgin Active',
     primaryCategoryId: SystemCategories.subscriptionsId,
     iconKey: 'subscriptions',
-    colorKey: 'red',
+    colorKey: 'rose',
     keywords: ['virgin active', 'palestra virgin', 'virginactive'],
   ),
   SemanticTaxonomyEntry(
@@ -185,7 +185,7 @@ const List<SemanticTaxonomyEntry> subscriptionsServicesTaxonomy = [
     tag: 'Basic-Fit',
     primaryCategoryId: SystemCategories.subscriptionsId,
     iconKey: 'subscriptions',
-    colorKey: 'orange',
+    colorKey: 'amber',
     keywords: ['basic fit', 'basic-fit', 'basicfit'],
   ),
   SemanticTaxonomyEntry(
@@ -199,7 +199,7 @@ const List<SemanticTaxonomyEntry> subscriptionsServicesTaxonomy = [
     tag: 'Strava',
     primaryCategoryId: SystemCategories.subscriptionsId,
     iconKey: 'subscriptions',
-    colorKey: 'orange',
+    colorKey: 'amber',
     keywords: ['strava', 'strava summit', 'strava subscription'],
   ),
   SemanticTaxonomyEntry(
@@ -250,7 +250,7 @@ const List<SemanticTaxonomyEntry> subscriptionsServicesTaxonomy = [
     tag: 'The Economist',
     primaryCategoryId: SystemCategories.subscriptionsId,
     iconKey: 'subscriptions',
-    colorKey: 'red',
+    colorKey: 'rose',
     keywords: ['economist', 'the economist', 'economist digital'],
   ),
   SemanticTaxonomyEntry(

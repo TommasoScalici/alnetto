@@ -3,10 +3,21 @@ import 'dart:async';
 import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/features/profile/application/profile_controller.dart';
 import 'package:alnetto/features/profile/application/profile_state.dart';
+import 'package:alnetto_domain/alnetto_domain.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/widgets.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'auto_cloud_sync_coordinator.g.dart';
+
+typedef _SyncedProfilePreferences = ({
+  UserProfileId id,
+  bool notificationsEnabled,
+  int reminderDaysBefore,
+  int reminderHour,
+  int reminderMinute,
+  DashboardDisplayMode dashboardDisplayMode,
+});
 
 /// Coordinator managing background cloud synchronization, auto-sync on app resume,
 /// debounced sync on local database mutations, and offline reconnect handling.
@@ -31,10 +42,24 @@ class AutoCloudSyncCoordinator extends _$AutoCloudSyncCoordinator {
   StreamSubscription<bool>? _connectivitySub;
   DateTime? _lastSyncTimestamp;
 
+  List<Expense> _lastExpenses = const [];
+  List<Category> _lastCategories = const [];
+  List<MonthlyIncomeOverride> _lastOverrides = const [];
+  Money? _lastBaseIncome;
+  _SyncedProfilePreferences? _lastSyncedProfilePrefs;
+
+  bool _hasObservedExpenses = false;
+  bool _hasObservedCategories = false;
+  bool _hasObservedOverrides = false;
+  bool _hasObservedBaseIncome = false;
+  bool _hasObservedProfilePrefs = false;
+  bool _isRefreshingPostSyncBaseline = false;
+
   @override
   void build() {
     _initLifecycleListener();
     _initConnectivityListener();
+    _initSyncCompletionListener();
     _initMutationListeners();
 
     ref.onDispose(() {
@@ -65,27 +90,138 @@ class AutoCloudSyncCoordinator extends _$AutoCloudSyncCoordinator {
     });
   }
 
+  void _initSyncCompletionListener() {
+    ref.listen<AsyncValue<ProfileState>>(profileControllerProvider, (previous, next) {
+      final wasSyncing = previous?.asData?.value.isSyncing ?? false;
+      final isSyncing = next.asData?.value.isSyncing ?? false;
+      if (wasSyncing && !isSyncing) {
+        _debounceTimer?.cancel();
+        unawaited(_refreshPostSyncBaseline());
+      }
+    });
+  }
+
+  Future<void> _refreshPostSyncBaseline() async {
+    _isRefreshingPostSyncBaseline = true;
+    try {
+      final expensesFuture = ref.read(expenseRepositoryProvider).getExpenses();
+      final categoriesFuture = ref.read(categoryRepositoryProvider).getCategories();
+      final overridesFuture = ref.read(incomeRepositoryProvider).getOverrides();
+      final baseIncomeFuture = ref.read(incomeRepositoryProvider).getBaseIncome();
+      final profileFuture = ref.read(userProfileRepositoryProvider).getProfile();
+
+      final expenses = await expensesFuture;
+      final categories = await categoriesFuture;
+      final overrides = await overridesFuture;
+      final baseIncome = await baseIncomeFuture;
+      final profile = await profileFuture;
+      if (!ref.mounted) return;
+
+      _lastExpenses = expenses;
+      _hasObservedExpenses = true;
+      _lastCategories = categories;
+      _hasObservedCategories = true;
+      _lastOverrides = overrides;
+      _hasObservedOverrides = true;
+      _lastBaseIncome = baseIncome;
+      _hasObservedBaseIncome = true;
+      _lastSyncedProfilePrefs = _extractSyncedPreferences(profile);
+      _hasObservedProfilePrefs = true;
+    } finally {
+      _isRefreshingPostSyncBaseline = false;
+    }
+  }
+
+  bool get _shouldSuppressMutationEvents =>
+      _isRefreshingPostSyncBaseline ||
+      ref.read(profileControllerProvider.notifier).isSyncInProgress;
+
   void _initMutationListeners() {
-    // 1. Listen to expenses changes
-    ref.listen(expensesStreamProvider, (previous, next) {
-      if (previous != null && previous.hasValue && next.hasValue && previous.value != next.value) {
+    ref.listen(expensesStreamProvider, (_, next) {
+      if (!next.hasValue) return;
+      final nextValue = next.requireValue;
+      if (_shouldSuppressMutationEvents || !_hasObservedExpenses) {
+        _lastExpenses = nextValue;
+        _hasObservedExpenses = true;
+        return;
+      }
+      if (!listEquals(_lastExpenses, nextValue)) {
+        _lastExpenses = nextValue;
         _scheduleDebouncedSync();
       }
     });
 
-    // 2. Listen to custom categories changes
-    ref.listen(categoriesStreamProvider, (previous, next) {
-      if (previous != null && previous.hasValue && next.hasValue && previous.value != next.value) {
+    ref.listen(categoriesStreamProvider, (_, next) {
+      if (!next.hasValue) return;
+      final nextValue = next.requireValue;
+      if (_shouldSuppressMutationEvents || !_hasObservedCategories) {
+        _lastCategories = nextValue;
+        _hasObservedCategories = true;
+        return;
+      }
+      if (!listEquals(_lastCategories, nextValue)) {
+        _lastCategories = nextValue;
         _scheduleDebouncedSync();
       }
     });
 
-    // 3. Listen to base income changes
-    ref.listen(currentBaseIncomeProvider, (previous, next) {
-      if (previous != null && previous.hasValue && next.hasValue && previous.value != next.value) {
+    ref.listen(incomeOverridesStreamProvider, (_, next) {
+      if (!next.hasValue) return;
+      final nextValue = next.requireValue;
+      if (_shouldSuppressMutationEvents || !_hasObservedOverrides) {
+        _lastOverrides = nextValue;
+        _hasObservedOverrides = true;
+        return;
+      }
+      if (!listEquals(_lastOverrides, nextValue)) {
+        _lastOverrides = nextValue;
         _scheduleDebouncedSync();
       }
     });
+
+    ref.listen(currentBaseIncomeProvider, (_, next) {
+      if (!next.hasValue) return;
+      final nextValue = next.requireValue;
+      if (_shouldSuppressMutationEvents || !_hasObservedBaseIncome) {
+        _lastBaseIncome = nextValue;
+        _hasObservedBaseIncome = true;
+        return;
+      }
+      if (_lastBaseIncome != nextValue) {
+        _lastBaseIncome = nextValue;
+        _scheduleDebouncedSync();
+      }
+    });
+
+    ref.listen(currentProfileProvider, (_, next) {
+      if (!next.hasValue) return;
+      final nextPrefs = _extractSyncedPreferences(next.requireValue);
+      if (_shouldSuppressMutationEvents || !_hasObservedProfilePrefs) {
+        _lastSyncedProfilePrefs = nextPrefs;
+        _hasObservedProfilePrefs = true;
+        return;
+      }
+      final prevPrefs = _lastSyncedProfilePrefs;
+      _lastSyncedProfilePrefs = nextPrefs;
+      if (prevPrefs != null &&
+          nextPrefs != null &&
+          prevPrefs.id == nextPrefs.id &&
+          prevPrefs != nextPrefs) {
+        _scheduleDebouncedSync();
+      }
+    });
+  }
+
+  static _SyncedProfilePreferences? _extractSyncedPreferences(UserProfile? profile) {
+    if (profile == null) return null;
+    return (
+      id: profile.id,
+      notificationsEnabled: profile.notificationsEnabled,
+      reminderDaysBefore: profile.reminderDaysBefore,
+      reminderHour: profile.reminderHour,
+      reminderMinute: profile.reminderMinute,
+      dashboardDisplayMode: profile.dashboardDisplayMode,
+    );
   }
 
   /// Handles app resume event with cooldown protection.
@@ -119,9 +255,7 @@ class AutoCloudSyncCoordinator extends _$AutoCloudSyncCoordinator {
 
   /// Schedules a debounced sync operation following local database mutations.
   void _scheduleDebouncedSync() {
-    final profileController = ref.read(profileControllerProvider.notifier);
-    if (profileController.isSyncInProgress) {
-      // Ignore mutations produced by the sync engine writing remote changes to SQLite.
+    if (_shouldSuppressMutationEvents) {
       return;
     }
 

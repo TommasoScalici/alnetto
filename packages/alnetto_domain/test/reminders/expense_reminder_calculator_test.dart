@@ -16,7 +16,14 @@ void main() {
       expect(notif1, lessThanOrEqualTo(0x7FFFFFFF));
       expect(notif2, isNonNegative);
       expect(notif2, lessThanOrEqualTo(0x7FFFFFFF));
+      expect(notif1, isNot(equals(notif2)));
       expect(notif1, equals(ExpenseReminderCalculator.notificationIdFor(id1)));
+      // Matches deterministic 31-bit FNV-1a hash of 'exp-1' (independent of VM hashCode).
+      var expected = 0x811C9DC5;
+      for (final unit in id1.value.codeUnits) {
+        expected = ((expected ^ unit) * 0x01000193) & 0xFFFFFFFF;
+      }
+      expect(notif1, equals(expected & 0x7FFFFFFF));
     });
 
     test('validates input parameters and throws ArgumentError', () {
@@ -319,6 +326,59 @@ void main() {
       expect(springTwoDays.single.scheduledAt, equals(DateTime(2026, 3, 28, 9)));
       expect(autumnOneDay.single.scheduledAt, equals(DateTime(2026, 10, 25, 9)));
       expect(autumnTwoDays.single.scheduledAt, equals(DateTime(2026, 10, 24, 9)));
+    });
+
+    test('uses lastBilledAmount for variable expenses when bill matches due month', () {
+      final variableWithBill = Expense(
+        id: const ExpenseId.fromTrusted('exp-var-billed'),
+        title: 'Electricity',
+        amount: const Money.fromCents(8000),
+        recurrence: Monthly(20),
+        categoryIds: const [catId],
+        startDate: DateTime(2026),
+        isVariableAmount: true,
+        lastBilledAmount: const Money.fromCents(11250),
+        lastBilledDate: DateTime(2026, 10, 5),
+      );
+      final variableDifferentMonth = variableWithBill.copyWith(
+        id: const ExpenseId.fromTrusted('exp-var-old-bill'),
+        lastBilledDate: DateTime(2026, 9, 5),
+      );
+      final fixedWithBill = variableWithBill.copyWith(
+        id: const ExpenseId.fromTrusted('exp-fixed'),
+        isVariableAmount: false,
+      );
+
+      final reminders = ExpenseReminderCalculator.calculateReminders(
+        expenses: [variableWithBill, variableDifferentMonth, fixedWithBill],
+        now: DateTime(2026, 10, 15, 8),
+        daysBefore: 1,
+        reminderHour: 9,
+      );
+
+      expect(reminders, hasLength(3));
+      expect(
+        reminders.firstWhere((r) => r.expenseId == variableWithBill.id).amount,
+        equals(const Money.fromCents(11250)),
+      );
+      expect(
+        reminders.firstWhere((r) => r.expenseId == variableDifferentMonth.id).amount,
+        equals(const Money.fromCents(8000)),
+      );
+      expect(
+        reminders.firstWhere((r) => r.expenseId == fixedWithBill.id).amount,
+        equals(const Money.fromCents(8000)),
+      );
+
+      // When reminder rolls forward to Nov 20, Oct bill no longer matches Nov due month.
+      final rolledReminders = ExpenseReminderCalculator.calculateReminders(
+        expenses: [variableWithBill],
+        now: DateTime(2026, 10, 19, 14),
+        daysBefore: 1,
+        reminderHour: 9,
+      );
+      expect(rolledReminders.single.dueDate, equals(DateTime(2026, 11, 20)));
+      expect(rolledReminders.single.amount, equals(const Money.fromCents(8000)));
     });
   });
 }

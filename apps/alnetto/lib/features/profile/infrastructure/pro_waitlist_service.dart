@@ -127,6 +127,9 @@ abstract interface class ProWaitlistService {
 
   /// Logs a `pro_waitlist_joined` analytics event for [source].
   Future<void> trackWaitlistJoined({required ProPaywallSource source});
+
+  /// Removes [userId] from `/pro_waitlist/{uid}`.
+  Future<void> leaveWaitlist({required String userId});
 }
 
 /// Production Cloud Firestore & Firebase Analytics implementation of [ProWaitlistService].
@@ -214,7 +217,9 @@ final class FirestoreProWaitlistService implements ProWaitlistService {
       'updated_at': nowIso,
     }, SetOptions(merge: true));
 
-    await trackWaitlistJoined(source: source);
+    if (!existingSnap.exists) {
+      await trackWaitlistJoined(source: source);
+    }
 
     final mergedSources = _mergeSources(existingData?['sources'], source.analyticsKey);
     final resolvedCreatedAt = hasCreatedAt ? (_parseTimestamp(existingCreatedAt) ?? now) : now;
@@ -239,6 +244,11 @@ final class FirestoreProWaitlistService implements ProWaitlistService {
   @override
   Future<void> trackWaitlistJoined({required ProPaywallSource source}) =>
       _safeLogEvent(eventWaitlistJoined, <String, Object>{'source': source.analyticsKey});
+
+  @override
+  Future<void> leaveWaitlist({required String userId}) async {
+    await _firestore.collection(collectionName).doc(userId).delete();
+  }
 
   Future<void> _safeLogEvent(String name, Map<String, Object> parameters) async {
     try {
@@ -279,6 +289,7 @@ final class FakeProWaitlistService implements ProWaitlistService {
     this.clock = const SystemClock(),
     this.fetchError,
     this.joinError,
+    this.leaveError,
   }) : _entries = {...?initialEntries};
 
   final Map<String, ProWaitlistEntry> _entries;
@@ -291,6 +302,9 @@ final class FakeProWaitlistService implements ProWaitlistService {
 
   /// Optional error thrown by [joinWaitlist].
   Object? joinError;
+
+  /// Optional error thrown by [leaveWaitlist].
+  Object? leaveError;
 
   /// Recorded `pro_paywall_viewed` sources.
   final List<ProPaywallSource> viewedSources = [];
@@ -338,7 +352,9 @@ final class FakeProWaitlistService implements ProWaitlistService {
       updatedAt: now,
     );
     _entries[userId] = entry;
-    await trackWaitlistJoined(source: source);
+    if (existing == null) {
+      await trackWaitlistJoined(source: source);
+    }
     return entry;
   }
 
@@ -349,4 +365,10 @@ final class FakeProWaitlistService implements ProWaitlistService {
   @override
   Future<void> trackWaitlistJoined({required ProPaywallSource source}) async =>
       joinedSources.add(source);
+
+  @override
+  Future<void> leaveWaitlist({required String userId}) async {
+    if (leaveError != null) Error.throwWithStackTrace(leaveError!, StackTrace.current);
+    _entries.remove(userId);
+  }
 }

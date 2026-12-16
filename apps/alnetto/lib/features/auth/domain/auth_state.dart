@@ -15,7 +15,7 @@ sealed class AuthState {
   };
 
   /// Serializes the state to a JSON map for local storage.
-  Map<String, dynamic> toJson() {
+  Map<String, Object?> toJson() {
     return switch (this) {
       UnauthenticatedAuthState() => {'type': 'unauthenticated'},
       AuthenticatedAuthState(:final user) => {'type': 'authenticated', 'user': user.toJson()},
@@ -23,11 +23,11 @@ sealed class AuthState {
   }
 
   /// Deserializes [json] into an [AuthState] instance.
-  static AuthState fromJson(Map<String, dynamic> json) {
+  static AuthState fromJson(Map<String, Object?> json) {
     final type = json['type'] as String?;
     if (type == 'authenticated') {
-      final userJson = json['user'] as Map<String, dynamic>?;
-      if (userJson != null) {
+      final userJson = json['user'];
+      if (userJson is Map<String, Object?>) {
         return AuthenticatedAuthState(user: AuthUser.fromJson(userJson));
       }
     }
@@ -80,10 +80,10 @@ sealed class AuthUser {
   bool get isGuest => this is GuestAuthUser;
 
   /// Serializes the user to a JSON map.
-  Map<String, dynamic> toJson();
+  Map<String, Object?> toJson();
 
   /// Deserializes [json] into an [AuthUser] instance.
-  static AuthUser fromJson(Map<String, dynamic> json) {
+  static AuthUser fromJson(Map<String, Object?> json) {
     final kind = json['kind'] as String?;
     if (kind == 'google') {
       return GoogleAuthUser(
@@ -104,7 +104,7 @@ class GuestAuthUser extends AuthUser {
   const GuestAuthUser();
 
   @override
-  Map<String, dynamic> toJson() => {'kind': 'guest'};
+  Map<String, Object?> toJson() => {'kind': 'guest'};
 
   @override
   bool operator ==(Object other) => identical(this, other) || other is GuestAuthUser;
@@ -135,7 +135,7 @@ class GoogleAuthUser extends AuthUser {
   final String? photoUrl;
 
   @override
-  Map<String, dynamic> toJson() => {
+  Map<String, Object?> toJson() => {
     'kind': 'google',
     'id': id,
     'email': email,

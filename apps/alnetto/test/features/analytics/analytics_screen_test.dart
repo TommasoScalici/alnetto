@@ -235,6 +235,47 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets(
+      'cashflow chart is horizontally scrollable with >= 48dp bars and excludeSemantics',
+      (tester) async {
+        await tester.pumpAlNetto(
+          store: store,
+          clock: fakeClock,
+          overrides: [
+            analyticsControllerProvider.overrideWith(
+              () => _FakeAnalyticsController(Stream.value(populatedState)),
+            ),
+          ],
+          child: const AnalyticsScreen(),
+        );
+
+        final chartFinder = find.byType(AnalyticsCashflowChartCard);
+        expect(chartFinder, findsOneWidget);
+
+        final horizontalScrollFinder = find.descendant(
+          of: chartFinder,
+          matching: find.byWidgetPredicate(
+            (w) => w is SingleChildScrollView && w.scrollDirection == Axis.horizontal,
+          ),
+        );
+        expect(horizontalScrollFinder, findsOneWidget);
+
+        final barInkWells = find.descendant(
+          of: horizontalScrollFinder,
+          matching: find.byType(InkWell),
+        );
+        final expectedBars = populatedState.cashflowProjection.length;
+        expect(barInkWells, findsNWidgets(expectedBars));
+        expect(tester.getSize(barInkWells.first).width, greaterThanOrEqualTo(48));
+
+        final barSemanticsFinder = find.descendant(
+          of: horizontalScrollFinder,
+          matching: find.byWidgetPredicate((w) => w is Semantics && w.excludeSemantics),
+        );
+        expect(barSemanticsFinder, findsNWidgets(expectedBars));
+      },
+    );
+
     group('Analytics Previews Smoke Tests', () {
       for (final variant in PreviewVariant.values) {
         testWidgets('renders previewAnalyticsPopulatedPrimary in ${variant.name}', (tester) async {

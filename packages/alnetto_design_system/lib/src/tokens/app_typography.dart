@@ -223,7 +223,4 @@ abstract final class AppTypography {
     labelMedium: labelMedium,
     labelSmall: labelSmall,
   );
-
-  /// Applies tabular figures to any given [TextStyle].
-  static TextStyle withTabularFigures(TextStyle style) => style.tabular;
 }

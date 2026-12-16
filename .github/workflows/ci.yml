@@ -5,35 +5,35 @@ on:
     branches:
       - main
     paths-ignore:
-      - '**.md'
-      - 'docs/**'
       - '.github/workflows/deploy.yml'
       - '.gitignore'
   pull_request:
     branches:
       - main
     paths-ignore:
-      - '**.md'
-      - 'docs/**'
       - '.github/workflows/deploy.yml'
       - '.gitignore'
+  workflow_call:
   workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: ${{ github.ref_name != 'main' }}
 
+permissions:
+  contents: read
+
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
       - name: Set up Flutter
-        uses: subosito/flutter-action@v2
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           channel: stable
           cache: true
@@ -54,7 +54,6 @@ jobs:
 
           if [ -n "$FIREBASE_OPTIONS_DART" ]; then
             echo "$FIREBASE_OPTIONS_DART" > apps/alnetto/lib/firebase_options.dart
-            dart format apps/alnetto/lib/firebase_options.dart
           else
             cp apps/alnetto/lib/firebase_options.example.dart apps/alnetto/lib/firebase_options.dart
           fi
@@ -62,7 +61,7 @@ jobs:
       - name: Run deterministic workspace quality gates
         run: |
           echo "==> Checking Dart formatting..."
-          dart format --output=none --set-exit-if-changed apps/alnetto/lib apps/alnetto/test packages test tool
+          dart run tool/format_check_tool.dart check
 
           echo "==> Checking architectural file size limits..."
           dart run tool/file_limits_tool.dart check
@@ -71,8 +70,8 @@ jobs:
           dart run tool/arb_tool.dart check
           dart run tool/arb_tool.dart validate
 
-          echo "==> Validating store assets & release notes..."
-          dart run tool/store_assets_tool.dart validate
+          echo "==> Validating store metadata & release notes..."
+          dart run tool/store_assets_tool.dart validate --metadata-only
           dart run tool/whatsnew_tool.dart validate
 
           echo "==> Verifying Database Schema SSOT (DBML vs Drift vs Docs)..."
@@ -87,18 +86,78 @@ jobs:
       - name: Generate localizations & code
         run: |
           (cd apps/alnetto && flutter gen-l10n)
-          (cd packages/alnetto_data && dart run build_runner build --delete-conflicting-outputs)
-          (cd apps/alnetto && dart run build_runner build --delete-conflicting-outputs)
+          (cd packages/alnetto_data && dart run build_runner build)
+          (cd apps/alnetto && dart run build_runner build)
 
       - name: Run static analysis
         run: flutter analyze --fatal-infos --fatal-warnings
 
-      - name: Run unit tests (Dart packages)
+      - name: Run unit & widget tests with coverage
         run: |
-          dart test test packages/alnetto_domain/test packages/alnetto_lints/test
-          (cd packages/alnetto_data && dart test)
+          dart test test packages/alnetto_lints/test
+          (cd packages/alnetto_domain && flutter test --coverage)
+          (cd packages/alnetto_data && flutter test --coverage)
+          (cd packages/alnetto_design_system && flutter test --coverage)
+          (cd apps/alnetto && flutter test --exclude-tags=store-assets --coverage)
 
-      - name: Run application & UI widget tests
+      - name: Enforce minimum coverage gates
+        run: dart run tool/coverage_check_tool.dart check
+
+  build-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: Set up Java
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+          cache: 'gradle'
+          cache-dependency-path: |
+            apps/alnetto/android/**/*.gradle*
+            apps/alnetto/android/**/gradle-wrapper.properties
+            pubspec.lock
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Configure Firebase credentials for Android build
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+          FIREBASE_OPTIONS_DART: ${{ secrets.FIREBASE_OPTIONS_DART }}
         run: |
-          (cd packages/alnetto_design_system && flutter test)
-          (cd apps/alnetto && flutter test --exclude-tags=store-assets)
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            echo "$GOOGLE_SERVICES_JSON" > apps/alnetto/android/app/google-services.json
+          else
+            cp apps/alnetto/android/app/google-services.example.json apps/alnetto/android/app/google-services.json
+          fi
+
+          if [ -n "$FIREBASE_OPTIONS_DART" ]; then
+            echo "$FIREBASE_OPTIONS_DART" > apps/alnetto/lib/firebase_options.dart
+          else
+            cp apps/alnetto/lib/firebase_options.example.dart apps/alnetto/lib/firebase_options.dart
+          fi
+
+      - name: Generate localizations & code
+        run: |
+          (cd apps/alnetto && flutter gen-l10n)
+          (cd packages/alnetto_data && dart run build_runner build)
+          (cd apps/alnetto && dart run build_runner build)
+
+      - name: Build Android release APK (R8, shrinking, Kotlin, Glance & XML check)
+        env:
+          ORG_GRADLE_PROJECT_allowDebugSigningInRelease: 'true'
+        run: |
+          flutter build apk --release --target-platform android-arm64
+          test -f build/app/outputs/mapping/release/mapping.txt
+        working-directory: apps/alnetto

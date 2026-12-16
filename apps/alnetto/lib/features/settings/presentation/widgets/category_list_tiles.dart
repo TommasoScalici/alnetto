@@ -43,12 +43,8 @@ class SystemCategoryTile extends StatelessWidget {
       brightness: theme.brightness,
     );
 
-    return Card(
-      elevation: 0,
-      color: category.isHidden
-          ? theme.colorScheme.surfaceContainerLowest
-          : theme.colorScheme.surfaceContainerLow,
-      shape: const RoundedRectangleBorder(borderRadius: AppRadii.brMd),
+    return AnSurfaceCard(
+      variant: category.isHidden ? AnSurfaceCardVariant.outlined : AnSurfaceCardVariant.tonal,
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.lg,
@@ -60,21 +56,22 @@ class SystemCategoryTile extends StatelessWidget {
           decoration: BoxDecoration(color: visual.colors.container, borderRadius: AppRadii.brSm),
           child: Icon(visual.icon, color: visual.colors.foreground, size: AppSpacing.iconLg),
         ),
-        title: Row(
+        title: Wrap(
+          spacing: AppSpacing.xs,
+          runSpacing: AppSpacing.xxs,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Expanded(
-              child: Text(
-                category.localizedName(l10n),
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: category.isHidden ? theme.colorScheme.onSurfaceVariant : null,
-                ),
+            Text(
+              category.localizedName(l10n),
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+                color: category.isHidden ? theme.colorScheme.onSurfaceVariant : null,
               ),
             ),
             Container(
               padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.xs + 2,
-                vertical: AppSpacing.xs / 2,
+                horizontal: AppSpacing.sm,
+                vertical: AppSpacing.xxs,
               ),
               decoration: BoxDecoration(
                 color: theme.colorScheme.secondaryContainer,
@@ -88,8 +85,7 @@ class SystemCategoryTile extends StatelessWidget {
                 ),
               ),
             ),
-            if (category.isHidden) ...[
-              const SizedBox(width: AppSpacing.xs),
+            if (category.isHidden)
               Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.xs + 2,
@@ -107,7 +103,6 @@ class SystemCategoryTile extends StatelessWidget {
                   ),
                 ),
               ),
-            ],
           ],
         ),
         subtitle: subtitle != null
@@ -164,10 +159,8 @@ class CustomCategoryTile extends StatelessWidget {
       brightness: theme.brightness,
     );
 
-    return Card(
-      elevation: 0,
-      color: theme.colorScheme.surfaceContainerLow,
-      shape: const RoundedRectangleBorder(borderRadius: AppRadii.brMd),
+    return AnSurfaceCard(
+      variant: AnSurfaceCardVariant.tonal,
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.lg,

@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 
 const int _maxTitleChars = 30;
 const int _maxShortDescChars = 80;
@@ -27,6 +28,7 @@ const List<String> _requiredSlideIds = [
 
 void main(List<String> args) {
   final command = args.isEmpty ? 'status' : args.first.toLowerCase();
+  final metadataOnly = args.contains('--metadata-only');
 
   final storeDir = _findStoreDirectory();
   if (storeDir == null && command != 'help') {
@@ -36,7 +38,7 @@ void main(List<String> args) {
 
   switch (command) {
     case 'validate' || 'check':
-      _validate(storeDir!);
+      _validate(storeDir!, metadataOnly: metadataOnly);
     case 'status' || 'show':
       _showStatus(storeDir!);
     case 'generate':
@@ -65,8 +67,12 @@ Directory? _findStoreDirectory() {
   return null;
 }
 
-void _validate(Directory storeDir) {
-  stdout.writeln('Validating Play Store metadata and assets in: ${storeDir.path}\n');
+int _playStoreCharCount(String text) => math.max(text.length, text.runes.length);
+
+void _validate(Directory storeDir, {bool metadataOnly = false}) {
+  stdout.writeln(
+    'Validating Play Store metadata${metadataOnly ? '' : ' and assets'} in: ${storeDir.path}\n',
+  );
   var hasErrors = false;
 
   for (final locale in _requiredLocales) {
@@ -85,7 +91,7 @@ void _validate(Directory storeDir) {
       stderr.writeln('    [MISSING] title.txt');
       hasErrors = true;
     } else {
-      final chars = titleFile.readAsStringSync().trim().runes.length;
+      final chars = _playStoreCharCount(titleFile.readAsStringSync().trim());
       if (chars == 0 || chars > _maxTitleChars) {
         stderr.writeln('    [ERROR] title.txt has $chars chars (limit: $_maxTitleChars)!');
         hasErrors = true;
@@ -100,7 +106,7 @@ void _validate(Directory storeDir) {
       stderr.writeln('    [MISSING] short_description.txt');
       hasErrors = true;
     } else {
-      final chars = shortDescFile.readAsStringSync().trim().runes.length;
+      final chars = _playStoreCharCount(shortDescFile.readAsStringSync().trim());
       if (chars == 0 || chars > _maxShortDescChars) {
         stderr.writeln(
           '    [ERROR] short_description.txt has $chars chars (limit: $_maxShortDescChars)!',
@@ -117,7 +123,7 @@ void _validate(Directory storeDir) {
       stderr.writeln('    [MISSING] full_description.txt');
       hasErrors = true;
     } else {
-      final chars = fullDescFile.readAsStringSync().trim().runes.length;
+      final chars = _playStoreCharCount(fullDescFile.readAsStringSync().trim());
       if (chars == 0 || chars > _maxFullDescChars) {
         stderr.writeln(
           '    [ERROR] full_description.txt has $chars chars (limit: $_maxFullDescChars)!',
@@ -126,6 +132,10 @@ void _validate(Directory storeDir) {
       } else {
         stdout.writeln('    [OK] full_description.txt ($chars/$_maxFullDescChars chars)');
       }
+    }
+
+    if (metadataOnly) {
+      continue;
     }
 
     // 4. Check Root Images (featureGraphic.png, icon.png)
@@ -153,12 +163,14 @@ void _validate(Directory storeDir) {
     for (final folderEntry in _requiredScreenshotDimensions.entries) {
       final subfolder = folderEntry.key;
       final (expectedW, expectedH) = folderEntry.value;
+      var folderHasErrors = false;
 
       for (final slideId in _requiredSlideIds) {
         final screenFile = File('${imagesDir.path}/$subfolder/$slideId.png');
         if (!screenFile.existsSync()) {
           stderr.writeln('    [MISSING SCREENSHOT] $subfolder/$slideId.png');
           hasErrors = true;
+          folderHasErrors = true;
         } else {
           final (actualW, actualH) = _readPngDimensions(screenFile);
           if (actualW != expectedW || actualH != expectedH) {
@@ -166,10 +178,13 @@ void _validate(Directory storeDir) {
               '    [DIMENSION MISMATCH] $subfolder/$slideId.png is ${actualW}x$actualH (expected ${expectedW}x$expectedH)!',
             );
             hasErrors = true;
+            folderHasErrors = true;
           }
         }
       }
-      stdout.writeln('    [OK ALL 5 SCREENSHOTS] $subfolder (${expectedW}x$expectedH px)');
+      if (!folderHasErrors) {
+        stdout.writeln('    [OK ALL 5 SCREENSHOTS] $subfolder (${expectedW}x$expectedH px)');
+      }
     }
   }
 
@@ -203,18 +218,20 @@ void _showStatus(Directory storeDir) {
 
     final titleFile = File('${localeDir.path}/title.txt');
     final titleChars = titleFile.existsSync()
-        ? titleFile.readAsStringSync().trim().runes.length
+        ? _playStoreCharCount(titleFile.readAsStringSync().trim())
         : 0;
     stdout.writeln('  Title: $titleChars/$_maxTitleChars chars');
 
     final shortFile = File('${localeDir.path}/short_description.txt');
     final shortChars = shortFile.existsSync()
-        ? shortFile.readAsStringSync().trim().runes.length
+        ? _playStoreCharCount(shortFile.readAsStringSync().trim())
         : 0;
     stdout.writeln('  Short Description: $shortChars/$_maxShortDescChars chars');
 
     final fullFile = File('${localeDir.path}/full_description.txt');
-    final fullChars = fullFile.existsSync() ? fullFile.readAsStringSync().trim().runes.length : 0;
+    final fullChars = fullFile.existsSync()
+        ? _playStoreCharCount(fullFile.readAsStringSync().trim())
+        : 0;
     stdout.writeln('  Full Description: $fullChars/$_maxFullDescChars chars');
 
     final imagesDir = Directory('${localeDir.path}/images');
@@ -234,10 +251,12 @@ void _showStatus(Directory storeDir) {
 
 void _generate() {
   stdout.writeln('Launching automated headless asset generator pipeline...');
-  final result = Process.runSync('flutter', [
-    'test',
-    'apps/alnetto/test/store_assets/store_assets_generator_test.dart',
-  ], runInShell: true);
+  final result = Process.runSync(
+    'flutter',
+    ['test', 'test/store_assets/store_assets_generator_test.dart'],
+    workingDirectory: 'apps/alnetto',
+    runInShell: true,
+  );
 
   stdout.write(result.stdout);
   if (result.stderr.toString().isNotEmpty) {
@@ -260,9 +279,10 @@ Usage:
   dart run tool/store_assets_tool.dart <command>
 
 Commands:
-  status     Show the current status of all Play Store assets and text lengths.
-  validate   Verify that all text files, dimensions, and PNG assets exist and conform to Play Store limits.
-  generate   Run the headless Flutter pipeline to render and save all 32 store assets.
-  help       Show this help message.
+  status                    Show the current status of all Play Store assets and text lengths.
+  validate [--metadata-only]
+                            Verify text files, dimensions, and PNG assets (or only text metadata).
+  generate                  Run the headless Flutter pipeline to render and save all 34 store assets.
+  help                      Show this help message.
 ''');
 }

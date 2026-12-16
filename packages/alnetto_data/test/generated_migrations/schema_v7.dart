@@ -918,6 +918,13 @@ class DatabaseAtV7 extends GeneratedDatabase {
         'expenses',
         limitUpdateKind: UpdateKind.delete,
       ),
+      result: [TableUpdate('expenses', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'expenses',
+        limitUpdateKind: UpdateKind.delete,
+      ),
       result: [TableUpdate('expense_categories', kind: UpdateKind.delete)],
     ),
     WritePropagation(

@@ -1,4 +1,5 @@
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
+import 'package:alnetto/app/widgets/app_error_view.dart';
 import 'package:alnetto/features/settings/application/settings_controller.dart';
 import 'package:alnetto/features/settings/presentation/widgets/category_editor_dialog.dart';
 import 'package:alnetto/features/settings/presentation/widgets/category_list_tiles.dart';
@@ -41,7 +42,6 @@ class CategoriesScreen extends ConsumerWidget {
           await showDialog<void>(
             context: context,
             builder: (ctx) => AlertDialog(
-              shape: const RoundedRectangleBorder(borderRadius: AppRadii.brLg),
               icon: Icon(
                 Icons.warning_amber_rounded,
                 color: theme.colorScheme.error,
@@ -77,7 +77,6 @@ class CategoriesScreen extends ConsumerWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: const RoundedRectangleBorder(borderRadius: AppRadii.brLg),
         title: Text(l10n.categoriesDeleteDialogTitle),
         content: Text(l10n.categoriesDeleteDialogMessage(category.name)),
         actions: [
@@ -137,7 +136,7 @@ class CategoriesScreen extends ConsumerWidget {
       ),
       body: asyncState.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, _) => Center(child: Text(err.toString())),
+        error: (_, _) => AppErrorView(onRetry: () => ref.invalidate(settingsControllerProvider)),
         data: (state) {
           if (state.categories.isEmpty) {
             return Center(
@@ -166,7 +165,7 @@ class CategoriesScreen extends ConsumerWidget {
               left: AppSpacing.md,
               right: AppSpacing.md,
               top: AppSpacing.sm,
-              bottom: AppSpacing.xxl * 2,
+              bottom: AppSpacing.xxl + AppSpacing.xxl,
             ),
             children: [
               AnSectionHeader(
@@ -188,17 +187,13 @@ class CategoriesScreen extends ConsumerWidget {
               ),
               const SizedBox(height: AppSpacing.xs),
               if (customCategories.isEmpty)
-                Card(
-                  elevation: 0,
-                  color: theme.colorScheme.surfaceContainerLow,
-                  shape: const RoundedRectangleBorder(borderRadius: AppRadii.brMd),
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.md),
-                    child: Text(
-                      l10n.categoriesCustomEmptyState,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
+                AnSurfaceCard(
+                  variant: AnSurfaceCardVariant.tonal,
+                  padding: AppSpacing.insetsMd,
+                  child: Text(
+                    l10n.categoriesCustomEmptyState,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
                 )

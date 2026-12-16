@@ -164,6 +164,13 @@ void main() {
         emptyBudgetLabel: 'Nessun budget',
         addExpenseLabel: 'Aggiungi spesa',
         updatedAtMillis: 1000,
+        expensesPrefixLabel: 'Spese',
+        nextDueLabel: 'Prossima scadenza',
+        noUpcomingExpenseLabel: 'Nessuna spesa imminente',
+        accrualModeLabel: 'Spalmato',
+        accrualModeShortLabel: 'Spalmato',
+        cashFlowModeLabel: 'Cassa mese',
+        cashFlowModeShortLabel: 'Cassa',
       );
 
       const s2 = HomeWidgetSnapshot(
@@ -185,10 +192,81 @@ void main() {
         emptyBudgetLabel: 'Nessun budget',
         addExpenseLabel: 'Aggiungi spesa',
         updatedAtMillis: 1000,
+        expensesPrefixLabel: 'Spese',
+        nextDueLabel: 'Prossima scadenza',
+        noUpcomingExpenseLabel: 'Nessuna spesa imminente',
+        accrualModeLabel: 'Spalmato',
+        accrualModeShortLabel: 'Spalmato',
+        cashFlowModeLabel: 'Cassa mese',
+        cashFlowModeShortLabel: 'Cassa',
       );
 
       expect(s1, equals(s2));
       expect(s1.hashCode, equals(s2.hashCode));
+    });
+
+    test('serializes dual accrual and cashFlow metrics and localized mode labels', () {
+      const income = MonthlyIncome(
+        yearMonth: YearMonth.fromTrusted(2026, 10),
+        baseIncome: Money.fromCents(200000),
+      );
+      const accrualTotal = Money.fromCents(5000); // 50.00 EUR
+      const cashFlowTotal = Money.fromCents(60000); // 600.00 EUR
+
+      final accrualStatus = SafeToSpendStatus.calculate(
+        totalExpenses: accrualTotal,
+        effectiveIncome: income.effectiveIncome,
+      );
+      final cashFlowStatus = SafeToSpendStatus.calculate(
+        totalExpenses: cashFlowTotal,
+        effectiveIncome: income.effectiveIncome,
+      );
+
+      final itSnapshot = HomeWidgetSnapshot.fromDomain(
+        totalMonthlyExpenses: accrualTotal,
+        hasExpenses: true,
+        locale: 'it',
+        l10n: lookupAppLocalizations(const Locale('it')),
+        now: fixedNow,
+        monthlyIncome: income,
+        safeToSpendStatus: accrualStatus,
+        cashFlowTotalExpenses: cashFlowTotal,
+        cashFlowSafeToSpendStatus: cashFlowStatus,
+      );
+
+      final itData = itSnapshot.toWidgetData();
+      expect(itData['spent_percentage'], 3);
+      expect(itData['cash_flow_spent_percentage'], 30);
+      expect(itData['cash_flow_spent_ratio'], closeTo(0.3, 0.001));
+      expect(itData['cash_flow_budget_status'], 'under_budget');
+      expect(itData['mode_accrual_label'], 'Spalmato');
+      expect(itData['mode_accrual_short_label'], 'Spalmato');
+      expect(itData['mode_cash_flow_label'], 'Cassa mese');
+      expect(itData['mode_cash_flow_short_label'], 'Cassa');
+      expect(itData['expenses_prefix'], 'Spese');
+      expect(itData['next_due_label'], 'Prossima scadenza');
+      expect(itData['no_upcoming_expense_label'], 'Nessuna spesa imminente');
+
+      final enSnapshot = HomeWidgetSnapshot.fromDomain(
+        totalMonthlyExpenses: accrualTotal,
+        hasExpenses: true,
+        locale: 'en',
+        l10n: lookupAppLocalizations(const Locale('en')),
+        now: fixedNow,
+        monthlyIncome: income,
+        safeToSpendStatus: accrualStatus,
+        cashFlowTotalExpenses: cashFlowTotal,
+        cashFlowSafeToSpendStatus: cashFlowStatus,
+      );
+
+      final enData = enSnapshot.toWidgetData();
+      expect(enData['mode_accrual_label'], 'Amortized');
+      expect(enData['mode_accrual_short_label'], 'Avg');
+      expect(enData['mode_cash_flow_label'], 'Monthly cash');
+      expect(enData['mode_cash_flow_short_label'], 'Cash');
+      expect(enData['expenses_prefix'], 'Expenses');
+      expect(enData['next_due_label'], 'Next due');
+      expect(enData['no_upcoming_expense_label'], 'No upcoming expense');
     });
   });
 }

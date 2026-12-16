@@ -61,7 +61,10 @@ class AlNettoTopAppBarActions extends ConsumerWidget {
         children: [
           // 1. Cloud Sync status action
           IconButton(
-            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            constraints: const BoxConstraints(
+              minWidth: AppSpacing.minTouchTarget,
+              minHeight: AppSpacing.minTouchTarget,
+            ),
             icon: Icon(syncIcon, color: syncColor),
             tooltip: syncTooltip,
             onPressed: () => ProfileBottomSheet.show(context),
@@ -69,7 +72,10 @@ class AlNettoTopAppBarActions extends ConsumerWidget {
 
           // 2. Theme switch action (Dark / Light)
           IconButton(
-            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            constraints: const BoxConstraints(
+              minWidth: AppSpacing.minTouchTarget,
+              minHeight: AppSpacing.minTouchTarget,
+            ),
             icon: Icon(
               isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
               color: colorScheme.onSurface,
@@ -82,7 +88,10 @@ class AlNettoTopAppBarActions extends ConsumerWidget {
 
           // 3. Profile Avatar action
           IconButton(
-            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            constraints: const BoxConstraints(
+              minWidth: AppSpacing.minTouchTarget,
+              minHeight: AppSpacing.minTouchTarget,
+            ),
             tooltip: l10n.profileTopBarAvatarTooltip,
             onPressed: () => ProfileBottomSheet.show(context),
             icon: Stack(
@@ -96,19 +105,23 @@ class AlNettoTopAppBarActions extends ConsumerWidget {
                       : null,
                   onBackgroundImageError: profileState?.profile.photoUrl != null ? (_, _) {} : null,
                   child: profileState?.profile.photoUrl == null
-                      ? Icon(Icons.person_rounded, size: 18, color: colorScheme.primary)
+                      ? Icon(
+                          Icons.person_rounded,
+                          size: AppSpacing.iconSm,
+                          color: colorScheme.primary,
+                        )
                       : null,
                 ),
                 Positioned(
                   right: -1,
                   bottom: -1,
                   child: Container(
-                    width: 8,
-                    height: 8,
+                    width: AppSpacing.sm,
+                    height: AppSpacing.sm,
                     decoration: BoxDecoration(
                       color: isCloudSyncEnabled ? semantic.budgetSafe : colorScheme.outlineVariant,
                       shape: BoxShape.circle,
-                      border: Border.all(color: colorScheme.surface, width: 1.5),
+                      border: Border.all(color: colorScheme.surface, width: AppSpacing.borderThick),
                     ),
                   ),
                 ),

@@ -49,7 +49,12 @@ final class UserProfile {
     this.photoUrl,
     this.baseMonthlyIncome,
     this.lastSyncedAt,
-  });
+    this.analyticsConsent,
+    this.crashlyticsConsent,
+  }) : assert(
+         analyticsConsent != true || crashlyticsConsent == true,
+         'Enabling analytics consent requires crashlytics consent.',
+       );
 
   /// Factory creating an initial local guest user profile.
   factory UserProfile.guest({
@@ -62,6 +67,8 @@ final class UserProfile {
     int reminderMinute = 0,
     DashboardDisplayMode dashboardDisplayMode = DashboardDisplayMode.accrual,
     Money? baseMonthlyIncome,
+    bool? analyticsConsent,
+    bool? crashlyticsConsent,
   }) {
     return UserProfile(
       id: id,
@@ -75,6 +82,8 @@ final class UserProfile {
       reminderMinute: reminderMinute,
       dashboardDisplayMode: dashboardDisplayMode,
       baseMonthlyIncome: baseMonthlyIncome,
+      analyticsConsent: analyticsConsent,
+      crashlyticsConsent: crashlyticsConsent,
       createdAt: now,
       updatedAt: now,
     );
@@ -125,11 +134,41 @@ final class UserProfile {
   /// Monotonic timestamp of the last successful cloud synchronization.
   final DateTime? lastSyncedAt;
 
+  /// Nullable tri-state GDPR consent for Firebase Analytics (`null` = unasked, `false` = denied, `true` = granted).
+  final bool? analyticsConsent;
+
+  /// Nullable tri-state GDPR consent for Firebase Crashlytics (`null` = unasked, `false` = denied, `true` = granted).
+  final bool? crashlyticsConsent;
+
+  /// Whether the user has already answered the telemetry consent prompt.
+  bool get hasAnsweredTelemetryConsent => analyticsConsent != null && crashlyticsConsent != null;
+
   /// Timestamp when the profile was first created.
   final DateTime createdAt;
 
   /// Timestamp when the profile was last modified.
   final DateTime updatedAt;
+
+  /// Returns a copy with updated telemetry consent flags while enforcing the
+  /// invariant that enabling [analyticsConsent] implies [crashlyticsConsent].
+  UserProfile withTelemetryConsent({bool? analyticsConsent, bool? crashlyticsConsent}) {
+    final requestedAnalytics = analyticsConsent ?? this.analyticsConsent;
+    final requestedCrashlytics = crashlyticsConsent ?? this.crashlyticsConsent;
+
+    if (analyticsConsent == true) {
+      return copyWith(analyticsConsent: true, crashlyticsConsent: true);
+    }
+    if (crashlyticsConsent == false) {
+      return copyWith(
+        analyticsConsent: requestedAnalytics == true ? false : requestedAnalytics,
+        crashlyticsConsent: false,
+      );
+    }
+    if (requestedAnalytics == true && requestedCrashlytics != true) {
+      return copyWith(analyticsConsent: true, crashlyticsConsent: true);
+    }
+    return copyWith(analyticsConsent: requestedAnalytics, crashlyticsConsent: requestedCrashlytics);
+  }
 
   /// Creates a copy with the given fields replaced.
   UserProfile copyWith({
@@ -153,6 +192,10 @@ final class UserProfile {
     bool clearBaseMonthlyIncome = false,
     DateTime? lastSyncedAt,
     bool clearLastSyncedAt = false,
+    bool? analyticsConsent,
+    bool clearAnalyticsConsent = false,
+    bool? crashlyticsConsent,
+    bool clearCrashlyticsConsent = false,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -174,6 +217,10 @@ final class UserProfile {
           ? null
           : (baseMonthlyIncome ?? this.baseMonthlyIncome),
       lastSyncedAt: clearLastSyncedAt ? null : (lastSyncedAt ?? this.lastSyncedAt),
+      analyticsConsent: clearAnalyticsConsent ? null : (analyticsConsent ?? this.analyticsConsent),
+      crashlyticsConsent: clearCrashlyticsConsent
+          ? null
+          : (crashlyticsConsent ?? this.crashlyticsConsent),
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -198,11 +245,13 @@ final class UserProfile {
           dashboardDisplayMode == other.dashboardDisplayMode &&
           baseMonthlyIncome == other.baseMonthlyIncome &&
           lastSyncedAt == other.lastSyncedAt &&
+          analyticsConsent == other.analyticsConsent &&
+          crashlyticsConsent == other.crashlyticsConsent &&
           createdAt == other.createdAt &&
           updatedAt == other.updatedAt;
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     email,
     displayName,
@@ -218,11 +267,13 @@ final class UserProfile {
     dashboardDisplayMode,
     baseMonthlyIncome,
     lastSyncedAt,
+    analyticsConsent,
+    crashlyticsConsent,
     createdAt,
     updatedAt,
-  );
+  ]);
 
   @override
   String toString() =>
-      'UserProfile(id: $id, email: $email, isGuest: $isGuest, tier: $tier, mode: $dashboardDisplayMode, baseIncome: $baseMonthlyIncome, cloudSync: $cloudSyncEnabled, notifications: $notificationsEnabled)';
+      'UserProfile(id: $id, email: $email, isGuest: $isGuest, tier: $tier, mode: $dashboardDisplayMode, baseIncome: $baseMonthlyIncome, cloudSync: $cloudSyncEnabled, notifications: $notificationsEnabled, analyticsConsent: $analyticsConsent, crashlyticsConsent: $crashlyticsConsent)';
 }

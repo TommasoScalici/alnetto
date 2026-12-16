@@ -99,7 +99,7 @@ const List<SemanticTaxonomyEntry> installmentsTaxonomy = [
     tag: 'MediaWorld Rata',
     primaryCategoryId: SystemCategories.installmentsId,
     iconKey: 'shopping_bag',
-    colorKey: 'red',
+    colorKey: 'rose',
     keywords: ['mediaworld', 'media world', 'finanziamento mediaworld', 'rata mediaworld'],
   ),
   SemanticTaxonomyEntry(

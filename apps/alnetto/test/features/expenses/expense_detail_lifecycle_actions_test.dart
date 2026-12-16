@@ -1,4 +1,3 @@
-import 'package:alnetto/features/expenses/application/expense_detail_controller.dart';
 import 'package:alnetto/features/expenses/application/expense_detail_state.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/expense_detail_lifecycle_actions.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
@@ -7,35 +6,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/pump_alnetto.dart';
 
-class _LifecycleActionsTestController extends ExpenseDetailController {
-  _LifecycleActionsTestController({
-    this.onPauseExpense,
-    this.onResumeExpense,
-    this.onTerminateContract,
-  });
-
-  final void Function(DateTime? until)? onPauseExpense;
-  final VoidCallback? onResumeExpense;
-  final VoidCallback? onTerminateContract;
-
-  @override
-  Stream<ExpenseDetailState?> build(String expenseId) => const Stream.empty();
-
-  @override
-  Future<void> pauseExpense({DateTime? until}) async {
-    onPauseExpense?.call(until);
-  }
-
-  @override
-  Future<void> resumeExpense() async {
-    onResumeExpense?.call();
-  }
-
-  @override
-  Future<void> terminateContract() async {
-    onTerminateContract?.call();
-  }
-}
+Future<void> _noopPause({DateTime? until}) async {}
+Future<void> _noopAction() async {}
 
 void main() {
   group('ExpenseDetailLifecycleActions Widget Tests', () {
@@ -85,7 +57,12 @@ void main() {
 
       await tester.pumpAlNetto(
         child: Scaffold(
-          body: ExpenseDetailLifecycleActions(state: state, expenseId: 'exp-1'),
+          body: ExpenseDetailLifecycleActions(
+            state: state,
+            onPause: _noopPause,
+            onResume: _noopAction,
+            onTerminate: _noopAction,
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -94,7 +71,7 @@ void main() {
       expect(find.text('Termina contratto'), findsOneWidget);
     });
 
-    testWidgets('tapping pause button opens pause sheet and triggers pauseExpense on confirm', (
+    testWidgets('tapping pause button opens pause sheet and triggers onPause on confirm', (
       tester,
     ) async {
       var paused = false;
@@ -107,13 +84,13 @@ void main() {
 
       await tester.pumpAlNetto(
         child: Scaffold(
-          body: ExpenseDetailLifecycleActions(state: state, expenseId: 'exp-1'),
-        ),
-        overrides: [
-          expenseDetailControllerProvider('exp-1').overrideWith(
-            () => _LifecycleActionsTestController(onPauseExpense: (_) => paused = true),
+          body: ExpenseDetailLifecycleActions(
+            state: state,
+            onPause: ({until}) async => paused = true,
+            onResume: _noopAction,
+            onTerminate: _noopAction,
           ),
-        ],
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -139,13 +116,13 @@ void main() {
 
       await tester.pumpAlNetto(
         child: Scaffold(
-          body: ExpenseDetailLifecycleActions(state: state, expenseId: 'exp-2'),
-        ),
-        overrides: [
-          expenseDetailControllerProvider('exp-2').overrideWith(
-            () => _LifecycleActionsTestController(onResumeExpense: () => resumed = true),
+          body: ExpenseDetailLifecycleActions(
+            state: state,
+            onPause: _noopPause,
+            onResume: () async => resumed = true,
+            onTerminate: _noopAction,
           ),
-        ],
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -167,7 +144,12 @@ void main() {
 
       await tester.pumpAlNetto(
         child: Scaffold(
-          body: ExpenseDetailLifecycleActions(state: state, expenseId: 'exp-3'),
+          body: ExpenseDetailLifecycleActions(
+            state: state,
+            onPause: _noopPause,
+            onResume: _noopAction,
+            onTerminate: _noopAction,
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -177,7 +159,7 @@ void main() {
       expect(find.text('Termina contratto'), findsNothing);
     });
 
-    testWidgets('confirming termination dialog triggers terminateContract and shows toast', (
+    testWidgets('confirming termination dialog triggers onTerminate and shows toast', (
       tester,
     ) async {
       var terminated = false;
@@ -190,13 +172,13 @@ void main() {
 
       await tester.pumpAlNetto(
         child: Scaffold(
-          body: ExpenseDetailLifecycleActions(state: state, expenseId: 'exp-1'),
-        ),
-        overrides: [
-          expenseDetailControllerProvider('exp-1').overrideWith(
-            () => _LifecycleActionsTestController(onTerminateContract: () => terminated = true),
+          body: ExpenseDetailLifecycleActions(
+            state: state,
+            onPause: _noopPause,
+            onResume: _noopAction,
+            onTerminate: () async => terminated = true,
           ),
-        ],
+        ),
       );
       await tester.pumpAndSettle();
 

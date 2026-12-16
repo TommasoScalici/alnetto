@@ -25,7 +25,7 @@ AuthService authService(Ref ref) {
 /// Provider exposing the persistent storage instance for authentication sessions.
 @Riverpod(keepAlive: true)
 AuthStorage authStorage(Ref ref) {
-  return const FileAuthStorage();
+  return const SecureAuthStorage();
 }
 
 /// Provider supplying the pre-loaded initial authentication state upon app launch.
@@ -95,24 +95,6 @@ class AuthController extends _$AuthController {
       state = newState;
       final storage = ref.read(authStorageProvider);
       await storage.clearSession();
-    } finally {
-      endAuthTransition();
-    }
-  }
-
-  /// Authenticates the user using Google Identity SSO.
-  Future<GoogleAuthUser?> signInWithGoogle() async {
-    beginAuthTransition();
-    try {
-      final authService = ref.read(authServiceProvider);
-      final user = await authService.signInWithGoogle();
-      if (user != null) {
-        final newState = AuthenticatedAuthState(user: user);
-        state = newState;
-        final storage = ref.read(authStorageProvider);
-        await storage.saveSession(newState);
-      }
-      return user;
     } finally {
       endAuthTransition();
     }

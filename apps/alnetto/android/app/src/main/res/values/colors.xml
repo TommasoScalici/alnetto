@@ -1,4 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Canonical Light tokens mirrored 1:1 from packages/alnetto_design_system/lib/src/tokens/app_palette.dart (Material Tonal Dynamics). -->
 <resources>
     <color name="launch_bg_color">#4F378A</color>
+    <color name="alnetto_primary">#4F378A</color>
+    <color name="alnetto_on_primary">#FFFFFF</color>
+    <color name="alnetto_primary_container">#E9DDFF</color>
+    <color name="alnetto_on_primary_container">#22005D</color>
+    <color name="alnetto_surface">#FEF7FF</color>
+    <color name="alnetto_surface_container_low">#F9F1FD</color>
+    <color name="alnetto_surface_container">#F3EBF7</color>
+    <color name="alnetto_on_surface">#1D1A22</color>
+    <color name="alnetto_on_surface_variant">#494551</color>
+    <color name="alnetto_outline">#7A7582</color>
+    <color name="alnetto_outline_variant">#CBC4D2</color>
+    <color name="alnetto_budget_safe">#1B6D2F</color>
+    <color name="alnetto_budget_warning">#7A5900</color>
+    <color name="alnetto_budget_over">#BA1A1A</color>
 </resources>

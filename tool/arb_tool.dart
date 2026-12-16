@@ -32,8 +32,8 @@ void main(List<String> args) {
   }
 }
 
-Map<String, dynamic> _sortMap(Map<String, dynamic> source) {
-  final result = <String, dynamic>{};
+Map<String, Object?> _sortMap(Map<String, Object?> source) {
+  final result = <String, Object?>{};
   if (source.containsKey('@@locale')) {
     result['@@locale'] = source['@@locale'];
   }
@@ -64,7 +64,7 @@ void _sort(List<File> files) {
   const encoder = JsonEncoder.withIndent('  ');
   for (final file in files) {
     final content = file.readAsStringSync();
-    final jsonMap = jsonDecode(content) as Map<String, dynamic>;
+    final jsonMap = jsonDecode(content) as Map<String, Object?>;
     final sorted = _sortMap(jsonMap);
     file.writeAsStringSync('${encoder.convert(sorted)}\n');
     stdout.writeln('Sorted ${file.path}');
@@ -76,7 +76,7 @@ void _check(List<File> files) {
   var hasErrors = false;
   for (final file in files) {
     final content = file.readAsStringSync();
-    final jsonMap = jsonDecode(content) as Map<String, dynamic>;
+    final jsonMap = jsonDecode(content) as Map<String, Object?>;
     final sorted = _sortMap(jsonMap);
     final sortedText = '${encoder.convert(sorted)}\n';
     if (content.replaceAll('\r\n', '\n') != sortedText.replaceAll('\r\n', '\n')) {
@@ -97,7 +97,7 @@ void _validate(List<File> files) {
 
   for (final file in files) {
     final content = file.readAsStringSync();
-    final jsonMap = jsonDecode(content) as Map<String, dynamic>;
+    final jsonMap = jsonDecode(content) as Map<String, Object?>;
     final standardKeys = jsonMap.keys.where((k) => !k.startsWith('@')).toSet();
     keysByFile[file.path] = standardKeys;
 
@@ -110,23 +110,24 @@ void _validate(List<File> files) {
       }
 
       final meta = jsonMap[metaKey];
-      if (meta is! Map<String, dynamic>) {
+      if (meta is! Map<String, Object?>) {
         stderr.writeln('ERROR in ${file.path}: Metadata "$metaKey" must be a JSON object.');
         hasErrors = true;
         continue;
       }
 
-      if (meta['description'] == null || (meta['description'] as String).trim().isEmpty) {
+      final description = meta['description'];
+      if (description is! String || description.trim().isEmpty) {
         stderr.writeln('ERROR in ${file.path}: Missing description in "$metaKey".');
         hasErrors = true;
       }
 
       final placeholders = meta['placeholders'];
-      if (placeholders is Map<String, dynamic>) {
+      if (placeholders is Map<String, Object?>) {
         for (final pEntry in placeholders.entries) {
           final pName = pEntry.key;
           final pVal = pEntry.value;
-          if (pVal is! Map<String, dynamic>) {
+          if (pVal is! Map<String, Object?>) {
             stderr.writeln('ERROR in ${file.path}: Placeholder "$pName" must be an object.');
             hasErrors = true;
             continue;

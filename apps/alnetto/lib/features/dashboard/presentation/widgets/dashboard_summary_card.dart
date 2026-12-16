@@ -55,172 +55,93 @@ class DashboardSummaryCard extends StatelessWidget {
         safeToSpendStatus?.safeToSpend ??
         (effectiveIncome != null ? (effectiveIncome - totalMonthlyExpenses) : null);
 
-    return Card(
-      color: colorScheme.surfaceContainerLow,
-      elevation: 0,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(AppRadii.radiusLg)),
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: AppSpacing.insetsLg,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.dashboardSafeToSpendTitle.toUpperCase(),
-                        style: textTheme.labelSmall?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                          letterSpacing: 0.8,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.xxs),
-                      if (safeToSpend != null)
-                        AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 250),
-                          transitionBuilder: (child, animation) =>
-                              FadeTransition(opacity: animation, child: child),
-                          child: AnAmountText(
-                            key: ValueKey(
-                              'safe_to_spend_${safeToSpend.minorUnits}_${displayMode.name}',
-                            ),
-                            amount: safeToSpend,
-                            emphasizeIntegerPart: true,
-                            style: textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
-                          ),
-                        )
-                      else
-                        TextButton.icon(
-                          onPressed: onEditIncomePressed,
-                          icon: const Icon(Icons.add_circle_outline, size: AppSpacing.iconSm),
-                          label: Text(l10n.dashboardSetIncomeAction),
-                        ),
-                    ],
-                  ),
-                ),
-                _SafeToSpendStatusBadge(status: safeToSpendStatus),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.md),
-            _IncomeCommittedProgressBar(
-              effectiveIncome: effectiveIncome,
-              totalExpenses: totalMonthlyExpenses,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: IncomeKpiTile(
-                    income: effectiveIncome,
-                    isOverridden: monthlyIncome?.isOverridden ?? false,
-                    onTap: onEditIncomePressed,
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: FixedExpensesKpiTile(
-                    totalExpenses: totalMonthlyExpenses,
-                    isCashFlow: displayMode.isCashFlow,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.md),
-            DebitsProgressBar(
-              totalMonthlyExpenses: totalMonthlyExpenses,
-              debitedThisMonth: debitedThisMonth,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _SafeToSpendStatusBadge extends StatelessWidget {
-  const _SafeToSpendStatusBadge({required this.status});
-
-  final SafeToSpendStatus? status;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final l10n = context.l10n;
-
-    if (status == null) {
-      return const SizedBox.shrink();
-    }
-
-    final visual = context.semantic.resolveSafeToSpendStatus(status!);
-    final label = switch (status!) {
-      ComfortableMargin() => l10n.dashboardStatusComfortable,
-      ConstrainedMargin() => l10n.dashboardStatusConstrained,
-      Deficit() => l10n.dashboardStatusDeficit,
-    };
-
-    return Container(
-      padding: AppSpacing.insetsBadgePill,
-      decoration: BoxDecoration(
-        color: visual.container,
-        borderRadius: const BorderRadius.all(AppRadii.radiusSm),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
+    return AnSurfaceCard(
+      variant: AnSurfaceCardVariant.tonal,
+      padding: AppSpacing.insetsLg,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(visual.icon, size: AppSpacing.iconXs, color: visual.foreground),
-          const SizedBox(width: AppSpacing.xxs),
-          Text(
-            label,
-            style: textTheme.labelSmall?.copyWith(
-              color: visual.onContainer,
-              fontWeight: FontWeight.bold,
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.xs,
+              alignment: WrapAlignment.spaceBetween,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.dashboardSafeToSpendTitle.toUpperCase(),
+                      style: textTheme.labelSmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                        letterSpacing: 0.8,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xxs),
+                    if (safeToSpend != null)
+                      AnimatedSwitcher(
+                        duration: AppMotion.medium,
+                        transitionBuilder: (child, animation) =>
+                            FadeTransition(opacity: animation, child: child),
+                        child: AnAmountText(
+                          key: ValueKey(
+                            'safe_to_spend_${safeToSpend.minorUnits}_${displayMode.name}',
+                          ),
+                          amount: safeToSpend,
+                          emphasizeIntegerPart: true,
+                          style: textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
+                        ),
+                      )
+                    else
+                      TextButton.icon(
+                        onPressed: onEditIncomePressed,
+                        icon: const Icon(Icons.add_circle_outline, size: AppSpacing.iconSm),
+                        label: Text(l10n.dashboardSetIncomeAction),
+                      ),
+                  ],
+                ),
+                if (safeToSpendStatus != null)
+                  AnSafeToSpendBadge(
+                    status: safeToSpendStatus!,
+                    label: switch (safeToSpendStatus!) {
+                      ComfortableMargin() => l10n.dashboardStatusComfortable,
+                      ConstrainedMargin() => l10n.dashboardStatusConstrained,
+                      Deficit() => l10n.dashboardStatusDeficit,
+                    },
+                  ),
+              ],
             ),
           ),
+          const SizedBox(height: AppSpacing.md),
+          AnSafeToSpendBar(status: safeToSpendStatus),
+          const SizedBox(height: AppSpacing.md),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: IncomeKpiTile(
+                  income: effectiveIncome,
+                  isOverridden: monthlyIncome?.isOverridden ?? false,
+                  onTap: onEditIncomePressed,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: FixedExpensesKpiTile(
+                  totalExpenses: totalMonthlyExpenses,
+                  isCashFlow: displayMode.isCashFlow,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          DebitsProgressBar(
+            totalMonthlyExpenses: totalMonthlyExpenses,
+            debitedThisMonth: debitedThisMonth,
+          ),
         ],
-      ),
-    );
-  }
-}
-
-class _IncomeCommittedProgressBar extends StatelessWidget {
-  const _IncomeCommittedProgressBar({required this.effectiveIncome, required this.totalExpenses});
-
-  final Money? effectiveIncome;
-  final Money totalExpenses;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final semantic = context.semantic;
-
-    final double ratio;
-    if (effectiveIncome == null) {
-      ratio = 0.0;
-    } else if (effectiveIncome!.isZero) {
-      ratio = totalExpenses.isPositive ? 1.0 : 0.0;
-    } else {
-      ratio = (totalExpenses.minorUnits / effectiveIncome!.minorUnits).clamp(0.0, 1.0);
-    }
-
-    final barColor = ratio > SafeToSpendStatus.defaultWarningThreshold
-        ? (ratio >= 1.0 ? semantic.budgetOver : semantic.budgetWarning)
-        : semantic.budgetSafe;
-
-    return ClipRRect(
-      borderRadius: const BorderRadius.all(AppRadii.radiusFull),
-      child: LinearProgressIndicator(
-        value: ratio,
-        minHeight: AppSpacing.progressThick,
-        backgroundColor: colorScheme.surfaceContainerHighest,
-        color: barColor,
       ),
     );
   }

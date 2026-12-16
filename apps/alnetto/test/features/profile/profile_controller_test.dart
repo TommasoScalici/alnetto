@@ -231,7 +231,7 @@ void main() {
       container.read(dashboardControllerProvider.notifier).nextMonth();
       container.read(expensesListControllerProvider.notifier).setSearchQuery('Palestra');
 
-      await controller.deleteAccountAndData(clearLocalData: true);
+      await controller.deleteAccountAndData();
       await pumpEventQueue();
 
       final state = container.read(profileControllerProvider).value!;

@@ -76,7 +76,7 @@ class DataBackupService {
     final incomeOverrides = await store.incomes.getOverrides();
     final expenses = await store.expenses.getExpenses();
 
-    final data = <String, dynamic>{
+    final data = <String, Object?>{
       'version': currentSchemaVersion,
       'appVersion': appVersion,
       'exportedAt': clock.now().toUtc().toIso8601String(),
@@ -154,19 +154,41 @@ class DataBackupService {
   Future<void> _restoreProfile(UserProfile? parsedProfile) async {
     final currentProfile = await store.userProfiles.getProfile();
     if (parsedProfile != null) {
+      final hasBackupConsents =
+          parsedProfile.analyticsConsent != null || parsedProfile.crashlyticsConsent != null;
       if (currentProfile != null) {
         final mergedProfile = currentProfile.copyWith(
           baseMonthlyIncome: parsedProfile.baseMonthlyIncome,
           clearBaseMonthlyIncome: parsedProfile.baseMonthlyIncome == null,
+          themeMode: parsedProfile.themeMode,
           dashboardDisplayMode: parsedProfile.dashboardDisplayMode,
           notificationsEnabled: parsedProfile.notificationsEnabled,
           reminderDaysBefore: parsedProfile.reminderDaysBefore,
           reminderHour: parsedProfile.reminderHour,
           reminderMinute: parsedProfile.reminderMinute,
+          analyticsConsent: hasBackupConsents
+              ? parsedProfile.analyticsConsent
+              : currentProfile.analyticsConsent,
+          clearAnalyticsConsent: hasBackupConsents && parsedProfile.analyticsConsent == null,
+          crashlyticsConsent: hasBackupConsents
+              ? parsedProfile.crashlyticsConsent
+              : currentProfile.crashlyticsConsent,
+          clearCrashlyticsConsent: hasBackupConsents && parsedProfile.crashlyticsConsent == null,
+          updatedAt: clock.now(),
         );
         await store.userProfiles.saveProfile(mergedProfile);
       } else {
-        await store.userProfiles.saveProfile(parsedProfile);
+        final sanitizedProfile = parsedProfile.copyWith(
+          clearEmail: true,
+          clearDisplayName: true,
+          clearPhotoUrl: true,
+          clearLastSyncedAt: true,
+          isGuest: true,
+          tier: SubscriptionTier.free,
+          cloudSyncEnabled: false,
+          updatedAt: clock.now(),
+        );
+        await store.userProfiles.saveProfile(sanitizedProfile);
       }
       await store.incomes.setBaseIncome(parsedProfile.baseMonthlyIncome);
     } else if (currentProfile?.baseMonthlyIncome != null) {
@@ -182,14 +204,14 @@ class DataBackupService {
     DateTime? exportedAt,
   })
   _parseAndValidateBackup(String jsonString) {
-    final dynamic raw;
+    final Object? raw;
     try {
       raw = jsonDecode(jsonString);
     } on Object catch (e) {
       throw FormatException('Malformed JSON document: $e');
     }
 
-    if (raw is! Map<String, dynamic>) {
+    if (raw is! Map<String, Object?>) {
       throw const FormatException('Expected root JSON object');
     }
 
@@ -206,8 +228,8 @@ class DataBackupService {
     final rawProfile = raw['userProfile'];
 
     DateTime? exportedAt;
-    if (raw['exportedAt'] is String) {
-      exportedAt = DateTime.tryParse(raw['exportedAt'] as String);
+    if (raw['exportedAt'] case final String exportedAtStr) {
+      exportedAt = DateTime.tryParse(exportedAtStr);
     }
 
     final parsedCategories = rawCategories
@@ -261,10 +283,10 @@ class DataBackupService {
     );
   }
 
-  static List<dynamic> _readOptionalList(Map<String, dynamic> raw, String key) {
+  static List<Object?> _readOptionalList(Map<String, Object?> raw, String key) {
     final value = raw[key];
     if (value == null) return const [];
-    if (value is List<dynamic>) return value;
+    if (value is List<Object?>) return value;
     throw FormatException('Expected JSON array for "$key"');
   }
 }

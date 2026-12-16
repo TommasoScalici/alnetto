@@ -1,11 +1,14 @@
 import 'package:alnetto_design_system/src/previews/alnetto_preview.dart';
 import 'package:alnetto_design_system/src/previews/preview_variant.dart';
 import 'package:alnetto_design_system/src/previews/preview_wrapper.dart';
+import 'package:alnetto_design_system/src/tokens/app_spacing.dart';
 import 'package:alnetto_design_system/src/widgets/an_amount_text.dart';
 import 'package:alnetto_design_system/src/widgets/an_brand_logo.dart';
 import 'package:alnetto_design_system/src/widgets/an_empty_state.dart';
 import 'package:alnetto_design_system/src/widgets/an_expense_tile.dart';
 import 'package:alnetto_design_system/src/widgets/an_google_logo.dart';
+import 'package:alnetto_design_system/src/widgets/an_safe_to_spend_badge.dart';
+import 'package:alnetto_design_system/src/widgets/an_safe_to_spend_bar.dart';
 import 'package:alnetto_design_system/src/widgets/an_safe_to_spend_gauge.dart';
 import 'package:alnetto_design_system/src/widgets/an_section_header.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
@@ -38,23 +41,40 @@ Widget previewAmountTextEmphasized(BuildContext context, PreviewVariant variant)
 }
 
 // ============================================================================
+// AN_SAFE_TO_SPEND SHARED STATUS FIXTURES
+// ============================================================================
+
+const _kSafeStatus = ComfortableMargin(
+  totalExpenses: Money.fromCents(85000),
+  effectiveIncome: Money.fromCents(200000),
+  safeToSpend: Money.fromCents(115000),
+  committedRatio: 0.425,
+);
+
+const _kWarningStatus = ConstrainedMargin(
+  totalExpenses: Money.fromCents(180000),
+  effectiveIncome: Money.fromCents(200000),
+  safeToSpend: Money.fromCents(20000),
+  committedRatio: 0.90,
+);
+
+const _kDeficitStatus = Deficit(
+  totalExpenses: Money.fromCents(225000),
+  effectiveIncome: Money.fromCents(200000),
+  deficit: Money.fromCents(25000),
+);
+
+// ============================================================================
 // AN_SAFE_TO_SPEND_GAUGE PREVIEWS
 // ============================================================================
 
 /// Preview of [AnSafeToSpendGauge] under safe comfortable margin status.
 @AlNettoPreview(name: 'AnSafeToSpendGauge — Comfortable Margin (Safe)', group: 'Safe to Spend')
 Widget previewBudgetGaugeSafe(BuildContext context, PreviewVariant variant) {
-  const status = ComfortableMargin(
-    totalExpenses: Money.fromCents(85000),
-    effectiveIncome: Money.fromCents(200000),
-    safeToSpend: Money.fromCents(115000),
-    committedRatio: 0.425,
-  );
-
   return AlNettoPreviewWrapper(
     variant: variant,
     child: const AnSafeToSpendGauge(
-      status: status,
+      status: _kSafeStatus,
       statusTitle: 'Al Netto per te',
       statusSubtitle: 'Margine confortevole (43% del reddito)',
       progressLabel: 'Spese fisse',
@@ -66,17 +86,10 @@ Widget previewBudgetGaugeSafe(BuildContext context, PreviewVariant variant) {
 /// Preview of [AnSafeToSpendGauge] near critical limit.
 @AlNettoPreview(name: 'AnSafeToSpendGauge — Constrained Margin (Warning)', group: 'Safe to Spend')
 Widget previewBudgetGaugeWarning(BuildContext context, PreviewVariant variant) {
-  const status = ConstrainedMargin(
-    totalExpenses: Money.fromCents(180000),
-    effectiveIncome: Money.fromCents(200000),
-    safeToSpend: Money.fromCents(20000),
-    committedRatio: 0.90,
-  );
-
   return AlNettoPreviewWrapper(
     variant: variant,
     child: const AnSafeToSpendGauge(
-      status: status,
+      status: _kWarningStatus,
       statusTitle: 'Al Netto per te',
       statusSubtitle: 'Attenzione: soglia critica (90% del reddito)',
       progressLabel: 'Spese fisse',
@@ -88,16 +101,10 @@ Widget previewBudgetGaugeWarning(BuildContext context, PreviewVariant variant) {
 /// Preview of [AnSafeToSpendGauge] over budget ceiling (deficit).
 @AlNettoPreview(name: 'AnSafeToSpendGauge — Deficit (Over)', group: 'Safe to Spend')
 Widget previewBudgetGaugeOver(BuildContext context, PreviewVariant variant) {
-  const status = Deficit(
-    totalExpenses: Money.fromCents(225000),
-    effectiveIncome: Money.fromCents(200000),
-    deficit: Money.fromCents(25000),
-  );
-
   return AlNettoPreviewWrapper(
     variant: variant,
     child: const AnSafeToSpendGauge(
-      status: status,
+      status: _kDeficitStatus,
       statusTitle: 'Al Netto per te',
       statusSubtitle: 'Disavanzo (+250,00 €)',
       progressLabel: 'Spese fisse',
@@ -275,8 +282,8 @@ Widget previewBrandLogo(BuildContext context, PreviewVariant variant) {
         mainAxisSize: MainAxisSize.min,
         children: [
           AnBrandLogo(),
-          SizedBox(height: 24),
-          AnBrandLogo(size: 48, showContainer: false),
+          AppSpacing.gapVXl,
+          AnBrandLogo(size: AppSpacing.xxxl, showContainer: false),
         ],
       ),
     ),
@@ -289,5 +296,44 @@ Widget previewGoogleLogo(BuildContext context, PreviewVariant variant) {
   return AlNettoPreviewWrapper(
     variant: variant,
     child: const Center(child: AnGoogleLogo()),
+  );
+}
+
+// ============================================================================
+// AN_SAFE_TO_SPEND_BADGE & AN_SAFE_TO_SPEND_BAR PREVIEWS
+// ============================================================================
+
+/// Preview of [AnSafeToSpendBadge] across all semantic margin states.
+@AlNettoPreview(name: 'AnSafeToSpendBadge — Status Variants', group: 'Safe to Spend')
+Widget previewSafeToSpendBadge(BuildContext context, PreviewVariant variant) {
+  return AlNettoPreviewWrapper(
+    variant: variant,
+    child: const Wrap(
+      spacing: AppSpacing.sm,
+      runSpacing: AppSpacing.sm,
+      children: [
+        AnSafeToSpendBadge(status: _kSafeStatus, label: 'Nel limite'),
+        AnSafeToSpendBadge(status: _kWarningStatus, label: 'Margine ridotto'),
+        AnSafeToSpendBadge(status: _kDeficitStatus, label: 'Disavanzo'),
+      ],
+    ),
+  );
+}
+
+/// Preview of [AnSafeToSpendBar] across margin thresholds.
+@AlNettoPreview(name: 'AnSafeToSpendBar — Progress Thresholds', group: 'Safe to Spend')
+Widget previewSafeToSpendBar(BuildContext context, PreviewVariant variant) {
+  return AlNettoPreviewWrapper(
+    variant: variant,
+    child: const Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        AnSafeToSpendBar(status: _kSafeStatus),
+        AppSpacing.gapVMd,
+        AnSafeToSpendBar(status: _kWarningStatus),
+        AppSpacing.gapVMd,
+        AnSafeToSpendBar(status: _kDeficitStatus),
+      ],
+    ),
   );
 }

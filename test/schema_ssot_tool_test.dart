@@ -193,7 +193,7 @@ Table orders {
       expect(hallucinatedViolations.any((v) => v.message.contains('monthly_income_cents')), isTrue);
     });
 
-    test('Real Workspace Architecture Check: schema.dbml, Drift v8, and docs/ARCHITECTURE.md are in sync', () {
+    test('Real Workspace Architecture Check: schema.dbml, Drift v9, and docs/ARCHITECTURE.md are in sync', () {
       final rootDir = Directory.current;
       final dbmlFile = File('${rootDir.path}/packages/alnetto_data/schema.dbml');
       final appDbFile = File(
@@ -213,18 +213,70 @@ Table orders {
       );
       expect(driftJsonFile.existsSync(), isTrue);
 
-      final dbmlTables = parseDbmlTables(dbmlFile.readAsStringSync());
-      final driftTables = parseDriftJsonTables(driftJsonFile.readAsStringSync());
+      final dbmlSchema = parseDbmlSchema(dbmlFile.readAsStringSync());
+      final driftSchema = parseDriftJsonSchema(driftJsonFile.readAsStringSync());
       final archDocContent = archDocFile.readAsStringSync();
 
-      final violations = validateSchemaSsot(
-        dbmlTables: dbmlTables,
-        driftTables: driftTables,
+      final violations = validateFullSchemaSsot(
+        dbmlSchema: dbmlSchema,
+        driftSchema: driftSchema,
         latestVersion: version!,
         architectureDocContent: archDocContent,
       );
 
       expect(violations, isEmpty, reason: violations.map((v) => v.toString()).join('\n'));
+    });
+
+    test('validateFullSchemaSsot catches type, nullability, unique, index, and FK mismatches', () {
+      const dbmlWithMismatch = '''
+Table items {
+  id text [pk]
+  parent_id text [null]
+  code integer [not null]
+
+  indexes {
+    code [unique, name: 'uniq_code']
+    parent_id [name: 'idx_parent']
+  }
+}
+Ref: items.parent_id > items.id [delete: set null]
+''';
+
+      const driftWithMismatch = '''
+{
+  "entities": [
+    {
+      "id": 0,
+      "type": "table",
+      "data": {
+        "name": "items",
+        "explicit_pk": ["id"],
+        "columns": [
+          {"name": "id", "moor_type": "string", "nullable": false},
+          {"name": "parent_id", "moor_type": "string", "nullable": false},
+          {"name": "code", "moor_type": "string", "nullable": false}
+        ],
+        "constraints": [
+          "FOREIGN KEY (parent_id) REFERENCES items(id) ON DELETE CASCADE"
+        ]
+      }
+    }
+  ]
+}
+''';
+
+      final violations = validateFullSchemaSsot(
+        dbmlSchema: parseDbmlSchema(dbmlWithMismatch),
+        driftSchema: parseDriftJsonSchema(driftWithMismatch),
+        latestVersion: 2,
+        architectureDocContent: sampleArchDocsValid,
+      );
+
+      expect(violations.any((v) => v.message.contains('SQL type mismatch')), isTrue);
+      expect(violations.any((v) => v.message.contains('nullability mismatch')), isTrue);
+      expect(violations.any((v) => v.message.contains('UNIQUE(code)')), isTrue);
+      expect(violations.any((v) => v.message.contains('index "idx_parent"')), isTrue);
+      expect(violations.any((v) => v.message.contains('Foreign key')), isTrue);
     });
   });
 }

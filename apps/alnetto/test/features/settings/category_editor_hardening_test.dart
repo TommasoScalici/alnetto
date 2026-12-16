@@ -2,6 +2,7 @@ import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/features/settings/presentation/screens/categories_screen.dart';
 import 'package:alnetto/features/settings/presentation/widgets/category_editor_dialog.dart';
 import 'package:alnetto_data/alnetto_data.dart';
+import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -100,6 +101,42 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.byType(CategoryEditorDialog), findsOneWidget);
       expect(find.textContaining('categorie principali di sistema'), findsOneWidget);
+    });
+
+    testWidgets('canonicalizes legacy non-canonical iconKey and colorKey when editing', (
+      tester,
+    ) async {
+      String? savedIconKey;
+      String? savedColorKey;
+      final legacyCategory = Category(
+        id: const CategoryId.fromTrusted('cat-legacy-car'),
+        name: 'Auto Legacy',
+        iconKey: 'car',
+        colorKey: 'red',
+      );
+
+      await tester.pumpAlNetto(
+        store: store,
+        clock: fakeClock,
+        child: CategoryEditorDialog(
+          category: legacyCategory,
+          onSave: ({required name, required iconKey, required colorKey}) {
+            savedIconKey = iconKey;
+            savedColorKey = colorKey;
+          },
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final canonicalIconFinder = find.byKey(const Key('category_icon_tile_directions_car'));
+      expect(canonicalIconFinder, findsOneWidget);
+      expect(AppCategoryIcons.supportedKeys.contains('directions_car'), isTrue);
+
+      await tester.tap(find.text('Salva'));
+      await tester.pumpAndSettle();
+
+      expect(savedIconKey, equals('directions_car'));
+      expect(savedColorKey, equals('rose'));
     });
   });
 }

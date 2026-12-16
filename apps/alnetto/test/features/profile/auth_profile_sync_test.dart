@@ -82,7 +82,7 @@ void main() {
       await pumpEventQueue();
       expect(container.read(authControllerProvider).user, isA<GoogleAuthUser>());
 
-      await profileNotifier.deleteAccountAndData(clearLocalData: true);
+      await profileNotifier.deleteAccountAndData();
       await pumpEventQueue();
 
       final authAfterDelete = container.read(authControllerProvider);

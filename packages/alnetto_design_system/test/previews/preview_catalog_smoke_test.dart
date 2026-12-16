@@ -24,8 +24,10 @@ void main() {
           expect(tester.takeException(), isNull);
         });
 
-        testWidgets('renders cleanly in 200% Text Scale variant without overflow', (tester) async {
-          tester.view.physicalSize = const Size(800, 1200);
+        testWidgets('renders cleanly in 200% Text Scale variant on 360x800 without overflow', (
+          tester,
+        ) async {
+          tester.view.physicalSize = const Size(360, 800);
           tester.view.devicePixelRatio = 1;
           addTearDown(tester.view.reset);
 
@@ -39,23 +41,32 @@ void main() {
     }
 
     test('Catalog Integrity: all @AlNettoPreview annotations are registered in catalog', () {
-      final localFile = File('lib/src/previews/design_system_previews.dart');
-      final rootFile = File(
-        'packages/alnetto_design_system/lib/src/previews/design_system_previews.dart',
-      );
-      final previewsFile = localFile.existsSync() ? localFile : rootFile;
+      final localDir = Directory('lib/src/previews');
+      final rootDir = Directory('packages/alnetto_design_system/lib/src/previews');
+      final previewsDir = localDir.existsSync() ? localDir : rootDir;
 
-      expect(previewsFile.existsSync(), isTrue, reason: 'design_system_previews.dart must exist');
+      expect(previewsDir.existsSync(), isTrue, reason: 'src/previews directory must exist');
 
-      final content = previewsFile.readAsStringSync();
-      final previewAnnotationMatches = RegExp(r'@AlNettoPreview\(').allMatches(content).length;
+      final previewFiles = previewsDir
+          .listSync()
+          .whereType<File>()
+          .where((file) => file.path.endsWith('_previews.dart'))
+          .toList(growable: false);
+      expect(previewFiles, isNotEmpty, reason: 'At least one *_previews.dart file must exist');
+
+      var previewAnnotationMatches = 0;
+      for (final file in previewFiles) {
+        previewAnnotationMatches += RegExp(r'@AlNettoPreview\(')
+            .allMatches(file.readAsStringSync())
+            .length;
+      }
 
       expect(
         kDesignSystemPreviewCatalog.length,
         equals(previewAnnotationMatches),
         reason:
             'Catalog length (${kDesignSystemPreviewCatalog.length}) must match '
-            'the number of @AlNettoPreview annotations in design_system_previews.dart ($previewAnnotationMatches)',
+            'the number of @AlNettoPreview annotations in *_previews.dart ($previewAnnotationMatches)',
       );
     });
   });

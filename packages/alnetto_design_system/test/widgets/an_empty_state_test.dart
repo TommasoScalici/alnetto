@@ -111,15 +111,15 @@ void main() {
         ),
       );
 
-      final semanticsFinder = find.byWidgetPredicate(
-        (widget) =>
-            widget is Semantics &&
-            widget.properties.label != null &&
-            widget.properties.label!.contains('Lista vuota') &&
-            widget.properties.label!.contains('Nessun elemento presente.') &&
-            widget.properties.label!.contains('pulsante Crea nuovo disponibile'),
+      final semanticsFinder = find.descendant(
+        of: find.byType(AnEmptyState),
+        matching: find.byWidgetPredicate((widget) => widget is Semantics && widget.container),
       );
-      expect(semanticsFinder, findsOneWidget);
+      expect(semanticsFinder, findsWidgets);
+      expect(find.bySemanticsLabel(RegExp('pulsante .* disponibile')), findsNothing);
+      expect(find.text('Lista vuota'), findsOneWidget);
+      expect(find.text('Nessun elemento presente.'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Crea nuovo'), findsOneWidget);
     });
 
     testWidgets('honors custom semanticsLabel when provided', (tester) async {

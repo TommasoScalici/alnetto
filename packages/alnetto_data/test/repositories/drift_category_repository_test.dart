@@ -114,5 +114,72 @@ void main() {
         completes,
       );
     });
+
+    test('saveCategory rejects Unicode case-insensitive duplicates', () async {
+      await repository.saveCategory(
+        Category(
+          id: const CategoryId.fromTrusted('cat-caffe-1'),
+          name: 'Caffè',
+          iconKey: 'coffee',
+          colorKey: 'amber',
+        ),
+      );
+
+      await expectLater(
+        repository.saveCategory(
+          Category(
+            id: const CategoryId.fromTrusted('cat-caffe-2'),
+            name: '  CAFFÈ  ',
+            iconKey: 'coffee',
+            colorKey: 'blue',
+          ),
+        ),
+        throwsA(
+          isA<AppFailureException>().having(
+            (e) => e.failure,
+            'failure',
+            isA<CategoryNameAlreadyExistsFailure>().having((f) => f.name, 'name', 'CAFFÈ'),
+          ),
+        ),
+      );
+    });
+
+    test('concurrent hideCategory prevents hiding all visible system pillars', () async {
+      await repository.saveCategory(SystemCategories.subscriptions);
+      await repository.saveCategory(SystemCategories.utilities);
+
+      final results = await Future.wait([
+        repository.hideCategory(SystemCategories.subscriptions.id).then((_) => true).catchError((
+          Object e,
+        ) {
+          expect(
+            e,
+            isA<AppFailureException>().having(
+              (err) => err.failure,
+              'failure',
+              isA<CategoryCannotBeHiddenFailure>(),
+            ),
+          );
+          return false;
+        }),
+        repository.hideCategory(SystemCategories.utilities.id).then((_) => true).catchError((
+          Object e,
+        ) {
+          expect(
+            e,
+            isA<AppFailureException>().having(
+              (err) => err.failure,
+              'failure',
+              isA<CategoryCannotBeHiddenFailure>(),
+            ),
+          );
+          return false;
+        }),
+      ]);
+
+      expect(results.where((ok) => ok).length, equals(1));
+      final visible = await repository.getCategories(includeHidden: false);
+      expect(visible, hasLength(1));
+    });
   });
 }

@@ -72,6 +72,15 @@ final class FakeCategoryRepository implements CategoryRepository {
         throw AppFailureException(SystemCategoryImmutableFailure(categoryId: category.id.value));
       }
     }
+
+    final normalizedName = category.name.trim().toLowerCase();
+    final hasDuplicate = _storage.values.any(
+      (other) => other.id != category.id && other.name.trim().toLowerCase() == normalizedName,
+    );
+    if (hasDuplicate) {
+      throw AppFailureException(CategoryNameAlreadyExistsFailure(name: category.name.trim()));
+    }
+
     _storage[category.id] = category;
     _controller.add(_sortedCategories());
   }

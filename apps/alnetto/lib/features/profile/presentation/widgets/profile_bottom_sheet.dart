@@ -4,6 +4,7 @@ import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/app/legal/legal_links.dart';
 import 'package:alnetto/app/legal/legal_navigation.dart';
 import 'package:alnetto/app/providers.dart';
+import 'package:alnetto/app/widgets/app_error_view.dart';
 import 'package:alnetto/features/profile/application/profile_controller.dart';
 import 'package:alnetto/features/profile/application/profile_state.dart';
 import 'package:alnetto/features/profile/infrastructure/pro_waitlist_service.dart';
@@ -13,7 +14,9 @@ import 'package:alnetto/features/profile/presentation/widgets/profile_account_se
 import 'package:alnetto/features/profile/presentation/widgets/profile_hero_card.dart';
 import 'package:alnetto/features/profile/presentation/widgets/profile_legal_section.dart';
 import 'package:alnetto/features/profile/presentation/widgets/profile_menu_section.dart';
+import 'package:alnetto/features/settings/application/data_export_import_service.dart';
 import 'package:alnetto/features/settings/presentation/widgets/data_export_bottom_sheet.dart';
+import 'package:alnetto/features/settings/presentation/widgets/data_import_bottom_sheet.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -28,10 +31,6 @@ class ProfileBottomSheet extends ConsumerStatefulWidget {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: AppRadii.radiusXl),
-      ),
       builder: (_) => const ProfileBottomSheet(),
     );
   }
@@ -79,9 +78,11 @@ class _ProfileBottomSheetState extends ConsumerState<ProfileBottomSheet> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  l10n.profileTitle,
-                  style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                Expanded(
+                  child: Text(
+                    l10n.profileTitle,
+                    style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                  ),
                 ),
                 IconButton(
                   icon: const Icon(Icons.close_rounded),
@@ -127,9 +128,24 @@ class _ProfileBottomSheetState extends ConsumerState<ProfileBottomSheet> {
                         onTap: () => unawaited(_handleOpenProPaywall()),
                       ),
                       ProfileMenuItem(
-                        title: l10n.profileBackupAndRestore,
-                        icon: Icons.backup_rounded,
-                        onTap: () => unawaited(DataExportBottomSheet.show(context)),
+                        title: l10n.dataExportTitle,
+                        icon: Icons.upload_file_rounded,
+                        onTap: () => unawaited(
+                          DataExportBottomSheet.show(
+                            context,
+                            onExportSelected: (format) => ref
+                                .read(dataExportImportServiceProvider)
+                                .exportAndShare(
+                                  format,
+                                  locale: Localizations.localeOf(context).languageCode,
+                                ),
+                          ),
+                        ),
+                      ),
+                      ProfileMenuItem(
+                        title: l10n.dataImportTitle,
+                        icon: Icons.download_rounded,
+                        onTap: () => unawaited(DataImportBottomSheet.show(context)),
                       ),
                       ProfileMenuItem(
                         title: l10n.profileRateApp,
@@ -157,7 +173,8 @@ class _ProfileBottomSheetState extends ConsumerState<ProfileBottomSheet> {
                 ],
               ),
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => Center(child: Text(e.toString())),
+              error: (_, _) =>
+                  AppErrorView(onRetry: () => ref.invalidate(profileControllerProvider)),
             ),
           ),
         ],
@@ -200,14 +217,18 @@ class _ProfileBottomSheetState extends ConsumerState<ProfileBottomSheet> {
     }
   });
 
-  Future<void> _handleSignOut(ProfileState state) => _guardAction(
-    () => AuthAccountFlowHelper.signOutWithConfirmation(
+  Future<void> _handleSignOut(ProfileState state) => _guardAction(() async {
+    final navigator = Navigator.of(context);
+    final signedOut = await AuthAccountFlowHelper.signOutWithConfirmation(
       context,
       ref,
       profileState: state,
       onBusyChanged: _setAccountBusy,
-    ),
-  );
+    );
+    if (signedOut && mounted) {
+      navigator.pop();
+    }
+  });
 
   Future<void> _handleDeleteAccount() => _guardAction(() async {
     final navigator = Navigator.of(context);

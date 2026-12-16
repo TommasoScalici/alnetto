@@ -73,6 +73,45 @@ void main() {
       expect(p1, isNot(equals('not-a-profile')));
     });
 
+    test(
+      'UserProfile supports telemetry consent tri-state and Analytics => Crashlytics invariant',
+      () {
+        final profile = UserProfile.guest(id: guestId, now: now);
+        expect(profile.analyticsConsent, isNull);
+        expect(profile.crashlyticsConsent, isNull);
+        expect(profile.hasAnsweredTelemetryConsent, isFalse);
+
+        // Accepting Analytics automatically enables Crashlytics.
+        final bothEnabled = profile.withTelemetryConsent(analyticsConsent: true);
+        expect(bothEnabled.analyticsConsent, isTrue);
+        expect(bothEnabled.crashlyticsConsent, isTrue);
+        expect(bothEnabled.hasAnsweredTelemetryConsent, isTrue);
+
+        // Disabling Crashlytics automatically disables Analytics.
+        final bothDisabled = bothEnabled.withTelemetryConsent(crashlyticsConsent: false);
+        expect(bothDisabled.analyticsConsent, isFalse);
+        expect(bothDisabled.crashlyticsConsent, isFalse);
+
+        // Crashlytics-only is allowed with Analytics false or null.
+        final crashlyticsOnly = profile.withTelemetryConsent(
+          analyticsConsent: false,
+          crashlyticsConsent: true,
+        );
+        expect(crashlyticsOnly.analyticsConsent, isFalse);
+        expect(crashlyticsOnly.crashlyticsConsent, isTrue);
+        expect(crashlyticsOnly.hasAnsweredTelemetryConsent, isTrue);
+
+        // clearAnalyticsConsent / clearCrashlyticsConsent reset to null.
+        final reset = bothEnabled.copyWith(
+          clearAnalyticsConsent: true,
+          clearCrashlyticsConsent: true,
+        );
+        expect(reset.analyticsConsent, isNull);
+        expect(reset.crashlyticsConsent, isNull);
+        expect(reset.hasAnsweredTelemetryConsent, isFalse);
+      },
+    );
+
     test('FakeUserProfileRepository supports get, watch, save and delete', () async {
       final repo = FakeUserProfileRepository();
       expect(await repo.getProfile(), isNull);

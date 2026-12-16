@@ -62,9 +62,14 @@ google-services.json
 firebase_options.dart
 !firebase_options.example.dart
 firebase.json
+!/firebase.json
 .firebaserc
 .env
 .env.*
 !.env.example
 # Widget Preview related
 .widget_preview/
+
+# Generated Google Play Store graphic assets (regenerated deterministically via store_assets_tool.dart)
+apps/alnetto/distribution/play_store/*/images/*.png
+apps/alnetto/distribution/play_store/*/images/**/*.png

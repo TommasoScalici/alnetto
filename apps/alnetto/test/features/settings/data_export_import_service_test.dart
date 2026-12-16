@@ -68,8 +68,14 @@ void main() {
       final decodedSheets = XlsxWorkbookCodec.decode(xlsxBytes);
       expect(decodedSheets.length, 2); // Tab 1: Riepilogo, Tab 2: Spese Ricorrenti
       final summarySheet = decodedSheets.firstWhere((s) => s.name == 'Riepilogo');
-      expect(summarySheet.rows.any((r) => r[0] == 'Monthly Income / Salary'), isTrue);
-      expect(summarySheet.rows.any((r) => r[0] == 'Safe to Spend'), isTrue);
+      expect(summarySheet.rows.any((r) => r[0] == 'Entrata / Stipendio Mensile'), isTrue);
+      expect(summarySheet.rows.any((r) => r[0] == 'Al Netto per te'), isTrue);
+
+      final enXlsxBytes = await service.generateExportBytes(ExportFormat.xlsx, locale: 'en');
+      final decodedEnSheets = XlsxWorkbookCodec.decode(enXlsxBytes);
+      final enSummarySheet = decodedEnSheets.firstWhere((s) => s.name == 'Summary');
+      expect(enSummarySheet.rows.any((r) => r[0] == 'Monthly Income / Salary'), isTrue);
+      expect(enSummarySheet.rows.any((r) => r[0] == 'Safe to Spend'), isTrue);
 
       final tplCsv = await service.generateExportBytes(ExportFormat.templateCsv);
       expect(tplCsv, isNotEmpty);
@@ -218,6 +224,148 @@ Rent,"1.250,50",cat-leases
       expect(success.candidates[0].amount, equals(const Money.fromCents(1550)));
       expect(success.candidates[1].amount, equals(const Money.fromCents(4500)));
       expect(success.candidates[2].amount, equals(const Money.fromCents(125050)));
+    });
+
+    test('CSV and XLSX round-trip preserves variable-bill and reminder fields', () async {
+      final variableExpense = Expense(
+        id: const ExpenseId.fromTrusted('exp_variable_gas'),
+        title: 'Bolletta Gas Casa',
+        amount: const Money.fromCents(8500),
+        recurrence: const EveryNMonths.fromTrusted(intervalMonths: 2, dayOfMonth: 12),
+        categoryIds: const [SystemCategories.utilitiesId],
+        startDate: DateTime.utc(2026),
+        isVariableAmount: true,
+        lastBilledAmount: const Money.fromCents(9125),
+        lastBilledDate: DateTime.utc(2026, 3, 20),
+        reminderEnabled: false,
+      );
+      await store.expenses.saveExpense(variableExpense);
+
+      for (final format in [ExportFormat.csv, ExportFormat.xlsx]) {
+        final bytes = await service.generateExportBytes(format);
+        final parsed = await service.parseIncomingFile(
+          fileName: 'roundtrip.${format.extension}',
+          bytes: bytes,
+          isProUser: false,
+        );
+        expect(parsed, isA<ImportParseSuccess>());
+        final success = parsed as ImportParseSuccess;
+
+        final targetStore = AlNettoDataStore.inMemory();
+        addTearDown(targetStore.close);
+        for (final cat in SystemCategories.all) {
+          await targetStore.categories.saveCategory(cat);
+        }
+        final targetImport = DataExportImportService(
+          store: targetStore,
+          clock: fixedClock,
+          fileTransfer: fileTransfer,
+          backupService: DataBackupService(store: targetStore, clock: fixedClock),
+        );
+
+        await targetImport.commitImportedCandidates(success.candidates);
+        final restored = (await targetStore.expenses.getExpenses()).firstWhere(
+          (e) => e.title == 'Bolletta Gas Casa',
+        );
+        expect(restored.isVariableAmount, isTrue);
+        expect(restored.lastBilledAmount, const Money.fromCents(9125));
+        expect(restored.lastBilledDate?.year, 2026);
+        expect(restored.lastBilledDate?.month, 3);
+        expect(restored.lastBilledDate?.day, 20);
+        expect(restored.reminderEnabled, isFalse);
+      }
+    });
+
+    test('commitImportedCandidates evaluates expense review milestones after import', () async {
+      final reviewClock = FakeClock(DateTime.utc(2026, 4));
+      final fakeReview = FakeInAppReviewService(clock: reviewClock);
+      reviewClock.advance(const Duration(days: 10));
+
+      final reviewImportService = DataExportImportService(
+        store: store,
+        clock: reviewClock,
+        fileTransfer: fileTransfer,
+        backupService: backupService,
+        inAppReviewService: fakeReview,
+      );
+
+      final candidates = [
+        for (var i = 0; i < 10; i++)
+          ImportedExpenseCandidate(
+            id: 'imp_$i',
+            title: 'Imported Service $i',
+            amount: const Money.fromCents(999),
+            recurrence: const Monthly.fromTrusted(1),
+            primaryCategoryId: SystemCategories.subscriptions.id,
+            startDate: DateTime.utc(2026),
+          ),
+      ];
+
+      final committed = await reviewImportService.commitImportedCandidates(candidates);
+      expect(committed, 10);
+      expect(fakeReview.requestedMilestones, contains(ReviewMilestone.tenthExpenseSaved));
+      expect(fakeReview.metrics.promptCount, 1);
+    });
+
+    test('commitImportedCandidates rolls back atomically on persistence failure', () async {
+      final beforeExpenses = await store.expenses.getExpenses();
+      final beforeCategories = await store.categories.getCategories();
+
+      final candidates = [
+        ImportedExpenseCandidate(
+          id: 'ok-1',
+          title: 'Temp Valid Expense',
+          amount: const Money.fromCents(1990),
+          recurrence: const Monthly.fromTrusted(5),
+          primaryCategoryId: SystemCategories.subscriptions.id,
+          secondaryTagNames: const ['RollbackTag'],
+          startDate: DateTime.utc(2026),
+        ),
+        ImportedExpenseCandidate(
+          id: 'bad-fk-2',
+          title: 'Broken FK Expense',
+          amount: const Money.fromCents(2990),
+          recurrence: const Monthly.fromTrusted(5),
+          primaryCategoryId: const CategoryId.fromTrusted('cat-missing-fk'),
+          startDate: DateTime.utc(2026),
+        ),
+      ];
+
+      await expectLater(service.commitImportedCandidates(candidates), throwsA(anything));
+
+      final afterExpenses = await store.expenses.getExpenses();
+      final afterCategories = await store.categories.getCategories();
+      expect(afterExpenses, hasLength(beforeExpenses.length));
+      expect(afterExpenses.any((e) => e.title == 'Temp Valid Expense'), isFalse);
+      expect(afterCategories, hasLength(beforeCategories.length));
+      expect(afterCategories.any((c) => c.name == 'RollbackTag'), isFalse);
+    });
+
+    test('parseIncomingFile enriches template rows via LocalSmartCategorizer and respects hidden pillars', () async {
+      await store.categories.hideCategory(SystemCategories.utilitiesId);
+      await store.expenses.saveExpense(
+        Expense(
+          id: const ExpenseId.fromTrusted('exp-hist-gym'),
+          title: 'Palestra Virgin Active',
+          amount: const Money.fromCents(8900),
+          recurrence: const Monthly.fromTrusted(1),
+          categoryIds: const [SystemCategories.careId],
+          startDate: DateTime.utc(2026),
+        ),
+      );
+
+      const csv = 'Titolo,Importo\nPalestra Virgin Active,89.00\nBolletta Acqua,40.00\n';
+      final result = await service.parseIncomingFile(
+        fileName: 'template.csv',
+        bytes: csv.codeUnits,
+        isProUser: false,
+      );
+
+      expect(result, isA<ImportParseSuccess>());
+      final success = result as ImportParseSuccess;
+      expect(success.candidates, hasLength(2));
+      expect(success.candidates[0].primaryCategoryId, SystemCategories.careId);
+      expect(success.candidates[1].primaryCategoryId, isNot(SystemCategories.utilitiesId));
     });
   });
 }

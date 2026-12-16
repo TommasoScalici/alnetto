@@ -39,11 +39,17 @@ abstract final class ExpenseFormSubmission {
         newEndDate: () => current.endDate,
       );
 
+      final hasMatchingLastBilled =
+          current.isVariableAmount &&
+          (current.lastBilledAmount == null ||
+              current.lastBilledAmount!.currency == succession.newExpense.amount.currency);
       final finalizedNewExpense = succession.newExpense.copyWith(
         title: current.title.trim(),
         notes: current.notes,
         reminderEnabled: current.reminderEnabled,
         isVariableAmount: current.isVariableAmount,
+        lastBilledAmount: hasMatchingLastBilled ? current.lastBilledAmount : null,
+        lastBilledDate: hasMatchingLastBilled ? current.lastBilledDate : null,
       );
 
       return (

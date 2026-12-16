@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:alnetto/features/settings/application/data_export_import_service.dart';
+import 'package:alnetto/features/settings/domain/imported_expense_candidate.dart';
 import 'package:alnetto/features/settings/infrastructure/backup_json_codec.dart';
 import 'package:alnetto/features/settings/infrastructure/file_transfer_service.dart';
 import 'package:alnetto/features/settings/presentation/widgets/backup_restore_confirm_dialog.dart';
@@ -265,5 +266,42 @@ void main() {
       expect(find.text('Il file JSON non è valido o è danneggiato.'), findsOneWidget);
       expect(find.byType(DataImportBottomSheet), findsOneWidget);
     });
+
+    testWidgets(
+      'ImportReviewBottomSheet handles non-EUR and mixed-currency candidates without CurrencyMismatchException',
+      (tester) async {
+        final candidates = [
+          ImportedExpenseCandidate(
+            id: 'usd-1',
+            title: 'Cloud Hosting',
+            amount: const Money.fromCents(2000, Currency.usd),
+            recurrence: const Monthly.fromTrusted(1),
+            primaryCategoryId: SystemCategories.subscriptionsId,
+            startDate: DateTime.utc(2026),
+          ),
+          ImportedExpenseCandidate(
+            id: 'eur-2',
+            title: 'EU Tool',
+            amount: const Money.fromCents(1000),
+            recurrence: const Monthly.fromTrusted(1),
+            primaryCategoryId: SystemCategories.subscriptionsId,
+            startDate: DateTime.utc(2026),
+          ),
+        ];
+
+        await tester.pumpAlNetto(
+          store: store,
+          clock: fakeClock,
+          locale: const Locale('en', 'US'),
+          child: Scaffold(
+            body: ImportReviewBottomSheet(initialCandidates: candidates, onCommit: (_) async => 0),
+          ),
+        );
+
+        expect(tester.takeException(), isNull);
+        expect(find.byType(ImportReviewBottomSheet), findsOneWidget);
+        expect(find.textContaining(r'$20.00'), findsWidgets);
+      },
+    );
   });
 }

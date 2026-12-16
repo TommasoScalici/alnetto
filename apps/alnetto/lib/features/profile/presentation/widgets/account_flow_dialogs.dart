@@ -37,7 +37,6 @@ Future<LinkLocalDataResolution?> showLinkGoogleLocalDataDialog(
     context: context,
     barrierDismissible: false,
     builder: (dialogContext) => AlertDialog(
-      shape: AppRadii.shapeXl,
       title: Text(title),
       content: SingleChildScrollView(
         child: Column(
@@ -126,7 +125,6 @@ Future<bool?> showDisableCloudSyncDialog(BuildContext context, {required bool is
   return showDialog<bool>(
     context: context,
     builder: (dialogContext) => AlertDialog(
-      shape: AppRadii.shapeXl,
       title: Text(l10n.profileDisableSyncDialogTitle),
       content: SingleChildScrollView(
         child: Column(

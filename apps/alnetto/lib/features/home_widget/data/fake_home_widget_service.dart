@@ -14,6 +14,7 @@ final class FakeHomeWidgetService implements HomeWidgetService {
 
   HomeWidgetSnapshot? _latestSnapshot;
   int _updateCount = 0;
+  int _clearCount = 0;
   int _initialLaunchCheckCount = 0;
 
   /// The most recent snapshot passed to [updateSnapshot].
@@ -22,6 +23,9 @@ final class FakeHomeWidgetService implements HomeWidgetService {
   /// Number of times [updateSnapshot] has been called.
   int get updateCount => _updateCount;
 
+  /// Number of times [clearSnapshot] has been called.
+  int get clearCount => _clearCount;
+
   /// Number of times [getInitiallyLaunchedUri] has been invoked.
   int get initialLaunchCheckCount => _initialLaunchCheckCount;
 
@@ -29,6 +33,12 @@ final class FakeHomeWidgetService implements HomeWidgetService {
   Future<void> updateSnapshot(HomeWidgetSnapshot snapshot) async {
     _latestSnapshot = snapshot;
     _updateCount++;
+  }
+
+  @override
+  Future<void> clearSnapshot() async {
+    _latestSnapshot = null;
+    _clearCount++;
   }
 
   @override

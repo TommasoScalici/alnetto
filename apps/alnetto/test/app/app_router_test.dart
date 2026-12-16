@@ -1,6 +1,8 @@
+import 'package:alnetto/app/bootstrap.dart';
 import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/app/router/app_router.dart';
 import 'package:alnetto/app/router/app_routes.dart';
+import 'package:alnetto/app/router/deep_link_uri.dart';
 import 'package:alnetto/app/router/not_found_screen.dart';
 import 'package:alnetto/features/analytics/presentation/screens/analytics_screen.dart';
 import 'package:alnetto/features/auth/application/auth_controller.dart';
@@ -9,6 +11,7 @@ import 'package:alnetto/features/dashboard/presentation/screens/dashboard_screen
 import 'package:alnetto/features/expenses/presentation/screens/expense_detail_screen.dart';
 import 'package:alnetto/features/expenses/presentation/screens/expense_form_screen.dart';
 import 'package:alnetto/features/expenses/presentation/screens/expenses_screen.dart';
+import 'package:alnetto/features/onboarding/presentation/screens/privacy_consent_screen.dart';
 import 'package:alnetto/features/onboarding/presentation/screens/welcome_screen.dart';
 import 'package:alnetto/features/settings/presentation/screens/categories_screen.dart';
 import 'package:alnetto/features/settings/presentation/screens/settings_screen.dart';
@@ -127,6 +130,22 @@ void main() {
       expect(find.text('Design System Showcase'), findsOneWidget);
     });
 
+    testWidgets('redirects /settings/design-system to /settings when showcase is disabled', (
+      tester,
+    ) async {
+      await pumpTestApp(
+        tester,
+        overrides: [designSystemShowcaseEnabledProvider.overrideWithValue(false)],
+      );
+
+      final context = tester.element(find.byType(DashboardScreen));
+      const DesignSystemShowcaseRoute().go(context);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(DesignSystemShowcaseScreen), findsNothing);
+      expect(find.byType(SettingsScreen), findsOneWidget);
+    });
+
     testWidgets('navigates to Expense sub-routes: new, detail and edit', (tester) async {
       final container = ProviderContainer(
         overrides: [
@@ -201,6 +220,178 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(DashboardScreen), findsOneWidget);
+    });
+
+    test('DeepLinkUri canonicalizes custom-scheme URIs structurally and ignores other schemes', () {
+      expect(DeepLinkUri.normalizeAppPath(Uri.parse('alnetto://dashboard')), '/dashboard');
+      expect(DeepLinkUri.normalizeAppPath(Uri.parse('alnetto://dashboard/')), '/dashboard');
+      expect(DeepLinkUri.normalizeAppPath(Uri.parse('alnetto:///dashboard')), '/dashboard');
+      expect(DeepLinkUri.normalizeAppPath(Uri.parse('alnetto://')), '/dashboard');
+      expect(DeepLinkUri.normalizeAppPath(Uri.parse('alnetto:///')), '/dashboard');
+      expect(DeepLinkUri.normalizeAppPath(Uri.parse('alnetto://expenses/new')), '/expenses/new');
+      expect(DeepLinkUri.normalizeAppPath(Uri.parse('alnetto:///expenses/new')), '/expenses/new');
+      expect(
+        DeepLinkUri.normalizeAppPath(Uri.parse('alnetto://expenses/exp-123')),
+        '/expenses/exp-123',
+      );
+      expect(
+        DeepLinkUri.normalizeAppPath(Uri.parse('alnetto://expenses/exp-123/edit')),
+        '/expenses/exp-123/edit',
+      );
+      expect(
+        DeepLinkUri.normalizeAppPath(Uri.parse('alnetto://expenses/exp%20123')),
+        '/expenses/exp%20123',
+      );
+      expect(
+        DeepLinkUri.normalizeAppPath(Uri.parse('alnetto://expenses/new?source=widget')),
+        '/expenses/new?source=widget',
+      );
+      expect(
+        DeepLinkUri.normalizeAppPath(Uri.parse('alnetto://settings/design-system')),
+        '/settings/design-system',
+      );
+      expect(
+        DeepLinkUri.normalizeCustomSchemePath(Uri.parse('myapp://items/42'), scheme: 'myapp'),
+        '/items/42',
+      );
+      expect(DeepLinkUri.normalizeCustomSchemePath(Uri.parse('myapp://'), scheme: 'myapp'), '/');
+      expect(DeepLinkUri.normalizeAppPath(Uri.parse('https://example.com/dashboard')), isNull);
+      expect(DeepLinkUri.normalizeAppPath(Uri.parse('/dashboard')), isNull);
+    });
+
+    testWidgets(
+      'ACTION_VIEW custom-scheme deep links resolve without 404 when authenticated with consent',
+      (tester) async {
+        final container = ProviderContainer(
+          overrides: [
+            dataStoreProvider.overrideWithValue(inMemoryStore),
+            initialAuthStateProvider.overrideWithValue(
+              const AuthenticatedAuthState(user: GuestAuthUser()),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: const AlNettoApp(locale: Locale('it')),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final router = container.read(appRouterProvider);
+
+        await router.routeInformationProvider.didPushRouteInformation(
+          RouteInformation(uri: Uri.parse('alnetto://expenses/new')),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(NotFoundScreen), findsNothing);
+        expect(find.byType(ExpenseFormScreen), findsOneWidget);
+
+        await router.routeInformationProvider.didPushRouteInformation(
+          RouteInformation(uri: Uri.parse('alnetto://expenses/exp-test-123')),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(NotFoundScreen), findsNothing);
+        expect(find.byType(ExpenseDetailScreen), findsOneWidget);
+
+        await router.routeInformationProvider.didPushRouteInformation(
+          RouteInformation(uri: Uri.parse('alnetto://dashboard')),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(NotFoundScreen), findsNothing);
+        expect(find.byType(DashboardScreen), findsOneWidget);
+      },
+    );
+
+    testWidgets('ACTION_VIEW deep link respects auth, telemetry consent, and showcase guards', (
+      tester,
+    ) async {
+      final unauthContainer = ProviderContainer(
+        overrides: [
+          dataStoreProvider.overrideWithValue(inMemoryStore),
+          initialAuthStateProvider.overrideWithValue(const UnauthenticatedAuthState()),
+        ],
+      );
+      addTearDown(unauthContainer.dispose);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: unauthContainer,
+          child: const AlNettoApp(locale: Locale('it')),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await unauthContainer
+          .read(appRouterProvider)
+          .routeInformationProvider
+          .didPushRouteInformation(RouteInformation(uri: Uri.parse('alnetto://expenses/new')));
+      await tester.pumpAndSettle();
+      expect(find.byType(NotFoundScreen), findsNothing);
+      expect(find.byType(WelcomeScreen), findsOneWidget);
+
+      // Pending telemetry consent redirects alnetto:// deep link to PrivacyConsentScreen.
+      final consentStore = AlNettoDataStore.inMemory();
+      addTearDown(consentStore.close);
+      await ensureDefaultProfileSeeded(consentStore.userProfiles);
+
+      final consentContainer = ProviderContainer(
+        overrides: [
+          dataStoreProvider.overrideWithValue(consentStore),
+          initialAuthStateProvider.overrideWithValue(
+            const AuthenticatedAuthState(user: GuestAuthUser()),
+          ),
+        ],
+      );
+      addTearDown(consentContainer.dispose);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: consentContainer,
+          child: const AlNettoApp(locale: Locale('it')),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await consentContainer
+          .read(appRouterProvider)
+          .routeInformationProvider
+          .didPushRouteInformation(RouteInformation(uri: Uri.parse('alnetto://expenses/new')));
+      await tester.pumpAndSettle();
+      expect(find.byType(NotFoundScreen), findsNothing);
+      expect(find.byType(PrivacyConsentScreen), findsOneWidget);
+
+      // Showcase disabled redirects alnetto://settings/design-system to SettingsScreen.
+      final releaseContainer = ProviderContainer(
+        overrides: [
+          dataStoreProvider.overrideWithValue(inMemoryStore),
+          designSystemShowcaseEnabledProvider.overrideWithValue(false),
+          initialAuthStateProvider.overrideWithValue(
+            const AuthenticatedAuthState(user: GuestAuthUser()),
+          ),
+        ],
+      );
+      addTearDown(releaseContainer.dispose);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: releaseContainer,
+          child: const AlNettoApp(locale: Locale('it')),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await releaseContainer
+          .read(appRouterProvider)
+          .routeInformationProvider
+          .didPushRouteInformation(
+            RouteInformation(uri: Uri.parse('alnetto://settings/design-system')),
+          );
+      await tester.pumpAndSettle();
+      expect(find.byType(NotFoundScreen), findsNothing);
+      expect(find.byType(SettingsScreen), findsOneWidget);
     });
   });
 }

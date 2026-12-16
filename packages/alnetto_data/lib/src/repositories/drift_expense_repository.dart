@@ -105,6 +105,14 @@ final class DriftExpenseRepository implements ExpenseRepository {
           for (final interval in ExpenseMapper.toPauseIntervalCompanions(expense)) {
             await _db.into(_db.expensePauseIntervals).insert(interval);
           }
+
+          // 5. Clear any stale offline deletion tombstone for this expense
+          await (_db.delete(_db.syncTombstones)..where(
+                (tbl) =>
+                    tbl.entityType.equals(SyncEntityType.expense.name) &
+                    tbl.entityId.equals(expense.id.value),
+              ))
+              .go();
         });
       },
     );
@@ -115,7 +123,24 @@ final class DriftExpenseRepository implements ExpenseRepository {
     return runGuarded(
       operation: 'deleteExpense',
       action: () async {
-        await (_db.delete(_db.expenses)..where((tbl) => tbl.id.equals(id.value))).go();
+        final now = _clock.now();
+        await _db.transaction(() async {
+          final deleted = await (_db.delete(
+            _db.expenses,
+          )..where((tbl) => tbl.id.equals(id.value))).go();
+
+          if (deleted > 0) {
+            await _db
+                .into(_db.syncTombstones)
+                .insertOnConflictUpdate(
+                  db.SyncTombstonesCompanion.insert(
+                    entityType: SyncEntityType.expense.name,
+                    entityId: id.value,
+                    deletedAt: DateMapper.toTimestampString(now),
+                  ),
+                );
+          }
+        });
       },
     );
   }

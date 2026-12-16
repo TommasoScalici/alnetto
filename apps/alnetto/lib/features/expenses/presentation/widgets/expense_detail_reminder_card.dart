@@ -42,15 +42,9 @@ class ExpenseDetailReminderCard extends StatelessWidget {
         ? l10n.expenseFormReminderGloballyDisabled
         : l10n.expenseDetailReminderActive(reminderDaysBefore, reminderTimeFormatted);
 
-    return Container(
+    return AnSurfaceCard(
+      variant: AnSurfaceCardVariant.outlined,
       padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(AppRadii.md),
-        border: Border.all(
-          color: colorScheme.outlineVariant.withValues(alpha: AppOpacity.cardBorder),
-        ),
-      ),
       child: Row(
         children: [
           Container(

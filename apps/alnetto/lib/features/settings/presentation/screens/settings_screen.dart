@@ -3,14 +3,17 @@ import 'dart:async';
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/app/legal/legal_navigation.dart';
 import 'package:alnetto/app/providers.dart';
+import 'package:alnetto/app/widgets/app_error_view.dart';
 import 'package:alnetto/features/auth/application/auth_controller.dart';
 import 'package:alnetto/features/auth/domain/auth_state.dart';
 import 'package:alnetto/features/profile/application/profile_controller.dart';
 import 'package:alnetto/features/profile/presentation/auth_account_flow_helper.dart';
 import 'package:alnetto/features/profile/presentation/widgets/alnetto_top_app_bar_actions.dart';
+import 'package:alnetto/features/settings/application/data_export_import_service.dart';
 import 'package:alnetto/features/settings/application/reminder_sync_coordinator.dart';
 import 'package:alnetto/features/settings/application/settings_controller.dart';
 import 'package:alnetto/features/settings/application/settings_state.dart';
+import 'package:alnetto/features/settings/application/telemetry_consent_coordinator.dart';
 import 'package:alnetto/features/settings/presentation/widgets/data_export_bottom_sheet.dart';
 import 'package:alnetto/features/settings/presentation/widgets/data_import_bottom_sheet.dart';
 import 'package:alnetto/features/settings/presentation/widgets/income_editor_dialog.dart';
@@ -19,6 +22,7 @@ import 'package:alnetto/features/settings/presentation/widgets/settings_account_
 import 'package:alnetto/features/settings/presentation/widgets/settings_cards.dart';
 import 'package:alnetto/features/settings/presentation/widgets/settings_data_backup_card.dart';
 import 'package:alnetto/features/settings/presentation/widgets/settings_notifications_card.dart';
+import 'package:alnetto/features/settings/presentation/widgets/settings_privacy_card.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -60,7 +64,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: const RoundedRectangleBorder(borderRadius: AppRadii.brLg),
         title: Text(l10n.settingsIncomeRemoveConfirmTitle),
         content: Text(l10n.settingsIncomeRemoveConfirmMessage),
         actions: [
@@ -89,6 +92,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
   }
 
+  void _runAccountFlow(Future<void> Function() action) => unawaited(_guardAccountAction(action));
+
   Future<void> _guardAccountAction(Future<void> Function() action) async {
     if (_isActionLocked) return;
     _isActionLocked = true;
@@ -102,6 +107,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final telemetry = ref.read(telemetryConsentCoordinatorProvider.notifier);
     final asyncState = ref.watch(settingsControllerProvider);
     final profile = ref.watch(currentProfileProvider).value;
     final authState = ref.watch(authControllerProvider);
@@ -116,7 +122,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       appBar: AppBar(title: Text(l10n.settingsTitle), actions: const [AlNettoTopAppBarActions()]),
       body: asyncState.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, _) => Center(child: Text(err.toString())),
+        error: (_, _) => AppErrorView(onRetry: () => ref.invalidate(settingsControllerProvider)),
         data: (state) => SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
           child: Column(
@@ -172,7 +178,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               AnSectionHeader(title: l10n.settingsSectionData),
               const SizedBox(height: AppSpacing.sm),
               SettingsDataBackupCard(
-                onExportPressed: () => DataExportBottomSheet.show(context),
+                onExportPressed: () => DataExportBottomSheet.show(
+                  context,
+                  onExportSelected: (f) => ref
+                      .read(dataExportImportServiceProvider)
+                      .exportAndShare(f, locale: Localizations.localeOf(context).languageCode),
+                ),
                 onImportPressed: () => DataImportBottomSheet.show(context),
               ),
               const SizedBox(height: AppSpacing.xl),
@@ -193,16 +204,31 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                   ),
                 ),
-                onSignOut: () => unawaited(
-                  _guardAccountAction(
-                    () => AuthAccountFlowHelper.signOutWithConfirmation(
-                      context,
-                      ref,
-                      profileState: ref.read(profileControllerProvider).asData?.value,
-                      onBusyChanged: _setAccountBusy,
-                    ),
+                onSignOut: () => _runAccountFlow(
+                  () => AuthAccountFlowHelper.signOutWithConfirmation(
+                    context,
+                    ref,
+                    profileState: ref.read(profileControllerProvider).asData?.value,
+                    onBusyChanged: _setAccountBusy,
                   ),
                 ),
+                onDeleteAccount: () => _runAccountFlow(
+                  () => AuthAccountFlowHelper.deleteAccountWithConfirmation(
+                    context,
+                    ref,
+                    onBusyChanged: _setAccountBusy,
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xl),
+              AnSectionHeader(title: l10n.settingsSectionPrivacy),
+              const SizedBox(height: AppSpacing.sm),
+              SettingsPrivacyCard(
+                crashlyticsEnabled:
+                    (profile?.analyticsConsent == true) || (profile?.crashlyticsConsent == true),
+                analyticsEnabled: profile?.analyticsConsent == true,
+                onCrashlyticsChanged: (v) => unawaited(telemetry.setCrashlyticsConsent(enabled: v)),
+                onAnalyticsChanged: (v) => unawaited(telemetry.setAnalyticsConsent(enabled: v)),
               ),
               const SizedBox(height: AppSpacing.xl),
               AnSectionHeader(title: l10n.settingsSectionAbout),

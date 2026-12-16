@@ -82,36 +82,46 @@ class _CircularNumberButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final textTheme = theme.textTheme;
+    final unselectedBackground = theme.brightness == Brightness.dark
+        ? colorScheme.surfaceContainer
+        : colorScheme.surfaceContainerLow;
 
-    return SizedBox(
-      width: 40,
-      height: AppSpacing.minTouchTarget,
-      child: Center(
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: const BorderRadius.all(AppRadii.radiusFull),
-          child: Container(
-            width: AppSpacing.badgeMd,
-            height: AppSpacing.badgeMd,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: isSelected ? colorScheme.primary : colorScheme.surfaceContainerLowest,
-              border: Border.all(
-                color: isSelected
-                    ? colorScheme.primary
-                    : colorScheme.outlineVariant.withValues(alpha: AppOpacity.cardBorder),
-                width: isSelected ? AppSpacing.borderThick : AppSpacing.borderThin,
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      label: context.l10n.expenseFormDebitDayA11yLabel(number),
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: const BorderRadius.all(AppRadii.radiusFull),
+        child: SizedBox(
+          width: AppSpacing.minTouchTarget,
+          height: AppSpacing.minTouchTarget,
+          child: Center(
+            child: Container(
+              width: AppSpacing.badgeMd,
+              height: AppSpacing.badgeMd,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: isSelected ? colorScheme.primary : unselectedBackground,
+                border: Border.all(
+                  color: isSelected
+                      ? colorScheme.primary
+                      : colorScheme.outlineVariant.withValues(alpha: AppOpacity.cardBorder),
+                  width: isSelected ? AppSpacing.borderThick : AppSpacing.borderThin,
+                ),
               ),
-            ),
-            child: Center(
-              child: Text(
-                '$number',
-                style: textTheme.labelMedium?.copyWith(
-                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                  color: isSelected ? colorScheme.onPrimary : colorScheme.onSurface,
-                  fontFeatures: const [FontFeature.tabularFigures()],
+              child: Center(
+                child: Text(
+                  '$number',
+                  style: textTheme.labelMedium?.copyWith(
+                    fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                    color: isSelected ? colorScheme.onPrimary : colorScheme.onSurface,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
                 ),
               ),
             ),

@@ -20,8 +20,27 @@ final class PickedTransferFile {
   String get text => utf8.decode(bytes, allowMalformed: true);
 }
 
+/// Exception thrown when a user-picked file exceeds the allowed import byte budget.
+final class PickedFileTooLargeException implements Exception {
+  /// Creates a [PickedFileTooLargeException].
+  const PickedFileTooLargeException({required this.actualBytes, required this.maxBytes});
+
+  /// Reported file size in bytes.
+  final int actualBytes;
+
+  /// Maximum permitted size in bytes.
+  final int maxBytes;
+
+  @override
+  String toString() =>
+      'PickedFileTooLargeException(actualBytes: $actualBytes, maxBytes: $maxBytes)';
+}
+
 /// Abstract platform adapter for sharing exported files and picking import files.
 abstract interface class FileTransferService {
+  /// Default maximum picked import file size (10 MB) matching `DataExportImportService`.
+  static const int defaultMaxPickBytes = 10 * 1024 * 1024;
+
   /// Shares an exported file with native Android Share Sheet or apps.
   Future<void> shareFile({
     required String fileName,
@@ -33,6 +52,7 @@ abstract interface class FileTransferService {
   /// Prompts the system file picker to select an import file (.json, .csv, .xlsx).
   Future<PickedTransferFile?> pickFile({
     List<String> allowedExtensions = const ['json', 'csv', 'xlsx'],
+    int? maxBytes = defaultMaxPickBytes,
   });
 }
 
@@ -55,6 +75,7 @@ final class NativeFileTransferService implements FileTransferService {
   @override
   Future<PickedTransferFile?> pickFile({
     List<String> allowedExtensions = const ['json', 'csv', 'xlsx'],
+    int? maxBytes = FileTransferService.defaultMaxPickBytes,
   }) async {
     final file = await FilePicker.pickFile(
       type: FileType.custom,
@@ -62,6 +83,12 @@ final class NativeFileTransferService implements FileTransferService {
     );
 
     if (file == null) return null;
+    if (maxBytes != null) {
+      final reportedSize = file.lengthSync() ?? await file.length() ?? await file.xFile.length();
+      if (reportedSize > maxBytes) {
+        throw PickedFileTooLargeException(actualBytes: reportedSize, maxBytes: maxBytes);
+      }
+    }
     final bytes = await file.xFile.readAsBytes();
 
     return PickedTransferFile(name: file.name, bytes: bytes);
@@ -89,8 +116,13 @@ final class FakeFileTransferService implements FileTransferService {
   @override
   Future<PickedTransferFile?> pickFile({
     List<String> allowedExtensions = const ['json', 'csv', 'xlsx'],
+    int? maxBytes = FileTransferService.defaultMaxPickBytes,
   }) async {
     if (queuedPickFiles.isEmpty) return null;
-    return queuedPickFiles.removeAt(0);
+    final next = queuedPickFiles.removeAt(0);
+    if (maxBytes != null && next.bytes.length > maxBytes) {
+      throw PickedFileTooLargeException(actualBytes: next.bytes.length, maxBytes: maxBytes);
+    }
+    return next;
   }
 }

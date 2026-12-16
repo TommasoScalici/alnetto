@@ -356,6 +356,26 @@
   "@categoriesToggleVisibilityTooltip": {
     "description": "Tooltip per il toggle di attivazione/disattivazione visibilità del pilastro di sistema"
   },
+  "categoryBrandIconA11yLabel": "Icona {brand}",
+  "@categoryBrandIconA11yLabel": {
+    "description": "Accessibility label for a brand icon tile in the category icon picker",
+    "placeholders": {
+      "brand": {
+        "type": "String",
+        "example": "Spotify"
+      }
+    }
+  },
+  "categoryColorLabel": "{colorKey, select, emerald{Smeraldo} indigo{Indaco} amber{Ambra} cyan{Ciano} blue{Blu} rose{Rosa} purple{Viola} teal{Verde acqua} slate{Ardesia} other{Colore}}",
+  "@categoryColorLabel": {
+    "description": "Localized accessibility label for a category color tile in the category color picker",
+    "placeholders": {
+      "colorKey": {
+        "type": "String",
+        "example": "emerald"
+      }
+    }
+  },
   "categoryEditorCancelAction": "Annulla",
   "@categoryEditorCancelAction": {
     "description": "Pulsante per annullare l'editor della categoria"
@@ -399,6 +419,16 @@
   "categoryEditorSaveAction": "Salva",
   "@categoryEditorSaveAction": {
     "description": "Pulsante per salvare la categoria creata o modificata"
+  },
+  "categoryIconLabel": "{iconKey, select, home{Casa} subscriptions{Abbonamenti} directions_car{Auto} bolt{Utenze} account_balance{Banca} fitness_center{Palestra} health_and_safety{Assicurazione} apartment{Appartamento} smartphone{Smartphone} tv{TV e streaming} shopping_bag{Acquisti} restaurant{Ristorazione} play_circle{Media} star{Preferiti} school{Istruzione} receipt_long{Tributi} flight{Viaggi} pets{Animali} work{Lavoro} wifi{Internet e Wi-Fi} local_gas_station{Carburante} credit_card{Carta di credito} medical_services{Salute} computer{Computer} child_care{Infanzia} water_drop{Acqua} local_fire_department{Riscaldamento} solar_power{Fotovoltaico} delete_outline{Rifiuti} router{Router} two_wheeler{Moto} pedal_bike{Bicicletta} train{Treno} directions_subway{Metropolitana} local_parking{Parcheggio} toll{Pedaggio} payments{Pagamenti} savings{Risparmi} gavel{Legale} shield{Protezione} movie{Cinema} music_note{Musica} menu_book{Libri e riviste} spa{Benessere} local_laundry_service{Lavanderia} sports_esports{Videogiochi} phone_android{Telefonia mobile} security{Sicurezza} handyman{Manutenzione} cleaning_services{Pulizie} category{Categoria} other{Categoria}}",
+  "@categoryIconLabel": {
+    "description": "Localized accessibility label for a Material category icon tile in the category icon picker",
+    "placeholders": {
+      "iconKey": {
+        "type": "String",
+        "example": "home"
+      }
+    }
   },
   "categoryNameCare": "Rette",
   "@categoryNameCare": {
@@ -478,6 +508,10 @@
       }
     }
   },
+  "commonActionFailedSnackbar": "Operazione non riuscita. Riprova.",
+  "@commonActionFailedSnackbar": {
+    "description": "Fallback SnackBar message shown when an unexpected error occurs during a user action."
+  },
   "commonCancel": "Annulla",
   "@commonCancel": {
     "description": "Etichetta generica del pulsante per annullare un'operazione o chiudere un dialogo"
@@ -493,6 +527,18 @@
   "commonIncrement": "Incrementa",
   "@commonIncrement": {
     "description": "Tooltip di accessibilità per il pulsante di incremento numerico"
+  },
+  "commonLoadErrorDescription": "Si è verificato un problema imprevisto. Riprova tra un momento.",
+  "@commonLoadErrorDescription": {
+    "description": "Generic explanatory subtitle shown below the load error heading."
+  },
+  "commonLoadErrorTitle": "Impossibile caricare i dati",
+  "@commonLoadErrorTitle": {
+    "description": "Generic error heading displayed when a screen fails to load its data."
+  },
+  "commonRetryAction": "Riprova",
+  "@commonRetryAction": {
+    "description": "Button label to retry a failed data load operation."
   },
   "contractChangeFixTypoSubtitle": "Rettifica retroattivamente un refuso o un errore di digitazione.",
   "@contractChangeFixTypoSubtitle": {
@@ -890,13 +936,13 @@
   "@dataExportTitle": {
     "description": "Titolo del bottom sheet di esportazione dati"
   },
-  "dataImportAiProBadge": "AI Smart Import (PRO)",
+  "dataImportAiProBadge": "AI Smart Import · In arrivo con PRO",
   "@dataImportAiProBadge": {
-    "description": "Badge che contraddistingue l'importazione universale assistita da intelligenza artificiale"
+    "description": "Badge che contraddistingue l'importazione universale assistita da intelligenza artificiale in arrivo con AlNetto PRO"
   },
-  "dataImportAiProDescription": "Carica qualsiasi file CSV o Excel anche disordinato: Gemini 3.5 Flash-Lite convertirà le spese al volo.",
+  "dataImportAiProDescription": "In arrivo con AlNetto PRO: carica qualsiasi file CSV o Excel anche disordinato e l'AI convertirà le spese al volo. Tocca per l'accesso anticipato.",
   "@dataImportAiProDescription": {
-    "description": "Descrizione informativa della funzionalità di importazione AI per utenti PRO"
+    "description": "Descrizione informativa trasparente della funzionalità di importazione AI in arrivo con AlNetto PRO"
   },
   "dataImportDeselectAll": "Deseleziona tutte",
   "@dataImportDeselectAll": {
@@ -962,13 +1008,13 @@
   "@dataImportPickFileAction": {
     "description": "Pulsante per aprire il selettore file di sistema per l'importazione"
   },
-  "dataImportProGateMessage": "Il file caricato ha una struttura libera che richiede l'elaborazione predittiva di Gemini 3.5 Flash-Lite. Passa ad AlNetto PRO o usa il template standard gratuito.",
+  "dataImportProGateMessage": "Questo file ha una struttura libera: l'importazione automatica con AI è in arrivo con AlNetto PRO. Iscriviti per l'accesso anticipato oppure usa subito il template standard gratuito.",
   "@dataImportProGateMessage": {
-    "description": "Messaggio visualizzato agli utenti Free quando caricano un file arbitrario non strutturato"
+    "description": "Messaggio visualizzato agli utenti Free quando caricano un file arbitrario non strutturato, chiarendo che l'import AI è in arrivo con AlNetto PRO"
   },
-  "dataImportProGateTitle": "Funzionalità esclusiva AlNetto PRO",
+  "dataImportProGateTitle": "In arrivo con AlNetto PRO",
   "@dataImportProGateTitle": {
-    "description": "Titolo del dialogo informativo per il requisito del piano PRO sull'importazione AI"
+    "description": "Titolo del dialogo informativo per la funzionalità AI smart import in arrivo con AlNetto PRO"
   },
   "dataImportReviewCommitAction": "Importa {count, plural, =1{1 spesa} other{{count} spese}}",
   "@dataImportReviewCommitAction": {
@@ -990,7 +1036,7 @@
       }
     }
   },
-  "dataImportReviewSourceAi": "Convertito con Gemini 3.5 Flash-Lite (PRO)",
+  "dataImportReviewSourceAi": "Convertito con AI (PRO)",
   "@dataImportReviewSourceAi": {
     "description": "Badge che indica che le spese sono state estratte tramite intelligenza artificiale"
   },
@@ -1309,6 +1355,16 @@
   "expenseFormCreatedToast": "Spesa creata con successo",
   "@expenseFormCreatedToast": {
     "description": "Messaggio di conferma visualizzato via SnackBar dopo aver creato una spesa"
+  },
+  "expenseFormDebitDayA11yLabel": "Giorno {day} del mese",
+  "@expenseFormDebitDayA11yLabel": {
+    "description": "Accessibility label for a day-of-month button in the expense recurrence strip",
+    "placeholders": {
+      "day": {
+        "type": "int",
+        "example": "15"
+      }
+    }
   },
   "expenseFormDebitDayLabel": "Giorno di addebito",
   "@expenseFormDebitDayLabel": {
@@ -1740,6 +1796,16 @@
       }
     }
   },
+  "failureCategoryNameAlreadyExists": "Esiste già una categoria chiamata \"{name}\".",
+  "@failureCategoryNameAlreadyExists": {
+    "description": "Messaggio di errore mostrato quando si tenta di salvare una categoria con un nome già esistente",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Casa"
+      }
+    }
+  },
   "failureCurrencyMismatch": "Incompatibilità di valuta: attesa {expectedCode}, ma ricevuta {actualCode}.",
   "@failureCurrencyMismatch": {
     "description": "Messaggio di errore quando due importi monetari hanno valute differenti",
@@ -1878,9 +1944,33 @@
   "@homeWidgetExpensesLabel": {
     "description": "Etichetta delle spese mensili complessive visualizzata nel widget della schermata Home"
   },
+  "homeWidgetExpensesPrefix": "Spese",
+  "@homeWidgetExpensesPrefix": {
+    "description": "Prefisso compatto per il totale spese visualizzato nel widget della schermata Home"
+  },
+  "homeWidgetModeAccrualLabel": "Spalmato",
+  "@homeWidgetModeAccrualLabel": {
+    "description": "Etichetta della modalità di visualizzazione Spalmato nel widget 4x2 della schermata Home"
+  },
+  "homeWidgetModeAccrualShort": "Spalmato",
+  "@homeWidgetModeAccrualShort": {
+    "description": "Etichetta breve della modalità di visualizzazione Spalmato nel widget 2x2 della schermata Home"
+  },
+  "homeWidgetModeCashFlowLabel": "Cassa mese",
+  "@homeWidgetModeCashFlowLabel": {
+    "description": "Etichetta della modalità di visualizzazione Cassa mese nel widget 4x2 della schermata Home"
+  },
+  "homeWidgetModeCashFlowShort": "Cassa",
+  "@homeWidgetModeCashFlowShort": {
+    "description": "Etichetta breve della modalità di visualizzazione Cassa mese nel widget 2x2 della schermata Home"
+  },
   "homeWidgetNextDueLabel": "Prossima scadenza",
   "@homeWidgetNextDueLabel": {
     "description": "Etichetta della sezione con la prossima spesa in arrivo nel widget della schermata Home"
+  },
+  "homeWidgetNoUpcomingExpense": "Nessuna spesa imminente",
+  "@homeWidgetNoUpcomingExpense": {
+    "description": "Messaggio mostrato nel widget della schermata Home quando non ci sono spese imminenti"
   },
   "homeWidgetRemainingLabel": "Al Netto",
   "@homeWidgetRemainingLabel": {
@@ -1998,6 +2088,42 @@
   "@notFoundTitle": {
     "description": "Titolo visualizzato nella schermata 404 pagina non trovata"
   },
+  "privacyConsentAnalyticsSubtitle": "Misura quali funzioni sono più utili, senza importi, titoli spesa o ID pubblicitari. Attiva automaticamente anche la diagnostica crash.",
+  "@privacyConsentAnalyticsSubtitle": {
+    "description": "Sottotitolo della checkbox per le statistiche di utilizzo anonime nella modale di consenso GDPR"
+  },
+  "privacyConsentAnalyticsTitle": "Statistiche di utilizzo anonime",
+  "@privacyConsentAnalyticsTitle": {
+    "description": "Titolo della checkbox per le statistiche di utilizzo anonime nella modale di consenso GDPR e nelle impostazioni privacy"
+  },
+  "privacyConsentConfirmAction": "Salva preferenze",
+  "@privacyConsentConfirmAction": {
+    "description": "Etichetta del pulsante primario per salvare le scelte di consenso nella modale privacy"
+  },
+  "privacyConsentCrashlyticsSubtitle": "Invia report tecnici anonimi in caso di errori imprevisti per correggere i bug più velocemente.",
+  "@privacyConsentCrashlyticsSubtitle": {
+    "description": "Sottotitolo della checkbox per la diagnostica crash nella modale di consenso GDPR"
+  },
+  "privacyConsentCrashlyticsTitle": "Diagnostica crash",
+  "@privacyConsentCrashlyticsTitle": {
+    "description": "Titolo della checkbox per la diagnostica crash nella modale di consenso GDPR e nelle impostazioni privacy"
+  },
+  "privacyConsentDeclineAction": "Continua senza",
+  "@privacyConsentDeclineAction": {
+    "description": "Etichetta del pulsante secondario per rifiutare entrambi i tracciamenti nella modale privacy"
+  },
+  "privacyConsentModalDescription": "I tuoi dati finanziari restano privati sul dispositivo e non vengono mai usati per pubblicità. Scegli liberamente se aiutarci a migliorare stabilità e funzioni di AlNetto: potrai cambiare idea in qualsiasi momento nelle Impostazioni.",
+  "@privacyConsentModalDescription": {
+    "description": "Testo esplicativo nella modale post-onboarding di consenso GDPR per diagnostica e statistiche"
+  },
+  "privacyConsentModalTitle": "La tua privacy prima di tutto",
+  "@privacyConsentModalTitle": {
+    "description": "Titolo della modale post-onboarding di consenso GDPR per diagnostica e statistiche"
+  },
+  "privacyConsentReadPolicyAction": "Leggi l'Informativa Privacy",
+  "@privacyConsentReadPolicyAction": {
+    "description": "Text button label on the GDPR consent screen opening the public Privacy Policy"
+  },
   "proPaywallBadgeActive": "Piano PRO attivo",
   "@proPaywallBadgeActive": {
     "description": "Status pill label in PRO paywall header when user already has active PRO tier"
@@ -2006,9 +2132,9 @@
   "@proPaywallBadgeComingSoon": {
     "description": "Status pill label in PRO paywall header during early-access waitlist phase"
   },
-  "proPaywallExploreAction": "Scopri AlNetto PRO",
+  "proPaywallExploreAction": "Accesso anticipato PRO",
   "@proPaywallExploreAction": {
-    "description": "Primary action button label inside PRO gate dialogs opening the AlNetto PRO paywall sheet"
+    "description": "Primary action button label inside PRO gate dialogs opening the AlNetto PRO early-access sheet"
   },
   "proPaywallFeatureAiImportDescription": "Carica qualsiasi file CSV o Excel: l'AI riconosce e converte le spese in pochi secondi.",
   "@proPaywallFeatureAiImportDescription": {
@@ -2060,6 +2186,18 @@
   "@proPaywallJoinLoading": {
     "description": "Loading label shown on the primary CTA while submitting waitlist registration"
   },
+  "proPaywallLeaveAction": "Annulla iscrizione alla lista d'attesa",
+  "@proPaywallLeaveAction": {
+    "description": "Secondary button label allowing registered users to leave the PRO waitlist"
+  },
+  "proPaywallLeaveError": "Impossibile annullare l'iscrizione al momento. Riprova.",
+  "@proPaywallLeaveError": {
+    "description": "Inline error banner message shown when leaving the PRO waitlist fails"
+  },
+  "proPaywallLeaveLoading": "Rimozione in corso...",
+  "@proPaywallLeaveLoading": {
+    "description": "Loading label shown while removing the user from the PRO waitlist"
+  },
   "proPaywallOfflineError": "Connessione Internet necessaria per iscriverti alla lista d'attesa. Riprova quando sei online.",
   "@proPaywallOfflineError": {
     "description": "Inline error banner message when attempting to join the PRO waitlist while offline"
@@ -2102,6 +2240,10 @@
   "@proPaywallWaitlistJoinedTitle": {
     "description": "Status banner title shown after the user has joined the PRO waitlist"
   },
+  "proPaywallWaitlistLeftSnackbar": "Iscrizione alla lista d'attesa PRO annullata.",
+  "@proPaywallWaitlistLeftSnackbar": {
+    "description": "Confirmation SnackBar shown after leaving the PRO waitlist"
+  },
   "profileAppInfo": "Informazioni sull'app",
   "@profileAppInfo": {
     "description": "Voce di menu per visualizzare i dettagli di versione dell'applicazione"
@@ -2115,10 +2257,6 @@
         "example": "1.9.0"
       }
     }
-  },
-  "profileBackupAndRestore": "Backup e ripristino dati",
-  "@profileBackupAndRestore": {
-    "description": "Voce di menu per accedere alle funzioni di esportazione e importazione dati"
   },
   "profileDeleteAccount": "Elimina Account e Dati",
   "@profileDeleteAccount": {
@@ -2696,6 +2834,10 @@
   "@settingsNotificationsTitle": {
     "description": "Titolo della card dei promemoria scadenze nelle Impostazioni"
   },
+  "settingsPrivacySubtitle": "Nessun dato finanziario o ID pubblicitario viene mai raccolto.",
+  "@settingsPrivacySubtitle": {
+    "description": "Nota informativa nella scheda Privacy e diagnostica delle Impostazioni"
+  },
   "settingsSectionAbout": "Informazioni",
   "@settingsSectionAbout": {
     "description": "Intestazione della sezione informazioni nelle impostazioni"
@@ -2724,6 +2866,10 @@
   "@settingsSectionNotifications": {
     "description": "Titolo della sezione delle notifiche nella schermata Impostazioni"
   },
+  "settingsSectionPrivacy": "Privacy e diagnostica",
+  "@settingsSectionPrivacy": {
+    "description": "Intestazione della sezione Privacy e diagnostica nella schermata Impostazioni"
+  },
   "settingsThemeModeDark": "Scuro",
   "@settingsThemeModeDark": {
     "description": "Opzione tema scuro"
@@ -2744,21 +2890,21 @@
   "@settingsTitle": {
     "description": "Titolo dell'app bar nella schermata impostazioni"
   },
-  "storeBadgeAiImport": "Smart AI",
-  "@storeBadgeAiImport": {
-    "description": "Funzionalità di intelligenza artificiale smart per il tracciamento spese nel banner dello store"
-  },
   "storeBadgeBudgets": "Grafici & Analisi",
   "@storeBadgeBudgets": {
     "description": "Funzionalità di grafici a ciambella e analisi di cassa nel banner dello store"
+  },
+  "storeBadgeHomeWidget": "Widget Home & Excel",
+  "@storeBadgeHomeWidget": {
+    "description": "Funzionalità di widget schermata Home e importazione Excel nel banner dello store"
   },
   "storeBadgeNetBalance": "Calcolo netto reale",
   "@storeBadgeNetBalance": {
     "description": "Funzionalità di calcolo del netto mensile safe to spend nel banner dello store"
   },
-  "storeBadgePrivacy": "Dati protetti & Cloud Sync",
+  "storeBadgePrivacy": "Privacy & Backup locale",
   "@storeBadgePrivacy": {
-    "description": "Funzionalità di protezione locale e sincronizzazione cloud nel banner dello store"
+    "description": "Funzionalità di privacy offline-first e backup locale nel banner dello store"
   },
   "storeBadgeRecurring": "Spese ricorrenti & Rate",
   "@storeBadgeRecurring": {
@@ -2892,7 +3038,7 @@
   "@welcomeFeature5Category": {
     "description": "Categoria della quinta card del carosello di benvenuto"
   },
-  "welcomeFeature5Description": "I tuoi dati finanziari restano al sicuro sul tuo dispositivo. Sincronizzazione cloud facoltativa e protetta.",
+  "welcomeFeature5Description": "I tuoi dati finanziari restano al sicuro sul tuo dispositivo. Esportazione e backup locale in JSON, CSV ed Excel.",
   "@welcomeFeature5Description": {
     "description": "Descrizione della quinta card del carosello di benvenuto"
   },
@@ -2908,7 +3054,7 @@
   "@welcomeGuestAction": {
     "description": "Etichetta del pulsante per accedere come ospite in modalità locale"
   },
-  "welcomeGuestFootnote": "I tuoi dati restano sul tuo dispositivo. Sincronizzazione cloud facoltativa",
+  "welcomeGuestFootnote": "I tuoi dati restano privati sul tuo dispositivo, 100% offline.",
   "@welcomeGuestFootnote": {
     "description": "Nota informativa sotto l'accesso come ospite"
   },
@@ -2944,9 +3090,9 @@
   "@welcomePrivacyPolicy": {
     "description": "Link all'Informativa Privacy"
   },
-  "welcomeSecurityBadge": "Cifratura AES-256 e crittografia attiva",
+  "welcomeSecurityBadge": "Archiviazione privata 100% sul dispositivo",
   "@welcomeSecurityBadge": {
-    "description": "Testo del badge di sicurezza per la cifratura locale"
+    "description": "Testo del badge di sicurezza per l'archiviazione privata locale"
   },
   "welcomeSlideIndicatorA11y": "Vai alla scheda {index}",
   "@welcomeSlideIndicatorA11y": {

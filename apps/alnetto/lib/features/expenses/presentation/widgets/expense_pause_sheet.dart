@@ -1,22 +1,21 @@
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
-import 'package:alnetto/app/providers.dart';
+import 'package:alnetto/app/utils/safe_date_picker_bounds.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Modal bottom sheet allowing users to pause an expense either indefinitely or until a scheduled date.
-class ExpensePauseSheet extends ConsumerStatefulWidget {
+class ExpensePauseSheet extends StatefulWidget {
   /// Creates an [ExpensePauseSheet].
-  const ExpensePauseSheet({this.referenceDate, super.key});
+  const ExpensePauseSheet({required this.referenceDate, super.key});
 
-  /// Optional reference date for scheduled pause bounds.
-  final DateTime? referenceDate;
+  /// Reference date used to compute scheduled pause bounds.
+  final DateTime referenceDate;
 
   /// Displays the modal sheet and returns the pause parameters, or null if dismissed.
   static Future<({bool confirmed, DateTime? untilDate})?> show(
     BuildContext context, {
-    DateTime? referenceDate,
+    required DateTime referenceDate,
   }) {
     return showModalBottomSheet<({bool confirmed, DateTime? untilDate})>(
       context: context,
@@ -27,20 +26,26 @@ class ExpensePauseSheet extends ConsumerStatefulWidget {
   }
 
   @override
-  ConsumerState<ExpensePauseSheet> createState() => _ExpensePauseSheetState();
+  State<ExpensePauseSheet> createState() => _ExpensePauseSheetState();
 }
 
-class _ExpensePauseSheetState extends ConsumerState<ExpensePauseSheet> {
+class _ExpensePauseSheetState extends State<ExpensePauseSheet> {
   bool _isScheduled = false;
   DateTime? _scheduledDate;
 
   Future<void> _pickDate() async {
-    final now = widget.referenceDate ?? ref.read(clockProvider).now();
+    final now = widget.referenceDate;
+    final initial = _scheduledDate ?? now.add(const Duration(days: 30));
+    final bounds = resolveSafeDatePickerBounds(
+      initialDate: initial,
+      minDate: now.add(const Duration(days: 1)),
+      maxDate: now.add(const Duration(days: 365 * 3)),
+    );
     final picked = await showDatePicker(
       context: context,
-      initialDate: _scheduledDate ?? now.add(const Duration(days: 30)),
-      firstDate: now.add(const Duration(days: 1)),
-      lastDate: now.add(const Duration(days: 365 * 3)),
+      initialDate: initial,
+      firstDate: bounds.firstDate,
+      lastDate: bounds.lastDate,
     );
     if (picked != null) {
       setState(() {

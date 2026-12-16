@@ -6,11 +6,15 @@ final class VersionStatus {
     required this.pubspecVersion,
     required this.appInfoVersion,
     required this.backupServiceVersion,
+    this.buildNumber,
     this.hardcodedOccurrences = const [],
   });
 
-  /// The authoritative version defined in `apps/alnetto/pubspec.yaml`.
+  /// The authoritative semantic version defined in `apps/alnetto/pubspec.yaml`.
   final String pubspecVersion;
+
+  /// The explicit Android `versionCode` (`+N`) defined in `apps/alnetto/pubspec.yaml`.
+  final int? buildNumber;
 
   /// The constant `AppInfo.version` in `apps/alnetto/lib/app/app_info.dart`.
   final String appInfoVersion;
@@ -21,8 +25,12 @@ final class VersionStatus {
   /// Hardcoded version literal occurrences in widget/screen files (e.g. `profileAppVersion('1.9.0')`).
   final List<String> hardcodedOccurrences;
 
+  /// Whether `apps/alnetto/pubspec.yaml` declares a positive explicit `+N` build number.
+  bool get hasExplicitBuildNumber => buildNumber != null && buildNumber! > 0;
+
   /// Whether all active version targets are 100% identical and no hardcoded versions exist.
   bool get isSynced =>
+      hasExplicitBuildNumber &&
       pubspecVersion == appInfoVersion &&
       (backupServiceVersion == pubspecVersion || backupServiceVersion == 'AppInfo.version') &&
       hardcodedOccurrences.isEmpty;
@@ -34,7 +42,7 @@ abstract final class VersionSyncTool {
     r'^version:\s*([0-9]+\.[0-9]+\.[0-9]+)(\+[0-9]+)?',
     multiLine: true,
   );
-  static final _semverRegex = RegExp(r'^[0-9]+\.[0-9]+\.[0-9]+$');
+  static final _semverRegex = RegExp(r'^([0-9]+\.[0-9]+\.[0-9]+)(?:\+([1-9][0-9]*))?$');
   static final _appInfoVersionRegex = RegExp("static const String version = '([^']+)';");
   static final _backupServiceVersionRegex = RegExp(
     r"static const String appVersion = (?:'([^']+)'|AppInfo\.version);",
@@ -56,6 +64,8 @@ abstract final class VersionSyncTool {
       throw StateError('Cannot parse version from ${pubspecFile.path}');
     }
     final canonicalVersion = pubspecMatch.group(1)!;
+    final rawBuildSuffix = pubspecMatch.group(2);
+    final buildNumber = rawBuildSuffix != null ? int.tryParse(rawBuildSuffix.substring(1)) : null;
 
     // 2. Read AppInfo.version
     final appInfoFile = File('$rootPath/apps/alnetto/lib/app/app_info.dart');
@@ -103,6 +113,7 @@ abstract final class VersionSyncTool {
 
     return VersionStatus(
       pubspecVersion: canonicalVersion,
+      buildNumber: buildNumber,
       appInfoVersion: appInfoVersion,
       backupServiceVersion: backupVersion,
       hardcodedOccurrences: hardcoded,
@@ -117,16 +128,23 @@ abstract final class VersionSyncTool {
 
     if (status.isSynced) {
       output.writeln(
-        'Version sync check passed! All sources match canonical version: v${status.pubspecVersion}',
+        'Version sync check passed! All sources match canonical version: '
+        'v${status.pubspecVersion}+${status.buildNumber}',
       );
       return true;
     }
 
     error
       ..writeln('ERROR: Version mismatch or hardcoded version detected across workspace!')
-      ..writeln('  - apps/alnetto/pubspec.yaml (SSOT): ${status.pubspecVersion}')
+      ..writeln(
+        '  - apps/alnetto/pubspec.yaml (SSOT): '
+        '${status.pubspecVersion}${status.buildNumber != null ? '+${status.buildNumber}' : ' (missing +buildNumber)'}',
+      )
       ..writeln('  - AppInfo.version:                  ${status.appInfoVersion}')
       ..writeln('  - DataBackupService.appVersion:     ${status.backupServiceVersion}');
+    if (!status.hasExplicitBuildNumber) {
+      error.writeln('  - Missing explicit Android versionCode (+N) in apps/alnetto/pubspec.yaml.');
+    }
     if (status.hardcodedOccurrences.isNotEmpty) {
       error.writeln('  - Hardcoded version strings:');
       for (final occurrence in status.hardcodedOccurrences) {
@@ -137,12 +155,15 @@ abstract final class VersionSyncTool {
     return false;
   }
 
-  /// Sets a new semantic version in `apps/alnetto/pubspec.yaml` and synchronizes all targets.
+  /// Sets a new semantic version (`X.Y.Z` or `X.Y.Z+N`) in `apps/alnetto/pubspec.yaml` and syncs targets.
   static void setVersion(Directory root, String newVersion, {StringSink? out}) {
     final normalized = newVersion.startsWith('v') ? newVersion.substring(1) : newVersion;
-    if (!_semverRegex.hasMatch(normalized)) {
-      throw ArgumentError('Invalid semantic version "$newVersion". Expected format: X.Y.Z');
+    final versionMatch = _semverRegex.firstMatch(normalized);
+    if (versionMatch == null) {
+      throw ArgumentError('Invalid semantic version "$newVersion". Expected: X.Y.Z or X.Y.Z+N');
     }
+    final semanticVersion = versionMatch.group(1)!;
+    final explicitBuild = versionMatch.group(2);
 
     final rootPath = root.path.replaceAll(r'\', '/');
     final output = out ?? stdout;
@@ -153,11 +174,14 @@ abstract final class VersionSyncTool {
 
     final pubspecContent = pubspecFile.readAsStringSync();
     final updatedPubspec = pubspecContent.replaceFirstMapped(_pubspecVersionRegex, (match) {
-      final buildSuffix = match.group(2) ?? '';
-      return 'version: $normalized$buildSuffix';
+      final buildSuffix = explicitBuild != null ? '+$explicitBuild' : (match.group(2) ?? '');
+      return 'version: $semanticVersion$buildSuffix';
     });
     pubspecFile.writeAsStringSync(updatedPubspec);
-    output.writeln('Updated apps/alnetto/pubspec.yaml -> $normalized');
+    output.writeln(
+      'Updated apps/alnetto/pubspec.yaml -> '
+      '$semanticVersion${explicitBuild != null ? '+$explicitBuild' : ''}',
+    );
 
     sync(root, out: output);
   }
@@ -224,15 +248,27 @@ void main(List<String> args) {
     case 'sync':
       VersionSyncTool.sync(root);
       exit(0);
+    case 'print-build-number':
+      final status = VersionSyncTool.inspect(root);
+      if (!status.hasExplicitBuildNumber) {
+        stderr.writeln(
+          'ERROR: apps/alnetto/pubspec.yaml must declare an explicit +buildNumber (e.g. 1.11.0+16).',
+        );
+        exit(1);
+      }
+      stdout.writeln(status.buildNumber);
+      exit(0);
     case 'set':
       if (args.length < 2) {
-        stderr.writeln('Usage: dart run tool/version_sync_tool.dart set <X.Y.Z>');
+        stderr.writeln('Usage: dart run tool/version_sync_tool.dart set <X.Y.Z[+N]>');
         exit(1);
       }
       VersionSyncTool.setVersion(root, args[1]);
       exit(0);
     default:
-      stderr.writeln('Usage: dart run tool/version_sync_tool.dart <check|sync|set X.Y.Z>');
+      stderr.writeln(
+        'Usage: dart run tool/version_sync_tool.dart <check|sync|print-build-number|set X.Y.Z[+N]>',
+      );
       exit(1);
   }
 }

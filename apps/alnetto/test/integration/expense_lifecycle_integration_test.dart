@@ -17,6 +17,10 @@ void main() {
       fakeClock = FakeClock(DateTime.utc(2026, 10, 20, 12));
       store = AlNettoDataStore.inMemory(clock: fakeClock);
       await ensureDefaultCategoriesSeeded(store.categories);
+      final seeded = await ensureDefaultProfileSeeded(store.userProfiles, clock: fakeClock);
+      await store.userProfiles.saveProfile(
+        seeded.withTelemetryConsent(analyticsConsent: false, crashlyticsConsent: false),
+      );
     });
 
     tearDown(() async {

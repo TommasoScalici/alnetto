@@ -275,15 +275,24 @@ Rules:
     }
   }
 
+  static int? _parseRoundedInt(Object? raw) {
+    if (raw is num && raw.isFinite) return raw.round();
+    if (raw is String) {
+      final parsed = num.tryParse(raw.trim());
+      if (parsed != null && parsed.isFinite) return parsed.round();
+    }
+    return null;
+  }
+
   Recurrence _buildRecurrence(Map<String, Object?> item, String kind, DateTime now) {
-    final dom = (item['dayOfMonth'] as num?)?.round().clamp(1, 31) ?? now.day;
-    final weekday = (item['weekday'] as num?)?.round().clamp(1, 7) ?? now.weekday;
-    final interval = (item['intervalMonths'] as num?)?.round() ?? 2;
-    final month = (item['month'] as num?)?.round().clamp(1, 12) ?? now.month;
+    final dom = _parseRoundedInt(item['dayOfMonth'])?.clamp(1, 31) ?? now.day;
+    final weekday = _parseRoundedInt(item['weekday'])?.clamp(1, 7) ?? now.weekday;
+    final interval = _parseRoundedInt(item['intervalMonths'])?.clamp(2, 120) ?? 2;
+    final month = _parseRoundedInt(item['month'])?.clamp(1, 12) ?? now.month;
 
     return switch (kind) {
       'weekly' => Weekly(weekday),
-      'everyNMonths' => EveryNMonths(intervalMonths: interval >= 2 ? interval : 2, dayOfMonth: dom),
+      'everyNMonths' => EveryNMonths(intervalMonths: interval, dayOfMonth: dom),
       'yearly' => Yearly(month: month, dayOfMonth: dom),
       _ => Monthly(dom),
     };

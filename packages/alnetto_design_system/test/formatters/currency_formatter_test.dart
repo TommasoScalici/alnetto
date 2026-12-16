@@ -278,6 +278,18 @@ void main() {
       test('parse throws FormatException on invalid input', () {
         expect(() => CurrencyFormatter.parse('invalid'), throwsA(isA<FormatException>()));
       });
+
+      test('parses 3-digit grouping symmetrically between en and it locales', () {
+        expect(CurrencyFormatter.tryParse('2,500', locale: 'en')?.minorUnits, 250000);
+        expect(CurrencyFormatter.tryParse('2,500', locale: 'en_US')?.minorUnits, 250000);
+        expect(CurrencyFormatter.tryParse('1.500', locale: 'en')?.minorUnits, 150);
+        expect(CurrencyFormatter.tryParse('1,500.25', locale: 'en_US')?.minorUnits, 150025);
+        expect(CurrencyFormatter.tryParse('75,50', locale: 'en_US')?.minorUnits, 7550);
+
+        expect(CurrencyFormatter.tryParse('1.500', locale: 'it')?.minorUnits, 150000);
+        expect(CurrencyFormatter.tryParse('2,500', locale: 'it_IT')?.minorUnits, 250);
+        expect(CurrencyFormatter.tryParse('1.500,25', locale: 'it_IT')?.minorUnits, 150025);
+      });
     });
 
     group('parseCents & tryParseCents', () {
@@ -285,16 +297,6 @@ void main() {
         expect(CurrencyFormatter.parseCents('14,99 €'), 1499);
         expect(CurrencyFormatter.tryParseCents('14,99 €'), 1499);
         expect(CurrencyFormatter.tryParseCents('invalid'), isNull);
-      });
-    });
-
-    group('MoneyFormatter alias', () {
-      test('functions identically to CurrencyFormatter', () {
-        const money = Money.fromCents(148550);
-        expect(
-          MoneyFormatter.format(money, locale: 'it_IT'),
-          CurrencyFormatter.format(money, locale: 'it_IT'),
-        );
       });
     });
   });

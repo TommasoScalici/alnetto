@@ -22,10 +22,8 @@ class SettingsDataBackupCard extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
 
-    return Card(
-      elevation: 0,
-      color: theme.colorScheme.surfaceContainerLow,
-      shape: const RoundedRectangleBorder(borderRadius: AppRadii.brMd),
+    return AnSurfaceCard(
+      variant: AnSurfaceCardVariant.tonal,
       child: Column(
         children: [
           ListTile(
@@ -57,7 +55,11 @@ class SettingsDataBackupCard extends StatelessWidget {
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: onExportPressed,
           ),
-          const Divider(height: 1, indent: AppSpacing.md, endIndent: AppSpacing.md),
+          const Divider(
+            height: AppSpacing.borderThin,
+            indent: AppSpacing.md,
+            endIndent: AppSpacing.md,
+          ),
           ListTile(
             contentPadding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.lg,

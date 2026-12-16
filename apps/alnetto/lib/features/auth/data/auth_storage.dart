@@ -1,9 +1,8 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:alnetto/features/auth/domain/auth_state.dart';
 import 'package:flutter/foundation.dart';
-import 'package:path_provider/path_provider.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 /// Identifies the last Google account whose local data remained on device after sign-out.
 @immutable
@@ -12,7 +11,7 @@ final class PreviousGoogleAccountHint {
   const PreviousGoogleAccountHint({required this.id, required this.email});
 
   /// Restores a [PreviousGoogleAccountHint] from JSON, or returns `null` if invalid.
-  static PreviousGoogleAccountHint? tryFromJson(Map<String, dynamic> json) {
+  static PreviousGoogleAccountHint? tryFromJson(Map<String, Object?> json) {
     final id = json['id'] as String?;
     final email = json['email'] as String?;
     if (id == null || id.isEmpty || email == null || email.isEmpty) {
@@ -28,7 +27,7 @@ final class PreviousGoogleAccountHint {
   final String email;
 
   /// Serializes this hint to a JSON map.
-  Map<String, dynamic> toJson() => {'id': id, 'email': email};
+  Map<String, Object?> toJson() => {'id': id, 'email': email};
 
   @override
   bool operator ==(Object other) =>
@@ -99,33 +98,33 @@ class InMemoryAuthStorage implements AuthStorage {
   }
 }
 
-/// File-backed persistent implementation of [AuthStorage] using local app storage.
-class FileAuthStorage implements AuthStorage {
-  /// Creates a [FileAuthStorage] instance.
-  const FileAuthStorage();
+/// Encrypted persistent implementation of [AuthStorage] backed by [FlutterSecureStorage].
+class SecureAuthStorage implements AuthStorage {
+  /// Creates a [SecureAuthStorage] instance.
+  const SecureAuthStorage({this.storage});
 
-  static const String _fileName = 'alnetto_auth_session.json';
-  static const String _hintFileName = 'alnetto_last_google_account.json';
+  static const String _sessionKey = 'alnetto_auth_session_v1';
+  static const String _hintKey = 'alnetto_last_google_account_hint_v1';
+  static const FlutterSecureStorage _defaultStorage = FlutterSecureStorage();
 
-  Future<File> _getFile(String fileName) async {
-    final directory = await getApplicationDocumentsDirectory();
-    return File('${directory.path}/$fileName');
-  }
+  /// Optional [FlutterSecureStorage] override for testing.
+  final FlutterSecureStorage? storage;
+
+  FlutterSecureStorage get _effectiveStorage => storage ?? _defaultStorage;
 
   @override
   Future<AuthState> loadSession() async {
     try {
-      final file = await _getFile(_fileName);
-      if (!file.existsSync()) {
+      final contents = await _effectiveStorage.read(key: _sessionKey);
+      if (contents == null || contents.trim().isEmpty) {
         return const UnauthenticatedAuthState();
       }
-      final contents = await file.readAsString();
-      if (contents.trim().isEmpty) {
+      final decoded = jsonDecode(contents);
+      if (decoded is! Map<String, Object?>) {
         return const UnauthenticatedAuthState();
       }
-      final decoded = jsonDecode(contents) as Map<String, dynamic>;
       return AuthState.fromJson(decoded);
-    } on Object catch (_) {
+    } on Object {
       return const UnauthenticatedAuthState();
     }
   }
@@ -133,10 +132,8 @@ class FileAuthStorage implements AuthStorage {
   @override
   Future<void> saveSession(AuthState state) async {
     try {
-      final file = await _getFile(_fileName);
-      final contents = jsonEncode(state.toJson());
-      await file.writeAsString(contents, flush: true);
-    } on Object catch (_) {
+      await _effectiveStorage.write(key: _sessionKey, value: jsonEncode(state.toJson()));
+    } on Object {
       // Ignored: failure to write session leaves state unchanged.
     }
   }
@@ -144,29 +141,25 @@ class FileAuthStorage implements AuthStorage {
   @override
   Future<void> clearSession() async {
     try {
-      final file = await _getFile(_fileName);
-      if (file.existsSync()) {
-        await file.delete();
-      }
-    } on Object catch (_) {
-      // Ignored: file removal is idempotent.
+      await _effectiveStorage.delete(key: _sessionKey);
+    } on Object {
+      // Ignored: key removal is idempotent.
     }
   }
 
   @override
   Future<PreviousGoogleAccountHint?> loadLastGoogleAccountHint() async {
     try {
-      final file = await _getFile(_hintFileName);
-      if (!file.existsSync()) {
+      final contents = await _effectiveStorage.read(key: _hintKey);
+      if (contents == null || contents.trim().isEmpty) {
         return null;
       }
-      final contents = await file.readAsString();
-      if (contents.trim().isEmpty) {
+      final decoded = jsonDecode(contents);
+      if (decoded is! Map<String, Object?>) {
         return null;
       }
-      final decoded = jsonDecode(contents) as Map<String, dynamic>;
       return PreviousGoogleAccountHint.tryFromJson(decoded);
-    } on Object catch (_) {
+    } on Object {
       return null;
     }
   }
@@ -174,9 +167,8 @@ class FileAuthStorage implements AuthStorage {
   @override
   Future<void> saveLastGoogleAccountHint(PreviousGoogleAccountHint hint) async {
     try {
-      final file = await _getFile(_hintFileName);
-      await file.writeAsString(jsonEncode(hint.toJson()), flush: true);
-    } on Object catch (_) {
+      await _effectiveStorage.write(key: _hintKey, value: jsonEncode(hint.toJson()));
+    } on Object {
       // Ignored: non-critical hint persistence failure.
     }
   }
@@ -184,12 +176,9 @@ class FileAuthStorage implements AuthStorage {
   @override
   Future<void> clearLastGoogleAccountHint() async {
     try {
-      final file = await _getFile(_hintFileName);
-      if (file.existsSync()) {
-        await file.delete();
-      }
-    } on Object catch (_) {
-      // Ignored: file removal is idempotent.
+      await _effectiveStorage.delete(key: _hintKey);
+    } on Object {
+      // Ignored: key removal is idempotent.
     }
   }
 }

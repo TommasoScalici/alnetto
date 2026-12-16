@@ -1,4 +1,5 @@
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
+import 'package:alnetto/l10n/app_localizations.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -72,7 +73,7 @@ class _CategoryIconPickerState extends State<CategoryIconPicker> {
               Semantics(
                 button: true,
                 selected: key == widget.selectedKey,
-                label: key,
+                label: _localizedIconLabel(l10n, key, _activeGroup),
                 child: InkWell(
                   key: Key('category_icon_tile_$key'),
                   onTap: () => widget.onSelected(key),
@@ -110,5 +111,35 @@ class _CategoryIconPickerState extends State<CategoryIconPicker> {
         ),
       ],
     );
+  }
+
+  static const Map<String, String> _brandDisplayNames = {
+    'x_twitter': 'X (Twitter)',
+    'paypal': 'PayPal',
+    'youtube': 'YouTube',
+    'github': 'GitHub',
+    'gitlab': 'GitLab',
+    'linkedin': 'LinkedIn',
+    'whatsapp': 'WhatsApp',
+    'tiktok': 'TikTok',
+    'ebay': 'eBay',
+    'soundcloud': 'SoundCloud',
+    'wordpress': 'WordPress',
+    'playstation': 'PlayStation',
+    'digital_ocean': 'DigitalOcean',
+  };
+
+  static String _localizedIconLabel(AppLocalizations l10n, String key, _IconGroup group) {
+    if (group == _IconGroup.brands) {
+      final brandName =
+          _brandDisplayNames[key] ??
+          key
+              .split('_')
+              .where((part) => part.isNotEmpty)
+              .map((part) => '${part[0].toUpperCase()}${part.substring(1)}')
+              .join(' ');
+      return l10n.categoryBrandIconA11yLabel(brandName);
+    }
+    return l10n.categoryIconLabel(key);
   }
 }

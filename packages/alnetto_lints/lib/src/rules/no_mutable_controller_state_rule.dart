@@ -1,5 +1,9 @@
 import 'package:alnetto_lints/src/models/lint_rule.dart';
 import 'package:alnetto_lints/src/models/lint_violation.dart';
+import 'package:analyzer/dart/analysis/utilities.dart';
+import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:analyzer/source/line_info.dart';
 
 /// Enforces immutable controller state and forbids manual disposal flags per AGENTS.md §4.2.
 final class NoMutableControllerStateRule extends LintRule {
@@ -8,9 +12,14 @@ final class NoMutableControllerStateRule extends LintRule {
 
   @override
   String get description =>
-      'Forbids manual disposal flags (_isDisposed) and enforces immutable controller state.';
+      'Forbids manual disposal flags (_isDisposed) and mutable public state fields in Riverpod controllers/states.';
 
-  static final _disposedFlagPattern = RegExp(r'\b_?isDisposed\b');
+  static const Set<String> _notifierSuperclasses = {
+    'Notifier',
+    'AsyncNotifier',
+    'StreamNotifier',
+    'StateNotifier',
+  };
 
   @override
   bool appliesTo(String relativePath) {
@@ -27,31 +36,102 @@ final class NoMutableControllerStateRule extends LintRule {
 
   @override
   List<LintViolation> checkFile(String relativePath, String content) {
-    final violations = <LintViolation>[];
-    final lines = content.split('\n');
+    final result = parseString(content: content, throwIfDiagnostics: false);
+    final visitor = _ControllerStateVisitor(
+      ruleId: id,
+      relativePath: relativePath,
+      lineInfo: result.lineInfo,
+      notifierSuperclasses: _notifierSuperclasses,
+    );
+    result.unit.accept(visitor);
+    return visitor.violations;
+  }
+}
 
-    for (var i = 0; i < lines.length; i++) {
-      final lineNum = i + 1;
-      final line = lines[i];
-      final trimmed = line.trim();
+final class _ControllerStateVisitor extends RecursiveAstVisitor<void> {
+  _ControllerStateVisitor({
+    required this.ruleId,
+    required this.relativePath,
+    required this.lineInfo,
+    required this.notifierSuperclasses,
+  });
 
-      if (trimmed.startsWith('//') || trimmed.startsWith('/*') || trimmed.startsWith('*')) {
-        continue;
-      }
+  final String ruleId;
+  final String relativePath;
+  final LineInfo lineInfo;
+  final Set<String> notifierSuperclasses;
+  final List<LintViolation> violations = [];
 
-      if (_disposedFlagPattern.hasMatch(line)) {
-        violations.add(
-          LintViolation(
-            ruleId: id,
-            file: relativePath,
-            line: lineNum,
-            message: 'Avoid manual disposal flags (_isDisposed) in Riverpod controllers per AGENTS.md §4.2.',
-            snippet: trimmed,
-          ),
-        );
+  bool _isStateOrControllerClass(ClassDeclaration node) {
+    final className = node.namePart.typeName.lexeme;
+    if (className.endsWith('State')) {
+      return true;
+    }
+    final superName = node.extendsClause?.superclass.name.lexeme;
+    if (superName == null) return false;
+    return superName.startsWith(r'_$') || notifierSuperclasses.contains(superName);
+  }
+
+  static bool _hasVisibleForTesting(NodeList<Annotation> metadata) {
+    return metadata.any((a) => a.name.name == 'visibleForTesting');
+  }
+
+  @override
+  void visitClassDeclaration(ClassDeclaration node) {
+    final checkPublicMutability = _isStateOrControllerClass(node);
+    final body = node.body;
+    if (body is BlockClassBody) {
+      for (final member in body.members) {
+        if (member is FieldDeclaration) {
+          final fields = member.fields;
+          final isMutable = !fields.isFinal && !fields.isConst;
+          final allowTestField = _hasVisibleForTesting(member.metadata);
+
+          for (final variable in fields.variables) {
+            final name = variable.name.lexeme;
+            if (name == '_isDisposed' || name == 'isDisposed') {
+              violations.add(
+                LintViolation(
+                  file: relativePath,
+                  line: lineInfo.getLocation(member.offset).lineNumber,
+                  ruleId: ruleId,
+                  message: 'Avoid manual disposal flags (_isDisposed) in Riverpod controllers per AGENTS.md §4.2.',
+                  snippet: member.toSource().trim(),
+                ),
+              );
+            } else if (checkPublicMutability &&
+                !member.isStatic &&
+                isMutable &&
+                !allowTestField &&
+                !name.startsWith('_')) {
+              violations.add(
+                LintViolation(
+                  file: relativePath,
+                  line: lineInfo.getLocation(member.offset).lineNumber,
+                  ruleId: ruleId,
+                  message:
+                      'Avoid mutable public field "$name" in Riverpod controller/state per AGENTS.md §4.2.',
+                  snippet: member.toSource().trim(),
+                ),
+              );
+            }
+          }
+        } else if (member is MethodDeclaration) {
+          final name = member.name.lexeme;
+          if (name == '_isDisposed' || name == 'isDisposed') {
+            violations.add(
+              LintViolation(
+                file: relativePath,
+                line: lineInfo.getLocation(member.offset).lineNumber,
+                ruleId: ruleId,
+                message: 'Avoid manual disposal flags (_isDisposed) in Riverpod controllers per AGENTS.md §4.2.',
+                snippet: member.toSource().split('\n').first.trim(),
+              ),
+            );
+          }
+        }
       }
     }
-
-    return violations;
+    super.visitClassDeclaration(node);
   }
 }

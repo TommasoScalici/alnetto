@@ -58,13 +58,25 @@ class AnSectionHeader extends StatelessWidget {
     final colors = context.colors;
     final textTheme = context.text;
 
-    final badgeDesc = badgeText != null ? ', $badgeText' : '';
-    final actionDesc = _hasAction ? ', azione $actionLabel disponibile' : '';
-    final trailingDesc = trailingText != null ? ', $trailingText' : '';
+    final heading = Semantics(
+      header: true,
+      label: semanticsLabel,
+      excludeSemantics: semanticsLabel != null,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: Text(title, style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+          ),
+          if (badgeText != null && badgeText!.trim().isNotEmpty) ...[
+            AppSpacing.gapHSm,
+            _SectionBadge(text: badgeText!),
+          ],
+        ],
+      ),
+    );
 
-    final effectiveSemantics = semanticsLabel ?? '$title$badgeDesc$trailingDesc$actionDesc';
-
-    final content = Padding(
+    return Padding(
       padding: padding ?? const EdgeInsets.symmetric(vertical: AppSpacing.sm),
       child: SizedBox(
         width: double.infinity,
@@ -74,21 +86,7 @@ class AnSectionHeader extends StatelessWidget {
           spacing: AppSpacing.sm,
           runSpacing: AppSpacing.xs,
           children: [
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Flexible(
-                  child: Text(
-                    title,
-                    style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-                  ),
-                ),
-                if (badgeText != null && badgeText!.trim().isNotEmpty) ...[
-                  AppSpacing.gapHSm,
-                  _SectionBadge(text: badgeText!),
-                ],
-              ],
-            ),
+            heading,
             if (_hasAction)
               _ActionButton(label: actionLabel!, icon: actionIcon, onPressed: onActionPressed!)
             else if (trailingText != null && trailingText!.trim().isNotEmpty)
@@ -100,8 +98,6 @@ class AnSectionHeader extends StatelessWidget {
         ),
       ),
     );
-
-    return Semantics(header: true, label: effectiveSemantics, child: content);
   }
 }
 

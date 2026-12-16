@@ -23,44 +23,46 @@ class SettingsThemeSelectorCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-
-    return Card(
-      elevation: 0,
-      color: theme.colorScheme.surfaceContainerLow,
-      shape: const RoundedRectangleBorder(borderRadius: AppRadii.brMd),
-      child: Padding(
-        padding: AppSpacing.insetsLg,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.settingsThemeModeLabel,
-              style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            SegmentedButton<ThemeMode>(
-              segments: [
-                ButtonSegment(
-                  value: ThemeMode.system,
-                  icon: const Icon(Icons.brightness_auto_rounded),
-                  label: Text(l10n.settingsThemeModeSystem),
-                ),
-                ButtonSegment(
-                  value: ThemeMode.light,
-                  icon: const Icon(Icons.light_mode_rounded),
-                  label: Text(l10n.settingsThemeModeLight),
-                ),
-                ButtonSegment(
-                  value: ThemeMode.dark,
-                  icon: const Icon(Icons.dark_mode_rounded),
-                  label: Text(l10n.settingsThemeModeDark),
-                ),
-              ],
-              selected: {currentMode},
-              onSelectionChanged: (selected) => onModeSelected(selected.first),
-            ),
-          ],
+    final isLargeText =
+        MediaQuery.textScalerOf(context).scale(1) >= AppTypography.largeTextScaleThreshold;
+    final segmentedButton = SegmentedButton<ThemeMode>(
+      segments: [
+        ButtonSegment(
+          value: ThemeMode.system,
+          icon: const Icon(Icons.brightness_auto_rounded),
+          label: Text(l10n.settingsThemeModeSystem),
         ),
+        ButtonSegment(
+          value: ThemeMode.light,
+          icon: const Icon(Icons.light_mode_rounded),
+          label: Text(l10n.settingsThemeModeLight),
+        ),
+        ButtonSegment(
+          value: ThemeMode.dark,
+          icon: const Icon(Icons.dark_mode_rounded),
+          label: Text(l10n.settingsThemeModeDark),
+        ),
+      ],
+      selected: {currentMode},
+      onSelectionChanged: (selected) => onModeSelected(selected.first),
+    );
+
+    return AnSurfaceCard(
+      variant: AnSurfaceCardVariant.tonal,
+      padding: AppSpacing.insetsLg,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.settingsThemeModeLabel,
+            style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          if (isLargeText)
+            SingleChildScrollView(scrollDirection: Axis.horizontal, child: segmentedButton)
+          else
+            segmentedButton,
+        ],
       ),
     );
   }
@@ -91,60 +93,66 @@ class SettingsIncomeCard extends StatelessWidget {
     final theme = Theme.of(context);
     final income = state.baseIncome;
 
-    return Card(
-      elevation: 0,
-      color: theme.colorScheme.surfaceContainerLow,
-      shape: const RoundedRectangleBorder(borderRadius: AppRadii.brMd),
-      child: Padding(
-        padding: AppSpacing.insetsLg,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: AppSpacing.badgeLg,
-                  height: AppSpacing.badgeLg,
-                  decoration: BoxDecoration(
-                    color: income != null
-                        ? theme.colorScheme.primaryContainer
-                        : theme.colorScheme.surfaceContainerHighest,
-                    borderRadius: AppRadii.brSm,
-                  ),
-                  child: Icon(
-                    Icons.account_balance_wallet_outlined,
-                    color: income != null
-                        ? theme.colorScheme.onPrimaryContainer
-                        : theme.colorScheme.onSurfaceVariant,
-                    size: AppSpacing.iconLg,
-                  ),
+    return AnSurfaceCard(
+      variant: AnSurfaceCardVariant.tonal,
+      padding: AppSpacing.insetsLg,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: AppSpacing.badgeLg,
+                height: AppSpacing.badgeLg,
+                decoration: BoxDecoration(
+                  color: income != null
+                      ? theme.colorScheme.primaryContainer
+                      : theme.colorScheme.surfaceContainerHighest,
+                  borderRadius: AppRadii.brSm,
                 ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
+                child: Icon(
+                  Icons.account_balance_wallet_outlined,
+                  color: income != null
+                      ? theme.colorScheme.onPrimaryContainer
+                      : theme.colorScheme.onSurfaceVariant,
+                  size: AppSpacing.iconLg,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      income != null
+                          ? l10n.settingsIncomeConfigured(
+                              CurrencyFormatter.format(
+                                income,
+                                locale: Localizations.localeOf(context).toLanguageTag(),
+                              ),
+                            )
+                          : l10n.settingsIncomeNotConfigured,
+                      style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                    ),
+                    if (income == null)
                       Text(
-                        income != null
-                            ? l10n.settingsIncomeConfigured(CurrencyFormatter.format(income))
-                            : l10n.settingsIncomeNotConfigured,
-                        style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-                      ),
-                      if (income == null)
-                        Text(
-                          l10n.dashboardNoIncomeDescription,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
+                        l10n.dashboardNoIncomeDescription,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
                         ),
-                    ],
-                  ),
+                      ),
+                  ],
                 ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.end,
+              spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xs,
               children: [
                 if (income != null) ...[
                   TextButton(
@@ -155,7 +163,6 @@ class SettingsIncomeCard extends StatelessWidget {
                     ),
                     child: Text(l10n.settingsIncomeRemoveAction),
                   ),
-                  const SizedBox(width: AppSpacing.xs),
                   FilledButton.tonal(
                     onPressed: onConfigurePressed,
                     style: FilledButton.styleFrom(
@@ -173,8 +180,8 @@ class SettingsIncomeCard extends StatelessWidget {
                   ),
               ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -193,10 +200,8 @@ class SettingsCategoriesNavCard extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
 
-    return Card(
-      elevation: 0,
-      color: theme.colorScheme.surfaceContainerLow,
-      shape: const RoundedRectangleBorder(borderRadius: AppRadii.brMd),
+    return AnSurfaceCard(
+      variant: AnSurfaceCardVariant.tonal,
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.lg,

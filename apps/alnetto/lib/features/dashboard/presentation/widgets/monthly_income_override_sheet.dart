@@ -64,21 +64,31 @@ class MonthlyIncomeOverrideSheet extends StatefulWidget {
 class _MonthlyIncomeOverrideSheetState extends State<MonthlyIncomeOverrideSheet> {
   late final TextEditingController _amountController;
   late final TextEditingController _notesController;
+  bool _initialized = false;
   bool _isValid = false;
   AmountValidationStatus _amountStatus = AmountValidationStatus.empty;
 
   @override
   void initState() {
     super.initState();
-    final initialMoney = widget.currentOverride?.amount ?? widget.baseIncome;
-    final initialText = initialMoney != null
-        ? CurrencyFormatter.format(initialMoney, includeSymbol: false)
-        : '';
-    _amountController = TextEditingController(text: initialText);
+    _amountController = TextEditingController();
     _notesController = TextEditingController(text: widget.currentOverride?.notes ?? '');
-    _validate();
-    _amountController.addListener(_validate);
-    _notesController.addListener(_validate);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_initialized) {
+      _initialized = true;
+      final locale = Localizations.localeOf(context).toLanguageTag();
+      final initialMoney = widget.currentOverride?.amount ?? widget.baseIncome;
+      _amountController.text = initialMoney != null
+          ? CurrencyFormatter.format(initialMoney, locale: locale, includeSymbol: false)
+          : '';
+      _validate();
+      _amountController.addListener(_validate);
+      _notesController.addListener(_validate);
+    }
   }
 
   @override
@@ -93,59 +103,29 @@ class _MonthlyIncomeOverrideSheetState extends State<MonthlyIncomeOverrideSheet>
   Currency get _activeCurrency => widget.baseIncome?.currency ?? Currency.eur;
 
   void _validate() {
-    final rawText = _amountController.text.trim();
-    if (rawText.isEmpty) {
-      if (_isValid || _amountStatus != AmountValidationStatus.empty) {
-        setState(() {
-          _isValid = false;
-          _amountStatus = AmountValidationStatus.empty;
-        });
-      }
-      return;
-    }
-
-    final parsed = CurrencyFormatter.tryParse(rawText, currency: _activeCurrency);
-    if (parsed == null || parsed.isNegative) {
-      if (_isValid || _amountStatus != AmountValidationStatus.invalid) {
-        setState(() {
-          _isValid = false;
-          _amountStatus = AmountValidationStatus.invalid;
-        });
-      }
-      return;
-    }
-
-    if (parsed.minorUnits > Money.maxAllowedMinorUnits) {
-      if (_isValid || _amountStatus != AmountValidationStatus.tooHigh) {
-        setState(() {
-          _isValid = false;
-          _amountStatus = AmountValidationStatus.tooHigh;
-        });
-      }
-      return;
-    }
-
-    final trimmedNotes = _notesController.text.trim();
-    final effectiveNotes = trimmedNotes.isNotEmpty ? trimmedNotes : null;
-
-    final equalsBaseIncome = widget.baseIncome != null && parsed == widget.baseIncome;
-    final unchangedOverride =
-        widget.currentOverride != null &&
-        parsed == widget.currentOverride!.amount &&
-        effectiveNotes == widget.currentOverride!.notes;
-
-    final isSavable = !equalsBaseIncome && !unchangedOverride;
-
-    if (_isValid != isSavable || _amountStatus != AmountValidationStatus.valid) {
+    final result = evaluateMonthlyIncomeOverrideAmount(
+      rawAmount: _amountController.text,
+      rawNotes: _notesController.text,
+      activeCurrency: _activeCurrency,
+      locale: Localizations.localeOf(context).toLanguageTag(),
+      baseIncome: widget.baseIncome,
+      currentOverride: widget.currentOverride,
+    );
+    if (_isValid != result.isValid || _amountStatus != result.status) {
       setState(() {
-        _isValid = isSavable;
-        _amountStatus = AmountValidationStatus.valid;
+        _isValid = result.isValid;
+        _amountStatus = result.status;
       });
     }
   }
 
   void _submit() {
-    final parsed = CurrencyFormatter.tryParse(_amountController.text, currency: _activeCurrency);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final parsed = CurrencyFormatter.tryParse(
+      _amountController.text,
+      currency: _activeCurrency,
+      locale: locale,
+    );
     if (parsed == null ||
         parsed.isNegative ||
         parsed.minorUnits > Money.maxAllowedMinorUnits ||
@@ -207,7 +187,7 @@ class _MonthlyIncomeOverrideSheetState extends State<MonthlyIncomeOverrideSheet>
               required isFocused,
               required maxLength,
             }) => null,
-            inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[\d,\.]'))],
+            inputFormatters: [CurrencyFormatter.amountInputFormatter],
             style: textTheme.headlineSmall?.tabular.copyWith(fontWeight: FontWeight.w700),
             decoration: InputDecoration(
               labelText: l10n.incomeOverrideAmountLabel,

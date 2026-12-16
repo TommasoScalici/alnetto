@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeInAppReview implements InAppReview {
   bool available = true;
+  bool throwOnRequest = false;
   int requestReviewCount = 0;
   int openStoreListingCount = 0;
 
@@ -15,6 +16,9 @@ class _FakeInAppReview implements InAppReview {
 
   @override
   Future<void> requestReview() async {
+    if (throwOnRequest) {
+      throw Exception('Play Core unavailable');
+    }
     requestReviewCount++;
   }
 
@@ -77,7 +81,7 @@ void main() {
     });
 
     test(
-      'requestReviewIfEligible does not prompt when ineligible (install age < 7 days)',
+      'requestReviewIfEligible does not prompt or burn milestone when install age < 7 days',
       () async {
         await service.getMetrics();
         // Only 3 days after install
@@ -90,31 +94,65 @@ void main() {
         expect(prompted, isFalse);
         expect(fakeInAppReview.requestReviewCount, equals(0));
 
-        final updatedMetrics = await service.getMetrics();
-        expect(updatedMetrics.promptCount, equals(0));
-        expect(updatedMetrics.completedMilestones, contains(ReviewMilestone.tenthExpenseSaved));
-      },
-    );
-
-    test(
-      'requestReviewIfEligible records milestone but skips prompt when isAvailable is false',
-      () async {
-        await service.getMetrics();
-        clock.advance(const Duration(days: 10));
-        fakeInAppReview.available = false;
-
-        final prompted = await service.requestReviewIfEligible(
-          milestone: ReviewMilestone.cleanBackupExported,
+        final earlyMetrics = await service.getMetrics();
+        expect(earlyMetrics.promptCount, equals(0));
+        expect(
+          earlyMetrics.completedMilestones,
+          isNot(contains(ReviewMilestone.tenthExpenseSaved)),
         );
 
-        expect(prompted, isFalse);
-        expect(fakeInAppReview.requestReviewCount, equals(0));
-
-        final updatedMetrics = await service.getMetrics();
-        expect(updatedMetrics.promptCount, equals(0));
-        expect(updatedMetrics.completedMilestones, contains(ReviewMilestone.cleanBackupExported));
+        // Advance past 7 days: the same milestone can now trigger and is recorded
+        clock.advance(const Duration(days: 5));
+        final retried = await service.requestReviewIfEligible(
+          milestone: ReviewMilestone.tenthExpenseSaved,
+        );
+        expect(retried, isTrue);
+        expect(fakeInAppReview.requestReviewCount, equals(1));
+        final eligibleMetrics = await service.getMetrics();
+        expect(eligibleMetrics.completedMilestones, contains(ReviewMilestone.tenthExpenseSaved));
       },
     );
+
+    test('requestReviewIfEligible does not burn milestone when isAvailable is false or requestReview throws', () async {
+      await service.getMetrics();
+      clock.advance(const Duration(days: 10));
+      fakeInAppReview.available = false;
+
+      final prompted = await service.requestReviewIfEligible(
+        milestone: ReviewMilestone.cleanBackupExported,
+      );
+
+      expect(prompted, isFalse);
+      expect(fakeInAppReview.requestReviewCount, equals(0));
+
+      final unavailableMetrics = await service.getMetrics();
+      expect(unavailableMetrics.promptCount, equals(0));
+      expect(
+        unavailableMetrics.completedMilestones,
+        isNot(contains(ReviewMilestone.cleanBackupExported)),
+      );
+
+      fakeInAppReview
+        ..available = true
+        ..throwOnRequest = true;
+      final threw = await service.requestReviewIfEligible(
+        milestone: ReviewMilestone.cleanBackupExported,
+      );
+      expect(threw, isFalse);
+      final afterThrowMetrics = await service.getMetrics();
+      expect(
+        afterThrowMetrics.completedMilestones,
+        isNot(contains(ReviewMilestone.cleanBackupExported)),
+      );
+
+      fakeInAppReview.throwOnRequest = false;
+      final succeeded = await service.requestReviewIfEligible(
+        milestone: ReviewMilestone.cleanBackupExported,
+      );
+      expect(succeeded, isTrue);
+      final finalMetrics = await service.getMetrics();
+      expect(finalMetrics.completedMilestones, contains(ReviewMilestone.cleanBackupExported));
+    });
 
     test('openStoreListing flags hasManuallyRated = true and invokes inAppReview', () async {
       await service.openStoreListing();
@@ -140,26 +178,45 @@ void main() {
       expect(fakeInAppReview.requestReviewCount, equals(0));
     });
 
-    test('checkExpenseMilestone evaluates 10th and 25th milestones', () async {
-      await service.getMetrics();
-      clock.advance(const Duration(days: 8));
+    test(
+      'checkExpenseMilestone evaluates >= 10 and >= 25 thresholds without double prompting',
+      () async {
+        await service.getMetrics();
+        clock.advance(const Duration(days: 8));
 
-      // 5th expense: no prompt
-      final res5 = await service.checkExpenseMilestone(5);
-      expect(res5, isFalse);
-      expect(fakeInAppReview.requestReviewCount, equals(0));
+        // 5th expense: no prompt
+        final res5 = await service.checkExpenseMilestone(5);
+        expect(res5, isFalse);
+        expect(fakeInAppReview.requestReviewCount, equals(0));
 
-      // 10th expense: prompts!
-      final res10 = await service.checkExpenseMilestone(10);
-      expect(res10, isTrue);
-      expect(fakeInAppReview.requestReviewCount, equals(1));
+        // Bulk jump to 30 expenses: prompts tenthExpenseSaved first without burning twentyFifth
+        final res30 = await service.checkExpenseMilestone(30);
+        expect(res30, isTrue);
+        expect(fakeInAppReview.requestReviewCount, equals(1));
+        var metrics = await service.getMetrics();
+        expect(metrics.completedMilestones, contains(ReviewMilestone.tenthExpenseSaved));
+        expect(
+          metrics.completedMilestones,
+          isNot(contains(ReviewMilestone.twentyFifthExpenseSaved)),
+        );
 
-      // Advance 61 days for 25th expense
-      clock.advance(const Duration(days: 61));
-      final res25 = await service.checkExpenseMilestone(25);
-      expect(res25, isTrue);
-      expect(fakeInAppReview.requestReviewCount, equals(2));
-    });
+        // Re-checking at 30 during 60-day cooldown does not burn twentyFifth
+        expect(await service.checkExpenseMilestone(30), isFalse);
+        metrics = await service.getMetrics();
+        expect(
+          metrics.completedMilestones,
+          isNot(contains(ReviewMilestone.twentyFifthExpenseSaved)),
+        );
+
+        // Advance 61 days and check >= 25: now prompts twentyFifthExpenseSaved
+        clock.advance(const Duration(days: 61));
+        final res25 = await service.checkExpenseMilestone(28);
+        expect(res25, isTrue);
+        expect(fakeInAppReview.requestReviewCount, equals(2));
+        metrics = await service.getMetrics();
+        expect(metrics.completedMilestones, contains(ReviewMilestone.twentyFifthExpenseSaved));
+      },
+    );
 
     test('checkSafeToSpendMonthClose evaluates day 25+ and comfortable margin', () async {
       await service.getMetrics();

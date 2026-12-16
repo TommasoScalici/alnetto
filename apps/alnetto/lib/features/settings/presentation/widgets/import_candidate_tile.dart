@@ -30,12 +30,9 @@ class ImportCandidateTile extends StatelessWidget {
       colorKey: candidate.suggestedColorKey ?? category?.colorKey ?? 'indigo',
     );
 
-    return Card(
-      elevation: 0,
-      color: candidate.isSelected
-          ? colorScheme.surfaceContainerHighest
-          : colorScheme.surfaceContainerLow,
-      shape: const RoundedRectangleBorder(borderRadius: AppRadii.brMd),
+    return AnSurfaceCard(
+      variant: AnSurfaceCardVariant.tonal,
+      backgroundColor: candidate.isSelected ? colorScheme.surfaceContainerHighest : null,
       child: CheckboxListTile(
         value: candidate.isSelected,
         onChanged: (_) => onToggle(),
@@ -44,7 +41,7 @@ class ImportCandidateTile extends StatelessWidget {
           style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
         ),
         subtitle: Text(
-          '$catName • ${CurrencyFormatter.format(candidate.amount)}',
+          '$catName • ${CurrencyFormatter.format(candidate.amount, locale: Localizations.localeOf(context).toLanguageTag())}',
           style: theme.textTheme.bodySmall?.copyWith(
             color: colorScheme.onSurfaceVariant,
             fontFeatures: const [FontFeature.tabularFigures()],

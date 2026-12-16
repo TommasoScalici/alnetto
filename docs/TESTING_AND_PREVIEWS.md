@@ -30,8 +30,8 @@ La strategia di collaudo copre tutti i livelli architetturali con obiettivi di a
 6. **Suite di Contract Test Condivisa**: I contratti di tutti i repository (`CategoryRepository`, `ExpenseRepository`, `IncomeRepository`, `UserProfileRepository`) sono collaudati tramite una suite di contract test riusabile esportata da `alnetto_domain/testing.dart`. La medesima suite viene eseguita in parallelo sia sulle implementazioni in-memory del dominio (`Fake*Repository`) sia sui repository SQLite (`Drift*Repository`), garantendo perfetta parità semantica su ordinamento deterministico, reattività degli stream, transazioni e idempotenza.
 7. **Test di Migrazione e Integrità dello Schema**: Ogni evoluzione dello schema SQLite è vincolata a test di migrazione (`schema_migration_test.dart`) che sfruttano lo `SchemaVerifier` di Drift contro gli snapshot versionati in `drift_schemas/`. Si verifica inoltre che `PRAGMA integrity_check` e `PRAGMA foreign_key_check` siano privi di errori e che `PRAGMA foreign_keys = ON;` sia operativo al bootstrap.
 8. **Soglie di Copertura Minima**:
-   - Modulo di Dominio (`alnetto_domain`): **>= 95%** (effettivo: 99.6%).
-   - Modulo di Persistenza (`alnetto_data`): **>= 95%** sul codice scritto a mano (effettivo: 99.75%). I file generati automaticamente (`*.g.dart`, schemi/step autogenerati da Drift) sono formalmente esclusi dal calcolo.
+   - Modulo di Dominio (`alnetto_domain`): **>= 95%**.
+   - Modulo di Persistenza (`alnetto_data`): **>= 95%** sul codice scritto a mano. I file generati automaticamente (`*.g.dart`, schemi/step autogenerati da Drift) sono formalmente esclusi dal calcolo.
    - Copertura Globale dell'App: **>= 80%** (escludendo dal conteggio i file generati automaticamente).
 
 ---
@@ -49,7 +49,7 @@ Tutte le anteprime adottano un'annotazione di progetto unificata che genera auto
 La configurazione dell'ambiente di anteprima (tema, localizzazione, wrapper con dipendenze fake) risiede in un unico punto del design system, evitando configurazioni duplicate nei singoli file.
 
 ### 3.2 Copertura dei Componenti
-- **Ogni widget pubblico** deve possedere almeno una preview dedicata che ne mostri l'aspetto standard e le sue varianti grafiche.
+- **Ogni widget pubblico autonomo, schermata e modal bottom sheet** deve possedere almeno una preview dedicata che ne mostri l'aspetto standard e le sue varianti grafiche (i sotto-widget interni estratti esclusivamente per rispettare il limite di 250 righe per file sono coperti dalle preview dello screen o dello sheet genitore).
 - **Ogni schermata (Screen)** deve possedere preview che coprano tutti gli stati significativi:
   - Stato iniziale / vuoto (nessuna spesa presente, onboarding/primo accesso)
   - Stato margine confortevole (`ComfortableMargin`, spesa sostenibile al di sotto dell'85% dell'entrata)

@@ -115,11 +115,6 @@ void main() {
         expect(tabularStyle.fontFeatures, contains(const FontFeature.enable('smcp')));
         expect(tabularStyle.fontFeatures, contains(const FontFeature.tabularFigures()));
       });
-
-      test('AppTypography.withTabularFigures delegates to .tabular', () {
-        final style = AppTypography.withTabularFigures(AppTypography.titleLarge);
-        expect(style.fontFeatures, contains(const FontFeature.tabularFigures()));
-      });
     });
   });
 }

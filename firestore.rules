@@ -1,29 +1,372 @@
 rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: users
+// Document ID: {userId} (must match request.auth.uid)
+// Fields:
+//   - email: string | null (<= 320 chars)
+//   - display_name: string | null (<= 200 chars)
+//   - photo_url: string | null (<= 2048 chars)
+//   - tier: string (server-authoritative; 'free' on client create, immutable on client update)
+//   - notifications_enabled: bool (required)
+//   - reminder_days_before: int (required, 0..30)
+//   - reminder_hour: int (required, 0..23)
+//   - reminder_minute: int (required, 0..59)
+//   - base_monthly_income_minor_units: int | null (0..99999999)
+//   - base_monthly_income_currency_code: string | null (length 3)
+//   - dashboard_display_mode: string (required, 'accrual' | 'cashFlow')
+//   - last_synced_at: string (required, <= 64 chars)
+//   - updated_at: string (required, <= 64 chars)
+//   - schema_version: int (required, 1..100)
+//
+// Collection: users/{userId}/expenses
+// Document ID: {expenseId} (must match data.id)
+// Fields: id, title, amount_minor_units, currency_code, recurrence_kind,
+//   recurrence_weekday, recurrence_day_of_month, recurrence_interval_months,
+//   recurrence_month, category_ids, start_date, end_date, is_paused,
+//   reminder_enabled, is_variable_amount, last_billed_amount_minor_units,
+//   last_billed_date, notes, previous_expense_id, pause_intervals,
+//   created_at, updated_at, deleted_at
+//
+// Collection: users/{userId}/categories
+// Document ID: {categoryId} (must match data.id)
+// Fields: id, name, icon_key, color_key, is_hidden, is_system,
+//   created_at, updated_at, deleted_at
+//
+// Collection: users/{userId}/income_overrides
+// Document ID: {overrideId} (canonical YYYY-MM on create and full update;
+//   legacy non-canonical IDs may be tombstoned during deduplication)
+// Fields: id, year, month, amount_minor_units, currency_code, notes,
+//   created_at, updated_at, deleted_at
+//
+// Collection: pro_waitlist
+// Document ID: {userId} (must match request.auth.uid)
+// Fields: uid, email, display_name, sources, last_source, locale,
+//   app_version, created_at, updated_at
+//
+// ===============================================================
+
 service cloud.firestore {
   match /databases/{database}/documents {
-    function isOwner(userId) {
-      return request.auth != null && request.auth.uid == userId;
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
     }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isNullableString(data, field, maxLen) {
+      return data.get(field, null) == null
+        || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidTombstoneUpdate() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deleted_at', 'updated_at'])
+        && request.resource.data.deleted_at is string
+        && request.resource.data.deleted_at.size() <= 64
+        && request.resource.data.updated_at is string
+        && request.resource.data.updated_at.size() <= 64;
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidUserProfile(data) {
+      return data.keys().hasOnly([
+          'email',
+          'display_name',
+          'photo_url',
+          'tier',
+          'notifications_enabled',
+          'reminder_days_before',
+          'reminder_hour',
+          'reminder_minute',
+          'base_monthly_income_minor_units',
+          'base_monthly_income_currency_code',
+          'dashboard_display_mode',
+          'last_synced_at',
+          'updated_at',
+          'schema_version'
+        ])
+        && isNullableString(data, 'email', 320)
+        && isNullableString(data, 'display_name', 200)
+        && isNullableString(data, 'photo_url', 2048)
+        && data.notifications_enabled is bool
+        && data.reminder_days_before is int
+        && data.reminder_days_before >= 0
+        && data.reminder_days_before <= 30
+        && data.reminder_hour is int
+        && data.reminder_hour >= 0
+        && data.reminder_hour <= 23
+        && data.reminder_minute is int
+        && data.reminder_minute >= 0
+        && data.reminder_minute <= 59
+        && (data.get('base_monthly_income_minor_units', null) == null
+          || (data.base_monthly_income_minor_units is int
+            && data.base_monthly_income_minor_units >= 0
+            && data.base_monthly_income_minor_units <= 99999999))
+        && (data.get('base_monthly_income_currency_code', null) == null
+          || (data.base_monthly_income_currency_code is string
+            && data.base_monthly_income_currency_code.size() == 3))
+        && data.dashboard_display_mode is string
+        && data.dashboard_display_mode in ['accrual', 'cashFlow']
+        && data.last_synced_at is string
+        && data.last_synced_at.size() <= 64
+        && data.updated_at is string
+        && data.updated_at.size() <= 64
+        && data.schema_version is int
+        && data.schema_version >= 1
+        && data.schema_version <= 100;
+    }
+
+    function isValidExpense(data, expenseId) {
+      return data.keys().hasOnly([
+          'id',
+          'title',
+          'amount_minor_units',
+          'currency_code',
+          'recurrence_kind',
+          'recurrence_weekday',
+          'recurrence_day_of_month',
+          'recurrence_interval_months',
+          'recurrence_month',
+          'category_ids',
+          'start_date',
+          'end_date',
+          'is_paused',
+          'reminder_enabled',
+          'is_variable_amount',
+          'last_billed_amount_minor_units',
+          'last_billed_date',
+          'notes',
+          'previous_expense_id',
+          'pause_intervals',
+          'created_at',
+          'updated_at',
+          'deleted_at'
+        ])
+        && data.id is string
+        && data.id == expenseId
+        && data.title is string
+        && data.title.size() > 0
+        && data.title.size() <= 200
+        && data.amount_minor_units is int
+        && data.amount_minor_units > 0
+        && data.amount_minor_units <= 99999999
+        && data.currency_code is string
+        && data.currency_code.size() == 3
+        && data.recurrence_kind is string
+        && data.recurrence_kind in ['weekly', 'monthly', 'everyNMonths', 'yearly']
+        && (data.get('recurrence_weekday', null) == null
+          || (data.recurrence_weekday is int
+            && data.recurrence_weekday >= 1
+            && data.recurrence_weekday <= 7))
+        && (data.get('recurrence_day_of_month', null) == null
+          || (data.recurrence_day_of_month is int
+            && data.recurrence_day_of_month >= 1
+            && data.recurrence_day_of_month <= 31))
+        && (data.get('recurrence_interval_months', null) == null
+          || (data.recurrence_interval_months is int
+            && data.recurrence_interval_months >= 2
+            && data.recurrence_interval_months <= 120))
+        && (data.get('recurrence_month', null) == null
+          || (data.recurrence_month is int
+            && data.recurrence_month >= 1
+            && data.recurrence_month <= 12))
+        && data.category_ids is list
+        && data.category_ids.size() >= 1
+        && data.category_ids.size() <= 20
+        && data.start_date is string
+        && data.start_date.size() == 10
+        && (data.get('end_date', null) == null
+          || (data.end_date is string && data.end_date.size() == 10))
+        && data.is_paused is bool
+        && data.reminder_enabled is bool
+        && data.is_variable_amount is bool
+        && (data.get('last_billed_amount_minor_units', null) == null
+          || (data.last_billed_amount_minor_units is int
+            && data.last_billed_amount_minor_units >= 0
+            && data.last_billed_amount_minor_units <= 99999999))
+        && (data.get('last_billed_date', null) == null
+          || (data.last_billed_date is string && data.last_billed_date.size() == 10))
+        && isNullableString(data, 'notes', 2000)
+        && isNullableString(data, 'previous_expense_id', 128)
+        && data.pause_intervals is list
+        && data.pause_intervals.size() <= 100
+        && data.created_at is string
+        && data.created_at.size() <= 64
+        && data.updated_at is string
+        && data.updated_at.size() <= 64
+        && isNullableString(data, 'deleted_at', 64);
+    }
+
+    function isValidCategory(data, categoryId) {
+      return data.keys().hasOnly([
+          'id',
+          'name',
+          'icon_key',
+          'color_key',
+          'is_hidden',
+          'is_system',
+          'created_at',
+          'updated_at',
+          'deleted_at'
+        ])
+        && data.id is string
+        && data.id == categoryId
+        && data.name is string
+        && data.name.size() > 0
+        && data.name.size() <= 100
+        && data.icon_key is string
+        && data.icon_key.size() > 0
+        && data.icon_key.size() <= 64
+        && data.color_key is string
+        && data.color_key.size() > 0
+        && data.color_key.size() <= 64
+        && data.is_hidden is bool
+        && data.is_system is bool
+        && data.created_at is string
+        && data.created_at.size() <= 64
+        && data.updated_at is string
+        && data.updated_at.size() <= 64
+        && isNullableString(data, 'deleted_at', 64);
+    }
+
+    function isValidIncomeOverride(data) {
+      return data.keys().hasOnly([
+          'id',
+          'year',
+          'month',
+          'amount_minor_units',
+          'currency_code',
+          'notes',
+          'created_at',
+          'updated_at',
+          'deleted_at'
+        ])
+        && data.id is string
+        && data.id.size() > 0
+        && data.id.size() <= 128
+        && data.year is int
+        && data.year >= 1970
+        && data.year <= 2200
+        && data.month is int
+        && data.month >= 1
+        && data.month <= 12
+        && data.amount_minor_units is int
+        && data.amount_minor_units >= 0
+        && data.amount_minor_units <= 99999999
+        && data.currency_code is string
+        && data.currency_code.size() == 3
+        && isNullableString(data, 'notes', 1000)
+        && data.created_at is string
+        && data.created_at.size() <= 64
+        && data.updated_at is string
+        && data.updated_at.size() <= 64
+        && isNullableString(data, 'deleted_at', 64);
+    }
+
+    function isValidProWaitlistEntry(data) {
+      return data.keys().hasOnly([
+          'uid',
+          'email',
+          'display_name',
+          'sources',
+          'last_source',
+          'locale',
+          'app_version',
+          'created_at',
+          'updated_at'
+        ])
+        && data.uid is string
+        && data.uid == request.auth.uid
+        && request.auth.token.email is string
+        && data.email is string
+        && data.email == request.auth.token.email
+        && isNullableString(data, 'display_name', 200)
+        && data.sources is list
+        && data.sources.size() >= 1
+        && data.sources.size() <= 10
+        && data.last_source is string
+        && data.last_source in ['profile_menu', 'cloud_sync_gate', 'ai_import_gate']
+        && data.locale is string
+        && data.locale.size() >= 2
+        && data.locale.size() <= 16
+        && data.app_version is string
+        && data.app_version.size() >= 1
+        && data.app_version.size() <= 64
+        && data.created_at is string
+        && data.created_at.size() <= 64
+        && data.updated_at is string
+        && data.updated_at.size() <= 64;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
 
     // Each authenticated user has access to their own data tree, while tier upgrades remain server-managed.
     match /users/{userId} {
       allow read, delete: if isOwner(userId);
       allow create: if isOwner(userId)
-        && request.resource.data.get('tier', 'free') == 'free';
+        && request.resource.data.get('tier', 'free') == 'free'
+        && isValidUserProfile(request.resource.data);
       allow update: if isOwner(userId)
-        && request.resource.data.get('tier', 'free') == resource.data.get('tier', 'free');
+        && request.resource.data.get('tier', 'free') == resource.data.get('tier', 'free')
+        && isValidUserProfile(request.resource.data);
 
-      match /{document=**} {
-        allow read, write: if isOwner(userId);
+      match /expenses/{expenseId} {
+        allow read, delete: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidExpense(request.resource.data, expenseId);
+        allow update: if isOwner(userId)
+          && (isValidExpense(request.resource.data, expenseId) || isValidTombstoneUpdate());
+      }
+
+      match /categories/{categoryId} {
+        allow read, delete: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidCategory(request.resource.data, categoryId);
+        allow update: if isOwner(userId)
+          && (isValidCategory(request.resource.data, categoryId) || isValidTombstoneUpdate());
+      }
+
+      match /income_overrides/{overrideId} {
+        allow read, delete: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && overrideId.matches('^[0-9]{4}-(0[1-9]|1[0-2])$')
+          && isValidIncomeOverride(request.resource.data);
+        allow update: if isOwner(userId)
+          && ((overrideId.matches('^[0-9]{4}-(0[1-9]|1[0-2])$')
+            && isValidIncomeOverride(request.resource.data))
+            || isValidTombstoneUpdate());
       }
     }
 
     // Per-user PRO plan interest registration prior to billing SDK activation.
     match /pro_waitlist/{userId} {
       allow read, delete: if isOwner(userId);
-      allow create, update: if isOwner(userId)
-        && request.resource.data.uid == request.auth.uid
-        && request.resource.data.email is string;
+      allow create: if isOwner(userId)
+        && isValidProWaitlistEntry(request.resource.data);
+      allow update: if isOwner(userId)
+        && isValidProWaitlistEntry(request.resource.data)
+        && (!(resource.data.get('created_at', null) is string)
+          || request.resource.data.created_at == resource.data.created_at);
+    }
+
+    // Explicit default-deny fallback for any unmatched paths.
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

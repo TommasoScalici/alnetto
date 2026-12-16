@@ -159,5 +159,28 @@ void main() {
       expect(editClean.hasUnsavedChanges, isFalse);
       expect(editClean.copyWith(amountText: '650,00').hasUnsavedChanges, isTrue);
     });
+
+    test('fromExpense and parsedAmount respect active English locale without 1000x corruption', () {
+      final expense = Expense(
+        id: const ExpenseId.fromTrusted('exp-en'),
+        title: 'Rent',
+        amount: const Money.fromCents(150000),
+        recurrence: Monthly(1),
+        categoryIds: [catCasa.id],
+        startDate: DateTime(2026),
+      );
+
+      final formState = ExpenseFormState.fromExpense(
+        expense: expense,
+        categories: [catCasa, catSvago],
+        locale: 'en_US',
+      );
+      expect(formState.amountText, '1,500.00');
+      expect(formState.parsedAmount, const Money.fromCents(150000));
+      expect(formState.hasUnsavedChanges, isFalse);
+
+      final updated = formState.copyWith(amountText: '2,500');
+      expect(updated.parsedAmount, const Money.fromCents(250000));
+    });
   });
 }

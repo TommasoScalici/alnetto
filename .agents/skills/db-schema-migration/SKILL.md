@@ -55,11 +55,11 @@ int get schemaVersion => 9; // Increment N -> N+1
 ```
 
 ### Step 4: Implement Stepwise Migration
-In `packages/alnetto_data/lib/src/database/alnetto_migration_strategy.dart`, add the migration block inside `onUpgrade`:
+In `packages/alnetto_data/lib/src/database/app_database.dart`, implement the `from<N>To<N+1>` callback inside `stepByStep(...)` using the generated `schema_versions.dart` helpers:
 ```dart
-if (from < 9) {
-  await m.addColumn(expenses, expenses.notes);
-}
+from8To9: (m, schema) async {
+  await m.addColumn(schema.userProfiles, schema.userProfiles.analyticsConsent);
+},
 ```
 *Note*: Never alter previous migration steps retroactively. Keep migrations linear, cumulative, and idempotent.
 
@@ -67,18 +67,20 @@ if (from < 9) {
 Execute `build_runner` inside `packages/alnetto_data`:
 ```powershell
 # Windows pwsh
-cd packages/alnetto_data
-dart run build_runner build --delete-conflicting-outputs
-cd ../..
+Push-Location packages/alnetto_data
+dart run build_runner build
+Pop-Location
 ```
 
-### Step 6: Dump Schema Snapshot
-Generate the new Drift schema JSON snapshot:
+### Step 6: Dump Schema Snapshot & Migration Helpers
+Generate the new Drift schema JSON snapshot, stepwise migration helpers, and test helpers:
 ```powershell
 $v = 9
-cd packages/alnetto_data
+Push-Location packages/alnetto_data
 dart run drift_dev schema dump lib/src/database/app_database.dart "drift_schemas/drift_schema_v$v.json"
-cd ../..
+dart run drift_dev schema steps drift_schemas/ lib/src/database/schema_versions.dart
+dart run drift_dev schema generate drift_schemas/ test/generated_migrations/
+Pop-Location
 ```
 
 ### Step 7: Update Architectural Documentation
@@ -96,8 +98,8 @@ Ensure output states:
 `Database schema SSOT check passed! schema.dbml, Drift schema (vN) and docs/ARCHITECTURE.md are 100% in sync.`
 
 ### Step 9: Run Automated Tests
-Verify both the data package and root validation tests:
+Verify both the data package (run from its package directory so `sqlite3.dll` native assets resolve) and root validation tests:
 ```powershell
-dart test packages/alnetto_data/test
+Push-Location packages/alnetto_data; dart test; Pop-Location
 dart test test/schema_ssot_tool_test.dart
 ```

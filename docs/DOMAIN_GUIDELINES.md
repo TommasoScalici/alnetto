@@ -99,7 +99,7 @@ Il confronto $\text{totalExpenses.minorUnits} \ge \text{warningThresholdMinorUni
 ## 6. Contratti dei Repository di Dominio
 
 Le interfacce dei repository risiedono nel modulo puro `alnetto_domain` e definiscono i seguenti contratti formali:
-- **`CategoryRepository`**: Gestione del catalogo delle categorie primarie (8 pilastri) e dei tag secondari. Supporta l'osservazione reattiva con filtro (`watchCategories({bool includeHidden = true})`), il mascheramento dei pilastri (`hideCategory(id)`, `unhideCategory(id)`) e la protezione da integrità referenziale (`CategoryCannotBeHiddenFailure`, `CategoryInUseFailure`).
+- **`CategoryRepository`**: Gestione del catalogo delle categorie primarie (8 pilastri) e dei tag secondari. Supporta l'osservazione reattiva con filtro (`watchCategories({bool includeHidden = true})`), il mascheramento dei pilastri (`hideCategory(id)`, `unhideCategory(id)`) e la protezione da integrità referenziale e unicità (`CategoryCannotBeHiddenFailure`, `CategoryInUseFailure`, `CategoryNameAlreadyExistsFailure`).
 - **`ExpenseRepository`**: Ciclo di vita delle spese fisse ricorrenti (`watchExpenses`, `getExpenseById`, `saveExpense`, `deleteExpense`), transazioni atomiche con tabelle ponte e filtraggio temporale.
 - **`IncomeRepository`**: Gestione persistente delle entrate mensili (stipendio base ricorrente `watchBaseIncome`/`setBaseIncome` e override puntuali per mese solare `watchOverrides`/`setOverride`/`deleteOverride`).
 - **`UserProfileRepository`**: Gestione del profilo utente locale (`watchProfile`, `saveProfile`, `deleteProfile`), inclusa la persistenza della modalità di visualizzazione della dashboard (`dashboardDisplayMode`).
@@ -110,8 +110,9 @@ Le interfacce dei repository risiedono nel modulo puro `alnetto_domain` e defini
 - **Integrità Referenziale Applicativa**:
   - Il tentativo di eliminare una categoria attivamente referenziata da una o più spese solleva `CategoryInUseFailure`.
   - Il tentativo di nascondere un pilastro di sistema associato a spese attive solleva `CategoryCannotBeHiddenFailure`.
+  - Il tentativo di salvare una categoria con nome duplicato (confronto case-insensitive e trimmed rispetto ad altri ID) solleva `CategoryNameAlreadyExistsFailure`.
   - Il tentativo di salvare una spesa associata a un ID di categoria inesistente solleva `EntityNotFoundFailure`.
-- **Atomicità delle Transazioni (ACID)**: Il salvataggio di spese composite con tabelle ponte (`ExpenseCategories`) viene eseguito in un'unica transazione atomica; in caso di errore viene eseguito il rollback totale, garantendo zero righe orfane o parziali.
+- **Atomicità delle Transazioni (ACID)**: Il salvataggio di spese composite con tabelle ponte (`ExpenseCategories`), nonché le operazioni di salvataggio e mascheramento delle categorie (`saveCategory`, `hideCategory`), vengono eseguiti in un'unica transazione atomica; in caso di errore viene eseguito il rollback totale, garantendo zero righe orfane o race condition.
 - **Ordinamento Deterministico**: Tutte le letture di collezioni restituiscono liste ordinate in modo stabile e predicibile (es. per titolo o nome ascendente con spareggio per ID).
 - **Confinamento degli Errori**: Nessuna eccezione tecnica a basso livello (es. `SqliteException`) può attraversare i confini del repository; tutti gli errori sono mappati sistematicamente in tipi della gerarchia algebrica `sealed class AppFailure`.
 
@@ -171,7 +172,7 @@ L'entrata di un mese solare (`YearMonth`) è modellata tramite l'aggregato `Mont
 
 $$\text{EffectiveIncome} = \text{Override} \ ?? \ \text{BaseMonthlyIncome} \ ?? \ \text{Money.zero}()$$
 
-- **Stipendio Base (`BaseMonthlyIncome`)**: Salario o introito mensile ricorrente predefinito memorizzato nel profilo utente (`user_profiles.base_monthly_income_minor_units`).
+- **Stipendio Base (`BaseMonthlyIncome`)**: Salario o introito mensile ricorrente predefinito memorizzato nel profilo utente (`user_profiles.base_monthly_income_minor_units` e `base_monthly_income_currency_code`).
 - **Override Mensile Puntuale (`MonthlyIncomeOverride`)**: Sovrascrittura puntuale per uno specifico mese/anno (es. tredicesima, bonus straordinario, ferie non retribuite o provvigioni variabili) con data e note esplicative.
 - **Precedenza e Igiene Contabile**: Se è registrato un override per il mese valutato, esso sostituisce interamente lo stipendio base per quel singolo periodo; se l'override viene eliminato, la capacità reddituale del mese ritorna deterministicamente allo stipendio base. Per prevenire stati ridondanti o etichette *Variata* fuorvianti, un override numericamente identico allo stipendio base e privo di note non viene salvato (e rimuove l'eventuale override preesistente).
 
@@ -224,10 +225,12 @@ Il calcolo degli importi addebitati e residui nel mese si adatta deterministicam
 ### 9.3 Persistenza della Preferenza nel Profilo Utente
 La modalità di visualizzazione attiva selezionata dall'utente (`accrual` vs `cashFlow`) è **persistita in modo durevole** nel database SQLite all'interno della tabella `user_profiles` (`dashboard_display_mode`). All'avvio dell'applicazione o dopo un riavvio, la dashboard ripristina fedelmente l'ultima modalità scelta dall'utente senza costringerlo a riselezionarla a ogni apertura.
 
-### 9.4 Home Screen Widget: Adozione Esclusiva della Prospettiva Spalmato (Accrual)
-A differenza della Dashboard interna all'applicazione — dove l'utente può alternare liberamente tra Spalmato e Cassa Mese tramite il selettore contestuale — l'**Home Screen Widget Android (Jetpack Glance)** adotta intenzionalmente e in modo esclusivo la sola prospettiva **Spalmato / Accrual (`monthlyEquivalent`)**:
-- **Stabilità e Serenità sul Launcher**: Il widget sulla schermata Home dello smartphone ha lo scopo primario di trasmettere serenità e immediatezza cognitiva. Mostrare una cifra che subisce sbalzi improvvisi ed estremi da un mese all'altro (ad esempio da 400 € a 1.200 € per via di una polizza semestrale o del bollo auto concentrati in un dato mese) disorienterebbe l'utente sul launcher del telefono.
-- **Invarianza dello Snapshot Finanziario**: La metrica *Al Netto per te* (`Safe to Spend`) e l'indicatore di impegno del reddito (`SafeToSpendStatus`) sincronizzati in `HomeWidgetSnapshot` riflettono rigorosamente il tenore di spesa fisso normalizzato ($\text{totalMonthly} = \sum \text{monthlyEquivalent}$), garantendo coerenza, prevedibilità e stabilità visiva continua.
+### 9.4 Home Screen Widget: Configurazione Per-Istanza (`accrual` Default / `cashFlow` Opzionale)
+A differenza della Dashboard interna all'applicazione — dove l'utente alterna in tempo reale tra Spalmato e Cassa Mese tramite il selettore contestuale persistito in `user_profiles.dashboard_display_mode` — l'**Home Screen Widget Android (Jetpack Glance)** supporta la **configurazione nativa per-istanza Android 12+** (`reconfigurable|configuration_optional` tramite `AlNettoWidgetConfigActivity`):
+- **Default immediato (`accrual` / Spalmato) senza attrito**: Ogni nuova istanza aggiunta al launcher parte immediatamente in modalità **Spalmato / Accrual (`monthlyEquivalent`)**, senza popup bloccanti in fase di posizionamento, trasmettendo stabilità e serenità cognitiva sul launcher.
+- **Scelta opzionale `cashFlow` (Cassa mese)**: Dal menu *Configura* (icona matita) del launcher Android 12+, ciascuna istanza del widget può essere configurata indipendentemente su **Spalmato** o **Cassa mese** (`widget_mode_<appWidgetId>`, pulita in `onDeleted`), rendendo possibile affiancare anche due widget con prospettive diverse.
+- **Dual-Snapshot a 0 ms & Rollover Giornaliero**: `HomeWidgetSyncCoordinator` calcola e serializza in un unico passaggio entrambi i set di metriche (`accrual` + `cashFlow`) tramite `MonthlyFinancialSummary.compute(...)` in `HomeWidgetSnapshot`, così il cambio di modalità sul launcher è istantaneo (0 ms) senza risvegliare Flutter; inoltre `CalendarRolloverCoordinator` invoca esplicitamente `syncHomeWidget()` al cambio di giorno/mese.
+- **Indicazione visiva adattiva e indipendenza dalla Dashboard**: Sul layout compatto 2×2 la modalità è mostrata inline sopra l'importo (`AL NETTO · SPALMATO` / `AL NETTO · CASSA`; EN: `REMAINING · AVG` / `REMAINING · CASH`), mentre sul layout ampio 4×2 appare come pillola M3 accanto al titolo `AlNetto` (`Spalmato` / `Cassa mese`; EN: `Amortized` / `Monthly cash`). Il tap sul widget apre `/dashboard` senza alterare `dashboardDisplayMode` nell'app.
 
 ---
 
@@ -246,8 +249,8 @@ Per conciliare la pianificazione previsionale con il tracciamento puntuale del c
 ### 10.2 Regole di Calcolo tra Competenza e Flusso di Cassa
 1. **Accrual / Spalmato (`monthlyEquivalent`)**:
    Rimane ancorato deterministicamente alla stima media `amount`. In questo modo, l'indicatore *Al Netto per te* e il margine di spesa non subiscono distorsioni o picchi artificiali tra un mese di conguaglio e uno ordinario.
-2. **Cashflow / Cassa (`cashOutflowInMonth` & `cashDebitedInMonth`)**:
-   Il domain aggregate verifica se per il mese/anno analizzato è stata registrata una bolletta effettiva tramite `hasBillForMonth(year, month)`.
+2. **Cashflow / Cassa (`cashOutflowInMonth`, `cashDebitedInMonth` & `ExpenseReminderCalculator`)**:
+   Il domain aggregate verifica se per il mese/anno analizzato è stata registrata una bolletta effettiva tramite `hasBillForMonth(year, month)` (e `ExpenseReminderCalculator` applica la medesima regola sul mese della scadenza, generando inoltre ID notifica deterministici tramite FNV-1a a 31 bit).
    - Se `true`: il flusso di cassa reale adotta `lastBilledAmount!`.
    - Se `false`: il flusso di cassa adotta la stima media `amount` come fallback prudenziale.
 3. **Persistenza, Backup e Sincronizzazione Cloud**:
@@ -288,9 +291,4 @@ Per gestire interruzioni stagionali (es. sospensione estiva dell'abbonamento in 
    - Operazione distruttiva di cancellazione fisica dal database locale SQLite e dalla sincronizzazione cloud.
    - Riservata esclusivamente a inserimenti errati o spese fittizie.
    - È protetta da un dialogo di avviso critico ad alta visibilità che spiega la perdita irrecuperabile dello storico e invita l'utente a preferire la disdetta del contratto.
-
-
-
-
-
 

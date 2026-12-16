@@ -1,4 +1,5 @@
 import 'package:alnetto/features/settings/domain/imported_expense_candidate.dart';
+import 'package:alnetto/features/settings/infrastructure/tabular_value_parser.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 
 /// Fast, 0ms, deterministic offline parser for AlNetto standard CSV/XLSX exports
@@ -8,10 +9,17 @@ import 'package:alnetto_domain/alnetto_domain.dart';
 /// [SemanticTaxonomy].
 final class DeterministicTabularImportParser {
   /// Creates a [DeterministicTabularImportParser].
-  const DeterministicTabularImportParser({this.categorizer, this.clock = const SystemClock()});
+  const DeterministicTabularImportParser({
+    this.categorizer,
+    this.categoryRepository,
+    this.clock = const SystemClock(),
+  });
 
   /// Optional smart categorizer for heuristic enrichment.
   final SmartCategorizer? categorizer;
+
+  /// Optional category repository used to exclude hidden pillars from enrichment.
+  final CategoryRepository? categoryRepository;
 
   /// Clock source for default timestamps.
   final Clock clock;
@@ -59,6 +67,7 @@ final class DeterministicTabularImportParser {
 
     final candidates = <ImportedExpenseCandidate>[];
     final now = clock.now();
+    final visiblePrimaryIds = await _resolveVisiblePrimaryIds();
 
     for (var r = 1; r < rows.length; r++) {
       final row = rows[r];
@@ -67,20 +76,70 @@ final class DeterministicTabularImportParser {
       final title = _getCell(row, titleCol).trim();
       if (title.isEmpty) continue;
 
-      final amount = _parseAmount(_getCell(row, amountCol), isCentsCol: isCentsCol);
+      final currency =
+          Currency.tryFromCode(_getOptionalCell(row, colMap, ['currency', 'valuta']) ?? '') ??
+          Currency.eur;
+      final amount = TabularValueParser.parseAmount(
+        _getCell(row, amountCol),
+        isCentsCol: isCentsCol,
+        currency: currency,
+      );
       if (amount == null) continue;
 
       final startDate =
-          _parseDate(_getOptionalCell(row, colMap, ['start_date', 'data_inizio'])) ??
+          TabularValueParser.parseDate(
+            _getOptionalCell(row, colMap, ['start_date', 'data_inizio']),
+          ) ??
           DateTime.utc(now.year, now.month, now.day);
 
-      final rawEndDate = _parseDate(_getOptionalCell(row, colMap, ['end_date', 'data_fine']));
+      final rawEndDate = TabularValueParser.parseDate(
+        _getOptionalCell(row, colMap, ['end_date', 'data_fine']),
+      );
       final endDate = rawEndDate != null && !rawEndDate.isBefore(startDate) ? rawEndDate : null;
 
       final recurrence = _parseRecurrence(row, colMap, startDate);
 
       final notes = _getOptionalCell(row, colMap, ['notes', 'note']);
-      final isPaused = _parseBool(_getOptionalCell(row, colMap, ['is_paused', 'in_pausa']));
+      final isPaused = TabularValueParser.parseBool(
+        _getOptionalCell(row, colMap, ['is_paused', 'in_pausa']),
+      );
+      final isVariableAmount = TabularValueParser.parseBool(
+        _getOptionalCell(row, colMap, ['is_variable_amount', 'importo_variabile']),
+      );
+      Money? lastBilledAmount;
+      DateTime? lastBilledDate;
+      if (isVariableAmount) {
+        final rawBillCents = _getOptionalCell(row, colMap, [
+          'last_billed_amount_cents',
+          'ultima_bolletta_centesimi',
+        ]);
+        if (rawBillCents != null) {
+          lastBilledAmount = TabularValueParser.parseAmount(
+            rawBillCents,
+            isCentsCol: true,
+            currency: currency,
+            allowZero: true,
+          );
+        } else {
+          final rawBillDecimal = _getOptionalCell(row, colMap, [
+            'last_billed_amount',
+            'ultima_bolletta',
+          ]);
+          if (rawBillDecimal != null) {
+            lastBilledAmount = TabularValueParser.parseAmount(
+              rawBillDecimal,
+              isCentsCol: false,
+              currency: currency,
+              allowZero: true,
+            );
+          }
+        }
+        lastBilledDate = TabularValueParser.parseDate(
+          _getOptionalCell(row, colMap, ['last_billed_date', 'data_ultima_bolletta']),
+        );
+      }
+      final rawReminder = _getOptionalCell(row, colMap, ['reminder_enabled', 'promemoria_attivo']);
+      final reminderEnabled = rawReminder == null || TabularValueParser.parseBool(rawReminder);
 
       // Category & Tag Resolution
       final rawCatId = _getOptionalCell(row, colMap, [
@@ -102,7 +161,7 @@ final class DeterministicTabularImportParser {
         primaryCatId = CategoryId.fromTrusted(rawCatId);
       } else {
         // Enrich via categorizer or taxonomy
-        final enriched = await _enrichFromTitle(title);
+        final enriched = await _enrichFromTitle(title, visiblePrimaryIds: visiblePrimaryIds);
         primaryCatId = enriched.primaryCategoryId;
         iconKey = enriched.iconKey;
         colorKey = enriched.colorKey;
@@ -124,6 +183,10 @@ final class DeterministicTabularImportParser {
           startDate: startDate,
           endDate: endDate,
           isPaused: isPaused,
+          reminderEnabled: reminderEnabled,
+          isVariableAmount: isVariableAmount,
+          lastBilledAmount: lastBilledAmount,
+          lastBilledDate: lastBilledDate,
           notes: notes,
           source: source,
         ),
@@ -133,24 +196,42 @@ final class DeterministicTabularImportParser {
     return candidates.isEmpty ? null : candidates;
   }
 
+  Future<Set<CategoryId>?> _resolveVisiblePrimaryIds() async {
+    if (categoryRepository == null) return null;
+    try {
+      final visibleCats = await categoryRepository!.getCategories(includeHidden: false);
+      final visibleSystem = {
+        for (final c in visibleCats)
+          if (c.isSystem) c.id,
+      };
+      return visibleSystem.isNotEmpty ? visibleSystem : null;
+    } on Object {
+      return null;
+    }
+  }
+
   Future<({CategoryId primaryCategoryId, String? iconKey, String? colorKey, String? tag})>
-  _enrichFromTitle(String title) async {
+  _enrichFromTitle(String title, {Set<CategoryId>? visiblePrimaryIds}) async {
+    bool isVisible(CategoryId id) => visiblePrimaryIds == null || visiblePrimaryIds.contains(id);
+
     if (categorizer != null) {
       final suggestions = await categorizer!.suggest(title: title);
-      if (suggestions.isNotEmpty) {
-        final top = suggestions.first;
-        return (
-          primaryCategoryId: top.primaryCategoryId,
-          iconKey: top.iconKey,
-          colorKey: top.colorKey,
-          tag: top.suggestedTag,
-        );
+      for (final top in suggestions) {
+        if (isVisible(top.primaryCategoryId)) {
+          return (
+            primaryCategoryId: top.primaryCategoryId,
+            iconKey: top.iconKey,
+            colorKey: top.colorKey,
+            tag: top.suggestedTag,
+          );
+        }
       }
     }
 
     // Direct Taxonomy keyword lookup
     final lower = title.toLowerCase();
     for (final entry in SemanticTaxonomy.all) {
+      if (!isVisible(entry.primaryCategoryId)) continue;
       for (final kw in entry.keywords) {
         if (lower.contains(kw)) {
           return (
@@ -163,10 +244,14 @@ final class DeterministicTabularImportParser {
       }
     }
 
+    final fallbackId = isVisible(SystemCategories.subscriptionsId)
+        ? SystemCategories.subscriptionsId
+        : visiblePrimaryIds!.first;
+    final fallbackCategory = SystemCategories.getById(fallbackId);
     return (
-      primaryCategoryId: SystemCategories.subscriptionsId,
-      iconKey: 'subscriptions',
-      colorKey: 'indigo',
+      primaryCategoryId: fallbackId,
+      iconKey: fallbackCategory?.iconKey ?? 'subscriptions',
+      colorKey: fallbackCategory?.colorKey ?? 'indigo',
       tag: null,
     );
   }
@@ -196,80 +281,6 @@ final class DeterministicTabularImportParser {
       }
     }
     return null;
-  }
-
-  Money? _parseAmount(String raw, {required bool isCentsCol}) {
-    if (raw.isEmpty) return null;
-    final cleaned = raw.replaceAll(RegExp(r'[^\d.,-]'), '').trim();
-    if (cleaned.isEmpty) return null;
-
-    if (isCentsCol) {
-      final centsOnly = cleaned.replaceAll(RegExp(r'[^\d-]'), '');
-      final cents = int.tryParse(centsOnly);
-      if (cents != null && cents > 0 && cents <= Money.maxAllowedMinorUnits) {
-        return Money.fromCents(cents);
-      }
-      return null;
-    }
-
-    return _parseDecimalMoney(cleaned);
-  }
-
-  static Money? _parseDecimalMoney(String cleaned) {
-    if (cleaned.startsWith('-')) return null;
-    final signless = cleaned;
-
-    final lastDot = signless.lastIndexOf('.');
-    final lastComma = signless.lastIndexOf(',');
-
-    String integerPart;
-    String decimalPart;
-
-    if (lastDot != -1 && lastComma != -1) {
-      if (lastDot > lastComma) {
-        integerPart = signless.substring(0, lastDot).replaceAll(',', '');
-        decimalPart = signless.substring(lastDot + 1);
-      } else {
-        integerPart = signless.substring(0, lastComma).replaceAll('.', '');
-        decimalPart = signless.substring(lastComma + 1);
-      }
-    } else if (lastComma != -1) {
-      final afterComma = signless.substring(lastComma + 1);
-      if (afterComma.length <= 2) {
-        integerPart = signless.substring(0, lastComma);
-        decimalPart = afterComma;
-      } else {
-        integerPart = signless.replaceAll(',', '');
-        decimalPart = '';
-      }
-    } else if (lastDot != -1) {
-      final afterDot = signless.substring(lastDot + 1);
-      if (afterDot.length <= 2) {
-        integerPart = signless.substring(0, lastDot);
-        decimalPart = afterDot;
-      } else {
-        integerPart = signless.replaceAll('.', '');
-        decimalPart = '';
-      }
-    } else {
-      integerPart = signless;
-      decimalPart = '';
-    }
-
-    final intUnits = int.tryParse(integerPart) ?? 0;
-    var centsPart = 0;
-    if (decimalPart.isNotEmpty) {
-      final padded = decimalPart.padRight(2, '0').substring(0, 2);
-      centsPart = int.tryParse(padded) ?? 0;
-    }
-
-    const maxInt64 = 0x7FFFFFFFFFFFFFFF;
-    if (intUnits > (maxInt64 - centsPart) ~/ 100) return null;
-
-    final totalMinorUnits = intUnits * 100 + centsPart;
-    if (totalMinorUnits <= 0 || totalMinorUnits > Money.maxAllowedMinorUnits) return null;
-
-    return Money.fromCents(totalMinorUnits);
   }
 
   Recurrence _parseRecurrence(List<String> row, Map<String, int> colMap, DateTime startDate) {
@@ -302,9 +313,7 @@ final class DeterministicTabularImportParser {
         kindRaw == 'bimestrale' ||
         kindRaw == 'trimestrale' ||
         kindRaw == 'semestrale') {
-      final clampedInterval = intervalMonths != null
-          ? (intervalMonths >= 2 ? intervalMonths : 2)
-          : null;
+      final clampedInterval = intervalMonths?.clamp(2, 120);
       final interval =
           clampedInterval ?? (kindRaw == 'trimestrale' ? 3 : (kindRaw == 'semestrale' ? 6 : 2));
       return EveryNMonths(
@@ -330,29 +339,5 @@ final class DeterministicTabularImportParser {
         ? dayOfMonth
         : startDate.day;
     return Monthly(dom);
-  }
-
-  DateTime? _parseDate(String? raw) {
-    if (raw == null || raw.isEmpty) return null;
-    try {
-      if (raw.contains('/')) {
-        final parts = raw.split('/');
-        if (parts.length == 3) {
-          final day = int.parse(parts[0]);
-          final month = int.parse(parts[1]);
-          final year = int.parse(parts[2]);
-          return DateTime.utc(year, month, day);
-        }
-      }
-      return DateTime.parse(raw.contains('T') ? raw : '${raw}T00:00:00.000Z');
-    } on Object catch (_) {
-      return null;
-    }
-  }
-
-  bool _parseBool(String? raw) {
-    if (raw == null) return false;
-    final lower = raw.trim().toLowerCase();
-    return lower == '1' || lower == 'true' || lower == 'si' || lower == 'sì' || lower == 'yes';
   }
 }

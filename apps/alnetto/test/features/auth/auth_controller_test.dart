@@ -65,23 +65,29 @@ void main() {
       expect(persisted, const UnauthenticatedAuthState());
     });
 
-    test('signInWithGoogle authenticates user with Google provider and persists session', () async {
-      final container = ProviderContainer(
-        overrides: [authStorageProvider.overrideWithValue(storage)],
-      );
-      addTearDown(container.dispose);
+    test(
+      'syncSessionState persists GoogleAuthUser and clears on UnauthenticatedAuthState',
+      () async {
+        final container = ProviderContainer(
+          overrides: [authStorageProvider.overrideWithValue(storage)],
+        );
+        addTearDown(container.dispose);
 
-      final user = await container.read(authControllerProvider.notifier).signInWithGoogle();
+        const googleState = AuthenticatedAuthState(
+          user: GoogleAuthUser(id: 'goog-1', email: 'mario.rossi@gmail.com'),
+        );
+        await container.read(authControllerProvider.notifier).syncSessionState(googleState);
 
-      expect(user, isNotNull);
-      expect(user?.email, equals('mario.rossi@gmail.com'));
-      final state = container.read(authControllerProvider);
-      expect(state.isAuthenticated, isTrue);
-      expect(state.user, user);
+        expect(container.read(authControllerProvider), equals(googleState));
+        expect(await storage.loadSession(), equals(googleState));
 
-      final persisted = await storage.loadSession();
-      expect(persisted, state);
-    });
+        await container
+            .read(authControllerProvider.notifier)
+            .syncSessionState(const UnauthenticatedAuthState());
+        expect(container.read(authControllerProvider), const UnauthenticatedAuthState());
+        expect(await storage.loadSession(), const UnauthenticatedAuthState());
+      },
+    );
 
     test(
       'external Firebase session revocation downgrades Google session to GuestAuthUser',

@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
@@ -76,19 +76,13 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
-        delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ];
+      <LocalizationsDelegate<dynamic>>[delegate, ...GlobalMaterialLocalizations.delegates];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('en'), Locale('it')];
@@ -465,6 +459,18 @@ abstract class AppLocalizations {
   /// **'Attiva o disattiva la visibilità di questo pilastro'**
   String get categoriesToggleVisibilityTooltip;
 
+  /// Accessibility label for a brand icon tile in the category icon picker
+  ///
+  /// In it, this message translates to:
+  /// **'Icona {brand}'**
+  String categoryBrandIconA11yLabel(String brand);
+
+  /// Localized accessibility label for a category color tile in the category color picker
+  ///
+  /// In it, this message translates to:
+  /// **'{colorKey, select, emerald{Smeraldo} indigo{Indaco} amber{Ambra} cyan{Ciano} blue{Blu} rose{Rosa} purple{Viola} teal{Verde acqua} slate{Ardesia} other{Colore}}'**
+  String categoryColorLabel(String colorKey);
+
   /// Pulsante per annullare l'editor della categoria
   ///
   /// In it, this message translates to:
@@ -530,6 +536,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Salva'**
   String get categoryEditorSaveAction;
+
+  /// Localized accessibility label for a Material category icon tile in the category icon picker
+  ///
+  /// In it, this message translates to:
+  /// **'{iconKey, select, home{Casa} subscriptions{Abbonamenti} directions_car{Auto} bolt{Utenze} account_balance{Banca} fitness_center{Palestra} health_and_safety{Assicurazione} apartment{Appartamento} smartphone{Smartphone} tv{TV e streaming} shopping_bag{Acquisti} restaurant{Ristorazione} play_circle{Media} star{Preferiti} school{Istruzione} receipt_long{Tributi} flight{Viaggi} pets{Animali} work{Lavoro} wifi{Internet e Wi-Fi} local_gas_station{Carburante} credit_card{Carta di credito} medical_services{Salute} computer{Computer} child_care{Infanzia} water_drop{Acqua} local_fire_department{Riscaldamento} solar_power{Fotovoltaico} delete_outline{Rifiuti} router{Router} two_wheeler{Moto} pedal_bike{Bicicletta} train{Treno} directions_subway{Metropolitana} local_parking{Parcheggio} toll{Pedaggio} payments{Pagamenti} savings{Risparmi} gavel{Legale} shield{Protezione} movie{Cinema} music_note{Musica} menu_book{Libri e riviste} spa{Benessere} local_laundry_service{Lavanderia} sports_esports{Videogiochi} phone_android{Telefonia mobile} security{Sicurezza} handyman{Manutenzione} cleaning_services{Pulizie} category{Categoria} other{Categoria}}'**
+  String categoryIconLabel(String iconKey);
 
   /// Nome visualizzato per la categoria di sistema Rette
   ///
@@ -633,6 +645,12 @@ abstract class AppLocalizations {
   /// **'{action} ({seconds}s)'**
   String commonActionCountdown(String action, int seconds);
 
+  /// Fallback SnackBar message shown when an unexpected error occurs during a user action.
+  ///
+  /// In it, this message translates to:
+  /// **'Operazione non riuscita. Riprova.'**
+  String get commonActionFailedSnackbar;
+
   /// Etichetta generica del pulsante per annullare un'operazione o chiudere un dialogo
   ///
   /// In it, this message translates to:
@@ -656,6 +674,24 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Incrementa'**
   String get commonIncrement;
+
+  /// Generic explanatory subtitle shown below the load error heading.
+  ///
+  /// In it, this message translates to:
+  /// **'Si è verificato un problema imprevisto. Riprova tra un momento.'**
+  String get commonLoadErrorDescription;
+
+  /// Generic error heading displayed when a screen fails to load its data.
+  ///
+  /// In it, this message translates to:
+  /// **'Impossibile caricare i dati'**
+  String get commonLoadErrorTitle;
+
+  /// Button label to retry a failed data load operation.
+  ///
+  /// In it, this message translates to:
+  /// **'Riprova'**
+  String get commonRetryAction;
 
   /// Sottotitolo opzione correzione refuso nel foglio di modifica contrattuale
   ///
@@ -1131,16 +1167,16 @@ abstract class AppLocalizations {
   /// **'Esporta dati e spese'**
   String get dataExportTitle;
 
-  /// Badge che contraddistingue l'importazione universale assistita da intelligenza artificiale
+  /// Badge che contraddistingue l'importazione universale assistita da intelligenza artificiale in arrivo con AlNetto PRO
   ///
   /// In it, this message translates to:
-  /// **'AI Smart Import (PRO)'**
+  /// **'AI Smart Import · In arrivo con PRO'**
   String get dataImportAiProBadge;
 
-  /// Descrizione informativa della funzionalità di importazione AI per utenti PRO
+  /// Descrizione informativa trasparente della funzionalità di importazione AI in arrivo con AlNetto PRO
   ///
   /// In it, this message translates to:
-  /// **'Carica qualsiasi file CSV o Excel anche disordinato: Gemini 3.5 Flash-Lite convertirà le spese al volo.'**
+  /// **'In arrivo con AlNetto PRO: carica qualsiasi file CSV o Excel anche disordinato e l\'AI convertirà le spese al volo. Tocca per l\'accesso anticipato.'**
   String get dataImportAiProDescription;
 
   /// Azione per deselezionare tutte le spese candidate nella schermata di revisione
@@ -1239,16 +1275,16 @@ abstract class AppLocalizations {
   /// **'Seleziona file (.xlsx, .csv, .json)'**
   String get dataImportPickFileAction;
 
-  /// Messaggio visualizzato agli utenti Free quando caricano un file arbitrario non strutturato
+  /// Messaggio visualizzato agli utenti Free quando caricano un file arbitrario non strutturato, chiarendo che l'import AI è in arrivo con AlNetto PRO
   ///
   /// In it, this message translates to:
-  /// **'Il file caricato ha una struttura libera che richiede l\'elaborazione predittiva di Gemini 3.5 Flash-Lite. Passa ad AlNetto PRO o usa il template standard gratuito.'**
+  /// **'Questo file ha una struttura libera: l\'importazione automatica con AI è in arrivo con AlNetto PRO. Iscriviti per l\'accesso anticipato oppure usa subito il template standard gratuito.'**
   String get dataImportProGateMessage;
 
-  /// Titolo del dialogo informativo per il requisito del piano PRO sull'importazione AI
+  /// Titolo del dialogo informativo per la funzionalità AI smart import in arrivo con AlNetto PRO
   ///
   /// In it, this message translates to:
-  /// **'Funzionalità esclusiva AlNetto PRO'**
+  /// **'In arrivo con AlNetto PRO'**
   String get dataImportProGateTitle;
 
   /// Pulsante di conferma per salvare le spese selezionate nel database locale
@@ -1266,7 +1302,7 @@ abstract class AppLocalizations {
   /// Badge che indica che le spese sono state estratte tramite intelligenza artificiale
   ///
   /// In it, this message translates to:
-  /// **'Convertito con Gemini 3.5 Flash-Lite (PRO)'**
+  /// **'Convertito con AI (PRO)'**
   String get dataImportReviewSourceAi;
 
   /// Badge che indica che le spese provengono da un export standard AlNetto
@@ -1694,6 +1730,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Spesa creata con successo'**
   String get expenseFormCreatedToast;
+
+  /// Accessibility label for a day-of-month button in the expense recurrence strip
+  ///
+  /// In it, this message translates to:
+  /// **'Giorno {day} del mese'**
+  String expenseFormDebitDayA11yLabel(int day);
 
   /// Etichetta per la selezione rapida del giorno del mese di addebito
   ///
@@ -2253,6 +2295,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Impossibile eliminare la categoria: è associata a 1 spesa.} other{Impossibile eliminare la categoria: è associata a {count} spese.}}'**
   String failureCategoryInUseWithCount(int count);
 
+  /// Messaggio di errore mostrato quando si tenta di salvare una categoria con un nome già esistente
+  ///
+  /// In it, this message translates to:
+  /// **'Esiste già una categoria chiamata \"{name}\".'**
+  String failureCategoryNameAlreadyExists(String name);
+
   /// Messaggio di errore quando due importi monetari hanno valute differenti
   ///
   /// In it, this message translates to:
@@ -2361,11 +2409,47 @@ abstract class AppLocalizations {
   /// **'Spese mensili'**
   String get homeWidgetExpensesLabel;
 
+  /// Prefisso compatto per il totale spese visualizzato nel widget della schermata Home
+  ///
+  /// In it, this message translates to:
+  /// **'Spese'**
+  String get homeWidgetExpensesPrefix;
+
+  /// Etichetta della modalità di visualizzazione Spalmato nel widget 4x2 della schermata Home
+  ///
+  /// In it, this message translates to:
+  /// **'Spalmato'**
+  String get homeWidgetModeAccrualLabel;
+
+  /// Etichetta breve della modalità di visualizzazione Spalmato nel widget 2x2 della schermata Home
+  ///
+  /// In it, this message translates to:
+  /// **'Spalmato'**
+  String get homeWidgetModeAccrualShort;
+
+  /// Etichetta della modalità di visualizzazione Cassa mese nel widget 4x2 della schermata Home
+  ///
+  /// In it, this message translates to:
+  /// **'Cassa mese'**
+  String get homeWidgetModeCashFlowLabel;
+
+  /// Etichetta breve della modalità di visualizzazione Cassa mese nel widget 2x2 della schermata Home
+  ///
+  /// In it, this message translates to:
+  /// **'Cassa'**
+  String get homeWidgetModeCashFlowShort;
+
   /// Etichetta della sezione con la prossima spesa in arrivo nel widget della schermata Home
   ///
   /// In it, this message translates to:
   /// **'Prossima scadenza'**
   String get homeWidgetNextDueLabel;
+
+  /// Messaggio mostrato nel widget della schermata Home quando non ci sono spese imminenti
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna spesa imminente'**
+  String get homeWidgetNoUpcomingExpense;
 
   /// Etichetta principale del saldo residuo disponibile visualizzata nel widget della schermata Home
   ///
@@ -2523,6 +2607,60 @@ abstract class AppLocalizations {
   /// **'Pagina non trovata'**
   String get notFoundTitle;
 
+  /// Sottotitolo della checkbox per le statistiche di utilizzo anonime nella modale di consenso GDPR
+  ///
+  /// In it, this message translates to:
+  /// **'Misura quali funzioni sono più utili, senza importi, titoli spesa o ID pubblicitari. Attiva automaticamente anche la diagnostica crash.'**
+  String get privacyConsentAnalyticsSubtitle;
+
+  /// Titolo della checkbox per le statistiche di utilizzo anonime nella modale di consenso GDPR e nelle impostazioni privacy
+  ///
+  /// In it, this message translates to:
+  /// **'Statistiche di utilizzo anonime'**
+  String get privacyConsentAnalyticsTitle;
+
+  /// Etichetta del pulsante primario per salvare le scelte di consenso nella modale privacy
+  ///
+  /// In it, this message translates to:
+  /// **'Salva preferenze'**
+  String get privacyConsentConfirmAction;
+
+  /// Sottotitolo della checkbox per la diagnostica crash nella modale di consenso GDPR
+  ///
+  /// In it, this message translates to:
+  /// **'Invia report tecnici anonimi in caso di errori imprevisti per correggere i bug più velocemente.'**
+  String get privacyConsentCrashlyticsSubtitle;
+
+  /// Titolo della checkbox per la diagnostica crash nella modale di consenso GDPR e nelle impostazioni privacy
+  ///
+  /// In it, this message translates to:
+  /// **'Diagnostica crash'**
+  String get privacyConsentCrashlyticsTitle;
+
+  /// Etichetta del pulsante secondario per rifiutare entrambi i tracciamenti nella modale privacy
+  ///
+  /// In it, this message translates to:
+  /// **'Continua senza'**
+  String get privacyConsentDeclineAction;
+
+  /// Testo esplicativo nella modale post-onboarding di consenso GDPR per diagnostica e statistiche
+  ///
+  /// In it, this message translates to:
+  /// **'I tuoi dati finanziari restano privati sul dispositivo e non vengono mai usati per pubblicità. Scegli liberamente se aiutarci a migliorare stabilità e funzioni di AlNetto: potrai cambiare idea in qualsiasi momento nelle Impostazioni.'**
+  String get privacyConsentModalDescription;
+
+  /// Titolo della modale post-onboarding di consenso GDPR per diagnostica e statistiche
+  ///
+  /// In it, this message translates to:
+  /// **'La tua privacy prima di tutto'**
+  String get privacyConsentModalTitle;
+
+  /// Text button label on the GDPR consent screen opening the public Privacy Policy
+  ///
+  /// In it, this message translates to:
+  /// **'Leggi l\'Informativa Privacy'**
+  String get privacyConsentReadPolicyAction;
+
   /// Status pill label in PRO paywall header when user already has active PRO tier
   ///
   /// In it, this message translates to:
@@ -2535,10 +2673,10 @@ abstract class AppLocalizations {
   /// **'In arrivo • Accesso anticipato'**
   String get proPaywallBadgeComingSoon;
 
-  /// Primary action button label inside PRO gate dialogs opening the AlNetto PRO paywall sheet
+  /// Primary action button label inside PRO gate dialogs opening the AlNetto PRO early-access sheet
   ///
   /// In it, this message translates to:
-  /// **'Scopri AlNetto PRO'**
+  /// **'Accesso anticipato PRO'**
   String get proPaywallExploreAction;
 
   /// Description of the Smart AI Import feature inside the AlNetto PRO paywall sheet
@@ -2607,6 +2745,24 @@ abstract class AppLocalizations {
   /// **'Registrazione in corso...'**
   String get proPaywallJoinLoading;
 
+  /// Secondary button label allowing registered users to leave the PRO waitlist
+  ///
+  /// In it, this message translates to:
+  /// **'Annulla iscrizione alla lista d\'attesa'**
+  String get proPaywallLeaveAction;
+
+  /// Inline error banner message shown when leaving the PRO waitlist fails
+  ///
+  /// In it, this message translates to:
+  /// **'Impossibile annullare l\'iscrizione al momento. Riprova.'**
+  String get proPaywallLeaveError;
+
+  /// Loading label shown while removing the user from the PRO waitlist
+  ///
+  /// In it, this message translates to:
+  /// **'Rimozione in corso...'**
+  String get proPaywallLeaveLoading;
+
   /// Inline error banner message when attempting to join the PRO waitlist while offline
   ///
   /// In it, this message translates to:
@@ -2661,6 +2817,12 @@ abstract class AppLocalizations {
   /// **'Sei in lista d\'attesa'**
   String get proPaywallWaitlistJoinedTitle;
 
+  /// Confirmation SnackBar shown after leaving the PRO waitlist
+  ///
+  /// In it, this message translates to:
+  /// **'Iscrizione alla lista d\'attesa PRO annullata.'**
+  String get proPaywallWaitlistLeftSnackbar;
+
   /// Voce di menu per visualizzare i dettagli di versione dell'applicazione
   ///
   /// In it, this message translates to:
@@ -2672,12 +2834,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Versione {version}'**
   String profileAppVersion(String version);
-
-  /// Voce di menu per accedere alle funzioni di esportazione e importazione dati
-  ///
-  /// In it, this message translates to:
-  /// **'Backup e ripristino dati'**
-  String get profileBackupAndRestore;
 
   /// Azione distruttiva per cancellare tutti i dati e il profilo
   ///
@@ -3441,6 +3597,12 @@ abstract class AppLocalizations {
   /// **'Promemoria scadenze'**
   String get settingsNotificationsTitle;
 
+  /// Nota informativa nella scheda Privacy e diagnostica delle Impostazioni
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun dato finanziario o ID pubblicitario viene mai raccolto.'**
+  String get settingsPrivacySubtitle;
+
   /// Intestazione della sezione informazioni nelle impostazioni
   ///
   /// In it, this message translates to:
@@ -3483,6 +3645,12 @@ abstract class AppLocalizations {
   /// **'Notifiche & Promemoria'**
   String get settingsSectionNotifications;
 
+  /// Intestazione della sezione Privacy e diagnostica nella schermata Impostazioni
+  ///
+  /// In it, this message translates to:
+  /// **'Privacy e diagnostica'**
+  String get settingsSectionPrivacy;
+
   /// Opzione tema scuro
   ///
   /// In it, this message translates to:
@@ -3513,17 +3681,17 @@ abstract class AppLocalizations {
   /// **'Impostazioni'**
   String get settingsTitle;
 
-  /// Funzionalità di intelligenza artificiale smart per il tracciamento spese nel banner dello store
-  ///
-  /// In it, this message translates to:
-  /// **'Smart AI'**
-  String get storeBadgeAiImport;
-
   /// Funzionalità di grafici a ciambella e analisi di cassa nel banner dello store
   ///
   /// In it, this message translates to:
   /// **'Grafici & Analisi'**
   String get storeBadgeBudgets;
+
+  /// Funzionalità di widget schermata Home e importazione Excel nel banner dello store
+  ///
+  /// In it, this message translates to:
+  /// **'Widget Home & Excel'**
+  String get storeBadgeHomeWidget;
 
   /// Funzionalità di calcolo del netto mensile safe to spend nel banner dello store
   ///
@@ -3531,10 +3699,10 @@ abstract class AppLocalizations {
   /// **'Calcolo netto reale'**
   String get storeBadgeNetBalance;
 
-  /// Funzionalità di protezione locale e sincronizzazione cloud nel banner dello store
+  /// Funzionalità di privacy offline-first e backup locale nel banner dello store
   ///
   /// In it, this message translates to:
-  /// **'Dati protetti & Cloud Sync'**
+  /// **'Privacy & Backup locale'**
   String get storeBadgePrivacy;
 
   /// Funzionalità di gestione delle spese periodiche e delle rate nel banner dello store
@@ -3738,7 +3906,7 @@ abstract class AppLocalizations {
   /// Descrizione della quinta card del carosello di benvenuto
   ///
   /// In it, this message translates to:
-  /// **'I tuoi dati finanziari restano al sicuro sul tuo dispositivo. Sincronizzazione cloud facoltativa e protetta.'**
+  /// **'I tuoi dati finanziari restano al sicuro sul tuo dispositivo. Esportazione e backup locale in JSON, CSV ed Excel.'**
   String get welcomeFeature5Description;
 
   /// Titolo della quinta card del carosello di benvenuto
@@ -3762,7 +3930,7 @@ abstract class AppLocalizations {
   /// Nota informativa sotto l'accesso come ospite
   ///
   /// In it, this message translates to:
-  /// **'I tuoi dati restano sul tuo dispositivo. Sincronizzazione cloud facoltativa'**
+  /// **'I tuoi dati restano privati sul tuo dispositivo, 100% offline.'**
   String get welcomeGuestFootnote;
 
   /// Sottotitolo descrittivo nella schermata di benvenuto
@@ -3813,10 +3981,10 @@ abstract class AppLocalizations {
   /// **'Informativa Privacy'**
   String get welcomePrivacyPolicy;
 
-  /// Testo del badge di sicurezza per la cifratura locale
+  /// Testo del badge di sicurezza per l'archiviazione privata locale
   ///
   /// In it, this message translates to:
-  /// **'Cifratura AES-256 e crittografia attiva'**
+  /// **'Archiviazione privata 100% sul dispositivo'**
   String get welcomeSecurityBadge;
 
   /// Descrizione di accessibilità per il selettore delle slide del carosello

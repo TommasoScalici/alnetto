@@ -22,7 +22,7 @@ const List<SemanticTaxonomyEntry> subscriptionsMediaTaxonomy = [
     tag: 'YouTube Music',
     primaryCategoryId: SystemCategories.subscriptionsId,
     iconKey: 'youtube',
-    colorKey: 'red',
+    colorKey: 'rose',
     keywords: ['youtube music', 'yt music', 'youtubemusic'],
   ),
   SemanticTaxonomyEntry(
@@ -50,7 +50,7 @@ const List<SemanticTaxonomyEntry> subscriptionsMediaTaxonomy = [
     tag: 'SoundCloud',
     primaryCategoryId: SystemCategories.subscriptionsId,
     iconKey: 'subscriptions',
-    colorKey: 'orange',
+    colorKey: 'amber',
     keywords: ['soundcloud', 'soundcloud go'],
   ),
   SemanticTaxonomyEntry(
@@ -64,7 +64,7 @@ const List<SemanticTaxonomyEntry> subscriptionsMediaTaxonomy = [
     tag: 'Storytel',
     primaryCategoryId: SystemCategories.subscriptionsId,
     iconKey: 'subscriptions',
-    colorKey: 'orange',
+    colorKey: 'amber',
     keywords: ['storytel', 'audiolibri storytel'],
   ),
 
@@ -73,7 +73,7 @@ const List<SemanticTaxonomyEntry> subscriptionsMediaTaxonomy = [
     tag: 'Netflix',
     primaryCategoryId: SystemCategories.subscriptionsId,
     iconKey: 'tv',
-    colorKey: 'red',
+    colorKey: 'rose',
     keywords: ['netflix', 'netflix 4k', 'netflix standard', 'netflix premium'],
   ),
   SemanticTaxonomyEntry(
@@ -87,14 +87,14 @@ const List<SemanticTaxonomyEntry> subscriptionsMediaTaxonomy = [
     tag: 'Prime Video',
     primaryCategoryId: SystemCategories.subscriptionsId,
     iconKey: 'amazon',
-    colorKey: 'sky',
+    colorKey: 'cyan',
     keywords: ['prime video', 'amazon prime video', 'primevideo'],
   ),
   SemanticTaxonomyEntry(
     tag: 'YouTube Premium',
     primaryCategoryId: SystemCategories.subscriptionsId,
     iconKey: 'youtube',
-    colorKey: 'red',
+    colorKey: 'rose',
     keywords: ['youtube premium', 'yt premium', 'youtube sub'],
   ),
   SemanticTaxonomyEntry(
@@ -136,7 +136,7 @@ const List<SemanticTaxonomyEntry> subscriptionsMediaTaxonomy = [
     tag: 'Crunchyroll',
     primaryCategoryId: SystemCategories.subscriptionsId,
     iconKey: 'tv',
-    colorKey: 'orange',
+    colorKey: 'amber',
     keywords: ['crunchyroll', 'crunchyroll premium', 'anime crunchyroll'],
   ),
   SemanticTaxonomyEntry(
@@ -165,8 +165,8 @@ const List<SemanticTaxonomyEntry> subscriptionsMediaTaxonomy = [
   SemanticTaxonomyEntry(
     tag: 'Nintendo Switch Online',
     primaryCategoryId: SystemCategories.subscriptionsId,
-    iconKey: 'gamepad',
-    colorKey: 'red',
+    iconKey: 'sports_esports',
+    colorKey: 'rose',
     keywords: ['nintendo switch online', 'nintendo online', 'nintendo switch'],
   ),
   SemanticTaxonomyEntry(
@@ -179,14 +179,14 @@ const List<SemanticTaxonomyEntry> subscriptionsMediaTaxonomy = [
   SemanticTaxonomyEntry(
     tag: 'EA Play',
     primaryCategoryId: SystemCategories.subscriptionsId,
-    iconKey: 'gamepad',
-    colorKey: 'orange',
+    iconKey: 'sports_esports',
+    colorKey: 'amber',
     keywords: ['ea play', 'ea play pro', 'electronic arts'],
   ),
   SemanticTaxonomyEntry(
     tag: 'GeForce NOW',
     primaryCategoryId: SystemCategories.subscriptionsId,
-    iconKey: 'gamepad',
+    iconKey: 'sports_esports',
     colorKey: 'emerald',
     keywords: ['geforce now', 'nvidia geforce now', 'gfn nvidia'],
   ),

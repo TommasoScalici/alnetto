@@ -172,7 +172,7 @@ const List<SemanticTaxonomyEntry> taxesTaxonomy = [
     tag: 'Quota Sindacale',
     primaryCategoryId: SystemCategories.taxesId,
     iconKey: 'receipt_long',
-    colorKey: 'red',
+    colorKey: 'rose',
     keywords: ['sindacato', 'quota sindacale', 'cgil', 'cisl', 'uil'],
   ),
 ];

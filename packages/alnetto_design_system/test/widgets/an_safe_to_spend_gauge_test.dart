@@ -262,4 +262,101 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   });
+
+  group('AnSafeToSpendBadge & AnSafeToSpendBar', () {
+    testWidgets('uses budgetWarning at exact 0.85 threshold and at 1.00 zero-margin', (
+      tester,
+    ) async {
+      final at85 = SafeToSpendStatus.calculate(
+        totalExpenses: const Money.fromCents(85000),
+        effectiveIncome: const Money.fromCents(100000),
+      );
+      final at100 = SafeToSpendStatus.calculate(
+        totalExpenses: const Money.fromCents(100000),
+        effectiveIncome: const Money.fromCents(100000),
+      );
+      final deficit = SafeToSpendStatus.calculate(
+        totalExpenses: const Money.fromCents(120000),
+        effectiveIncome: const Money.fromCents(100000),
+      );
+
+      expect(at85, isA<ConstrainedMargin>());
+      expect(at100, isA<ConstrainedMargin>());
+      expect(deficit, isA<Deficit>());
+
+      Color? barFillColor() {
+        final fractionBox = tester.widget<FractionallySizedBox>(find.byType(FractionallySizedBox));
+        final innerContainer = fractionBox.child! as Container;
+        final decoration = innerContainer.decoration! as BoxDecoration;
+        return decoration.color;
+      }
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: Scaffold(
+            body: Column(
+              children: [
+                AnSafeToSpendBadge(status: at85, label: 'Margine ridotto'),
+                AnSafeToSpendBar(status: at85),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byIcon(Icons.warning_amber_rounded), findsOneWidget);
+      expect(barFillColor(), equals(AppSemanticColors.light.budgetWarning));
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: Scaffold(
+            body: Column(
+              children: [
+                AnSafeToSpendBadge(status: at100, label: 'Margine ridotto'),
+                AnSafeToSpendBar(status: at100),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byIcon(Icons.warning_amber_rounded), findsOneWidget);
+      expect(barFillColor(), equals(AppSemanticColors.light.budgetWarning));
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: Scaffold(
+            body: Column(
+              children: [
+                AnSafeToSpendBadge(status: deficit, label: 'Disavanzo'),
+                AnSafeToSpendBar(status: deficit),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byIcon(Icons.error_rounded), findsOneWidget);
+      expect(barFillColor(), equals(AppSemanticColors.light.budgetOver));
+    });
+
+    testWidgets('AnSafeToSpendBar renders empty track when status is null', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: const Scaffold(body: AnSafeToSpendBar(status: null)),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final fractionBox = tester.widget<FractionallySizedBox>(find.byType(FractionallySizedBox));
+      expect(fractionBox.widthFactor, equals(0.0));
+    });
+  });
 }

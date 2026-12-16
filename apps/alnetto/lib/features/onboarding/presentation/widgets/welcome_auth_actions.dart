@@ -30,12 +30,14 @@ class WelcomeAuthActions extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // Google Identity SSO Button
-        SizedBox(
-          height: AppSpacing.buttonHeightLg,
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: AppSpacing.buttonHeightLg),
           child: OutlinedButton(
             onPressed: isGoogleLoading ? null : onGoogleSignIn,
             style: OutlinedButton.styleFrom(
-              backgroundColor: context.colors.surfaceContainerLowest,
+              backgroundColor: Theme.of(context).brightness == Brightness.dark
+                  ? context.colors.surfaceContainerLow
+                  : context.colors.surfaceContainerLowest,
               foregroundColor: context.colors.onSurface,
               side: BorderSide(
                 color: context.colors.outlineVariant.withValues(alpha: AppOpacity.cardBorder),
@@ -43,7 +45,10 @@ class WelcomeAuthActions extends StatelessWidget {
               shape: const RoundedRectangleBorder(
                 borderRadius: BorderRadius.all(AppRadii.radiusFull),
               ),
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: AppSpacing.sm,
+              ),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -56,11 +61,14 @@ class WelcomeAuthActions extends StatelessWidget {
                 else
                   const AnGoogleLogo(),
                 const SizedBox(width: AppSpacing.md),
-                Text(
-                  l10n.welcomeGoogleSignInAction,
-                  style: context.text.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: context.colors.onSurface,
+                Flexible(
+                  child: Text(
+                    l10n.welcomeGoogleSignInAction,
+                    style: context.text.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: context.colors.onSurface,
+                    ),
+                    textAlign: TextAlign.center,
                   ),
                 ),
               ],
@@ -98,8 +106,8 @@ class WelcomeAuthActions extends StatelessWidget {
         const SizedBox(height: AppSpacing.md),
 
         // Guest / Offline Mode Tonal Button
-        SizedBox(
-          height: AppSpacing.buttonHeightLg,
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: AppSpacing.buttonHeightLg),
           child: FilledButton.tonal(
             onPressed: isGoogleLoading ? null : onGuestSignIn,
             style: FilledButton.styleFrom(
@@ -108,18 +116,24 @@ class WelcomeAuthActions extends StatelessWidget {
               shape: const RoundedRectangleBorder(
                 borderRadius: BorderRadius.all(AppRadii.radiusFull),
               ),
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: AppSpacing.sm,
+              ),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const Icon(Icons.person_outline_rounded, size: AppSpacing.iconLg),
                 const SizedBox(width: AppSpacing.sm),
-                Text(
-                  l10n.welcomeGuestAction,
-                  style: context.text.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: context.colors.onSecondaryContainer,
+                Flexible(
+                  child: Text(
+                    l10n.welcomeGuestAction,
+                    style: context.text.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: context.colors.onSecondaryContainer,
+                    ),
+                    textAlign: TextAlign.center,
                   ),
                 ),
               ],

@@ -1,5 +1,6 @@
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/app/router/app_routes.dart';
+import 'package:alnetto/app/widgets/app_error_view.dart';
 import 'package:alnetto/features/dashboard/application/dashboard_controller.dart';
 import 'package:alnetto/features/dashboard/application/dashboard_state.dart';
 import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_display_mode_toggle.dart';
@@ -111,31 +112,10 @@ class DashboardScreen extends ConsumerWidget {
           ),
         ),
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Center(
-          child: Padding(
-            padding: AppSpacing.insetsXl,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.error_outline,
-                  size: AppSpacing.iconHero,
-                  color: Theme.of(context).colorScheme.error,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Text(
-                  l10n.dashboardErrorTitle,
-                  style: Theme.of(context).textTheme.titleMedium,
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                FilledButton.tonal(
-                  onPressed: () => ref.invalidate(dashboardControllerProvider),
-                  child: Text(l10n.dashboardErrorRetryAction),
-                ),
-              ],
-            ),
-          ),
+        error: (_, _) => AppErrorView(
+          title: l10n.dashboardErrorTitle,
+          retryLabel: l10n.dashboardErrorRetryAction,
+          onRetry: () => ref.invalidate(dashboardControllerProvider),
         ),
       ),
     );

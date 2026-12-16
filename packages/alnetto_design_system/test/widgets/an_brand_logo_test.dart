@@ -5,7 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('AnBrandLogo', () {
-    testWidgets('renders SvgPicture with default container and dimensions', (tester) async {
+    testWidgets('renders SvgPicture from alnetto_logo.svg asset with default container', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         const Directionality(textDirection: TextDirection.ltr, child: AnBrandLogo()),
       );
@@ -17,9 +19,17 @@ void main() {
       expect(svgWidget.width, equals(AppSpacing.badgeHero));
       expect(svgWidget.height, equals(AppSpacing.badgeHero));
       expect(svgWidget.semanticsLabel, equals('AlNetto'));
+      expect(
+        svgWidget.bytesLoader,
+        isA<SvgAssetLoader>()
+            .having((l) => l.assetName, 'assetName', 'assets/icons/alnetto_logo.svg')
+            .having((l) => l.packageName, 'packageName', 'alnetto_design_system'),
+      );
     });
 
-    testWidgets('renders uncontained mark and applies custom size', (tester) async {
+    testWidgets('renders uncontained alnetto_mark.svg asset and applies custom size', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         const Directionality(
           textDirection: TextDirection.ltr,
@@ -31,9 +41,15 @@ void main() {
       expect(svgWidget.width, equals(64));
       expect(svgWidget.height, equals(64));
       expect(svgWidget.semanticsLabel, equals('Logo AlNetto'));
+      expect(
+        svgWidget.bytesLoader,
+        isA<SvgAssetLoader>()
+            .having((l) => l.assetName, 'assetName', 'assets/icons/alnetto_mark.svg')
+            .having((l) => l.packageName, 'packageName', 'alnetto_design_system'),
+      );
     });
 
-    testWidgets('supports color tinting on uncontained mark', (tester) async {
+    testWidgets('supports color tinting via alnetto_mark_monochrome.svg asset', (tester) async {
       const tintColor = Color(0xFF4F378A);
       await tester.pumpWidget(
         const Directionality(
@@ -44,6 +60,12 @@ void main() {
 
       final svgWidget = tester.widget<SvgPicture>(find.byType(SvgPicture));
       expect(svgWidget.colorFilter, equals(const ColorFilter.mode(tintColor, BlendMode.srcIn)));
+      expect(
+        svgWidget.bytesLoader,
+        isA<SvgAssetLoader>()
+            .having((l) => l.assetName, 'assetName', 'assets/icons/alnetto_mark_monochrome.svg')
+            .having((l) => l.packageName, 'packageName', 'alnetto_design_system'),
+      );
     });
   });
 }

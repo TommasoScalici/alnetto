@@ -1,5 +1,6 @@
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/app/router/app_routes.dart';
+import 'package:alnetto/app/widgets/app_error_view.dart';
 import 'package:alnetto/features/analytics/application/analytics_controller.dart';
 import 'package:alnetto/features/analytics/application/analytics_state.dart';
 import 'package:alnetto/features/analytics/presentation/widgets/analytics_cashflow_chart_card.dart';
@@ -26,7 +27,7 @@ class AnalyticsScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(l10n.analyticsTitle), actions: const [AlNettoTopAppBarActions()]),
       body: asyncState.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, _) => Center(child: Text(err.toString())),
+        error: (_, _) => AppErrorView(onRetry: () => ref.invalidate(analyticsControllerProvider)),
         data: (state) {
           if (!state.hasExpenses) {
             return Center(

@@ -1,4 +1,5 @@
 import 'package:alnetto_design_system/alnetto_design_system.dart';
+import 'package:alnetto_design_system/src/tokens/app_color_schemes.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -65,6 +66,10 @@ void main() {
           equals(AppColorSchemes.light.surfaceContainerHighest),
         );
         expect(
+          (theme.inputDecorationTheme.enabledBorder! as OutlineInputBorder).borderSide.color,
+          equals(AppColorSchemes.light.outline),
+        );
+        expect(
           theme.inputDecorationTheme.contentPadding,
           equals(const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.lg)),
         );
@@ -104,7 +109,37 @@ void main() {
         expect(theme.cardTheme.elevation, equals(0));
         expect(theme.cardTheme.shape, equals(AppRadii.shapeLg));
       });
+
+      test('configures dark inputDecorationTheme enabledBorder with outline', () {
+        expect(
+          (theme.inputDecorationTheme.enabledBorder! as OutlineInputBorder).borderSide.color,
+          equals(AppColorSchemes.dark.outline),
+        );
+      });
     });
+
+    test(
+      'configures 48dp minimum touch targets on IconButton, SegmentedButton, Switch, Checkbox',
+      () {
+        for (final theme in [AppTheme.light, AppTheme.dark]) {
+          expect(
+            theme.iconButtonTheme.style?.minimumSize?.resolve(const {}),
+            equals(const Size(AppSpacing.minTouchTarget, AppSpacing.minTouchTarget)),
+          );
+          expect(theme.iconButtonTheme.style?.tapTargetSize, equals(MaterialTapTargetSize.padded));
+          expect(
+            theme.segmentedButtonTheme.style?.minimumSize?.resolve(const {}),
+            equals(const Size(AppSpacing.minTouchTarget, AppSpacing.minTouchTarget)),
+          );
+          expect(
+            theme.segmentedButtonTheme.style?.tapTargetSize,
+            equals(MaterialTapTargetSize.padded),
+          );
+          expect(theme.switchTheme.materialTapTargetSize, equals(MaterialTapTargetSize.padded));
+          expect(theme.checkboxTheme.materialTapTargetSize, equals(MaterialTapTargetSize.padded));
+        }
+      },
+    );
 
     testWidgets('renders key M3 components cleanly under AppTheme', (tester) async {
       await tester.pumpWidget(

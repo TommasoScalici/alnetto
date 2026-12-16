@@ -99,6 +99,9 @@ Table user_profiles {
   reminder_hour integer [not null, default: 9, note: 'Hour of day (0..23). CHECK(reminder_hour >= 0 AND reminder_hour <= 23)']
   reminder_minute integer [not null, default: 0, note: 'Minute of hour (0..59). CHECK(reminder_minute >= 0 AND reminder_minute <= 59)']
   base_monthly_income_minor_units integer [null, note: 'Default monthly base salary in minor units. CHECK(base_monthly_income_minor_units IS NULL OR base_monthly_income_minor_units >= 0)']
+  base_monthly_income_currency_code text [not null, default: "'EUR'", note: "ISO 4217 currency code for base monthly income (default 'EUR')"]
+  analytics_consent integer [null, note: 'Nullable tri-state GDPR consent: NULL (not asked), 0 (denied), 1 (granted). CHECK(analytics_consent IS NULL OR analytics_consent IN (0,1))']
+  crashlytics_consent integer [null, note: 'Nullable tri-state GDPR consent: NULL (not asked), 0 (denied), 1 (granted). CHECK(crashlytics_consent IS NULL OR crashlytics_consent IN (0,1))']
   dashboard_display_mode text [not null, default: "'accrual'", note: 'Dashboard view perspective preference: accrual | cashFlow. CHECK(dashboard_display_mode IN (\'accrual\', \'cashFlow\'))']
   last_synced_at text [null, note: 'RFC 3339 timestamp of last successful sync']
   created_at text [not null, note: 'ISO-8601 timestamp']
@@ -134,6 +137,20 @@ Table expense_pause_intervals {
 
   indexes {
     expense_id [name: 'idx_pause_intervals_expense_id']
+  }
+}
+
+// ----------------------------------------------------------------------------
+// Sync Tombstones (Offline Deletion Tracking for LWW Cloud Sync)
+// ----------------------------------------------------------------------------
+Table sync_tombstones {
+  entity_type text [not null, note: "Entity kind: expense | category | incomeOverride. CHECK(entity_type IN ('expense', 'category', 'incomeOverride'))"]
+  entity_id text [not null, note: 'Stable entity identifier (ExpenseId, CategoryId, or YYYY-MM for incomeOverride)']
+  deleted_at text [not null, note: 'ISO-8601 UTC deletion timestamp for LWW conflict resolution']
+
+  indexes {
+    (entity_type, entity_id) [pk]
+    deleted_at [name: 'idx_sync_tombstones_deleted_at']
   }
 }
 

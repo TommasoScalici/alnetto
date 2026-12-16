@@ -39,8 +39,40 @@ class DataBackupService {
       final status = VersionSyncTool.inspect(tempDir);
 
       expect(status.pubspecVersion, '1.12.0');
+      expect(status.buildNumber, 42);
+      expect(status.hasExplicitBuildNumber, isTrue);
       expect(status.backupServiceVersion, '1.10.0');
       expect(status.isSynced, isFalse);
+    });
+
+    test('check fails when +buildNumber is missing in pubspec.yaml', () {
+      File('${tempDir.path}/apps/alnetto/pubspec.yaml').writeAsStringSync('''
+name: alnetto
+version: 1.12.0
+''');
+      File(
+        '${tempDir.path}/apps/alnetto/lib/features/settings/application/data_backup_service.dart',
+      ).writeAsStringSync('''
+class DataBackupService {
+  static const String appVersion = '1.12.0';
+}
+''');
+
+      final status = VersionSyncTool.inspect(tempDir);
+      expect(status.buildNumber, isNull);
+      expect(status.hasExplicitBuildNumber, isFalse);
+      expect(status.isSynced, isFalse);
+    });
+
+    test('setVersion supports explicit X.Y.Z+N build number', () {
+      final out = StringBuffer();
+
+      VersionSyncTool.setVersion(tempDir, '1.16.0+43', out: out);
+
+      final statusAfter = VersionSyncTool.inspect(tempDir);
+      expect(statusAfter.isSynced, isTrue);
+      expect(statusAfter.pubspecVersion, '1.16.0');
+      expect(statusAfter.buildNumber, 43);
     });
 
     test('check returns false and prints error on mismatch', () {

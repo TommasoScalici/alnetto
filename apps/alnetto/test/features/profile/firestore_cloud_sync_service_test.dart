@@ -282,7 +282,8 @@ void main() {
       final userDoc = fakeFirestore.collection('users').doc('google-user-123');
       final overridesSnap = await userDoc.collection('income_overrides').get();
       expect(overridesSnap.docs.length, equals(1));
-      expect(overridesSnap.docs.first.id, equals('ovr-2026-12'));
+      expect(overridesSnap.docs.first.id, equals('2026-12'));
+      expect(overridesSnap.docs.first.data()['id'], equals('ovr-2026-12'));
       expect(overridesSnap.docs.first.data()['amount_minor_units'], equals(350000));
 
       // Device B
@@ -309,7 +310,8 @@ void main() {
       );
       final profile = createTestProfile();
 
-      // Hide system category loans
+      // Hide system category loans after initial seed
+      fakeClock.advance(const Duration(minutes: 5));
       await dataStore.categories.hideCategory(const CategoryId.fromTrusted('cat-loans'));
 
       await syncService.sync(profile: profile);
@@ -320,15 +322,16 @@ void main() {
       expect(categoryDoc.data()?['is_hidden'], isTrue);
       expect(categoryDoc.data()?['is_system'], isTrue);
 
-      // Device B
-      final targetStore = AlNettoDataStore.inMemory(clock: fakeClock);
+      // Device B (seeded at baseTime before Device A hid cat-loans at +5m)
+      final targetClock = FakeClock(baseTime);
+      final targetStore = AlNettoDataStore.inMemory(clock: targetClock);
       addTearDown(targetStore.close);
       await ensureDefaultCategoriesSeeded(targetStore.categories);
 
       final targetSync = FirestoreCloudSyncService(
         dataStore: targetStore,
         firestore: fakeFirestore,
-        clock: fakeClock,
+        clock: targetClock,
       );
 
       await targetSync.sync(profile: profile);

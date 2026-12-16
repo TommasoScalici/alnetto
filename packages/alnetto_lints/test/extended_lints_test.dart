@@ -127,5 +127,205 @@ void main() {
 ''');
       expect(valid, isEmpty);
     });
+
+    test('DomainPurityGuardRule enforces strict pure Dart allowlist via AST', () {
+      final rule = DomainPurityGuardRule();
+      const domainPath = 'packages/alnetto_domain/lib/src/services/service.dart';
+      const testingPath = 'packages/alnetto_domain/lib/src/testing/contract_tests.dart';
+
+      final rejected = rule.checkFile(domainPath, '''
+// import 'package:flutter/material.dart';
+import 'dart:io';
+import 'package:http/http.dart' as http;
+import 'package:test/test.dart';
+export 'package:flutter/widgets.dart';
+''');
+      expect(rejected, hasLength(4));
+      expect(rejected.every((v) => v.ruleId == 'domain_purity_guard'), isTrue);
+
+      final allowed = rule.checkFile(domainPath, '''
+import 'dart:async';
+import 'dart:math' as math;
+import 'package:meta/meta.dart';
+import 'package:alnetto_domain/src/money/money.dart';
+import 'relative_helper.dart';
+''');
+      expect(allowed, isEmpty);
+
+      expect(rule.checkFile(testingPath, "import 'package:test/test.dart';"), isEmpty);
+    });
+
+    test('NoHardcodedTextLiteralsRule catches multiline Text and ignores comments via AST', () {
+      final rule = NoHardcodedTextLiteralsRule();
+      const path = 'apps/alnetto/lib/features/expenses/presentation/widgets/card.dart';
+
+      final violations = rule.checkFile(path, '''
+Widget build(BuildContext context) {
+  // Text('Commented out text');
+  return Column(
+    children: [
+      const Text(
+        'Conferma operazione',
+      ),
+      IconButton(
+        onPressed: () {},
+        icon: const Icon(Icons.add),
+        tooltip: 'Aggiungi spesa',
+      ),
+    ],
+  );
+}
+''');
+      expect(violations, hasLength(2));
+      expect(violations.first.line, 5);
+      expect(violations[1].line, 11);
+    });
+
+    test('NoMutableControllerStateRule catches mutable public state via AST', () {
+      final rule = NoMutableControllerStateRule();
+      const path = 'apps/alnetto/lib/features/expenses/application/controller.dart';
+
+      final violations = rule.checkFile(path, r'''
+class SampleState {
+  // bool _isDisposed = false;
+  int mutableCounter = 0;
+  final int immutableCounter = 0;
+}
+
+class SampleController extends _$SampleController {
+  bool _isDisposed = false;
+  @visibleForTesting
+  int testOverride = 1;
+  int _privateInternal = 0;
+}
+''');
+      expect(violations, hasLength(2));
+      expect(violations.first.line, 3);
+      expect(violations[1].line, 8);
+    });
+
+    test('NoHardcodedDesignTokensRule flags opacity, icon size, divider, UI duration, and EdgeInsets arithmetic', () {
+      final rule = NoHardcodedDesignTokensRule();
+      const uiPath = 'apps/alnetto/lib/features/profile/presentation/widgets/sample_card.dart';
+      const infraPath = 'apps/alnetto/lib/features/expenses/infrastructure/sync_worker.dart';
+
+      expect(rule.appliesTo(uiPath), isTrue);
+      expect(rule.appliesTo(infraPath), isTrue);
+      expect(
+        rule.appliesTo(
+          'packages/alnetto_design_system/lib/src/previews/design_system_previews.dart',
+        ),
+        isTrue,
+      );
+      expect(
+        rule.appliesTo('packages/alnetto_design_system/lib/src/tokens/app_spacing.dart'),
+        isFalse,
+      );
+
+      final uiViolations = rule.checkFile(uiPath, '''
+Widget build(BuildContext context) {
+  final c = color.withValues(alpha: 0.4);
+  final okColor = color.withValues(alpha: AppOpacity.containerTint);
+  return Column(
+    children: [
+      const Icon(Icons.add, size: 20),
+      const Icon(Icons.check, size: AppSpacing.iconMd),
+      const Divider(height: 1),
+      const Divider(height: AppSpacing.borderThin),
+      const AnimatedSwitcher(duration: Duration(milliseconds: 250), child: SizedBox()),
+      const AnimatedSwitcher(duration: AppMotion.medium, child: SizedBox()),
+      const Padding(padding: EdgeInsets.symmetric(horizontal: AppSpacing.xs + 2, vertical: AppSpacing.xs / 2)),
+      const Padding(padding: EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xxs)),
+    ],
+  );
+}
+''');
+      expect(uiViolations, hasLength(6));
+      expect(uiViolations.every((v) => v.ruleId == 'no_hardcoded_design_tokens'), isTrue);
+
+      final infraClean = rule.checkFile(infraPath, 'const debounce = Duration(milliseconds: 400);');
+      expect(infraClean, isEmpty);
+    });
+
+    test('NoHardcodedSpacingAndRadiiRule applies to design system previews and theme', () {
+      final rule = NoHardcodedSpacingAndRadiiRule();
+      expect(
+        rule.appliesTo(
+          'packages/alnetto_design_system/lib/src/previews/design_system_previews.dart',
+        ),
+        isTrue,
+      );
+      expect(rule.appliesTo('packages/alnetto_design_system/lib/src/theme/app_theme.dart'), isTrue);
+    });
+
+    test('NoDirectFirebaseTelemetrySingletonRule enforces GDPR opt-in lifecycle boundaries', () {
+      final rule = NoDirectFirebaseTelemetrySingletonRule();
+      const uiPath = 'apps/alnetto/lib/features/dashboard/presentation/dashboard_screen.dart';
+      const waitlistPath =
+          'apps/alnetto/lib/features/profile/infrastructure/pro_waitlist_service.dart';
+
+      expect(rule.appliesTo(uiPath), isTrue);
+      expect(rule.appliesTo('apps/alnetto/lib/app/bootstrap.dart'), isFalse);
+      expect(
+        rule.appliesTo(
+          'apps/alnetto/lib/features/settings/infrastructure/telemetry_consent_service.dart',
+        ),
+        isFalse,
+      );
+      expect(rule.appliesTo('apps/alnetto/test/app/bootstrap_test.dart'), isFalse);
+
+      final uiViolations = rule.checkFile(uiPath, '''
+import 'package:firebase_analytics/firebase_analytics.dart' as fa;
+void track() {
+  // FirebaseAnalytics.instance.logEvent(name: 'ignored');
+  const note = 'FirebaseCrashlytics.instance';
+  FirebaseAnalytics.instance.logEvent(name: 'bad');
+  fa.FirebaseCrashlytics.instance.recordError('e', null);
+}
+''');
+      expect(uiViolations, hasLength(2));
+      expect(
+        uiViolations.every((v) => v.ruleId == 'no_direct_firebase_telemetry_singleton'),
+        isTrue,
+      );
+
+      final waitlistViolations = rule.checkFile(waitlistPath, '''
+Future<void> log(String name) async {
+  await FirebaseAnalytics.instance.logEvent(name: name);
+  await FirebaseAnalytics.instance.setAnalyticsCollectionEnabled(true);
+  await FirebaseCrashlytics.instance.recordError('e', null);
+}
+''');
+      expect(waitlistViolations, hasLength(2));
+      expect(waitlistViolations.first.line, 3);
+      expect(waitlistViolations[1].line, 4);
+    });
+
+    test('NoShrinkWrapTapTargetRule forbids MaterialTapTargetSize.shrinkWrap', () {
+      final rule = NoShrinkWrapTapTargetRule();
+      const appPath = 'apps/alnetto/lib/features/expenses/presentation/widgets/chip.dart';
+      const dsPath = 'packages/alnetto_design_system/lib/src/widgets/an_chip.dart';
+
+      expect(rule.appliesTo(appPath), isTrue);
+      expect(rule.appliesTo(dsPath), isTrue);
+      expect(rule.appliesTo('apps/alnetto/test/chip_test.dart'), isFalse);
+
+      final violations = rule.checkFile(appPath, '''
+import 'package:flutter/material.dart' as ui;
+Widget build() {
+  // MaterialTapTargetSize.shrinkWrap
+  const s = 'MaterialTapTargetSize.shrinkWrap';
+  return const Column(
+    children: [
+      Switch(value: true, onChanged: null, materialTapTargetSize: MaterialTapTargetSize.shrinkWrap),
+      Switch(value: true, onChanged: null, materialTapTargetSize: ui.MaterialTapTargetSize.shrinkWrap),
+      Switch(value: true, onChanged: null, materialTapTargetSize: MaterialTapTargetSize.padded),
+    ],
+  );
+}
+''');
+      expect(violations, hasLength(2));
+      expect(violations.every((v) => v.ruleId == 'no_shrink_wrap_tap_target'), isTrue);
+    });
   });
 }

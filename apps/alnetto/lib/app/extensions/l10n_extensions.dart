@@ -35,6 +35,7 @@ extension AppFailureLocalizerX on AppLocalizations {
             ? failureCategoryCannotBeHiddenWithCount(activeExpenseCount)
             : failureCategoryCannotBeHidden,
       SystemCategoryImmutableFailure() => failureSystemCategoryImmutable,
+      CategoryNameAlreadyExistsFailure(:final name) => failureCategoryNameAlreadyExists(name),
       StorageFailure(:final operation, :final reason) => failureStorage(operation, reason),
       UnexpectedFailure(:final message) => failureUnexpected(message),
     };
@@ -44,3 +45,14 @@ extension AppFailureLocalizerX on AppLocalizations {
 /// Standalone pure helper function translating [failure] using [l10n].
 String localizeAppFailure(AppLocalizations l10n, AppFailure failure) =>
     l10n.localizeFailure(failure);
+
+/// Safe Unicode-aware string formatting helpers for localized UI labels.
+extension AlNettoStringFormattingX on String {
+  /// Returns this string with its first Unicode code point converted to uppercase.
+  String capitalizeFirst() {
+    if (isEmpty) return this;
+    final it = runes.iterator..moveNext();
+    final firstChar = String.fromCharCode(it.current);
+    return '${firstChar.toUpperCase()}${substring(firstChar.length)}';
+  }
+}
