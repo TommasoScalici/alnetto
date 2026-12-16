@@ -25,8 +25,8 @@ COSA RENDE SPECIALE ALNETTO
 • Sospensioni Temporanee: metti in pausa una spesa stagionale (es. palestra estiva) senza cancellare la memoria dei mesi pagati.
 • Disdetta Pulita: archivia i contratti conclusi mantenendoli nello storico, distinguendoli dall'eliminazione definitiva.
 
-🧠 Smart Autofill Euristico On-Device
-• Compilazione immediata a latenza zero (0 ms): digitando il nome della spesa, la categoria principale viene pre-selezionata in automatico.
+🧠 Riconoscimento Automatico On-Device
+• Compilazione istantanea: digitando il nome della spesa, la categoria principale viene pre-selezionata in automatico.
 • Motore 100% offline su oltre 200 servizi noti: nessun dato inviato all'esterno e massima privacy.
 
 🍩 Grafici Interattivi & 8 Pilastri di Spesa
@@ -36,20 +36,20 @@ COSA RENDE SPECIALE ALNETTO
 
 📈 Proiezione Flussi di Cassa a 12 Mesi
 • Prevedi in anticipo i picchi di spesa provocati da pagamenti semestrali o annuali.
-• Analisi Month-over-Month (MoM): isola le variazioni e scopri quali spese causano i picchi.
+• Confronto mese su mese: isola le variazioni e scopri subito quali spese causano i picchi.
 
 🔔 Promemoria Scadenze Puntuali
 • Notifiche locali programmate direttamente sul dispositivo prima di ogni addebito.
 • Personalizza giorni di anticipo e orario di avviso.
 
-📱 Widget Schermata Home (Glance)
+📱 Widget Schermata Home
 • Controlla il tuo "Al Netto per te" e la prossima scadenza dalla Home, senza aprire l'app.
 • Configurabile per singola istanza in modalità Spalmato o Cassa mese, con design Material 3 reattivo e cifre tabulari.
 
-🔒 Privacy Assoluta e Offline-First
-• Nessuna pubblicità né profilazione; diagnostica crash e statistiche anonime disattivate di default e solo su tuo consenso esplicito.
-• Database SQLite locale privato nella sandbox del dispositivo: funziona al 100% senza internet.
-• Esporta e importa i tuoi dati in qualsiasi momento in formato JSON, CSV o Excel nativo (.xlsx).
+🔒 Privacy Assoluta, Offline e Senza Banca
+• Nessun conto bancario da collegare e utilizzabile subito in Modalità Ospite, senza registrazione.
+• Zero pubblicità né profilazione; diagnostica crash e statistiche anonime spente di default e solo su consenso esplicito.
+• Dati salvati privatamente sul dispositivo: funziona al 100% offline con export/import in JSON, CSV ed Excel (.xlsx).
 
 🎨 Design System Material 3 Puro
 • Interfaccia rifinita secondo le linee guida Material You.

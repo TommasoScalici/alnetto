@@ -12,9 +12,9 @@ KEY FEATURES
 • Monthly Quick Override: seamlessly add bonuses, 13th-month pay, or overtime for the current month with a single tap.
 • Multimodal status indicator with clear warning thresholds: Comfortable Margin, Constrained Margin, or Deficit.
 
-⚖️ Dual Perspectives: Accrual vs Real Cashflow
-• Accrual View (Normalized Average): amortizes yearly or quarterly outgoings (insurance, taxes, fees) into monthly equivalents for lifestyle budgeting.
-• Cashflow View (Actual Monthly Debits): shows the exact out-of-pocket sum leaving your account this month, protecting day-to-day liquidity.
+⚖️ Dual Perspectives: Amortized vs Monthly Cash
+• Amortized View (Accrual Average): spreads yearly or quarterly bills (insurance, taxes, fees) into monthly equivalents for steady budgeting.
+• Monthly Cash View (Real Cashflow): shows the exact out-of-pocket total leaving your account this month, protecting day-to-day liquidity.
 
 ⚡ Variable Bills & Floating Utilities
 • Manage fluctuating electricity, heating, water, or phone bills by setting a baseline average estimate.
@@ -25,9 +25,9 @@ KEY FEATURES
 • Temporal Pauses: pause seasonal expenses (e.g. summer gym memberships) without erasing past payment history.
 • Clean Termination: end completed contracts while preserving history and charts, keeping deletion only for mistakes.
 
-🧠 Zero-Latency On-Device Smart Autofill
-• Instant offline heuristics (0 ms): as you type an expense name, the primary pillar category is pre-selected automatically.
-• 100% on-device intelligence based on 200+ known services: zero external network calls and absolute privacy.
+🧠 Instant On-Device Smart Autofill
+• Instant offline suggestions: as you type an expense name, the primary spending category is pre-selected automatically.
+• 100% on-device matching across 200+ known services: zero external network calls and total privacy.
 
 🍩 Interactive Visual Analytics & 8 Spending Pillars
 • Material 3 interactive donut chart: tap slices to inspect detailed category breakdowns.
@@ -36,20 +36,20 @@ KEY FEATURES
 
 📈 12-Month Cashflow Projections & Seasonal Peaks
 • Anticipate upcoming spending spikes from annual or seasonal obligations.
-• Month-over-Month (MoM) analysis: detect fluctuations and immediately isolate peak drivers.
+• Month-over-Month comparison: spot fluctuations and immediately see which bills drive spikes.
 
 🔔 Smart Due Date Reminders
 • Local notifications before renewals hit your bank account or card.
 • Customize advance warning days and preferred notification time.
 
-📱 Android Home Screen Widget (Glance)
+📱 Android Home Screen Widget
 • Check your "Safe to Spend" balance and next upcoming bill right from your Home screen.
 • Per-widget configurable modes (Amortized or Monthly cash) in responsive Material 3 design with tabular figures.
 
-🔒 Total Privacy & Offline-First Architecture
-• Zero ads or profiling; anonymous diagnostics & usage stats are strictly opt-in.
-• Private local SQLite database in your device sandbox: works 100% without internet.
-• Export and import anytime as JSON, CSV, or Excel (.xlsx).
+🔒 Total Privacy, Offline & No Bank Login
+• No bank credentials required—use immediately in Guest Mode with no account needed.
+• Zero ads or profiling; crash diagnostics & anonymous usage stats are off by default and strictly opt-in.
+• Stored privately on your device: works 100% offline with open export and import in JSON, CSV, or Excel (.xlsx).
 
 🎨 Pure Material 3 Design System
 • Polished interface following Google Material You guidelines.
