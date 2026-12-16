@@ -8,11 +8,12 @@ import '../tool/play_store/play_store_sync_service.dart';
 
 void main() {
   group('PlayStoreSyncService directory validation', () {
-    test('validates existing distribution directory successfully', () {
+    test('validates existing distribution directory metadata successfully', () {
       final dir = Directory('apps/alnetto/distribution/play_store');
       expect(dir.existsSync(), isTrue, reason: 'apps/alnetto/distribution/play_store must exist');
 
-      final isValid = PlayStoreSyncService.validateDistributionDirectory(dir);
+      // Store PNGs under */images are gitignored and generated on-the-fly during deploy.
+      final isValid = PlayStoreSyncService.validateDistributionDirectory(dir, requireImages: false);
       expect(isValid, isTrue);
     });
 
