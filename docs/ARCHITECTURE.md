@@ -185,7 +185,7 @@ L'architettura sposa un paradigma **Local-First con Cloud Sync opzionale**:
 ### 8.1 Guest Mode (Comportamento Predefinito)
 - **Zero Barriere d'Accesso**: L'utente può utilizzare tutte le funzionalità dell'app senza dover creare un account o effettuare il login.
 - **Confidenzialità Totale**: In Guest Mode nessun dato finanziario viaggia o viene memorizzato su server esterni; il database SQLite locale (`drift`) rappresenta la fonte di verità esclusiva.
-- **Backup ed Export Manuali**: L'utente ha sempre il pieno controllo dei propri dati tramite esportazione e importazione in formati standard aperti (JSON/CSV).
+- **Backup ed Export Manuali**: L'utente ha sempre il pieno controllo dei propri dati tramite esportazione e importazione in formati standard aperti (JSON, CSV ed Excel nativo `.xlsx`).
 
 ### 8.2 Sincronizzazione Multi-Device Opzionale (Google SSO & Cloud Sync)
 - **Attivazione su Scelta Esplicita**: Gli utenti che necessitano di sincronizzazione in tempo reale tra più device (es. smartphone e tablet) o di backup cloud continuativo possono effettuare l'accesso tramite **Google Sign-In (Google SSO)**.
