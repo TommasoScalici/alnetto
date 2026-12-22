@@ -358,5 +358,20 @@ void main() {
       final fractionBox = tester.widget<FractionallySizedBox>(find.byType(FractionallySizedBox));
       expect(fractionBox.widthFactor, equals(0.0));
     });
+
+    test('ratioForStatus reflects remaining fuel-gauge margin across thresholds', () {
+      const income = Money.fromCents(100000);
+      SafeToSpendStatus statusFor(int cents) => SafeToSpendStatus.calculate(
+        totalExpenses: Money.fromCents(cents),
+        effectiveIncome: income,
+      );
+
+      expect(AnSafeToSpendBar.ratioForStatus(null), equals(0.0));
+      expect(AnSafeToSpendBar.ratioForStatus(statusFor(0)), closeTo(1.0, 0.0001));
+      expect(AnSafeToSpendBar.ratioForStatus(statusFor(35000)), closeTo(0.65, 0.0001));
+      expect(AnSafeToSpendBar.ratioForStatus(statusFor(85000)), closeTo(0.15, 0.0001));
+      expect(AnSafeToSpendBar.ratioForStatus(statusFor(100000)), equals(0.0));
+      expect(AnSafeToSpendBar.ratioForStatus(statusFor(120000)), equals(1.0));
+    });
   });
 }

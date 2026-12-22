@@ -166,6 +166,7 @@ void main() {
           );
           final fill = (fractionBox.child! as Container).decoration! as BoxDecoration;
           expect(fill.color, equals(AppSemanticColors.light.budgetWarning));
+          expect(fractionBox.widthFactor, closeTo(cents == 85000 ? 0.15 : 0.0, 0.001));
         }
       },
     );
