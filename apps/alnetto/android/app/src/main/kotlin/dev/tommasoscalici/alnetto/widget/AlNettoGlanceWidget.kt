@@ -70,7 +70,7 @@ internal fun WidgetStatusDot(budgetStatus: String, size: Dp, radius: Dp) {
         modifier = GlanceModifier
             .size(size)
             .cornerRadius(radius)
-            .background(AlNettoWidgetTokens.statusDotColorProvider(budgetStatus)),
+            .background(AlNettoWidgetTokens.statusColorProvider(budgetStatus)),
     ) {}
 }
 

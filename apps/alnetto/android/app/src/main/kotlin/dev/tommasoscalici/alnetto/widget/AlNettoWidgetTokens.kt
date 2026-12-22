@@ -92,7 +92,7 @@ internal object AlNettoWidgetTokens {
         const val CASH_FLOW_BUDGET_STATUS_LABEL = "cash_flow_budget_status_label"
     }
 
-    fun statusDotColorProvider(budgetStatus: String): ColorProvider {
+    fun statusColorProvider(budgetStatus: String): ColorProvider {
         val colorRes = when (budgetStatus) {
             "under_budget" -> R.color.alnetto_budget_safe
             "near_limit" -> R.color.alnetto_budget_warning

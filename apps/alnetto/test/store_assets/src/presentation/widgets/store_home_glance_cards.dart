@@ -95,11 +95,11 @@ class HomeGlanceWideCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(3),
                   child: Container(
                     height: 6,
-                    color: const Color(0xFF381E72),
+                    color: const Color(0xFF2B2831),
                     child: FractionallySizedBox(
                       alignment: Alignment.centerLeft,
-                      widthFactor: 0.51,
-                      child: Container(color: const Color(0xFFD0BCFF)),
+                      widthFactor: 0.49,
+                      child: Container(color: const Color(0xFF8BD69A)),
                     ),
                   ),
                 ),

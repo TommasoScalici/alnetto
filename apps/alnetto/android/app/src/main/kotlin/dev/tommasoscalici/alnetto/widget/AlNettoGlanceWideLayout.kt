@@ -106,11 +106,13 @@ internal fun WideWidgetContent(
                 if (presentation.hasBudget) {
                     Column(modifier = GlanceModifier.fillMaxWidth()) {
                         LinearProgressIndicator(
-                            progress = presentation.spentRatio,
+                            progress = presentation.remainingGaugeRatio,
                             modifier = GlanceModifier
                                 .fillMaxWidth()
                                 .height(AlNettoWidgetTokens.ProgressHeight)
                                 .cornerRadius(AlNettoWidgetTokens.RadiusProgress),
+                            color = AlNettoWidgetTokens.statusColorProvider(presentation.budgetStatus),
+                            backgroundColor = GlanceTheme.colors.surfaceVariant,
                         )
                         Spacer(modifier = GlanceModifier.height(AlNettoWidgetTokens.RadiusProgress))
                         Text(
