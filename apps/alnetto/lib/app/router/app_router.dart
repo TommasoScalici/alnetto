@@ -35,6 +35,7 @@ GoRouter appRouter(Ref ref) {
     ..onDispose(refreshTick.dispose);
 
   return GoRouter(
+    navigatorKey: rootNavigatorKey,
     initialLocation: '/welcome',
     refreshListenable: refreshTick,
     routes: $appRoutes,

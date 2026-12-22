@@ -144,5 +144,54 @@ void main() {
       expect(decoded, hasLength(1));
       expect(decoded.single.rows.single, ['Valid']);
     });
+
+    test('resolves sheets via workbook.xml.rels when sheet1.xml is missing, reordered, or case-variant', () {
+      const workbookXml = '''
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+          xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets>
+    <sheet name="Spese" sheetId="2" r:id="rId2"/>
+    <sheet name="Riepilogo" sheetId="1" r:id="rId1"/>
+  </sheets>
+</workbook>''';
+
+      const relsXml = '''
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Target="/xl/worksheets/sheet3.xml"/>
+  <Relationship Id="rId2" Target="worksheets/Sheet2.xml"/>
+</Relationships>''';
+
+      const sharedStringsXml = '''
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <si><t>Affitto</t></si>
+</sst>''';
+
+      const sheet2Xml = '''
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <sheetData><row r="1"><c r="A1" t="s"><v>0</v></c></row></sheetData>
+</worksheet>''';
+
+      const sheet3Xml = '''
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>Totale</t></is></c></row></sheetData>
+</worksheet>''';
+
+      final archive = Archive()
+        ..addFile(ArchiveFile.string('xl/workbook.xml', workbookXml))
+        ..addFile(ArchiveFile.string('xl/_rels/workbook.xml.rels', relsXml))
+        ..addFile(ArchiveFile.string('xl/SharedStrings.xml', sharedStringsXml))
+        ..addFile(ArchiveFile.string('xl/worksheets/Sheet2.xml', sheet2Xml))
+        ..addFile(ArchiveFile.string('xl/worksheets/sheet3.xml', sheet3Xml));
+
+      final decoded = XlsxWorkbookCodec.decode(ZipEncoder().encode(archive));
+      expect(decoded, hasLength(2));
+      expect(decoded[0].name, 'Spese');
+      expect(decoded[0].rows.single, ['Affitto']);
+      expect(decoded[1].name, 'Riepilogo');
+      expect(decoded[1].rows.single, ['Totale']);
+    });
   });
 }

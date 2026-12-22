@@ -78,7 +78,7 @@ final class Yearly extends Recurrence {
     final start = CalendarUtils.dateOnly(startDate);
     final firstDueDate = nextDueDate(from: start, includeToday: true);
     if (installments == 1) return firstDueDate;
-    return CalendarUtils.addYears(firstDueDate, installments - 1);
+    return CalendarUtils.addYears(firstDueDate, installments - 1, preferredDay: dayOfMonth);
   }
 
   @override

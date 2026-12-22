@@ -11,11 +11,15 @@ class DashboardUpcomingList extends StatelessWidget {
     required this.upcomingExpenses,
     required this.categoriesById,
     required this.referenceDate,
+    this.hasExpenses = false,
     super.key,
     this.onExpenseTap,
     this.onViewAllPressed,
     this.onAddExpensePressed,
   });
+
+  /// Whether at least one expense exists in the repository (active, paused, or ended).
+  final bool hasExpenses;
 
   /// The list of upcoming recurring expenses sorted by next due date.
   final List<Expense> upcomingExpenses;
@@ -40,6 +44,16 @@ class DashboardUpcomingList extends StatelessWidget {
     final l10n = context.l10n;
 
     if (upcomingExpenses.isEmpty) {
+      if (hasExpenses) {
+        return AnEmptyState(
+          icon: Icons.event_available_rounded,
+          title: l10n.dashboardNoUpcomingMonthTitle,
+          description: l10n.dashboardNoUpcomingMonthDescription,
+          actionLabel: l10n.dashboardViewAllExpensesAction,
+          onActionPressed: onViewAllPressed,
+          padding: AppSpacing.insetsXl,
+        );
+      }
       return AnEmptyState(
         icon: Icons.calendar_month_outlined,
         title: l10n.dashboardEmptyExpensesTitle,

@@ -44,6 +44,24 @@ abstract final class CalendarUtils {
         : DateTime(dateTime.year, dateTime.month, dateTime.day);
   }
 
+  /// Adds [days] calendar days to [from] without DST hour-drift.
+  ///
+  /// Preserves [DateTime.isUtc] unless [asUtc] is explicitly specified.
+  static DateTime addDays(DateTime from, int days, {bool? asUtc}) {
+    final useUtc = asUtc ?? from.isUtc;
+    return useUtc
+        ? DateTime.utc(from.year, from.month, from.day + days)
+        : DateTime(from.year, from.month, from.day + days);
+  }
+
+  /// Returns the signed number of whole calendar days between [start] and [end],
+  /// ignoring time-of-day and DST offset shifts.
+  static int daysBetween(DateTime start, DateTime end) {
+    final utcStart = DateTime.utc(start.year, start.month, start.day);
+    final utcEnd = DateTime.utc(end.year, end.month, end.day);
+    return utcEnd.difference(utcStart).inDays;
+  }
+
   /// Adds [months] to [from], clamping the resulting day to the end of the month
   /// when necessary (e.g. January 31 + 1 month = February 28/29).
   ///
@@ -121,8 +139,6 @@ abstract final class CalendarUtils {
     final diff = (targetWeekday - normalized.weekday) % 7;
     final daysToAdd = diff == 0 ? (includeToday ? 0 : 7) : (diff < 0 ? diff + 7 : diff);
 
-    return normalized.isUtc
-        ? DateTime.utc(normalized.year, normalized.month, normalized.day + daysToAdd)
-        : DateTime(normalized.year, normalized.month, normalized.day + daysToAdd);
+    return addDays(normalized, daysToAdd);
   }
 }

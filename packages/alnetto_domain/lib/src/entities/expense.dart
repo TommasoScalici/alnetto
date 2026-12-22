@@ -228,10 +228,7 @@ final class Expense {
         return null;
       }
 
-      searchFrom = CalendarUtils.dateOnly(
-        coveringInterval.pausedUntil!.add(const Duration(days: 1)),
-        asUtc: startDate.isUtc,
-      );
+      searchFrom = CalendarUtils.addDays(coveringInterval.pausedUntil!, 1, asUtc: startDate.isUtc);
       searchIncludeToday = true;
     }
 

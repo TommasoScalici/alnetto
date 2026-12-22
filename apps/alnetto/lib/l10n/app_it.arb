@@ -810,6 +810,14 @@
   "@dashboardNoIncomeTitle": {
     "description": "Titolo del banner promozionale che invita a configurare un'entrata mensile"
   },
+  "dashboardNoUpcomingMonthDescription": "Tutte le spese registrate sono in pausa o concluse in questo periodo.",
+  "@dashboardNoUpcomingMonthDescription": {
+    "description": "Descrizione dello stato vuoto della lista scadenze in dashboard quando esistono spese ma nessuna è attiva nel mese visualizzato"
+  },
+  "dashboardNoUpcomingMonthTitle": "Nessun addebito attivo questo mese",
+  "@dashboardNoUpcomingMonthTitle": {
+    "description": "Titolo dello stato vuoto della lista scadenze in dashboard quando esistono spese ma nessuna è attiva nel mese visualizzato"
+  },
   "dashboardPendingToDebit": "{amount} da addebitare",
   "@dashboardPendingToDebit": {
     "description": "Valore delle uscite ancora pendenti di addebito nel mese",
@@ -999,6 +1007,14 @@
   "dataImportErrorNoRows": "Nessuna riga di dati trovata nel foglio di calcolo.",
   "@dataImportErrorNoRows": {
     "description": "Localized error shown when an uploaded CSV or Excel sheet has no data rows"
+  },
+  "dataImportPasteConfirmAction": "Analizza",
+  "@dataImportPasteConfirmAction": {
+    "description": "Etichetta del pulsante di conferma nel dialogo di incolla testo per l'importazione"
+  },
+  "dataImportPasteDialogHint": "Incolla righe CSV, testo da foglio di calcolo o backup JSON...",
+  "@dataImportPasteDialogHint": {
+    "description": "Placeholder del campo di testo nel dialogo di incolla testo per l'importazione"
   },
   "dataImportPasteTextAction": "Incolla testo diretto",
   "@dataImportPasteTextAction": {

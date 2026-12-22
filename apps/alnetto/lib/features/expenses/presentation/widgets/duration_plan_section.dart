@@ -19,9 +19,13 @@ class DurationPlanSection extends StatelessWidget {
     required this.onContinuousToggled,
     required this.onStartDateChanged,
     required this.onInstallmentsChanged,
+    this.recurrence = const Monthly.fromTrusted(1),
     super.key,
     this.endDate,
   });
+
+  /// Active recurrence cadence governing installment unit math.
+  final Recurrence recurrence;
 
   /// Whether the plan is indefinite / continuous.
   final bool isContinuous;
@@ -125,6 +129,7 @@ class DurationPlanSection extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 InstallmentsStepperSlider(
+                  recurrence: recurrence,
                   totalInstallments: totalInstallments ?? 12,
                   onInstallmentsChanged: onInstallmentsChanged,
                 ),

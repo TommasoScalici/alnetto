@@ -642,6 +642,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dashboardNoIncomeTitle => 'Nessun dato sulle entrate';
 
   @override
+  String get dashboardNoUpcomingMonthDescription =>
+      'Tutte le spese registrate sono in pausa o concluse in questo periodo.';
+
+  @override
+  String get dashboardNoUpcomingMonthTitle => 'Nessun addebito attivo questo mese';
+
+  @override
   String dashboardPendingToDebit(String amount) {
     return '$amount da addebitare';
   }
@@ -793,6 +800,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get dataImportErrorNoRows => 'Nessuna riga di dati trovata nel foglio di calcolo.';
+
+  @override
+  String get dataImportPasteConfirmAction => 'Analizza';
+
+  @override
+  String get dataImportPasteDialogHint =>
+      'Incolla righe CSV, testo da foglio di calcolo o backup JSON...';
 
   @override
   String get dataImportPasteTextAction => 'Incolla testo diretto';

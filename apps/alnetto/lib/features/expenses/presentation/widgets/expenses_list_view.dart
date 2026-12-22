@@ -48,29 +48,45 @@ class ExpensesListView extends StatelessWidget {
       );
     }
 
+    return CustomScrollView(slivers: [ExpensesSliverList(state: state)]);
+  }
+}
+
+/// Sliver variant of [ExpensesListView] for direct embedding inside a `CustomScrollView`.
+class ExpensesSliverList extends StatelessWidget {
+  /// Creates an [ExpensesSliverList].
+  const ExpensesSliverList({required this.state, super.key});
+
+  /// The active expenses list state.
+  final ExpensesListState state;
+
+  @override
+  Widget build(BuildContext context) {
     final locale = Localizations.localeOf(context).toString();
     final l10n = context.l10n;
 
-    return ListView.separated(
+    return SliverPadding(
       padding: const EdgeInsets.only(
         left: AppSpacing.lg,
         right: AppSpacing.lg,
         top: AppSpacing.xs,
         bottom: AppSpacing.xxxl + AppSpacing.xxxl,
       ),
-      itemCount: state.filteredExpenses.length,
-      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
-      itemBuilder: (context, index) {
-        final expense = state.filteredExpenses[index];
-        return _ExpenseItemTile(
-          expense: expense,
-          primaryCat: state.primaryCategoryOf(expense),
-          secondaryCats: state.secondaryCategoriesOf(expense),
-          now: state.now,
-          locale: locale,
-          l10n: l10n,
-        );
-      },
+      sliver: SliverList.separated(
+        itemCount: state.filteredExpenses.length,
+        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+        itemBuilder: (context, index) {
+          final expense = state.filteredExpenses[index];
+          return _ExpenseItemTile(
+            expense: expense,
+            primaryCat: state.primaryCategoryOf(expense),
+            secondaryCats: state.secondaryCategoriesOf(expense),
+            now: state.now,
+            locale: locale,
+            l10n: l10n,
+          );
+        },
+      ),
     );
   }
 }

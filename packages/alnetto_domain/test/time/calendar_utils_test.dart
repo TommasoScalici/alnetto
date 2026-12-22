@@ -236,5 +236,23 @@ void main() {
         expect(CalendarUtils.tryParseIsoDate('2201-01-01', minYear: 1900, maxYear: 2200), isNull);
       });
     });
+
+    group('addDays & daysBetween', () {
+      test('addDays supports positive, negative, zero, UTC/local, and DST boundaries', () {
+        expect(CalendarUtils.addDays(DateTime.utc(2026, 3, 28), 7), DateTime.utc(2026, 4, 4));
+        expect(CalendarUtils.addDays(DateTime(2026, 3, 28), 7), DateTime(2026, 4, 4));
+        expect(CalendarUtils.addDays(DateTime(2026, 10, 24), 7), DateTime(2026, 10, 31));
+        expect(CalendarUtils.addDays(DateTime.utc(2026, 3, 2), -2), DateTime.utc(2026, 2, 28));
+        expect(CalendarUtils.addDays(DateTime(2026, 5, 10, 18), 0), DateTime(2026, 5, 10));
+        expect(CalendarUtils.addDays(DateTime(2026, 5, 10), 1, asUtc: true).isUtc, isTrue);
+      });
+
+      test('daysBetween computes signed calendar day deltas across DST transitions', () {
+        expect(CalendarUtils.daysBetween(DateTime(2026, 3, 28), DateTime(2026, 4, 4)), 7);
+        expect(CalendarUtils.daysBetween(DateTime(2026, 10, 24), DateTime(2026, 10, 31)), 7);
+        expect(CalendarUtils.daysBetween(DateTime.utc(2026, 5, 10), DateTime.utc(2026, 5, 10)), 0);
+        expect(CalendarUtils.daysBetween(DateTime.utc(2026, 5, 10), DateTime.utc(2026, 5, 7)), -3);
+      });
+    });
   });
 }

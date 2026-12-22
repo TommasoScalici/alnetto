@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/app/providers.dart';
+import 'package:alnetto/app/widgets/app_inline_error_banner.dart';
 import 'package:alnetto/features/expenses/application/expense_form_controller.dart';
 import 'package:alnetto/features/expenses/presentation/screens/expense_form_screen.dart';
-import 'package:alnetto/features/expenses/presentation/widgets/expense_form_card.dart';
 import 'package:alnetto_data/alnetto_data.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -264,7 +264,7 @@ void main() {
 
         final bannerFinder = find.byKey(const Key('expense_form_error_banner'));
         expect(bannerFinder, findsOneWidget);
-        expect(find.byType(ExpenseFormErrorBanner), findsOneWidget);
+        expect(find.byType(AppInlineErrorBanner), findsOneWidget);
         expect(
           find.text('Impossibile salvare la spesa. Controlla i dati inseriti e riprova.'),
           findsOneWidget,

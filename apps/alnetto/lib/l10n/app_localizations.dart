@@ -1005,6 +1005,18 @@ abstract class AppLocalizations {
   /// **'Nessun dato sulle entrate'**
   String get dashboardNoIncomeTitle;
 
+  /// Descrizione dello stato vuoto della lista scadenze in dashboard quando esistono spese ma nessuna è attiva nel mese visualizzato
+  ///
+  /// In it, this message translates to:
+  /// **'Tutte le spese registrate sono in pausa o concluse in questo periodo.'**
+  String get dashboardNoUpcomingMonthDescription;
+
+  /// Titolo dello stato vuoto della lista scadenze in dashboard quando esistono spese ma nessuna è attiva nel mese visualizzato
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun addebito attivo questo mese'**
+  String get dashboardNoUpcomingMonthTitle;
+
   /// Valore delle uscite ancora pendenti di addebito nel mese
   ///
   /// In it, this message translates to:
@@ -1262,6 +1274,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Nessuna riga di dati trovata nel foglio di calcolo.'**
   String get dataImportErrorNoRows;
+
+  /// Etichetta del pulsante di conferma nel dialogo di incolla testo per l'importazione
+  ///
+  /// In it, this message translates to:
+  /// **'Analizza'**
+  String get dataImportPasteConfirmAction;
+
+  /// Placeholder del campo di testo nel dialogo di incolla testo per l'importazione
+  ///
+  /// In it, this message translates to:
+  /// **'Incolla righe CSV, testo da foglio di calcolo o backup JSON...'**
+  String get dataImportPasteDialogHint;
 
   /// Pulsante per incollare direttamente testo CSV o JSON negli appunti
   ///

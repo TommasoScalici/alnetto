@@ -1,4 +1,5 @@
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
+import 'package:alnetto/app/widgets/app_inline_error_banner.dart';
 import 'package:alnetto/features/expenses/application/expense_form_controller.dart';
 import 'package:alnetto/features/expenses/application/expense_form_state.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/expense_form_card.dart';
@@ -88,9 +89,16 @@ class ExpenseFormBody extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (errorText != null)
-            ExpenseFormErrorBanner(
+            AppInlineErrorBanner(
               key: const Key('expense_form_error_banner'),
               message: errorText,
+              margin: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.md,
+                AppSpacing.lg,
+                AppSpacing.xs,
+              ),
+              dismissButtonKey: const Key('expense_form_error_dismiss_button'),
               onDismiss: notifier.clearError,
             ),
           Expanded(

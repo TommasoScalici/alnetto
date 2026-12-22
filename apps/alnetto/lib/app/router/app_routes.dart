@@ -14,6 +14,9 @@ import 'package:go_router/go_router.dart';
 
 part 'app_routes.g.dart';
 
+/// Root navigator key used by full-screen routes that must present above the bottom navigation bar.
+final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
+
 @TypedStatefulShellRoute<AppShellRouteData>(
   branches: <TypedStatefulShellBranch<StatefulShellBranchData>>[
     TypedStatefulShellBranch<DashboardBranchData>(
@@ -95,6 +98,9 @@ class ExpensesRoute extends GoRouteData with $ExpensesRoute {
 class NewExpenseRoute extends GoRouteData with $NewExpenseRoute {
   const NewExpenseRoute();
 
+  /// Presents above the bottom navigation shell so `UnsavedChangesGuard` cannot be bypassed.
+  static final GlobalKey<NavigatorState> $parentNavigatorKey = rootNavigatorKey;
+
   @override
   Widget build(BuildContext context, GoRouterState state) => const ExpenseFormScreen();
 }
@@ -111,10 +117,14 @@ class ExpenseDetailRoute extends GoRouteData with $ExpenseDetailRoute {
 class EditExpenseRoute extends GoRouteData with $EditExpenseRoute {
   const EditExpenseRoute({required this.id});
 
+  /// Presents above the bottom navigation shell so `UnsavedChangesGuard` cannot be bypassed.
+  static final GlobalKey<NavigatorState> $parentNavigatorKey = rootNavigatorKey;
+
   final String id;
 
   @override
-  Widget build(BuildContext context, GoRouterState state) => ExpenseFormScreen(expenseId: id);
+  Widget build(BuildContext context, GoRouterState state) =>
+      ExpenseFormScreen(key: ValueKey(id), expenseId: id);
 }
 
 class AnalyticsRoute extends GoRouteData with $AnalyticsRoute {

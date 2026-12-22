@@ -810,6 +810,14 @@
   "@dashboardNoIncomeTitle": {
     "description": "Title of promotional banner inviting user to configure monthly income"
   },
+  "dashboardNoUpcomingMonthDescription": "All recorded expenses are paused or ended for this period.",
+  "@dashboardNoUpcomingMonthDescription": {
+    "description": "Description for the dashboard upcoming list empty state when expenses exist but none are active in the viewed month"
+  },
+  "dashboardNoUpcomingMonthTitle": "No active debits this month",
+  "@dashboardNoUpcomingMonthTitle": {
+    "description": "Title for the dashboard upcoming list empty state when expenses exist but none are active in the viewed month"
+  },
   "dashboardPendingToDebit": "{amount} pending debit",
   "@dashboardPendingToDebit": {
     "description": "Amount pending debit in the month when no budget is configured",
@@ -999,6 +1007,14 @@
   "dataImportErrorNoRows": "No data rows were found in the spreadsheet.",
   "@dataImportErrorNoRows": {
     "description": "Localized error shown when an uploaded CSV or Excel sheet has no data rows"
+  },
+  "dataImportPasteConfirmAction": "Analyze",
+  "@dataImportPasteConfirmAction": {
+    "description": "Confirm button label in the paste-text import dialog"
+  },
+  "dataImportPasteDialogHint": "Paste CSV rows, spreadsheet text, or a JSON backup...",
+  "@dataImportPasteDialogHint": {
+    "description": "Placeholder hint for the text input in the paste-text import dialog"
   },
   "dataImportPasteTextAction": "Paste raw text",
   "@dataImportPasteTextAction": {

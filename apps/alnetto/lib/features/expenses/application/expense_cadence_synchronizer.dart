@@ -4,6 +4,17 @@ import 'package:alnetto_domain/alnetto_domain.dart';
 /// Pure calculation helper responsible for synchronizing recurrence cadence rules,
 /// start dates, and installment end dates within [ExpenseFormState].
 abstract final class ExpenseCadenceSynchronizer {
+  /// Maximum planning horizon in years for fixed-term installment plans.
+  static const int maxHorizonYears = 50;
+
+  /// Maximum allowed installments for [recurrence] within [maxHorizonYears].
+  static int maxInstallmentsFor(Recurrence recurrence) => switch (recurrence) {
+    Weekly() => maxHorizonYears * 52,
+    Monthly() => maxHorizonYears * 12,
+    EveryNMonths(:final intervalMonths) => (maxHorizonYears * 12 ~/ intervalMonths).clamp(1, 600),
+    Yearly() => maxHorizonYears,
+  };
+
   /// Aligns start date and end date when the user selects a new [Recurrence] cadence rule.
   static ExpenseFormState onRecurrenceChanged(ExpenseFormState current, Recurrence recurrence) {
     final DateTime updatedStartDate;
@@ -143,9 +154,10 @@ abstract final class ExpenseCadenceSynchronizer {
   /// Updates the target number of installments and adjusts the end date accordingly.
   static ExpenseFormState onInstallmentsChanged(ExpenseFormState current, int installments) {
     if (installments < 1) return current;
+    final bounded = installments.clamp(1, maxInstallmentsFor(current.recurrence));
     final endDate = current.recurrence.calculateEndDate(
       startDate: current.startDate,
-      installments: installments,
+      installments: bounded,
     );
     return current.copyWith(endDate: endDate);
   }

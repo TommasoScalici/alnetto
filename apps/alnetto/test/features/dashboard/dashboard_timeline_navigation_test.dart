@@ -79,5 +79,57 @@ void main() {
       expect(state.isCurrentMonth, isTrue);
       expect(state.referenceDate.month, equals(6));
     });
+
+    test(
+      'future month has zero debited for 1st-of-month bill and includes mid-month new contracts',
+      () async {
+        final fakeClock = FakeClock(DateTime(2026, 6, 15));
+        final store = AlNettoDataStore.inMemory(clock: fakeClock);
+        addTearDown(store.close);
+
+        await store.categories.saveCategory(catCasa);
+        await store.expenses.saveExpense(
+          Expense(
+            id: const ExpenseId.fromTrusted('exp-first'),
+            title: 'Affitto 1°',
+            amount: const Money.fromCents(80000),
+            recurrence: Monthly(1),
+            categoryIds: [catCasa.id],
+            startDate: DateTime(2026),
+          ),
+        );
+        await store.expenses.saveExpense(
+          Expense(
+            id: const ExpenseId.fromTrusted('exp-mid'),
+            title: 'Fibra Metà Mese',
+            amount: const Money.fromCents(3000),
+            recurrence: Monthly(20),
+            categoryIds: [catCasa.id],
+            startDate: DateTime(2026, 7, 20),
+          ),
+        );
+
+        final container = ProviderContainer(
+          overrides: [
+            dataStoreProvider.overrideWithValue(store),
+            clockProvider.overrideWithValue(fakeClock),
+          ],
+        );
+        final sub = container.listen(dashboardControllerProvider, (_, _) {});
+        addTearDown(sub.close);
+        addTearDown(container.dispose);
+
+        await container.read(dashboardControllerProvider.future);
+        container.read(dashboardControllerProvider.notifier).nextMonth();
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        final julyState = container.read(dashboardControllerProvider).requireValue;
+
+        expect(julyState.referenceDate, equals(DateTime(2026, 7)));
+        expect(julyState.accrualTotalExpenses, equals(const Money.fromCents(83000)));
+        expect(julyState.accrualDebitedThisMonth, equals(const Money.zero()));
+        expect(julyState.cashFlowDebitedThisMonth, equals(const Money.zero()));
+        expect(julyState.cashFlowRemainingThisMonth, equals(const Money.fromCents(83000)));
+      },
+    );
   });
 }

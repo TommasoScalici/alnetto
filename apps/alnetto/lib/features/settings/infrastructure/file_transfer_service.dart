@@ -69,7 +69,9 @@ final class NativeFileTransferService implements FileTransferService {
     String? subject,
   }) async {
     final xFile = XFile.fromData(Uint8List.fromList(bytes), name: fileName, mimeType: mimeType);
-    await SharePlus.instance.share(ShareParams(files: [xFile], subject: subject ?? fileName));
+    await SharePlus.instance.share(
+      ShareParams(files: [xFile], fileNameOverrides: [fileName], subject: subject ?? fileName),
+    );
   }
 
   @override

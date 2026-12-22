@@ -41,6 +41,7 @@ class _ProPaywallBottomSheetState extends ConsumerState<ProPaywallBottomSheet> {
   String? _checkedUserId;
   ProWaitlistEntry? _waitlistEntry;
   String? _errorMessage;
+  String? _infoMessage;
 
   @override
   void initState() {
@@ -88,6 +89,7 @@ class _ProPaywallBottomSheetState extends ConsumerState<ProPaywallBottomSheet> {
     setState(() {
       _isSubmitting = true;
       _errorMessage = null;
+      _infoMessage = null;
     });
 
     final result = await ProPaywallWaitlistHelper.joinWaitlist(
@@ -122,6 +124,7 @@ class _ProPaywallBottomSheetState extends ConsumerState<ProPaywallBottomSheet> {
     setState(() {
       _isSubmitting = true;
       _errorMessage = null;
+      _infoMessage = null;
     });
 
     final result = await ProPaywallWaitlistHelper.leaveWaitlist(
@@ -134,6 +137,7 @@ class _ProPaywallBottomSheetState extends ConsumerState<ProPaywallBottomSheet> {
     setState(() {
       if (result.completed) {
         _waitlistEntry = null;
+        _infoMessage = leftMessage;
       }
       _errorMessage = result.errorMessage;
       _isSubmitting = false;
@@ -204,6 +208,7 @@ class _ProPaywallBottomSheetState extends ConsumerState<ProPaywallBottomSheet> {
               isJoined: isJoined,
               joinedEmail: _waitlistEntry?.email,
               errorMessage: _errorMessage,
+              infoMessage: _infoMessage,
             ),
             ProPaywallFeatureList(isPro: isPro),
             AppSpacing.gapVLg,

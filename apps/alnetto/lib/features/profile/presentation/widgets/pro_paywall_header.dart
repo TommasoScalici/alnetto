@@ -87,6 +87,7 @@ class ProPaywallStatusSection extends StatelessWidget {
     required this.isJoined,
     this.joinedEmail,
     this.errorMessage,
+    this.infoMessage,
     super.key,
   });
 
@@ -101,6 +102,9 @@ class ProPaywallStatusSection extends StatelessWidget {
 
   /// Optional inline error message.
   final String? errorMessage;
+
+  /// Optional inline informational confirmation message.
+  final String? infoMessage;
 
   @override
   Widget build(BuildContext context) {
@@ -132,6 +136,14 @@ class ProPaywallStatusSection extends StatelessWidget {
         body: l10n.proPaywallWaitlistJoinedBody(joinedEmail!),
         containerColor: colorScheme.primaryContainer,
         foregroundColor: colorScheme.onPrimaryContainer,
+      );
+    }
+    if (infoMessage != null) {
+      return ProPaywallStatusBanner(
+        icon: Icons.check_circle_outline_rounded,
+        body: infoMessage!,
+        containerColor: colorScheme.secondaryContainer,
+        foregroundColor: colorScheme.onSecondaryContainer,
       );
     }
     return const SizedBox.shrink();

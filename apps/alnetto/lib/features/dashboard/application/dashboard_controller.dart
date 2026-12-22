@@ -76,6 +76,7 @@ class DashboardController extends _$DashboardController {
 
   void _subscribeToIncome(IncomeRepository repo, YearMonth ym, Clock clock) {
     unawaited(_subIncome?.cancel());
+    _hasIncome = false;
     _subIncome = repo.watchMonthlyIncome(ym).listen((income) {
       _latestIncome = income;
       _hasIncome = true;
@@ -125,7 +126,6 @@ class DashboardController extends _$DashboardController {
       _selectedDate = DateTime(prev.year, prev.month);
     }
     _subscribeToIncome(ref.read(incomeRepositoryProvider), _effectiveYearMonth(now), clock);
-    _emitIfReady(clock);
   }
 
   /// Navigates view to the succeeding month.
@@ -139,7 +139,6 @@ class DashboardController extends _$DashboardController {
       _selectedDate = DateTime(next.year, next.month);
     }
     _subscribeToIncome(ref.read(incomeRepositoryProvider), _effectiveYearMonth(now), clock);
-    _emitIfReady(clock);
   }
 
   /// Resets month navigation to the real-time calendar month.
@@ -147,7 +146,6 @@ class DashboardController extends _$DashboardController {
     _selectedDate = null;
     final clock = ref.read(clockProvider);
     _subscribeToIncome(ref.read(incomeRepositoryProvider), _effectiveYearMonth(clock.now()), clock);
-    _emitIfReady(clock);
   }
 
   /// Sets the calculation and display mode for the dashboard (accrual vs cashFlow).
@@ -166,16 +164,23 @@ class DashboardController extends _$DashboardController {
         _selectedDate == null ||
         (_selectedDate!.year == now.year && _selectedDate!.month == now.month);
 
-    final DateTime evalDate;
+    final currentMonthStart = DateTime(now.year, now.month);
+    final isFuture = !isCurrent && _selectedDate!.isAfter(currentMonthStart);
+
+    final DateTime summaryEvalDate;
+    final DateTime upcomingEvalDate;
     if (isCurrent) {
-      evalDate = now;
+      summaryEvalDate = now;
+      upcomingEvalDate = now;
     } else {
       final selected = _selectedDate!;
-      if (selected.isBefore(DateTime(now.year, now.month))) {
-        final lastDay = CalendarUtils.daysInMonth(selected.year, selected.month);
-        evalDate = DateTime(selected.year, selected.month, lastDay, 23, 59, 59);
+      final lastDay = CalendarUtils.daysInMonth(selected.year, selected.month);
+      if (selected.isBefore(currentMonthStart)) {
+        summaryEvalDate = DateTime(selected.year, selected.month, lastDay, 23, 59, 59);
+        upcomingEvalDate = summaryEvalDate;
       } else {
-        evalDate = DateTime(selected.year, selected.month);
+        summaryEvalDate = DateTime(selected.year, selected.month, lastDay);
+        upcomingEvalDate = DateTime(selected.year, selected.month);
       }
     }
 
@@ -183,23 +188,25 @@ class DashboardController extends _$DashboardController {
     final accrualSummary = MonthlyFinancialSummary.compute(
       expenses: expenses,
       mode: DashboardDisplayMode.accrual,
-      evalDate: evalDate,
+      evalDate: summaryEvalDate,
       income: income,
+      isFutureMonth: isFuture,
     );
 
     // 2. Cash flow mode (Cassa Mese / Esborso effettivo)
     final cashFlowSummary = MonthlyFinancialSummary.compute(
       expenses: expenses,
       mode: DashboardDisplayMode.cashFlow,
-      evalDate: evalDate,
+      evalDate: summaryEvalDate,
       income: income,
+      isFutureMonth: isFuture,
     );
 
     // Sort upcoming expenses by their next due date
     final candidateExpenses = [
       for (final e in expenses)
-        if (!e.isPausedAt(evalDate) && !e.isEndedAt(evalDate))
-          (expense: e, nextDueDate: e.nextDueDate(from: evalDate, includeToday: true)),
+        if (!e.isPausedAt(upcomingEvalDate) && !e.isEndedAt(upcomingEvalDate))
+          (expense: e, nextDueDate: e.nextDueDate(from: upcomingEvalDate, includeToday: true)),
     ];
 
     final sortedCandidates = [
@@ -211,7 +218,7 @@ class DashboardController extends _$DashboardController {
     final categoriesById = {for (final c in categories) c.id: c};
 
     return DashboardState(
-      referenceDate: evalDate,
+      referenceDate: upcomingEvalDate,
       displayMode: _displayMode,
       isCurrentMonth: isCurrent,
       monthlyIncome: income,

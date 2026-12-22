@@ -363,7 +363,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(joinedService.entries, isEmpty);
-      expect(find.text("Iscrizione alla lista d'attesa PRO annullata."), findsOneWidget);
+      expect(find.text("Iscrizione alla lista d'attesa PRO annullata."), findsWidgets);
       expect(find.text('Avvisami al lancio PRO'), findsOneWidget);
     });
   });

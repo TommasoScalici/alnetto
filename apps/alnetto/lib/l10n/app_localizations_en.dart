@@ -637,6 +637,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardNoIncomeTitle => 'No income configured';
 
   @override
+  String get dashboardNoUpcomingMonthDescription =>
+      'All recorded expenses are paused or ended for this period.';
+
+  @override
+  String get dashboardNoUpcomingMonthTitle => 'No active debits this month';
+
+  @override
   String dashboardPendingToDebit(String amount) {
     return '$amount pending debit';
   }
@@ -787,6 +794,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dataImportErrorNoRows => 'No data rows were found in the spreadsheet.';
+
+  @override
+  String get dataImportPasteConfirmAction => 'Analyze';
+
+  @override
+  String get dataImportPasteDialogHint => 'Paste CSV rows, spreadsheet text, or a JSON backup...';
 
   @override
   String get dataImportPasteTextAction => 'Paste raw text';

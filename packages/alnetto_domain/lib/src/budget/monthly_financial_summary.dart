@@ -23,6 +23,9 @@ final class MonthlyFinancialSummary {
   });
 
   /// Pure deterministic evaluation of monthly financial metrics for [evalDate].
+  ///
+  /// When [isFutureMonth] is `true`, no portion is marked as debited yet
+  /// (`debitedExpenses == 0`, `remainingExpenses == totalExpenses`).
   factory MonthlyFinancialSummary.compute({
     required Iterable<Expense> expenses,
     required DashboardDisplayMode mode,
@@ -30,6 +33,7 @@ final class MonthlyFinancialSummary {
     MonthlyIncome? income,
     Currency fallbackCurrency = Currency.eur,
     double warningThreshold = SafeToSpendStatus.defaultWarningThreshold,
+    bool isFutureMonth = false,
   }) {
     final currency = income?.hasIncome == true
         ? income!.effectiveIncome.currency
@@ -42,12 +46,20 @@ final class MonthlyFinancialSummary {
     if (mode.isAccrual) {
       final accrualActiveExpenses = expenses.accrualActiveAt(evalDate).toList(growable: false);
       total = accrualActiveExpenses.totalMonthlyEquivalent(currency: currency);
-      debited = accrualActiveExpenses.debitedThisMonthAt(evalDate, currency: currency);
-      remaining = accrualActiveExpenses.remainingThisMonthAt(evalDate, currency: currency);
+      debited = isFutureMonth
+          ? Money.zero(currency)
+          : accrualActiveExpenses.debitedThisMonthAt(evalDate, currency: currency);
+      remaining = isFutureMonth
+          ? total
+          : accrualActiveExpenses.remainingThisMonthAt(evalDate, currency: currency);
     } else {
       total = expenses.totalCashOutflowInMonth(evalDate.year, evalDate.month, currency: currency);
-      debited = expenses.cashDebitedThisMonthAt(evalDate, currency: currency);
-      remaining = expenses.cashRemainingThisMonthAt(evalDate, currency: currency);
+      debited = isFutureMonth
+          ? Money.zero(currency)
+          : expenses.cashDebitedThisMonthAt(evalDate, currency: currency);
+      remaining = isFutureMonth
+          ? total
+          : expenses.cashRemainingThisMonthAt(evalDate, currency: currency);
     }
 
     final benchmark = income?.hasIncome == true ? income!.effectiveIncome : null;

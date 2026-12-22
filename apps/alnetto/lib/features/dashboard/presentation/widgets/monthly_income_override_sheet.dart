@@ -44,6 +44,7 @@ class MonthlyIncomeOverrideSheet extends StatefulWidget {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       builder: (ctx) => Padding(
         padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom),
         child: MonthlyIncomeOverrideSheet(
@@ -153,71 +154,74 @@ class _MonthlyIncomeOverrideSheetState extends State<MonthlyIncomeOverrideSheet>
       AmountValidationStatus.empty || AmountValidationStatus.valid => null,
     };
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.sm,
-        AppSpacing.lg,
-        AppSpacing.xl,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            l10n.incomeOverrideSheetTitle(monthName),
-            style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: AppSpacing.xxs),
-          Text(
-            l10n.incomeOverrideSheetSubtitle,
-            style: textTheme.bodyMedium?.copyWith(color: colorScheme.onSurfaceVariant),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          BaseSalaryInfoBadge(baseIncome: widget.baseIncome, locale: locale),
-          const SizedBox(height: AppSpacing.lg),
-          TextField(
-            controller: _amountController,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            maxLength: 10,
-            maxLengthEnforcement: MaxLengthEnforcement.enforced,
-            buildCounter: (
-              context, {
-              required currentLength,
-              required isFocused,
-              required maxLength,
-            }) => null,
-            inputFormatters: [CurrencyFormatter.amountInputFormatter],
-            style: textTheme.headlineSmall?.tabular.copyWith(fontWeight: FontWeight.w700),
-            decoration: InputDecoration(
-              labelText: l10n.incomeOverrideAmountLabel,
-              hintText: l10n.incomeOverrideAmountHint,
-              hintStyle: textTheme.headlineSmall?.tabular.copyWith(
-                fontWeight: FontWeight.w700,
-                color: colorScheme.onSurfaceVariant,
+    return SafeArea(
+      top: false,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          AppSpacing.sm,
+          AppSpacing.lg,
+          AppSpacing.xl,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l10n.incomeOverrideSheetTitle(monthName),
+              style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: AppSpacing.xxs),
+            Text(
+              l10n.incomeOverrideSheetSubtitle,
+              style: textTheme.bodyMedium?.copyWith(color: colorScheme.onSurfaceVariant),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            BaseSalaryInfoBadge(baseIncome: widget.baseIncome, locale: locale),
+            const SizedBox(height: AppSpacing.lg),
+            TextField(
+              controller: _amountController,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              maxLength: 10,
+              maxLengthEnforcement: MaxLengthEnforcement.enforced,
+              buildCounter: (
+                context, {
+                required currentLength,
+                required isFocused,
+                required maxLength,
+              }) => null,
+              inputFormatters: [CurrencyFormatter.amountInputFormatter],
+              style: textTheme.headlineSmall?.tabular.copyWith(fontWeight: FontWeight.w700),
+              decoration: InputDecoration(
+                labelText: l10n.incomeOverrideAmountLabel,
+                hintText: l10n.incomeOverrideAmountHint,
+                hintStyle: textTheme.headlineSmall?.tabular.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: colorScheme.onSurfaceVariant,
+                ),
+                prefixIcon: const Icon(Icons.account_balance_wallet_outlined),
+                errorText: amountErrorText,
               ),
-              prefixIcon: const Icon(Icons.account_balance_wallet_outlined),
-              errorText: amountErrorText,
             ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          TextField(
-            controller: _notesController,
-            maxLength: 50,
-            decoration: InputDecoration(
-              labelText: l10n.incomeOverrideNotesLabel,
-              hintText: l10n.incomeOverrideNotesHint,
-              prefixIcon: const Icon(Icons.note_alt_outlined),
+            const SizedBox(height: AppSpacing.md),
+            TextField(
+              controller: _notesController,
+              maxLength: 50,
+              decoration: InputDecoration(
+                labelText: l10n.incomeOverrideNotesLabel,
+                hintText: l10n.incomeOverrideNotesHint,
+                prefixIcon: const Icon(Icons.note_alt_outlined),
+              ),
             ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          MonthlyIncomeOverrideActions(
-            isValid: _isValid,
-            hasCurrentOverride: widget.currentOverride != null,
-            onSubmit: _submit,
-            onResetToBase: widget.onResetToBase,
-          ),
-        ],
+            const SizedBox(height: AppSpacing.lg),
+            MonthlyIncomeOverrideActions(
+              isValid: _isValid,
+              hasCurrentOverride: widget.currentOverride != null,
+              onSubmit: _submit,
+              onResetToBase: widget.onResetToBase,
+            ),
+          ],
+        ),
       ),
     );
   }
