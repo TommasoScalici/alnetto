@@ -1,5 +1,5 @@
-AlNetto v1.12.0:
-- Transparent privacy: zero ads, revocable consent choices, and easy account and PRO waitlist management.
-- Configurable Home Screen widget (Amortized or Monthly Cash) with quick-add and picker preview.
-- Accurate reminders for fixed expenses and variable bills, plus reliable JSON, CSV, and Excel import/export.
-- High-contrast Material 3 light and dark themes with full support for 200% text scaling.
+AlNetto v1.12.1:
+- New remaining-margin gauge in Dashboard and Home widget: see your available budget left at a glance.
+- Fixed Google Sign-In on Android devices and improved reliability of multi-device cloud sync.
+- Improved future-month calculations, reminders for temporarily paused expenses, and Excel file import.
+- Refined copy, welcome screen, and overall interface readability.
