@@ -227,7 +227,7 @@ class AutoCloudSyncCoordinator extends _$AutoCloudSyncCoordinator {
   /// Handles app resume event with cooldown protection.
   void _handleResume() {
     final profileState = ref.read(profileControllerProvider).asData?.value;
-    if (profileState == null || !profileState.isCloudSyncEnabled || profileState.isGuest) {
+    if (profileState == null || profileState.isGuest) {
       return;
     }
 
@@ -238,7 +238,12 @@ class AutoCloudSyncCoordinator extends _$AutoCloudSyncCoordinator {
       return;
     }
 
-    unawaited(_executeSync());
+    if (profileState.isCloudSyncEnabled) {
+      unawaited(_executeSync());
+    } else {
+      _lastSyncTimestamp = now;
+      unawaited(ref.read(profileControllerProvider.notifier).refreshSubscriptionTier());
+    }
   }
 
   /// Handles device reconnection from offline to online.

@@ -2,7 +2,9 @@ import 'dart:convert';
 
 import 'package:alnetto/app/bootstrap.dart';
 import 'package:alnetto/app/providers.dart';
+import 'package:alnetto/features/auth/application/auth_controller.dart';
 import 'package:alnetto/features/auth/data/fake_auth_service.dart';
+import 'package:alnetto/features/auth/domain/auth_state.dart';
 import 'package:alnetto/features/profile/infrastructure/network_connectivity_service.dart';
 import 'package:alnetto/features/profile/infrastructure/pro_waitlist_service.dart';
 import 'package:alnetto/features/profile/presentation/widgets/pro_paywall_bottom_sheet.dart';
@@ -14,6 +16,7 @@ import 'package:alnetto/features/settings/presentation/widgets/data_import_pro_b
 import 'package:alnetto/features/settings/presentation/widgets/data_import_pro_gate_dialog.dart';
 import 'package:alnetto_data/alnetto_data.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -95,6 +98,16 @@ void main() {
         );
         await tester.pumpAndSettle();
 
+        final container = ProviderScope.containerOf(
+          tester.element(find.byType(ProfileBottomSheet)),
+        );
+        await container
+            .read(authControllerProvider.notifier)
+            .syncSessionState(
+              const AuthenticatedAuthState(
+                user: GoogleAuthUser(id: 'uid-legacy-free', email: 'legacy@gmail.com'),
+              ),
+            );
         final current = await store.userProfiles.getProfile();
         await store.userProfiles.saveProfile(
           current!.copyWith(

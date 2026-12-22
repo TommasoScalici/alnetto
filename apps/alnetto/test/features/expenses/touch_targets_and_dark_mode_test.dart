@@ -23,7 +23,7 @@ Widget _wrapWithTheme(ThemeData theme, Widget child) {
 }
 
 void main() {
-  group('Batch 11 Touch Targets (>= 48dp) & Dark Mode Tonal Surfaces', () {
+  group('Touch Targets (>= 48dp) & Dark Mode Tonal Surfaces', () {
     testWidgets('DashboardDisplayModeToggle meets >= 48dp height', (tester) async {
       await tester.pumpWidget(
         _wrapWithTheme(

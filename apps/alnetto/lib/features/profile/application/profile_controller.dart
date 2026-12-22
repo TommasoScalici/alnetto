@@ -51,6 +51,7 @@ class ProfileController extends _$ProfileController {
       _latestProfile = profile;
       _hasProfileEmitted = true;
       _emitIfReady(clock);
+      _reconcileExternalGuestIfNeeded();
     }, onError: streamController.addError);
 
     final expenseSub = expenseRepo.watchExpenses().listen((expenses) {
@@ -59,15 +60,10 @@ class ProfileController extends _$ProfileController {
       _emitIfReady(clock);
     }, onError: streamController.addError);
 
-    ref.listen<AuthState>(authControllerProvider, (_, next) {
-      if (!_isAuthTransition &&
-          next is AuthenticatedAuthState &&
-          next.user is GuestAuthUser &&
-          _latestProfile != null &&
-          !_latestProfile!.isGuest) {
-        unawaited(_handleExternalGuestRevert());
-      }
-    });
+    ref.listen<AuthState>(
+      authControllerProvider,
+      (_, next) => _reconcileExternalGuestIfNeeded(next),
+    );
 
     ref.onDispose(() {
       unawaited(profileSub.cancel());
@@ -123,6 +119,17 @@ class ProfileController extends _$ProfileController {
     return completer.future;
   }
 
+  void _reconcileExternalGuestIfNeeded([AuthState? authState]) {
+    final auth = authState ?? ref.read(authControllerProvider);
+    if (!_isAuthTransition &&
+        auth is AuthenticatedAuthState &&
+        auth.user is GuestAuthUser &&
+        _latestProfile != null &&
+        !_latestProfile!.isGuest) {
+      unawaited(_handleExternalGuestRevert());
+    }
+  }
+
   Future<void> _handleExternalGuestRevert() async {
     await _runSerializedAuthTransition(() async {
       final clock = ref.read(clockProvider);
@@ -131,10 +138,8 @@ class ProfileController extends _$ProfileController {
         authStorage: ref.read(authStorageProvider),
         clock: clock,
       );
-      _isOfflinePending = false;
-      _syncError = null;
-      _emitIfReady(clock);
-    });
+      _resetSyncState(clock);
+    }, waitForActiveSync: true);
   }
 
   void _invalidateFinancialControllers() {
@@ -146,17 +151,15 @@ class ProfileController extends _$ProfileController {
   }
 
   /// Returns a snapshot of existing user-created financial data on this device.
-  Future<LocalUserDataSummary> inspectLocalUserData() {
-    return LocalDataStoreHelper.inspect(ref.read(dataStoreProvider));
-  }
+  Future<LocalUserDataSummary> inspectLocalUserData() =>
+      LocalDataStoreHelper.inspect(ref.read(dataStoreProvider));
 
   /// Marks cloud synchronization as pending due to an offline state.
   void markOfflinePending() {
-    if (!_isOfflinePending) {
-      _isOfflinePending = true;
-      _syncError = null;
-      _emitIfReady(ref.read(clockProvider));
-    }
+    if (_isOfflinePending) return;
+    _isOfflinePending = true;
+    _syncError = null;
+    _emitIfReady(ref.read(clockProvider));
   }
 
   /// Toggles cloud synchronization ON or OFF for PRO accounts (Option A).
@@ -169,9 +172,7 @@ class ProfileController extends _$ProfileController {
       if (current.cloudSyncEnabled) {
         await repo.saveProfile(current.copyWith(cloudSyncEnabled: false, updatedAt: clock.now()));
       }
-      _isOfflinePending = false;
-      _syncError = null;
-      _emitIfReady(clock);
+      _resetSyncState(clock);
       return;
     }
 
@@ -181,32 +182,47 @@ class ProfileController extends _$ProfileController {
     if (willEnable) {
       await syncNow();
     } else {
-      _isOfflinePending = false;
-      _syncError = null;
-      _emitIfReady(clock);
+      _resetSyncState(clock);
     }
   }
 
   /// Triggers a cloud synchronization pass for linked PRO profiles.
   Future<void> syncNow() {
-    if (_isSyncing || _isAuthTransition) return Future<void>.value();
-    return _activeSyncFuture = _performSyncNow();
+    if (_isAuthTransition) return Future<void>.value();
+    if (_activeSyncFuture != null) return _activeSyncFuture!;
+    late final Future<void> run;
+    run = _performSyncNow().whenComplete(() {
+      if (identical(_activeSyncFuture, run)) _activeSyncFuture = null;
+    });
+    return _activeSyncFuture = run;
+  }
+
+  /// Refreshes the linked Google user's subscription tier from Firestore and syncs if PRO.
+  Future<void> refreshSubscriptionTier() async {
+    if (_isAuthTransition || _activeSyncFuture != null) return;
+    final isConnected = await ref.read(networkConnectivityServiceProvider).isConnected();
+    if (!isConnected || _isAuthTransition || _activeSyncFuture != null) return;
+    final shouldSync = await ProfileAccountTransitions.refreshSubscriptionTier(
+      dataStore: ref.read(dataStoreProvider),
+      cloudSyncService: ref.read(cloudSyncServiceProvider),
+      isAuthTransitionActive: () => _isAuthTransition,
+    );
+    if (shouldSync) await syncNow();
   }
 
   Future<void> _performSyncNow() async {
     final repo = ref.read(userProfileRepositoryProvider);
     final profile = await repo.getProfile();
-    if (profile == null || profile.isGuest || !profile.cloudSyncEnabled) {
-      _activeSyncFuture = null;
+    if (_isAuthTransition || profile == null || profile.isGuest || !profile.cloudSyncEnabled) {
       return;
     }
 
     final clock = ref.read(clockProvider);
     final isConnected = await ref.read(networkConnectivityServiceProvider).isConnected();
+    if (_isAuthTransition) return;
     if (!isConnected) {
       _isOfflinePending = true;
       _syncError = null;
-      _activeSyncFuture = null;
       _emitIfReady(clock);
       return;
     }
@@ -215,31 +231,23 @@ class ProfileController extends _$ProfileController {
     _isSyncing = true;
     _syncError = null;
     _emitIfReady(clock);
-
     try {
       final syncedAt = await ref.read(cloudSyncServiceProvider).sync(profile: profile);
-      final latestProfile = await repo.getProfile();
-      if (latestProfile != null &&
-          latestProfile.id == expectedProfileId &&
-          !latestProfile.isGuest &&
-          latestProfile.cloudSyncEnabled) {
-        await repo.saveProfile(
-          latestProfile.copyWith(lastSyncedAt: syncedAt, updatedAt: clock.now()),
-        );
+      final latest = await repo.getProfile();
+      if (latest != null &&
+          latest.id == expectedProfileId &&
+          !latest.isGuest &&
+          latest.cloudSyncEnabled) {
+        await repo.saveProfile(latest.copyWith(lastSyncedAt: syncedAt));
       }
       _isOfflinePending = false;
       _syncError = null;
     } on Object catch (e) {
-      if (CloudSyncErrorClassifier.isTransientNetworkError(e)) {
-        _isOfflinePending = true;
-        _syncError = null;
-      } else {
-        _syncError = e.toString();
-        _isOfflinePending = false;
-      }
+      final isTransient = CloudSyncErrorClassifier.isTransientNetworkError(e);
+      _isOfflinePending = isTransient;
+      _syncError = isTransient ? null : e.toString();
     } finally {
       _isSyncing = false;
-      _activeSyncFuture = null;
       _emitIfReady(clock);
     }
   }
@@ -249,7 +257,6 @@ class ProfileController extends _$ProfileController {
     final repo = ref.read(userProfileRepositoryProvider);
     final clock = ref.read(clockProvider);
     final current = await repo.getProfile() ?? await ensureDefaultProfileSeeded(repo, clock: clock);
-
     if (current.themeMode != mode) {
       await repo.saveProfile(current.copyWith(themeMode: mode, updatedAt: clock.now()));
     }
@@ -260,16 +267,12 @@ class ProfileController extends _$ProfileController {
     final repo = ref.read(userProfileRepositoryProvider);
     final clock = ref.read(clockProvider);
     final current = await repo.getProfile() ?? await ensureDefaultProfileSeeded(repo, clock: clock);
-
-    final effectiveBrightness = switch (current.themeMode) {
-      ProfileThemeMode.system => currentPlatformBrightness,
-      ProfileThemeMode.light => Brightness.light,
-      ProfileThemeMode.dark => Brightness.dark,
+    final isDark = switch (current.themeMode) {
+      ProfileThemeMode.system => currentPlatformBrightness == Brightness.dark,
+      ProfileThemeMode.light => false,
+      ProfileThemeMode.dark => true,
     };
-    final nextMode = effectiveBrightness == Brightness.dark
-        ? ProfileThemeMode.light
-        : ProfileThemeMode.dark;
-    await setThemeMode(nextMode);
+    await setThemeMode(isDark ? ProfileThemeMode.light : ProfileThemeMode.dark);
   }
 
   /// Performs interactive Google authentication without mutating local profile state.
@@ -287,7 +290,6 @@ class ProfileController extends _$ProfileController {
   }) async {
     final user = await authenticateGoogleUser();
     if (user == null) return false;
-
     await linkGoogleAccount(
       id: user.id,
       email: user.email,
@@ -324,9 +326,7 @@ class ProfileController extends _$ProfileController {
         tierOverrideForTesting: tierOverrideForTesting,
       ),
     );
-    if (shouldSync) {
-      await syncNow();
-    }
+    if (shouldSync) await syncNow();
   }
 
   /// Unlinks the Google account from this device under Model 1.
@@ -392,9 +392,9 @@ class ProfileController extends _$ProfileController {
     _resetSyncState();
   }
 
-  void _resetSyncState() {
+  void _resetSyncState([Clock? clock]) {
     _isOfflinePending = false;
     _syncError = null;
-    _emitIfReady(ref.read(clockProvider));
+    _emitIfReady(clock ?? ref.read(clockProvider));
   }
 }

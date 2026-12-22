@@ -25,7 +25,7 @@ Widget _wrap(ThemeData theme, Widget child) {
 }
 
 void main() {
-  group('Batch 12 Surface, Dialog & Dark Mode Unification', () {
+  group('Surface, Dialog & Dark Mode Unification', () {
     testWidgets(
       'ExpenseFormCard, ExpenseDetailHeroCard, and CategoryBreakdownTile use AnSurfaceCard and avoid surfaceContainerLowest in Dark mode',
       (tester) async {

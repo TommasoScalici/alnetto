@@ -1,4 +1,5 @@
 import 'package:alnetto/features/profile/infrastructure/firestore_batch_queue.dart';
+import 'package:alnetto/features/profile/infrastructure/firestore_lww_resolver.dart';
 import 'package:alnetto/features/profile/infrastructure/firestore_mappers.dart';
 import 'package:alnetto/features/profile/infrastructure/firestore_profile_reconciler.dart';
 import 'package:alnetto_data/alnetto_data.dart';
@@ -32,7 +33,6 @@ abstract final class FirestoreIncomeOverrideSyncHelper {
     required DocumentReference<Map<String, dynamic>> userDoc,
     required QuerySnapshot<Map<String, dynamic>> remoteSnapshot,
     required DateTime now,
-    required DateTime? lastSyncedAt,
     required FirestoreBatchQueue batchQueue,
   }) async {
     final localOverrides = await dataStore.incomes.getOverrides();
@@ -64,11 +64,11 @@ abstract final class FirestoreIncomeOverrideSyncHelper {
 
       if (candidateWins) {
         if (existing.id != ymKey) {
-          batchQueue.update(existing.reference, _tombstonePayload(now));
+          batchQueue.update(existing.reference, FirestoreLwwResolver.tombstonePayload(now));
         }
         remoteByYearMonth[ymKey] = doc;
       } else if (doc.id != ymKey) {
-        batchQueue.update(doc.reference, _tombstonePayload(now));
+        batchQueue.update(doc.reference, FirestoreLwwResolver.tombstonePayload(now));
       }
     }
 
@@ -92,32 +92,36 @@ abstract final class FirestoreIncomeOverrideSyncHelper {
       final remoteCreatedAt =
           FirestoreProfileReconciler.parseTimestamp(data['created_at']) ?? remoteUpdatedAt ?? now;
 
-      if (remoteDeletedAt != null) {
-        final remoteEffective = (remoteUpdatedAt ?? remoteDeletedAt).toUtc();
-        if (remoteEffective.isAfter(override.updatedAt.toUtc())) {
+      final action = FirestoreLwwResolver.resolveLocalAndRemote(
+        localUpdatedAt: override.updatedAt,
+        remoteUpdatedAt: remoteUpdatedAt,
+        remoteDeletedAt: remoteDeletedAt,
+      );
+      switch (action) {
+        case LocalRemoteLwwAction.deleteLocal:
           yearMonthsToDelete.add(override.yearMonth);
-        } else {
+        case LocalRemoteLwwAction.pullRemote:
+          final parsed = _tryParseOverride(data);
+          if (parsed != null) {
+            overridesToSave.add((
+              override: parsed,
+              timestamps: EntityTimestamps(createdAt: remoteCreatedAt, updatedAt: remoteUpdatedAt!),
+            ));
+          }
+        case LocalRemoteLwwAction.pushLocal:
+          if (remoteDoc.id != ymKey) {
+            batchQueue.update(remoteDoc.reference, FirestoreLwwResolver.tombstonePayload(now));
+          }
           batchQueue.set(
             canonicalRef,
             FirestoreIncomeOverrideMapper.toFirestore(override, now: now),
           );
-        }
-      } else if (remoteUpdatedAt != null &&
-          remoteUpdatedAt.toUtc().isAfter(override.updatedAt.toUtc())) {
-        final parsed = _tryParseOverride(data);
-        if (parsed != null) {
-          overridesToSave.add((
-            override: parsed,
-            timestamps: EntityTimestamps(createdAt: remoteCreatedAt, updatedAt: remoteUpdatedAt),
-          ));
-        }
-      } else if (remoteUpdatedAt == null ||
-          override.updatedAt.toUtc().isAfter(remoteUpdatedAt.toUtc()) ||
-          remoteDoc.id != ymKey) {
-        if (remoteDoc.id != ymKey) {
-          batchQueue.update(remoteDoc.reference, _tombstonePayload(now));
-        }
-        batchQueue.set(canonicalRef, FirestoreIncomeOverrideMapper.toFirestore(override, now: now));
+        case LocalRemoteLwwAction.noOp:
+          if (remoteDoc.id != ymKey) {
+            batchQueue
+              ..update(remoteDoc.reference, FirestoreLwwResolver.tombstonePayload(now))
+              ..set(canonicalRef, FirestoreIncomeOverrideMapper.toFirestore(override, now: now));
+          }
       }
     }
 
@@ -133,41 +137,34 @@ abstract final class FirestoreIncomeOverrideSyncHelper {
       final remoteCreatedAt =
           FirestoreProfileReconciler.parseTimestamp(data['created_at']) ?? remoteUpdatedAt ?? now;
 
-      if (remoteDeletedAt != null) {
-        if (localTombstone != null) tombstonesToClear.add(ymKey);
-        continue;
-      }
-
-      if (localTombstone != null) {
-        if (remoteUpdatedAt != null &&
-            remoteUpdatedAt.toUtc().isAfter(localTombstone.deletedAt.toUtc())) {
+      final action = FirestoreLwwResolver.resolveRemoteOnly(
+        remoteUpdatedAt: remoteUpdatedAt,
+        remoteDeletedAt: remoteDeletedAt,
+        localTombstone: localTombstone,
+      );
+      switch (action) {
+        case RemoteOnlyLwwAction.clearTombstoneOnly:
+          tombstonesToClear.add(ymKey);
+        case RemoteOnlyLwwAction.noOp:
+          break;
+        case RemoteOnlyLwwAction.pushTombstone:
+          batchQueue.update(
+            doc.reference,
+            FirestoreLwwResolver.tombstonePayload(localTombstone!.deletedAt),
+          );
+          tombstonesToClear.add(ymKey);
+        case RemoteOnlyLwwAction.pullRemote:
           final parsed = _tryParseOverride(data);
           if (parsed != null) {
             overridesToSave.add((
               override: parsed,
-              timestamps: EntityTimestamps(createdAt: remoteCreatedAt, updatedAt: remoteUpdatedAt),
+              timestamps: EntityTimestamps(
+                createdAt: remoteCreatedAt,
+                updatedAt: remoteUpdatedAt ?? now,
+              ),
             ));
           }
-        } else {
-          batchQueue.update(doc.reference, _tombstonePayload(localTombstone.deletedAt));
-        }
-        tombstonesToClear.add(ymKey);
-        continue;
-      }
-
-      if (FirestoreProfileReconciler.isRemoteNewer(remoteUpdatedAt, lastSyncedAt)) {
-        final parsed = _tryParseOverride(data);
-        if (parsed != null) {
-          overridesToSave.add((
-            override: parsed,
-            timestamps: EntityTimestamps(
-              createdAt: remoteCreatedAt,
-              updatedAt: remoteUpdatedAt ?? now,
-            ),
-          ));
-        }
-      } else {
-        batchQueue.update(doc.reference, _tombstonePayload(now));
+          if (localTombstone != null) tombstonesToClear.add(ymKey);
       }
     }
 
@@ -226,10 +223,5 @@ abstract final class FirestoreIncomeOverrideSyncHelper {
     } on Object {
       return null;
     }
-  }
-
-  static Map<String, Object?> _tombstonePayload(DateTime deletedAt) {
-    final iso = deletedAt.toUtc().toIso8601String();
-    return {'deleted_at': iso, 'updated_at': iso};
   }
 }

@@ -42,7 +42,7 @@ class _RecordingCloudSyncService implements CloudSyncService {
 }
 
 void main() {
-  group('B5 Account Deletion & GDPR Compliance Tests', () {
+  group('Account Deletion & GDPR Compliance Tests', () {
     late AlNettoDataStore store;
     late FakeClock clock;
     late InMemoryAuthStorage authStorage;

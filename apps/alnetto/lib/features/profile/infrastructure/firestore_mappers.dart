@@ -68,8 +68,10 @@ abstract final class FirestoreExpenseMapper {
     final currency = Currency.fromCode(data['currency_code'] as String? ?? 'EUR');
     final amount = Money.fromCents(rawAmount, currency);
 
-    final rawCategoryIds =
-        (data['category_ids'] as List<Object?>?)?.cast<String>() ?? const <String>[];
+    final rawCategoryIds = [
+      for (final item in data['category_ids'] as List<Object?>? ?? const <Object?>[])
+        if (item is String && item.trim().isNotEmpty) item,
+    ];
     final categoryIds = rawCategoryIds.map(CategoryId.new).toList();
     final effectiveCategories = categoryIds.isEmpty
         ? [SystemCategories.subscriptionsId]
@@ -95,19 +97,19 @@ abstract final class FirestoreExpenseMapper {
     final pauseIntervals = <ExpensePauseInterval>[];
     if (rawIntervals != null) {
       for (final raw in rawIntervals) {
-        if (raw is Map<String, Object?>) {
-          final pId = raw['id'] as String?;
-          final pFrom = raw['paused_from'] as String?;
-          final pUntil = raw['paused_until'] as String?;
-          final pCreated = raw['created_at'] as String?;
-          if (pId != null && pFrom != null) {
+        if (raw is Map<Object?, Object?>) {
+          final pId = raw['id'];
+          final pFrom = raw['paused_from'];
+          final pUntil = raw['paused_until'];
+          final pCreated = raw['created_at'];
+          if (pId is String && pFrom is String) {
             pauseIntervals.add(
               ExpensePauseInterval(
                 id: ExpensePauseIntervalId(pId),
                 expenseId: ExpenseId(data['id']! as String),
                 pausedFrom: DateTime.parse('${pFrom}T00:00:00.000Z'),
-                pausedUntil: pUntil != null ? DateTime.parse('${pUntil}T00:00:00.000Z') : null,
-                createdAt: pCreated != null
+                pausedUntil: pUntil is String ? DateTime.parse('${pUntil}T00:00:00.000Z') : null,
+                createdAt: pCreated is String
                     ? DateTime.parse(pCreated)
                     : DateTime.parse('${pFrom}T00:00:00.000Z'),
               ),

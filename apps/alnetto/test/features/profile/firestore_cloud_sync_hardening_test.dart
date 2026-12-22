@@ -7,7 +7,7 @@ import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  group('FirestoreCloudSyncService Batch 4 Hardening Tests', () {
+  group('FirestoreCloudSyncService LWW & Resilience Tests', () {
     late FakeFirebaseFirestore fakeFirestore;
     late AlNettoDataStore dataStore;
     late FakeClock fakeClock;

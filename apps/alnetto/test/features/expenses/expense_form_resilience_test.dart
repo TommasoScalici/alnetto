@@ -14,7 +14,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../helpers/pump_alnetto.dart';
 
 void main() {
-  group('ExpenseForm B8 Resilience Tests', () {
+  group('ExpenseForm Resilience Tests', () {
     late AlNettoDataStore store;
     late FakeClock fakeClock;
 

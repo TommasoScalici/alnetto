@@ -128,6 +128,45 @@ void main() {
       final unknownKind = Map<String, dynamic>.from(map)..['recurrence_kind'] = 'biweekly';
       expect(() => FirestoreExpenseMapper.fromFirestore(unknownKind), throwsFormatException);
     });
+
+    test('decodes Android Map<Object?, Object?> pause_intervals and non-string category_ids', () {
+      final interval = ExpensePauseInterval(
+        id: const ExpensePauseIntervalId.fromTrusted('epi-1'),
+        expenseId: const ExpenseId.fromTrusted('exp-paused'),
+        pausedFrom: DateTime.utc(2026, 7),
+        pausedUntil: DateTime.utc(2026, 8, 31),
+        createdAt: now,
+      );
+      final expense = Expense(
+        id: const ExpenseId.fromTrusted('exp-paused'),
+        title: 'Palestra Estiva',
+        amount: const Money.fromCents(5000),
+        recurrence: Monthly(1),
+        categoryIds: const [CategoryId.fromTrusted('cat-subscriptions')],
+        startDate: DateTime.utc(2026),
+        pauseIntervals: [interval],
+      );
+
+      final map = FirestoreExpenseMapper.toFirestore(expense, now: now);
+      // Simulate Android cloud_firestore platform-channel decoding of nested list maps.
+      map['pause_intervals'] = <Object?>[
+        <Object?, Object?>{
+          'id': 'epi-1',
+          'paused_from': '2026-07-01',
+          'paused_until': '2026-08-31',
+          'created_at': now.toUtc().toIso8601String(),
+        },
+      ];
+      map['category_ids'] = <Object?>['cat-subscriptions', 42, '   '];
+
+      final decoded = FirestoreExpenseMapper.fromFirestore(map);
+      expect(decoded.categoryIds, equals(const [CategoryId.fromTrusted('cat-subscriptions')]));
+      expect(decoded.pauseIntervals, hasLength(1));
+      expect(decoded.pauseIntervals.first.id, equals(interval.id));
+      expect(decoded.pauseIntervals.first.pausedFrom, equals(DateTime.utc(2026, 7)));
+      expect(decoded.pauseIntervals.first.pausedUntil, equals(DateTime.utc(2026, 8, 31)));
+      expect(decoded.pauseIntervals.first.createdAt, equals(now));
+    });
   });
 
   group('FirestoreCategoryMapper Tests', () {
