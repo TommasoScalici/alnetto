@@ -1178,9 +1178,9 @@
   "@expenseDetailNotFoundDesc": {
     "description": "Explanatory description when requested expense is not found"
   },
-  "expenseDetailNotesLabel": "Notes & contract details",
+  "expenseDetailNotesLabel": "Notes",
   "@expenseDetailNotesLabel": {
-    "description": "Section header for contract notes and free-text details"
+    "description": "Section header for free-text expense notes"
   },
   "expenseDetailPauseAction": "Pause expense",
   "@expenseDetailPauseAction": {
@@ -1486,13 +1486,13 @@
   "@expenseFormNoSecondaryTagsHint": {
     "description": "Informational hint in the expense form when there are no custom secondary categories yet"
   },
-  "expenseFormNotesHint": "E.g. Customer ID, IBAN, contractual conditions...",
+  "expenseFormNotesHint": "Add a reminder or any useful detail...",
   "@expenseFormNotesHint": {
-    "description": "Placeholder for contract notes and terms field"
+    "description": "Generic placeholder for the optional expense notes field"
   },
-  "expenseFormNotesLabel": "Notes and contract details (optional)",
+  "expenseFormNotesLabel": "Notes (optional)",
   "@expenseFormNotesLabel": {
-    "description": "Label for the contract notes free-text field"
+    "description": "Label for the optional free-text notes field"
   },
   "expenseFormPreviewSectionTitle": "Real-time calculated summary",
   "@expenseFormPreviewSectionTitle": {
@@ -3054,11 +3054,7 @@
   "@welcomeGuestAction": {
     "description": "Label for continue as guest button"
   },
-  "welcomeGuestFootnote": "Your data stays private on your device, 100% offline.",
-  "@welcomeGuestFootnote": {
-    "description": "Informational footnote under guest access"
-  },
-  "welcomeHeroSubtitle": "Zero receipts. Protect your fixed costs, enjoy what's left.",
+  "welcomeHeroSubtitle": "Zero receipts.\nProtect your fixed costs, enjoy what's left.",
   "@welcomeHeroSubtitle": {
     "description": "Descriptive subtitle on welcome screen"
   },

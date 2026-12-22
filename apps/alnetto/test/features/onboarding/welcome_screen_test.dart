@@ -25,17 +25,13 @@ void main() {
 
       expect(find.text('Al Netto per te'), findsWidgets);
       expect(
-        find.text('Zero scontrini. Proteggi i tuoi costi fissi, goditi il resto.'),
+        find.text('Zero scontrini.\nProteggi i tuoi costi fissi, goditi il resto.'),
         findsOneWidget,
       );
       expect(find.text('Funzionalità Chiave'), findsOneWidget);
       expect(find.text('Continua con Google'), findsOneWidget);
       expect(find.text('OPPURE'), findsOneWidget);
       expect(find.text('Accedi come Ospite'), findsOneWidget);
-      expect(
-        find.text('I tuoi dati restano privati sul tuo dispositivo, 100% offline.'),
-        findsOneWidget,
-      );
       expect(find.text('Archiviazione privata 100% sul dispositivo'), findsOneWidget);
       expect(find.text('Termini di Servizio'), findsOneWidget);
       expect(find.text('Informativa Privacy'), findsOneWidget);

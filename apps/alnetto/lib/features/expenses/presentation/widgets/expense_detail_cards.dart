@@ -142,7 +142,7 @@ class _CategoryBadge extends StatelessWidget {
   }
 }
 
-/// Container displaying contractual notes.
+/// Container displaying optional expense notes.
 class ExpenseDetailNotesCard extends StatelessWidget {
   /// Creates an [ExpenseDetailNotesCard].
   const ExpenseDetailNotesCard({required this.notes, super.key});

@@ -140,27 +140,6 @@ class WelcomeAuthActions extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: AppSpacing.md),
-
-        // Local privacy & device storage indicator footnote
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.shield_outlined,
-              size: AppSpacing.iconSm,
-              color: context.colors.onSurfaceVariant,
-            ),
-            const SizedBox(width: AppSpacing.xs),
-            Flexible(
-              child: Text(
-                l10n.welcomeGuestFootnote,
-                style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant),
-                textAlign: TextAlign.center,
-              ),
-            ),
-          ],
-        ),
       ],
     );
   }

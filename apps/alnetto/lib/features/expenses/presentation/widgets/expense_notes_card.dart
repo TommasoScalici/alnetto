@@ -2,7 +2,7 @@ import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/expense_form_card.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Form card providing a text input field for optional contractual notes.
+/// Form card providing a text input field for optional notes.
 class ExpenseNotesCard extends StatelessWidget {
   /// Creates an [ExpenseNotesCard].
   const ExpenseNotesCard({required this.controller, required this.onChanged, super.key});
@@ -21,7 +21,8 @@ class ExpenseNotesCard extends StatelessWidget {
       child: TextFormField(
         key: const Key('expense_form_notes_text_field'),
         controller: controller,
-        maxLines: 2,
+        minLines: 2,
+        maxLines: 4,
         decoration: InputDecoration(
           labelText: l10n.expenseFormNotesLabel,
           hintText: l10n.expenseFormNotesHint,

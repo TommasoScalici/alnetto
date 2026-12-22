@@ -937,7 +937,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'La spesa richiesta non esiste più o è stata rimossa dall\'archivio.';
 
   @override
-  String get expenseDetailNotesLabel => 'Note e riferimenti contrattuali';
+  String get expenseDetailNotesLabel => 'Note';
 
   @override
   String get expenseDetailPauseAction => 'Metti in pausa';
@@ -1181,10 +1181,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Nessun tag secondario creato. Aggiungine uno per organizzare meglio le tue spese.';
 
   @override
-  String get expenseFormNotesHint => 'Es. Codice cliente, IBAN, condizioni contrattuali...';
+  String get expenseFormNotesHint => 'Aggiungi un promemoria o un dettaglio utile...';
 
   @override
-  String get expenseFormNotesLabel => 'Note e riferimenti contrattuali (opzionale)';
+  String get expenseFormNotesLabel => 'Note (opzionale)';
 
   @override
   String get expenseFormPreviewSectionTitle => 'Riepilogo calcolato in tempo reale';
@@ -2397,11 +2397,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get welcomeGuestAction => 'Accedi come Ospite';
 
   @override
-  String get welcomeGuestFootnote =>
-      'I tuoi dati restano privati sul tuo dispositivo, 100% offline.';
-
-  @override
-  String get welcomeHeroSubtitle => 'Zero scontrini. Proteggi i tuoi costi fissi, goditi il resto.';
+  String get welcomeHeroSubtitle =>
+      'Zero scontrini.\nProteggi i tuoi costi fissi, goditi il resto.';
 
   @override
   String get welcomeHeroTitle => 'Al Netto per te';

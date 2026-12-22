@@ -931,7 +931,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'The requested expense no longer exists or was removed from your records.';
 
   @override
-  String get expenseDetailNotesLabel => 'Notes & contract details';
+  String get expenseDetailNotesLabel => 'Notes';
 
   @override
   String get expenseDetailPauseAction => 'Pause expense';
@@ -1175,10 +1175,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'No secondary tags created yet. Add one to better organize your expenses.';
 
   @override
-  String get expenseFormNotesHint => 'E.g. Customer ID, IBAN, contractual conditions...';
+  String get expenseFormNotesHint => 'Add a reminder or any useful detail...';
 
   @override
-  String get expenseFormNotesLabel => 'Notes and contract details (optional)';
+  String get expenseFormNotesLabel => 'Notes (optional)';
 
   @override
   String get expenseFormPreviewSectionTitle => 'Real-time calculated summary';
@@ -2381,10 +2381,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get welcomeGuestAction => 'Continue as Guest';
 
   @override
-  String get welcomeGuestFootnote => 'Your data stays private on your device, 100% offline.';
-
-  @override
-  String get welcomeHeroSubtitle => 'Zero receipts. Protect your fixed costs, enjoy what\'s left.';
+  String get welcomeHeroSubtitle => 'Zero receipts.\nProtect your fixed costs, enjoy what\'s left.';
 
   @override
   String get welcomeHeroTitle => 'Safe to Spend';

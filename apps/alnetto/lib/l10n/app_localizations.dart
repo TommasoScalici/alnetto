@@ -1479,10 +1479,10 @@ abstract class AppLocalizations {
   /// **'La spesa richiesta non esiste più o è stata rimossa dall\'archivio.'**
   String get expenseDetailNotFoundDesc;
 
-  /// Intestazione del riquadro contenente le note e clausole contrattuali
+  /// Intestazione del riquadro contenente le note libere della spesa
   ///
   /// In it, this message translates to:
-  /// **'Note e riferimenti contrattuali'**
+  /// **'Note'**
   String get expenseDetailNotesLabel;
 
   /// Pulsante per sospendere temporaneamente una spesa attiva
@@ -1899,16 +1899,16 @@ abstract class AppLocalizations {
   /// **'Nessun tag secondario creato. Aggiungine uno per organizzare meglio le tue spese.'**
   String get expenseFormNoSecondaryTagsHint;
 
-  /// Placeholder per il campo note e clausole contrattuali
+  /// Placeholder generico per il campo note opzionali della spesa
   ///
   /// In it, this message translates to:
-  /// **'Es. Codice cliente, IBAN, condizioni contrattuali...'**
+  /// **'Aggiungi un promemoria o un dettaglio utile...'**
   String get expenseFormNotesHint;
 
-  /// Etichetta per il campo di testo libero delle note contrattuali
+  /// Etichetta per il campo di testo libero delle note opzionali
   ///
   /// In it, this message translates to:
-  /// **'Note e riferimenti contrattuali (opzionale)'**
+  /// **'Note (opzionale)'**
   String get expenseFormNotesLabel;
 
   /// Titolo del riquadro contenente l'anteprima dell'equivalente mensile e rate
@@ -3927,16 +3927,10 @@ abstract class AppLocalizations {
   /// **'Accedi come Ospite'**
   String get welcomeGuestAction;
 
-  /// Nota informativa sotto l'accesso come ospite
-  ///
-  /// In it, this message translates to:
-  /// **'I tuoi dati restano privati sul tuo dispositivo, 100% offline.'**
-  String get welcomeGuestFootnote;
-
   /// Sottotitolo descrittivo nella schermata di benvenuto
   ///
   /// In it, this message translates to:
-  /// **'Zero scontrini. Proteggi i tuoi costi fissi, goditi il resto.'**
+  /// **'Zero scontrini.\nProteggi i tuoi costi fissi, goditi il resto.'**
   String get welcomeHeroSubtitle;
 
   /// Titolo principale nella schermata di benvenuto
