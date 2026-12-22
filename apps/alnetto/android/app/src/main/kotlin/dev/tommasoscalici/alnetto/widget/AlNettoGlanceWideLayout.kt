@@ -148,31 +148,36 @@ internal fun WideWidgetContent(
                     horizontalAlignment = Alignment.Horizontal.End,
                 ) {
                     if (presentation.budgetStatusLabel.isNotEmpty()) {
-                        Row(
-                            modifier = GlanceModifier
-                                .cornerRadius(AlNettoWidgetTokens.RadiusMd)
-                                .background(GlanceTheme.colors.surfaceVariant)
-                                .padding(
-                                    horizontal = AlNettoWidgetTokens.StatusPillPaddingHorizontal,
-                                    vertical = AlNettoWidgetTokens.StatusPillPaddingVertical,
-                                ),
-                            verticalAlignment = Alignment.Vertical.CenterVertically,
+                        Box(
+                            modifier = GlanceModifier.defaultWeight(),
+                            contentAlignment = Alignment.CenterEnd,
                         ) {
-                            WidgetStatusDot(
-                                budgetStatus = presentation.budgetStatus,
-                                size = AlNettoWidgetTokens.StatusDotWide,
-                                radius = AlNettoWidgetTokens.RadiusDotWide,
-                            )
-                            Spacer(modifier = GlanceModifier.width(AlNettoWidgetTokens.SpaceXs))
-                            Text(
-                                text = presentation.budgetStatusLabel,
-                                style = TextStyle(
-                                    color = GlanceTheme.colors.onSurfaceVariant,
-                                    fontSize = AlNettoWidgetTokens.TextCaption,
-                                    fontWeight = FontWeight.Medium,
-                                ),
-                                maxLines = 1,
-                            )
+                            Row(
+                                modifier = GlanceModifier
+                                    .cornerRadius(AlNettoWidgetTokens.RadiusMd)
+                                    .background(GlanceTheme.colors.surfaceVariant)
+                                    .padding(
+                                        horizontal = AlNettoWidgetTokens.StatusPillPaddingHorizontal,
+                                        vertical = AlNettoWidgetTokens.StatusPillPaddingVertical,
+                                    ),
+                                verticalAlignment = Alignment.Vertical.CenterVertically,
+                            ) {
+                                WidgetStatusDot(
+                                    budgetStatus = presentation.budgetStatus,
+                                    size = AlNettoWidgetTokens.StatusDotWide,
+                                    radius = AlNettoWidgetTokens.RadiusDotWide,
+                                )
+                                Spacer(modifier = GlanceModifier.width(AlNettoWidgetTokens.SpaceXs))
+                                Text(
+                                    text = presentation.budgetStatusLabel,
+                                    style = TextStyle(
+                                        color = GlanceTheme.colors.onSurfaceVariant,
+                                        fontSize = AlNettoWidgetTokens.TextCaption,
+                                        fontWeight = FontWeight.Medium,
+                                    ),
+                                    maxLines = 1,
+                                )
+                            }
                         }
                     }
 

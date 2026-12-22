@@ -36,6 +36,17 @@ class PlatformInAppReviewService implements InAppReviewService {
   /// Preference key for the list of completed milestone IDs.
   static const String keyCompletedMilestones = 'engagement_completed_milestones';
 
+  /// Persists [keyFirstOpenedAt] on initial app launch so the 7-day install-age
+  /// window starts from the first launch rather than the first review milestone.
+  static Future<void> ensureFirstOpenedRecorded(
+    SharedPreferences prefs, {
+    Clock clock = const SystemClock(),
+  }) async {
+    if (!prefs.containsKey(keyFirstOpenedAt)) {
+      await prefs.setString(keyFirstOpenedAt, clock.now().toIso8601String());
+    }
+  }
+
   @override
   Future<EngagementMetrics> getMetrics() async {
     final now = clock.now();

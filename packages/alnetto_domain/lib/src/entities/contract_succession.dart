@@ -1,6 +1,7 @@
 import 'package:alnetto_domain/src/entities/expense.dart';
 import 'package:alnetto_domain/src/ids/category_id.dart';
 import 'package:alnetto_domain/src/ids/expense_id.dart';
+import 'package:alnetto_domain/src/ids/expense_pause_interval_id.dart';
 import 'package:alnetto_domain/src/money/money.dart';
 import 'package:alnetto_domain/src/recurrence/recurrence.dart';
 import 'package:alnetto_domain/src/time/calendar_utils.dart';
@@ -91,6 +92,16 @@ abstract final class ContractSuccession {
         ? normalizedCandidateEndDate
         : null;
 
+    final inheritedPauseIntervals = [
+      for (final interval in oldExpense.pauseIntervals)
+        if (interval.pausedUntil == null || !interval.pausedUntil!.isBefore(successorStartDate))
+          interval.copyWith(
+            id: ExpensePauseIntervalId('${interval.id.value}_${newExpenseId.value}'),
+            expenseId: newExpenseId,
+          ),
+    ];
+    final isPausedAtStart = oldExpense.isPausedAt(successorStartDate);
+
     final newExpense = Expense(
       id: newExpenseId,
       title: oldExpense.title,
@@ -99,9 +110,11 @@ abstract final class ContractSuccession {
       categoryIds: newCategoryIds ?? oldExpense.categoryIds,
       startDate: successorStartDate,
       endDate: successorEndDate,
+      isPaused: isPausedAtStart && oldExpense.isPaused,
       reminderEnabled: oldExpense.reminderEnabled,
       isVariableAmount: oldExpense.isVariableAmount,
       notes: oldExpense.notes,
+      pauseIntervals: inheritedPauseIntervals,
       previousExpenseId: oldExpense.id,
     );
 

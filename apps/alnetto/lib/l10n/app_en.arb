@@ -670,10 +670,6 @@
   "@dashboardErrorTitle": {
     "description": "Title shown when dashboard data fails to load asynchronously"
   },
-  "dashboardFilterTooltip": "Filter by category (coming soon)",
-  "@dashboardFilterTooltip": {
-    "description": "Tooltip for dashboard category filter action"
-  },
   "dashboardFixedExpensesLabel": "Fixed expenses",
   "@dashboardFixedExpensesLabel": {
     "description": "Etichetta del subtotale costi fissi ricorrenti mensili"

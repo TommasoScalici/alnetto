@@ -550,9 +550,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardErrorTitle => 'Unable to load dashboard';
 
   @override
-  String get dashboardFilterTooltip => 'Filter by category (coming soon)';
-
-  @override
   String get dashboardFixedExpensesLabel => 'Fixed expenses';
 
   @override

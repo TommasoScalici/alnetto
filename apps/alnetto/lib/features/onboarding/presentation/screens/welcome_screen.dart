@@ -31,12 +31,19 @@ class WelcomeScreen extends ConsumerStatefulWidget {
 }
 
 class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
-  bool _isAuthBusy = false;
+  bool _isGoogleLoading = false;
+  bool _isGuestLoading = false;
   bool _isActionLocked = false;
 
-  void _setAuthBusy(bool busy) {
-    if (mounted && _isAuthBusy != busy) {
-      setState(() => _isAuthBusy = busy);
+  void _setGoogleLoading(bool busy) {
+    if (mounted && _isGoogleLoading != busy) {
+      setState(() => _isGoogleLoading = busy);
+    }
+  }
+
+  void _setGuestLoading(bool busy) {
+    if (mounted && _isGuestLoading != busy) {
+      setState(() => _isGuestLoading = busy);
     }
   }
 
@@ -48,12 +55,12 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
     }
 
     _isActionLocked = true;
-    _setAuthBusy(true);
+    _setGuestLoading(true);
     try {
       await ref.read(authControllerProvider.notifier).signInAsGuest();
     } finally {
       _isActionLocked = false;
-      _setAuthBusy(false);
+      _setGuestLoading(false);
     }
   }
 
@@ -69,11 +76,11 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
       await AuthAccountFlowHelper.linkGoogleWithUserConfirmation(
         context,
         ref,
-        onBusyChanged: _setAuthBusy,
+        onBusyChanged: _setGoogleLoading,
       );
     } finally {
       _isActionLocked = false;
-      _setAuthBusy(false);
+      _setGoogleLoading(false);
     }
   }
 
@@ -97,7 +104,8 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
               const WelcomeCarousel(),
               const SizedBox(height: AppSpacing.xxl),
               WelcomeAuthActions(
-                isGoogleLoading: _isAuthBusy,
+                isGoogleLoading: _isGoogleLoading,
+                isGuestLoading: _isGuestLoading,
                 onGuestSignIn: () => unawaited(_handleGuestSignIn()),
                 onGoogleSignIn: () => unawaited(_handleGoogleSignIn()),
               ),

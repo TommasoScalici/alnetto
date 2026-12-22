@@ -129,6 +129,8 @@ class _QuickUpdateBillSheetState extends State<QuickUpdateBillSheet> {
     try {
       await widget.onSave(amount: parsed, date: _selectedDate);
       if (mounted) Navigator.of(context).pop();
+    } on Object {
+      // Caller displays failure feedback; keep sheet open for retry.
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
@@ -197,9 +199,7 @@ class _QuickUpdateBillSheetState extends State<QuickUpdateBillSheet> {
                     currency: currency,
                     locale: locale,
                   );
-                  if (parsed == null || !parsed.isPositive) {
-                    return l10n.expenseFormAmountInvalid;
-                  }
+                  if (parsed == null || !parsed.isPositive) return l10n.expenseFormAmountInvalid;
                   if (parsed.minorUnits > Money.maxAllowedMinorUnits) {
                     return l10n.expenseFormAmountTooHigh;
                   }

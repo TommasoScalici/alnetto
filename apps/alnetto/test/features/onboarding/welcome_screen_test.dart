@@ -78,6 +78,31 @@ void main() {
       expect(find.byType(WelcomeScreen), findsOneWidget);
     });
 
+    testWidgets('Guest sign-in loading does not show spinner inside Google SSO button', (
+      tester,
+    ) async {
+      await tester.pumpAlNetto(
+        settle: false,
+        child: Scaffold(
+          body: WelcomeAuthActions(
+            isGuestLoading: true,
+            onGuestSignIn: () {},
+            onGoogleSignIn: () {},
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(
+        find.descendant(
+          of: find.byType(OutlinedButton),
+          matching: find.byType(CircularProgressIndicator),
+        ),
+        findsNothing,
+      );
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    });
+
     testWidgets('navigates carousel slides using next and previous buttons', (tester) async {
       await tester.pumpAlNetto(child: const WelcomeScreen());
 

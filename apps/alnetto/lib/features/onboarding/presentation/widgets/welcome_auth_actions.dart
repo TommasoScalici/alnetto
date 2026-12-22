@@ -9,6 +9,7 @@ class WelcomeAuthActions extends StatelessWidget {
     required this.onGuestSignIn,
     this.onGoogleSignIn,
     this.isGoogleLoading = false,
+    this.isGuestLoading = false,
     super.key,
   });
 
@@ -21,9 +22,13 @@ class WelcomeAuthActions extends StatelessWidget {
   /// Whether Google SSO authentication is currently in progress.
   final bool isGoogleLoading;
 
+  /// Whether offline guest sign-in is currently in progress.
+  final bool isGuestLoading;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final isAnyLoading = isGoogleLoading || isGuestLoading;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -33,7 +38,7 @@ class WelcomeAuthActions extends StatelessWidget {
         ConstrainedBox(
           constraints: const BoxConstraints(minHeight: AppSpacing.buttonHeightLg),
           child: OutlinedButton(
-            onPressed: isGoogleLoading ? null : onGoogleSignIn,
+            onPressed: isAnyLoading ? null : onGoogleSignIn,
             style: OutlinedButton.styleFrom(
               backgroundColor: Theme.of(context).brightness == Brightness.dark
                   ? context.colors.surfaceContainerLow
@@ -109,7 +114,7 @@ class WelcomeAuthActions extends StatelessWidget {
         ConstrainedBox(
           constraints: const BoxConstraints(minHeight: AppSpacing.buttonHeightLg),
           child: FilledButton.tonal(
-            onPressed: isGoogleLoading ? null : onGuestSignIn,
+            onPressed: isAnyLoading ? null : onGuestSignIn,
             style: FilledButton.styleFrom(
               backgroundColor: context.colors.secondaryContainer,
               foregroundColor: context.colors.onSecondaryContainer,
@@ -124,7 +129,13 @@ class WelcomeAuthActions extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.person_outline_rounded, size: AppSpacing.iconLg),
+                if (isGuestLoading)
+                  const SizedBox.square(
+                    dimension: AppSpacing.iconMd,
+                    child: CircularProgressIndicator(strokeWidth: AppSpacing.borderThick),
+                  )
+                else
+                  const Icon(Icons.person_outline_rounded, size: AppSpacing.iconLg),
                 const SizedBox(width: AppSpacing.sm),
                 Flexible(
                   child: Text(

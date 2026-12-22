@@ -92,7 +92,7 @@ class ExpenseDetailController extends _$ExpenseDetailController {
     final updated = exp.pauseAt(
       now,
       until: until,
-      intervalId: ExpensePauseIntervalId('epi_${now.microsecondsSinceEpoch}'),
+      intervalId: ExpensePauseIntervalId.generateAt(now),
       createdAt: now,
     );
     await repo.saveExpense(updated);

@@ -670,10 +670,6 @@
   "@dashboardErrorTitle": {
     "description": "Titolo mostrato in caso di errore asincrono di caricamento della dashboard"
   },
-  "dashboardFilterTooltip": "Filtra per categoria (in arrivo)",
-  "@dashboardFilterTooltip": {
-    "description": "Tooltip del pulsante per filtrare le spese per categoria nella dashboard"
-  },
   "dashboardFixedExpensesLabel": "Costi fissi",
   "@dashboardFixedExpensesLabel": {
     "description": "Etichetta del subtotale costi fissi ricorrenti mensili"

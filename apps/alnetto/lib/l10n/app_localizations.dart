@@ -849,12 +849,6 @@ abstract class AppLocalizations {
   /// **'Impossibile caricare la dashboard'**
   String get dashboardErrorTitle;
 
-  /// Tooltip del pulsante per filtrare le spese per categoria nella dashboard
-  ///
-  /// In it, this message translates to:
-  /// **'Filtra per categoria (in arrivo)'**
-  String get dashboardFilterTooltip;
-
   /// Etichetta del subtotale costi fissi ricorrenti mensili
   ///
   /// In it, this message translates to:

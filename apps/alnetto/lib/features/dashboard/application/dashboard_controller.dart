@@ -289,7 +289,7 @@ class DashboardController extends _$DashboardController {
           ? expense.resumeAt(now)
           : expense.pauseAt(
               now,
-              intervalId: ExpensePauseIntervalId('epi_${now.microsecondsSinceEpoch}'),
+              intervalId: ExpensePauseIntervalId.generateAt(now),
               createdAt: now,
             );
       await expenseRepo.saveExpense(updated);

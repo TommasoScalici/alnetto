@@ -112,5 +112,36 @@ void main() {
         expect(await repository.getBaseIncome(), equals(chfSalary));
       },
     );
+
+    test(
+      'watchOverrides deduplicates identical lists and watchMonthlyIncome re-subscribes cleanly',
+      () async {
+        const ym = YearMonth.fromTrusted(2026, 12);
+        final now = DateTime.utc(2026, 12, 1, 10);
+        await repository.setOverride(
+          MonthlyIncomeOverride(
+            id: const IncomeOverrideId.fromTrusted('ovr-1'),
+            yearMonth: ym,
+            amount: const Money.fromCents(300000),
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+
+        final emissions = <List<MonthlyIncomeOverride>>[];
+        final sub = repository.watchOverrides().listen(emissions.add);
+        await Future<void>.delayed(const Duration(milliseconds: 30));
+        // Unrelated table write should not cause duplicate list emission.
+        await repository.setBaseIncome(const Money.fromCents(200000));
+        await Future<void>.delayed(const Duration(milliseconds: 30));
+        expect(emissions, hasLength(1));
+        await sub.cancel();
+
+        final incomeStream = repository.watchMonthlyIncome(ym);
+        expect((await incomeStream.first).effectiveIncome, equals(const Money.fromCents(300000)));
+        await repository.deleteOverride(ym);
+        expect((await incomeStream.first).effectiveIncome, equals(const Money.fromCents(200000)));
+      },
+    );
   });
 }
