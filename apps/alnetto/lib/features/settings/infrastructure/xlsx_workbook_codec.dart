@@ -69,44 +69,73 @@ abstract final class XlsxWorkbookCodec {
     if (archive.files.isEmpty) {
       throw const FormatException('Invalid Excel archive: no ZIP entries found.');
     }
-    final filesMap = <String, ArchiveFile>{};
+    final normalizedFiles = <String, ArchiveFile>{};
     for (final file in archive.files) {
-      filesMap[file.name.replaceAll(r'\', '/')] = file;
+      final normalized = file.name
+          .replaceAll(r'\', '/')
+          .replaceFirst(RegExp('^/+'), '')
+          .toLowerCase();
+      normalizedFiles[normalized] = file;
     }
 
     var remainingBudget = maxUncompressedBytes;
 
     final sharedStrings = <String>[];
-    final sharedFile = filesMap['xl/sharedStrings.xml'];
+    final sharedFile = normalizedFiles['xl/sharedstrings.xml'];
     if (sharedFile != null) {
       final entry = _readXmlEntry(sharedFile, remainingBudget: remainingBudget);
       remainingBudget = entry.remainingBudget;
       _extractSharedStrings(entry.xml, sharedStrings);
     }
 
-    final sheetNames = <String>[];
-    final wbFile = filesMap['xl/workbook.xml'];
+    final relTargetsById = <String, String>{};
+    final relsFile = normalizedFiles['xl/_rels/workbook.xml.rels'];
+    if (relsFile != null) {
+      final entry = _readXmlEntry(relsFile, remainingBudget: remainingBudget);
+      remainingBudget = entry.remainingBudget;
+      _extractWorkbookRelationships(entry.xml, relTargetsById);
+    }
+
+    final sheetRefs = <({String name, String? relId})>[];
+    final wbFile = normalizedFiles['xl/workbook.xml'];
     if (wbFile != null) {
       final entry = _readXmlEntry(wbFile, remainingBudget: remainingBudget);
       remainingBudget = entry.remainingBudget;
-      _extractSheetNames(entry.xml, sheetNames);
+      _extractSheetRefs(entry.xml, sheetRefs);
     }
 
     final result = <XlsxSheet>[];
-    var sheetIndex = 1;
-    while (true) {
-      final sheetFile = filesMap['xl/worksheets/sheet$sheetIndex.xml'];
-      if (sheetFile == null) break;
+    for (var i = 0; i < sheetRefs.length; i++) {
+      final ref = sheetRefs[i];
+      final targetPath = ref.relId != null ? relTargetsById[ref.relId] : null;
+      final normalizedTarget = targetPath != null
+          ? _resolveWorkbookTargetPath(targetPath).toLowerCase()
+          : 'xl/worksheets/sheet${i + 1}.xml';
+      final sheetFile = normalizedFiles[normalizedTarget];
+      if (sheetFile == null) continue;
 
       final entry = _readXmlEntry(sheetFile, remainingBudget: remainingBudget);
       remainingBudget = entry.remainingBudget;
       final rows = _parseSheetRows(entry.xml, sharedStrings);
-      final name = (sheetIndex - 1 < sheetNames.length)
-          ? sheetNames[sheetIndex - 1]
-          : 'Sheet $sheetIndex';
+      result.add(XlsxSheet(name: ref.name, rows: rows));
+    }
 
-      result.add(XlsxSheet(name: name, rows: rows));
-      sheetIndex++;
+    if (result.isEmpty) {
+      final fallbackRegex = RegExp(r'^xl/worksheets/sheet(\d+)\.xml$');
+      final fallbackEntries = [
+        for (final entry in normalizedFiles.entries)
+          if (fallbackRegex.hasMatch(entry.key))
+            (index: int.parse(fallbackRegex.firstMatch(entry.key)!.group(1)!), file: entry.value),
+      ]..sort((a, b) => a.index.compareTo(b.index));
+
+      for (var i = 0; i < fallbackEntries.length; i++) {
+        final item = fallbackEntries[i];
+        final entry = _readXmlEntry(item.file, remainingBudget: remainingBudget);
+        remainingBudget = entry.remainingBudget;
+        final rows = _parseSheetRows(entry.xml, sharedStrings);
+        final name = i < sheetRefs.length ? sheetRefs[i].name : 'Sheet ${item.index}';
+        result.add(XlsxSheet(name: name, rows: rows));
+      }
     }
 
     return result;
@@ -229,12 +258,49 @@ abstract final class XlsxWorkbookCodec {
     }
   }
 
-  static void _extractSheetNames(String xml, List<String> target) {
+  static void _extractWorkbookRelationships(String xml, Map<String, String> target) {
+    final document = _parseXml(xml);
+    for (final relEl in document.findAllElements('Relationship')) {
+      final id = relEl.getAttribute('Id');
+      final rawTarget = relEl.getAttribute('Target');
+      if (id != null && rawTarget != null && rawTarget.isNotEmpty) {
+        target[id] = rawTarget;
+      }
+    }
+  }
+
+  static void _extractSheetRefs(String xml, List<({String name, String? relId})> target) {
     final document = _parseXml(xml);
     for (final sheetEl in document.findAllElements('sheet')) {
       final name = sheetEl.getAttribute('name');
-      if (name != null) target.add(name);
+      if (name == null) continue;
+      String? relId;
+      for (final attr in sheetEl.attributes) {
+        if (attr.name.local == 'id' && attr.name.prefix != null && attr.name.prefix!.isNotEmpty) {
+          relId = attr.value;
+          break;
+        }
+      }
+      relId ??= sheetEl.getAttribute('r:id');
+      target.add((name: name, relId: relId));
     }
+  }
+
+  static String _resolveWorkbookTargetPath(String rawTarget) {
+    final normalized = rawTarget.replaceAll(r'\', '/').trim();
+    if (normalized.startsWith('/')) {
+      return normalized.substring(1);
+    }
+    final segments = <String>['xl'];
+    for (final part in normalized.split('/')) {
+      if (part.isEmpty || part == '.') continue;
+      if (part == '..') {
+        if (segments.isNotEmpty) segments.removeLast();
+      } else {
+        segments.add(part);
+      }
+    }
+    return segments.join('/');
   }
 
   static int _columnToIndex(String col) {

@@ -114,7 +114,6 @@ class FirestoreCloudSyncService implements CloudSyncService {
       userDoc: userDoc,
       remoteSnapshot: categoriesSnap,
       now: now,
-      lastSyncedAt: lastSyncedAt,
       batchQueue: batchQueue,
     );
 
@@ -123,7 +122,6 @@ class FirestoreCloudSyncService implements CloudSyncService {
       userDoc: userDoc,
       remoteSnapshot: overridesSnap,
       now: now,
-      lastSyncedAt: lastSyncedAt,
       batchQueue: batchQueue,
     );
 
@@ -132,7 +130,6 @@ class FirestoreCloudSyncService implements CloudSyncService {
       userDoc: userDoc,
       remoteSnapshot: expensesSnap,
       now: now,
-      lastSyncedAt: lastSyncedAt,
       batchQueue: batchQueue,
     );
 
@@ -177,6 +174,11 @@ class FirestoreCloudSyncService implements CloudSyncService {
     // Upsert categories first so new expenses have valid FKs; delete categories last
     // so removed expenses no longer trigger ON DELETE RESTRICT / CategoryInUseFailure.
     await dataStore.runInTransaction(() async {
+      final activeLocalProfile = await dataStore.userProfiles.getProfile();
+      if (activeLocalProfile != null &&
+          (activeLocalProfile.isGuest || activeLocalProfile.id != profile.id)) {
+        return;
+      }
       await FirestoreCategorySyncHelper.applyInboundUpserts(dataStore, categoryPlan);
       await FirestoreIncomeOverrideSyncHelper.applyInboundPlan(dataStore, overridePlan);
       await FirestoreExpenseSyncHelper.applyInboundPlan(dataStore, expensePlan);

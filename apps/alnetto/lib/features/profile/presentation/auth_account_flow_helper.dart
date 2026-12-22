@@ -17,6 +17,12 @@ import 'package:material_ui/material_ui.dart';
 /// Shared UI orchestrator for Google Sign-In linking, non-silent local-data
 /// conflict resolution, error reporting, and Model 1 sign-out confirmation.
 abstract final class AuthAccountFlowHelper {
+  static void _showSnackBar(ScaffoldMessengerState? messenger, String message) {
+    if (messenger != null && messenger.mounted) {
+      messenger.showSnackBar(SnackBar(content: Text(message), behavior: SnackBarBehavior.floating));
+    }
+  }
+
   /// Runs the end-to-end Google Sign-In + linking flow with explicit confirmation
   /// whenever local financial data already exists on the device.
   static Future<bool> linkGoogleWithUserConfirmation(
@@ -34,22 +40,13 @@ abstract final class AuthAccountFlowHelper {
       user = await notifier.authenticateGoogleUser();
     } on AuthFailureException catch (error) {
       onBusyChanged?.call(false);
-      if (error.reason != AuthFailureReason.canceled && messenger != null && messenger.mounted) {
-        messenger.showSnackBar(
-          SnackBar(
-            content: Text(localizedAuthErrorMessage(l10n, error)),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
+      if (error.reason != AuthFailureReason.canceled) {
+        _showSnackBar(messenger, localizedAuthErrorMessage(l10n, error));
       }
       return false;
     } on Object {
       onBusyChanged?.call(false);
-      if (messenger != null && messenger.mounted) {
-        messenger.showSnackBar(
-          SnackBar(content: Text(l10n.authErrorUnknown), behavior: SnackBarBehavior.floating),
-        );
-      }
+      _showSnackBar(messenger, l10n.authErrorUnknown);
       return false;
     }
 
@@ -98,6 +95,7 @@ abstract final class AuthAccountFlowHelper {
     }
 
     final successMessage = l10n.authLinkSuccessSnackbar(user.email);
+    final unknownErrorMsg = l10n.authErrorUnknown;
     try {
       await notifier.linkGoogleAccount(
         id: user.id,
@@ -106,15 +104,19 @@ abstract final class AuthAccountFlowHelper {
         photoUrl: user.photoUrl,
         localDataResolution: resolution,
       );
+    } on AuthFailureException catch (error) {
+      if (error.reason != AuthFailureReason.canceled) {
+        _showSnackBar(messenger, localizedAuthErrorMessage(l10n, error));
+      }
+      return false;
+    } on Object {
+      _showSnackBar(messenger, unknownErrorMsg);
+      return false;
     } finally {
       onBusyChanged?.call(false);
     }
 
-    if (messenger != null && messenger.mounted) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(successMessage), behavior: SnackBarBehavior.floating),
-      );
-    }
+    _showSnackBar(messenger, successMessage);
     return true;
   }
 
@@ -135,27 +137,25 @@ abstract final class AuthAccountFlowHelper {
       email: effectiveProfile?.profile.email,
       isOfflinePending: effectiveProfile?.isOfflinePending ?? false,
     );
-    if (result == null || !result.confirmed) {
+    if (result == null || !result.confirmed || !context.mounted) {
       return false;
     }
 
+    final errorMessage = l10n.commonActionFailedSnackbar;
+    final successMessage = l10n.profileSignOutSuccessSnackbar;
     onBusyChanged?.call(true);
     try {
       await ref
           .read(profileControllerProvider.notifier)
           .unlinkGoogleAccount(clearLocalData: result.clearLocalData);
+    } on Object {
+      _showSnackBar(messenger, errorMessage);
+      return false;
     } finally {
       onBusyChanged?.call(false);
     }
 
-    if (messenger != null && messenger.mounted) {
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(l10n.profileSignOutSuccessSnackbar),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-    }
+    _showSnackBar(messenger, successMessage);
     return true;
   }
 
@@ -171,23 +171,19 @@ abstract final class AuthAccountFlowHelper {
     final currentState = ref.read(profileControllerProvider).asData?.value;
     if (currentState == null) return;
 
-    void showMessage(String message) {
-      if (messenger != null && messenger.mounted) {
-        messenger.showSnackBar(
-          SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
-        );
-      }
-    }
-
+    final errorMessage = l10n.commonActionFailedSnackbar;
     if (currentState.isGuest || !currentState.profile.tier.isPro) {
       if (currentState.isCloudSyncEnabled) {
         onBusyChanged?.call(true);
         try {
           await ref.read(profileControllerProvider.notifier).toggleCloudSync();
+        } on Object {
+          _showSnackBar(messenger, errorMessage);
+          return;
         } finally {
           onBusyChanged?.call(false);
         }
-        showMessage(l10n.profileSyncDisabledSnackbar);
+        _showSnackBar(messenger, l10n.profileSyncDisabledSnackbar);
         return;
       }
       await ProPaywallBottomSheet.show(context, source: ProPaywallSource.cloudSyncGate);
@@ -204,6 +200,9 @@ abstract final class AuthAccountFlowHelper {
     onBusyChanged?.call(true);
     try {
       await ref.read(profileControllerProvider.notifier).toggleCloudSync();
+    } on Object {
+      _showSnackBar(messenger, errorMessage);
+      return;
     } finally {
       onBusyChanged?.call(false);
     }
@@ -215,7 +214,7 @@ abstract final class AuthAccountFlowHelper {
       CloudSyncStatus.error => l10n.profileSyncStatusError,
       CloudSyncStatus.synced || CloudSyncStatus.syncing => l10n.profileSyncEnabledSnackbar,
     };
-    showMessage(msg);
+    _showSnackBar(messenger, msg);
   }
 
   /// Opens the countdown-guarded local reset dialog and clears local data on confirm.
@@ -224,8 +223,10 @@ abstract final class AuthAccountFlowHelper {
     WidgetRef ref, {
     ValueChanged<bool>? onBusyChanged,
   }) async {
+    final l10n = context.l10n;
     final messenger = ScaffoldMessenger.maybeOf(context);
-    final successMsg = context.l10n.profileResetLocalDataSuccessSnackbar;
+    final successMsg = l10n.profileResetLocalDataSuccessSnackbar;
+    final errorMsg = l10n.commonActionFailedSnackbar;
 
     final confirmed = await showResetLocalDataConfirmationDialog(context);
     if (confirmed != true || !context.mounted) return false;
@@ -233,14 +234,13 @@ abstract final class AuthAccountFlowHelper {
     onBusyChanged?.call(true);
     try {
       await ref.read(profileControllerProvider.notifier).clearLocalData();
+    } on Object {
+      _showSnackBar(messenger, errorMsg);
+      return false;
     } finally {
       onBusyChanged?.call(false);
     }
-    if (messenger != null && messenger.mounted) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(successMsg), behavior: SnackBarBehavior.floating),
-      );
-    }
+    _showSnackBar(messenger, successMsg);
     return true;
   }
 
@@ -255,31 +255,23 @@ abstract final class AuthAccountFlowHelper {
     final confirmed = await showDeleteAccountConfirmationDialog(context);
     if (confirmed != true || !context.mounted) return false;
 
-    void showMessage(String message) {
-      if (messenger != null && messenger.mounted) {
-        messenger.showSnackBar(
-          SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
-        );
-      }
-    }
-
     onBusyChanged?.call(true);
     try {
       final deleted = await ref.read(profileControllerProvider.notifier).deleteAccountAndData();
       if (deleted) {
-        showMessage(l10n.profileDeleteAccountSuccessSnackbar);
+        _showSnackBar(messenger, l10n.profileDeleteAccountSuccessSnackbar);
       }
       return deleted;
     } on AuthFailureException catch (error) {
       if (error.reason != AuthFailureReason.canceled) {
-        showMessage(localizedAuthErrorMessage(l10n, error));
+        _showSnackBar(messenger, localizedAuthErrorMessage(l10n, error));
       }
       return false;
     } on Object catch (error) {
       final message = CloudSyncErrorClassifier.isTransientNetworkError(error)
           ? l10n.profileDeleteAccountNetworkError
           : l10n.profileDeleteAccountError;
-      showMessage(message);
+      _showSnackBar(messenger, message);
       return false;
     } finally {
       onBusyChanged?.call(false);

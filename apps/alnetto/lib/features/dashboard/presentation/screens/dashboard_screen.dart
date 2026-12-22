@@ -53,6 +53,7 @@ class DashboardScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.navDashboard), actions: const [AlNettoTopAppBarActions()]),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'dashboard_new_expense_fab',
         onPressed: () => const NewExpenseRoute().go(context),
         icon: const Icon(Icons.add),
         label: Text(l10n.dashboardNewExpenseFab),
@@ -104,6 +105,7 @@ class DashboardScreen extends ConsumerWidget {
                 upcomingExpenses: state.upcomingExpenses,
                 categoriesById: state.categoriesById,
                 referenceDate: state.referenceDate,
+                hasExpenses: state.hasExpenses,
                 onExpenseTap: (expense) => ExpenseDetailRoute(id: expense.id.value).go(context),
                 onViewAllPressed: () => const ExpensesRoute().go(context),
                 onAddExpensePressed: () => const NewExpenseRoute().go(context),

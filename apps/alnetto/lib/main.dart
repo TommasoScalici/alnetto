@@ -4,6 +4,7 @@ import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/app/router/app_router.dart';
 import 'package:alnetto/features/auth/application/auth_controller.dart';
 import 'package:alnetto/features/auth/data/auth_storage.dart';
+import 'package:alnetto/features/engagement/infrastructure/platform_in_app_review_service.dart';
 import 'package:alnetto/features/home_widget/application/home_widget_sync_coordinator.dart';
 import 'package:alnetto/features/profile/application/auto_cloud_sync_coordinator.dart';
 import 'package:alnetto/features/settings/application/reminder_sync_coordinator.dart';
@@ -24,6 +25,7 @@ Future<void> main() async {
   const authStorage = SecureAuthStorage();
   final initialAuth = await authStorage.loadSession();
   final prefs = await SharedPreferences.getInstance();
+  await PlatformInAppReviewService.ensureFirstOpenedRecorded(prefs);
 
   runApp(
     ProviderScope(

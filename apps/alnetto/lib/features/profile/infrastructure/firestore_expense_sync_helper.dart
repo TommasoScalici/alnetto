@@ -1,4 +1,5 @@
 import 'package:alnetto/features/profile/infrastructure/firestore_batch_queue.dart';
+import 'package:alnetto/features/profile/infrastructure/firestore_lww_resolver.dart';
 import 'package:alnetto/features/profile/infrastructure/firestore_mappers.dart';
 import 'package:alnetto/features/profile/infrastructure/firestore_profile_reconciler.dart';
 import 'package:alnetto_data/alnetto_data.dart';
@@ -32,7 +33,6 @@ abstract final class FirestoreExpenseSyncHelper {
     required DocumentReference<Map<String, dynamic>> userDoc,
     required QuerySnapshot<Map<String, dynamic>> remoteSnapshot,
     required DateTime now,
-    required DateTime? lastSyncedAt,
     required FirestoreBatchQueue batchQueue,
   }) async {
     final localExpenses = await dataStore.expenses.getExpenses();
@@ -72,24 +72,27 @@ abstract final class FirestoreExpenseSyncHelper {
       final remoteCreatedAt =
           FirestoreProfileReconciler.parseTimestamp(data['created_at']) ?? remoteUpdatedAt ?? now;
 
-      if (remoteDeletedAt != null) {
-        final remoteEffective = (remoteUpdatedAt ?? remoteDeletedAt).toUtc();
-        if (remoteEffective.isAfter(ts.updatedAt.toUtc())) {
+      final action = FirestoreLwwResolver.resolveLocalAndRemote(
+        localUpdatedAt: ts.updatedAt,
+        remoteUpdatedAt: remoteUpdatedAt,
+        remoteDeletedAt: remoteDeletedAt,
+      );
+      switch (action) {
+        case LocalRemoteLwwAction.deleteLocal:
           localIdsToDelete.add(expense.id);
-        } else {
+        case LocalRemoteLwwAction.pullRemote:
+          final parsed = _tryParseExpense(data);
+          if (parsed != null) {
+            remoteExpensesToSave.add(parsed);
+            remoteTimestampsById[parsed.id.value] = EntityTimestamps(
+              createdAt: remoteCreatedAt,
+              updatedAt: remoteUpdatedAt!,
+            );
+          }
+        case LocalRemoteLwwAction.pushLocal:
           localExpensesToPush.add((ref: remoteDoc.reference, expense: expense, ts: ts));
-        }
-      } else if (remoteUpdatedAt != null && remoteUpdatedAt.toUtc().isAfter(ts.updatedAt.toUtc())) {
-        final parsed = _tryParseExpense(data);
-        if (parsed != null) {
-          remoteExpensesToSave.add(parsed);
-          remoteTimestampsById[parsed.id.value] = EntityTimestamps(
-            createdAt: remoteCreatedAt,
-            updatedAt: remoteUpdatedAt,
-          );
-        }
-      } else if (remoteUpdatedAt == null || ts.updatedAt.toUtc().isAfter(remoteUpdatedAt.toUtc())) {
-        localExpensesToPush.add((ref: remoteDoc.reference, expense: expense, ts: ts));
+        case LocalRemoteLwwAction.noOp:
+          break;
       }
     }
 
@@ -103,40 +106,32 @@ abstract final class FirestoreExpenseSyncHelper {
       final remoteCreatedAt =
           FirestoreProfileReconciler.parseTimestamp(data['created_at']) ?? remoteUpdatedAt ?? now;
 
-      if (remoteDeletedAt != null) {
-        if (localTombstone != null) tombstonesToClear.add(doc.id);
-        continue;
-      }
-
-      if (localTombstone != null) {
-        if (remoteUpdatedAt != null &&
-            remoteUpdatedAt.toUtc().isAfter(localTombstone.deletedAt.toUtc())) {
+      final action = FirestoreLwwResolver.resolveRemoteOnly(
+        remoteUpdatedAt: remoteUpdatedAt,
+        remoteDeletedAt: remoteDeletedAt,
+        localTombstone: localTombstone,
+      );
+      switch (action) {
+        case RemoteOnlyLwwAction.clearTombstoneOnly:
+          tombstonesToClear.add(doc.id);
+        case RemoteOnlyLwwAction.noOp:
+          break;
+        case RemoteOnlyLwwAction.pushTombstone:
+          batchQueue.update(
+            doc.reference,
+            FirestoreLwwResolver.tombstonePayload(localTombstone!.deletedAt),
+          );
+          tombstonesToClear.add(doc.id);
+        case RemoteOnlyLwwAction.pullRemote:
           final parsed = _tryParseExpense(data);
           if (parsed != null) {
             remoteExpensesToSave.add(parsed);
             remoteTimestampsById[parsed.id.value] = EntityTimestamps(
               createdAt: remoteCreatedAt,
-              updatedAt: remoteUpdatedAt,
+              updatedAt: remoteUpdatedAt ?? now,
             );
           }
-        } else {
-          batchQueue.update(doc.reference, _tombstone(localTombstone.deletedAt));
-        }
-        tombstonesToClear.add(doc.id);
-        continue;
-      }
-
-      if (FirestoreProfileReconciler.isRemoteNewer(remoteUpdatedAt, lastSyncedAt)) {
-        final parsed = _tryParseExpense(data);
-        if (parsed != null) {
-          remoteExpensesToSave.add(parsed);
-          remoteTimestampsById[parsed.id.value] = EntityTimestamps(
-            createdAt: remoteCreatedAt,
-            updatedAt: remoteUpdatedAt ?? now,
-          );
-        }
-      } else {
-        batchQueue.update(doc.reference, _tombstone(now));
+          if (localTombstone != null) tombstonesToClear.add(doc.id);
       }
     }
 
@@ -200,11 +195,14 @@ abstract final class FirestoreExpenseSyncHelper {
       );
     }
 
+    final existingCategoryIds = {for (final c in await dataStore.categories.getCategories()) c.id};
+
     for (final entry in plan.orderedExpensesToSave) {
-      await dataStore.expenses.saveExpense(entry.expense);
+      final sanitizedExpense = _sanitizeCategoryReferences(entry.expense, existingCategoryIds);
+      await dataStore.expenses.saveExpense(sanitizedExpense);
       await dataStore.syncMetadata.updateEntityTimestamps(
         entityType: SyncEntityType.expense,
-        entityId: entry.expense.id.value,
+        entityId: sanitizedExpense.id.value,
         timestamps: entry.timestamps,
       );
     }
@@ -217,16 +215,36 @@ abstract final class FirestoreExpenseSyncHelper {
     }
   }
 
+  static Expense _sanitizeCategoryReferences(Expense expense, Set<CategoryId> existingCategoryIds) {
+    final originalPrimary = expense.categoryIds.first;
+    final surviving = [
+      for (final id in expense.categoryIds)
+        if (existingCategoryIds.contains(id)) id,
+    ];
+    if (surviving.length == expense.categoryIds.length &&
+        existingCategoryIds.contains(originalPrimary)) {
+      return expense;
+    }
+    if (surviving.isEmpty) {
+      return expense.copyWith(categoryIds: const [SystemCategories.subscriptionsId]);
+    }
+    if (!existingCategoryIds.contains(originalPrimary)) {
+      return expense.copyWith(
+        categoryIds: [
+          SystemCategories.subscriptionsId,
+          for (final id in surviving)
+            if (id != SystemCategories.subscriptionsId) id,
+        ],
+      );
+    }
+    return expense.copyWith(categoryIds: surviving);
+  }
+
   static Expense? _tryParseExpense(Map<String, Object?> data) {
     try {
       return FirestoreExpenseMapper.fromFirestore(data);
     } on Object {
       return null;
     }
-  }
-
-  static Map<String, Object?> _tombstone(DateTime deletedAt) {
-    final nowIso = deletedAt.toUtc().toIso8601String();
-    return {'deleted_at': nowIso, 'updated_at': nowIso};
   }
 }

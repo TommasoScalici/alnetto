@@ -75,6 +75,42 @@ abstract final class ProfileAccountTransitions {
     return shouldSync;
   }
 
+  /// Refreshes the linked Google user's authoritative [SubscriptionTier] from Firestore.
+  ///
+  /// Returns `true` when the tier upgraded to PRO and an initial cloud sync should run.
+  static Future<bool> refreshSubscriptionTier({
+    required AlNettoDataStore dataStore,
+    required CloudSyncService cloudSyncService,
+    required bool Function() isAuthTransitionActive,
+  }) async {
+    if (isAuthTransitionActive()) return false;
+    final repo = dataStore.userProfiles;
+    final profile = await repo.getProfile();
+    if (profile == null || profile.isGuest) return false;
+
+    final RemoteAccountInfo? remoteInfo;
+    try {
+      remoteInfo = await cloudSyncService.fetchRemoteAccountInfo(userId: profile.id.value);
+    } on Object {
+      return false;
+    }
+    if (remoteInfo == null || remoteInfo.tier == profile.tier) return false;
+
+    final latest = await repo.getProfile();
+    if (isAuthTransitionActive() || latest == null || latest.isGuest || latest.id != profile.id) {
+      return false;
+    }
+
+    await repo.saveProfile(
+      latest.copyWith(
+        tier: remoteInfo.tier,
+        cloudSyncEnabled: remoteInfo.tier.isPro,
+        updatedAt: latest.updatedAt,
+      ),
+    );
+    return remoteInfo.tier.isPro;
+  }
+
   /// Unlinks Google identity under Model 1, preserving local data/preferences unless
   /// [clearLocalData] is requested (in which case local data is wiped and the
   /// session returns to [UnauthenticatedAuthState] / Welcome screen).

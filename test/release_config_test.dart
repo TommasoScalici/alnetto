@@ -80,7 +80,9 @@ void main() {
 
       final keepXmlFile = File('apps/alnetto/android/app/src/main/res/raw/keep.xml');
       expect(keepXmlFile.existsSync(), isTrue);
-      expect(keepXmlFile.readAsStringSync(), contains('tools:keep="@drawable/ic_stat_alnetto"'));
+      final keepXml = keepXmlFile.readAsStringSync();
+      expect(keepXml, contains('@drawable/ic_stat_alnetto'));
+      expect(keepXml, contains('@string/default_web_client_id'));
     });
 
     test('AlNettoWidgetMode uses Locale.ROOT instead of Locale.getDefault()', () {
@@ -147,6 +149,7 @@ void main() {
       expect(workflow, contains('::error::Missing required secret GOOGLE_SERVICES_JSON'));
       expect(workflow, contains('::error::Missing required secret FIREBASE_OPTIONS_DART'));
       expect(workflow, contains('::error::Missing required Android signing keystore secrets.'));
+      expect(workflow, contains('--dart-define=GOOGLE_SERVER_CLIENT_ID='));
     });
 
     test(

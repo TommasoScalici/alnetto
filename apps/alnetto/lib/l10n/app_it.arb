@@ -670,10 +670,6 @@
   "@dashboardErrorTitle": {
     "description": "Titolo mostrato in caso di errore asincrono di caricamento della dashboard"
   },
-  "dashboardFilterTooltip": "Filtra per categoria (in arrivo)",
-  "@dashboardFilterTooltip": {
-    "description": "Tooltip del pulsante per filtrare le spese per categoria nella dashboard"
-  },
   "dashboardFixedExpensesLabel": "Costi fissi",
   "@dashboardFixedExpensesLabel": {
     "description": "Etichetta del subtotale costi fissi ricorrenti mensili"
@@ -809,6 +805,14 @@
   "dashboardNoIncomeTitle": "Nessun dato sulle entrate",
   "@dashboardNoIncomeTitle": {
     "description": "Titolo del banner promozionale che invita a configurare un'entrata mensile"
+  },
+  "dashboardNoUpcomingMonthDescription": "Tutte le spese registrate sono in pausa o concluse in questo periodo.",
+  "@dashboardNoUpcomingMonthDescription": {
+    "description": "Descrizione dello stato vuoto della lista scadenze in dashboard quando esistono spese ma nessuna è attiva nel mese visualizzato"
+  },
+  "dashboardNoUpcomingMonthTitle": "Nessun addebito attivo questo mese",
+  "@dashboardNoUpcomingMonthTitle": {
+    "description": "Titolo dello stato vuoto della lista scadenze in dashboard quando esistono spese ma nessuna è attiva nel mese visualizzato"
   },
   "dashboardPendingToDebit": "{amount} da addebitare",
   "@dashboardPendingToDebit": {
@@ -1000,6 +1004,14 @@
   "@dataImportErrorNoRows": {
     "description": "Localized error shown when an uploaded CSV or Excel sheet has no data rows"
   },
+  "dataImportPasteConfirmAction": "Analizza",
+  "@dataImportPasteConfirmAction": {
+    "description": "Etichetta del pulsante di conferma nel dialogo di incolla testo per l'importazione"
+  },
+  "dataImportPasteDialogHint": "Incolla righe CSV, testo da foglio di calcolo o backup JSON...",
+  "@dataImportPasteDialogHint": {
+    "description": "Placeholder del campo di testo nel dialogo di incolla testo per l'importazione"
+  },
   "dataImportPasteTextAction": "Incolla testo diretto",
   "@dataImportPasteTextAction": {
     "description": "Pulsante per incollare direttamente testo CSV o JSON negli appunti"
@@ -1178,9 +1190,9 @@
   "@expenseDetailNotFoundDesc": {
     "description": "Descrizione esplicativa dello stato spesa non trovata"
   },
-  "expenseDetailNotesLabel": "Note e riferimenti contrattuali",
+  "expenseDetailNotesLabel": "Note",
   "@expenseDetailNotesLabel": {
-    "description": "Intestazione del riquadro contenente le note e clausole contrattuali"
+    "description": "Intestazione del riquadro contenente le note libere della spesa"
   },
   "expenseDetailPauseAction": "Metti in pausa",
   "@expenseDetailPauseAction": {
@@ -1486,13 +1498,13 @@
   "@expenseFormNoSecondaryTagsHint": {
     "description": "Messaggio informativo visualizzato nel form spesa quando non ci sono ancora categorie secondarie personalizzate"
   },
-  "expenseFormNotesHint": "Es. Codice cliente, IBAN, condizioni contrattuali...",
+  "expenseFormNotesHint": "Aggiungi un promemoria o un dettaglio utile...",
   "@expenseFormNotesHint": {
-    "description": "Placeholder per il campo note e clausole contrattuali"
+    "description": "Placeholder generico per il campo note opzionali della spesa"
   },
-  "expenseFormNotesLabel": "Note e riferimenti contrattuali (opzionale)",
+  "expenseFormNotesLabel": "Note (opzionale)",
   "@expenseFormNotesLabel": {
-    "description": "Etichetta per il campo di testo libero delle note contrattuali"
+    "description": "Etichetta per il campo di testo libero delle note opzionali"
   },
   "expenseFormPreviewSectionTitle": "Riepilogo calcolato in tempo reale",
   "@expenseFormPreviewSectionTitle": {
@@ -3054,11 +3066,7 @@
   "@welcomeGuestAction": {
     "description": "Etichetta del pulsante per accedere come ospite in modalità locale"
   },
-  "welcomeGuestFootnote": "I tuoi dati restano privati sul tuo dispositivo, 100% offline.",
-  "@welcomeGuestFootnote": {
-    "description": "Nota informativa sotto l'accesso come ospite"
-  },
-  "welcomeHeroSubtitle": "Zero scontrini. Proteggi i tuoi costi fissi, goditi il resto.",
+  "welcomeHeroSubtitle": "Zero scontrini.\nProteggi i tuoi costi fissi, goditi il resto.",
   "@welcomeHeroSubtitle": {
     "description": "Sottotitolo descrittivo nella schermata di benvenuto"
   },

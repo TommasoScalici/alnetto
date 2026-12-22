@@ -25,6 +25,10 @@ abstract final class ExpenseFormSubmission {
       DateTime(now.year, now.month),
       asUtc: original?.startDate.isUtc,
     );
+    final hasMatchingLastBilled =
+        current.isVariableAmount &&
+        (current.lastBilledAmount == null ||
+            current.lastBilledAmount!.currency == current.parsedAmount!.currency);
 
     if (contractIntent == ContractChangeIntent.newRateFromToday &&
         original != null &&
@@ -39,10 +43,6 @@ abstract final class ExpenseFormSubmission {
         newEndDate: () => current.endDate,
       );
 
-      final hasMatchingLastBilled =
-          current.isVariableAmount &&
-          (current.lastBilledAmount == null ||
-              current.lastBilledAmount!.currency == succession.newExpense.amount.currency);
       final finalizedNewExpense = succession.newExpense.copyWith(
         title: current.title.trim(),
         notes: current.notes,
@@ -71,8 +71,8 @@ abstract final class ExpenseFormSubmission {
       isPaused: isPaused,
       reminderEnabled: current.reminderEnabled,
       isVariableAmount: current.isVariableAmount,
-      lastBilledAmount: current.isVariableAmount ? current.lastBilledAmount : null,
-      lastBilledDate: current.isVariableAmount ? current.lastBilledDate : null,
+      lastBilledAmount: hasMatchingLastBilled ? current.lastBilledAmount : null,
+      lastBilledDate: hasMatchingLastBilled ? current.lastBilledDate : null,
       previousExpenseId: original?.previousExpenseId,
       pauseIntervals: original?.pauseIntervals ?? const [],
     );

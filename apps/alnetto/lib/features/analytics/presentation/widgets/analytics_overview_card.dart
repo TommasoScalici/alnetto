@@ -111,9 +111,11 @@ class _TopCategoryBanner extends StatelessWidget {
               child: Icon(visual.icon, size: AppSpacing.iconSm, color: visual.colors.foreground),
             ),
             const SizedBox(width: AppSpacing.xs),
-            Text(
-              top.category.localizedName(l10n),
-              style: context.text.bodyMedium?.copyWith(fontWeight: FontWeight.bold),
+            Flexible(
+              child: Text(
+                top.category.localizedName(l10n),
+                style: context.text.bodyMedium?.copyWith(fontWeight: FontWeight.bold),
+              ),
             ),
           ],
         ),

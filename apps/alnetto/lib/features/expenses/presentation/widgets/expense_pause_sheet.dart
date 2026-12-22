@@ -47,7 +47,7 @@ class _ExpensePauseSheetState extends State<ExpensePauseSheet> {
       firstDate: bounds.firstDate,
       lastDate: bounds.lastDate,
     );
-    if (picked != null) {
+    if (picked != null && mounted) {
       setState(() {
         _scheduledDate = picked;
       });

@@ -23,7 +23,7 @@ Widget _wrapWithLocale(Locale locale, Widget child) {
 }
 
 void main() {
-  group('Batch 10 Picker & Input Accessibility / Localization', () {
+  group('Picker & Input Accessibility & Localization', () {
     testWidgets('CategoryColorPicker exposes localized semantics in IT and EN', (tester) async {
       await tester.pumpWidget(
         _wrapWithLocale(

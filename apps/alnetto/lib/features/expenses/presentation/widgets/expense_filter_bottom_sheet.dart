@@ -45,6 +45,7 @@ class ExpenseFilterBottomSheet extends StatefulWidget {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       builder: (ctx) => ExpenseFilterBottomSheet(
         filter: filter,
         categories: categories,
@@ -112,9 +113,11 @@ class _ExpenseFilterBottomSheetState extends State<ExpenseFilterBottomSheet> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  l10n.expensesFilterSheetTitle,
-                  style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                Expanded(
+                  child: Text(
+                    l10n.expensesFilterSheetTitle,
+                    style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                  ),
                 ),
                 Row(
                   mainAxisSize: MainAxisSize.min,

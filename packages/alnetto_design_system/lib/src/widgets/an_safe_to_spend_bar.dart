@@ -6,11 +6,16 @@ import 'package:alnetto_design_system/src/tokens/app_spacing.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Animated Material 3 progress bar visualizing income commitment from [SafeToSpendStatus].
+/// Animated Material 3 "fuel gauge" bar visualizing remaining safe-to-spend margin from
+/// [SafeToSpendStatus].
 ///
 /// Derives its semantic fill color directly from [SafeToSpendStatus] via
 /// [SafeToSpendSemanticColorsX.resolveSafeToSpendStatus] so the bar never
-/// diverges from the domain thresholds.
+/// diverges from the domain thresholds:
+/// - `ComfortableMargin` / `ConstrainedMargin`: renders remaining discretionary ratio
+///   (`1.0 - committedRatio`), draining as fixed expenses increase.
+/// - `Deficit`: renders a full-width alert bar (`1.0`).
+/// - `null` (unconfigured income): renders an empty track (`0.0`).
 class AnSafeToSpendBar extends StatelessWidget {
   /// Creates an [AnSafeToSpendBar].
   const AnSafeToSpendBar({required this.status, this.progressRatio, super.key});
@@ -18,15 +23,15 @@ class AnSafeToSpendBar extends StatelessWidget {
   /// Evaluated [SafeToSpendStatus], or `null` when no monthly income is configured.
   final SafeToSpendStatus? status;
 
-  /// Optional explicit progress fraction (0.0 to 1.0) overriding [ratioForStatus].
+  /// Optional explicit fill fraction (0.0 to 1.0) overriding [ratioForStatus].
   final double? progressRatio;
 
-  /// Computes the clamped commitment ratio (0.0 to 1.0) for [status].
+  /// Computes the remaining-margin fill ratio (0.0 to 1.0) for [status].
   static double ratioForStatus(SafeToSpendStatus? status) {
     return switch (status) {
       null => 0.0,
-      ComfortableMargin(:final committedRatio) => committedRatio.clamp(0.0, 1.0),
-      ConstrainedMargin(:final committedRatio) => committedRatio.clamp(0.0, 1.0),
+      ComfortableMargin(:final committedRatio) => (1.0 - committedRatio).clamp(0.0, 1.0),
+      ConstrainedMargin(:final committedRatio) => (1.0 - committedRatio).clamp(0.0, 1.0),
       Deficit() => 1.0,
     };
   }

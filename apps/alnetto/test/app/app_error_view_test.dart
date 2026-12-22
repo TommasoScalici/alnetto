@@ -1,4 +1,5 @@
 import 'package:alnetto/app/widgets/app_error_view.dart';
+import 'package:alnetto/app/widgets/app_inline_error_banner.dart';
 import 'package:alnetto/features/analytics/application/analytics_controller.dart';
 import 'package:alnetto/features/analytics/application/analytics_state.dart';
 import 'package:alnetto/features/analytics/presentation/screens/analytics_screen.dart';
@@ -128,6 +129,36 @@ void main() {
 
       expect(find.byType(AppErrorView), findsOneWidget);
       expect(find.textContaining('raw_profile_secret'), findsNothing);
+    });
+  });
+
+  group('AppInlineErrorBanner', () {
+    testWidgets('renders message, invokes onDismiss when provided, and hides button when null', (
+      tester,
+    ) async {
+      var dismissed = false;
+      await tester.pumpAlNetto(
+        child: Scaffold(
+          body: Column(
+            children: [
+              AppInlineErrorBanner(
+                message: 'Errore di test',
+                dismissButtonKey: const Key('banner_dismiss'),
+                onDismiss: () => dismissed = true,
+              ),
+              const AppInlineErrorBanner(message: 'Errore non chiudibile'),
+            ],
+          ),
+        ),
+      );
+
+      expect(find.text('Errore di test'), findsOneWidget);
+      expect(find.text('Errore non chiudibile'), findsOneWidget);
+      expect(find.byType(IconButton), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('banner_dismiss')));
+      await tester.pump();
+      expect(dismissed, isTrue);
     });
   });
 }

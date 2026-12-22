@@ -36,7 +36,7 @@ internal data class AlNettoWidgetPresentation(
     val totalExpenses: String,
     val expensesSummary: String,
     val budgetLimit: String,
-    val spentRatio: Float,
+    val remainingGaugeRatio: Float,
     val spentPercentage: Int,
     val budgetStatus: String,
     val budgetStatusLabel: String,
@@ -212,7 +212,7 @@ internal object AlNettoWidgetPresentationMapper {
             totalExpenses = totalExpenses,
             expensesSummary = "$expensesPrefix: $totalExpenses",
             budgetLimit = budgetLimit,
-            spentRatio = spentRatio,
+            remainingGaugeRatio = remainingGaugeRatio(spentRatio, budgetStatus),
             spentPercentage = spentPercentage,
             budgetStatus = budgetStatus,
             budgetStatusLabel = budgetStatusLabel,
@@ -222,6 +222,13 @@ internal object AlNettoWidgetPresentationMapper {
             nextExpense = nextExpense,
         )
     }
+
+    internal fun remainingGaugeRatio(spentRatio: Float, budgetStatus: String): Float =
+        when (budgetStatus) {
+            "under_budget", "near_limit" -> (1f - spentRatio).coerceIn(0f, 1f)
+            "over_budget" -> 1f
+            else -> 0f
+        }
 
     private fun SharedPreferences.getStringOrFallback(key: String, fallback: String): String =
         getString(key, fallback) ?: fallback

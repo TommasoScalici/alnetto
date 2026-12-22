@@ -265,9 +265,11 @@ final class ExpenseFormState {
 
   /// Recalculates the termination date if this form has a defined installment plan.
   DateTime? recalculateEndDate({required Recurrence recurrence, required DateTime startDate}) {
-    return endDate != null && totalInstallments != null
-        ? recurrence.calculateEndDate(startDate: startDate, installments: totalInstallments!)
-        : endDate;
+    final installments = totalInstallments;
+    if (endDate == null || installments == null || installments < 1) {
+      return endDate;
+    }
+    return recurrence.calculateEndDate(startDate: startDate, installments: installments);
   }
 
   /// Determines whether modifying this expense requires user confirmation between

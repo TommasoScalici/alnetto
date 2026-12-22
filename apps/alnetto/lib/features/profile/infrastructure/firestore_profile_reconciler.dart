@@ -17,10 +17,6 @@ abstract final class FirestoreProfileReconciler {
     return null;
   }
 
-  /// Returns `true` when [remoteUpdatedAt] is newer than [lastSyncedAt] or no prior sync ran.
-  static bool isRemoteNewer(DateTime? remoteUpdatedAt, DateTime? lastSyncedAt) =>
-      lastSyncedAt == null || (remoteUpdatedAt != null && remoteUpdatedAt.isAfter(lastSyncedAt));
-
   /// Purely reconciles authoritative tier and LWW root profile preferences in memory.
   static ({UserProfile profile, bool shouldSaveProfile, bool shouldUpdateBaseIncome})
   reconcileInMemory({
@@ -39,7 +35,13 @@ abstract final class FirestoreProfileReconciler {
       shouldSaveLocalProfile = true;
     }
 
-    if (isRemoteNewer(remoteUpdatedAt, lastSyncedAt)) {
+    final isFirstSync = lastSyncedAt == null;
+    final isRemoteStrictlyNewer =
+        remoteUpdatedAt != null &&
+        remoteUpdatedAt.toUtc().isAfter(effectiveProfile.updatedAt.toUtc());
+
+    if (isFirstSync || isRemoteStrictlyNewer) {
+      final hasRemoteIncomeKey = remoteData.containsKey('base_monthly_income_minor_units');
       final remoteBaseIncomeMinor = remoteData['base_monthly_income_minor_units'] as int?;
       final remoteCurrencyCode =
           remoteData['base_monthly_income_currency_code'] as String? ?? 'EUR';
@@ -51,11 +53,11 @@ abstract final class FirestoreProfileReconciler {
               Currency.tryFromCode(remoteCurrencyCode) ?? Currency.eur,
             )
           : null;
-      final remoteDisplayMode = remoteDisplayModeStr == 'cashFlow'
-          ? DashboardDisplayMode.cashFlow
-          : DashboardDisplayMode.accrual;
 
-      if (remoteBaseIncome != updated.baseMonthlyIncome) {
+      final shouldApplyIncome = isFirstSync
+          ? remoteBaseIncome != null && remoteBaseIncome != updated.baseMonthlyIncome
+          : hasRemoteIncomeKey && remoteBaseIncome != updated.baseMonthlyIncome;
+      if (shouldApplyIncome) {
         shouldUpdateBaseIncome = true;
         updated = updated.copyWith(
           baseMonthlyIncome: remoteBaseIncome,
@@ -64,9 +66,14 @@ abstract final class FirestoreProfileReconciler {
         shouldSaveLocalProfile = true;
       }
 
-      if (remoteDisplayMode != updated.dashboardDisplayMode) {
-        updated = updated.copyWith(dashboardDisplayMode: remoteDisplayMode);
-        shouldSaveLocalProfile = true;
+      if (remoteDisplayModeStr != null) {
+        final remoteDisplayMode = remoteDisplayModeStr == 'cashFlow'
+            ? DashboardDisplayMode.cashFlow
+            : DashboardDisplayMode.accrual;
+        if (remoteDisplayMode != updated.dashboardDisplayMode) {
+          updated = updated.copyWith(dashboardDisplayMode: remoteDisplayMode);
+          shouldSaveLocalProfile = true;
+        }
       }
 
       final remoteNotificationsEnabled = remoteData['notifications_enabled'] as bool?;
@@ -91,6 +98,10 @@ abstract final class FirestoreProfileReconciler {
         updated = updated.copyWith(reminderMinute: remoteReminderMinute);
         shouldSaveLocalProfile = true;
       }
+
+      if (isRemoteStrictlyNewer && remoteUpdatedAt.isAfter(updated.updatedAt)) {
+        updated = updated.copyWith(updatedAt: remoteUpdatedAt);
+      }
     }
 
     return (
@@ -106,28 +117,30 @@ abstract final class FirestoreProfileReconciler {
     required ({UserProfile profile, bool shouldSaveProfile, bool shouldUpdateBaseIncome}) plan,
     required DateTime now,
   }) async {
+    final localProfile = await dataStore.userProfiles.getProfile();
+    if (localProfile != null && (localProfile.isGuest || localProfile.id != plan.profile.id)) {
+      return;
+    }
+
     if (plan.shouldUpdateBaseIncome) {
       await dataStore.incomes.setBaseIncome(plan.profile.baseMonthlyIncome);
     }
 
-    if (plan.shouldSaveProfile) {
-      final localProfile = await dataStore.userProfiles.getProfile();
-      if (localProfile != null) {
-        await dataStore.userProfiles.saveProfile(
-          localProfile.copyWith(
-            tier: plan.profile.tier,
-            cloudSyncEnabled: plan.profile.cloudSyncEnabled,
-            dashboardDisplayMode: plan.profile.dashboardDisplayMode,
-            baseMonthlyIncome: plan.profile.baseMonthlyIncome,
-            clearBaseMonthlyIncome: plan.profile.baseMonthlyIncome == null,
-            notificationsEnabled: plan.profile.notificationsEnabled,
-            reminderDaysBefore: plan.profile.reminderDaysBefore,
-            reminderHour: plan.profile.reminderHour,
-            reminderMinute: plan.profile.reminderMinute,
-            updatedAt: now,
-          ),
-        );
-      }
+    if (plan.shouldSaveProfile && localProfile != null) {
+      await dataStore.userProfiles.saveProfile(
+        localProfile.copyWith(
+          tier: plan.profile.tier,
+          cloudSyncEnabled: plan.profile.cloudSyncEnabled,
+          dashboardDisplayMode: plan.profile.dashboardDisplayMode,
+          baseMonthlyIncome: plan.profile.baseMonthlyIncome,
+          clearBaseMonthlyIncome: plan.profile.baseMonthlyIncome == null,
+          notificationsEnabled: plan.profile.notificationsEnabled,
+          reminderDaysBefore: plan.profile.reminderDaysBefore,
+          reminderHour: plan.profile.reminderHour,
+          reminderMinute: plan.profile.reminderMinute,
+          updatedAt: plan.profile.updatedAt,
+        ),
+      );
     }
   }
 

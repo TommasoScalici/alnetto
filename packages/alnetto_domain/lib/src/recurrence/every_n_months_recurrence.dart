@@ -32,7 +32,7 @@ final class EveryNMonths extends Recurrence {
   @override
   DateTime nextDueDate({required DateTime from, DateTime? anchorDate, bool includeToday = false}) {
     final base = CalendarUtils.dateOnly(from);
-    final anchor = CalendarUtils.dateOnly(anchorDate ?? from);
+    final anchor = CalendarUtils.dateOnly(anchorDate ?? from, asUtc: base.isUtc);
     final clampedAnchorDay = CalendarUtils.clampDayOfMonth(anchor.year, anchor.month, dayOfMonth);
     final anchorMonthDueDate = anchor.isUtc
         ? DateTime.utc(anchor.year, anchor.month, clampedAnchorDay)

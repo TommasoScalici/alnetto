@@ -1,5 +1,7 @@
 import 'package:meta/meta.dart';
 
+int _pauseIntervalIdCounter = 0;
+
 /// Strongly-typed identifier for an expense pause interval entity.
 @immutable
 final class ExpensePauseIntervalId implements Comparable<ExpensePauseIntervalId> {
@@ -16,6 +18,10 @@ final class ExpensePauseIntervalId implements Comparable<ExpensePauseIntervalId>
   /// Intended for compile-time constants (e.g. test fixtures).
   const new fromTrusted(this.value)
     : assert(value != '', 'ExpensePauseIntervalId cannot be empty.');
+
+  /// Generates a collision-free [ExpensePauseIntervalId] anchored to [now].
+  factory ExpensePauseIntervalId.generateAt(DateTime now) =>
+      ExpensePauseIntervalId('epi_${now.microsecondsSinceEpoch}_${++_pauseIntervalIdCounter}');
 
   /// The underlying string value of the identifier.
   final String value;

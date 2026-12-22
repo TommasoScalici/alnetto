@@ -12,6 +12,7 @@ import 'package:alnetto/features/settings/infrastructure/file_transfer_service.d
 import 'package:alnetto/features/settings/presentation/import_error_localizer.dart';
 import 'package:alnetto/features/settings/presentation/widgets/backup_restore_confirm_dialog.dart';
 import 'package:alnetto/features/settings/presentation/widgets/data_export_bottom_sheet.dart';
+import 'package:alnetto/features/settings/presentation/widgets/data_import_actions.dart';
 import 'package:alnetto/features/settings/presentation/widgets/data_import_paste_dialog.dart';
 import 'package:alnetto/features/settings/presentation/widgets/data_import_pro_banner.dart';
 import 'package:alnetto/features/settings/presentation/widgets/data_import_pro_gate_dialog.dart';
@@ -30,6 +31,7 @@ class DataImportBottomSheet extends ConsumerStatefulWidget {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       builder: (_) => const DataImportBottomSheet(),
     );
   }
@@ -40,31 +42,27 @@ class DataImportBottomSheet extends ConsumerStatefulWidget {
 
 class _DataImportBottomSheetState extends ConsumerState<DataImportBottomSheet> {
   bool _isLoading = false;
+  String? _errorMessage;
 
-  void _showErrorSnackBar(String message) {
-    final theme = Theme.of(context);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: theme.colorScheme.error,
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
+  void _showInlineError(String message) {
+    setState(() => _errorMessage = message);
   }
 
   Future<void> _handlePickFile() async {
+    setState(() => _errorMessage = null);
     try {
       final picked = await ref.read(fileTransferServiceProvider).pickFile();
       if (picked == null || !mounted) return;
       await _processBytes(picked.name, picked.bytes);
     } on PickedFileTooLargeException {
-      if (mounted) _showErrorSnackBar(context.l10n.dataImportErrorFileTooLarge);
+      if (mounted) _showInlineError(context.l10n.dataImportErrorFileTooLarge);
     } on Object {
-      if (mounted) _showErrorSnackBar(context.l10n.dataImportErrorGeneric);
+      if (mounted) _showInlineError(context.l10n.dataImportErrorGeneric);
     }
   }
 
   Future<void> _handlePasteText() async {
+    setState(() => _errorMessage = null);
     final text = await DataImportPasteDialog.show(context);
     if (text != null && text.isNotEmpty && mounted) {
       await _processBytes('clipboard_import.csv', utf8.encode(text));
@@ -72,7 +70,10 @@ class _DataImportBottomSheetState extends ConsumerState<DataImportBottomSheet> {
   }
 
   Future<void> _processBytes(String fileName, List<int> bytes) async {
-    setState(() => _isLoading = true);
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
     final profile = ref.read(profileControllerProvider).asData?.value.profile;
     final isPro = profile?.tier.isPro ?? false;
     final service = ref.read(dataExportImportServiceProvider);
@@ -81,7 +82,7 @@ class _DataImportBottomSheetState extends ConsumerState<DataImportBottomSheet> {
     try {
       result = await service.parseIncomingFile(fileName: fileName, bytes: bytes, isProUser: isPro);
     } on Object {
-      if (mounted) _showErrorSnackBar(context.l10n.dataImportErrorGeneric);
+      if (mounted) _showInlineError(context.l10n.dataImportErrorGeneric);
       return;
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -114,7 +115,7 @@ class _DataImportBottomSheetState extends ConsumerState<DataImportBottomSheet> {
       case ImportParseProRequired():
         _showProGateDialog();
       case ImportParseFailure(:final errorCode):
-        _showErrorSnackBar(localizeImportParseError(l10n, errorCode));
+        _showInlineError(localizeImportParseError(l10n, errorCode));
     }
   }
 
@@ -140,20 +141,23 @@ class _DataImportBottomSheetState extends ConsumerState<DataImportBottomSheet> {
     } on Object {
       if (mounted) {
         setState(() => _isLoading = false);
-        _showErrorSnackBar(l10n.dataImportErrorInvalidJson);
+        _showInlineError(l10n.dataImportErrorInvalidJson);
       }
       return false;
     }
   }
 
   void _showProGateDialog() {
+    final locale = Localizations.localeOf(context).languageCode;
     unawaited(
       DataImportProGateDialog.show(
         context,
         onDownloadTemplate: () {
           if (mounted) Navigator.of(context).pop();
           unawaited(
-            ref.read(dataExportImportServiceProvider).exportAndShare(ExportFormat.templateXlsx),
+            ref
+                .read(dataExportImportServiceProvider)
+                .exportAndShare(ExportFormat.templateXlsx, locale: locale),
           );
         },
         onExplorePro: () =>
@@ -168,74 +172,57 @@ class _DataImportBottomSheetState extends ConsumerState<DataImportBottomSheet> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return SingleChildScrollView(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.lg,
-          AppSpacing.sm,
-          AppSpacing.lg,
-          AppSpacing.xxl,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              l10n.dataImportTitle,
-              style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              l10n.dataImportSubtitle,
-              style: theme.textTheme.bodyMedium?.copyWith(color: colorScheme.onSurfaceVariant),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            DataImportProBanner(
-              onTap: () => unawaited(
-                ProPaywallBottomSheet.show(context, source: ProPaywallSource.aiImportGate),
+    return SafeArea(
+      top: false,
+      child: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.sm,
+            AppSpacing.lg,
+            AppSpacing.xxl,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                l10n.dataImportTitle,
+                style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
               ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            FilledButton.icon(
-              onPressed: _isLoading ? null : _handlePickFile,
-              icon: const Icon(Icons.file_upload_rounded),
-              label: Text(l10n.dataImportPickFileAction),
-              style: FilledButton.styleFrom(
-                minimumSize: const Size(double.infinity, AppSpacing.buttonHeightMd),
-                shape: const RoundedRectangleBorder(borderRadius: AppRadii.brMd),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                l10n.dataImportSubtitle,
+                style: theme.textTheme.bodyMedium?.copyWith(color: colorScheme.onSurfaceVariant),
               ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            OutlinedButton.icon(
-              onPressed: _isLoading ? null : _handlePasteText,
-              icon: const Icon(Icons.paste_rounded),
-              label: Text(l10n.dataImportPasteTextAction),
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size(double.infinity, AppSpacing.buttonHeightMd),
-                shape: const RoundedRectangleBorder(borderRadius: AppRadii.brMd),
+              const SizedBox(height: AppSpacing.lg),
+              DataImportProBanner(
+                onTap: () => unawaited(
+                  ProPaywallBottomSheet.show(context, source: ProPaywallSource.aiImportGate),
+                ),
               ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            TextButton(
-              onPressed: () {
-                final locale = Localizations.localeOf(context).languageCode;
-                final service = ref.read(dataExportImportServiceProvider);
-                Navigator.of(context).pop();
-                unawaited(
-                  DataExportBottomSheet.show(
-                    context,
-                    onExportSelected: (format) => service.exportAndShare(format, locale: locale),
-                  ),
-                );
-              },
-              child: Text(
-                l10n.dataImportDownloadTemplateNotice,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodySmall?.copyWith(color: colorScheme.primary),
+              const SizedBox(height: AppSpacing.lg),
+              DataImportActionsSection(
+                isLoading: _isLoading,
+                errorMessage: _errorMessage,
+                onDismissError: () => setState(() => _errorMessage = null),
+                onPickFile: _handlePickFile,
+                onPasteText: _handlePasteText,
+                onDownloadTemplate: () {
+                  final locale = Localizations.localeOf(context).languageCode;
+                  final service = ref.read(dataExportImportServiceProvider);
+                  Navigator.of(context).pop();
+                  unawaited(
+                    DataExportBottomSheet.show(
+                      context,
+                      onExportSelected: (format) => service.exportAndShare(format, locale: locale),
+                    ),
+                  );
+                },
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

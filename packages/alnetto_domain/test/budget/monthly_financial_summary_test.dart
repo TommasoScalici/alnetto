@@ -368,5 +368,20 @@ void main() {
       expect(summary1.hashCode, equals(summary2.hashCode));
       expect(summary1.toString(), contains('MonthlyFinancialSummary'));
     });
+
+    test('zeroes debitedExpenses and sets remaining to total when isFutureMonth is true', () {
+      for (final mode in DashboardDisplayMode.values) {
+        final summary = MonthlyFinancialSummary.compute(
+          expenses: expenses,
+          mode: mode,
+          evalDate: DateTime.utc(2026, 6, 30),
+          income: monthlyIncome,
+          isFutureMonth: true,
+        );
+        expect(summary.debitedExpenses, equals(const Money.zero()));
+        expect(summary.remainingExpenses, equals(summary.totalExpenses));
+        expect(summary.debitedRatio, equals(0.0));
+      }
+    });
   });
 }

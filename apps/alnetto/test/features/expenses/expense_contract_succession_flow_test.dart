@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../helpers/pump_alnetto.dart';
 
 void main() {
-  group('ContractSuccession H4 Controller & EndDate Guard Tests', () {
+  group('ContractSuccession Controller & EndDate Guard Tests', () {
     late AlNettoDataStore store;
     late FakeClock fakeClock;
 
@@ -169,7 +169,7 @@ void main() {
     });
   });
 
-  group('ContractSuccession H4 GoRouter Navigation Tests', () {
+  group('ContractSuccession GoRouter Navigation Tests', () {
     late AlNettoDataStore store;
     late FakeClock fakeClock;
 

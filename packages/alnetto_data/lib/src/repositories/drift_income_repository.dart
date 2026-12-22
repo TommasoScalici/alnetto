@@ -106,7 +106,7 @@ final class DriftIncomeRepository implements IncomeRepository {
           ..orderBy([(tbl) => OrderingTerm.asc(tbl.yearMonth)]))
         .watch()
         .map((rows) => rows.map(MonthlyIncomeOverrideMapper.toDomain).toList())
-        .distinct()
+        .distinct(_listEquals)
         .guardPersistenceErrors(operation: 'watchOverrides');
   }
 
@@ -230,10 +230,25 @@ final class DriftIncomeRepository implements IncomeRepository {
       onCancel: () {
         unawaited(baseSub?.cancel());
         unawaited(overrideSub?.cancel());
+        baseSub = null;
+        overrideSub = null;
+        baseReceived = false;
+        overrideReceived = false;
+        latestBase = null;
+        latestOverride = null;
       },
     );
 
     return controller.stream.distinct();
+  }
+
+  static bool _listEquals<T>(List<T> a, List<T> b) {
+    if (identical(a, b)) return true;
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
   }
 
   @override

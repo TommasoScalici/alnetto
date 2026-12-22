@@ -25,17 +25,13 @@ void main() {
 
       expect(find.text('Al Netto per te'), findsWidgets);
       expect(
-        find.text('Zero scontrini. Proteggi i tuoi costi fissi, goditi il resto.'),
+        find.text('Zero scontrini.\nProteggi i tuoi costi fissi, goditi il resto.'),
         findsOneWidget,
       );
       expect(find.text('Funzionalità Chiave'), findsOneWidget);
       expect(find.text('Continua con Google'), findsOneWidget);
       expect(find.text('OPPURE'), findsOneWidget);
       expect(find.text('Accedi come Ospite'), findsOneWidget);
-      expect(
-        find.text('I tuoi dati restano privati sul tuo dispositivo, 100% offline.'),
-        findsOneWidget,
-      );
       expect(find.text('Archiviazione privata 100% sul dispositivo'), findsOneWidget);
       expect(find.text('Termini di Servizio'), findsOneWidget);
       expect(find.text('Informativa Privacy'), findsOneWidget);
@@ -80,6 +76,31 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(WelcomeScreen), findsOneWidget);
+    });
+
+    testWidgets('Guest sign-in loading does not show spinner inside Google SSO button', (
+      tester,
+    ) async {
+      await tester.pumpAlNetto(
+        settle: false,
+        child: Scaffold(
+          body: WelcomeAuthActions(
+            isGuestLoading: true,
+            onGuestSignIn: () {},
+            onGoogleSignIn: () {},
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(
+        find.descendant(
+          of: find.byType(OutlinedButton),
+          matching: find.byType(CircularProgressIndicator),
+        ),
+        findsNothing,
+      );
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
     });
 
     testWidgets('navigates carousel slides using next and previous buttons', (tester) async {

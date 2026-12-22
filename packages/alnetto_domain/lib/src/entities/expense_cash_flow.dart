@@ -241,7 +241,7 @@ extension ExpenseCashFlowX on Expense {
       if (!isPausedAt(current)) {
         count++;
       }
-      current = current.add(const Duration(days: 7));
+      current = CalendarUtils.addDays(current, 7);
     }
     return count;
   }

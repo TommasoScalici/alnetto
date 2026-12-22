@@ -1,5 +1,5 @@
-AlNetto v1.12.0:
-- Privacy trasparente: zero pubblicità, consensi revocabili e gestione semplice di account e lista d'attesa PRO.
-- Widget Home configurabile (Spalmato o Cassa mese) con aggiunta rapida e anteprima dedicata.
-- Promemoria precisi per spese fisse e bollette variabili, con import/export in JSON, CSV ed Excel.
-- Interfaccia Material 3 chiara e scura ad alto contrasto, leggibile fino al 200% di zoom testo.
+AlNetto v1.12.1:
+- Nuova barra del margine residuo in Dashboard e widget Home: a colpo d'occhio vedi subito quanto budget ti resta.
+- Risolto l'accesso con Google sui dispositivi Android e resa più affidabile la sincronizzazione tra dispositivi.
+- Migliorati i calcoli per mesi futuri, promemoria per spese in pausa temporanea e importazione file Excel.
+- Rifiniti testi, schermata di benvenuto e leggibilità generale dell'interfaccia.

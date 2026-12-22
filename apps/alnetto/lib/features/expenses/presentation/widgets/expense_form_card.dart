@@ -24,75 +24,6 @@ class ExpenseFormCard extends StatelessWidget {
   }
 }
 
-/// Tonal Material 3 error banner displaying submission failures inside `ExpenseFormScreen`.
-class ExpenseFormErrorBanner extends StatelessWidget {
-  /// Creates an [ExpenseFormErrorBanner].
-  const ExpenseFormErrorBanner({
-    required this.message,
-    this.onDismiss,
-    this.margin = const EdgeInsets.fromLTRB(
-      AppSpacing.lg,
-      AppSpacing.md,
-      AppSpacing.lg,
-      AppSpacing.xs,
-    ),
-    super.key,
-  });
-
-  /// Localized user-facing failure message.
-  final String message;
-
-  /// Optional callback invoked when the user dismisses the banner.
-  final VoidCallback? onDismiss;
-
-  /// Outer margin wrapping the tonal banner.
-  final EdgeInsetsGeometry margin;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
-    return Padding(
-      padding: margin,
-      child: Semantics(
-        liveRegion: true,
-        child: DecoratedBox(
-          decoration: BoxDecoration(color: colorScheme.errorContainer, borderRadius: AppRadii.brMd),
-          child: Padding(
-            padding: AppSpacing.insetsMd,
-            child: Row(
-              children: [
-                Icon(
-                  Icons.error_outline_rounded,
-                  size: AppSpacing.iconLg,
-                  color: colorScheme.onErrorContainer,
-                ),
-                AppSpacing.gapHMd,
-                Expanded(
-                  child: Text(
-                    message,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: colorScheme.onErrorContainer,
-                    ),
-                  ),
-                ),
-                if (onDismiss != null)
-                  IconButton(
-                    key: const Key('expense_form_error_dismiss_button'),
-                    icon: Icon(Icons.close_rounded, color: colorScheme.onErrorContainer),
-                    tooltip: context.l10n.commonClose,
-                    onPressed: onDismiss,
-                  ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// Primary submit action button displayed at the bottom of `ExpenseFormScreen`.
 class ExpenseFormSubmitButton extends StatelessWidget {
   /// Creates an [ExpenseFormSubmitButton].
@@ -182,6 +113,7 @@ class ExpenseFormScheduleSection extends StatelessWidget {
         const SizedBox(height: AppSpacing.lg),
         ExpenseFormCard(
           child: DurationPlanSection(
+            recurrence: formState.recurrence,
             isContinuous: formState.isContinuous,
             startDate: formState.startDate,
             endDate: formState.endDate,

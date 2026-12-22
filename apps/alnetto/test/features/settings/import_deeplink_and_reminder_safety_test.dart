@@ -76,7 +76,7 @@ class _OversizedLauncher extends StatelessWidget {
 }
 
 void main() {
-  group('Batch 31 Import, DeepLink & Reminder Hardening', () {
+  group('Import, DeepLink & Reminder Safety', () {
     late AlNettoDataStore store;
     late FakeClock clock;
     final now = DateTime.utc(2026, 11, 10, 9);
@@ -92,7 +92,7 @@ void main() {
     });
 
     test(
-      'H3: commitImportedCandidates deduplicates secondary tags and clamps Firestore limits',
+      'commitImportedCandidates deduplicates secondary tags and clamps Firestore limits',
       () async {
         final service = DataExportImportService(
           store: store,
@@ -126,42 +126,39 @@ void main() {
       },
     );
 
-    test(
-      'M9: GeminiTabularImportConverter handles stringified numbers and clamps intervals',
-      () async {
-        final converter = GeminiTabularImportConverter(
-          clock: clock,
-          textGenerator: (_) async => jsonEncode([
-            <String, Object?>{
-              'title': 'Manutenzione Caldaia',
-              'amountMinorUnits': 9000,
-              'recurrenceKind': 'everyNMonths',
-              'intervalMonths': '360',
-              'dayOfMonth': '15',
-              'primaryCategoryId': 'cat-utilities',
-            },
-          ]),
-        );
+    test('GeminiTabularImportConverter handles stringified numbers and clamps intervals', () async {
+      final converter = GeminiTabularImportConverter(
+        clock: clock,
+        textGenerator: (_) async => jsonEncode([
+          <String, Object?>{
+            'title': 'Manutenzione Caldaia',
+            'amountMinorUnits': 9000,
+            'recurrenceKind': 'everyNMonths',
+            'intervalMonths': '360',
+            'dayOfMonth': '15',
+            'primaryCategoryId': 'cat-utilities',
+          },
+        ]),
+      );
 
-        final result = await converter.convert(
-          rows: const [
-            ['Servizio', 'Importo'],
-            ['Caldaia', '90'],
-          ],
-          isProUser: true,
-          fileName: 'caldaia.csv',
-        );
+      final result = await converter.convert(
+        rows: const [
+          ['Servizio', 'Importo'],
+          ['Caldaia', '90'],
+        ],
+        isProUser: true,
+        fileName: 'caldaia.csv',
+      );
 
-        expect(result, isA<ImportParseSuccess>());
-        final candidate = (result as ImportParseSuccess).candidates.single;
-        expect(
-          candidate.recurrence,
-          const EveryNMonths.fromTrusted(intervalMonths: 120, dayOfMonth: 15),
-        );
-      },
-    );
+      expect(result, isA<ImportParseSuccess>());
+      final candidate = (result as ImportParseSuccess).candidates.single;
+      expect(
+        candidate.recurrence,
+        const EveryNMonths.fromTrusted(intervalMonths: 120, dayOfMonth: 15),
+      );
+    });
 
-    test('M5: DeepLinkUri falls back safely on malformed percent-encoded host', () {
+    test('DeepLinkUri falls back safely on malformed percent-encoded host', () {
       expect(
         DeepLinkUri.normalizeAppPath(Uri.parse('alnetto://%FF/expenses')),
         equals('/dashboard'),
@@ -172,7 +169,7 @@ void main() {
       );
     });
 
-    test('M8: BackupJsonCodec defaults missing notificationsEnabled to false', () async {
+    test('BackupJsonCodec defaults missing notificationsEnabled to false', () async {
       final backupService = DataBackupService(store: store, clock: clock);
       final json = jsonEncode(<String, Object?>{
         'version': 2,
@@ -188,7 +185,7 @@ void main() {
     });
 
     test(
-      'M8: ReminderSyncCoordinator skips scheduling when OS notification permission is denied',
+      'ReminderSyncCoordinator skips scheduling when OS notification permission is denied',
       () async {
         final fakeNotifications = FakeNotificationService()..permissionGranted = false;
         final container = ProviderContainer(
@@ -224,7 +221,7 @@ void main() {
       },
     );
 
-    testWidgets('M4a: DataImportBottomSheet shows error snackbar when picked file exceeds 10 MB', (
+    testWidgets('DataImportBottomSheet shows error snackbar when picked file exceeds 10 MB', (
       tester,
     ) async {
       final fileTransfer = FakeFileTransferService()
@@ -250,41 +247,44 @@ void main() {
       expect(find.text('Il file supera la dimensione massima consentita (10 MB).'), findsOneWidget);
     });
 
-    test('M9: FlutterLocalNotificationService caps scheduled alarms at maxScheduledAlarms earliest-first', () async {
-      tz_data.initializeTimeZones();
-      tz.setLocalLocation(tz.UTC);
-      final spyPlugin = _SpyNotificationsPlugin();
-      final service = FlutterLocalNotificationService(plugin: spyPlugin, clock: clock);
+    test(
+      'FlutterLocalNotificationService caps scheduled alarms at maxScheduledAlarms earliest-first',
+      () async {
+        tz_data.initializeTimeZones();
+        tz.setLocalLocation(tz.UTC);
+        final spyPlugin = _SpyNotificationsPlugin();
+        final service = FlutterLocalNotificationService(plugin: spyPlugin, clock: clock);
 
-      final reminders = List.generate(450, (index) {
-        final reverseOrderHours = 450 - index;
-        return ScheduledExpenseReminder(
-          notificationId: index + 1,
-          expenseId: ExpenseId.fromTrusted('exp-$index'),
-          expenseTitle: 'Expense $index',
-          amount: const Money.fromCents(1000),
-          dueDate: now.add(Duration(hours: reverseOrderHours + 24)),
-          scheduledAt: now.add(Duration(hours: reverseOrderHours)),
-          daysBefore: 1,
+        final reminders = List.generate(450, (index) {
+          final reverseOrderHours = 450 - index;
+          return ScheduledExpenseReminder(
+            notificationId: index + 1,
+            expenseId: ExpenseId.fromTrusted('exp-$index'),
+            expenseTitle: 'Expense $index',
+            amount: const Money.fromCents(1000),
+            dueDate: now.add(Duration(hours: reverseOrderHours + 24)),
+            scheduledAt: now.add(Duration(hours: reverseOrderHours)),
+            daysBefore: 1,
+          );
+        });
+
+        await service.scheduleReminders(
+          reminders: reminders,
+          titleBuilder: (r) => r.expenseTitle,
+          bodyBuilder: (r) => 'Body',
         );
-      });
 
-      await service.scheduleReminders(
-        reminders: reminders,
-        titleBuilder: (r) => r.expenseTitle,
-        bodyBuilder: (r) => 'Body',
-      );
-
-      expect(spyPlugin.canceledAll, isTrue);
-      expect(spyPlugin.scheduled, hasLength(FlutterLocalNotificationService.maxScheduledAlarms));
-      expect(
-        spyPlugin.scheduled.first.$2,
-        equals(tz.TZDateTime.from(now.add(const Duration(hours: 1)), tz.UTC)),
-      );
-      expect(
-        spyPlugin.scheduled.last.$2,
-        equals(tz.TZDateTime.from(now.add(const Duration(hours: 400)), tz.UTC)),
-      );
-    });
+        expect(spyPlugin.canceledAll, isTrue);
+        expect(spyPlugin.scheduled, hasLength(FlutterLocalNotificationService.maxScheduledAlarms));
+        expect(
+          spyPlugin.scheduled.first.$2,
+          equals(tz.TZDateTime.from(now.add(const Duration(hours: 1)), tz.UTC)),
+        );
+        expect(
+          spyPlugin.scheduled.last.$2,
+          equals(tz.TZDateTime.from(now.add(const Duration(hours: 400)), tz.UTC)),
+        );
+      },
+    );
   });
 }

@@ -46,7 +46,7 @@ Per le convenzioni su branch, commit e la strategia di rilascio deterministico, 
    - Esecuzione dei test unitari sui pacchetti Dart (`dart test test packages/alnetto_lints/test`) e `flutter test --coverage` su `alnetto_domain`, `alnetto_data`, `alnetto_design_system` e `apps/alnetto --exclude-tags=store-assets`.
    - Verifica automatica delle soglie di coverage tramite `dart run tool/coverage_check_tool.dart check` (`alnetto_domain >= 95%`, totale workspace `>= 80%`).
    - I 34 asset PNG dello store (30 screenshot, 2 feature graphic, 2 icone) non sono tracciati in Git e vengono rigenerati solo on-demand o durante il deploy (`sync_store_assets: true`).
-6. **Job Parallelo `build-android`**: Compilazione nativa Android (`flutter build apk --debug --target-platform android-arm64`) con Java 17 e cache Gradle per verificare Kotlin, XML Glance e risorse Android a ogni PR/push.
+6. **Job Parallelo `build-android`**: Compilazione nativa Android (`flutter build apk --release --target-platform android-arm64`) con Java 21 e cache Gradle per verificare Kotlin, XML Glance e risorse Android a ogni PR/push.
 
 ---
 

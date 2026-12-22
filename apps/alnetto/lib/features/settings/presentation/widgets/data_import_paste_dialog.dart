@@ -36,12 +36,14 @@ class _DataImportPasteDialogState extends State<DataImportPasteDialog> {
 
     return AlertDialog(
       title: Text(l10n.dataImportPasteTextAction),
-      content: TextField(
-        controller: _controller,
-        maxLines: 6,
-        decoration: InputDecoration(
-          hintText: l10n.settingsImportDialogPlaceholder,
-          hintMaxLines: 6,
+      content: SingleChildScrollView(
+        child: SizedBox(
+          width: double.maxFinite,
+          child: TextField(
+            controller: _controller,
+            maxLines: 6,
+            decoration: InputDecoration(hintText: l10n.dataImportPasteDialogHint, hintMaxLines: 6),
+          ),
         ),
       ),
       actions: [
@@ -51,7 +53,7 @@ class _DataImportPasteDialogState extends State<DataImportPasteDialog> {
         ),
         FilledButton(
           onPressed: () => Navigator.of(context).pop(_controller.text.trim()),
-          child: Text(l10n.settingsImportConfirmAction),
+          child: Text(l10n.dataImportPasteConfirmAction),
         ),
       ],
     );

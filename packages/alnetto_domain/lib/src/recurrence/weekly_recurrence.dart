@@ -39,7 +39,7 @@ final class Weekly extends Recurrence {
     final firstDueDate = nextDueDate(from: start, includeToday: true);
     if (firstDueDate.isAfter(end)) return 0;
 
-    return 1 + (end.difference(firstDueDate).inDays ~/ 7);
+    return 1 + (CalendarUtils.daysBetween(firstDueDate, end) ~/ 7);
   }
 
   @override
@@ -50,7 +50,7 @@ final class Weekly extends Recurrence {
     final start = CalendarUtils.dateOnly(startDate);
     final firstDueDate = nextDueDate(from: start, includeToday: true);
     if (installments == 1) return firstDueDate;
-    return firstDueDate.add(Duration(days: 7 * (installments - 1)));
+    return CalendarUtils.addDays(firstDueDate, 7 * (installments - 1));
   }
 
   @override

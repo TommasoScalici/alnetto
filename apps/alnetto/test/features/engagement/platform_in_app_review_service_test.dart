@@ -258,5 +258,28 @@ void main() {
       expect(resSuccess, isTrue);
       expect(fakeInAppReview.requestReviewCount, equals(1));
     });
+
+    test(
+      'ensureFirstOpenedRecorded sets key once at startup and preserves original timestamp',
+      () async {
+        final freshPrefs = await SharedPreferences.getInstance();
+        await freshPrefs.remove(PlatformInAppReviewService.keyFirstOpenedAt);
+        final launchTime = DateTime.utc(2026, 12, 1, 8);
+        final launchClock = FakeClock(launchTime);
+
+        await PlatformInAppReviewService.ensureFirstOpenedRecorded(freshPrefs, clock: launchClock);
+        expect(
+          freshPrefs.getString(PlatformInAppReviewService.keyFirstOpenedAt),
+          equals(launchTime.toIso8601String()),
+        );
+
+        launchClock.advance(const Duration(days: 5));
+        await PlatformInAppReviewService.ensureFirstOpenedRecorded(freshPrefs, clock: launchClock);
+        expect(
+          freshPrefs.getString(PlatformInAppReviewService.keyFirstOpenedAt),
+          equals(launchTime.toIso8601String()),
+        );
+      },
+    );
   });
 }

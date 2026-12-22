@@ -170,15 +170,13 @@ void main() {
         categoryIds: const [SystemCategories.subscriptionsId],
         startDate: baseTime,
       );
-      await userDoc
-          .collection('expenses')
-          .doc('exp-to-delete')
-          .set(FirestoreExpenseMapper.toFirestore(remoteExpense, now: baseTime));
+      await dataStore.expenses.saveExpense(remoteExpense);
+      final firstSyncAt = await syncService.sync(profile: createTestProfile());
 
-      // Profile has lastSyncedAt equal to baseTime (the expense existed during that sync)
-      // but is now deleted locally from SQLite!
-      final profile = createTestProfile(lastSyncedAt: baseTime);
+      // Advance clock and delete locally via repository (records sync_tombstones row).
       fakeClock.advance(const Duration(hours: 2));
+      await dataStore.expenses.deleteExpense(remoteExpense.id);
+      final profile = createTestProfile(lastSyncedAt: firstSyncAt);
 
       await syncService.sync(profile: profile);
 

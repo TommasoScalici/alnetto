@@ -100,8 +100,10 @@ class ExpenseDetailScreen extends ConsumerWidget {
       }
     } on AppFailureException catch (e) {
       if (context.mounted) showAppErrorSnackBar(context, context.localizeFailure(e.failure));
+      rethrow;
     } on Object {
       if (context.mounted) showAppErrorSnackBar(context, l10n.commonActionFailedSnackbar);
+      rethrow;
     }
   }
 

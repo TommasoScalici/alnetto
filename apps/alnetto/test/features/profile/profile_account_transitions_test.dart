@@ -54,7 +54,7 @@ class _RemoteProCloudSyncService implements CloudSyncService {
 }
 
 void main() {
-  group('ProfileController B1 Account Transitions & Race Guards', () {
+  group('ProfileController Account Transitions & Race Guards', () {
     late AlNettoDataStore store;
     late FakeClock clock;
     late InMemoryAuthStorage authStorage;

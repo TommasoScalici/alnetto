@@ -136,7 +136,7 @@ class SettingsNotificationsCard extends StatelessWidget {
               onTap: () async {
                 final initial = TimeOfDay(hour: reminderHour, minute: reminderMinute);
                 final picked = await showTimePicker(context: context, initialTime: initial);
-                if (picked != null) {
+                if (picked != null && context.mounted) {
                   onTimeChanged(picked);
                 }
               },

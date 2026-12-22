@@ -75,7 +75,7 @@ jobs:
         uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
           cache: 'gradle'
           cache-dependency-path: |
             apps/alnetto/android/**/*.gradle*
@@ -104,6 +104,7 @@ jobs:
           (cd apps/alnetto && dart run build_runner build)
 
       - name: Configure Firebase credentials
+        id: firebase_creds
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
           FIREBASE_OPTIONS_DART: ${{ secrets.FIREBASE_OPTIONS_DART }}
@@ -114,7 +115,7 @@ jobs:
           fi
           echo "$GOOGLE_SERVICES_JSON" > apps/alnetto/android/app/google-services.json
           python3 - <<'PY'
-          import json, sys
+          import json, os, sys
           with open('apps/alnetto/android/app/google-services.json', encoding='utf-8') as f:
             data = json.load(f)
           clients = data.get('client', [])
@@ -125,13 +126,23 @@ jobs:
           if target is None:
             print('::error::google-services.json missing client for dev.tommasoscalici.alnetto')
             sys.exit(1)
-          oauth_types = {o.get('client_type') for o in target.get('oauth_client', [])}
+          oauth_clients = target.get('oauth_client', [])
+          oauth_types = {o.get('client_type') for o in oauth_clients}
           if 3 not in oauth_types:
             print('::error::google-services.json missing Web OAuth client (client_type == 3) required by google_sign_in.')
             sys.exit(1)
           if 1 not in oauth_types:
             print('::error::google-services.json missing Android OAuth client (client_type == 1 / SHA-1).')
             sys.exit(1)
+          web_client = next((o for o in oauth_clients if o.get('client_type') == 3), None)
+          web_client_id = (web_client or {}).get('client_id', '').strip()
+          if not web_client_id:
+            print('::error::google-services.json Web OAuth client (client_type == 3) has an empty client_id.')
+            sys.exit(1)
+          github_output = os.environ.get('GITHUB_OUTPUT')
+          if github_output:
+            with open(github_output, 'a', encoding='utf-8') as out:
+              out.write(f'web_client_id={web_client_id}\n')
           print('Validated google-services.json OAuth clients (client_type 1 & 3 present).')
           PY
 
@@ -176,6 +187,7 @@ jobs:
           flutter build appbundle --release \
             --target-platform android-arm,android-arm64 \
             --build-number="${{ steps.build_num.outputs.value }}" \
+            --dart-define=GOOGLE_SERVER_CLIENT_ID="${{ steps.firebase_creds.outputs.web_client_id }}" \
             --obfuscate \
             --split-debug-info=build/debug-info
         working-directory: apps/alnetto

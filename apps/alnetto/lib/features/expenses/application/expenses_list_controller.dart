@@ -102,11 +102,7 @@ class ExpensesListController extends _$ExpensesListController {
     if (expense.isEndedAt(now)) return;
     final updated = expense.isPausedAt(now)
         ? expense.resumeAt(now)
-        : expense.pauseAt(
-            now,
-            intervalId: ExpensePauseIntervalId('epi_${now.microsecondsSinceEpoch}'),
-            createdAt: now,
-          );
+        : expense.pauseAt(now, intervalId: ExpensePauseIntervalId.generateAt(now), createdAt: now);
     await repo.saveExpense(updated);
   }
 

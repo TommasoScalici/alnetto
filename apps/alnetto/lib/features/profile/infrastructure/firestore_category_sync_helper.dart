@@ -1,4 +1,5 @@
 import 'package:alnetto/features/profile/infrastructure/firestore_batch_queue.dart';
+import 'package:alnetto/features/profile/infrastructure/firestore_lww_resolver.dart';
 import 'package:alnetto/features/profile/infrastructure/firestore_mappers.dart';
 import 'package:alnetto/features/profile/infrastructure/firestore_profile_reconciler.dart';
 import 'package:alnetto_data/alnetto_data.dart';
@@ -36,7 +37,6 @@ abstract final class FirestoreCategorySyncHelper {
     required DocumentReference<Map<String, dynamic>> userDoc,
     required QuerySnapshot<Map<String, dynamic>> remoteSnapshot,
     required DateTime now,
-    required DateTime? lastSyncedAt,
     required FirestoreBatchQueue batchQueue,
   }) async {
     final allCats = await dataStore.categories.getCategories();
@@ -77,11 +77,23 @@ abstract final class FirestoreCategorySyncHelper {
       final remoteCreatedAt =
           FirestoreProfileReconciler.parseTimestamp(data['created_at']) ?? remoteUpdatedAt ?? now;
 
-      if (remoteDeletedAt != null) {
-        final remoteEffective = (remoteUpdatedAt ?? remoteDeletedAt).toUtc();
-        if (remoteEffective.isAfter(ts.updatedAt.toUtc())) {
+      final action = FirestoreLwwResolver.resolveLocalAndRemote(
+        localUpdatedAt: ts.updatedAt,
+        remoteUpdatedAt: remoteUpdatedAt,
+        remoteDeletedAt: remoteDeletedAt,
+      );
+      switch (action) {
+        case LocalRemoteLwwAction.deleteLocal:
           customIdsToDelete.add(cat.id);
-        } else {
+        case LocalRemoteLwwAction.pullRemote:
+          final parsed = _tryParseCategory(data);
+          if (parsed != null) {
+            customToSave.add((
+              category: parsed,
+              timestamps: EntityTimestamps(createdAt: remoteCreatedAt, updatedAt: remoteUpdatedAt!),
+            ));
+          }
+        case LocalRemoteLwwAction.pushLocal:
           batchQueue.set(
             remoteDoc.reference,
             FirestoreCategoryMapper.toFirestore(
@@ -91,25 +103,8 @@ abstract final class FirestoreCategorySyncHelper {
               updatedAt: ts.updatedAt,
             ),
           );
-        }
-      } else if (remoteUpdatedAt != null && remoteUpdatedAt.toUtc().isAfter(ts.updatedAt.toUtc())) {
-        final parsed = _tryParseCategory(data);
-        if (parsed != null) {
-          customToSave.add((
-            category: parsed,
-            timestamps: EntityTimestamps(createdAt: remoteCreatedAt, updatedAt: remoteUpdatedAt),
-          ));
-        }
-      } else if (remoteUpdatedAt == null || ts.updatedAt.toUtc().isAfter(remoteUpdatedAt.toUtc())) {
-        batchQueue.set(
-          remoteDoc.reference,
-          FirestoreCategoryMapper.toFirestore(
-            cat,
-            now: now,
-            createdAt: ts.createdAt,
-            updatedAt: ts.updatedAt,
-          ),
-        );
+        case LocalRemoteLwwAction.noOp:
+          break;
       }
     }
 
@@ -165,41 +160,34 @@ abstract final class FirestoreCategorySyncHelper {
       final remoteCreatedAt =
           FirestoreProfileReconciler.parseTimestamp(data['created_at']) ?? remoteUpdatedAt ?? now;
 
-      if (remoteDeletedAt != null) {
-        if (localTombstone != null) tombstonesToClear.add(doc.id);
-        continue;
-      }
-
-      if (localTombstone != null) {
-        if (remoteUpdatedAt != null &&
-            remoteUpdatedAt.toUtc().isAfter(localTombstone.deletedAt.toUtc())) {
+      final action = FirestoreLwwResolver.resolveRemoteOnly(
+        remoteUpdatedAt: remoteUpdatedAt,
+        remoteDeletedAt: remoteDeletedAt,
+        localTombstone: localTombstone,
+      );
+      switch (action) {
+        case RemoteOnlyLwwAction.clearTombstoneOnly:
+          tombstonesToClear.add(doc.id);
+        case RemoteOnlyLwwAction.noOp:
+          break;
+        case RemoteOnlyLwwAction.pushTombstone:
+          batchQueue.update(
+            doc.reference,
+            FirestoreLwwResolver.tombstonePayload(localTombstone!.deletedAt),
+          );
+          tombstonesToClear.add(doc.id);
+        case RemoteOnlyLwwAction.pullRemote:
           final parsed = _tryParseCategory(data);
           if (parsed != null) {
             customToSave.add((
               category: parsed,
-              timestamps: EntityTimestamps(createdAt: remoteCreatedAt, updatedAt: remoteUpdatedAt),
+              timestamps: EntityTimestamps(
+                createdAt: remoteCreatedAt,
+                updatedAt: remoteUpdatedAt ?? now,
+              ),
             ));
           }
-        } else {
-          batchQueue.update(doc.reference, _tombstonePayload(localTombstone.deletedAt));
-        }
-        tombstonesToClear.add(doc.id);
-        continue;
-      }
-
-      if (FirestoreProfileReconciler.isRemoteNewer(remoteUpdatedAt, lastSyncedAt)) {
-        final parsed = _tryParseCategory(data);
-        if (parsed != null) {
-          customToSave.add((
-            category: parsed,
-            timestamps: EntityTimestamps(
-              createdAt: remoteCreatedAt,
-              updatedAt: remoteUpdatedAt ?? now,
-            ),
-          ));
-        }
-      } else {
-        batchQueue.update(doc.reference, _tombstonePayload(now));
+          if (localTombstone != null) tombstonesToClear.add(doc.id);
       }
     }
 
@@ -219,18 +207,40 @@ abstract final class FirestoreCategorySyncHelper {
 
   /// Applies category upserts, visibility updates, and tombstone cleanups from [plan].
   static Future<void> applyInboundUpserts(AlNettoDataStore dataStore, CategorySyncPlan plan) async {
+    final existingCategories = await dataStore.categories.getCategories();
+    final usedNamesLower = {for (final c in existingCategories) c.id: c.name.trim().toLowerCase()};
+
     for (final entry in plan.customToSave) {
-      await dataStore.categories.saveCategory(entry.category);
-      if (entry.category.isHidden) {
+      final uniqueName = _resolveUniqueCategoryName(
+        baseName: entry.category.name,
+        categoryId: entry.category.id,
+        usedNamesLower: usedNamesLower,
+      );
+      final effectiveCategory = uniqueName == entry.category.name
+          ? entry.category
+          : entry.category.copyWith(name: uniqueName);
+
+      try {
+        await dataStore.categories.saveCategory(effectiveCategory);
+      } on AppFailureException catch (e) {
+        if (e.failure is SystemCategoryImmutableFailure ||
+            e.failure is CategoryNameAlreadyExistsFailure) {
+          continue;
+        }
+        rethrow;
+      }
+      usedNamesLower[effectiveCategory.id] = effectiveCategory.name.trim().toLowerCase();
+
+      if (effectiveCategory.isHidden) {
         try {
-          await dataStore.categories.hideCategory(entry.category.id);
+          await dataStore.categories.hideCategory(effectiveCategory.id);
         } on Object {
           // Category with active expenses cannot be hidden.
         }
       }
       await dataStore.syncMetadata.updateEntityTimestamps(
         entityType: SyncEntityType.category,
-        entityId: entry.category.id.value,
+        entityId: effectiveCategory.id.value,
         timestamps: entry.timestamps,
       );
     }
@@ -263,12 +273,38 @@ abstract final class FirestoreCategorySyncHelper {
   /// Applies custom category deletions from [plan] after dependent expenses are updated/removed.
   static Future<void> applyInboundDeletes(AlNettoDataStore dataStore, CategorySyncPlan plan) async {
     for (final id in plan.customIdsToDelete) {
-      await dataStore.categories.deleteCategory(id);
+      try {
+        await dataStore.categories.deleteCategory(id);
+      } on AppFailureException catch (e) {
+        if (e.failure is! CategoryInUseFailure && e.failure is! SystemCategoryImmutableFailure) {
+          rethrow;
+        }
+        continue;
+      }
       await dataStore.syncMetadata.removeTombstone(
         entityType: SyncEntityType.category,
         entityId: id.value,
       );
     }
+  }
+
+  static String _resolveUniqueCategoryName({
+    required String baseName,
+    required CategoryId categoryId,
+    required Map<CategoryId, String> usedNamesLower,
+  }) {
+    final trimmed = baseName.trim();
+    bool hasCollision(String candidate) {
+      final lower = candidate.toLowerCase();
+      return usedNamesLower.entries.any((e) => e.key != categoryId && e.value == lower);
+    }
+
+    if (!hasCollision(trimmed)) return trimmed;
+    var suffix = 2;
+    while (hasCollision('$trimmed ($suffix)')) {
+      suffix++;
+    }
+    return '$trimmed ($suffix)';
   }
 
   static Category? _tryParseCategory(Map<String, Object?> data) {
@@ -277,10 +313,5 @@ abstract final class FirestoreCategorySyncHelper {
     } on Object {
       return null;
     }
-  }
-
-  static Map<String, Object?> _tombstonePayload(DateTime deletedAt) {
-    final iso = deletedAt.toUtc().toIso8601String();
-    return {'deleted_at': iso, 'updated_at': iso};
   }
 }

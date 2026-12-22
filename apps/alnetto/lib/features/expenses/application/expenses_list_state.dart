@@ -70,8 +70,9 @@ final class ExpensesListState {
           filter == other.filter &&
           totalFilteredMonthlyEquivalent == other.totalFilteredMonthlyEquivalent &&
           now == other.now &&
-          _listEquals(allExpenses, other.allExpenses) &&
-          _listEquals(filteredExpenses, other.filteredExpenses);
+          listEquals(allExpenses, other.allExpenses) &&
+          listEquals(filteredExpenses, other.filteredExpenses) &&
+          mapEquals(categoriesById, other.categoriesById);
 
   @override
   int get hashCode => Object.hash(
@@ -80,14 +81,6 @@ final class ExpensesListState {
     now,
     Object.hashAll(allExpenses),
     Object.hashAll(filteredExpenses),
+    Object.hashAllUnordered(categoriesById.entries.map((e) => Object.hash(e.key, e.value))),
   );
-
-  static bool _listEquals<T>(List<T> a, List<T> b) {
-    if (identical(a, b)) return true;
-    if (a.length != b.length) return false;
-    for (var i = 0; i < a.length; i++) {
-      if (a[i] != b[i]) return false;
-    }
-    return true;
-  }
 }

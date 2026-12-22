@@ -26,6 +26,7 @@ class ExpensesScreen extends ConsumerWidget {
         actions: const [AlNettoTopAppBarActions()],
       ),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'expenses_new_expense_fab',
         onPressed: () => const NewExpenseRoute().go(context),
         icon: const Icon(Icons.add),
         label: Text(context.l10n.expensesNewAction),
@@ -80,9 +81,7 @@ class _ExpensesContent extends ConsumerWidget {
             child: ExpensesListView(state: state, onResetFilters: notifier.resetFilters),
           )
         else
-          SliverFillRemaining(
-            child: ExpensesListView(state: state, onResetFilters: notifier.resetFilters),
-          ),
+          ExpensesSliverList(state: state),
       ],
     );
   }

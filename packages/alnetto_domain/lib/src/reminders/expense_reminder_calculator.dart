@@ -26,7 +26,8 @@ abstract final class ExpenseReminderCalculator {
   /// Calculates the list of active reminders to schedule for [expenses].
   ///
   /// - Only active expenses with [Expense.reminderEnabled] set to `true` are scheduled.
-  /// - Excludes paused expenses and expenses that have ended prior to [now].
+  /// - Excludes indefinitely paused expenses and expenses that have ended prior to [now];
+  ///   temporarily paused expenses with a bounded `pausedUntil` schedule for their next active cycle.
   /// - Computes the target notification timestamp as `dueDate - daysBefore` at `reminderHour:reminderMinute`.
   /// - If the target timestamp for the upcoming due date has already passed relative to [now],
   ///   automatically rolls forward to the succeeding recurrence cycle (if within [Expense.endDate]).
@@ -55,7 +56,7 @@ abstract final class ExpenseReminderCalculator {
     final reminders = <ScheduledExpenseReminder>[];
 
     for (final expense in expenses) {
-      if (!expense.reminderEnabled || expense.isPausedAt(now) || expense.isEndedAt(now)) {
+      if (!expense.reminderEnabled || expense.isEndedAt(now)) {
         continue;
       }
 

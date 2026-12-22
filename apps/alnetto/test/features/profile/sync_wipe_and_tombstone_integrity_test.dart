@@ -48,7 +48,7 @@ class _DelayedInboundSyncService implements CloudSyncService {
 }
 
 void main() {
-  group('Batch 31 Sync & Wipe Hardening', () {
+  group('Sync Wipe & Tombstone Integrity', () {
     late FakeFirebaseFirestore fakeFirestore;
     late FakeClock clock;
     late AlNettoDataStore store;
@@ -65,7 +65,7 @@ void main() {
       await store.close();
     });
 
-    test('H1: wipeFinancialData clears sync_tombstones so PRO sync preserves cloud data', () async {
+    test('wipeFinancialData clears sync_tombstones so PRO sync preserves cloud data', () async {
       const catId = CategoryId.fromTrusted('cat-custom-h1');
       const expId = ExpenseId.fromTrusted('exp-h1');
       final customCat = Category(
@@ -124,7 +124,7 @@ void main() {
     });
 
     test(
-      'H2: inbound sync deletes custom category after deleting referencing expense cleanly',
+      'inbound sync deletes custom category after deleting referencing expense cleanly',
       () async {
         const catId = CategoryId.fromTrusted('cat-custom-h2');
         const expId = ExpenseId.fromTrusted('exp-h2');
@@ -182,7 +182,7 @@ void main() {
     );
 
     test(
-      'M6: clearLocalData and unlinkGoogleAccount(clearLocalData: true) wait for active sync',
+      'clearLocalData and unlinkGoogleAccount(clearLocalData: true) wait for active sync',
       () async {
         final connectivity = FakeNetworkConnectivityService();
         addTearDown(connectivity.dispose);

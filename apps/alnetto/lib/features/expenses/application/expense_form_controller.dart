@@ -32,7 +32,15 @@ class ExpenseFormController extends _$ExpenseFormController {
       if (expense == null) {
         throw StateError('Expense not found for identifier: $expenseId');
       }
-      return ExpenseFormState.fromExpense(expense: expense, categories: categories);
+      final visibleIds = {for (final c in categories) c.id};
+      final effectiveCategories = expense.categoryIds.every(visibleIds.contains)
+          ? categories
+          : [
+              ...categories,
+              for (final c in await categoryRepo.getCategories())
+                if (!visibleIds.contains(c.id) && expense.categoryIds.contains(c.id)) c,
+            ];
+      return ExpenseFormState.fromExpense(expense: expense, categories: effectiveCategories);
     }
 
     final baseIncome = await incomeRepo.getBaseIncome();
@@ -332,8 +340,16 @@ class ExpenseFormController extends _$ExpenseFormController {
         contractIntent: contractIntent,
       );
 
-      for (final expense in submission.expensesToSave) {
-        await repo.saveExpense(expense);
+      if (submission.expensesToSave.length > 1) {
+        await ref.read(dataStoreProvider).runInTransaction(() async {
+          for (final expense in submission.expensesToSave) {
+            await repo.saveExpense(expense);
+          }
+        });
+      } else {
+        for (final expense in submission.expensesToSave) {
+          await repo.saveExpense(expense);
+        }
       }
 
       if (isNewExpense && ref.mounted) {
