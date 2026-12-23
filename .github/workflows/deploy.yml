@@ -256,31 +256,6 @@ jobs:
           userFraction: ${{ steps.rollout.outputs.user_fraction }}
           changesNotSentForReview: ${{ github.event.inputs.changes_not_sent_for_review }}
 
-      - name: Generate & validate store PNG assets on-the-fly
-        if: ${{ github.event.inputs.sync_store_assets == 'true' }}
-        run: |
-          dart run tool/store_assets_tool.dart generate
-          dart run tool/store_assets_tool.dart validate
-
-      - name: Archive generated store PNG assets
-        if: ${{ github.event.inputs.sync_store_assets == 'true' }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: store-assets-pngs
-          retention-days: 14
-          path: apps/alnetto/distribution/play_store/*/images
-
-      - name: Synchronize store listings & graphics
-        if: ${{ github.event.inputs.sync_store_assets == 'true' }}
-        env:
-          PLAY_STORE_CREDENTIALS_JSON: ${{ secrets.PLAY_STORE_CREDENTIALS_JSON }}
-        run: |
-          EXTRA_ARGS=""
-          if [ "${{ github.event.inputs.changes_not_sent_for_review }}" = "true" ]; then
-            EXTRA_ARGS="--changes-not-sent-for-review"
-          fi
-          dart run tool/play_store_tool.dart sync-all $EXTRA_ARGS
-
       - name: Clean up sensitive credentials & keystore from workspace
         if: always()
         run: |
@@ -288,3 +263,12 @@ jobs:
                 apps/alnetto/android/key.properties \
                 apps/alnetto/android/app/google-services.json \
                 apps/alnetto/lib/firebase_options.dart
+
+  sync_store_assets:
+    needs: deploy
+    if: ${{ inputs.sync_store_assets == true }}
+    uses: ./.github/workflows/sync_store_assets.yml
+    with:
+      mode: sync-all
+      changes_not_sent_for_review: ${{ inputs.changes_not_sent_for_review == true }}
+    secrets: inherit

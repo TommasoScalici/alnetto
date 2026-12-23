@@ -71,7 +71,8 @@ La pubblicazione verso Google Play avviene tramite la workflow `.github/workflow
    - Carica `.aab` e `whatsnew` tramite `r0adkll/upload-google-play` sul track selezionato (`internal`, `alpha`, `beta`, `production`).
    - Su `production`, supporta `user_fraction` (default `0.2` → `status: inProgress`) per il rollout graduale.
 7. **Generazione & Sincronizzazione Grafiche Store (`sync_store_assets: true`)**:
-   - Quando abilitato, rigenera on-the-fly i 34 PNG tramite `dart run tool/store_assets_tool.dart generate`, li valida (`store_assets_tool.dart validate`), li archivia come Artifact (14 giorni) e sincronizza testi e immagini su Play Console via `dart run tool/play_store_tool.dart sync-all`.
+   - Quando abilitato, invoca come job isolato (`needs: deploy`) la workflow riutilizzabile `.github/workflows/sync_store_assets.yml` (`Sync Play Store Assets`), che rigenera on-the-fly i 34 PNG tramite `dart run tool/store_assets_tool.dart generate`, li valida (`store_assets_tool.dart validate`), li archivia come Artifact (14 giorni) e sincronizza testi e immagini su Play Console via `dart run tool/play_store_tool.dart`.
+   - La stessa workflow è eseguibile anche singolarmente da `main` via `workflow_dispatch` nelle modalità `sync-all`, `sync-listings`, `sync-images` o `dry-run`, senza ricompilare né ricaricare l'AAB.
 8. **Pulizia Finale**: Uno step `if: always()` rimuove keystore, `key.properties`, `google-services.json` e `firebase_options.dart` dal workspace del runner.
 
 ---

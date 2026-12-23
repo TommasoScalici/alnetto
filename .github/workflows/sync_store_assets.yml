@@ -1,0 +1,130 @@
+name: Sync Play Store Assets
+run-name: Sync Play Store Assets (${{ inputs.mode || 'sync-all' }})
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Synchronization mode (sync-all, sync-listings, sync-images, dry-run)'
+        required: true
+        default: 'sync-all'
+        type: choice
+        options:
+          - sync-all
+          - sync-listings
+          - sync-images
+          - dry-run
+      changes_not_sent_for_review:
+        description: 'Commit Play Store edits without sending for review (required when app is in Draft or Managed Publishing state)'
+        required: false
+        default: false
+        type: boolean
+  workflow_call:
+    inputs:
+      mode:
+        description: 'Synchronization mode (sync-all, sync-listings, sync-images, dry-run)'
+        required: false
+        default: 'sync-all'
+        type: string
+      changes_not_sent_for_review:
+        description: 'Commit Play Store edits without sending for review'
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: sync-play-store-assets
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  sync_store_assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Verify release branch & mode policy
+        run: |
+          if [[ "${{ github.ref }}" != "refs/heads/main" ]]; then
+            echo "::error::Store assets sync can only run from refs/heads/main (got ${{ github.ref }})."
+            exit 1
+          fi
+          MODE="${{ inputs.mode || 'sync-all' }}"
+          case "$MODE" in
+            sync-all|sync-listings|sync-images|dry-run) ;;
+            *)
+              echo "::error::Unsupported sync mode '$MODE'. Expected one of: sync-all, sync-listings, sync-images, dry-run."
+              exit 1
+              ;;
+          esac
+
+      - name: Validate Play Store credentials secret
+        env:
+          PLAY_STORE_CREDENTIALS_JSON: ${{ secrets.PLAY_STORE_CREDENTIALS_JSON }}
+        run: |
+          if [ -z "$PLAY_STORE_CREDENTIALS_JSON" ]; then
+            echo "::error::Missing required secret PLAY_STORE_CREDENTIALS_JSON for Play Store synchronization."
+            exit 1
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Validate store text metadata
+        env:
+          PLAY_STORE_CREDENTIALS_JSON: ${{ secrets.PLAY_STORE_CREDENTIALS_JSON }}
+        run: |
+          dart run tool/store_assets_tool.dart validate --metadata-only
+          dart run tool/play_store_tool.dart validate --metadata-only
+
+      - name: Prepare codegen for PNG rendering
+        if: ${{ (inputs.mode || 'sync-all') != 'sync-listings' }}
+        run: |
+          cp apps/alnetto/lib/firebase_options.example.dart apps/alnetto/lib/firebase_options.dart
+          (cd apps/alnetto && flutter gen-l10n)
+          (cd packages/alnetto_data && dart run build_runner build)
+          (cd apps/alnetto && dart run build_runner build)
+
+      - name: Generate & validate store PNG assets on-the-fly
+        if: ${{ (inputs.mode || 'sync-all') != 'sync-listings' }}
+        run: |
+          dart run tool/store_assets_tool.dart generate
+          dart run tool/store_assets_tool.dart validate
+
+      - name: Archive generated store PNG assets
+        if: ${{ (inputs.mode || 'sync-all') != 'sync-listings' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: store-assets-pngs
+          retention-days: 14
+          path: apps/alnetto/distribution/play_store/*/images
+
+      - name: Synchronize store listings & graphics
+        env:
+          PLAY_STORE_CREDENTIALS_JSON: ${{ secrets.PLAY_STORE_CREDENTIALS_JSON }}
+        run: |
+          MODE="${{ inputs.mode || 'sync-all' }}"
+          if [ "$MODE" = "dry-run" ]; then
+            dart run tool/play_store_tool.dart sync-all --dry-run
+          else
+            EXTRA_ARGS=""
+            if [ "${{ inputs.changes_not_sent_for_review == true }}" = "true" ]; then
+              EXTRA_ARGS="--changes-not-sent-for-review"
+            fi
+            dart run tool/play_store_tool.dart "$MODE" $EXTRA_ARGS
+          fi
+
+      - name: Clean up generated local config
+        if: always()
+        run: rm -f apps/alnetto/lib/firebase_options.dart
