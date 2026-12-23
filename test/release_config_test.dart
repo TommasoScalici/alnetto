@@ -171,6 +171,8 @@ void main() {
         final deploy = File('.github/workflows/deploy.yml').readAsStringSync();
         expect(deploy, contains('uses: ./.github/workflows/ci.yml'));
         expect(deploy, contains('needs: quality_gate'));
+        expect(deploy, contains('uses: ./.github/workflows/sync_store_assets.yml'));
+        expect(deploy, contains('needs: deploy'));
         expect(deploy, contains('refs/heads/main'));
         expect(deploy, isNot(contains('github.run_number')));
         expect(deploy, contains('dart run tool/version_sync_tool.dart print-build-number'));
@@ -179,7 +181,6 @@ void main() {
         expect(deploy, contains('firebase-tools@13.30.0'));
         expect(deploy, contains('changes_not_sent_for_review'));
         expect(deploy, contains('changesNotSentForReview'));
-        expect(deploy, contains('--changes-not-sent-for-review'));
         expect(deploy, contains('status=inProgress'));
         expect(deploy, contains('is_draft_app'));
         expect(deploy, contains('status=draft'));
@@ -189,11 +190,28 @@ void main() {
           publisherClient,
           contains('changesNotSentForReview: changesNotSentForReview ? true : null'),
         );
-        expect(deploy, contains('dart run tool/store_assets_tool.dart generate'));
         expect(deploy, contains('if: always()'));
         expect(
           deploy,
           contains('r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5'),
+        );
+
+        final syncAssets = File('.github/workflows/sync_store_assets.yml').readAsStringSync();
+        expect(syncAssets, contains('workflow_call:'));
+        expect(syncAssets, contains('workflow_dispatch:'));
+        expect(syncAssets, contains('refs/heads/main'));
+        expect(syncAssets, contains('--changes-not-sent-for-review'));
+        expect(syncAssets, contains('dart run tool/store_assets_tool.dart generate'));
+        expect(syncAssets, contains('dart run tool/store_assets_tool.dart validate'));
+        expect(syncAssets, contains('dart run tool/play_store_tool.dart'));
+        expect(syncAssets, contains('actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09'));
+        expect(
+          syncAssets,
+          contains('subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2'),
+        );
+        expect(
+          syncAssets,
+          contains('actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02'),
         );
 
         final ifLinePattern = RegExp(r'^\s*if:');
