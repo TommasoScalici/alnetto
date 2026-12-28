@@ -1,170 +1,237 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:path/path.dart' as p;
 
-/// Utility to load production fonts and icons into Flutter test runner environment.
+/// Cross-platform loader for production fonts and icon packages in headless Flutter tests.
 abstract final class StoreFontLoader {
   static bool _fontsLoaded = false;
+
+  /// Resolves the root directory of the Dart Pub Workspace by walking up from
+  /// [Directory.current] until both `pubspec.yaml` and `packages/alnetto_design_system` exist.
+  static Directory resolveWorkspaceRoot() {
+    var current = Directory.current.absolute;
+    for (var i = 0; i < 6; i++) {
+      final rootPubspec = File(p.join(current.path, 'pubspec.yaml'));
+      final designSystemDir = Directory(p.join(current.path, 'packages', 'alnetto_design_system'));
+      if (rootPubspec.existsSync() && designSystemDir.existsSync()) {
+        return current;
+      }
+      final parent = current.parent;
+      if (parent.path == current.path) {
+        break;
+      }
+      current = parent;
+    }
+    return Directory.current.absolute;
+  }
 
   /// Loads all production fonts and icon packages into the test runtime.
   static Future<void> loadFonts() async {
     if (_fontsLoaded) return;
 
-    await _loadPlusJakartaSans();
+    final workspaceRoot = resolveWorkspaceRoot();
+    await _loadPlusJakartaSans(workspaceRoot);
     await _loadMaterialIcons();
-    await _loadFontAwesomeIcons();
+    await _loadFontAwesomeIcons(workspaceRoot);
 
     _fontsLoaded = true;
   }
 
-  static Future<void> _loadPlusJakartaSans() async {
-    final fontWeights = [
+  static Future<void> _loadPlusJakartaSans(Directory workspaceRoot) async {
+    const fontWeights = [
       'PlusJakartaSans-Regular.ttf',
       'PlusJakartaSans-Medium.ttf',
       'PlusJakartaSans-SemiBold.ttf',
       'PlusJakartaSans-Bold.ttf',
     ];
 
-    final packageLoader = FontLoader('packages/alnetto_design_system/PlusJakartaSans');
-    final plainLoader = FontLoader('PlusJakartaSans');
+    final packageDir = Directory(p.join(workspaceRoot.path, 'packages', 'alnetto_design_system'));
+    final resolvedPackageDir = packageDir.existsSync()
+        ? packageDir
+        : _findPackageDirFromConfig(workspaceRoot, 'alnetto_design_system');
 
-    for (final fontName in fontWeights) {
-      final file = _resolveFontFile([
-        'packages/alnetto_design_system/assets/fonts/$fontName',
-        '../../packages/alnetto_design_system/assets/fonts/$fontName',
-        '../packages/alnetto_design_system/assets/fonts/$fontName',
-      ]);
-
-      if (file != null && file.existsSync()) {
-        final bytes = file.readAsBytesSync();
-        packageLoader.addFont(Future.value(ByteData.view(bytes.buffer)));
-        plainLoader.addFont(Future.value(ByteData.view(bytes.buffer)));
+    final loadedBytes = <ByteData>[];
+    if (resolvedPackageDir != null) {
+      for (final fontName in fontWeights) {
+        final file = File(p.join(resolvedPackageDir.path, 'assets', 'fonts', fontName));
+        if (file.existsSync()) {
+          final bytes = await file.readAsBytes();
+          loadedBytes.add(ByteData.sublistView(bytes));
+        }
       }
     }
 
-    await packageLoader.load();
-    await plainLoader.load();
+    if (loadedBytes.isEmpty) {
+      throw StateError(
+        'No bundled PlusJakartaSans font files found under '
+        '${resolvedPackageDir?.path ?? workspaceRoot.path}.',
+      );
+    }
+
+    for (final family in const [
+      'packages/alnetto_design_system/PlusJakartaSans',
+      'PlusJakartaSans',
+    ]) {
+      final loader = FontLoader(family);
+      for (final data in loadedBytes) {
+        loader.addFont(Future.value(data));
+      }
+      await loader.load();
+    }
   }
 
   static Future<void> _loadMaterialIcons() async {
     final iconFile = _findMaterialIconsFont();
-    if (iconFile != null && iconFile.existsSync()) {
-      final materialLoader = FontLoader('MaterialIcons')
-        ..addFont(Future.value(ByteData.view(iconFile.readAsBytesSync().buffer)));
-      await materialLoader.load();
+    if (iconFile == null) return;
+
+    final data = ByteData.sublistView(await iconFile.readAsBytes());
+    for (final family in const ['MaterialIcons', 'packages/flutter/MaterialIcons']) {
+      final loader = FontLoader(family)..addFont(Future.value(data));
+      await loader.load();
     }
   }
 
-  static Future<void> _loadFontAwesomeIcons() async {
-    final brandsFile = _findFontAwesomeFont('Font-Awesome-7-Brands-Regular-400.otf');
-    if (brandsFile != null && brandsFile.existsSync()) {
-      final bytes = brandsFile.readAsBytesSync();
-      final pLoader = FontLoader('packages/font_awesome_flutter/FontAwesomeBrands')
-        ..addFont(Future.value(ByteData.view(bytes.buffer)));
-      final plainLoader = FontLoader('FontAwesomeBrands')
-        ..addFont(Future.value(ByteData.view(bytes.buffer)));
-      await pLoader.load();
-      await plainLoader.load();
-    }
+  static Future<void> _loadFontAwesomeIcons(Directory workspaceRoot) async {
+    final packageDir =
+        _findPackageDirFromConfig(workspaceRoot, 'font_awesome_flutter') ??
+        _findHostedPackageDir('font_awesome_flutter');
+    if (packageDir == null) return;
 
-    final solidFile = _findFontAwesomeFont('Font-Awesome-7-Free-Solid-900.otf');
-    if (solidFile != null && solidFile.existsSync()) {
-      final bytes = solidFile.readAsBytesSync();
-      final pLoader = FontLoader('packages/font_awesome_flutter/FontAwesomeSolid')
-        ..addFont(Future.value(ByteData.view(bytes.buffer)));
-      final plainLoader = FontLoader('FontAwesomeSolid')
-        ..addFont(Future.value(ByteData.view(bytes.buffer)));
-      await pLoader.load();
-      await plainLoader.load();
-    }
+    const fontSpecs = [
+      (fileName: 'Font-Awesome-7-Brands-Regular-400.otf', family: 'FontAwesomeBrands'),
+      (fileName: 'Font-Awesome-7-Free-Solid-900.otf', family: 'FontAwesomeSolid'),
+      (fileName: 'Font-Awesome-7-Free-Regular-400.otf', family: 'FontAwesomeRegular'),
+    ];
 
-    final regularFile = _findFontAwesomeFont('Font-Awesome-7-Free-Regular-400.otf');
-    if (regularFile != null && regularFile.existsSync()) {
-      final bytes = regularFile.readAsBytesSync();
-      final pLoader = FontLoader('packages/font_awesome_flutter/FontAwesomeRegular')
-        ..addFont(Future.value(ByteData.view(bytes.buffer)));
-      final plainLoader = FontLoader('FontAwesomeRegular')
-        ..addFont(Future.value(ByteData.view(bytes.buffer)));
-      await pLoader.load();
-      await plainLoader.load();
-    }
-  }
+    for (final spec in fontSpecs) {
+      final fontFile = File(p.join(packageDir.path, 'lib', 'fonts', spec.fileName));
+      if (!fontFile.existsSync()) continue;
 
-  static File? _resolveFontFile(List<String> candidates) {
-    for (final path in candidates) {
-      final file = File(path);
-      if (file.existsSync()) return file;
+      final data = ByteData.sublistView(await fontFile.readAsBytes());
+      for (final family in ['packages/font_awesome_flutter/${spec.family}', spec.family]) {
+        final loader = FontLoader(family)..addFont(Future.value(data));
+        await loader.load();
+      }
     }
-    return null;
   }
 
   static File? _findMaterialIconsFont() {
-    // 1. Resolve from current test executable location (e.g. flutter_tester.exe / dart.exe)
-    final execFile = File(Platform.resolvedExecutable);
-    Directory? current = execFile.parent;
+    const fileNames = ['materialicons-regular.otf', 'MaterialIcons-Regular.otf'];
+
+    // 1. Walk up from the running test executable (e.g. flutter_tester / dart).
+    var current = File(Platform.resolvedExecutable).parent;
     for (var i = 0; i < 6; i++) {
-      if (current == null) break;
-      final candidate1 = File('${current.path}/material_fonts/materialicons-regular.otf');
-      if (candidate1.existsSync()) return candidate1;
-      final candidate2 = File('${current.path}/material_fonts/MaterialIcons-Regular.otf');
-      if (candidate2.existsSync()) return candidate2;
-      final candidate3 = File('${current.path}/artifacts/material_fonts/materialicons-regular.otf');
-      if (candidate3.existsSync()) return candidate3;
-      final candidate4 = File('${current.path}/artifacts/material_fonts/MaterialIcons-Regular.otf');
-      if (candidate4.existsSync()) return candidate4;
-      current = current.parent;
+      for (final name in fileNames) {
+        final candidates = [
+          p.join(current.path, 'material_fonts', name),
+          p.join(current.path, 'artifacts', 'material_fonts', name),
+          p.join(current.path, 'bin', 'cache', 'artifacts', 'material_fonts', name),
+        ];
+        for (final path in candidates) {
+          final file = File(path);
+          if (file.existsSync()) return file;
+        }
+      }
+      final parent = current.parent;
+      if (parent.path == current.path) break;
+      current = parent;
     }
 
-    // 2. Resolve from environment variables
+    // 2. Check FLUTTER_ROOT, PATH, and standard SDK install locations.
+    final candidateRoots = <String>[];
     final flutterRoot = Platform.environment['FLUTTER_ROOT'];
+    if (flutterRoot != null && flutterRoot.isNotEmpty) {
+      candidateRoots.add(flutterRoot);
+    }
+
+    final pathEnv = Platform.environment['PATH'] ?? '';
+    final separator = Platform.isWindows ? ';' : ':';
+    for (final rawDir in pathEnv.split(separator)) {
+      if (rawDir.isEmpty) continue;
+      final cleanDir = rawDir.replaceAll('"', '');
+      final flutterExe = File(p.join(cleanDir, Platform.isWindows ? 'flutter.bat' : 'flutter'));
+      if (flutterExe.existsSync()) {
+        final resolvedExe = File(flutterExe.resolveSymbolicLinksSync());
+        candidateRoots.add(resolvedExe.parent.parent.path);
+      }
+    }
+
     final localAppData = Platform.environment['LOCALAPPDATA'];
+    if (localAppData != null && localAppData.isNotEmpty) {
+      candidateRoots.add(p.join(localAppData, 'flutter'));
+    }
     final home = Platform.environment['HOME'];
+    if (home != null && home.isNotEmpty) {
+      candidateRoots.add(p.join(home, 'flutter'));
+    }
 
-    final candidates = [
-      if (flutterRoot != null)
-        '$flutterRoot/bin/cache/artifacts/material_fonts/materialicons-regular.otf',
-      if (flutterRoot != null)
-        '$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
-      if (localAppData != null)
-        '$localAppData/flutter/bin/cache/artifacts/material_fonts/materialicons-regular.otf',
-      if (localAppData != null)
-        '$localAppData/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
-      if (home != null)
-        '$home/flutter/bin/cache/artifacts/material_fonts/materialicons-regular.otf',
-      if (home != null)
-        '$home/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
-    ];
+    for (final root in candidateRoots) {
+      for (final name in fileNames) {
+        final file = File(p.join(root, 'bin', 'cache', 'artifacts', 'material_fonts', name));
+        if (file.existsSync()) return file;
+      }
+    }
 
-    for (final path in candidates) {
-      final file = File(path);
-      if (file.existsSync()) return file;
+    return null;
+  }
+
+  static Directory? _findPackageDirFromConfig(Directory workspaceRoot, String packageName) {
+    final dartToolDir = p.join(workspaceRoot.path, '.dart_tool');
+    final packageConfigFile = File(p.join(dartToolDir, 'package_config.json'));
+    if (!packageConfigFile.existsSync()) return null;
+
+    try {
+      final decoded = jsonDecode(packageConfigFile.readAsStringSync());
+      if (decoded is! Map<String, Object?>) return null;
+      final packages = decoded['packages'];
+      if (packages is! List<Object?>) return null;
+
+      for (final entry in packages) {
+        if (entry is! Map<String, Object?>) continue;
+        if (entry['name'] != packageName) continue;
+        final rootUri = entry['rootUri'];
+        if (rootUri is! String || rootUri.isEmpty) continue;
+        final normalizedUri = rootUri.endsWith('/') ? rootUri : '$rootUri/';
+        final resolvedPath = Uri.directory(dartToolDir).resolve(normalizedUri).toFilePath();
+        final dir = Directory(resolvedPath);
+        if (dir.existsSync()) return dir;
+      }
+    } on Object {
+      // Fall back to PUB_CACHE lookup.
     }
     return null;
   }
 
-  static File? _findFontAwesomeFont(String fileName) {
-    final pubCacheRoots = [
-      if (Platform.environment['PUB_CACHE'] != null)
-        Directory('${Platform.environment['PUB_CACHE']}/hosted/pub.dev'),
-      if (Platform.environment['LOCALAPPDATA'] != null)
-        Directory('${Platform.environment['LOCALAPPDATA']}/Pub/Cache/hosted/pub.dev'),
-      if (Platform.environment['HOME'] != null)
-        Directory('${Platform.environment['HOME']}/.pub-cache/hosted/pub.dev'),
+  static Directory? _findHostedPackageDir(String packageName) {
+    final cacheRoots = <String>[
+      if (Platform.environment['PUB_CACHE'] case final String pubCache when pubCache.isNotEmpty)
+        pubCache,
+      if (Platform.environment['LOCALAPPDATA'] case final String localAppData
+          when localAppData.isNotEmpty)
+        p.join(localAppData, 'Pub', 'Cache'),
+      if (Platform.environment['USERPROFILE'] case final String userProfile
+          when userProfile.isNotEmpty)
+        p.join(userProfile, '.pub-cache'),
+      if (Platform.environment['HOME'] case final String home when home.isNotEmpty)
+        p.join(home, '.pub-cache'),
     ];
 
-    for (final root in pubCacheRoots) {
-      if (!root.existsSync()) continue;
+    for (final cacheRoot in cacheRoots) {
+      final hostedDir = Directory(p.join(cacheRoot, 'hosted', 'pub.dev'));
+      if (!hostedDir.existsSync()) continue;
       try {
-        for (final entry in root.listSync()) {
-          if (entry.path.contains('font_awesome_flutter')) {
-            final fontFile = File('${entry.path}/lib/fonts/$fileName');
-            if (fontFile.existsSync()) return fontFile;
+        for (final entity in hostedDir.listSync()) {
+          if (entity is Directory && p.basename(entity.path).startsWith('$packageName-')) {
+            return entity;
           }
         }
       } on Object {
-        // Continue searching other candidates
+        // Continue searching remaining cache locations.
       }
     }
+
     return null;
   }
 }

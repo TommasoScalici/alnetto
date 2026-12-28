@@ -48,19 +48,20 @@ Al posto di bot esterni che aprono PR ridondanti o disallineano i file sorgente,
    dart run tool/version_sync_tool.dart check
    ```
    Eseguito in pre-commit, in `CI` e prima del deploy per garantire che tutti i target condividano la stessa identica versione SemVer + build number esplicito e che non esistano stringhe di versione cablate nell'app.
-3. **Note di Rilascio (`whatsnew_tool.dart`)**:
-   Prima del rilascio si aggiornano `apps/alnetto/distribution/whatsnew/whatsnew-it-IT` e `whatsnew-en-US` (tramite la skill `update-whatsnew`) e si validano (incluso header `AlNetto v<version>:` e limite <= 500 code unit UTF-16) con:
+3. **Note di Rilascio & Metadati (`storeship`)**:
+   Prima del rilascio si aggiornano `apps/alnetto/distribution/whatsnew/whatsnew-it-IT` e `whatsnew-en-US` (tramite la skill `update-whatsnew`) e si validano (incluso header `AlNetto v<version>:`, limite <= 500 code unit UTF-16 e metadati store) con:
    ```bash
-   dart run tool/whatsnew_tool.dart validate
+   storeship --config=storeship.yaml validate --metadata-only --versions --whatsnew
    ```
 
 ---
 
 ## 4. Pipeline di Pubblicazione su Google Play (`deploy.yml`)
 
-La pubblicazione verso Google Play avviene tramite la workflow `.github/workflows/deploy.yml`, attivabile manualmente con un singolo comando (`gh workflow run "Deploy to Google Play" -f track=internal`).
+La pubblicazione verso Google Play avviene tramite il wrapper `.github/workflows/deploy.yml`, attivabile manualmente con un singolo comando (`gh workflow run "Deploy to Google Play" -f track=internal`), appoggiato ai reusable workflow SHA-pinnati di `storeship 0.0.2`.
 
 1. **Gate CI & Policy Branch**: Esegue `ci.yml` come prerequisito (`quality_gate`); i rilasci su `beta` e `production` sono consentiti solo da `refs/heads/main`.
-2. **Validazione Pre-Deploy**: Verifica la sincronizzazione della versione (`version_sync_tool.dart check`), le note di rilascio (`whatsnew_tool.dart validate`) e i metadati testuali dello store (`play_store_tool.dart validate --metadata-only`).
-3. **Compilazione Ottimizzata AAB & Simboli**: Compila l'Android App Bundle (`.aab`) firmato per `android-arm,android-arm64` usando il `versionCode` esplicito di `apps/alnetto/pubspec.yaml`, R8/ProGuard + `ndk.debugSymbolLevel = "FULL"` e `--obfuscate --split-debug-info`.
-4. **Upload su Google Play & Staged Rollout**: Carica `.aab` e note di rilascio sul track selezionato (`internal`, `alpha`, `beta`, `production`), con `user_fraction` graduale su `production` (default `0.2`), e rigenera/sincronizza i 34 PNG on-the-fly se `sync_store_assets=true`.
+2. **Validazione Pre-Deploy**: Verifica offline metadati store, note di rilascio e versioni tramite `storeship --config=storeship.yaml validate --metadata-only --whatsnew --versions`.
+3. **File Segreti & Codegen (`EXTRA_FILES_JSON` + `tool/prepare_release_build.dart`)**: Decodifica `google-services.json` e `firebase_options.dart` da `EXTRA_FILES_JSON`, valida i client OAuth (`1` e `3`), esporta `GOOGLE_SERVER_CLIENT_ID` via `STORESHIP_EXTRA_BUILD_ARGS` ed esegue `gen-l10n` + `build_runner`.
+4. **Compilazione Ottimizzata AAB & Simboli**: Compila l'Android App Bundle (`.aab`) firmato per `android-arm,android-arm64` usando il `versionCode` di `apps/alnetto/pubspec.yaml`, R8/ProGuard + `--obfuscate --split-debug-info`, archiviando simboli Dart/`mapping.txt` e caricandoli su Crashlytics.
+5. **Upload Atomico su Google Play & Staged Rollout**: `storeship deploy` carica `.aab`, `mapping.txt` e note di rilascio sul track selezionato (`internal`, `alpha`, `beta`, `production`), con supporto a `rollout`, `is_draft`, `dry_run` e `changes_not_sent_for_review`, e rigenera/sincronizza i 34 PNG via `sync_store_assets.yml` se `sync_store_assets=true`.

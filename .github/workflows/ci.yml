@@ -31,15 +31,51 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+
+      - name: Detect store asset changes
+        id: store_changes
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "run_store_assets=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            CHANGED=$(git diff --name-only "${{ github.event.pull_request.base.sha }}...HEAD")
+          else
+            BEFORE="${{ github.event.before }}"
+            if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+              echo "run_store_assets=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            CHANGED=$(git diff --name-only "$BEFORE...${{ github.sha }}")
+          fi
+
+          echo "Changed files:"
+          echo "$CHANGED"
+
+          if echo "$CHANGED" | grep -qE '^(apps/alnetto/test/store_assets/|packages/alnetto_design_system/|apps/alnetto/lib/l10n/|apps/alnetto/lib/features/.*/previews/|storeship\.yaml|dart_test\.yaml|apps/alnetto/dart_test\.yaml|\.github/workflows/ci\.yml)'; then
+            echo "run_store_assets=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run_store_assets=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Set up Flutter
-        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           channel: stable
           cache: true
 
       - name: Install dependencies
         run: flutter pub get
+
+      - name: Install storeship CLI
+        run: |
+          dart pub global activate storeship 0.0.2
+          echo "$HOME/.pub-cache/bin" >> "$GITHUB_PATH"
 
       - name: Configure Firebase credentials for CI
         env:
@@ -70,9 +106,8 @@ jobs:
           dart run tool/arb_tool.dart check
           dart run tool/arb_tool.dart validate
 
-          echo "==> Validating store metadata & release notes..."
-          dart run tool/store_assets_tool.dart validate --metadata-only
-          dart run tool/whatsnew_tool.dart validate
+          echo "==> Validating Play Store metadata, versions & release notes..."
+          storeship --config=storeship.yaml validate --metadata-only --versions --whatsnew
 
           echo "==> Verifying Database Schema SSOT (DBML vs Drift vs Docs)..."
           dart run tool/schema_ssot_tool.dart check
@@ -103,6 +138,15 @@ jobs:
       - name: Enforce minimum coverage gates
         run: dart run tool/coverage_check_tool.dart check
 
+      - name: Verify store assets generation
+        if: steps.store_changes.outputs.run_store_assets == 'true'
+        run: flutter test --tags=store-assets
+        working-directory: apps/alnetto
+
+      - name: Validate generated store PNGs
+        if: steps.store_changes.outputs.run_store_assets == 'true'
+        run: storeship --config=storeship.yaml validate --versions --whatsnew
+
   build-android:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -123,7 +167,7 @@ jobs:
             pubspec.lock
 
       - name: Set up Flutter
-        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           channel: stable
           cache: true

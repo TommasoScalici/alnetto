@@ -57,11 +57,7 @@ Write the content to:
 2. `apps/alnetto/distribution/whatsnew/whatsnew-en-US`
 
 ### 4. Validate Character Limits
-Always run the validation tool to ensure character limits are strictly respected:
+Always run `storeship` validation to ensure character limits and `AlNetto v{version}:` headers are strictly respected:
 ```bash
-dart run tool/whatsnew_tool.dart validate
-```
-To preview the text with exact character counts:
-```bash
-dart run tool/whatsnew_tool.dart status
+storeship --config=storeship.yaml validate --metadata-only --versions --whatsnew
 ```

@@ -22,7 +22,7 @@ AlNetto enforces a strict, zero-dependency, deterministic verification pipeline:
 | **1** | **Dart Formatting** | `dart run tool/format_check_tool.dart check` | Tracked non-generated `.dart` files conform to `dart format`. |
 | **2** | **File Size Limits** | `dart run tool/file_limits_tool.dart check` | Max 250 lines for widget files, max 400 lines for any `.dart`/`.kt` file. |
 | **3** | **Localization Hygiene** | `dart run tool/arb_tool.dart sort && check && validate` | Alphabetical ordering, typed placeholders, mandatory descriptions in `.arb`. |
-| **4** | **Version Synchronization** | `dart run tool/version_sync_tool.dart check` | 100% alignment (`X.Y.Z+N`) across `pubspec.yaml`, `AppInfo.version`, `DataBackupService`, and `whatsnew-*` headers (`whatsnew_tool.dart validate`). |
+| **4** | **Version Synchronization & Store Metadata** | `dart run tool/version_sync_tool.dart check` & `storeship --config=storeship.yaml validate --metadata-only --versions --whatsnew` | 100% alignment (`X.Y.Z+N`) across `pubspec.yaml`, `AppInfo.version`, `DataBackupService`, and Play Store metadata/`whatsnew-*` headers (`AlNetto v{version}:`). |
 | **5** | **Schema SSOT Integrity** | `dart run tool/schema_ssot_tool.dart check` | `schema.dbml`, Drift schema, and `docs/ARCHITECTURE.md` are in sync. |
 | **6** | **Architectural & M3 Lints** | `dart run tool/alnetto_lints_tool.dart` | 23 rules: tokens, touch targets, telemetry isolation, no direct `DateTime.now`, no `double` for money, no `dynamic`, preview host pattern, formatter locale, pure leaf widgets, etc. |
 | **7** | **Static Analysis** | `flutter analyze --fatal-infos --fatal-warnings` | `very_good_analysis` strict mode (no dynamic, strict inference, strict casts). |
@@ -48,8 +48,7 @@ dart run tool/arb_tool.dart validate
 
 # 4. Version Alignment & Store Metadata Validation
 dart run tool/version_sync_tool.dart check
-dart run tool/whatsnew_tool.dart validate
-dart run tool/store_assets_tool.dart validate --metadata-only
+storeship --config=storeship.yaml validate --metadata-only --versions --whatsnew
 
 # 5. Database Schema SSOT
 dart run tool/schema_ssot_tool.dart check
@@ -82,10 +81,10 @@ dart run tool/coverage_check_tool.dart check
 - If missing descriptions or untyped placeholders: add `@key.description` and define `placeholders` with `type` and `example`.
 
 ### Gate 4: Version Sync & Store Metadata Mismatch
-- Inspect versions: `dart run tool/version_sync_tool.dart inspect`.
-- Automatically synchronize all files to canonical version (preserving or setting `+N` build number):
+- Inspect internal Dart versions: `dart run tool/version_sync_tool.dart check`.
+- Automatically synchronize internal Dart files to canonical version (preserving or setting `+N` build number):
   `dart run tool/version_sync_tool.dart sync`
-- Ensure `whatsnew-it-IT` and `whatsnew-en-US` start with `AlNetto v<X.Y.Z>:` and stay <= 500 UTF-16 code units.
+- Ensure `whatsnew-it-IT` and `whatsnew-en-US` start with `AlNetto v<X.Y.Z>:` and stay <= 500 UTF-16 code units, verified via `storeship --config=storeship.yaml validate --metadata-only --versions --whatsnew`.
 
 ### Gate 5: Database Schema SSOT Fails
 - Refer to the `db-schema-migration` skill. Update `packages/alnetto_data/schema.dbml` or `docs/ARCHITECTURE.md` to ensure table and column names match Drift definitions.

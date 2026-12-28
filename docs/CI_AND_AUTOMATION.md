@@ -36,50 +36,46 @@ Per le convenzioni su branch, commit e la strategia di rilascio deterministico, 
    - Formattazione (`dart run tool/format_check_tool.dart check`)
    - Limiti di riga (`file_limits_tool.dart check`)
    - Audit localizzazioni ARB (`arb_tool.dart check` e `validate`)
-   - Validazione metadati store e note di rilascio (`store_assets_tool.dart validate --metadata-only` e `whatsnew_tool.dart validate`)
+   - Validazione metadati store, versioni e note di rilascio (`storeship --config=storeship.yaml validate --metadata-only --versions --whatsnew`)
    - Validazione SSOT dello schema database (`schema_ssot_tool.dart check`)
-   - Sincronizzazione versione (`version_sync_tool.dart check`)
+   - Sincronizzazione versione interna (`version_sync_tool.dart check`)
    - Regole architetturali e M3 (`alnetto_lints_tool.dart`)
 3. **Generazione di Codice Deterministica**: Esecuzione di `flutter gen-l10n` e `build_runner build` per `packages/alnetto_data` e `apps/alnetto`.
 4. **Analisi Statica Bloccante**: Esecuzione dell'analyzer con flag `--fatal-infos` e `--fatal-warnings`.
 5. **Suite di Test & Gate Coverage**:
    - Esecuzione dei test unitari sui pacchetti Dart (`dart test test packages/alnetto_lints/test`) e `flutter test --coverage` su `alnetto_domain`, `alnetto_data`, `alnetto_design_system` e `apps/alnetto --exclude-tags=store-assets`.
    - Verifica automatica delle soglie di coverage tramite `dart run tool/coverage_check_tool.dart check` (`alnetto_domain >= 95%`, totale workspace `>= 80%`).
-   - I 34 asset PNG dello store (30 screenshot, 2 feature graphic, 2 icone) non sono tracciati in Git e vengono rigenerati solo on-demand o durante il deploy (`sync_store_assets: true`).
+   - I 34 asset PNG dello store (30 screenshot, 2 feature graphic, 2 icone) non sono tracciati in Git e vengono verificati automaticamente in `validate` (`flutter test --tags=store-assets` + `storeship validate --versions --whatsnew`) quando una PR/push modifica `test/store_assets/`, `alnetto_design_system`, `l10n`, `previews`, `storeship.yaml`, `dart_test.yaml` o `ci.yml`.
 6. **Job Parallelo `build-android`**: Compilazione nativa Android (`flutter build apk --release --target-platform android-arm64`) con Java 21 e cache Gradle per verificare Kotlin, XML Glance e risorse Android a ogni PR/push.
 
 ---
 
-## 3. Pipeline di Continuous Deployment (Google Play)
+## 3. Pipeline di Continuous Deployment (Google Play via `storeship 0.0.2`)
 
-La pubblicazione verso Google Play avviene tramite la workflow `.github/workflows/deploy.yml`, attivabile manualmente (`workflow_dispatch`).
+La pubblicazione verso Google Play avviene tramite il wrapper `.github/workflows/deploy.yml`, attivabile manualmente (`workflow_dispatch`), che delega build e upload al workflow riutilizzabile `TommasoScalici/storeship/.github/workflows/deploy_android.yml` pinnato a SHA (`v0.0.2`).
 
 ### 3.1 Sequenza dei Passaggi di Deploy
 1. **Gate Pre-Deploy & Policy Branch**: Esegue `quality_gate` richiamando `.github/workflows/ci.yml` (`workflow_call`); i rilasci sui track `beta` e `production` sono bloccati se `github.ref != 'refs/heads/main'`.
-2. **Toolchain con Action SHA-Pinned**: Tutte le action di terze parti (`actions/checkout`, `actions/setup-java`, `subosito/flutter-action`, `actions/upload-artifact`, `r0adkll/upload-google-play`) sono pinnate a commit SHA immutabili.
-3. **Validazione Preventiva delle Note di Rilascio (What's New) & Metadati Store**:
-   - I file `whatsnew-<locale>` in `apps/alnetto/distribution/whatsnew/` sono validati tramite `dart run tool/whatsnew_tool.dart validate` (header `AlNetto v<version>:` e limite rigido **500 code unit UTF-16**).
-   - I metadati testuali in `apps/alnetto/distribution/play_store/{it-IT,en-US}/` sono verificati tramite `dart run tool/play_store_tool.dart validate --metadata-only` (`title.txt <= 30`, `short_description.txt <= 80`, `full_description.txt <= 4000` UTF-16).
-4. **Firma Sicura Android**:
-   - Il keystore (`upload-keystore.jks`) viene decodificato dal secret Base64 e posizionato in `apps/alnetto/android/app/`.
-   - Il file `key.properties` viene generato a runtime con le credenziali sicure dei secret di GitHub.
-   - Il workflow valida inoltre `GOOGLE_SERVICES_JSON` verificando la presenza del client `dev.tommasoscalici.alnetto` con entrambi i `client_type` OAuth (`1` Android SHA-1 e `3` Web Client ID per `google_sign_in`).
-5. **Compilazione Android App Bundle (AAB), Offuscamento & Simboli**:
-   - Risolve il `versionCode` esplicito da `apps/alnetto/pubspec.yaml` (`version: X.Y.Z+N`) tramite `dart run tool/version_sync_tool.dart print-build-number` (con override opzionale via input `build_number`, senza fallback a `github.run_number`).
-   - Compila l'AAB firmato per `android-arm,android-arm64` con R8/ProGuard (`isMinifyEnabled = true`, `ndk.debugSymbolLevel = "FULL"`), `--obfuscate --split-debug-info=build/debug-info`, archiviando simboli Dart e `mapping.txt` come Artifact (90 giorni) e caricandoli su Crashlytics se configurato.
+2. **Action & Reusable Workflow SHA-Pinned**: Tutte le action di terze parti e i reusable workflow di `storeship` (`deploy_android.yml`, `sync_store_assets.yml`) sono pinnati a commit SHA immutabili (`v0.0.2`).
+3. **Validazione Preventiva delle Note di Rilascio (What's New), Versioni & Metadati Store**:
+   - Eseguita da `storeship --config=storeship.yaml validate --metadata-only --whatsnew --versions` usando la configurazione centrale [`storeship.yaml`](../storeship.yaml) (`whatsnew_header_template: "AlNetto v{version}:"`, limite **500 code unit UTF-16**, `title.txt <= 30`, `short_description.txt <= 80`, `full_description.txt <= 4000`).
+4. **File Segreti Extra (`EXTRA_FILES_JSON`) & Validazione Pre-Build (`tool/prepare_release_build.dart`)**:
+   - `deploy_android.yml` decodifica il secret `EXTRA_FILES_JSON` scrivendo `apps/alnetto/android/app/google-services.json` e `apps/alnetto/lib/firebase_options.dart` prima della build e li rimuove sempre in `if: always()`.
+   - `tool/prepare_release_build.dart` verifica l'assenza di stub di esempio, valida i client OAuth (`client_type` `1` e `3`) per `dev.tommasoscalici.alnetto`, esporta `STORESHIP_EXTRA_BUILD_ARGS=--dart-define=GOOGLE_SERVER_CLIENT_ID=<web_client_id>` su `$GITHUB_ENV` ed esegue `flutter gen-l10n` + `build_runner`.
+5. **Firma Sicura Android, Build AAB & Simboli**:
+   - Keystore e `key.properties` vengono generati a runtime dai secret GitHub.
+   - Compila l'AAB firmato per `android-arm,android-arm64` con `versionCode` letto da `apps/alnetto/pubspec.yaml` (`storeship version print-build-number --module=alnetto`), R8/ProGuard, `--obfuscate --split-debug-info=build/debug-info`, archiviando simboli Dart e `mapping.txt` (90 giorni) e caricandoli su Firebase Crashlytics (`crashlytics_app_id`).
 6. **Caricamento Binario & Staged Rollout**:
-   - Carica `.aab` e `whatsnew` tramite `r0adkll/upload-google-play` sul track selezionato (`internal`, `alpha`, `beta`, `production`).
-   - Su `production`, supporta `user_fraction` (default `0.2` → `status: inProgress`) per il rollout graduale.
+   - `storeship deploy` carica `.aab`, `mapping.txt` e `whatsnew` in un singolo `Edit` atomico con rollback automatico sul track selezionato (`internal`, `alpha`, `beta`, `production`), supportando `rollout`, `is_draft`, `dry_run` e `changes_not_sent_for_review`.
 7. **Generazione & Sincronizzazione Grafiche Store (`sync_store_assets: true`)**:
-   - Quando abilitato, invoca come job isolato (`needs: deploy`) la workflow riutilizzabile `.github/workflows/sync_store_assets.yml` (`Sync Play Store Assets`), che rigenera on-the-fly i 34 PNG tramite `dart run tool/store_assets_tool.dart generate`, li valida (`store_assets_tool.dart validate`), li archivia come Artifact (14 giorni) e sincronizza testi e immagini su Play Console via `dart run tool/play_store_tool.dart`.
-   - La stessa workflow è eseguibile anche singolarmente da `main` via `workflow_dispatch` nelle modalità `sync-all`, `sync-listings`, `sync-images` o `dry-run`, senza ricompilare né ricaricare l'AAB.
-8. **Pulizia Finale**: Uno step `if: always()` rimuove keystore, `key.properties`, `google-services.json` e `firebase_options.dart` dal workspace del runner.
+   - Quando abilitato, invoca come job isolato (`needs: deploy`) il wrapper `.github/workflows/sync_store_assets.yml` che richiama `TommasoScalici/storeship/.github/workflows/sync_store_assets.yml` (`v0.0.2`), rigenera on-the-fly i 34 PNG (`flutter test --tags=store-assets`), li archivia come Artifact (14 giorni) e sincronizza testi/immagini su Play Console (propagando `dry_run` e `changes_not_sent_for_review`).
+8. **Pulizia Finale**: Gli step `if: always()` rimuovono keystore, `key.properties`, i file creati da `EXTRA_FILES_JSON` e gli stub generati.
 
 ---
 
-## 4. Tooling CLI Locale di Workspace e Store (Puro Dart, Zero-Install)
+## 4. Tooling CLI Locale di Workspace e Store
 
-Il progetto fornisce tool nativi in Dart per la manutenzione del codice e la gestione end-to-end dello Store:
+Il progetto combina tool nativi di workspace e il CLI ufficiale [`storeship`](https://pub.dev/packages/storeship) (`0.0.2`, configurato in [`storeship.yaml`](../storeship.yaml)):
 
 | Tool CLI | Comando Principale | Scopo |
 | :--- | :--- | :--- |
@@ -88,15 +84,14 @@ Il progetto fornisce tool nativi in Dart per la manutenzione del codice e la ges
 | `arb_tool.dart` | `dart run tool/arb_tool.dart sort && check && validate` | Ordina e valida la completezza e la conformità sintattica dei file ARB multilingua. |
 | `file_limits_tool.dart` | `dart run tool/file_limits_tool.dart check` | Verifica il rispetto dei limiti di riga (<= 250 per i widget, <= 400 per sorgenti `.dart` e `.kt`). |
 | `schema_ssot_tool.dart` | `dart run tool/schema_ssot_tool.dart check` | Valida che `schema.dbml`, il JSON Drift (tipi, nullability, PK, unique, indici, FK) e la documentazione architetturale siano sincronizzati al 100%. |
-| `version_sync_tool.dart` | `dart run tool/version_sync_tool.dart check` | Ispeziona, imposta (`set <X.Y.Z[+N]>`), stampa il build number (`print-build-number`) e valida l'allineamento di `X.Y.Z+N` senza letterali cablati. |
+| `version_sync_tool.dart` | `dart run tool/version_sync_tool.dart check` | Sincronizza e valida i sorgenti Dart interni (`AppInfo.version`, `DataBackupService.appVersion`, assenza di `profileAppVersion` cablati) rispetto a `apps/alnetto/pubspec.yaml`. |
 | `alnetto_lints_tool.dart` | `dart run tool/alnetto_lints_tool.dart` | Esegue l'auditor deterministico delle 23 regole architetturali, SOLID, DRY e token del Design System. |
 | `coverage_check_tool.dart` | `dart run tool/coverage_check_tool.dart check` | Verifica dai file `lcov.info` le soglie minime di coverage (`>= 95%` domain, `>= 80%` workspace totale). |
-| `store_assets_tool.dart` | `dart run tool/store_assets_tool.dart generate` | Renderizza in modalità headless (da `apps/alnetto/test/store_assets/`) i 34 asset PNG ad alta risoluzione (gitignored). |
-| `store_assets_tool.dart` | `dart run tool/store_assets_tool.dart validate [--metadata-only]` | Verifica i metadati testuali e (senza `--metadata-only`) dimensioni e byte size dei 34 PNG generati. |
-| `whatsnew_tool.dart` | `dart run tool/whatsnew_tool.dart validate` | Controlla l'header `AlNetto v<version>:`, il limite di 500 code unit UTF-16 e la presenza di note per tutti i locale. |
-| `play_store_tool.dart` | `dart run tool/play_store_tool.dart validate [--metadata-only]` | Valida metadati, testi descrittivi, asset opzionali e credenziali Google Play API. |
-| `play_store_tool.dart` | `dart run tool/play_store_tool.dart sync-all --dry-run` | Testa la sincronizzazione atomica su Google Play Console senza pubblicare. |
-| `play_store_tool.dart` | `dart run tool/play_store_tool.dart sync-all` | Pubblica testi, screenshot e banner direttamente sulla Play Console. |
+| `prepare_release_build.dart` | `dart run tool/prepare_release_build.dart` | Valida `google-services.json` e `firebase_options.dart`, esporta `GOOGLE_SERVER_CLIENT_ID` su `$GITHUB_ENV` ed esegue `gen-l10n`/`build_runner`. |
+| `storeship` | `storeship --config=storeship.yaml validate --metadata-only --versions --whatsnew` | Valida offline metadati Play Store, versioni, header `AlNetto v{version}:` e limiti UTF-16 delle note di rilascio. |
+| `storeship` | `storeship --config=storeship.yaml validate --versions --whatsnew` | Verifica anche dimensioni e presenza dei 34 PNG generati (`icon`, `featureGraphic`, 5 slide × 3 form factor × 2 locale). |
+| `storeship` | `storeship --config=storeship.yaml status` | Ispeziona live listing e release track su Google Play Console. |
+| `storeship` | `storeship --config=storeship.yaml sync --generate --dry-run` | Rigenera i 34 PNG (`flutter test --tags=store-assets`) e simula la sincronizzazione atomica senza pubblicare. |
 
 ---
 
