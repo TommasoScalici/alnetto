@@ -22,10 +22,10 @@ Benvenuto nella documentazione ufficiale di **AlNetto**. Questa raccolta di guid
    Piramide dei test (unit di dominio al ~100%, test di migrazione database fino a v9, contract test dei repository, widget e accessibilità Android), requisiti per le anteprime visive in IDE (`@AlNettoPreview`), catalogo unificato, smoke test e test di regressione grafica.
 
 6. **[Automazione, CI e Workspace](CI_AND_AUTOMATION.md)**
-   Git hook locali in Dart puro con controllo limiti di riga, pipeline di Continuous Integration su GitHub Actions, tooling per lo store (generazione grafiche e What's New), organizzazione visiva dell'IDE e istruzioni per agenti AI.
+   Git hook locali in Dart puro con controllo limiti di riga, pipeline di Continuous Integration su GitHub Actions, integrazione `storeship` (validazione metadati/What's New, generazione grafiche e deploy Play Store), organizzazione visiva dell'IDE e istruzioni per agenti AI.
 
 7. **[Git Workflow e Rilasci](GIT_WORKFLOW.md)**
-   Gestione dei branch (GitHub Flow), Conventional Commits, gestione atomica delle versioni (`version_sync_tool.dart`) e pipeline di deployment continuo verso il Play Store.
+   Gestione dei branch (GitHub Flow), Conventional Commits, gestione atomica delle versioni interne (`version_sync_tool.dart`), validazione store (`storeship`) e pipeline di deployment continuo verso il Play Store.
 
 8. **[Definition of Done](DEFINITION_OF_DONE.md)**
    Checklist operativa di conformità per singoli widget, schermate, nuove feature, migrazioni di database, parità di backup/sync e pull request.

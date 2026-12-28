@@ -70,6 +70,6 @@ firebase.json
 # Widget Preview related
 .widget_preview/
 
-# Generated Google Play Store graphic assets (regenerated deterministically via store_assets_tool.dart)
+# Generated Google Play Store graphic assets (regenerated deterministically via storeship / store-assets tests)
 apps/alnetto/distribution/play_store/*/images/*.png
 apps/alnetto/distribution/play_store/*/images/**/*.png

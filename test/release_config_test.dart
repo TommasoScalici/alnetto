@@ -137,101 +137,119 @@ void main() {
       expect(configActivity, contains('info.isChecked ='));
     });
 
-    test('deploy workflow fails fast when Firebase or signing secrets are missing', () {
-      final workflowFile = File('.github/workflows/deploy.yml');
-      expect(workflowFile.existsSync(), isTrue);
+    test('storeship config and release build helper enforce Firebase and Play Store contracts', () {
+      final configFile = File('storeship.yaml');
+      expect(configFile.existsSync(), isTrue);
+      final config = configFile.readAsStringSync();
+      expect(config, contains('package_name: dev.tommasoscalici.alnetto'));
+      expect(config, contains('whatsnew_header_template: "AlNetto v{version}:"'));
+      expect(config, contains('    alnetto:'));
+      expect(config, contains('command: flutter test --tags=store-assets'));
+      expect(config, contains('01_dashboard_budget.png'));
+      expect(config, contains('02_analytics_donut.png'));
+      expect(config, contains('03_cashflow_peaks.png'));
+      expect(config, contains('04_expenses_reminders.png'));
+      expect(config, contains('05_home_widget.png'));
+      expect(config, isNot(contains('source:')));
 
-      final workflow = workflowFile.readAsStringSync();
-      expect(workflow, isNot(contains('google-services.example.json')));
-      expect(workflow, isNot(contains('firebase_options.example.dart')));
-      expect(workflow, contains(r'if [ -z "$GOOGLE_SERVICES_JSON" ]; then'));
-      expect(workflow, contains(r'if [ -z "$FIREBASE_OPTIONS_DART" ]; then'));
-      expect(workflow, contains('::error::Missing required secret GOOGLE_SERVICES_JSON'));
-      expect(workflow, contains('::error::Missing required secret FIREBASE_OPTIONS_DART'));
-      expect(workflow, contains('::error::Missing required Android signing keystore secrets.'));
-      expect(workflow, contains('--dart-define=GOOGLE_SERVER_CLIENT_ID='));
+      final prepFile = File('tool/prepare_release_build.dart');
+      expect(prepFile.existsSync(), isTrue);
+      final prep = prepFile.readAsStringSync();
+      expect(prep, contains('apps/alnetto/android/app/google-services.json'));
+      expect(prep, contains('apps/alnetto/lib/firebase_options.dart'));
+      expect(prep, contains('client_type == 1'));
+      expect(prep, contains('client_type == 3'));
+      expect(prep, contains('STORESHIP_EXTRA_BUILD_ARGS=--dart-define=GOOGLE_SERVER_CLIENT_ID='));
     });
 
-    test(
-      'CI and Deploy workflows enforce SHA pinning, Android build, coverage, and rollout safety',
-      () {
-        final ci = File('.github/workflows/ci.yml').readAsStringSync();
-        expect(ci, contains('workflow_call:'));
-        expect(ci, isNot(contains("'**.md'")));
-        expect(ci, isNot(contains("'docs/**'")));
-        expect(ci, contains('build-android:'));
-        expect(ci, contains('ORG_GRADLE_PROJECT_allowDebugSigningInRelease'));
-        expect(ci, contains('flutter build apk --release --target-platform android-arm64'));
-        expect(ci, contains('build/app/outputs/mapping/release/mapping.txt'));
-        expect(ci, contains('dart run tool/coverage_check_tool.dart check'));
-        expect(ci, contains('dart run tool/store_assets_tool.dart validate --metadata-only'));
-        expect(ci, contains('actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09'));
-        expect(ci, contains('subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2'));
+    test('CI, sync_store_assets, and Deploy workflows enforce storeship 0.0.2 and SHA pinning', () {
+      final ci = File('.github/workflows/ci.yml').readAsStringSync();
+      expect(ci, contains('workflow_call:'));
+      expect(ci, isNot(contains("'**.md'")));
+      expect(ci, isNot(contains("'docs/**'")));
+      expect(ci, contains('validate:'));
+      expect(ci, contains('build-android:'));
+      expect(ci, contains('fetch-depth: 0'));
+      expect(ci, contains('id: store_changes'));
+      expect(ci, contains('dart pub global activate storeship 0.0.2'));
+      expect(
+        ci,
+        contains(
+          'storeship --config=storeship.yaml validate --metadata-only --versions --whatsnew',
+        ),
+      );
+      expect(ci, contains('flutter test --tags=store-assets'));
+      expect(ci, contains('storeship --config=storeship.yaml validate --versions --whatsnew'));
+      expect(ci, contains('ORG_GRADLE_PROJECT_allowDebugSigningInRelease'));
+      expect(ci, contains('flutter build apk --release --target-platform android-arm64'));
+      expect(ci, contains('build/app/outputs/mapping/release/mapping.txt'));
+      expect(ci, contains('dart run tool/coverage_check_tool.dart check'));
+      expect(ci, contains('actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09'));
+      expect(ci, contains('subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc'));
+      expect(ci, contains('actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961'));
 
-        final deploy = File('.github/workflows/deploy.yml').readAsStringSync();
-        expect(deploy, contains('uses: ./.github/workflows/ci.yml'));
-        expect(deploy, contains('needs: quality_gate'));
-        expect(deploy, contains('uses: ./.github/workflows/sync_store_assets.yml'));
-        expect(deploy, contains('needs: deploy'));
-        expect(deploy, contains('refs/heads/main'));
-        expect(deploy, isNot(contains('github.run_number')));
-        expect(deploy, contains('dart run tool/version_sync_tool.dart print-build-number'));
-        expect(deploy, contains('--obfuscate'));
-        expect(deploy, contains('--split-debug-info=build/debug-info'));
-        expect(deploy, contains('firebase-tools@13.30.0'));
-        expect(deploy, contains('changes_not_sent_for_review'));
-        expect(deploy, contains('changesNotSentForReview'));
-        expect(deploy, contains('status=inProgress'));
-        expect(deploy, contains('is_draft_app'));
-        expect(deploy, contains('status=draft'));
-        final publisherClient = File('tool/play_store/play_store_publisher_client.dart')
-            .readAsStringSync();
-        expect(
-          publisherClient,
-          contains('changesNotSentForReview: changesNotSentForReview ? true : null'),
-        );
-        expect(deploy, contains('if: always()'));
-        expect(
-          deploy,
-          contains('r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5'),
-        );
+      final deploy = File('.github/workflows/deploy.yml').readAsStringSync();
+      expect(deploy, contains('uses: ./.github/workflows/ci.yml'));
+      expect(deploy, contains('needs: quality_gate'));
+      expect(
+        deploy,
+        contains(
+          'TommasoScalici/storeship/.github/workflows/deploy_android.yml@'
+          '10f45170c54c79f9d7308784e0d20624db6f7868',
+        ),
+      );
+      expect(deploy, contains('storeship_source: pub'));
+      expect(deploy, contains("storeship_ref: '0.0.2'"));
+      expect(deploy, contains('module: alnetto'));
+      expect(deploy, contains('obfuscate: true'));
+      expect(
+        deploy,
+        contains("crashlytics_app_id: '1:482883210375:android:0f8c077234a7cdd18bbc22'"),
+      );
+      expect(deploy, contains('pre_build_command: dart run tool/prepare_release_build.dart'));
+      expect(deploy, contains('EXTRA_FILES_JSON:'));
+      expect(deploy, contains('FIREBASE_TOKEN:'));
+      expect(deploy, contains('uses: ./.github/workflows/sync_store_assets.yml'));
+      expect(deploy, contains(r'dry_run: ${{ inputs.dry_run }}'));
+      expect(deploy, isNot(contains('r0adkll/upload-google-play')));
+      expect(deploy, isNot(contains('github.run_number')));
 
-        final syncAssets = File('.github/workflows/sync_store_assets.yml').readAsStringSync();
-        expect(syncAssets, contains('workflow_call:'));
-        expect(syncAssets, contains('workflow_dispatch:'));
-        expect(syncAssets, contains('refs/heads/main'));
-        expect(syncAssets, contains('--changes-not-sent-for-review'));
-        expect(syncAssets, contains('dart run tool/store_assets_tool.dart generate'));
-        expect(syncAssets, contains('dart run tool/store_assets_tool.dart validate'));
-        expect(syncAssets, contains('dart run tool/play_store_tool.dart'));
-        expect(syncAssets, contains('actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09'));
-        expect(
-          syncAssets,
-          contains('subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2'),
-        );
-        expect(
-          syncAssets,
-          contains('actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02'),
-        );
+      final syncAssets = File('.github/workflows/sync_store_assets.yml').readAsStringSync();
+      expect(syncAssets, contains('workflow_call:'));
+      expect(syncAssets, contains('workflow_dispatch:'));
+      expect(
+        syncAssets,
+        contains(
+          'TommasoScalici/storeship/.github/workflows/sync_store_assets.yml@'
+          '10f45170c54c79f9d7308784e0d20624db6f7868',
+        ),
+      );
+      expect(syncAssets, contains('storeship_source: pub'));
+      expect(syncAssets, contains("storeship_ref: '0.0.2'"));
+      expect(syncAssets, contains('pre_generate_command:'));
+      expect(syncAssets, contains('cleanup_command: rm -f apps/alnetto/lib/firebase_options.dart'));
+      expect(
+        syncAssets,
+        contains('archive_assets_path: apps/alnetto/distribution/play_store/*/images'),
+      );
 
-        final ifLinePattern = RegExp(r'^\s*if:');
-        final workflowFiles = Directory('.github/workflows')
-            .listSync()
-            .whereType<File>()
-            .where((f) => f.path.endsWith('.yml') || f.path.endsWith('.yaml'));
-        for (final file in workflowFiles) {
-          for (final line in file.readAsLinesSync()) {
-            if (ifLinePattern.hasMatch(line)) {
-              expect(
-                line,
-                isNot(contains('secrets.')),
-                reason: '${file.path} must not reference secrets.* inside an if: expression.',
-              );
-            }
+      final ifLinePattern = RegExp(r'^\s*if:');
+      final workflowFiles = Directory('.github/workflows')
+          .listSync()
+          .whereType<File>()
+          .where((f) => f.path.endsWith('.yml') || f.path.endsWith('.yaml'));
+      for (final file in workflowFiles) {
+        for (final line in file.readAsLinesSync()) {
+          if (ifLinePattern.hasMatch(line)) {
+            expect(
+              line,
+              isNot(contains('secrets.')),
+              reason: '${file.path} must not reference secrets.* inside an if: expression.',
+            );
           }
         }
-      },
-    );
+      }
+    });
 
     test('pre-commit hook, setup_hooks.dart, and quality-gate skill stay aligned', () {
       final preCommit = File('tool/hooks/pre-commit').readAsStringSync();

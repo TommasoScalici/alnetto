@@ -29,8 +29,9 @@ alnetto/
 ├── pubspec.yaml                  # Root workspace (SDK, shared dev tooling)
 ├── pubspec.lock                  # Single deterministic lockfile (tracked in git)
 ├── analysis_options.yaml         # Shared static analysis rules
+├── storeship.yaml                # Google Play metadata, assets & release config
 ├── docs/                         # Formal project documentation
-├── tool/                         # Maintenance scripts (arb_tool.dart, file_limits_tool.dart, git hooks)
+├── tool/                         # Maintenance scripts (arb_tool.dart, file_limits_tool.dart, prepare_release_build.dart, git hooks)
 ├── apps/
 │   └── alnetto/                  # Android Mobile App (Presentation, router, composition root)
 └── packages/
@@ -145,6 +146,7 @@ alnetto/
    - File length limits: `dart run tool/file_limits_tool.dart check` (<= 250 lines for widgets, <= 400 lines general).
    - ARB localization hygiene: `dart run tool/arb_tool.dart check` and `validate`.
    - Workspace version synchronization: `dart run tool/version_sync_tool.dart check`.
+   - Play Store metadata, versions & release notes: `storeship --config=storeship.yaml validate --metadata-only --versions --whatsnew`.
    - Relational database schema SSOT: `dart run tool/schema_ssot_tool.dart check`.
    - Architectural & M3 lint auditor: `dart run tool/alnetto_lints_tool.dart` (23 deterministic rules).
    - Strict static analysis: `flutter analyze --fatal-infos --fatal-warnings`.
@@ -152,4 +154,3 @@ alnetto/
 2. **Operational Skills (`.agents/skills/`)**:
    - `db-schema-migration`: Authoritative step-by-step workflow for database schema evolution using `schema.dbml` as SSOT.
    - `workspace-quality-gate`: Pre-PR and pre-release verification procedure.
-   - `update-whatsnew`: Google Play Store release notes generator and validator (<= 500 characters).

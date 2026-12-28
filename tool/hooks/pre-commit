@@ -38,6 +38,11 @@ dart run tool/schema_ssot_tool.dart check
 echo "==> [Pre-Commit] Verifying Version Sync Across Workspace..."
 dart run tool/version_sync_tool.dart check
 
+if command -v storeship >/dev/null 2>&1; then
+  echo "==> [Pre-Commit] Validating Play Store metadata, versions & release notes (storeship)..."
+  storeship --config=storeship.yaml validate --metadata-only --versions --whatsnew
+fi
+
 echo "==> [Pre-Commit] Running AlNetto architectural & design system lint rules..."
 dart run tool/alnetto_lints_tool.dart
 

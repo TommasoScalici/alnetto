@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/TommasoScalici/storeship/main/schema/storeship.schema.json
+app_name: AlNetto
+locales: [it-IT, en-US]
+
+play:
+  package_name: dev.tommasoscalici.alnetto
+  distribution_dir: apps/alnetto/distribution/play_store
+  whatsnew_dir: apps/alnetto/distribution/whatsnew
+  whatsnew_header_template: "AlNetto v{version}:"
+  credentials_paths:
+    - apps/alnetto/android/play-store-credentials.json
+    - play-store-credentials.json
+  modules:
+    alnetto:
+      pubspec: apps/alnetto/pubspec.yaml
+      track_prefix: ""
+      aab_path: apps/alnetto/build/app/outputs/bundle/release/app-release.aab
+      mapping_path: apps/alnetto/build/app/outputs/mapping/release/mapping.txt
+  assets:
+    icon:
+      dimensions: [512, 512]
+    feature_graphic:
+      dimensions: [1024, 500]
+    screenshots:
+      phoneScreenshots:
+        dimensions: [1080, 1920]
+        min_count: 5
+        required_files:
+          - 01_dashboard_budget.png
+          - 02_analytics_donut.png
+          - 03_cashflow_peaks.png
+          - 04_expenses_reminders.png
+          - 05_home_widget.png
+      sevenInchScreenshots:
+        dimensions: [1200, 1920]
+        min_count: 5
+        required_files:
+          - 01_dashboard_budget.png
+          - 02_analytics_donut.png
+          - 03_cashflow_peaks.png
+          - 04_expenses_reminders.png
+          - 05_home_widget.png
+      tenInchScreenshots:
+        dimensions: [1600, 2560]
+        min_count: 5
+        required_files:
+          - 01_dashboard_budget.png
+          - 02_analytics_donut.png
+          - 03_cashflow_peaks.png
+          - 04_expenses_reminders.png
+          - 05_home_widget.png
+    generate_commands:
+      - working_dir: apps/alnetto
+        command: flutter test --tags=store-assets
