@@ -49,7 +49,7 @@ Al posto di bot esterni che aprono PR ridondanti o disallineano i file sorgente,
    ```
    Eseguito in pre-commit, in `CI` e prima del deploy per garantire che tutti i target condividano la stessa identica versione SemVer + build number esplicito e che non esistano stringhe di versione cablate nell'app.
 3. **Note di Rilascio & Metadati (`storeship`)**:
-   Prima del rilascio si aggiornano `apps/alnetto/distribution/whatsnew/whatsnew-it-IT` e `whatsnew-en-US` (tramite la skill `update-whatsnew`) e si validano (incluso header `AlNetto v<version>:`, limite <= 500 code unit UTF-16 e metadati store) con:
+   Prima del rilascio si aggiornano `apps/alnetto/distribution/whatsnew/whatsnew-it-IT` e `whatsnew-en-US` (header `AlNetto v<version>:`, massimo 500 code unit UTF-16) e si validano insieme ai metadati store con:
    ```bash
    storeship --config=storeship.yaml validate --metadata-only --versions --whatsnew
    ```

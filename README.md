@@ -29,8 +29,9 @@ alnetto/
 ├── pubspec.yaml                  # Root workspace (SDK, shared dev tooling)
 ├── pubspec.lock                  # Single deterministic lockfile (tracked in git)
 ├── analysis_options.yaml         # Shared static analysis rules
+├── storeship.yaml                # Google Play metadata, assets & release config
 ├── docs/                         # Formal project engineering documentation
-├── tool/                         # Maintenance scripts (quality gates, store tooling, git hooks)
+├── tool/                         # Maintenance scripts (quality gates, release build prep, git hooks)
 ├── apps/
 │   └── alnetto/                  # Android Mobile App (presentation, routing & composition root)
 └── packages/
