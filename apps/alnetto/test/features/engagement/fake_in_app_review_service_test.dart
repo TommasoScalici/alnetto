@@ -33,7 +33,8 @@ void main() {
     test(
       'requestReviewIfEligible respects availability and eligibility without burning milestones',
       () async {
-        // Ineligible initially (< 7 days)
+        // Ineligible initially (< 2 days)
+        clock.advance(const Duration(days: 1));
         final res1 = await service.requestReviewIfEligible(
           milestone: ReviewMilestone.tenthExpenseSaved,
         );
@@ -44,8 +45,8 @@ void main() {
           isNot(contains(ReviewMilestone.tenthExpenseSaved)),
         );
 
-        // Eligible after 8 days: same milestone can still be prompted
-        clock.advance(const Duration(days: 8));
+        // Eligible after 3 days total: same milestone can still be prompted
+        clock.advance(const Duration(days: 2));
         final res2 = await service.requestReviewIfEligible(
           milestone: ReviewMilestone.tenthExpenseSaved,
         );
@@ -55,12 +56,31 @@ void main() {
       },
     );
 
-    test('checkExpenseMilestone triggers >= 10 and >= 25 thresholds', () async {
-      clock.advance(const Duration(days: 8));
+    test('checkExpenseMilestone triggers >= 5, >= 10, and >= 25 thresholds', () async {
+      clock.advance(const Duration(days: 3));
+      expect(await service.checkExpenseMilestone(4), isFalse);
+      expect(await service.checkExpenseMilestone(6), isTrue);
+      clock.advance(const Duration(days: 46));
       expect(await service.checkExpenseMilestone(12), isTrue);
       expect(await service.checkExpenseMilestone(15), isFalse);
-      clock.advance(const Duration(days: 61));
+      clock.advance(const Duration(days: 46));
       expect(await service.checkExpenseMilestone(30), isTrue);
+    });
+
+    test('checkDashboardEngagement prompts when >= 3 expenses and non-deficit', () async {
+      clock.advance(const Duration(days: 3));
+      final status = SafeToSpendStatus.calculate(
+        effectiveIncome: const Money.fromCents(200000),
+        totalExpenses: const Money.fromCents(100000),
+      );
+      expect(
+        await service.checkDashboardEngagement(
+          status: status,
+          totalExpenses: const Money.fromCents(100000),
+          activeExpenseCount: 3,
+        ),
+        isTrue,
+      );
     });
 
     test('checkSafeToSpendMonthClose evaluates end of month margin', () async {

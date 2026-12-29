@@ -38,7 +38,7 @@ class PlatformInAppReviewService implements InAppReviewService {
   /// Preference key for the list of completed milestone IDs.
   static const String keyCompletedMilestones = 'engagement_completed_milestones';
 
-  /// Persists [keyFirstOpenedAt] on initial app launch so the 7-day install-age
+  /// Persists [keyFirstOpenedAt] on initial app launch so the 2-day install-age
   /// window starts from the first launch rather than the first review milestone.
   static Future<void> ensureFirstOpenedRecorded(
     SharedPreferences prefs, {
@@ -161,6 +161,12 @@ class PlatformInAppReviewService implements InAppReviewService {
 
   @override
   Future<bool> checkExpenseMilestone(int activeExpenseCount) async {
+    if (activeExpenseCount >= 5) {
+      final promptedFifth = await requestReviewIfEligible(
+        milestone: ReviewMilestone.fifthExpenseSaved,
+      );
+      if (promptedFifth) return true;
+    }
     if (activeExpenseCount >= 10) {
       final promptedTenth = await requestReviewIfEligible(
         milestone: ReviewMilestone.tenthExpenseSaved,
@@ -171,6 +177,19 @@ class PlatformInAppReviewService implements InAppReviewService {
       return await requestReviewIfEligible(milestone: ReviewMilestone.twentyFifthExpenseSaved);
     }
     return false;
+  }
+
+  @override
+  Future<bool> checkDashboardEngagement({
+    required SafeToSpendStatus? status,
+    required Money totalExpenses,
+    required int activeExpenseCount,
+  }) {
+    final isHealthyStatus = status is ComfortableMargin || status is ConstrainedMargin;
+    if (activeExpenseCount >= 3 && totalExpenses.minorUnits > 0 && isHealthyStatus) {
+      return requestReviewIfEligible(milestone: ReviewMilestone.dashboardValueExperienced);
+    }
+    return Future.syncValue(false);
   }
 
   @override

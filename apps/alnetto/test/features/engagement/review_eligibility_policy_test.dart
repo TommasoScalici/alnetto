@@ -6,9 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   group('ReviewEligibilityPolicy', () {
     final tInstallTime = DateTime(2026);
-    final tNowEligible = DateTime(2026, 1, 9); // 8 days after install
+    final tNowEligible = DateTime(2026, 1, 4); // 3 days after install
 
-    test('is eligible when install age >= 7 days, never prompted, milestone uncompleted', () {
+    test('is eligible when install age >= 2 days, never prompted, milestone uncompleted', () {
       final metrics = EngagementMetrics(firstOpenedAt: tInstallTime);
 
       final result = ReviewEligibilityPolicy.isEligible(
@@ -63,19 +63,19 @@ void main() {
       expect(result, isFalse);
     });
 
-    test('is not eligible when app was installed less than 7 days ago', () {
+    test('is not eligible when app was installed less than 2 days ago', () {
       final metrics = EngagementMetrics(firstOpenedAt: tInstallTime);
 
       final result = ReviewEligibilityPolicy.isEligible(
         metrics: metrics,
-        milestone: ReviewMilestone.tenthExpenseSaved,
-        now: DateTime(2026, 1, 6), // 5 days after install
+        milestone: ReviewMilestone.fifthExpenseSaved,
+        now: DateTime(2026, 1, 2), // 1 day after install
       );
 
       expect(result, isFalse);
     });
 
-    test('is not eligible when within 60 days cooldown from last prompt', () {
+    test('is not eligible when within 45 days cooldown from last prompt', () {
       final metrics = EngagementMetrics(
         firstOpenedAt: tInstallTime,
         promptCount: 1,
@@ -85,13 +85,13 @@ void main() {
       final result = ReviewEligibilityPolicy.isEligible(
         metrics: metrics,
         milestone: ReviewMilestone.twentyFifthExpenseSaved,
-        now: DateTime(2026, 2), // 22 days later (< 60 days)
+        now: DateTime(2026, 2), // 22 days later (< 45 days)
       );
 
       expect(result, isFalse);
     });
 
-    test('is eligible after 60 days cooldown with remaining prompt quota', () {
+    test('is eligible after 45 days cooldown with remaining prompt quota', () {
       final metrics = EngagementMetrics(
         firstOpenedAt: tInstallTime,
         promptCount: 1,
@@ -101,13 +101,13 @@ void main() {
       final result = ReviewEligibilityPolicy.isEligible(
         metrics: metrics,
         milestone: ReviewMilestone.twentyFifthExpenseSaved,
-        now: DateTime(2026, 3, 15), // 64 days later (>= 60 days)
+        now: DateTime(2026, 2, 25), // 46 days later (>= 45 days)
       );
 
       expect(result, isTrue);
     });
 
-    test('evaluates all 4 canonical milestones correctly', () {
+    test('evaluates all 6 canonical milestones correctly', () {
       final metrics = EngagementMetrics(firstOpenedAt: tInstallTime);
 
       for (final milestone in ReviewMilestone.values) {

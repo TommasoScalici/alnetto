@@ -318,7 +318,7 @@ Rent,"1.250,50",cat-leases
 
       final committed = await reviewImportService.commitImportedCandidates(candidates);
       expect(committed, 10);
-      expect(fakeReview.requestedMilestones, contains(ReviewMilestone.tenthExpenseSaved));
+      expect(fakeReview.requestedMilestones, contains(ReviewMilestone.fifthExpenseSaved));
       expect(fakeReview.metrics.promptCount, 1);
     });
 

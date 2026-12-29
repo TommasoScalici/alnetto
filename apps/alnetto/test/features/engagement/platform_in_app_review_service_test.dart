@@ -74,8 +74,8 @@ void main() {
       // Initialize first open
       await service.getMetrics();
 
-      // Advance time by 8 days (past 7 days requirement)
-      clock.advance(const Duration(days: 8));
+      // Advance time by 3 days (past 2 days requirement)
+      clock.advance(const Duration(days: 3));
 
       final prompted = await service.requestReviewIfEligible(
         milestone: ReviewMilestone.tenthExpenseSaved,
@@ -91,11 +91,11 @@ void main() {
     });
 
     test(
-      'requestReviewIfEligible does not prompt or burn milestone when install age < 7 days',
+      'requestReviewIfEligible does not prompt or burn milestone when install age < 2 days',
       () async {
         await service.getMetrics();
-        // Only 3 days after install
-        clock.advance(const Duration(days: 3));
+        // Only 1 day after install
+        clock.advance(const Duration(days: 1));
 
         final prompted = await service.requestReviewIfEligible(
           milestone: ReviewMilestone.tenthExpenseSaved,
@@ -111,8 +111,8 @@ void main() {
           isNot(contains(ReviewMilestone.tenthExpenseSaved)),
         );
 
-        // Advance past 7 days: the same milestone can now trigger and is recorded
-        clock.advance(const Duration(days: 5));
+        // Advance past 2 days: the same milestone can now trigger and is recorded
+        clock.advance(const Duration(days: 2));
         final retried = await service.requestReviewIfEligible(
           milestone: ReviewMilestone.tenthExpenseSaved,
         );
@@ -223,44 +223,77 @@ void main() {
     });
 
     test(
-      'checkExpenseMilestone evaluates >= 10 and >= 25 thresholds without double prompting',
+      'checkExpenseMilestone evaluates >= 5, >= 10 and >= 25 thresholds without double prompting',
       () async {
         await service.getMetrics();
-        clock.advance(const Duration(days: 8));
+        clock.advance(const Duration(days: 3));
 
-        // 5th expense: no prompt
-        final res5 = await service.checkExpenseMilestone(5);
-        expect(res5, isFalse);
+        expect(await service.checkExpenseMilestone(4), isFalse);
         expect(fakeInAppReview.requestReviewCount, equals(0));
 
-        // Bulk jump to 30 expenses: prompts tenthExpenseSaved first without burning twentyFifth
-        final res30 = await service.checkExpenseMilestone(30);
-        expect(res30, isTrue);
+        // Bulk jump to 30 expenses: prompts fifth first without burning tenth/twentyFifth
+        expect(await service.checkExpenseMilestone(30), isTrue);
         expect(fakeInAppReview.requestReviewCount, equals(1));
         var metrics = await service.getMetrics();
-        expect(metrics.completedMilestones, contains(ReviewMilestone.tenthExpenseSaved));
-        expect(
-          metrics.completedMilestones,
-          isNot(contains(ReviewMilestone.twentyFifthExpenseSaved)),
-        );
+        expect(metrics.completedMilestones, contains(ReviewMilestone.fifthExpenseSaved));
+        expect(metrics.completedMilestones, isNot(contains(ReviewMilestone.tenthExpenseSaved)));
 
-        // Re-checking at 30 during 60-day cooldown does not burn twentyFifth
+        // Re-checking at 30 during 45-day cooldown does not burn tenth/twentyFifth
         expect(await service.checkExpenseMilestone(30), isFalse);
-        metrics = await service.getMetrics();
-        expect(
-          metrics.completedMilestones,
-          isNot(contains(ReviewMilestone.twentyFifthExpenseSaved)),
-        );
 
-        // Advance 61 days and check >= 25: now prompts twentyFifthExpenseSaved
-        clock.advance(const Duration(days: 61));
-        final res25 = await service.checkExpenseMilestone(28);
-        expect(res25, isTrue);
+        clock.advance(const Duration(days: 46));
+        expect(await service.checkExpenseMilestone(30), isTrue);
         expect(fakeInAppReview.requestReviewCount, equals(2));
+        metrics = await service.getMetrics();
+        expect(metrics.completedMilestones, contains(ReviewMilestone.tenthExpenseSaved));
+
+        clock.advance(const Duration(days: 46));
+        expect(await service.checkExpenseMilestone(30), isTrue);
+        expect(fakeInAppReview.requestReviewCount, equals(3));
         metrics = await service.getMetrics();
         expect(metrics.completedMilestones, contains(ReviewMilestone.twentyFifthExpenseSaved));
       },
     );
+
+    test('checkDashboardEngagement requires >= 3 expenses and non-deficit status', () async {
+      await service.getMetrics();
+      clock.advance(const Duration(days: 3));
+
+      final constrained = SafeToSpendStatus.calculate(
+        effectiveIncome: const Money.fromCents(200000),
+        totalExpenses: const Money.fromCents(180000),
+      );
+      final deficit = SafeToSpendStatus.calculate(
+        effectiveIncome: const Money.fromCents(100000),
+        totalExpenses: const Money.fromCents(120000),
+      );
+
+      expect(
+        await service.checkDashboardEngagement(
+          status: constrained,
+          totalExpenses: const Money.fromCents(180000),
+          activeExpenseCount: 2,
+        ),
+        isFalse,
+      );
+      expect(
+        await service.checkDashboardEngagement(
+          status: deficit,
+          totalExpenses: const Money.fromCents(120000),
+          activeExpenseCount: 4,
+        ),
+        isFalse,
+      );
+      expect(
+        await service.checkDashboardEngagement(
+          status: constrained,
+          totalExpenses: const Money.fromCents(180000),
+          activeExpenseCount: 3,
+        ),
+        isTrue,
+      );
+      expect(fakeInAppReview.requestReviewCount, equals(1));
+    });
 
     test('checkSafeToSpendMonthClose evaluates day 25+ and comfortable margin', () async {
       await service.getMetrics();

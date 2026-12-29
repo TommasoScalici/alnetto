@@ -366,5 +366,28 @@ void main() {
       expect(state.accrualSafeToSpendStatus, isA<ComfortableMargin>());
       expect(fakeReview.requestedMilestones, contains(ReviewMilestone.safeToSpendMonthClose));
     });
+
+    test('evaluates dashboardValueExperienced mid-month with >= 3 active expenses', () async {
+      await store.incomes.setBaseIncome(const Money.fromCents(200000));
+      for (var i = 1; i <= 3; i++) {
+        await store.expenses.saveExpense(
+          Expense(
+            id: ExpenseId('exp-dash-$i'),
+            title: 'Bill $i',
+            amount: const Money.fromCents(5000),
+            recurrence: Monthly(i),
+            categoryIds: [catCasa.id],
+            startDate: DateTime(2026),
+          ),
+        );
+      }
+
+      final fakeReview = FakeInAppReviewService(clock: fakeClock);
+      final container = createContainer(reviewService: fakeReview);
+      final state = await container.read(dashboardControllerProvider.future);
+
+      expect(state.accrualSafeToSpendStatus, isA<ComfortableMargin>());
+      expect(fakeReview.requestedMilestones, contains(ReviewMilestone.dashboardValueExperienced));
+    });
   });
 }

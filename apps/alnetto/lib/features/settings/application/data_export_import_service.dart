@@ -114,7 +114,7 @@ class DataExportImportService {
       mimeType: format.mimeType,
       subject: 'AlNetto Export ($dateStr)',
     );
-    if (format == ExportFormat.json) {
+    if (!format.isTemplate) {
       try {
         await inAppReviewService?.requestReviewIfEligible(
           milestone: ReviewMilestone.cleanBackupExported,
