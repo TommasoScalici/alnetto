@@ -1,11 +1,18 @@
 /// Milestones that indicate meaningful user engagement with AlNetto,
 /// serving as non-invasive candidates for in-app review prompts.
 enum ReviewMilestone {
+  /// User created and committed their 5th recurring expense.
+  fifthExpenseSaved('fifth_expense_saved'),
+
   /// User created and committed their 10th recurring expense.
   tenthExpenseSaved('tenth_expense_saved'),
 
   /// User created and committed their 25th recurring expense.
   twentyFifthExpenseSaved('twenty_fifth_expense_saved'),
+
+  /// Returning user viewed a populated Safe-to-Spend dashboard with at least
+  /// 3 active expenses and non-deficit margin.
+  dashboardValueExperienced('dashboard_value_experienced'),
 
   /// User successfully concluded a calendar month in comfortable margin
   /// ("Safe to Spend") with active fixed costs.

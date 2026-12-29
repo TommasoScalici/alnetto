@@ -2295,10 +2295,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Discover what you can freely spend with complete peace of mind.';
 
   @override
-  String get storeSlide1Tag => 'NET SALARY';
+  String get storeSlide1Tag => 'SAFE TO SPEND';
 
   @override
-  String get storeSlide2Headline => 'Grouped by nature: bills, mortgages, subscriptions';
+  String get storeSlide2Headline => 'Bills, rent, and subscriptions organized';
 
   @override
   String get storeSlide2Subtitle => 'Instant clarity on where your money goes every month.';
@@ -2328,8 +2328,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeSlide5Headline => 'Your net balance always at a glance';
 
   @override
-  String get storeSlide5Subtitle =>
-      'Check your balance right from your Android home screen, without opening the app.';
+  String get storeSlide5Subtitle => 'Check your balance right from your Android home screen.';
 
   @override
   String get storeSlide5Tag => 'HOME SCREEN WIDGET';

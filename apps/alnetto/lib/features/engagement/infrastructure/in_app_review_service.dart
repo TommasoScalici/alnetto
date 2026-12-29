@@ -18,8 +18,15 @@ abstract interface class InAppReviewService {
   /// Records that [milestone] was achieved without attempting to trigger a prompt.
   Future<void> trackMilestone(ReviewMilestone milestone);
 
-  /// Evaluates expense count milestones (10th and 25th expense saved).
+  /// Evaluates expense count milestones (5th, 10th, and 25th expense saved).
   Future<bool> checkExpenseMilestone(int activeExpenseCount);
+
+  /// Evaluates returning-user engagement on a populated non-deficit dashboard.
+  Future<bool> checkDashboardEngagement({
+    required SafeToSpendStatus? status,
+    required Money totalExpenses,
+    required int activeExpenseCount,
+  });
 
   /// Evaluates the month-end Safe to Spend milestone.
   Future<bool> checkSafeToSpendMonthClose({

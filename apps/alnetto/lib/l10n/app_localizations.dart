@@ -3768,13 +3768,13 @@ abstract class AppLocalizations {
   /// Tag di categoria per la prima slide dello store su dashboard e budget
   ///
   /// In it, this message translates to:
-  /// **'STIPENDIO NETTO'**
+  /// **'DISPONIBILITÀ REALE'**
   String get storeSlide1Tag;
 
   /// Titolo principale d'impatto per la slide del grafico a ciambella
   ///
   /// In it, this message translates to:
-  /// **'Tutto diviso per natura: utenze, mutui, abbonamenti'**
+  /// **'Bollette, mutuo e abbonamenti in ordine'**
   String get storeSlide2Headline;
 
   /// Sottotitolo esplicativo per la slide del grafico a ciambella
@@ -3834,7 +3834,7 @@ abstract class AppLocalizations {
   /// Sottotitolo esplicativo per la slide del widget Glance
   ///
   /// In it, this message translates to:
-  /// **'Controlla la tua disponibilità direttamente dalla home di Android, senza aprire l\'app.'**
+  /// **'Controlla la disponibilità dalla home Android, senza aprire l\'app.'**
   String get storeSlide5Subtitle;
 
   /// Tag di categoria per la quinta slide dello store sul widget Android Glance

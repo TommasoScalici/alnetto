@@ -76,7 +76,7 @@ abstract final class StoreFontLoader {
     ]) {
       final loader = FontLoader(family);
       for (final data in loadedBytes) {
-        loader.addFont(Future.value(data));
+        loader.addFont(Future.syncValue(data));
       }
       await loader.load();
     }
@@ -88,7 +88,7 @@ abstract final class StoreFontLoader {
 
     final data = ByteData.sublistView(await iconFile.readAsBytes());
     for (final family in const ['MaterialIcons', 'packages/flutter/MaterialIcons']) {
-      final loader = FontLoader(family)..addFont(Future.value(data));
+      final loader = FontLoader(family)..addFont(Future.syncValue(data));
       await loader.load();
     }
   }
@@ -111,7 +111,7 @@ abstract final class StoreFontLoader {
 
       final data = ByteData.sublistView(await fontFile.readAsBytes());
       for (final family in ['packages/font_awesome_flutter/${spec.family}', spec.family]) {
-        final loader = FontLoader(family)..addFont(Future.value(data));
+        final loader = FontLoader(family)..addFont(Future.syncValue(data));
         await loader.load();
       }
     }

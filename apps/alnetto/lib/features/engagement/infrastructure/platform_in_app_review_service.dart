@@ -21,6 +21,8 @@ class PlatformInAppReviewService implements InAppReviewService {
   /// Clock instance.
   final Clock clock;
 
+  bool _isRequestInFlight = false;
+
   /// Preference key for the first app open timestamp.
   static const String keyFirstOpenedAt = 'engagement_first_opened_at';
 
@@ -36,7 +38,7 @@ class PlatformInAppReviewService implements InAppReviewService {
   /// Preference key for the list of completed milestone IDs.
   static const String keyCompletedMilestones = 'engagement_completed_milestones';
 
-  /// Persists [keyFirstOpenedAt] on initial app launch so the 7-day install-age
+  /// Persists [keyFirstOpenedAt] on initial app launch so the 2-day install-age
   /// window starts from the first launch rather than the first review milestone.
   static Future<void> ensureFirstOpenedRecorded(
     SharedPreferences prefs, {
@@ -84,6 +86,8 @@ class PlatformInAppReviewService implements InAppReviewService {
     await prefs.setString(keyFirstOpenedAt, metrics.firstOpenedAt.toIso8601String());
     if (metrics.lastPromptedAt != null) {
       await prefs.setString(keyLastPromptedAt, metrics.lastPromptedAt!.toIso8601String());
+    } else {
+      await prefs.remove(keyLastPromptedAt);
     }
     await prefs.setInt(keyPromptCount, metrics.promptCount);
     await prefs.setBool(keyHasManuallyRated, metrics.hasManuallyRated);
@@ -95,48 +99,57 @@ class PlatformInAppReviewService implements InAppReviewService {
 
   @override
   Future<bool> requestReviewIfEligible({required ReviewMilestone milestone}) async {
-    final metrics = await getMetrics();
-    final now = clock.now();
-
-    final isEligible = ReviewEligibilityPolicy.isEligible(
-      metrics: metrics,
-      milestone: milestone,
-      now: now,
-    );
-
-    if (!isEligible) {
+    if (_isRequestInFlight) {
       return false;
     }
-
+    _isRequestInFlight = true;
     try {
-      final isAvailable = await inAppReview.isAvailable();
-      if (!isAvailable) {
+      final metrics = await getMetrics();
+      final now = clock.now();
+
+      final isEligible = ReviewEligibilityPolicy.isEligible(
+        metrics: metrics,
+        milestone: milestone,
+        now: now,
+      );
+
+      if (!isEligible) {
         return false;
       }
 
-      await inAppReview.requestReview();
+      try {
+        final isAvailable = await inAppReview.isAvailable();
+        if (!isAvailable) {
+          return false;
+        }
 
-      final updated = metrics.copyWith(
-        completedMilestones: {...metrics.completedMilestones, milestone},
-        lastPromptedAt: now,
-        promptCount: metrics.promptCount + 1,
-      );
-      await _saveMetrics(updated);
-      return true;
-    } on Exception {
-      return false;
+        await inAppReview.requestReview();
+
+        final updated = metrics.copyWith(
+          completedMilestones: {...metrics.completedMilestones, milestone},
+          lastPromptedAt: now,
+          promptCount: metrics.promptCount + 1,
+        );
+        await _saveMetrics(updated);
+        return true;
+      } on Exception {
+        return false;
+      }
+    } finally {
+      _isRequestInFlight = false;
     }
   }
 
   @override
   Future<void> openStoreListing() async {
-    final metrics = await getMetrics();
-    await _saveMetrics(metrics.copyWith(hasManuallyRated: true));
     try {
       await inAppReview.openStoreListing();
     } on Exception {
       // Gracefully ignore platform exceptions if store listing cannot be opened
+      return;
     }
+    final metrics = await getMetrics();
+    await _saveMetrics(metrics.copyWith(hasManuallyRated: true));
   }
 
   @override
@@ -148,6 +161,12 @@ class PlatformInAppReviewService implements InAppReviewService {
 
   @override
   Future<bool> checkExpenseMilestone(int activeExpenseCount) async {
+    if (activeExpenseCount >= 5) {
+      final promptedFifth = await requestReviewIfEligible(
+        milestone: ReviewMilestone.fifthExpenseSaved,
+      );
+      if (promptedFifth) return true;
+    }
     if (activeExpenseCount >= 10) {
       final promptedTenth = await requestReviewIfEligible(
         milestone: ReviewMilestone.tenthExpenseSaved,
@@ -161,6 +180,19 @@ class PlatformInAppReviewService implements InAppReviewService {
   }
 
   @override
+  Future<bool> checkDashboardEngagement({
+    required SafeToSpendStatus? status,
+    required Money totalExpenses,
+    required int activeExpenseCount,
+  }) {
+    final isHealthyStatus = status is ComfortableMargin || status is ConstrainedMargin;
+    if (activeExpenseCount >= 3 && totalExpenses.minorUnits > 0 && isHealthyStatus) {
+      return requestReviewIfEligible(milestone: ReviewMilestone.dashboardValueExperienced);
+    }
+    return Future.syncValue(false);
+  }
+
+  @override
   Future<bool> checkSafeToSpendMonthClose({
     required SafeToSpendStatus? status,
     required Money totalExpenses,
@@ -169,6 +201,6 @@ class PlatformInAppReviewService implements InAppReviewService {
     if (now.day >= 25 && status is ComfortableMargin && totalExpenses.minorUnits > 0) {
       return requestReviewIfEligible(milestone: ReviewMilestone.safeToSpendMonthClose);
     }
-    return Future.value(false);
+    return Future.syncValue(false);
   }
 }

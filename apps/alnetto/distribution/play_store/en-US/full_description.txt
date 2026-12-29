@@ -1,59 +1,37 @@
-Do you know exactly how much of your paycheck remains after paying all your recurring fixed expenses and subscriptions?
+Do you know how much of your paycheck is truly yours after rent, mortgage, bills, loans, and subscriptions?
 
-AlNetto is the personal finance app designed to provide crystal-clear visibility into your true disposable spending money ("Safe to Spend"), with zero stress and no daily logging.
+AlNetto is the fixed-expense and recurring bill tracker built to keep every monthly and yearly payment under control. Enter your paycheck and fixed costs to instantly see what is safe to spend—with no bank login required and no daily receipt logging.
 
-⚠️ NOTE: AlNetto is NOT a receipt scanner or daily micro-expense ledger (coffees, groceries, restaurant checks). If you are looking to track daily pocket change, AlNetto is not built for that.
-AlNetto's mission is to free you from financial anxiety: once fixed commitments are covered, how much can you spend freely with peace of mind?
+WHY ALNETTO
 
-KEY FEATURES
+💡 Know what's truly "Safe to Spend"
+• Enter your monthly income and immediately see your real disposable margin after all fixed expenses.
+• Got a bonus, overtime, or extra income this month? Adjust the current month in one tap without changing your base salary.
+• Clear monthly health indicator so you know at a glance if you are under budget, tight, or over budget.
 
-💡 "Safe to Spend" (Guilt-Free Spending Margin)
-• Enter your base monthly income and instantly see your real disposable margin: Income - Fixed Expenses.
-• Monthly Quick Override: seamlessly add bonuses, 13th-month pay, or overtime for the current month with a single tap.
-• Multimodal status indicator with clear warning thresholds: Comfortable Margin, Constrained Margin, or Deficit.
+⚖️ Monthly average or real cash outflow
+• Amortized View: spreads yearly and quarterly bills (car insurance, property tax, annual fees) into monthly shares to show your true cost of living.
+• Monthly Cash View: shows the exact total leaving your account this month so your cashflow stays protected.
 
-⚖️ Dual Perspectives: Amortized vs Monthly Cash
-• Amortized View (Accrual Average): spreads yearly or quarterly bills (insurance, taxes, fees) into monthly equivalents for steady budgeting.
-• Monthly Cash View (Real Cashflow): shows the exact out-of-pocket total leaving your account this month, protecting day-to-day liquidity.
+⚡ Variable bills, loans, and rate changes
+• Track electricity, gas, and water bills with a monthly estimate, then update the exact latest bill in seconds.
+• Follow mortgages and installment loans with automatic tracking of paid and remaining payments.
+• Subscription or rent price went up? Update it from today forward without altering past months. Pause seasonal expenses or archive canceled contracts while keeping your history intact.
 
-⚡ Variable Bills & Floating Utilities
-• Manage fluctuating electricity, heating, water, or phone bills by setting a baseline average estimate.
-• Quickly record the exact amount and date of your latest utility bill to instantly update actual cashflow.
+📈 Clear charts and 12-month forecast
+• Interactive donut chart showing where your money goes across 8 core categories and custom tags.
+• 12-month cashflow projection to spot heavy months and annual spending spikes well in advance.
+• Instant offline autofill for 200+ popular services as you type an expense name.
 
-🛡️ Contractual Lifecycle & Historical Integrity
-• Contract Succession: when subscription rates or mortgage terms change, updates apply from today forward without altering past months' accounting.
-• Temporal Pauses: pause seasonal expenses (e.g. summer gym memberships) without erasing past payment history.
-• Clean Termination: end completed contracts while preserving history and charts, keeping deletion only for mistakes.
+🔔 Bill reminders and Home Screen Widget
+• Get timely local notifications before each renewal or charge, with custom lead days and alert time.
+• Add the Android Home Screen widget to check your safe-to-spend balance and next due bill without opening the app.
 
-🧠 Instant On-Device Smart Autofill
-• Instant offline suggestions: as you type an expense name, the primary spending category is pre-selected automatically.
-• 100% on-device matching across 200+ known services: zero external network calls and total privacy.
+🔒 100% offline, private, and no bank login
+• No bank credentials or mandatory account: start right away in Guest Mode.
+• Zero ads and zero profiling; anonymous crash reports and analytics are off by default.
+• Your data stays private on your device with full export and import in JSON, CSV, and Excel (.xlsx).
 
-🍩 Interactive Visual Analytics & 8 Spending Pillars
-• Material 3 interactive donut chart: tap slices to inspect detailed category breakdowns.
-• Structured classification across 8 core pillars, with flexible pillar visibility.
-• Custom tags with an extensive library of Material and brand icons.
+Built for fixed recurring bills—not daily coffee or receipt tracking—with a clean Material You interface in Light and Dark themes.
 
-📈 12-Month Cashflow Projections & Seasonal Peaks
-• Anticipate upcoming spending spikes from annual or seasonal obligations.
-• Month-over-Month comparison: spot fluctuations and immediately see which bills drive spikes.
-
-🔔 Smart Due Date Reminders
-• Local notifications before renewals hit your bank account or card.
-• Customize advance warning days and preferred notification time.
-
-📱 Android Home Screen Widget
-• Check your "Safe to Spend" balance and next upcoming bill right from your Home screen.
-• Per-widget configurable modes (Amortized or Monthly cash) in responsive Material 3 design with tabular figures.
-
-🔒 Total Privacy, Offline & No Bank Login
-• No bank credentials required—use immediately in Guest Mode with no account needed.
-• Zero ads or profiling; crash diagnostics & anonymous usage stats are off by default and strictly opt-in.
-• Stored privately on your device: works 100% offline with open export and import in JSON, CSV, or Excel (.xlsx).
-
-🎨 Pure Material 3 Design System
-• Polished interface following Google Material You guidelines.
-• High-contrast Light and Dark themes.
-• WCAG AA accessibility with 200% text scale support.
-
-Take control of your recurring commitments. Download AlNetto today and enjoy your salary with true peace of mind!
+Download AlNetto and enjoy your paycheck with peace of mind!

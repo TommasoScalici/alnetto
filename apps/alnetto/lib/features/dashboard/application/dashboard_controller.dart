@@ -100,14 +100,25 @@ class DashboardController extends _$DashboardController {
       _controller!.add(computed);
 
       if (_selectedDate == null) {
+        final reviewService = ref.read(inAppReviewServiceProvider);
         unawaited(
-          ref
-              .read(inAppReviewServiceProvider)
+          reviewService
               .checkSafeToSpendMonthClose(
                 status: computed.accrualSafeToSpendStatus,
                 totalExpenses: computed.accrualTotalExpenses,
                 now: now,
-              ),
+              )
+              .then((prompted) {
+                if (!prompted) {
+                  return reviewService.checkDashboardEngagement(
+                    status: computed.accrualSafeToSpendStatus,
+                    totalExpenses: computed.accrualTotalExpenses,
+                    activeExpenseCount: computed.upcomingExpenses.length,
+                  );
+                }
+                return true;
+              })
+              .catchError((Object _) => false),
         );
       }
     }

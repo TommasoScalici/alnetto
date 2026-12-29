@@ -2946,11 +2946,11 @@
   "@storeSlide1Subtitle": {
     "description": "Sottotitolo esplicativo per la prima slide dello store"
   },
-  "storeSlide1Tag": "STIPENDIO NETTO",
+  "storeSlide1Tag": "DISPONIBILITÀ REALE",
   "@storeSlide1Tag": {
     "description": "Tag di categoria per la prima slide dello store su dashboard e budget"
   },
-  "storeSlide2Headline": "Tutto diviso per natura: utenze, mutui, abbonamenti",
+  "storeSlide2Headline": "Bollette, mutuo e abbonamenti in ordine",
   "@storeSlide2Headline": {
     "description": "Titolo principale d'impatto per la slide del grafico a ciambella"
   },
@@ -2990,7 +2990,7 @@
   "@storeSlide5Headline": {
     "description": "Titolo principale d'impatto per la slide del widget Glance"
   },
-  "storeSlide5Subtitle": "Controlla la tua disponibilità direttamente dalla home di Android, senza aprire l'app.",
+  "storeSlide5Subtitle": "Controlla la disponibilità dalla home Android, senza aprire l'app.",
   "@storeSlide5Subtitle": {
     "description": "Sottotitolo esplicativo per la slide del widget Glance"
   },

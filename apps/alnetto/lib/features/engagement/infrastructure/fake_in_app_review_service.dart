@@ -23,6 +23,8 @@ class FakeInAppReviewService implements InAppReviewService {
 
   final Clock _clock;
 
+  bool _isRequestInFlight = false;
+
   /// Number of times [openStoreListing] was called.
   int openStoreListingCallCount = 0;
 
@@ -37,24 +39,32 @@ class FakeInAppReviewService implements InAppReviewService {
 
   @override
   Future<bool> requestReviewIfEligible({required ReviewMilestone milestone}) async {
-    requestedMilestones.add(milestone);
-    final now = _clock.now();
-    final eligible = ReviewEligibilityPolicy.isEligible(
-      metrics: metrics,
-      milestone: milestone,
-      now: now,
-    );
-
-    if (!eligible || !isAvailable) {
+    if (_isRequestInFlight) {
       return false;
     }
+    _isRequestInFlight = true;
+    try {
+      requestedMilestones.add(milestone);
+      final now = _clock.now();
+      final eligible = ReviewEligibilityPolicy.isEligible(
+        metrics: metrics,
+        milestone: milestone,
+        now: now,
+      );
 
-    metrics = metrics.copyWith(
-      completedMilestones: {...metrics.completedMilestones, milestone},
-      lastPromptedAt: now,
-      promptCount: metrics.promptCount + 1,
-    );
-    return true;
+      if (!eligible || !isAvailable) {
+        return false;
+      }
+
+      metrics = metrics.copyWith(
+        completedMilestones: {...metrics.completedMilestones, milestone},
+        lastPromptedAt: now,
+        promptCount: metrics.promptCount + 1,
+      );
+      return true;
+    } finally {
+      _isRequestInFlight = false;
+    }
   }
 
   @override
@@ -71,6 +81,12 @@ class FakeInAppReviewService implements InAppReviewService {
 
   @override
   Future<bool> checkExpenseMilestone(int activeExpenseCount) async {
+    if (activeExpenseCount >= 5) {
+      final promptedFifth = await requestReviewIfEligible(
+        milestone: ReviewMilestone.fifthExpenseSaved,
+      );
+      if (promptedFifth) return true;
+    }
     if (activeExpenseCount >= 10) {
       final promptedTenth = await requestReviewIfEligible(
         milestone: ReviewMilestone.tenthExpenseSaved,
@@ -84,6 +100,19 @@ class FakeInAppReviewService implements InAppReviewService {
   }
 
   @override
+  Future<bool> checkDashboardEngagement({
+    required SafeToSpendStatus? status,
+    required Money totalExpenses,
+    required int activeExpenseCount,
+  }) {
+    final isHealthyStatus = status is ComfortableMargin || status is ConstrainedMargin;
+    if (activeExpenseCount >= 3 && totalExpenses.minorUnits > 0 && isHealthyStatus) {
+      return requestReviewIfEligible(milestone: ReviewMilestone.dashboardValueExperienced);
+    }
+    return Future.syncValue(false);
+  }
+
+  @override
   Future<bool> checkSafeToSpendMonthClose({
     required SafeToSpendStatus? status,
     required Money totalExpenses,
@@ -92,6 +121,6 @@ class FakeInAppReviewService implements InAppReviewService {
     if (now.day >= 25 && status is ComfortableMargin && totalExpenses.minorUnits > 0) {
       return requestReviewIfEligible(milestone: ReviewMilestone.safeToSpendMonthClose);
     }
-    return Future.value(false);
+    return Future.syncValue(false);
   }
 }
