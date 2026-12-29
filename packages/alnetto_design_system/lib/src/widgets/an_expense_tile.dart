@@ -134,62 +134,72 @@ class AnExpenseTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            crossAxisAlignment: isLargeText ? CrossAxisAlignment.start : CrossAxisAlignment.center,
-            children: [
-              Container(
-                width: AppSpacing.badgeLg,
-                height: AppSpacing.badgeLg,
-                decoration: BoxDecoration(color: colors.container, borderRadius: AppRadii.brMd),
-                alignment: Alignment.center,
-                child: Icon(icon, color: colors.foreground, size: AppSpacing.iconLg),
-              ),
-              AppSpacing.gapHMd,
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            expense.title,
-                            style: context.text.titleSmall?.copyWith(fontWeight: FontWeight.w600),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        if (expense.notes != null && expense.notes!.isNotEmpty) ...[
-                          AppSpacing.gapHXs,
-                          Icon(
-                            Icons.notes_rounded,
-                            size: AppSpacing.iconXs,
-                            color: c.onSurfaceVariant,
-                          ),
-                        ],
-                      ],
-                    ),
-                    AppSpacing.gapVXs,
-                    Text(
-                      subtitleText,
-                      style: context.text.bodySmall?.copyWith(color: c.onSurfaceVariant),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    ExpenseTileBadgeSection(
-                      isEnded: isEnded,
-                      endedBadgeLabel: endedBadgeLabel,
-                      isVariableAmount: expense.isVariableAmount,
-                      variableAmountLabel: variableAmountLabel,
-                      lastBilledLabel: lastBilledLabel,
-                      secondaryCategoryLabels: secondaryCategoryLabels,
-                    ),
-                    if (isLargeText) ...[AppSpacing.gapVSm, amountWidget],
-                  ],
+          LayoutBuilder(
+            builder: (context, constraints) => Row(
+              crossAxisAlignment: isLargeText
+                  ? CrossAxisAlignment.start
+                  : CrossAxisAlignment.center,
+              children: [
+                Container(
+                  width: AppSpacing.badgeLg,
+                  height: AppSpacing.badgeLg,
+                  decoration: BoxDecoration(color: colors.container, borderRadius: AppRadii.brMd),
+                  alignment: Alignment.center,
+                  child: Icon(icon, color: colors.foreground, size: AppSpacing.iconLg),
                 ),
-              ),
-              if (!isLargeText) ...[AppSpacing.gapHMd, Flexible(child: amountWidget)],
-            ],
+                AppSpacing.gapHMd,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              expense.title,
+                              style: context.text.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          if (expense.notes != null && expense.notes!.isNotEmpty) ...[
+                            AppSpacing.gapHXs,
+                            Icon(
+                              Icons.notes_rounded,
+                              size: AppSpacing.iconXs,
+                              color: c.onSurfaceVariant,
+                            ),
+                          ],
+                        ],
+                      ),
+                      AppSpacing.gapVXs,
+                      Text(
+                        subtitleText,
+                        style: context.text.bodySmall?.copyWith(color: c.onSurfaceVariant),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      ExpenseTileBadgeSection(
+                        isEnded: isEnded,
+                        endedBadgeLabel: endedBadgeLabel,
+                        isVariableAmount: expense.isVariableAmount,
+                        variableAmountLabel: variableAmountLabel,
+                        lastBilledLabel: lastBilledLabel,
+                        secondaryCategoryLabels: secondaryCategoryLabels,
+                      ),
+                      if (isLargeText) ...[AppSpacing.gapVSm, amountWidget],
+                    ],
+                  ),
+                ),
+                if (!isLargeText) ...[
+                  AppSpacing.gapHMd,
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: constraints.maxWidth * 0.45),
+                    child: amountWidget,
+                  ),
+                ],
+              ],
+            ),
           ),
           if (_hasInstallmentSection) ...[
             AppSpacing.gapVMd,

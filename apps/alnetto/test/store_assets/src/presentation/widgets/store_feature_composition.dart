@@ -76,7 +76,7 @@ class BannerVisualComposition extends StatelessWidget {
                 MockupExpenseRow(
                   icon: Icons.directions_car_rounded,
                   title: isIt ? 'Finanziamento Auto' : 'Auto Loan',
-                  due: isIt ? '10 Dic' : 'Dec 10',
+                  due: isIt ? '10 Lug' : 'Jul 10',
                   amount: loanAmount,
                 ),
                 const Spacer(),

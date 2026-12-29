@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:alnetto/features/engagement/domain/review_milestone.dart';
 import 'package:alnetto/features/engagement/infrastructure/platform_in_app_review_service.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
@@ -8,6 +10,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 class _FakeInAppReview implements InAppReview {
   bool available = true;
   bool throwOnRequest = false;
+  bool throwOnOpenStoreListing = false;
+  Completer<void>? requestReviewCompleter;
   int requestReviewCount = 0;
   int openStoreListingCount = 0;
 
@@ -20,10 +24,16 @@ class _FakeInAppReview implements InAppReview {
       throw Exception('Play Core unavailable');
     }
     requestReviewCount++;
+    if (requestReviewCompleter != null) {
+      await requestReviewCompleter!.future;
+    }
   }
 
   @override
   Future<void> openStoreListing({String? appStoreId, String? microsoftStoreId}) async {
+    if (throwOnOpenStoreListing) {
+      throw Exception('Play Store unavailable');
+    }
     openStoreListingCount++;
   }
 }
@@ -168,6 +178,40 @@ void main() {
       );
       expect(prompted, isFalse);
       expect(fakeInAppReview.requestReviewCount, equals(0));
+    });
+
+    test('openStoreListing does not set hasManuallyRated when platform throws', () async {
+      fakeInAppReview.throwOnOpenStoreListing = true;
+
+      await service.openStoreListing();
+
+      expect(fakeInAppReview.openStoreListingCount, equals(0));
+      final metrics = await service.getMetrics();
+      expect(metrics.hasManuallyRated, isFalse);
+    });
+
+    test('concurrent requestReviewIfEligible calls invoke requestReview only once', () async {
+      await service.getMetrics();
+      clock.advance(const Duration(days: 8));
+
+      final completer = Completer<void>();
+      fakeInAppReview.requestReviewCompleter = completer;
+
+      final firstFuture = service.requestReviewIfEligible(
+        milestone: ReviewMilestone.tenthExpenseSaved,
+      );
+      final secondFuture = service.requestReviewIfEligible(
+        milestone: ReviewMilestone.safeToSpendMonthClose,
+      );
+
+      expect(await secondFuture, isFalse);
+      completer.complete();
+      expect(await firstFuture, isTrue);
+
+      expect(fakeInAppReview.requestReviewCount, equals(1));
+      final metrics = await service.getMetrics();
+      expect(metrics.promptCount, equals(1));
+      expect(metrics.completedMilestones, equals({ReviewMilestone.tenthExpenseSaved}));
     });
 
     test('trackMilestone records milestone passively without prompt', () async {

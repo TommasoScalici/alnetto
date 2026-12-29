@@ -23,6 +23,8 @@ class FakeInAppReviewService implements InAppReviewService {
 
   final Clock _clock;
 
+  bool _isRequestInFlight = false;
+
   /// Number of times [openStoreListing] was called.
   int openStoreListingCallCount = 0;
 
@@ -37,24 +39,32 @@ class FakeInAppReviewService implements InAppReviewService {
 
   @override
   Future<bool> requestReviewIfEligible({required ReviewMilestone milestone}) async {
-    requestedMilestones.add(milestone);
-    final now = _clock.now();
-    final eligible = ReviewEligibilityPolicy.isEligible(
-      metrics: metrics,
-      milestone: milestone,
-      now: now,
-    );
-
-    if (!eligible || !isAvailable) {
+    if (_isRequestInFlight) {
       return false;
     }
+    _isRequestInFlight = true;
+    try {
+      requestedMilestones.add(milestone);
+      final now = _clock.now();
+      final eligible = ReviewEligibilityPolicy.isEligible(
+        metrics: metrics,
+        milestone: milestone,
+        now: now,
+      );
 
-    metrics = metrics.copyWith(
-      completedMilestones: {...metrics.completedMilestones, milestone},
-      lastPromptedAt: now,
-      promptCount: metrics.promptCount + 1,
-    );
-    return true;
+      if (!eligible || !isAvailable) {
+        return false;
+      }
+
+      metrics = metrics.copyWith(
+        completedMilestones: {...metrics.completedMilestones, milestone},
+        lastPromptedAt: now,
+        promptCount: metrics.promptCount + 1,
+      );
+      return true;
+    } finally {
+      _isRequestInFlight = false;
+    }
   }
 
   @override

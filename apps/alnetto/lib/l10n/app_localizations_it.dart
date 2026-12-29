@@ -2310,10 +2310,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Scopri subito quanto puoi spendere in totale libertà, senza sensi di colpa.';
 
   @override
-  String get storeSlide1Tag => 'STIPENDIO NETTO';
+  String get storeSlide1Tag => 'DISPONIBILITÀ REALE';
 
   @override
-  String get storeSlide2Headline => 'Tutto diviso per natura: utenze, mutui, abbonamenti';
+  String get storeSlide2Headline => 'Bollette, mutuo e abbonamenti in ordine';
 
   @override
   String get storeSlide2Subtitle => 'Una visione immediata di dove vanno i tuoi soldi ogni mese.';
@@ -2346,7 +2346,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get storeSlide5Subtitle =>
-      'Controlla la tua disponibilità direttamente dalla home di Android, senza aprire l\'app.';
+      'Controlla la disponibilità dalla home Android, senza aprire l\'app.';
 
   @override
   String get storeSlide5Tag => 'WIDGET SCHERMATA HOME';

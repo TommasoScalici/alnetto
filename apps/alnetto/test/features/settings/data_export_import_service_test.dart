@@ -164,6 +164,21 @@ void main() {
       },
     );
 
+    test('exportAndShare with json format completes when review service throws', () async {
+      final throwingReview = _ThrowingInAppReviewService();
+      final reviewService = DataExportImportService(
+        store: store,
+        clock: fixedClock,
+        fileTransfer: fileTransfer,
+        backupService: backupService,
+        inAppReviewService: throwingReview,
+      );
+
+      await reviewService.exportAndShare(ExportFormat.json);
+
+      expect(fileTransfer.sharedFiles.length, 1);
+    });
+
     test(
       'parseIncomingFile detects full AlNetto JSON backup and restores 1:1 via restoreBackupJson',
       () async {
@@ -368,4 +383,10 @@ Rent,"1.250,50",cat-leases
       expect(success.candidates[1].primaryCategoryId, isNot(SystemCategories.utilitiesId));
     });
   });
+}
+
+class _ThrowingInAppReviewService extends FakeInAppReviewService {
+  @override
+  Future<bool> requestReviewIfEligible({required ReviewMilestone milestone}) async =>
+      throw StateError('review failed');
 }

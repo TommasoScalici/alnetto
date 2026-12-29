@@ -115,9 +115,13 @@ class DataExportImportService {
       subject: 'AlNetto Export ($dateStr)',
     );
     if (format == ExportFormat.json) {
-      await inAppReviewService?.requestReviewIfEligible(
-        milestone: ReviewMilestone.cleanBackupExported,
-      );
+      try {
+        await inAppReviewService?.requestReviewIfEligible(
+          milestone: ReviewMilestone.cleanBackupExported,
+        );
+      } on Object {
+        // Review prompt failures must not fail an already completed export.
+      }
     }
   }
 

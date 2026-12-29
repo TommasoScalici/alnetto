@@ -2946,11 +2946,11 @@
   "@storeSlide1Subtitle": {
     "description": "Explanatory subtitle for first store slide"
   },
-  "storeSlide1Tag": "NET SALARY",
+  "storeSlide1Tag": "SAFE TO SPEND",
   "@storeSlide1Tag": {
     "description": "Category tag for the first store slide about dashboard and budget"
   },
-  "storeSlide2Headline": "Grouped by nature: bills, mortgages, subscriptions",
+  "storeSlide2Headline": "Bills, rent, and subscriptions organized",
   "@storeSlide2Headline": {
     "description": "Main headline for donut chart store slide"
   },
@@ -2990,7 +2990,7 @@
   "@storeSlide5Headline": {
     "description": "Main headline for Android Glance widget store slide"
   },
-  "storeSlide5Subtitle": "Check your balance right from your Android home screen, without opening the app.",
+  "storeSlide5Subtitle": "Check your balance right from your Android home screen.",
   "@storeSlide5Subtitle": {
     "description": "Explanatory subtitle for Android Glance widget store slide"
   },
