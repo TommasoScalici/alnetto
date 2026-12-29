@@ -25,7 +25,7 @@ const List<SemanticTaxonomyEntry> taxesTaxonomy = [
     tag: 'Bollo Moto',
     tagTranslations: {'it': 'Bollo Moto', 'en': 'Motorcycle Road Tax'},
     primaryCategoryId: SystemCategories.taxesId,
-    iconKey: 'receipt_long',
+    iconKey: 'two_wheeler',
     colorKey: 'slate',
     keywords: ['bollo moto', 'tassa moto', 'bollo scooter', 'motorcycle tax', 'bike tax'],
   ),
@@ -51,7 +51,7 @@ const List<SemanticTaxonomyEntry> taxesTaxonomy = [
     tag: 'TARI',
     tagTranslations: {'it': 'TARI', 'en': 'Waste Collection Tax'},
     primaryCategoryId: SystemCategories.taxesId,
-    iconKey: 'receipt_long',
+    iconKey: 'delete_outline',
     colorKey: 'slate',
     keywords: [
       'tari',

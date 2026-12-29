@@ -20,6 +20,7 @@ void main() {
         endDate: DateTime.utc(2026, 12, 31),
         isPaused: true,
         notes: 'Pagamento bonifico inizio mese',
+        iconKey: 'home',
       );
 
       final map = FirestoreExpenseMapper.toFirestore(expense, now: now);
@@ -33,6 +34,7 @@ void main() {
       expect(map['category_ids'], equals(['cat-leases', 'cat-utilities']));
       expect(map['is_paused'], isTrue);
       expect(map['notes'], equals('Pagamento bonifico inizio mese'));
+      expect(map['icon_key'], equals('home'));
 
       final reconstructed = FirestoreExpenseMapper.fromFirestore(map);
 
@@ -44,6 +46,7 @@ void main() {
       expect(reconstructed.categoryIds, equals(expense.categoryIds));
       expect(reconstructed.isPaused, isTrue);
       expect(reconstructed.notes, equals(expense.notes));
+      expect(reconstructed.iconKey, equals('home'));
     });
 
     test('supports Weekly, EveryNMonths, and Yearly recurrences', () {

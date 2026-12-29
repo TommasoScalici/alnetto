@@ -73,6 +73,11 @@ final List<PreviewEntry> kDesignSystemPreviewCatalog = List.unmodifiable([
     category: 'Expenses',
     builder: previewExpenseTileVariable,
   ),
+  const PreviewEntry(
+    name: 'AnExpenseTile — Brand & Category Pill',
+    category: 'Expenses',
+    builder: previewExpenseTileBrand,
+  ),
 
   // AnEmptyState
   const PreviewEntry(

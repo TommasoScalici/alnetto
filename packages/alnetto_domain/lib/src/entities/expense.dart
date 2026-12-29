@@ -1,3 +1,4 @@
+import 'package:alnetto_domain/src/entities/expense_icon_keys.dart';
 import 'package:alnetto_domain/src/entities/expense_lifecycle.dart';
 import 'package:alnetto_domain/src/entities/expense_pause_interval.dart';
 import 'package:alnetto_domain/src/ids/category_id.dart';
@@ -10,6 +11,7 @@ import 'package:meta/meta.dart';
 export 'package:alnetto_domain/src/entities/contract_succession.dart';
 export 'package:alnetto_domain/src/entities/expense_cash_flow.dart';
 export 'package:alnetto_domain/src/entities/expense_collection.dart';
+export 'package:alnetto_domain/src/entities/expense_icon_keys.dart';
 export 'package:alnetto_domain/src/entities/expense_installments.dart';
 export 'package:alnetto_domain/src/entities/expense_lifecycle.dart';
 export 'package:alnetto_domain/src/entities/expense_pause_interval.dart';
@@ -40,6 +42,7 @@ final class Expense {
     this.lastBilledAmount,
     DateTime? lastBilledDate,
     String? notes,
+    String? iconKey,
     List<ExpensePauseInterval> pauseIntervals = const [],
     this.previousExpenseId,
   }) : categoryIds = List.unmodifiable(categoryIds),
@@ -49,7 +52,8 @@ final class Expense {
        lastBilledDate = lastBilledDate != null
            ? CalendarUtils.dateOnly(lastBilledDate, asUtc: startDate.isUtc)
            : null,
-       notes = (notes != null && notes.trim().isNotEmpty) ? notes.trim() : null {
+       notes = (notes != null && notes.trim().isNotEmpty) ? notes.trim() : null,
+       iconKey = _normalizeIconKey(iconKey) {
     if (title.trim().isEmpty) {
       throw ArgumentError.value(title, 'title', 'Expense title cannot be empty.');
     }
@@ -75,6 +79,13 @@ final class Expense {
         endDate,
         'endDate',
         'Expense end date cannot be before start date.',
+      );
+    }
+    if (this.iconKey != null && this.iconKey!.length > ExpenseIconKeys.maxLength) {
+      throw ArgumentError.value(
+        iconKey,
+        'iconKey',
+        'Expense iconKey cannot exceed ${ExpenseIconKeys.maxLength} characters.',
       );
     }
     if (lastBilledAmount != null) {
@@ -110,11 +121,18 @@ final class Expense {
     this.lastBilledAmount,
     this.lastBilledDate,
     this.notes,
+    this.iconKey,
     this.pauseIntervals = const [],
     this.previousExpenseId,
   }) : assert(title != '', 'Expense title cannot be empty.');
 
   static const Object _sentinel = Object();
+
+  static String? _normalizeIconKey(String? raw) {
+    if (raw == null) return null;
+    final trimmed = raw.trim().toLowerCase();
+    return trimmed.isEmpty ? null : trimmed;
+  }
 
   /// Unique identifier of the expense.
   final ExpenseId id;
@@ -167,6 +185,10 @@ final class Expense {
 
   /// Optional free-text notes or contract details.
   final String? notes;
+
+  /// Optional expense-level icon key (`null` = auto-detect from title,
+  /// [ExpenseIconKeys.none] = explicitly disabled, otherwise explicit icon key).
+  final String? iconKey;
 
   /// Chronological sequence of pause periods for this expense.
   final List<ExpensePauseInterval> pauseIntervals;
@@ -253,11 +275,13 @@ final class Expense {
     Object? lastBilledAmount = _sentinel,
     Object? lastBilledDate = _sentinel,
     Object? notes = _sentinel,
+    Object? iconKey = _sentinel,
     List<ExpensePauseInterval>? pauseIntervals,
     Object? previousExpenseId = _sentinel,
   }) {
     final effectiveEndDate = identical(endDate, _sentinel) ? this.endDate : endDate as DateTime?;
     final effectiveNotes = identical(notes, _sentinel) ? this.notes : notes as String?;
+    final effectiveIconKey = identical(iconKey, _sentinel) ? this.iconKey : iconKey as String?;
     final effectiveLastBilledAmount = identical(lastBilledAmount, _sentinel)
         ? this.lastBilledAmount
         : lastBilledAmount as Money?;
@@ -282,6 +306,7 @@ final class Expense {
       lastBilledAmount: effectiveLastBilledAmount,
       lastBilledDate: effectiveLastBilledDate,
       notes: effectiveNotes,
+      iconKey: effectiveIconKey,
       pauseIntervals: pauseIntervals ?? this.pauseIntervals,
       previousExpenseId: effectivePreviousExpenseId,
     );
@@ -320,6 +345,7 @@ final class Expense {
           lastBilledAmount == other.lastBilledAmount &&
           lastBilledDate == other.lastBilledDate &&
           notes == other.notes &&
+          iconKey == other.iconKey &&
           _listEquals(pauseIntervals, other.pauseIntervals) &&
           previousExpenseId == other.previousExpenseId;
 
@@ -338,6 +364,7 @@ final class Expense {
     lastBilledAmount,
     lastBilledDate,
     notes,
+    iconKey,
     Object.hashAll(pauseIntervals),
     previousExpenseId,
   );
@@ -348,6 +375,6 @@ final class Expense {
       'categoryIds: $categoryIds, startDate: $startDate, endDate: $endDate, '
       'isPaused: $isPaused, reminderEnabled: $reminderEnabled, '
       'isVariableAmount: $isVariableAmount, lastBilledAmount: $lastBilledAmount, '
-      'lastBilledDate: $lastBilledDate, notes: $notes, pauseIntervals: $pauseIntervals, '
-      'previousExpenseId: $previousExpenseId)';
+      'lastBilledDate: $lastBilledDate, notes: $notes, iconKey: $iconKey, '
+      'pauseIntervals: $pauseIntervals, previousExpenseId: $previousExpenseId)';
 }

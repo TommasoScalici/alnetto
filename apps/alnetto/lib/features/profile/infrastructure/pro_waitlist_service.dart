@@ -13,7 +13,10 @@ enum ProPaywallSource {
   cloudSyncGate('cloud_sync_gate'),
 
   /// Opened from the AI Smart Import banner or PRO gate dialog.
-  aiImportGate('ai_import_gate');
+  aiImportGate('ai_import_gate'),
+
+  /// Opened when a Free user taps the expense icon badge to customize or remove it.
+  expenseIconGate('expense_icon_gate');
 
   ProPaywallSource(this.analyticsKey);
 

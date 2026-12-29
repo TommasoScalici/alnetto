@@ -65,11 +65,13 @@ class AnalyticsDonutPainter extends CustomPainter {
     for (final share in shares) {
       final sweepAngle = (share.monthlyAmount.minorUnits / totalWeight) * totalAvailableAngle;
       final isSelected = share.category.id == selectedCategoryId;
-      final visual = AppCategoryColors.fromSemanticColors(
-        semanticColors,
-        share.category.colorKey,
-        brightness: brightness,
-      );
+      final visual =
+          AppBrandColors.resolveForIcon(share.category.iconKey, brightness: brightness) ??
+          AppCategoryColors.fromSemanticColors(
+            semanticColors,
+            share.category.colorKey,
+            brightness: brightness,
+          );
 
       final paint = Paint()
         ..style = PaintingStyle.stroke

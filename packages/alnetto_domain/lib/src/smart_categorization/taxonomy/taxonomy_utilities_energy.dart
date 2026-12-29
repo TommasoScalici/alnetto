@@ -1,8 +1,8 @@
 import 'package:alnetto_domain/src/entities/system_categories.dart';
 import 'package:alnetto_domain/src/smart_categorization/semantic_taxonomy_entry.dart';
 
-/// Curated taxonomy entries for utilities (energy, gas, water, broadband, telecom).
-const List<SemanticTaxonomyEntry> utilitiesTaxonomy = [
+/// Curated taxonomy entries for energy, gas, water, heating, and home utilities.
+const List<SemanticTaxonomyEntry> utilitiesEnergyTaxonomy = [
   // Italian & European Energy & Gas Providers
   SemanticTaxonomyEntry(
     tag: 'Enel Energia',
@@ -10,6 +10,7 @@ const List<SemanticTaxonomyEntry> utilitiesTaxonomy = [
     iconKey: 'bolt',
     colorKey: 'cyan',
     keywords: ['enel', 'enel energia', 'bolletta enel', 'luce enel', 'gas enel'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'Eni Plenitude',
@@ -17,6 +18,7 @@ const List<SemanticTaxonomyEntry> utilitiesTaxonomy = [
     iconKey: 'bolt',
     colorKey: 'amber',
     keywords: ['eni', 'plenitude', 'eni plenitude', 'bolletta eni', 'eni gas e luce'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'A2A',
@@ -24,6 +26,7 @@ const List<SemanticTaxonomyEntry> utilitiesTaxonomy = [
     iconKey: 'bolt',
     colorKey: 'blue',
     keywords: ['a2a', 'a2a energia', 'bolletta a2a', 'a2a luce gas'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'Edison',
@@ -31,6 +34,7 @@ const List<SemanticTaxonomyEntry> utilitiesTaxonomy = [
     iconKey: 'bolt',
     colorKey: 'amber',
     keywords: ['edison', 'edison energia', 'bolletta edison', 'edison luce'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'Hera',
@@ -38,6 +42,7 @@ const List<SemanticTaxonomyEntry> utilitiesTaxonomy = [
     iconKey: 'bolt',
     colorKey: 'indigo',
     keywords: ['hera', 'gruppo hera', 'hera comm', 'bolletta hera'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'Iren',
@@ -45,6 +50,7 @@ const List<SemanticTaxonomyEntry> utilitiesTaxonomy = [
     iconKey: 'bolt',
     colorKey: 'teal',
     keywords: ['iren', 'iren luce gas', 'bolletta iren', 'iren mercato'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'Acea',
@@ -52,6 +58,7 @@ const List<SemanticTaxonomyEntry> utilitiesTaxonomy = [
     iconKey: 'bolt',
     colorKey: 'cyan',
     keywords: ['acea', 'acea energia', 'bolletta acea'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'Sorgenia',
@@ -59,6 +66,7 @@ const List<SemanticTaxonomyEntry> utilitiesTaxonomy = [
     iconKey: 'bolt',
     colorKey: 'emerald',
     keywords: ['sorgenia', 'bolletta sorgenia', 'sorgenia luce gas'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'NeN',
@@ -66,6 +74,47 @@ const List<SemanticTaxonomyEntry> utilitiesTaxonomy = [
     iconKey: 'bolt',
     colorKey: 'purple',
     keywords: ['nen', 'nen energia', 'rata nen', 'bolletta nen'],
+    suggestAsTag: false,
+  ),
+  SemanticTaxonomyEntry(
+    tag: 'Pulsee',
+    primaryCategoryId: SystemCategories.utilitiesId,
+    iconKey: 'bolt',
+    colorKey: 'indigo',
+    keywords: ['pulsee', 'pulsee luce e gas', 'bolletta pulsee'],
+    suggestAsTag: false,
+  ),
+  SemanticTaxonomyEntry(
+    tag: 'Illumia',
+    primaryCategoryId: SystemCategories.utilitiesId,
+    iconKey: 'bolt',
+    colorKey: 'amber',
+    keywords: ['illumia', 'illumia luce gas', 'bolletta illumia'],
+    suggestAsTag: false,
+  ),
+  SemanticTaxonomyEntry(
+    tag: 'Dolomiti Energia',
+    primaryCategoryId: SystemCategories.utilitiesId,
+    iconKey: 'bolt',
+    colorKey: 'emerald',
+    keywords: ['dolomiti energia', 'bolletta dolomiti'],
+    suggestAsTag: false,
+  ),
+  SemanticTaxonomyEntry(
+    tag: 'Alperia',
+    primaryCategoryId: SystemCategories.utilitiesId,
+    iconKey: 'bolt',
+    colorKey: 'teal',
+    keywords: ['alperia', 'alperia energia', 'bolletta alperia'],
+    suggestAsTag: false,
+  ),
+  SemanticTaxonomyEntry(
+    tag: 'Estra',
+    primaryCategoryId: SystemCategories.utilitiesId,
+    iconKey: 'bolt',
+    colorKey: 'blue',
+    keywords: ['estra', 'estra energia', 'bolletta estra'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'Octopus Energy',
@@ -73,6 +122,7 @@ const List<SemanticTaxonomyEntry> utilitiesTaxonomy = [
     iconKey: 'bolt',
     colorKey: 'rose',
     keywords: ['octopus', 'octopus energy', 'bolletta octopus'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'E.ON',
@@ -80,6 +130,7 @@ const List<SemanticTaxonomyEntry> utilitiesTaxonomy = [
     iconKey: 'bolt',
     colorKey: 'rose',
     keywords: ['e.on', 'eon', 'eon energia', 'bolletta eon'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'Engie',
@@ -87,6 +138,7 @@ const List<SemanticTaxonomyEntry> utilitiesTaxonomy = [
     iconKey: 'bolt',
     colorKey: 'blue',
     keywords: ['engie', 'engie energia', 'bolletta engie'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'Iberdrola',
@@ -94,6 +146,7 @@ const List<SemanticTaxonomyEntry> utilitiesTaxonomy = [
     iconKey: 'bolt',
     colorKey: 'emerald',
     keywords: ['iberdrola', 'iberdrola clienti', 'bolletta iberdrola'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'EDF',
@@ -101,6 +154,7 @@ const List<SemanticTaxonomyEntry> utilitiesTaxonomy = [
     iconKey: 'bolt',
     colorKey: 'blue',
     keywords: ['edf', 'electricite de france', 'edf energy'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'British Gas',
@@ -108,6 +162,7 @@ const List<SemanticTaxonomyEntry> utilitiesTaxonomy = [
     iconKey: 'bolt',
     colorKey: 'cyan',
     keywords: ['british gas', 'britishgas bill'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'E.ON Next',
@@ -115,151 +170,43 @@ const List<SemanticTaxonomyEntry> utilitiesTaxonomy = [
     iconKey: 'bolt',
     colorKey: 'purple',
     keywords: ['eon next', 'e.on next bill'],
-  ),
-
-  // Broadband, Mobile & Telecom
-  SemanticTaxonomyEntry(
-    tag: 'TIM',
-    primaryCategoryId: SystemCategories.utilitiesId,
-    iconKey: 'smartphone',
-    colorKey: 'blue',
-    keywords: ['tim', 'telecom italia', 'tim fibra', 'tim mobile', 'bolletta tim'],
-  ),
-  SemanticTaxonomyEntry(
-    tag: 'Vodafone',
-    primaryCategoryId: SystemCategories.utilitiesId,
-    iconKey: 'smartphone',
-    colorKey: 'rose',
-    keywords: ['vodafone', 'vodafone fibra', 'vodafone mobile', 'bolletta vodafone'],
-  ),
-  SemanticTaxonomyEntry(
-    tag: 'Iliad',
-    primaryCategoryId: SystemCategories.utilitiesId,
-    iconKey: 'smartphone',
-    colorKey: 'rose',
-    keywords: ['iliad', 'iliadbox', 'iliad fibra', 'offerta iliad', 'ricarica iliad'],
-  ),
-  SemanticTaxonomyEntry(
-    tag: 'WindTre',
-    primaryCategoryId: SystemCategories.utilitiesId,
-    iconKey: 'smartphone',
-    colorKey: 'amber',
-    keywords: ['windtre', 'wind tre', 'wind', 'tre', 'bolletta windtre'],
-  ),
-  SemanticTaxonomyEntry(
-    tag: 'Fastweb',
-    primaryCategoryId: SystemCategories.utilitiesId,
-    iconKey: 'wifi',
-    colorKey: 'amber',
-    keywords: ['fastweb', 'fastweb nexxxt', 'fastweb fibra', 'fastweb mobile', 'bolletta fastweb'],
-  ),
-  SemanticTaxonomyEntry(
-    tag: 'Sky Wifi',
-    primaryCategoryId: SystemCategories.utilitiesId,
-    iconKey: 'wifi',
-    colorKey: 'blue',
-    keywords: ['sky wifi', 'skywifi', 'fibra sky'],
-  ),
-  SemanticTaxonomyEntry(
-    tag: 'PosteMobile',
-    primaryCategoryId: SystemCategories.utilitiesId,
-    iconKey: 'smartphone',
-    colorKey: 'amber',
-    keywords: ['postemobile', 'poste mobile', 'poste casa ultraveloce'],
-  ),
-  SemanticTaxonomyEntry(
-    tag: 'Tiscali',
-    primaryCategoryId: SystemCategories.utilitiesId,
-    iconKey: 'wifi',
-    colorKey: 'purple',
-    keywords: ['tiscali', 'tiscali fibra', 'bolletta tiscali'],
-  ),
-  SemanticTaxonomyEntry(
-    tag: 'Eolo',
-    primaryCategoryId: SystemCategories.utilitiesId,
-    iconKey: 'wifi',
-    colorKey: 'blue',
-    keywords: ['eolo', 'eolo internet', 'bolletta eolo'],
-  ),
-  SemanticTaxonomyEntry(
-    tag: 'Starlink',
-    primaryCategoryId: SystemCategories.utilitiesId,
-    iconKey: 'wifi',
-    colorKey: 'slate',
-    keywords: ['starlink', 'spacex starlink', 'starlink internet'],
-  ),
-  SemanticTaxonomyEntry(
-    tag: 'AT&T',
-    primaryCategoryId: SystemCategories.utilitiesId,
-    iconKey: 'smartphone',
-    colorKey: 'blue',
-    keywords: ['at&t', 'att wireless', 'att fiber', 'att bill'],
-  ),
-  SemanticTaxonomyEntry(
-    tag: 'Verizon',
-    primaryCategoryId: SystemCategories.utilitiesId,
-    iconKey: 'smartphone',
-    colorKey: 'rose',
-    keywords: ['verizon', 'verizon fios', 'verizon wireless', 'verizon bill'],
-  ),
-  SemanticTaxonomyEntry(
-    tag: 'T-Mobile',
-    primaryCategoryId: SystemCategories.utilitiesId,
-    iconKey: 'smartphone',
-    colorKey: 'rose',
-    keywords: ['t-mobile', 'tmobile', 't mobile bill'],
-  ),
-  SemanticTaxonomyEntry(
-    tag: 'Orange',
-    primaryCategoryId: SystemCategories.utilitiesId,
-    iconKey: 'smartphone',
-    colorKey: 'amber',
-    keywords: ['orange', 'orange telecom', 'facture orange'],
-  ),
-  SemanticTaxonomyEntry(
-    tag: 'O2',
-    primaryCategoryId: SystemCategories.utilitiesId,
-    iconKey: 'smartphone',
-    colorKey: 'blue',
-    keywords: ['o2', 'o2 telecom', 'o2 bill'],
-  ),
-  SemanticTaxonomyEntry(
-    tag: 'Xfinity',
-    primaryCategoryId: SystemCategories.utilitiesId,
-    iconKey: 'wifi',
-    colorKey: 'purple',
-    keywords: ['xfinity', 'comcast xfinity', 'xfinity internet'],
+    suggestAsTag: false,
   ),
 
   // Water & Municipal Utilities
   SemanticTaxonomyEntry(
     tag: 'Acquedotto Pugliese',
     primaryCategoryId: SystemCategories.utilitiesId,
-    iconKey: 'bolt',
+    iconKey: 'water_drop',
     colorKey: 'cyan',
     keywords: ['acquedotto pugliese', 'aqp', 'bolletta acqua puglia'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'Publiacqua',
     primaryCategoryId: SystemCategories.utilitiesId,
-    iconKey: 'bolt',
+    iconKey: 'water_drop',
     colorKey: 'cyan',
     keywords: ['publiacqua', 'bolletta publiacqua', 'acqua toscana'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'CAP Holding',
     primaryCategoryId: SystemCategories.utilitiesId,
-    iconKey: 'bolt',
+    iconKey: 'water_drop',
     colorKey: 'cyan',
     keywords: ['cap holding', 'gruppo cap', 'bolletta cap'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'SMAT Acqua',
     primaryCategoryId: SystemCategories.utilitiesId,
-    iconKey: 'bolt',
+    iconKey: 'water_drop',
     colorKey: 'cyan',
     keywords: ['smat', 'smat torino', 'bolletta smat'],
+    suggestAsTag: false,
   ),
+
   // Generic Utility Bills
   SemanticTaxonomyEntry(
     tag: 'Bolletta Luce',
@@ -281,7 +228,7 @@ const List<SemanticTaxonomyEntry> utilitiesTaxonomy = [
     tag: 'Bolletta Gas',
     tagTranslations: {'it': 'Bolletta Gas', 'en': 'Gas Bill'},
     primaryCategoryId: SystemCategories.utilitiesId,
-    iconKey: 'bolt',
+    iconKey: 'local_fire_department',
     colorKey: 'amber',
     keywords: ['bolletta gas', 'fattura gas', 'gas casa', 'gas bill', 'natural gas utility'],
   ),
@@ -289,30 +236,15 @@ const List<SemanticTaxonomyEntry> utilitiesTaxonomy = [
     tag: 'Bolletta Acqua',
     tagTranslations: {'it': 'Bolletta Acqua', 'en': 'Water Bill'},
     primaryCategoryId: SystemCategories.utilitiesId,
-    iconKey: 'bolt',
+    iconKey: 'water_drop',
     colorKey: 'cyan',
     keywords: ['bolletta acqua', 'consumo idrico', 'acqua potabile', 'water bill', 'water utility'],
-  ),
-  SemanticTaxonomyEntry(
-    tag: 'Internet e Fibra',
-    tagTranslations: {'it': 'Internet e Fibra', 'en': 'Internet & Broadband'},
-    primaryCategoryId: SystemCategories.utilitiesId,
-    iconKey: 'wifi',
-    colorKey: 'blue',
-    keywords: [
-      'bolletta internet',
-      'abbonamento fibra',
-      'internet casa',
-      'internet bill',
-      'broadband bill',
-      'wifi bill',
-    ],
   ),
   SemanticTaxonomyEntry(
     tag: 'Spese Condominiali',
     tagTranslations: {'it': 'Spese Condominiali', 'en': 'Condo Fees / HOA'},
     primaryCategoryId: SystemCategories.utilitiesId,
-    iconKey: 'home',
+    iconKey: 'apartment',
     colorKey: 'slate',
     keywords: [
       'condominio',
@@ -329,7 +261,7 @@ const List<SemanticTaxonomyEntry> utilitiesTaxonomy = [
     tag: 'Riscaldamento Centralizzato',
     tagTranslations: {'it': 'Riscaldamento Centralizzato', 'en': 'Heating Bill'},
     primaryCategoryId: SystemCategories.utilitiesId,
-    iconKey: 'bolt',
+    iconKey: 'local_fire_department',
     colorKey: 'amber',
     keywords: [
       'riscaldamento',
@@ -338,6 +270,20 @@ const List<SemanticTaxonomyEntry> utilitiesTaxonomy = [
       'gasolio riscaldamento',
       'heating bill',
       'central heating',
+    ],
+  ),
+  SemanticTaxonomyEntry(
+    tag: 'Manutenzione Caldaia',
+    tagTranslations: {'it': 'Manutenzione Caldaia', 'en': 'Boiler Maintenance'},
+    primaryCategoryId: SystemCategories.utilitiesId,
+    iconKey: 'handyman',
+    colorKey: 'amber',
+    keywords: [
+      'manutenzione caldaia',
+      'controllo fumi',
+      'revisione caldaia',
+      'boiler maintenance',
+      'boiler service',
     ],
   ),
 ];

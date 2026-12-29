@@ -75,6 +75,7 @@ const List<SemanticTaxonomyEntry> leasesTaxonomy = [
     iconKey: 'home',
     colorKey: 'slate',
     keywords: ['wework', 'we work', 'coworking membership', 'ufficio condiviso'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'Regus Office',
@@ -82,6 +83,7 @@ const List<SemanticTaxonomyEntry> leasesTaxonomy = [
     iconKey: 'home',
     colorKey: 'blue',
     keywords: ['regus', 'canone regus', 'ufficio regus'],
+    suggestAsTag: false,
   ),
 
   // Vehicle Long-Term Leases (Noleggio Lungo Termine)
@@ -91,6 +93,7 @@ const List<SemanticTaxonomyEntry> leasesTaxonomy = [
     iconKey: 'directions_car',
     colorKey: 'blue',
     keywords: ['leasys', 'canone leasys', 'noleggio leasys', 'fca bank leasys'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'Arval',
@@ -98,6 +101,7 @@ const List<SemanticTaxonomyEntry> leasesTaxonomy = [
     iconKey: 'directions_car',
     colorKey: 'emerald',
     keywords: ['arval', 'arval bnp paribas', 'canone arval', 'noleggio arval'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'LeasePlan',
@@ -105,6 +109,7 @@ const List<SemanticTaxonomyEntry> leasesTaxonomy = [
     iconKey: 'directions_car',
     colorKey: 'amber',
     keywords: ['leaseplan', 'lease plan', 'canone leaseplan'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'Ayvens',
@@ -112,27 +117,31 @@ const List<SemanticTaxonomyEntry> leasesTaxonomy = [
     iconKey: 'directions_car',
     colorKey: 'teal',
     keywords: ['ayvens', 'ald automotive', 'canone ayvens', 'noleggio ayvens'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'Alphabet BMW',
     primaryCategoryId: SystemCategories.leasesId,
-    iconKey: 'directions_car',
+    iconKey: 'bmw',
     colorKey: 'blue',
     keywords: ['alphabet', 'alphabet noleggio', 'canone alphabet', 'bmw leasing'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'Kinto Toyota',
     primaryCategoryId: SystemCategories.leasesId,
-    iconKey: 'directions_car',
+    iconKey: 'toyota',
     colorKey: 'rose',
     keywords: ['kinto', 'kinto one', 'kinto toyota', 'noleggio toyota'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'Volkswagen Leasing',
     primaryCategoryId: SystemCategories.leasesId,
-    iconKey: 'directions_car',
+    iconKey: 'volkswagen',
     colorKey: 'blue',
     keywords: ['volkswagen leasing', 'vw leasing', 'canone vw', 'audi leasing'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'Mercedes-Benz Leasing',
@@ -140,13 +149,15 @@ const List<SemanticTaxonomyEntry> leasesTaxonomy = [
     iconKey: 'directions_car',
     colorKey: 'slate',
     keywords: ['mercedes leasing', 'mercedes-benz financial', 'canone mercedes'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'Tesla Leasing',
     primaryCategoryId: SystemCategories.leasesId,
-    iconKey: 'directions_car',
+    iconKey: 'tesla',
     colorKey: 'rose',
     keywords: ['tesla leasing', 'tesla lease', 'canone tesla'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'Sixt+',
@@ -154,6 +165,7 @@ const List<SemanticTaxonomyEntry> leasesTaxonomy = [
     iconKey: 'directions_car',
     colorKey: 'amber',
     keywords: ['sixt+', 'sixt plus', 'abbonamento sixt', 'noleggio sixt'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'Hertz MiniLease',
@@ -161,6 +173,7 @@ const List<SemanticTaxonomyEntry> leasesTaxonomy = [
     iconKey: 'directions_car',
     colorKey: 'amber',
     keywords: ['hertz', 'hertz minilease', 'canone hertz'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'Europcar Long Term',
@@ -168,5 +181,6 @@ const List<SemanticTaxonomyEntry> leasesTaxonomy = [
     iconKey: 'directions_car',
     colorKey: 'emerald',
     keywords: ['europcar', 'europcar long term', 'noleggio europcar'],
+    suggestAsTag: false,
   ),
 ];

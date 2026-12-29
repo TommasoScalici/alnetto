@@ -44,6 +44,7 @@ final class UserProfile {
     this.reminderHour = 9,
     this.reminderMinute = 0,
     this.dashboardDisplayMode = DashboardDisplayMode.accrual,
+    this.upcomingWindowDays = defaultUpcomingWindowDays,
     this.email,
     this.displayName,
     this.photoUrl,
@@ -54,6 +55,10 @@ final class UserProfile {
   }) : assert(
          analyticsConsent != true || crashlyticsConsent == true,
          'Enabling analytics consent requires crashlytics consent.',
+       ),
+       assert(
+         upcomingWindowDays >= minUpcomingWindowDays && upcomingWindowDays <= maxUpcomingWindowDays,
+         'upcomingWindowDays must be between $minUpcomingWindowDays and $maxUpcomingWindowDays.',
        );
 
   /// Factory creating an initial local guest user profile.
@@ -66,6 +71,7 @@ final class UserProfile {
     int reminderHour = 9,
     int reminderMinute = 0,
     DashboardDisplayMode dashboardDisplayMode = DashboardDisplayMode.accrual,
+    int upcomingWindowDays = defaultUpcomingWindowDays,
     Money? baseMonthlyIncome,
     bool? analyticsConsent,
     bool? crashlyticsConsent,
@@ -81,6 +87,7 @@ final class UserProfile {
       reminderHour: reminderHour,
       reminderMinute: reminderMinute,
       dashboardDisplayMode: dashboardDisplayMode,
+      upcomingWindowDays: upcomingWindowDays,
       baseMonthlyIncome: baseMonthlyIncome,
       analyticsConsent: analyticsConsent,
       crashlyticsConsent: crashlyticsConsent,
@@ -88,6 +95,18 @@ final class UserProfile {
       updatedAt: now,
     );
   }
+
+  /// Default number of days included in the Dashboard upcoming expenses window.
+  static const int defaultUpcomingWindowDays = 7;
+
+  /// Minimum permitted value for [upcomingWindowDays].
+  static const int minUpcomingWindowDays = 1;
+
+  /// Maximum permitted value for [upcomingWindowDays].
+  static const int maxUpcomingWindowDays = 90;
+
+  /// Quick-select preset values exposed for [upcomingWindowDays].
+  static const List<int> allowedUpcomingWindowPresets = [3, 7, 14, 30];
 
   /// Unique identifier (UUID for guest, Google UID for linked account).
   final UserProfileId id;
@@ -127,6 +146,9 @@ final class UserProfile {
 
   /// Preferred calculation and display perspective for the dashboard.
   final DashboardDisplayMode dashboardDisplayMode;
+
+  /// Number of days shown in the Dashboard upcoming expenses window (`1..90`).
+  final int upcomingWindowDays;
 
   /// Default baseline monthly salary / income configured for this profile.
   final Money? baseMonthlyIncome;
@@ -188,6 +210,7 @@ final class UserProfile {
     int? reminderHour,
     int? reminderMinute,
     DashboardDisplayMode? dashboardDisplayMode,
+    int? upcomingWindowDays,
     Money? baseMonthlyIncome,
     bool clearBaseMonthlyIncome = false,
     DateTime? lastSyncedAt,
@@ -213,6 +236,7 @@ final class UserProfile {
       reminderHour: reminderHour ?? this.reminderHour,
       reminderMinute: reminderMinute ?? this.reminderMinute,
       dashboardDisplayMode: dashboardDisplayMode ?? this.dashboardDisplayMode,
+      upcomingWindowDays: upcomingWindowDays ?? this.upcomingWindowDays,
       baseMonthlyIncome: clearBaseMonthlyIncome
           ? null
           : (baseMonthlyIncome ?? this.baseMonthlyIncome),
@@ -243,6 +267,7 @@ final class UserProfile {
           reminderHour == other.reminderHour &&
           reminderMinute == other.reminderMinute &&
           dashboardDisplayMode == other.dashboardDisplayMode &&
+          upcomingWindowDays == other.upcomingWindowDays &&
           baseMonthlyIncome == other.baseMonthlyIncome &&
           lastSyncedAt == other.lastSyncedAt &&
           analyticsConsent == other.analyticsConsent &&
@@ -265,6 +290,7 @@ final class UserProfile {
     reminderHour,
     reminderMinute,
     dashboardDisplayMode,
+    upcomingWindowDays,
     baseMonthlyIncome,
     lastSyncedAt,
     analyticsConsent,
@@ -275,5 +301,5 @@ final class UserProfile {
 
   @override
   String toString() =>
-      'UserProfile(id: $id, email: $email, isGuest: $isGuest, tier: $tier, mode: $dashboardDisplayMode, baseIncome: $baseMonthlyIncome, cloudSync: $cloudSyncEnabled, notifications: $notificationsEnabled, analyticsConsent: $analyticsConsent, crashlyticsConsent: $crashlyticsConsent)';
+      'UserProfile(id: $id, email: $email, isGuest: $isGuest, tier: $tier, mode: $dashboardDisplayMode, upcomingWindowDays: $upcomingWindowDays, baseIncome: $baseMonthlyIncome, cloudSync: $cloudSyncEnabled, notifications: $notificationsEnabled, analyticsConsent: $analyticsConsent, crashlyticsConsent: $crashlyticsConsent)';
 }

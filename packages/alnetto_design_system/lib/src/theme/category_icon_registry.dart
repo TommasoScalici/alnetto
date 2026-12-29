@@ -1,7 +1,8 @@
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:simple_icons/simple_icons.dart';
 
-/// Internal registry mapping every canonical category icon key to its [IconData].
+/// Internal registry mapping every canonical category and expense icon key to its [IconData].
 final Map<String, IconData> kCategoryIconRegistry = Map.unmodifiable({
   // Material 3 canonical keys
   'home': Icons.home_rounded,
@@ -56,7 +57,7 @@ final Map<String, IconData> kCategoryIconRegistry = Map.unmodifiable({
   'cleaning_services': Icons.cleaning_services_rounded,
   'category': Icons.category_rounded,
 
-  // Brand canonical keys
+  // FontAwesome brand canonical keys (trademarks & multi-expense ecosystems)
   'spotify': FontAwesomeIcons.spotify.data,
   'amazon': FontAwesomeIcons.amazon.data,
   'apple': FontAwesomeIcons.apple.data,
@@ -98,4 +99,53 @@ final Map<String, IconData> kCategoryIconRegistry = Map.unmodifiable({
   'vimeo': FontAwesomeIcons.vimeo.data,
   'wordpress': FontAwesomeIcons.wordpress.data,
   'cloudflare': FontAwesomeIcons.cloudflare.data,
+
+  // SimpleIcons brand canonical keys (streaming, AI, telco, fintech, productivity)
+  'netflix': SimpleIcons.netflix,
+  'dazn': SimpleIcons.dazn,
+  'sky': SimpleIcons.sky,
+  'crunchyroll': SimpleIcons.crunchyroll,
+  'tidal': SimpleIcons.tidal,
+  'deezer': SimpleIcons.deezer,
+  'paramount_plus': SimpleIcons.paramountplus,
+  'hbo': SimpleIcons.hbo,
+  'max': SimpleIcons.max,
+  'audible': SimpleIcons.audible,
+  'mubi': SimpleIcons.mubi,
+  'ea': SimpleIcons.ea,
+  'nvidia': SimpleIcons.nvidia,
+  'roblox': SimpleIcons.roblox,
+  'vodafone': SimpleIcons.vodafone,
+  'orange': SimpleIcons.orange,
+  'o2': SimpleIcons.o2,
+  'verizon': SimpleIcons.verizon,
+  'klarna': SimpleIcons.klarna,
+  'revolut': SimpleIcons.revolut,
+  'n26': SimpleIcons.n26,
+  'wise': SimpleIcons.wise,
+  'afterpay': SimpleIcons.afterpay,
+  'mediaworld': SimpleIcons.mediamarkt,
+  'ikea': SimpleIcons.ikea,
+  'leroy_merlin': SimpleIcons.leroymerlin,
+  'anthropic': SimpleIcons.anthropic,
+  'google_gemini': SimpleIcons.googlegemini,
+  'perplexity': SimpleIcons.perplexity,
+  'figma': SimpleIcons.figma,
+  'notion': SimpleIcons.notion,
+  'one_password': SimpleIcons.n1password,
+  'bitwarden': SimpleIcons.bitwarden,
+  'nordvpn': SimpleIcons.nordvpn,
+  'proton': SimpleIcons.proton,
+  'expressvpn': SimpleIcons.expressvpn,
+  'surfshark': SimpleIcons.surfshark,
+  'jetbrains': SimpleIcons.jetbrains,
+  'cursor': SimpleIcons.cursor,
+  'duolingo': SimpleIcons.duolingo,
+  'substack': SimpleIcons.substack,
+  'deliveroo': SimpleIcons.deliveroo,
+  'glovo': SimpleIcons.glovo,
+  'tesla': SimpleIcons.tesla,
+  'volkswagen': SimpleIcons.volkswagen,
+  'bmw': SimpleIcons.bmw,
+  'toyota': SimpleIcons.toyota,
 });

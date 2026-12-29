@@ -80,6 +80,7 @@ abstract final class FirestoreProfileReconciler {
       final remoteReminderDays = remoteData['reminder_days_before'] as int?;
       final remoteReminderHour = remoteData['reminder_hour'] as int?;
       final remoteReminderMinute = remoteData['reminder_minute'] as int?;
+      final remoteUpcomingWindowDays = remoteData['upcoming_window_days'] as int?;
 
       if (remoteNotificationsEnabled != null &&
           remoteNotificationsEnabled != updated.notificationsEnabled) {
@@ -96,6 +97,13 @@ abstract final class FirestoreProfileReconciler {
       }
       if (remoteReminderMinute != null && remoteReminderMinute != updated.reminderMinute) {
         updated = updated.copyWith(reminderMinute: remoteReminderMinute);
+        shouldSaveLocalProfile = true;
+      }
+      if (remoteUpcomingWindowDays != null &&
+          remoteUpcomingWindowDays >= UserProfile.minUpcomingWindowDays &&
+          remoteUpcomingWindowDays <= UserProfile.maxUpcomingWindowDays &&
+          remoteUpcomingWindowDays != updated.upcomingWindowDays) {
+        updated = updated.copyWith(upcomingWindowDays: remoteUpcomingWindowDays);
         shouldSaveLocalProfile = true;
       }
 
@@ -132,6 +140,7 @@ abstract final class FirestoreProfileReconciler {
           tier: plan.profile.tier,
           cloudSyncEnabled: plan.profile.cloudSyncEnabled,
           dashboardDisplayMode: plan.profile.dashboardDisplayMode,
+          upcomingWindowDays: plan.profile.upcomingWindowDays,
           baseMonthlyIncome: plan.profile.baseMonthlyIncome,
           clearBaseMonthlyIncome: plan.profile.baseMonthlyIncome == null,
           notificationsEnabled: plan.profile.notificationsEnabled,

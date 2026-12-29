@@ -84,7 +84,7 @@ class Categories extends Table with TableInfo {
   }
 
   @override
-  List<String> get customConstraints => const ['PRIMARY KEY(id)'];
+  List<String> get customConstraints => const ['PRIMARY KEY (id)'];
   @override
   bool get dontWriteConstraints => true;
 }
@@ -141,7 +141,7 @@ class Expenses extends Table with TableInfo {
     true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    $customConstraints: 'CHECK (recurrence_weekday IS NULL OR(recurrence_weekday >= 1 AND recurrence_weekday <= 7))',
+    $customConstraints: 'CHECK (recurrence_weekday IS NULL OR (recurrence_weekday >= 1 AND recurrence_weekday <= 7))',
   );
   late final GeneratedColumn<int> recurrenceDayOfMonth = GeneratedColumn<int>(
     'recurrence_day_of_month',
@@ -149,7 +149,7 @@ class Expenses extends Table with TableInfo {
     true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    $customConstraints: 'CHECK (recurrence_day_of_month IS NULL OR(recurrence_day_of_month >= 1 AND recurrence_day_of_month <= 31))',
+    $customConstraints: 'CHECK (recurrence_day_of_month IS NULL OR (recurrence_day_of_month >= 1 AND recurrence_day_of_month <= 31))',
   );
   late final GeneratedColumn<int> recurrenceIntervalMonths =
       GeneratedColumn<int>(
@@ -166,7 +166,7 @@ class Expenses extends Table with TableInfo {
     true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    $customConstraints: 'CHECK (recurrence_month IS NULL OR(recurrence_month >= 1 AND recurrence_month <= 12))',
+    $customConstraints: 'CHECK (recurrence_month IS NULL OR (recurrence_month >= 1 AND recurrence_month <= 12))',
   );
   late final GeneratedColumn<String> startDate = GeneratedColumn<String>(
     'start_date',
@@ -253,7 +253,7 @@ class Expenses extends Table with TableInfo {
   }
 
   @override
-  List<String> get customConstraints => const ['PRIMARY KEY(id)'];
+  List<String> get customConstraints => const ['PRIMARY KEY (id)'];
   @override
   bool get dontWriteConstraints => true;
 }
@@ -312,10 +312,10 @@ class ExpenseCategories extends Table with TableInfo {
 
   @override
   List<String> get customConstraints => const [
-    'PRIMARY KEY(expense_id, category_id)',
-    'FOREIGN KEY(expense_id)REFERENCES expenses(id)ON DELETE CASCADE',
-    'FOREIGN KEY(category_id)REFERENCES categories(id)ON DELETE RESTRICT',
-    'UNIQUE(expense_id, order_index)',
+    'PRIMARY KEY (expense_id, category_id)',
+    'FOREIGN KEY (expense_id) REFERENCES expenses(id) ON DELETE CASCADE',
+    'FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE RESTRICT',
+    'UNIQUE (expense_id, order_index)',
   ];
   @override
   bool get dontWriteConstraints => true;
@@ -412,7 +412,7 @@ class Budgets extends Table with TableInfo {
   }
 
   @override
-  List<String> get customConstraints => const ['PRIMARY KEY(id)'];
+  List<String> get customConstraints => const ['PRIMARY KEY (id)'];
   @override
   bool get dontWriteConstraints => true;
 }
@@ -548,7 +548,7 @@ class UserProfiles extends Table with TableInfo {
   }
 
   @override
-  List<String> get customConstraints => const ['PRIMARY KEY(id)'];
+  List<String> get customConstraints => const ['PRIMARY KEY (id)'];
   @override
   bool get dontWriteConstraints => true;
 }

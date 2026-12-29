@@ -35,6 +35,7 @@ abstract final class FirestoreExpenseMapper {
           ? CalendarUtils.formatIsoDate(expense.lastBilledDate!)
           : null,
       'notes': expense.notes,
+      'icon_key': expense.iconKey,
       'previous_expense_id': expense.previousExpenseId?.value,
       'pause_intervals': [
         for (final p in expense.pauseIntervals)
@@ -133,6 +134,7 @@ abstract final class FirestoreExpenseMapper {
       lastBilledAmount: lastBilledAmount,
       lastBilledDate: lastBilledDate,
       notes: data['notes'] as String?,
+      iconKey: data['icon_key'] as String?,
       pauseIntervals: pauseIntervals,
       previousExpenseId: previousExpenseId,
     );

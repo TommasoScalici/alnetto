@@ -118,6 +118,7 @@ void main() {
           lastBilledAmountMinorUnits: companion.lastBilledAmountMinorUnits.value,
           lastBilledDate: companion.lastBilledDate.value,
           notes: companion.notes.value,
+          iconKey: companion.iconKey.value,
           createdAt: companion.createdAt.value,
           updatedAt: companion.updatedAt.value,
         );
@@ -161,6 +162,7 @@ void main() {
         lastBilledAmountMinorUnits: companion.lastBilledAmountMinorUnits.value,
         lastBilledDate: companion.lastBilledDate.value,
         notes: companion.notes.value,
+        iconKey: companion.iconKey.value,
         createdAt: companion.createdAt.value,
         updatedAt: companion.updatedAt.value,
       );
@@ -356,6 +358,33 @@ void main() {
       expect(domain.previousExpenseId, ExpenseId('exp-streaming-v1'));
       expect(domain.pauseIntervals.length, 1);
       expect(domain.pauseIntervals.first.id, ExpensePauseIntervalId('pi-vacation'));
+    });
+
+    test('maps iconKey in round-trip for explicit, none sentinel, and null auto states', () {
+      for (final iconKey in <String?>[null, ExpenseIconKeys.none, 'spotify']) {
+        final expense = kFixtureExpenseRent.copyWith(iconKey: iconKey);
+        final companion = ExpenseMapper.toCompanion(expense, now: testNow);
+        expect(companion.iconKey.value, equals(iconKey));
+
+        final row = db.Expense(
+          id: companion.id.value,
+          title: companion.title.value,
+          amountMinorUnits: companion.amountMinorUnits.value,
+          currencyCode: companion.currencyCode.value,
+          recurrenceKind: companion.recurrenceKind.value,
+          recurrenceDayOfMonth: companion.recurrenceDayOfMonth.value,
+          startDate: companion.startDate.value,
+          isPaused: companion.isPaused.value,
+          reminderEnabled: companion.reminderEnabled.value,
+          isVariableAmount: companion.isVariableAmount.value,
+          iconKey: companion.iconKey.value,
+          createdAt: companion.createdAt.value,
+          updatedAt: companion.updatedAt.value,
+        );
+
+        final restored = ExpenseMapper.toDomain(row: row, categoryIds: ['cat-housing']);
+        expect(restored.iconKey, equals(iconKey));
+      }
     });
   });
 }

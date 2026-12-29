@@ -1,5 +1,6 @@
 import 'package:alnetto_design_system/src/theme/app_category_visuals.dart';
 import 'package:alnetto_design_system/src/theme/app_semantic_colors.dart';
+import 'package:alnetto_design_system/src/tokens/app_brand_colors.dart';
 import 'package:alnetto_design_system/src/tokens/app_breakpoints.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -39,6 +40,11 @@ extension AppThemeContextExtensions on BuildContext {
   /// Resolves the tonal color pair for a category.
   CategoryColorPair categoryColors(String? colorKey) =>
       AppCategoryColors.fromContext(this, colorKey);
+
+  /// Resolves the official WCAG-calibrated tonal color pair for a brand [iconKey],
+  /// or `null` when [iconKey] is not a brand icon.
+  CategoryColorPair? brandColors(String? iconKey) =>
+      AppBrandColors.resolveForIcon(iconKey, brightness: Theme.of(this).brightness);
 
   /// Resolves the Material 3 icon for a category.
   IconData categoryIcon(String? iconKey) => AppCategoryIcons.resolve(iconKey);

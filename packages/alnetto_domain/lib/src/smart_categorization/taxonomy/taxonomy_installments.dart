@@ -7,7 +7,7 @@ const List<SemanticTaxonomyEntry> installmentsTaxonomy = [
   SemanticTaxonomyEntry(
     tag: 'Klarna',
     primaryCategoryId: SystemCategories.installmentsId,
-    iconKey: 'shopping_bag',
+    iconKey: 'klarna',
     colorKey: 'rose',
     keywords: ['klarna', 'paga in 3 klarna', 'rata klarna', 'klarna bank'],
   ),
@@ -29,7 +29,7 @@ const List<SemanticTaxonomyEntry> installmentsTaxonomy = [
   SemanticTaxonomyEntry(
     tag: 'Afterpay',
     primaryCategoryId: SystemCategories.installmentsId,
-    iconKey: 'shopping_bag',
+    iconKey: 'afterpay',
     colorKey: 'teal',
     keywords: ['afterpay', 'clearpay', 'afterpay installment'],
   ),
@@ -98,7 +98,7 @@ const List<SemanticTaxonomyEntry> installmentsTaxonomy = [
   SemanticTaxonomyEntry(
     tag: 'MediaWorld Rata',
     primaryCategoryId: SystemCategories.installmentsId,
-    iconKey: 'shopping_bag',
+    iconKey: 'mediaworld',
     colorKey: 'rose',
     keywords: ['mediaworld', 'media world', 'finanziamento mediaworld', 'rata mediaworld'],
   ),
@@ -119,14 +119,14 @@ const List<SemanticTaxonomyEntry> installmentsTaxonomy = [
   SemanticTaxonomyEntry(
     tag: 'IKEA Rata',
     primaryCategoryId: SystemCategories.installmentsId,
-    iconKey: 'shopping_bag',
+    iconKey: 'ikea',
     colorKey: 'blue',
     keywords: ['ikea rate', 'finanziamento ikea', 'ikea findomestic'],
   ),
   SemanticTaxonomyEntry(
     tag: 'Leroy Merlin Rata',
     primaryCategoryId: SystemCategories.installmentsId,
-    iconKey: 'shopping_bag',
+    iconKey: 'leroy_merlin',
     colorKey: 'emerald',
     keywords: ['leroy merlin', 'finanziamento leroy merlin', 'rata leroy merlin'],
   ),

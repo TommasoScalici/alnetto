@@ -265,6 +265,7 @@ void main() {
       await store.userProfiles.saveProfile(
         current!.copyWith(
           dashboardDisplayMode: DashboardDisplayMode.cashFlow,
+          upcomingWindowDays: 14,
           notificationsEnabled: false,
           reminderHour: 11,
           updatedAt: fixedNow.add(const Duration(minutes: 1)),
@@ -274,11 +275,23 @@ void main() {
       await pumpEventQueue();
       expect(trackingSync.syncCallCount, equals(3));
 
+      // Changing only upcomingWindowDays triggers cloud sync.
+      final updatedProfile = await store.userProfiles.getProfile();
+      await store.userProfiles.saveProfile(
+        updatedProfile!.copyWith(
+          upcomingWindowDays: 3,
+          updatedAt: fixedNow.add(const Duration(minutes: 2)),
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await pumpEventQueue();
+      expect(trackingSync.syncCallCount, equals(4));
+
       // Local-only themeMode changes must not trigger cloud sync.
       await profileController.setThemeMode(ProfileThemeMode.dark);
       await Future<void>.delayed(const Duration(milliseconds: 50));
       await pumpEventQueue();
-      expect(trackingSync.syncCallCount, equals(3));
+      expect(trackingSync.syncCallCount, equals(4));
     });
 
     test('suppresses redundant list emissions and post-sync inbound echo', () async {

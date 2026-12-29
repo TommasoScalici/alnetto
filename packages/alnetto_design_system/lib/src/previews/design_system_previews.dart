@@ -11,6 +11,7 @@ import 'package:alnetto_design_system/src/widgets/an_safe_to_spend_badge.dart';
 import 'package:alnetto_design_system/src/widgets/an_safe_to_spend_bar.dart';
 import 'package:alnetto_design_system/src/widgets/an_safe_to_spend_gauge.dart';
 import 'package:alnetto_design_system/src/widgets/an_section_header.dart';
+import 'package:alnetto_design_system/src/widgets/expense_tag_badge_data.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -198,6 +199,25 @@ Widget previewExpenseTilePaused(BuildContext context, PreviewVariant variant) {
       periodSuffix: '/ mese',
       categoryIconKey: 'subscriptions',
       categoryColorKey: 'indigo',
+      onTap: () {},
+    ),
+  );
+}
+
+/// Preview of [AnExpenseTile] v2 with brand icon, dedicated due date, and category pill.
+@AlNettoPreview(name: 'AnExpenseTile — Brand & Category Pill', group: 'Expenses')
+Widget previewExpenseTileBrand(BuildContext context, PreviewVariant variant) {
+  return AlNettoPreviewWrapper(
+    variant: variant,
+    child: AnExpenseTile(
+      expense: kFixtureExpensePausedSpotify.copyWith(isPaused: false),
+      expenseIconKey: 'spotify',
+      dueDateText: 'Addebito il 15',
+      primaryCategoryLabel: 'Abbonamenti',
+      categoryIconKey: 'subscriptions',
+      categoryColorKey: 'indigo',
+      secondaryCategoryBadges: const [ExpenseTagBadgeData(label: 'PayPal', iconKey: 'paypal')],
+      periodSuffix: '/ mese',
       onTap: () {},
     ),
   );

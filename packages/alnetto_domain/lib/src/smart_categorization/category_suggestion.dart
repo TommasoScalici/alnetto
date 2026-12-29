@@ -13,6 +13,7 @@ final class CategorySuggestion {
     required this.colorKey,
     required this.confidence,
     required this.source,
+    this.suggestAsTag = true,
   }) : assert(confidence >= 0.0 && confidence <= 1.0, 'Confidence must be between 0.0 and 1.0');
 
   /// The suggested canonical system pillar category ID (one of 8 pillars).
@@ -33,6 +34,9 @@ final class CategorySuggestion {
   /// Source tier that produced this suggestion.
   final SuggestionSource source;
 
+  /// Whether this suggestion should be displayed as a reusable secondary tag chip.
+  final bool suggestAsTag;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -43,14 +47,23 @@ final class CategorySuggestion {
           iconKey == other.iconKey &&
           colorKey == other.colorKey &&
           confidence == other.confidence &&
-          source == other.source;
+          source == other.source &&
+          suggestAsTag == other.suggestAsTag;
 
   @override
-  int get hashCode =>
-      Object.hash(primaryCategoryId, suggestedTag, iconKey, colorKey, confidence, source);
+  int get hashCode => Object.hash(
+    primaryCategoryId,
+    suggestedTag,
+    iconKey,
+    colorKey,
+    confidence,
+    source,
+    suggestAsTag,
+  );
 
   @override
   String toString() =>
       'CategorySuggestion(tag: $suggestedTag, primary: ${primaryCategoryId.value}, '
-      'icon: $iconKey, confidence: ${(confidence * 100).toStringAsFixed(0)}%, source: ${source.name})';
+      'icon: $iconKey, confidence: ${(confidence * 100).toStringAsFixed(0)}%, '
+      'source: ${source.name}, suggestAsTag: $suggestAsTag)';
 }

@@ -81,7 +81,7 @@ void main() {
 
     test('retires prior contract and creates new linked successor', () {
       final result = ContractSuccession.execute(
-        oldExpense: oldExpense,
+        oldExpense: oldExpense.copyWith(iconKey: 'spotify'),
         effectiveDate: DateTime(2026, 3),
         newAmount: const Money.fromCents(1499),
         newExpenseId: ExpenseId('exp-streaming-v2'),
@@ -91,13 +91,14 @@ void main() {
       expect(result.retiredExpense.endDate, DateTime(2026, 2, 28));
       expect(result.retiredExpense.amount, const Money.fromCents(999));
 
-      // 2. Successor starts on effective date
+      // 2. Successor starts on effective date and inherits iconKey
       expect(result.newExpense.id, ExpenseId('exp-streaming-v2'));
       expect(result.newExpense.previousExpenseId, oldExpense.id);
       expect(result.newExpense.startDate, DateTime(2026, 3));
       expect(result.newExpense.amount, const Money.fromCents(1499));
       expect(result.newExpense.recurrence, oldExpense.recurrence);
       expect(result.newExpense.categoryIds, oldExpense.categoryIds);
+      expect(result.newExpense.iconKey, equals('spotify'));
     });
 
     test('preserves EveryNMonths phase when renegotiated in an off-phase month', () {

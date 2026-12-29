@@ -18,6 +18,7 @@ rules_version = '2';
 //   - base_monthly_income_minor_units: int | null (0..99999999)
 //   - base_monthly_income_currency_code: string | null (length 3)
 //   - dashboard_display_mode: string (required, 'accrual' | 'cashFlow')
+//   - upcoming_window_days: int (optional, 1..90, default 7)
 //   - last_synced_at: string (required, <= 64 chars)
 //   - updated_at: string (required, <= 64 chars)
 //   - schema_version: int (required, 1..100)
@@ -28,7 +29,7 @@ rules_version = '2';
 //   recurrence_weekday, recurrence_day_of_month, recurrence_interval_months,
 //   recurrence_month, category_ids, start_date, end_date, is_paused,
 //   reminder_enabled, is_variable_amount, last_billed_amount_minor_units,
-//   last_billed_date, notes, previous_expense_id, pause_intervals,
+//   last_billed_date, notes, previous_expense_id, pause_intervals, icon_key,
 //   created_at, updated_at, deleted_at
 //
 // Collection: users/{userId}/categories
@@ -94,6 +95,7 @@ service cloud.firestore {
           'base_monthly_income_minor_units',
           'base_monthly_income_currency_code',
           'dashboard_display_mode',
+          'upcoming_window_days',
           'last_synced_at',
           'updated_at',
           'schema_version'
@@ -120,6 +122,9 @@ service cloud.firestore {
             && data.base_monthly_income_currency_code.size() == 3))
         && data.dashboard_display_mode is string
         && data.dashboard_display_mode in ['accrual', 'cashFlow']
+        && (data.get('upcoming_window_days', 7) is int
+          && data.get('upcoming_window_days', 7) >= 1
+          && data.get('upcoming_window_days', 7) <= 90)
         && data.last_synced_at is string
         && data.last_synced_at.size() <= 64
         && data.updated_at is string
@@ -151,6 +156,7 @@ service cloud.firestore {
           'notes',
           'previous_expense_id',
           'pause_intervals',
+          'icon_key',
           'created_at',
           'updated_at',
           'deleted_at'
@@ -203,6 +209,7 @@ service cloud.firestore {
         && isNullableString(data, 'previous_expense_id', 128)
         && data.pause_intervals is list
         && data.pause_intervals.size() <= 100
+        && isNullableString(data, 'icon_key', 64)
         && data.created_at is string
         && data.created_at.size() <= 64
         && data.updated_at is string
@@ -298,7 +305,7 @@ service cloud.firestore {
         && data.sources.size() >= 1
         && data.sources.size() <= 10
         && data.last_source is string
-        && data.last_source in ['profile_menu', 'cloud_sync_gate', 'ai_import_gate']
+        && data.last_source in ['profile_menu', 'cloud_sync_gate', 'ai_import_gate', 'expense_icon_gate']
         && data.locale is string
         && data.locale.size() >= 2
         && data.locale.size() <= 16

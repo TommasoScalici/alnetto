@@ -130,7 +130,7 @@ void main() {
 
         final results = await categorizer.suggest(title: 'Abbonamento streaming');
         expect(results, hasLength(3));
-        expect(results[0].iconKey, 'tv');
+        expect(results[0].iconKey, 'netflix');
         expect(results[0].colorKey, 'rose');
         expect(results[1].iconKey, 'sports_esports');
         expect(results[1].colorKey, 'cyan');

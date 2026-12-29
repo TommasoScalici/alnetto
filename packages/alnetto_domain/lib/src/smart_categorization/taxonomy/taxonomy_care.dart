@@ -8,7 +8,7 @@ const List<SemanticTaxonomyEntry> careTaxonomy = [
     tag: 'Asilo Nido',
     tagTranslations: {'it': 'Asilo Nido', 'en': 'Daycare'},
     primaryCategoryId: SystemCategories.careId,
-    iconKey: 'school',
+    iconKey: 'child_care',
     colorKey: 'teal',
     keywords: [
       'asilo nido',
@@ -180,7 +180,7 @@ const List<SemanticTaxonomyEntry> careTaxonomy = [
     tag: 'Baby Sitter',
     tagTranslations: {'it': 'Baby Sitter', 'en': 'Babysitter'},
     primaryCategoryId: SystemCategories.careId,
-    iconKey: 'school',
+    iconKey: 'child_care',
     colorKey: 'rose',
     keywords: [
       'babysitter',
@@ -220,6 +220,22 @@ const List<SemanticTaxonomyEntry> careTaxonomy = [
       'therapy',
       'counseling',
       'psychotherapy',
+    ],
+  ),
+  SemanticTaxonomyEntry(
+    tag: 'Colf e Pulizie',
+    tagTranslations: {'it': 'Colf e Pulizie', 'en': 'Housekeeping'},
+    primaryCategoryId: SystemCategories.careId,
+    iconKey: 'cleaning_services',
+    colorKey: 'teal',
+    keywords: [
+      'colf',
+      'pulizie casa',
+      'collaboratrice domestica',
+      'donna delle pulizie',
+      'housekeeping',
+      'cleaning service',
+      'maid service',
     ],
   ),
 ];

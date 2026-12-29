@@ -117,6 +117,7 @@ void main() {
         'base_monthly_income_minor_units': 280000,
         'base_monthly_income_currency_code': 'EUR',
         'dashboard_display_mode': 'cashFlow',
+        'upcoming_window_days': 30,
         'notifications_enabled': true,
         'reminder_days_before': 3,
         'reminder_hour': 18,
@@ -152,6 +153,7 @@ void main() {
       final syncedProfile = await dataStore.userProfiles.getProfile();
       expect(syncedProfile?.baseMonthlyIncome, equals(const Money.fromCents(280000)));
       expect(syncedProfile?.dashboardDisplayMode, equals(DashboardDisplayMode.cashFlow));
+      expect(syncedProfile?.upcomingWindowDays, equals(30));
       expect(syncedProfile?.notificationsEnabled, isTrue);
       expect(syncedProfile?.reminderDaysBefore, equals(3));
       expect(syncedProfile?.reminderHour, equals(18));

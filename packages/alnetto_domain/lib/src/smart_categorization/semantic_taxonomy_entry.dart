@@ -12,6 +12,7 @@ final class SemanticTaxonomyEntry {
     required this.colorKey,
     required this.keywords,
     this.tagTranslations = const {},
+    this.suggestAsTag = true,
   });
 
   /// Canonical tag name (e.g. "Spotify", "Netflix", "Enel", "Telepass").
@@ -31,6 +32,12 @@ final class SemanticTaxonomyEntry {
 
   /// List of matching keywords or aliases in lowercase.
   final List<String> keywords;
+
+  /// Whether this entry should be offered as a reusable secondary category tag chip.
+  ///
+  /// Single-subscription brands (e.g. Spotify, Netflix, Iliad) should set this to `false`
+  /// so they drive primary category and expense icon detection without creating one-off tags.
+  final bool suggestAsTag;
 
   /// Resolves the localized tag name for the given [languageCode],
   /// falling back to [tag] if no specific translation exists.

@@ -4,10 +4,12 @@ import 'package:alnetto_domain/src/smart_categorization/taxonomy/taxonomy_instal
 import 'package:alnetto_domain/src/smart_categorization/taxonomy/taxonomy_insurance.dart';
 import 'package:alnetto_domain/src/smart_categorization/taxonomy/taxonomy_leases.dart';
 import 'package:alnetto_domain/src/smart_categorization/taxonomy/taxonomy_loans.dart';
+import 'package:alnetto_domain/src/smart_categorization/taxonomy/taxonomy_subscriptions_digital.dart';
+import 'package:alnetto_domain/src/smart_categorization/taxonomy/taxonomy_subscriptions_lifestyle.dart';
 import 'package:alnetto_domain/src/smart_categorization/taxonomy/taxonomy_subscriptions_media.dart';
-import 'package:alnetto_domain/src/smart_categorization/taxonomy/taxonomy_subscriptions_services.dart';
 import 'package:alnetto_domain/src/smart_categorization/taxonomy/taxonomy_taxes.dart';
-import 'package:alnetto_domain/src/smart_categorization/taxonomy/taxonomy_utilities.dart';
+import 'package:alnetto_domain/src/smart_categorization/taxonomy/taxonomy_utilities_energy.dart';
+import 'package:alnetto_domain/src/smart_categorization/taxonomy/taxonomy_utilities_telecom.dart';
 
 /// Aggregated, canonical deterministic semantic taxonomy of common recurring expenses.
 abstract final class SemanticTaxonomy {
@@ -15,8 +17,10 @@ abstract final class SemanticTaxonomy {
   /// and international recurring expenditure patterns.
   static const List<SemanticTaxonomyEntry> all = [
     ...subscriptionsMediaTaxonomy,
-    ...subscriptionsServicesTaxonomy,
-    ...utilitiesTaxonomy,
+    ...subscriptionsDigitalTaxonomy,
+    ...subscriptionsLifestyleTaxonomy,
+    ...utilitiesEnergyTaxonomy,
+    ...utilitiesTelecomTaxonomy,
     ...leasesTaxonomy,
     ...loansTaxonomy,
     ...installmentsTaxonomy,

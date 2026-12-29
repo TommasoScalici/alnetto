@@ -25,7 +25,7 @@ final class Schema2 extends i0.VersionedSchema {
       entityName: 'categories',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -43,7 +43,7 @@ final class Schema2 extends i0.VersionedSchema {
       entityName: 'expenses',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_6,
@@ -71,10 +71,10 @@ final class Schema2 extends i0.VersionedSchema {
       withoutRowId: false,
       isStrict: false,
       tableConstraints: [
-        'PRIMARY KEY(expense_id, category_id)',
-        'FOREIGN KEY(expense_id)REFERENCES expenses(id)ON DELETE CASCADE',
-        'FOREIGN KEY(category_id)REFERENCES categories(id)ON DELETE RESTRICT',
-        'UNIQUE(expense_id, order_index)',
+        'PRIMARY KEY (expense_id, category_id)',
+        'FOREIGN KEY (expense_id) REFERENCES expenses(id) ON DELETE CASCADE',
+        'FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE RESTRICT',
+        'UNIQUE (expense_id, order_index)',
       ],
       columns: [_column_18, _column_19, _column_20],
       attachedDatabase: database,
@@ -86,7 +86,7 @@ final class Schema2 extends i0.VersionedSchema {
       entityName: 'budgets',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_21,
@@ -105,7 +105,7 @@ final class Schema2 extends i0.VersionedSchema {
       entityName: 'user_profiles',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_24,
@@ -283,7 +283,7 @@ i1.GeneratedColumn<int> _column_10(String aliasedName) =>
       aliasedName,
       true,
       type: i1.DriftSqlType.int,
-      $customConstraints: 'CHECK (recurrence_weekday IS NULL OR(recurrence_weekday >= 1 AND recurrence_weekday <= 7))',
+      $customConstraints: 'CHECK (recurrence_weekday IS NULL OR (recurrence_weekday >= 1 AND recurrence_weekday <= 7))',
     );
 i1.GeneratedColumn<int> _column_11(String aliasedName) =>
     i1.GeneratedColumn<int>(
@@ -291,7 +291,7 @@ i1.GeneratedColumn<int> _column_11(String aliasedName) =>
       aliasedName,
       true,
       type: i1.DriftSqlType.int,
-      $customConstraints: 'CHECK (recurrence_day_of_month IS NULL OR(recurrence_day_of_month >= 1 AND recurrence_day_of_month <= 31))',
+      $customConstraints: 'CHECK (recurrence_day_of_month IS NULL OR (recurrence_day_of_month >= 1 AND recurrence_day_of_month <= 31))',
     );
 i1.GeneratedColumn<int> _column_12(String aliasedName) =>
     i1.GeneratedColumn<int>(
@@ -307,7 +307,7 @@ i1.GeneratedColumn<int> _column_13(String aliasedName) =>
       aliasedName,
       true,
       type: i1.DriftSqlType.int,
-      $customConstraints: 'CHECK (recurrence_month IS NULL OR(recurrence_month >= 1 AND recurrence_month <= 12))',
+      $customConstraints: 'CHECK (recurrence_month IS NULL OR (recurrence_month >= 1 AND recurrence_month <= 12))',
     );
 i1.GeneratedColumn<String> _column_14(String aliasedName) =>
     i1.GeneratedColumn<String>(
@@ -539,7 +539,7 @@ final class Schema3 extends i0.VersionedSchema {
       entityName: 'categories',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -557,7 +557,7 @@ final class Schema3 extends i0.VersionedSchema {
       entityName: 'expenses',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_6,
@@ -586,10 +586,10 @@ final class Schema3 extends i0.VersionedSchema {
       withoutRowId: false,
       isStrict: false,
       tableConstraints: [
-        'PRIMARY KEY(expense_id, category_id)',
-        'FOREIGN KEY(expense_id)REFERENCES expenses(id)ON DELETE CASCADE',
-        'FOREIGN KEY(category_id)REFERENCES categories(id)ON DELETE RESTRICT',
-        'UNIQUE(expense_id, order_index)',
+        'PRIMARY KEY (expense_id, category_id)',
+        'FOREIGN KEY (expense_id) REFERENCES expenses(id) ON DELETE CASCADE',
+        'FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE RESTRICT',
+        'UNIQUE (expense_id, order_index)',
       ],
       columns: [_column_18, _column_19, _column_20],
       attachedDatabase: database,
@@ -601,7 +601,7 @@ final class Schema3 extends i0.VersionedSchema {
       entityName: 'budgets',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_21,
@@ -620,7 +620,7 @@ final class Schema3 extends i0.VersionedSchema {
       entityName: 'user_profiles',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_24,
@@ -807,7 +807,7 @@ final class Schema4 extends i0.VersionedSchema {
       entityName: 'categories',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -825,7 +825,7 @@ final class Schema4 extends i0.VersionedSchema {
       entityName: 'expenses',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_6,
@@ -854,10 +854,10 @@ final class Schema4 extends i0.VersionedSchema {
       withoutRowId: false,
       isStrict: false,
       tableConstraints: [
-        'PRIMARY KEY(expense_id, category_id)',
-        'FOREIGN KEY(expense_id)REFERENCES expenses(id)ON DELETE CASCADE',
-        'FOREIGN KEY(category_id)REFERENCES categories(id)ON DELETE RESTRICT',
-        'UNIQUE(expense_id, order_index)',
+        'PRIMARY KEY (expense_id, category_id)',
+        'FOREIGN KEY (expense_id) REFERENCES expenses(id) ON DELETE CASCADE',
+        'FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE RESTRICT',
+        'UNIQUE (expense_id, order_index)',
       ],
       columns: [_column_18, _column_19, _column_20],
       attachedDatabase: database,
@@ -869,7 +869,7 @@ final class Schema4 extends i0.VersionedSchema {
       entityName: 'budgets',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_21,
@@ -888,7 +888,7 @@ final class Schema4 extends i0.VersionedSchema {
       entityName: 'user_profiles',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_24,
@@ -916,7 +916,7 @@ final class Schema4 extends i0.VersionedSchema {
       entityName: 'monthly_income_overrides',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_38,
@@ -1051,7 +1051,7 @@ final class Schema5 extends i0.VersionedSchema {
       entityName: 'categories',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -1070,7 +1070,7 @@ final class Schema5 extends i0.VersionedSchema {
       entityName: 'expenses',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_6,
@@ -1099,10 +1099,10 @@ final class Schema5 extends i0.VersionedSchema {
       withoutRowId: false,
       isStrict: false,
       tableConstraints: [
-        'PRIMARY KEY(expense_id, category_id)',
-        'FOREIGN KEY(expense_id)REFERENCES expenses(id)ON DELETE CASCADE',
-        'FOREIGN KEY(category_id)REFERENCES categories(id)ON DELETE RESTRICT',
-        'UNIQUE(expense_id, order_index)',
+        'PRIMARY KEY (expense_id, category_id)',
+        'FOREIGN KEY (expense_id) REFERENCES expenses(id) ON DELETE CASCADE',
+        'FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE RESTRICT',
+        'UNIQUE (expense_id, order_index)',
       ],
       columns: [_column_18, _column_19, _column_20],
       attachedDatabase: database,
@@ -1114,7 +1114,7 @@ final class Schema5 extends i0.VersionedSchema {
       entityName: 'budgets',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_21,
@@ -1133,7 +1133,7 @@ final class Schema5 extends i0.VersionedSchema {
       entityName: 'user_profiles',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_24,
@@ -1162,7 +1162,7 @@ final class Schema5 extends i0.VersionedSchema {
       entityName: 'monthly_income_overrides',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_38,
@@ -1301,7 +1301,7 @@ final class Schema6 extends i0.VersionedSchema {
       entityName: 'categories',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -1320,7 +1320,7 @@ final class Schema6 extends i0.VersionedSchema {
       entityName: 'expenses',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_6,
@@ -1352,10 +1352,10 @@ final class Schema6 extends i0.VersionedSchema {
       withoutRowId: false,
       isStrict: false,
       tableConstraints: [
-        'PRIMARY KEY(expense_id, category_id)',
-        'FOREIGN KEY(expense_id)REFERENCES expenses(id)ON DELETE CASCADE',
-        'FOREIGN KEY(category_id)REFERENCES categories(id)ON DELETE RESTRICT',
-        'UNIQUE(expense_id, order_index)',
+        'PRIMARY KEY (expense_id, category_id)',
+        'FOREIGN KEY (expense_id) REFERENCES expenses(id) ON DELETE CASCADE',
+        'FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE RESTRICT',
+        'UNIQUE (expense_id, order_index)',
       ],
       columns: [_column_18, _column_19, _column_20],
       attachedDatabase: database,
@@ -1367,7 +1367,7 @@ final class Schema6 extends i0.VersionedSchema {
       entityName: 'budgets',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_21,
@@ -1386,7 +1386,7 @@ final class Schema6 extends i0.VersionedSchema {
       entityName: 'user_profiles',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_24,
@@ -1415,7 +1415,7 @@ final class Schema6 extends i0.VersionedSchema {
       entityName: 'monthly_income_overrides',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_38,
@@ -1550,7 +1550,7 @@ final class Schema7 extends i0.VersionedSchema {
       entityName: 'categories',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -1569,7 +1569,7 @@ final class Schema7 extends i0.VersionedSchema {
       entityName: 'expenses',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_6,
@@ -1602,10 +1602,10 @@ final class Schema7 extends i0.VersionedSchema {
       withoutRowId: false,
       isStrict: false,
       tableConstraints: [
-        'PRIMARY KEY(expense_id, category_id)',
-        'FOREIGN KEY(expense_id)REFERENCES expenses(id)ON DELETE CASCADE',
-        'FOREIGN KEY(category_id)REFERENCES categories(id)ON DELETE RESTRICT',
-        'UNIQUE(expense_id, order_index)',
+        'PRIMARY KEY (expense_id, category_id)',
+        'FOREIGN KEY (expense_id) REFERENCES expenses(id) ON DELETE CASCADE',
+        'FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE RESTRICT',
+        'UNIQUE (expense_id, order_index)',
       ],
       columns: [_column_18, _column_19, _column_20],
       attachedDatabase: database,
@@ -1617,7 +1617,7 @@ final class Schema7 extends i0.VersionedSchema {
       entityName: 'budgets',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_21,
@@ -1636,7 +1636,7 @@ final class Schema7 extends i0.VersionedSchema {
       entityName: 'user_profiles',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_24,
@@ -1665,7 +1665,7 @@ final class Schema7 extends i0.VersionedSchema {
       entityName: 'monthly_income_overrides',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_38,
@@ -1684,7 +1684,7 @@ final class Schema7 extends i0.VersionedSchema {
       entityName: 'expense_pause_intervals',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [_column_0, _column_45, _column_46, _column_47, _column_4],
       attachedDatabase: database,
     ),
@@ -1775,7 +1775,7 @@ i1.GeneratedColumn<String> _column_44(String aliasedName) =>
       aliasedName,
       true,
       type: i1.DriftSqlType.string,
-      $customConstraints: 'NULL REFERENCES expenses(id)ON DELETE SET NULL',
+      $customConstraints: 'NULL REFERENCES expenses(id) ON DELETE SET NULL',
     );
 
 class Shape13 extends i0.VersionedTable {
@@ -1798,7 +1798,7 @@ i1.GeneratedColumn<String> _column_45(String aliasedName) =>
       aliasedName,
       false,
       type: i1.DriftSqlType.string,
-      $customConstraints: 'NOT NULL REFERENCES expenses(id)ON DELETE CASCADE',
+      $customConstraints: 'NOT NULL REFERENCES expenses(id) ON DELETE CASCADE',
     );
 i1.GeneratedColumn<String> _column_46(String aliasedName) =>
     i1.GeneratedColumn<String>(
@@ -1840,7 +1840,7 @@ final class Schema8 extends i0.VersionedSchema {
       entityName: 'categories',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -1859,7 +1859,7 @@ final class Schema8 extends i0.VersionedSchema {
       entityName: 'expenses',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_6,
@@ -1892,10 +1892,10 @@ final class Schema8 extends i0.VersionedSchema {
       withoutRowId: false,
       isStrict: false,
       tableConstraints: [
-        'PRIMARY KEY(expense_id, category_id)',
-        'FOREIGN KEY(expense_id)REFERENCES expenses(id)ON DELETE CASCADE',
-        'FOREIGN KEY(category_id)REFERENCES categories(id)ON DELETE RESTRICT',
-        'UNIQUE(expense_id, order_index)',
+        'PRIMARY KEY (expense_id, category_id)',
+        'FOREIGN KEY (expense_id) REFERENCES expenses(id) ON DELETE CASCADE',
+        'FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE RESTRICT',
+        'UNIQUE (expense_id, order_index)',
       ],
       columns: [_column_18, _column_19, _column_20],
       attachedDatabase: database,
@@ -1907,7 +1907,7 @@ final class Schema8 extends i0.VersionedSchema {
       entityName: 'user_profiles',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_24,
@@ -1936,7 +1936,7 @@ final class Schema8 extends i0.VersionedSchema {
       entityName: 'monthly_income_overrides',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_38,
@@ -1955,7 +1955,7 @@ final class Schema8 extends i0.VersionedSchema {
       entityName: 'expense_pause_intervals',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [_column_0, _column_45, _column_46, _column_47, _column_4],
       attachedDatabase: database,
     ),
@@ -2016,7 +2016,7 @@ final class Schema9 extends i0.VersionedSchema {
       entityName: 'categories',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_1,
@@ -2035,7 +2035,7 @@ final class Schema9 extends i0.VersionedSchema {
       entityName: 'expenses',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_6,
@@ -2068,10 +2068,10 @@ final class Schema9 extends i0.VersionedSchema {
       withoutRowId: false,
       isStrict: false,
       tableConstraints: [
-        'PRIMARY KEY(expense_id, category_id)',
-        'FOREIGN KEY(expense_id)REFERENCES expenses(id)ON DELETE CASCADE',
-        'FOREIGN KEY(category_id)REFERENCES categories(id)ON DELETE RESTRICT',
-        'UNIQUE(expense_id, order_index)',
+        'PRIMARY KEY (expense_id, category_id)',
+        'FOREIGN KEY (expense_id) REFERENCES expenses(id) ON DELETE CASCADE',
+        'FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE RESTRICT',
+        'UNIQUE (expense_id, order_index)',
       ],
       columns: [_column_18, _column_19, _column_20],
       attachedDatabase: database,
@@ -2083,7 +2083,7 @@ final class Schema9 extends i0.VersionedSchema {
       entityName: 'user_profiles',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_24,
@@ -2115,7 +2115,7 @@ final class Schema9 extends i0.VersionedSchema {
       entityName: 'monthly_income_overrides',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [
         _column_0,
         _column_38,
@@ -2134,7 +2134,7 @@ final class Schema9 extends i0.VersionedSchema {
       entityName: 'expense_pause_intervals',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(id)'],
+      tableConstraints: ['PRIMARY KEY (id)'],
       columns: [_column_0, _column_45, _column_46, _column_47, _column_4],
       attachedDatabase: database,
     ),
@@ -2145,7 +2145,7 @@ final class Schema9 extends i0.VersionedSchema {
       entityName: 'sync_tombstones',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['PRIMARY KEY(entity_type, entity_id)'],
+      tableConstraints: ['PRIMARY KEY (entity_type, entity_id)'],
       columns: [_column_51, _column_52, _column_53],
       attachedDatabase: database,
     ),
@@ -2294,6 +2294,316 @@ i1.GeneratedColumn<String> _column_53(String aliasedName) =>
       type: i1.DriftSqlType.string,
       $customConstraints: 'NOT NULL',
     );
+
+final class Schema10 extends i0.VersionedSchema {
+  Schema10({required super.database}) : super(version: 10);
+  @override
+  late final List<i1.DatabaseSchemaEntity> entities = [
+    categories,
+    expenses,
+    expenseCategories,
+    userProfiles,
+    monthlyIncomeOverrides,
+    expensePauseIntervals,
+    syncTombstones,
+    idxCategoriesName,
+    idxExpensesStartDate,
+    idxExpensesTitle,
+    idxExpensesPreviousExpenseId,
+    idxExpenseCategoriesCategoryId,
+    uniqIncomeOverrideYearMonth,
+    idxPauseIntervalsExpenseId,
+    idxSyncTombstonesDeletedAt,
+  ];
+  late final Shape9 categories = Shape9(
+    source: i0.VersionedTable(
+      entityName: 'categories',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY (id)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_39,
+        _column_4,
+        _column_5,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape16 expenses = Shape16(
+    source: i0.VersionedTable(
+      entityName: 'expenses',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY (id)'],
+      columns: [
+        _column_0,
+        _column_6,
+        _column_7,
+        _column_8,
+        _column_9,
+        _column_10,
+        _column_11,
+        _column_12,
+        _column_13,
+        _column_14,
+        _column_15,
+        _column_16,
+        _column_32,
+        _column_41,
+        _column_42,
+        _column_43,
+        _column_17,
+        _column_54,
+        _column_44,
+        _column_4,
+        _column_5,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape2 expenseCategories = Shape2(
+    source: i0.VersionedTable(
+      entityName: 'expense_categories',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [
+        'PRIMARY KEY (expense_id, category_id)',
+        'FOREIGN KEY (expense_id) REFERENCES expenses(id) ON DELETE CASCADE',
+        'FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE RESTRICT',
+        'UNIQUE (expense_id, order_index)',
+      ],
+      columns: [_column_18, _column_19, _column_20],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape17 userProfiles = Shape17(
+    source: i0.VersionedTable(
+      entityName: 'user_profiles',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY (id)'],
+      columns: [
+        _column_0,
+        _column_24,
+        _column_25,
+        _column_26,
+        _column_27,
+        _column_28,
+        _column_29,
+        _column_30,
+        _column_33,
+        _column_34,
+        _column_35,
+        _column_36,
+        _column_37,
+        _column_48,
+        _column_49,
+        _column_50,
+        _column_40,
+        _column_55,
+        _column_31,
+        _column_4,
+        _column_5,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape8 monthlyIncomeOverrides = Shape8(
+    source: i0.VersionedTable(
+      entityName: 'monthly_income_overrides',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY (id)'],
+      columns: [
+        _column_0,
+        _column_38,
+        _column_7,
+        _column_8,
+        _column_17,
+        _column_4,
+        _column_5,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape13 expensePauseIntervals = Shape13(
+    source: i0.VersionedTable(
+      entityName: 'expense_pause_intervals',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY (id)'],
+      columns: [_column_0, _column_45, _column_46, _column_47, _column_4],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape15 syncTombstones = Shape15(
+    source: i0.VersionedTable(
+      entityName: 'sync_tombstones',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY (entity_type, entity_id)'],
+      columns: [_column_51, _column_52, _column_53],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Index idxCategoriesName = i1.Index(
+    'idx_categories_name',
+    'CREATE INDEX idx_categories_name ON categories (name)',
+  );
+  final i1.Index idxExpensesStartDate = i1.Index(
+    'idx_expenses_start_date',
+    'CREATE INDEX idx_expenses_start_date ON expenses (start_date)',
+  );
+  final i1.Index idxExpensesTitle = i1.Index(
+    'idx_expenses_title',
+    'CREATE INDEX idx_expenses_title ON expenses (title)',
+  );
+  final i1.Index idxExpensesPreviousExpenseId = i1.Index(
+    'idx_expenses_previous_expense_id',
+    'CREATE INDEX idx_expenses_previous_expense_id ON expenses (previous_expense_id)',
+  );
+  final i1.Index idxExpenseCategoriesCategoryId = i1.Index(
+    'idx_expense_categories_category_id',
+    'CREATE INDEX idx_expense_categories_category_id ON expense_categories (category_id)',
+  );
+  final i1.Index uniqIncomeOverrideYearMonth = i1.Index(
+    'uniq_income_override_year_month',
+    'CREATE UNIQUE INDEX uniq_income_override_year_month ON monthly_income_overrides (year_month)',
+  );
+  final i1.Index idxPauseIntervalsExpenseId = i1.Index(
+    'idx_pause_intervals_expense_id',
+    'CREATE INDEX idx_pause_intervals_expense_id ON expense_pause_intervals (expense_id)',
+  );
+  final i1.Index idxSyncTombstonesDeletedAt = i1.Index(
+    'idx_sync_tombstones_deleted_at',
+    'CREATE INDEX idx_sync_tombstones_deleted_at ON sync_tombstones (deleted_at)',
+  );
+}
+
+class Shape16 extends i0.VersionedTable {
+  Shape16({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<String> get id =>
+      columnsByName['id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get title =>
+      columnsByName['title']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get amountMinorUnits =>
+      columnsByName['amount_minor_units']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get currencyCode =>
+      columnsByName['currency_code']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get recurrenceKind =>
+      columnsByName['recurrence_kind']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get recurrenceWeekday =>
+      columnsByName['recurrence_weekday']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get recurrenceDayOfMonth =>
+      columnsByName['recurrence_day_of_month']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get recurrenceIntervalMonths =>
+      columnsByName['recurrence_interval_months']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get recurrenceMonth =>
+      columnsByName['recurrence_month']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get startDate =>
+      columnsByName['start_date']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get endDate =>
+      columnsByName['end_date']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get isPaused =>
+      columnsByName['is_paused']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get reminderEnabled =>
+      columnsByName['reminder_enabled']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get isVariableAmount =>
+      columnsByName['is_variable_amount']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get lastBilledAmountMinorUnits =>
+      columnsByName['last_billed_amount_minor_units']!
+          as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get lastBilledDate =>
+      columnsByName['last_billed_date']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get notes =>
+      columnsByName['notes']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get iconKey =>
+      columnsByName['icon_key']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get previousExpenseId =>
+      columnsByName['previous_expense_id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get createdAt =>
+      columnsByName['created_at']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get updatedAt =>
+      columnsByName['updated_at']! as i1.GeneratedColumn<String>;
+}
+
+i1.GeneratedColumn<String> _column_54(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'icon_key',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NULL',
+    );
+
+class Shape17 extends i0.VersionedTable {
+  Shape17({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<String> get id =>
+      columnsByName['id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get email =>
+      columnsByName['email']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get displayName =>
+      columnsByName['display_name']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get photoUrl =>
+      columnsByName['photo_url']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get isGuest =>
+      columnsByName['is_guest']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get tier =>
+      columnsByName['tier']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get themeMode =>
+      columnsByName['theme_mode']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get cloudSyncEnabled =>
+      columnsByName['cloud_sync_enabled']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get notificationsEnabled =>
+      columnsByName['notifications_enabled']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get reminderDaysBefore =>
+      columnsByName['reminder_days_before']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get reminderHour =>
+      columnsByName['reminder_hour']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get reminderMinute =>
+      columnsByName['reminder_minute']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get baseMonthlyIncomeMinorUnits =>
+      columnsByName['base_monthly_income_minor_units']!
+          as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get baseMonthlyIncomeCurrencyCode =>
+      columnsByName['base_monthly_income_currency_code']!
+          as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get analyticsConsent =>
+      columnsByName['analytics_consent']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get crashlyticsConsent =>
+      columnsByName['crashlytics_consent']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get dashboardDisplayMode =>
+      columnsByName['dashboard_display_mode']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get upcomingWindowDays =>
+      columnsByName['upcoming_window_days']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get lastSyncedAt =>
+      columnsByName['last_synced_at']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get createdAt =>
+      columnsByName['created_at']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get updatedAt =>
+      columnsByName['updated_at']! as i1.GeneratedColumn<String>;
+}
+
+i1.GeneratedColumn<int> _column_55(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'upcoming_window_days',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NOT NULL DEFAULT 7 CHECK (upcoming_window_days >= 1 AND upcoming_window_days <= 90)',
+      defaultValue: const i1.CustomExpression('7'),
+    );
 i0.MigrationStepWithVersion migrationSteps({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
   required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
@@ -2303,6 +2613,7 @@ i0.MigrationStepWithVersion migrationSteps({
   required Future<void> Function(i1.Migrator m, Schema7 schema) from6To7,
   required Future<void> Function(i1.Migrator m, Schema8 schema) from7To8,
   required Future<void> Function(i1.Migrator m, Schema9 schema) from8To9,
+  required Future<void> Function(i1.Migrator m, Schema10 schema) from9To10,
 }) {
   return (currentVersion, database) async {
     switch (currentVersion) {
@@ -2346,6 +2657,11 @@ i0.MigrationStepWithVersion migrationSteps({
         final migrator = i1.Migrator(database, schema);
         await from8To9(migrator, schema);
         return 9;
+      case 9:
+        final schema = Schema10(database: database);
+        final migrator = i1.Migrator(database, schema);
+        await from9To10(migrator, schema);
+        return 10;
       default:
         throw ArgumentError.value('Unknown migration from $currentVersion');
     }
@@ -2361,6 +2677,7 @@ i1.OnUpgrade stepByStep({
   required Future<void> Function(i1.Migrator m, Schema7 schema) from6To7,
   required Future<void> Function(i1.Migrator m, Schema8 schema) from7To8,
   required Future<void> Function(i1.Migrator m, Schema9 schema) from8To9,
+  required Future<void> Function(i1.Migrator m, Schema10 schema) from9To10,
 }) => i0.VersionedSchema.stepByStepHelper(
   step: migrationSteps(
     from1To2: from1To2,
@@ -2371,5 +2688,6 @@ i1.OnUpgrade stepByStep({
     from6To7: from6To7,
     from7To8: from7To8,
     from8To9: from8To9,
+    from9To10: from9To10,
   ),
 );

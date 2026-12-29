@@ -73,6 +73,7 @@ const List<SemanticTaxonomyEntry> loansTaxonomy = [
     iconKey: 'account_balance',
     colorKey: 'emerald',
     keywords: ['intesa sanpaolo', 'intesa', 'banca intesa', 'mutuo intesa', 'prestito intesa'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'UniCredit',
@@ -80,6 +81,7 @@ const List<SemanticTaxonomyEntry> loansTaxonomy = [
     iconKey: 'account_balance',
     colorKey: 'rose',
     keywords: ['unicredit', 'banca unicredit', 'mutuo unicredit', 'prestito unicredit'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'BNL BNP Paribas',
@@ -87,6 +89,7 @@ const List<SemanticTaxonomyEntry> loansTaxonomy = [
     iconKey: 'account_balance',
     colorKey: 'emerald',
     keywords: ['bnl', 'bnp paribas', 'mutuo bnl', 'prestito bnl'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'Banco BPM',
@@ -94,6 +97,7 @@ const List<SemanticTaxonomyEntry> loansTaxonomy = [
     iconKey: 'account_balance',
     colorKey: 'blue',
     keywords: ['banco bpm', 'bpm', 'mutuo bpm', 'prestito bpm'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'Crédit Agricole',
@@ -101,6 +105,7 @@ const List<SemanticTaxonomyEntry> loansTaxonomy = [
     iconKey: 'account_balance',
     colorKey: 'teal',
     keywords: ['credit agricole', 'cariparma', 'mutuo credit agricole'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'BPER Banca',
@@ -108,6 +113,7 @@ const List<SemanticTaxonomyEntry> loansTaxonomy = [
     iconKey: 'account_balance',
     colorKey: 'blue',
     keywords: ['bper', 'bper banca', 'mutuo bper'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'Monte dei Paschi',
@@ -115,6 +121,7 @@ const List<SemanticTaxonomyEntry> loansTaxonomy = [
     iconKey: 'account_balance',
     colorKey: 'amber',
     keywords: ['mps', 'monte dei paschi', 'banca mps', 'mutuo mps'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'Credem',
@@ -122,6 +129,7 @@ const List<SemanticTaxonomyEntry> loansTaxonomy = [
     iconKey: 'account_balance',
     colorKey: 'rose',
     keywords: ['credem', 'credem banca', 'mutuo credem'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'Mediolanum',
@@ -129,6 +137,7 @@ const List<SemanticTaxonomyEntry> loansTaxonomy = [
     iconKey: 'account_balance',
     colorKey: 'blue',
     keywords: ['mediolanum', 'banca mediolanum', 'mutuo mediolanum'],
+    suggestAsTag: false,
   ),
 
   // Consumer Credit Agencies
@@ -138,6 +147,7 @@ const List<SemanticTaxonomyEntry> loansTaxonomy = [
     iconKey: 'account_balance',
     colorKey: 'emerald',
     keywords: ['findomestic', 'rata findomestic', 'prestito findomestic'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'Compass',
@@ -145,6 +155,7 @@ const List<SemanticTaxonomyEntry> loansTaxonomy = [
     iconKey: 'account_balance',
     colorKey: 'blue',
     keywords: ['compass', 'rata compass', 'prestito compass'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'Agos Ducato',
@@ -152,6 +163,7 @@ const List<SemanticTaxonomyEntry> loansTaxonomy = [
     iconKey: 'account_balance',
     colorKey: 'emerald',
     keywords: ['agos', 'agos ducato', 'rata agos', 'prestito agos'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'Santander Consumer Bank',
@@ -159,6 +171,7 @@ const List<SemanticTaxonomyEntry> loansTaxonomy = [
     iconKey: 'account_balance',
     colorKey: 'rose',
     keywords: ['santander', 'santander consumer', 'rata santander', 'prestito santander'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'Cofidis',
@@ -166,6 +179,7 @@ const List<SemanticTaxonomyEntry> loansTaxonomy = [
     iconKey: 'account_balance',
     colorKey: 'rose',
     keywords: ['cofidis', 'rata cofidis', 'prestito cofidis'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'FCA Bank',
@@ -173,6 +187,7 @@ const List<SemanticTaxonomyEntry> loansTaxonomy = [
     iconKey: 'account_balance',
     colorKey: 'blue',
     keywords: ['fca bank', 'stellantis financial', 'rata stellantis'],
+    suggestAsTag: false,
   ),
 
   // International Financial Institutions
@@ -182,6 +197,7 @@ const List<SemanticTaxonomyEntry> loansTaxonomy = [
     iconKey: 'account_balance',
     colorKey: 'amber',
     keywords: ['ing direct', 'ing conto arancio', 'mutuo arancio', 'prestito ing'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'Deutsche Bank',
@@ -189,6 +205,7 @@ const List<SemanticTaxonomyEntry> loansTaxonomy = [
     iconKey: 'account_balance',
     colorKey: 'blue',
     keywords: ['deutsche bank', 'db mutuo', 'prestito db easy'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'Barclays',
@@ -196,6 +213,7 @@ const List<SemanticTaxonomyEntry> loansTaxonomy = [
     iconKey: 'account_balance',
     colorKey: 'cyan',
     keywords: ['barclays', 'barclays loan', 'barclays mortgage'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'Chase',
@@ -203,6 +221,7 @@ const List<SemanticTaxonomyEntry> loansTaxonomy = [
     iconKey: 'account_balance',
     colorKey: 'blue',
     keywords: ['chase', 'jpmorgan chase', 'chase mortgage', 'chase auto loan'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'Bank of America',
@@ -210,6 +229,7 @@ const List<SemanticTaxonomyEntry> loansTaxonomy = [
     iconKey: 'account_balance',
     colorKey: 'rose',
     keywords: ['bank of america', 'bofa', 'bofa loan'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'Wells Fargo',
@@ -217,6 +237,7 @@ const List<SemanticTaxonomyEntry> loansTaxonomy = [
     iconKey: 'account_balance',
     colorKey: 'amber',
     keywords: ['wells fargo', 'wells fargo mortgage', 'wells fargo loan'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'Citi',
@@ -224,5 +245,6 @@ const List<SemanticTaxonomyEntry> loansTaxonomy = [
     iconKey: 'account_balance',
     colorKey: 'blue',
     keywords: ['citibank', 'citi', 'citi loan', 'citi mortgage'],
+    suggestAsTag: false,
   ),
 ];

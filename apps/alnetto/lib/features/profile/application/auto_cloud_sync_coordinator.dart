@@ -17,6 +17,7 @@ typedef _SyncedProfilePreferences = ({
   int reminderHour,
   int reminderMinute,
   DashboardDisplayMode dashboardDisplayMode,
+  int upcomingWindowDays,
 });
 
 /// Coordinator managing background cloud synchronization, auto-sync on app resume,
@@ -221,6 +222,7 @@ class AutoCloudSyncCoordinator extends _$AutoCloudSyncCoordinator {
       reminderHour: profile.reminderHour,
       reminderMinute: profile.reminderMinute,
       dashboardDisplayMode: profile.dashboardDisplayMode,
+      upcomingWindowDays: profile.upcomingWindowDays,
     );
   }
 

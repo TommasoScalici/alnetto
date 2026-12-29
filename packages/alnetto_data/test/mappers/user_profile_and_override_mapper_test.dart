@@ -88,6 +88,7 @@ void main() {
       String baseMonthlyIncomeCurrencyCode = 'EUR',
       int? analyticsConsent,
       int? crashlyticsConsent,
+      int upcomingWindowDays = 7,
       String createdAt = '2026-05-01T00:00:00.000Z',
     }) {
       return db.UserProfile(
@@ -105,6 +106,7 @@ void main() {
         analyticsConsent: analyticsConsent,
         crashlyticsConsent: crashlyticsConsent,
         dashboardDisplayMode: 'accrual',
+        upcomingWindowDays: upcomingWindowDays,
         createdAt: createdAt,
         updatedAt: '2026-05-01T00:00:00.000Z',
       );
@@ -116,12 +118,17 @@ void main() {
         baseMonthlyIncomeCurrencyCode: 'USD',
         analyticsConsent: 1,
         crashlyticsConsent: 0,
+        upcomingWindowDays: 14,
       );
 
       final domain = UserProfileMapper.toDomain(usdRow);
       expect(domain.baseMonthlyIncome, equals(const Money.fromCents(320000, Currency.usd)));
       expect(domain.analyticsConsent, isTrue);
       expect(domain.crashlyticsConsent, isTrue);
+      expect(domain.upcomingWindowDays, equals(14));
+
+      final companion = UserProfileMapper.toCompanion(domain, now: DateTime.utc(2026, 5));
+      expect(companion.upcomingWindowDays.value, equals(14));
     });
 
     test('converts ArgumentError from invalid enum to StorageFailure without leaking details', () {

@@ -99,6 +99,9 @@ class Expenses extends Table {
   /// Optional free-text user notes or contract details.
   TextColumn get notes => text().nullable()();
 
+  /// Optional expense icon key override (`'none'` disables auto-detection, `null` = auto).
+  TextColumn get iconKey => text().named('icon_key').nullable()();
+
   /// Optional identifier linking to the predecessor contract in a contract succession chain.
   TextColumn get previousExpenseId => text()
       .named('previous_expense_id')
