@@ -1,28 +1,27 @@
-Do you know exactly how much of your paycheck remains after paying all your recurring fixed expenses and subscriptions?
+Do you know exactly how much of your paycheck remains after paying rent, mortgage, bills, and subscriptions?
 
-AlNetto is the personal finance app designed to provide crystal-clear visibility into your true disposable spending money ("Safe to Spend"), with zero stress and no daily logging.
+AlNetto is the fixed-expense budget and subscription tracker built to give you crystal-clear visibility into your true disposable money ("Safe to Spend"), with zero stress and no daily logging.
 
-⚠️ NOTE: AlNetto is NOT a receipt scanner or daily micro-expense ledger (coffees, groceries, restaurant checks). If you are looking to track daily pocket change, AlNetto is not built for that.
-AlNetto's mission is to free you from financial anxiety: once fixed commitments are covered, how much can you spend freely with peace of mind?
+⚠️ NOTE: AlNetto is NOT a receipt scanner or daily micro-expense ledger (coffees, groceries). Its mission is to remove financial anxiety: once fixed obligations are covered, how much can you spend freely with peace of mind?
 
 KEY FEATURES
 
 💡 "Safe to Spend" (Guilt-Free Spending Margin)
 • Enter your base monthly income and instantly see your real disposable margin: Income - Fixed Expenses.
-• Monthly Quick Override: seamlessly add bonuses, 13th-month pay, or overtime for the current month with a single tap.
-• Multimodal status indicator with clear warning thresholds: Comfortable Margin, Constrained Margin, or Deficit.
+• Monthly Quick Override: add bonuses, 13th-month pay, or overtime for the current month in one tap.
+• Multimodal status indicator with clear thresholds: Comfortable Margin, Constrained Margin, or Deficit.
 
 ⚖️ Dual Perspectives: Amortized vs Monthly Cash
-• Amortized View (Accrual Average): spreads yearly or quarterly bills (insurance, taxes, fees) into monthly equivalents for steady budgeting.
+• Amortized View (Accrual Average): spreads annual or quarterly bills (rent, mortgage, insurance, taxes, fees) into monthly equivalents for steady budgeting.
 • Monthly Cash View (Real Cashflow): shows the exact out-of-pocket total leaving your account this month, protecting day-to-day liquidity.
 
 ⚡ Variable Bills & Floating Utilities
-• Manage fluctuating electricity, heating, water, or phone bills by setting a baseline average estimate.
-• Quickly record the exact amount and date of your latest utility bill to instantly update actual cashflow.
+• Manage fluctuating electricity, gas, water, or phone bills using a baseline average estimate.
+• Record the exact amount and date of your latest utility bill in seconds to keep real cashflow aligned.
 
 🛡️ Contractual Lifecycle & Historical Integrity
-• Contract Succession: when subscription rates or mortgage terms change, updates apply from today forward without altering past months' accounting.
-• Temporal Pauses: pause seasonal expenses (e.g. summer gym memberships) without erasing past payment history.
+• Contract Succession: when subscription rates, rent, or mortgage terms change, updates apply from today forward without altering past months.
+• Temporal Pauses: pause seasonal expenses (e.g. summer gym) without erasing past payment history.
 • Clean Termination: end completed contracts while preserving history and charts, keeping deletion only for mistakes.
 
 🧠 Instant On-Device Smart Autofill
@@ -35,11 +34,11 @@ KEY FEATURES
 • Custom tags with an extensive library of Material and brand icons.
 
 📈 12-Month Cashflow Projections & Seasonal Peaks
-• Anticipate upcoming spending spikes from annual or seasonal obligations.
+• Anticipate upcoming spending spikes from semi-annual or yearly bills.
 • Month-over-Month comparison: spot fluctuations and immediately see which bills drive spikes.
 
-🔔 Smart Due Date Reminders
-• Local notifications before renewals hit your bank account or card.
+🔔 Smart Bill Reminders & Due Date Alerts
+• Local bill reminder notifications before renewals hit your bank account or card.
 • Customize advance warning days and preferred notification time.
 
 📱 Android Home Screen Widget
@@ -52,8 +51,7 @@ KEY FEATURES
 • Stored privately on your device: works 100% offline with open export and import in JSON, CSV, or Excel (.xlsx).
 
 🎨 Pure Material 3 Design System
-• Polished interface following Google Material You guidelines.
-• High-contrast Light and Dark themes.
+• Polished Material You interface with high-contrast Light and Dark themes.
 • WCAG AA accessibility with 200% text scale support.
 
-Take control of your recurring commitments. Download AlNetto today and enjoy your salary with true peace of mind!
+Take control of your recurring bills and subscriptions. Download AlNetto and enjoy your paycheck with true peace of mind!

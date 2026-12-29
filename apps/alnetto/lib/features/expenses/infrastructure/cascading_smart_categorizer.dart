@@ -56,7 +56,7 @@ final class CascadingSmartCategorizer implements SmartCategorizer {
 
   Future<bool> _waitForCloudDebounce(int sequence) {
     if (cloudDebounceDuration <= Duration.zero) {
-      return Future<bool>.value(sequence == _cloudRequestSequence);
+      return Future<bool>.syncValue(sequence == _cloudRequestSequence);
     }
     final completer = Completer<bool>();
     _pendingCloudCompleter = completer;

@@ -60,7 +60,7 @@ void main() {
     }) {
       final current = container.read(dashboardControllerProvider).value;
       if (current != null && predicate(current)) {
-        return Future.value(current);
+        return Future.syncValue(current);
       }
       final completer = Completer<DashboardState>();
       ProviderSubscription<AsyncValue<DashboardState>>? sub;

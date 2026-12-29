@@ -38,7 +38,7 @@ class AnalyticsCashflowChartCard extends StatelessWidget {
 
     final selectedPoint = state.selectedCashflowPoint;
     final textScale = MediaQuery.textScalerOf(context).scale(1);
-    final barWidth = AppSpacing.minTouchTarget * textScale.clamp(1.0, 1.5);
+    final minBarWidth = AppSpacing.minTouchTarget * textScale.clamp(1.0, 1.5);
     final chartHeight = 140.0 + (textScale - 1.0).clamp(0.0, 1.0) * 32.0;
 
     return AnSurfaceCard(
@@ -59,24 +59,35 @@ class AnalyticsCashflowChartCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.md),
           SizedBox(
             height: chartHeight,
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  for (var i = 0; i < points.length; i++)
-                    SizedBox(
-                      width: barWidth,
-                      child: _CashflowBarColumn(
-                        point: points[i],
-                        index: i,
-                        isSelected: i == state.selectedMonthIndex,
-                        ceiling: ceiling,
-                        onTap: () => onMonthSelected(i),
-                      ),
-                    ),
-                ],
-              ),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final availableWidth = constraints.maxWidth;
+                final visibleCount = availableWidth.isFinite && availableWidth > 0
+                    ? (availableWidth / minBarWidth).floor().clamp(1, points.length)
+                    : points.length;
+                final barWidth = availableWidth.isFinite && availableWidth > 0
+                    ? availableWidth / visibleCount
+                    : minBarWidth;
+                return SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      for (var i = 0; i < points.length; i++)
+                        SizedBox(
+                          width: barWidth,
+                          child: _CashflowBarColumn(
+                            point: points[i],
+                            index: i,
+                            isSelected: i == state.selectedMonthIndex,
+                            ceiling: ceiling,
+                            onTap: () => onMonthSelected(i),
+                          ),
+                        ),
+                    ],
+                  ),
+                );
+              },
             ),
           ),
           const SizedBox(height: AppSpacing.md),

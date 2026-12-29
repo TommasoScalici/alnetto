@@ -5,9 +5,15 @@ import 'package:material_ui/material_ui.dart';
 import 'store_feature_composition.dart';
 
 /// 1024x500 Google Play Store promotional Feature Graphic banner ("Brand Hero").
+///
+/// Foreground content respects a >= 76 px horizontal safe zone on both sides so
+/// nothing clips under Google Play's 16:9 web/search crop (~67.5 px per side).
 class StoreFeatureBanner extends StatelessWidget {
   /// Creates a [StoreFeatureBanner].
   const StoreFeatureBanner({required this.l10n, super.key});
+
+  /// Horizontal safe-zone margin protecting foreground content from 16:9 side cropping.
+  static const double _safeHorizontalMargin = 76;
 
   /// Localized strings provider.
   final AppLocalizations l10n;
@@ -63,7 +69,12 @@ class StoreFeatureBanner extends StatelessWidget {
             children: [
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.only(left: 60, right: 36, top: 32, bottom: 32),
+                  padding: const EdgeInsets.only(
+                    left: _safeHorizontalMargin,
+                    right: 24,
+                    top: 32,
+                    bottom: 32,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -159,7 +170,7 @@ class StoreFeatureBanner extends StatelessWidget {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.only(right: 56, top: 28, bottom: 28),
+                padding: const EdgeInsets.only(right: _safeHorizontalMargin, top: 28, bottom: 28),
                 child: BannerVisualComposition(l10n: l10n),
               ),
             ],

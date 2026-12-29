@@ -169,6 +169,6 @@ class PlatformInAppReviewService implements InAppReviewService {
     if (now.day >= 25 && status is ComfortableMargin && totalExpenses.minorUnits > 0) {
       return requestReviewIfEligible(milestone: ReviewMilestone.safeToSpendMonthClose);
     }
-    return Future.value(false);
+    return Future.syncValue(false);
   }
 }

@@ -1,59 +1,57 @@
-Sai esattamente quanto ti resta dello stipendio dopo aver pagato tutte le spese fisse e gli abbonamenti?
+Sai esattamente quanto ti resta dello stipendio dopo aver pagato tutte le spese fisse ricorrenti, bollette, affitto, mutuo e abbonamenti?
 
-AlNetto è l'app di finanza personale pensata per darti una visione cristallina della tua reale capienza di spesa libera ("Safe to Spend"), senza stress né registrazioni quotidiane.
+AlNetto è l'app di gestione spese fisse e budget mensile pensata per mostrarti subito la tua reale capienza di spesa libera ("Safe to Spend"), senza stress né registrazioni quotidiane.
 
-⚠️ NOTA: AlNetto NON è un'app per scansionare scontrini o annotare il caffè quotidiano. Se cerchi un registro per micro-uscite giornaliere, AlNetto non fa per te.
-La missione di AlNetto è liberarti dall'ansia finanziaria: una volta coperti i costi fissi obbligatori, quanto puoi spendere in totale libertà e senza sensi di colpa?
+⚠️ NOTA: AlNetto NON è un'app per scansionare scontrini o annotare il caffè quotidiano. La sua missione è liberarti dall'ansia finanziaria: una volta coperti i costi fissi obbligatori, quanto puoi spendere in libertà e senza sensi di colpa?
 
 COSA RENDE SPECIALE ALNETTO
 
 💡 "Al Netto per te" (Capienza di Spesa Libera)
-• Inserisci lo stipendio base e visualizza subito la quota spendibile reale: Entrate - Spese Fisse.
+• Inserisci lo stipendio base e vedi subito la quota spendibile reale: Entrate - Spese Fisse.
 • Quick Override: aggiungi tredicesima, premi o straordinari per il mese corrente con un tocco.
-• Indicatore multimodale intelligente: Margine Confortevole, Margine Ristretto o Deficit.
+• Indicatore multimodale chiaro: Margine Confortevole, Margine Ristretto o Deficit.
 
 ⚖️ Doppia Prospettiva: Spalmato o Cassa del Mese
-• Vista Spalmato (Competenza): normalizza le uscite annuali o periodiche (assicurazioni, bollo, tasse) in comode quote mensili per definire il tuo budget di vita.
-• Vista Cassa Mese (Liquidità): mostra l'esborso effettivo che uscirà dal conto nel mese corrente, proteggendo la liquidità immediata.
+• Vista Spalmato (Competenza): normalizza spese periodiche e annuali (affitto, mutuo, assicurazioni, bollo, tasse) in quote mensili per il tuo budget di vita.
+• Vista Cassa Mese (Liquidità): mostra l'esborso effettivo in uscita dal conto nel mese corrente, proteggendo la liquidità immediata.
 
 ⚡ Utenze Flottanti & Bollette Variabili
-• Gestisci luce, gas e utenze cicliche con una stima media di riferimento per il budget.
-• Aggiorna in pochi secondi importo e data dell'ultima bolletta per allineare subito il cashflow reale.
+• Gestisci luce, gas e bollette cicliche con una stima media di riferimento per il budget.
+• Aggiorna in pochi secondi importo e data dell'ultima bolletta per allineare il cashflow reale.
 
 🛡️ Integrità Storica & Ciclo Contrattuale
-• Successione Contrattuale: se la tariffa di un contratto cambia, la modifica decorre da oggi senza falsare i bilanci dei mesi passati.
-• Sospensioni Temporanee: metti in pausa una spesa stagionale (es. palestra estiva) senza cancellare la memoria dei mesi pagati.
+• Successione Contrattuale: quando cambia la tariffa di un abbonamento, mutuo o contratto, la modifica decorre da oggi senza alterare i mesi passati.
+• Sospensioni Temporanee: metti in pausa spese stagionali (es. palestra estiva) preservando lo storico.
 • Disdetta Pulita: archivia i contratti conclusi mantenendoli nello storico, distinguendoli dall'eliminazione definitiva.
 
 🧠 Riconoscimento Automatico On-Device
-• Compilazione istantanea: digitando il nome della spesa, la categoria principale viene pre-selezionata in automatico.
+• Compilazione istantanea: digitando il nome della spesa, la categoria principale viene pre-selezionata automaticamente.
 • Motore 100% offline su oltre 200 servizi noti: nessun dato inviato all'esterno e massima privacy.
 
 🍩 Grafici Interattivi & 8 Pilastri di Spesa
 • Grafico a ciambella Material 3: tocca ogni spicchio per esplorare la ripartizione dei costi.
-• Classificazione negli 8 macro-pilastri con possibilità di disattivare quelli non pertinenti.
-• Supporto a tag personalizzati con ricca iconografia dedicata.
+• Classificazione negli 8 macro-pilastri con possibilità di nascondere quelli non pertinenti.
+• Tag personalizzati con ricca iconografia dedicata.
 
 📈 Proiezione Flussi di Cassa a 12 Mesi
-• Prevedi in anticipo i picchi di spesa provocati da pagamenti semestrali o annuali.
-• Confronto mese su mese: isola le variazioni e scopri subito quali spese causano i picchi.
+• Prevedi in anticipo i picchi di spesa dovuti a scadenze semestrali o annuali.
+• Confronto mese su mese: individua subito quali spese causano gli scostamenti.
 
 🔔 Promemoria Scadenze Puntuali
-• Notifiche locali programmate direttamente sul dispositivo prima di ogni addebito.
+• Notifiche locali programmate sul dispositivo prima di ogni rinnovo o addebito.
 • Personalizza giorni di anticipo e orario di avviso.
 
 📱 Widget Schermata Home
-• Controlla il tuo "Al Netto per te" e la prossima scadenza dalla Home, senza aprire l'app.
-• Configurabile per singola istanza in modalità Spalmato o Cassa mese, con design Material 3 reattivo e cifre tabulari.
+• Controlla "Al Netto per te" e la prossima scadenza dalla Home Android, senza aprire l'app.
+• Configurabile per singola istanza in modalità Spalmato o Cassa mese, con design Material 3 e cifre tabulari.
 
 🔒 Privacy Assoluta, Offline e Senza Banca
-• Nessun conto bancario da collegare e utilizzabile subito in Modalità Ospite, senza registrazione.
-• Zero pubblicità né profilazione; diagnostica crash e statistiche anonime spente di default e solo su consenso esplicito.
-• Dati salvati privatamente sul dispositivo: funziona al 100% offline con export/import in JSON, CSV ed Excel (.xlsx).
+• Nessun conto bancario da collegare: utilizzabile subito in Modalità Ospite, senza registrazione.
+• Zero pubblicità né profilazione; crash report e statistiche anonime spente di default e solo su consenso esplicito.
+• Dati privati sul dispositivo: funziona al 100% offline con export/import in JSON, CSV ed Excel (.xlsx).
 
 🎨 Design System Material 3 Puro
-• Interfaccia rifinita secondo le linee guida Material You.
-• Tema Chiaro e Tema Scuro ad alto contrasto.
+• Interfaccia rifinita secondo le linee guida Material You, in Tema Chiaro e Tema Scuro ad alto contrasto.
 • Accessibilità WCAG AA, con supporto al 200% di ingrandimento del testo.
 
-Prendi il controllo dei tuoi costi fissi ricorrenti. Scarica AlNetto e vivi il tuo stipendio in serenità!
+Prendi il controllo delle tue spese ricorrenti. Scarica AlNetto e vivi il tuo stipendio in serenità!
