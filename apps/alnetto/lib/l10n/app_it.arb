@@ -312,6 +312,26 @@
   "@categoriesPillarCannotBeHiddenTitle": {
     "description": "Titolo del dialogo informativo quando un pilastro non può essere disattivato"
   },
+  "categoriesPillarHiddenToast": "Categoria {name} nascosta",
+  "@categoriesPillarHiddenToast": {
+    "description": "SnackBar confirmation shown after hiding a system pillar category",
+    "placeholders": {
+      "name": {
+        "example": "Utenze",
+        "type": "String"
+      }
+    }
+  },
+  "categoriesPillarShownToast": "Categoria {name} visibile",
+  "@categoriesPillarShownToast": {
+    "description": "SnackBar confirmation shown after restoring visibility of a system pillar category",
+    "placeholders": {
+      "name": {
+        "example": "Utenze",
+        "type": "String"
+      }
+    }
+  },
   "categoriesScreenAddAction": "Nuova categoria",
   "@categoriesScreenAddAction": {
     "description": "Pulsante di azione per aggiungere una nuova categoria"
@@ -553,6 +573,10 @@
   "commonRetryAction": "Riprova",
   "@commonRetryAction": {
     "description": "Button label to retry a failed data load operation."
+  },
+  "commonUndo": "Annulla",
+  "@commonUndo": {
+    "description": "Action label in SnackBar to revert a recent user action"
   },
   "contractChangeFixTypoSubtitle": "Rettifica retroattivamente un refuso o un errore di digitazione.",
   "@contractChangeFixTypoSubtitle": {
@@ -1744,6 +1768,34 @@
   "@expenseIconPickerTitle": {
     "description": "Title of the ExpenseIconPickerSheet modal bottom sheet"
   },
+  "expenseQuickActionsDetails": "Vedi dettagli",
+  "@expenseQuickActionsDetails": {
+    "description": "Quick action item to navigate to the expense detail screen"
+  },
+  "expenseQuickActionsEdit": "Modifica spesa",
+  "@expenseQuickActionsEdit": {
+    "description": "Quick action item to open the expense edit form"
+  },
+  "expenseQuickActionsLongPressHint": "Tieni premuto per azioni rapide",
+  "@expenseQuickActionsLongPressHint": {
+    "description": "Accessibility semantics hint for long-pressing an expense tile to open quick actions"
+  },
+  "expenseQuickActionsPause": "Metti in pausa",
+  "@expenseQuickActionsPause": {
+    "description": "Quick action item to temporarily pause a recurring expense"
+  },
+  "expenseQuickActionsResume": "Riprendi spesa",
+  "@expenseQuickActionsResume": {
+    "description": "Quick action item to resume a paused recurring expense"
+  },
+  "expenseQuickActionsTitle": "Azioni rapide",
+  "@expenseQuickActionsTitle": {
+    "description": "Semantic title for the expense quick actions modal bottom sheet"
+  },
+  "expenseQuickActionsUpdateBill": "Aggiorna ultima bolletta",
+  "@expenseQuickActionsUpdateBill": {
+    "description": "Quick action item to record or update the latest actual bill for a variable expense"
+  },
   "expenseTileEndedBadge": "Terminato",
   "@expenseTileEndedBadge": {
     "description": "Badge mostrato nei tile per contratti terminati o scaduti"
@@ -1903,6 +1955,36 @@
   "expensesSearchPlaceholder": "Cerca per titolo o note...",
   "@expensesSearchPlaceholder": {
     "description": "Placeholder del campo di ricerca nella schermata archivio spese"
+  },
+  "expensesSortAmountAsc": "Importo crescente",
+  "@expensesSortAmountAsc": {
+    "description": "Sort order option ordering expenses from lowest to highest monthly equivalent amount"
+  },
+  "expensesSortAmountDesc": "Importo decrescente",
+  "@expensesSortAmountDesc": {
+    "description": "Sort order option ordering expenses from highest to lowest monthly equivalent amount"
+  },
+  "expensesSortNextDueDate": "Prossima scadenza",
+  "@expensesSortNextDueDate": {
+    "description": "Sort order option ordering expenses by upcoming due date"
+  },
+  "expensesSortPrefix": "Ordine: {order}",
+  "@expensesSortPrefix": {
+    "description": "Prefix for the active sort order chip below the expenses search bar",
+    "placeholders": {
+      "order": {
+        "example": "Importo decrescente",
+        "type": "String"
+      }
+    }
+  },
+  "expensesSortSectionTitle": "Ordinamento",
+  "@expensesSortSectionTitle": {
+    "description": "Header of the sort order section in the expense filter bottom sheet"
+  },
+  "expensesSortTitleAsc": "Nome (A-Z)",
+  "@expensesSortTitleAsc": {
+    "description": "Sort order option ordering expenses alphabetically by title"
   },
   "failureCategoryCannotBeHidden": "Impossibile disattivare la categoria: sono presenti spese attive collegate.",
   "@failureCategoryCannotBeHidden": {

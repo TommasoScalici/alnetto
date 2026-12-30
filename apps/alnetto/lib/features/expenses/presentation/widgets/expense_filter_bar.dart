@@ -2,6 +2,7 @@ import 'package:alnetto/app/extensions/category_l10n_extension.dart';
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/features/expenses/application/expenses_filter_state.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/expense_filter_bottom_sheet.dart';
+import 'package:alnetto/features/expenses/presentation/widgets/expense_filter_sheet_sections.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,6 +18,7 @@ class ExpenseFilterBar extends StatefulWidget {
     required this.onLifecycleFilterChanged,
     required this.onCategorySelected,
     required this.onReset,
+    this.onSortOrderChanged,
     super.key,
   });
 
@@ -37,6 +39,9 @@ class ExpenseFilterBar extends StatefulWidget {
 
   /// Callback invoked when active filters are reset.
   final VoidCallback onReset;
+
+  /// Optional callback invoked when the sort order changes.
+  final ValueChanged<ExpenseSortOrder>? onSortOrderChanged;
 
   @override
   State<ExpenseFilterBar> createState() => _ExpenseFilterBarState();
@@ -73,6 +78,7 @@ class _ExpenseFilterBarState extends State<ExpenseFilterBar> {
       onLifecycleFilterChanged: widget.onLifecycleFilterChanged,
       onCategorySelected: widget.onCategorySelected,
       onReset: widget.onReset,
+      onSortOrderChanged: widget.onSortOrderChanged,
     );
   }
 
@@ -157,10 +163,21 @@ class _ExpenseFilterBarState extends State<ExpenseFilterBar> {
                     key: const Key('active_filter_chip_lifecycle'),
                     label: Text(
                       l10n.expensesFilterStatusPrefix(
-                        _labelForLifecycle(context, widget.filter.lifecycleFilter),
+                        expenseLifecycleFilterLabel(l10n, widget.filter.lifecycleFilter),
                       ),
                     ),
                     onDeleted: () => widget.onLifecycleFilterChanged(ExpenseLifecycleFilter.all),
+                    deleteIcon: const Icon(Icons.close_rounded, size: AppSpacing.iconSm),
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                ],
+                if (widget.filter.sortOrder != ExpenseSortOrder.nextDueDate) ...[
+                  InputChip(
+                    key: const Key('active_filter_chip_sort'),
+                    label: Text(
+                      l10n.expensesSortPrefix(expenseSortOrderLabel(l10n, widget.filter.sortOrder)),
+                    ),
+                    onDeleted: () => widget.onSortOrderChanged?.call(ExpenseSortOrder.nextDueDate),
                     deleteIcon: const Icon(Icons.close_rounded, size: AppSpacing.iconSm),
                   ),
                   const SizedBox(width: AppSpacing.xs),
@@ -187,15 +204,6 @@ class _ExpenseFilterBarState extends State<ExpenseFilterBar> {
         ],
       ],
     );
-  }
-
-  String _labelForLifecycle(BuildContext context, ExpenseLifecycleFilter filter) {
-    return switch (filter) {
-      ExpenseLifecycleFilter.all => context.l10n.expensesFilterAll,
-      ExpenseLifecycleFilter.active => context.l10n.expensesFilterActive,
-      ExpenseLifecycleFilter.paused => context.l10n.expensesFilterPaused,
-      ExpenseLifecycleFilter.ended => context.l10n.expensesFilterEnded,
-    };
   }
 }
 

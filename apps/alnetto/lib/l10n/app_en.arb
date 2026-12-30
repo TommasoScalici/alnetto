@@ -312,6 +312,26 @@
   "@categoriesPillarCannotBeHiddenTitle": {
     "description": "Dialog title shown when a pillar cannot be disabled because active expenses are linked to it"
   },
+  "categoriesPillarHiddenToast": "{name} category hidden",
+  "@categoriesPillarHiddenToast": {
+    "description": "SnackBar confirmation shown after hiding a system pillar category",
+    "placeholders": {
+      "name": {
+        "example": "Utilities",
+        "type": "String"
+      }
+    }
+  },
+  "categoriesPillarShownToast": "{name} category shown",
+  "@categoriesPillarShownToast": {
+    "description": "SnackBar confirmation shown after restoring visibility of a system pillar category",
+    "placeholders": {
+      "name": {
+        "example": "Utilities",
+        "type": "String"
+      }
+    }
+  },
   "categoriesScreenAddAction": "New category",
   "@categoriesScreenAddAction": {
     "description": "Action button to add a new category"
@@ -553,6 +573,10 @@
   "commonRetryAction": "Try again",
   "@commonRetryAction": {
     "description": "Button label to retry a failed data load operation."
+  },
+  "commonUndo": "Undo",
+  "@commonUndo": {
+    "description": "Action label in SnackBar to revert a recent user action"
   },
   "contractChangeFixTypoSubtitle": "Retroactively corrects a typo or entry error.",
   "@contractChangeFixTypoSubtitle": {
@@ -1744,6 +1768,34 @@
   "@expenseIconPickerTitle": {
     "description": "Title of the ExpenseIconPickerSheet modal bottom sheet"
   },
+  "expenseQuickActionsDetails": "View details",
+  "@expenseQuickActionsDetails": {
+    "description": "Quick action item to navigate to the expense detail screen"
+  },
+  "expenseQuickActionsEdit": "Edit expense",
+  "@expenseQuickActionsEdit": {
+    "description": "Quick action item to open the expense edit form"
+  },
+  "expenseQuickActionsLongPressHint": "Long press for quick actions",
+  "@expenseQuickActionsLongPressHint": {
+    "description": "Accessibility semantics hint for long-pressing an expense tile to open quick actions"
+  },
+  "expenseQuickActionsPause": "Pause expense",
+  "@expenseQuickActionsPause": {
+    "description": "Quick action item to temporarily pause a recurring expense"
+  },
+  "expenseQuickActionsResume": "Resume expense",
+  "@expenseQuickActionsResume": {
+    "description": "Quick action item to resume a paused recurring expense"
+  },
+  "expenseQuickActionsTitle": "Quick actions",
+  "@expenseQuickActionsTitle": {
+    "description": "Semantic title for the expense quick actions modal bottom sheet"
+  },
+  "expenseQuickActionsUpdateBill": "Update last bill",
+  "@expenseQuickActionsUpdateBill": {
+    "description": "Quick action item to record or update the latest actual bill for a variable expense"
+  },
   "expenseTileEndedBadge": "Ended",
   "@expenseTileEndedBadge": {
     "description": "Badge shown on tiles for ended or expired contracts"
@@ -1903,6 +1955,36 @@
   "expensesSearchPlaceholder": "Search by title or notes...",
   "@expensesSearchPlaceholder": {
     "description": "Placeholder for search field on expenses list screen"
+  },
+  "expensesSortAmountAsc": "Lowest amount",
+  "@expensesSortAmountAsc": {
+    "description": "Sort order option ordering expenses from lowest to highest monthly equivalent amount"
+  },
+  "expensesSortAmountDesc": "Highest amount",
+  "@expensesSortAmountDesc": {
+    "description": "Sort order option ordering expenses from highest to lowest monthly equivalent amount"
+  },
+  "expensesSortNextDueDate": "Next due date",
+  "@expensesSortNextDueDate": {
+    "description": "Sort order option ordering expenses by upcoming due date"
+  },
+  "expensesSortPrefix": "Sort: {order}",
+  "@expensesSortPrefix": {
+    "description": "Prefix for the active sort order chip below the expenses search bar",
+    "placeholders": {
+      "order": {
+        "example": "Highest amount",
+        "type": "String"
+      }
+    }
+  },
+  "expensesSortSectionTitle": "Sort by",
+  "@expensesSortSectionTitle": {
+    "description": "Header of the sort order section in the expense filter bottom sheet"
+  },
+  "expensesSortTitleAsc": "Name (A-Z)",
+  "@expensesSortTitleAsc": {
+    "description": "Sort order option ordering expenses alphabetically by title"
   },
   "failureCategoryCannotBeHidden": "Cannot disable category: active expenses are linked to it.",
   "@failureCategoryCannotBeHidden": {

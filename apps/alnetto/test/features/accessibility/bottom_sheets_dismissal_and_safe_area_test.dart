@@ -29,7 +29,7 @@ Widget _wrapApp({required Widget child, MediaQueryData? mediaQuery}) {
 }
 
 void main() {
-  group('Batch 5 bottom sheets cleanup & SafeArea', () {
+  group('Bottom sheets dismissal & SafeArea', () {
     testWidgets('ExpenseFilterBottomSheet omits close X and uses SafeArea(top: false)', (
       tester,
     ) async {

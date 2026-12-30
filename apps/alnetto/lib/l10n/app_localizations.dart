@@ -393,6 +393,18 @@ abstract class AppLocalizations {
   /// **'Pilastro in uso'**
   String get categoriesPillarCannotBeHiddenTitle;
 
+  /// SnackBar confirmation shown after hiding a system pillar category
+  ///
+  /// In it, this message translates to:
+  /// **'Categoria {name} nascosta'**
+  String categoriesPillarHiddenToast(String name);
+
+  /// SnackBar confirmation shown after restoring visibility of a system pillar category
+  ///
+  /// In it, this message translates to:
+  /// **'Categoria {name} visibile'**
+  String categoriesPillarShownToast(String name);
+
   /// Pulsante di azione per aggiungere una nuova categoria
   ///
   /// In it, this message translates to:
@@ -704,6 +716,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Riprova'**
   String get commonRetryAction;
+
+  /// Action label in SnackBar to revert a recent user action
+  ///
+  /// In it, this message translates to:
+  /// **'Annulla'**
+  String get commonUndo;
 
   /// Sottotitolo opzione correzione refuso nel foglio di modifica contrattuale
   ///
@@ -2205,6 +2223,48 @@ abstract class AppLocalizations {
   /// **'Icona della spesa'**
   String get expenseIconPickerTitle;
 
+  /// Quick action item to navigate to the expense detail screen
+  ///
+  /// In it, this message translates to:
+  /// **'Vedi dettagli'**
+  String get expenseQuickActionsDetails;
+
+  /// Quick action item to open the expense edit form
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica spesa'**
+  String get expenseQuickActionsEdit;
+
+  /// Accessibility semantics hint for long-pressing an expense tile to open quick actions
+  ///
+  /// In it, this message translates to:
+  /// **'Tieni premuto per azioni rapide'**
+  String get expenseQuickActionsLongPressHint;
+
+  /// Quick action item to temporarily pause a recurring expense
+  ///
+  /// In it, this message translates to:
+  /// **'Metti in pausa'**
+  String get expenseQuickActionsPause;
+
+  /// Quick action item to resume a paused recurring expense
+  ///
+  /// In it, this message translates to:
+  /// **'Riprendi spesa'**
+  String get expenseQuickActionsResume;
+
+  /// Semantic title for the expense quick actions modal bottom sheet
+  ///
+  /// In it, this message translates to:
+  /// **'Azioni rapide'**
+  String get expenseQuickActionsTitle;
+
+  /// Quick action item to record or update the latest actual bill for a variable expense
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiorna ultima bolletta'**
+  String get expenseQuickActionsUpdateBill;
+
   /// Badge mostrato nei tile per contratti terminati o scaduti
   ///
   /// In it, this message translates to:
@@ -2402,6 +2462,42 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Cerca per titolo o note...'**
   String get expensesSearchPlaceholder;
+
+  /// Sort order option ordering expenses from lowest to highest monthly equivalent amount
+  ///
+  /// In it, this message translates to:
+  /// **'Importo crescente'**
+  String get expensesSortAmountAsc;
+
+  /// Sort order option ordering expenses from highest to lowest monthly equivalent amount
+  ///
+  /// In it, this message translates to:
+  /// **'Importo decrescente'**
+  String get expensesSortAmountDesc;
+
+  /// Sort order option ordering expenses by upcoming due date
+  ///
+  /// In it, this message translates to:
+  /// **'Prossima scadenza'**
+  String get expensesSortNextDueDate;
+
+  /// Prefix for the active sort order chip below the expenses search bar
+  ///
+  /// In it, this message translates to:
+  /// **'Ordine: {order}'**
+  String expensesSortPrefix(String order);
+
+  /// Header of the sort order section in the expense filter bottom sheet
+  ///
+  /// In it, this message translates to:
+  /// **'Ordinamento'**
+  String get expensesSortSectionTitle;
+
+  /// Sort order option ordering expenses alphabetically by title
+  ///
+  /// In it, this message translates to:
+  /// **'Nome (A-Z)'**
+  String get expensesSortTitleAsc;
 
   /// Messaggio di errore mostrato quando si tenta di disattivare una categoria con spese attive
   ///

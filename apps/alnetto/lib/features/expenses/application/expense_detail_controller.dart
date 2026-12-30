@@ -140,6 +140,11 @@ class ExpenseDetailController extends _$ExpenseDetailController {
     await repo.saveExpense(updated);
   }
 
+  /// Restores a previously captured [expense] snapshot.
+  Future<void> restoreExpense(Expense expense) async {
+    await ref.read(expenseRepositoryProvider).saveExpense(expense);
+  }
+
   /// Deletes the current expense from persistence.
   Future<void> deleteExpense() async {
     final exp = _latestExpense;

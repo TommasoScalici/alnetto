@@ -79,6 +79,7 @@ class ExpenseDetailScreen extends ConsumerWidget {
             onPause: notifier.pauseExpense,
             onResume: notifier.resumeExpense,
             onTerminate: notifier.terminateContract,
+            onRestore: notifier.restoreExpense,
           );
         },
       ),

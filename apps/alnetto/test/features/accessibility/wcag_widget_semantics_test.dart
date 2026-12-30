@@ -51,7 +51,7 @@ class _FakeExpenseDetailController extends ExpenseDetailController {
 }
 
 void main() {
-  group('Batch 5 WCAG 2.1 AA accessibility', () {
+  group('WCAG 2.1 AA widget semantics & contrast', () {
     testWidgets('SystemCategoryGrid exposes button and selected semantics', (tester) async {
       final handle = tester.ensureSemantics();
       try {

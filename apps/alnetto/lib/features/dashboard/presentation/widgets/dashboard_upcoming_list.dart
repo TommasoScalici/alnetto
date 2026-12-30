@@ -21,6 +21,7 @@ class DashboardUpcomingList extends StatelessWidget {
     this.onWindowChanged,
     super.key,
     this.onExpenseTap,
+    this.onExpenseLongPress,
     this.onViewAllPressed,
     this.onAddExpensePressed,
   });
@@ -36,6 +37,7 @@ class DashboardUpcomingList extends StatelessWidget {
   final DateTime? nextScheduledDueDate;
   final ValueChanged<int>? onWindowChanged;
   final ValueChanged<Expense>? onExpenseTap;
+  final ValueChanged<Expense>? onExpenseLongPress;
   final VoidCallback? onViewAllPressed;
   final VoidCallback? onAddExpensePressed;
 
@@ -110,6 +112,7 @@ class DashboardUpcomingList extends StatelessWidget {
               categoriesById: categoriesById,
               referenceDate: referenceDate,
               onTap: onExpenseTap != null ? () => onExpenseTap!(expense) : null,
+              onLongPress: onExpenseLongPress != null ? () => onExpenseLongPress!(expense) : null,
             ),
             const SizedBox(height: AppSpacing.sm),
           ],
@@ -124,12 +127,14 @@ class _UpcomingExpenseItem extends StatelessWidget {
     required this.categoriesById,
     required this.referenceDate,
     this.onTap,
+    this.onLongPress,
   });
 
   final Expense expense;
   final Map<CategoryId, Category> categoriesById;
   final DateTime referenceDate;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -171,6 +176,8 @@ class _UpcomingExpenseItem extends StatelessWidget {
       installmentTrailingText: mapped.installmentTrailingText,
       installmentProgress: mapped.installmentProgress,
       onTap: onTap,
+      onLongPress: onLongPress,
+      longPressSemanticsHint: onLongPress != null ? l10n.expenseQuickActionsLongPressHint : null,
     );
   }
 }

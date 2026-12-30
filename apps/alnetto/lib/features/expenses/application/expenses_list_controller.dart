@@ -94,6 +94,13 @@ class ExpensesListController extends _$ExpensesListController {
     _recomputeAndEmit();
   }
 
+  /// Updates the active sort order criterion.
+  void setSortOrder(ExpenseSortOrder sortOrder) {
+    if (_filter.sortOrder == sortOrder) return;
+    _filter = _filter.copyWith(sortOrder: sortOrder);
+    _recomputeAndEmit();
+  }
+
   /// Toggles the paused status of the given [expense] using domain lifecycle methods.
   Future<void> togglePauseExpense(Expense expense) async {
     final repo = ref.read(expenseRepositoryProvider);
@@ -104,6 +111,46 @@ class ExpensesListController extends _$ExpensesListController {
         ? expense.resumeAt(now)
         : expense.pauseAt(now, intervalId: ExpensePauseIntervalId.generateAt(now), createdAt: now);
     await repo.saveExpense(updated);
+  }
+
+  /// Pauses the given [expense] at the current clock date, optionally until [until].
+  Future<void> pauseExpense(Expense expense, {DateTime? until}) async {
+    final repo = ref.read(expenseRepositoryProvider);
+    final now = ref.read(clockProvider).now();
+    if (expense.isEndedAt(now)) return;
+    final updated = expense.pauseAt(
+      now,
+      until: until,
+      intervalId: ExpensePauseIntervalId.generateAt(now),
+      createdAt: now,
+    );
+    await repo.saveExpense(updated);
+  }
+
+  /// Resumes the given paused [expense] at the current clock date.
+  Future<void> resumeExpense(Expense expense) async {
+    final repo = ref.read(expenseRepositoryProvider);
+    final now = ref.read(clockProvider).now();
+    if (expense.isEndedAt(now)) return;
+    await repo.saveExpense(expense.resumeAt(now));
+  }
+
+  /// Restores a previously captured [expense] snapshot.
+  Future<void> restoreExpense(Expense expense) async {
+    await ref.read(expenseRepositoryProvider).saveExpense(expense);
+  }
+
+  /// Records or updates the latest actual bill for a variable [expense].
+  Future<void> updateLastBill(
+    Expense expense, {
+    required Money amount,
+    required DateTime date,
+  }) async {
+    final now = ref.read(clockProvider).now();
+    if (expense.isEndedAt(now)) return;
+    await ref
+        .read(expenseRepositoryProvider)
+        .saveExpense(expense.copyWith(lastBilledAmount: amount, lastBilledDate: date));
   }
 
   /// Deletes the expense identified by [id].
@@ -135,7 +182,11 @@ class ExpensesListController extends _$ExpensesListController {
   }) {
     final categoriesById = {for (final c in categories) c.id: c};
 
-    final filtered = expenses.where((e) => filter.matches(e, now)).toList(growable: false);
+    final filtered = _sortExpenses(
+      expenses.where((e) => filter.matches(e, now)).toList(growable: false),
+      filter.sortOrder,
+      now,
+    );
 
     final countedExpenses = switch (filter.lifecycleFilter) {
       ExpenseLifecycleFilter.all || ExpenseLifecycleFilter.active => filtered.accrualActiveAt(now),
@@ -153,5 +204,45 @@ class ExpensesListController extends _$ExpensesListController {
       totalFilteredMonthlyEquivalent: totalMonthly,
       now: now,
     );
+  }
+
+  static List<Expense> _sortExpenses(List<Expense> items, ExpenseSortOrder order, DateTime now) {
+    final sorted = List<Expense>.of(items);
+    int tieBreak(Expense a, Expense b) {
+      final titleCmp = a.title.toLowerCase().compareTo(b.title.toLowerCase());
+      return titleCmp != 0 ? titleCmp : a.id.value.compareTo(b.id.value);
+    }
+
+    switch (order) {
+      case ExpenseSortOrder.nextDueDate:
+        final dueById = <ExpenseId, DateTime?>{
+          for (final e in sorted)
+            e.id: (!e.isPausedAt(now) && !e.isEndedAt(now))
+                ? e.nextDueDate(from: now, includeToday: true)
+                : null,
+        };
+        sorted.sort((a, b) {
+          final dueA = dueById[a.id];
+          final dueB = dueById[b.id];
+          if (dueA == null && dueB == null) return tieBreak(a, b);
+          if (dueA == null) return 1;
+          if (dueB == null) return -1;
+          final cmp = dueA.compareTo(dueB);
+          return cmp != 0 ? cmp : tieBreak(a, b);
+        });
+      case ExpenseSortOrder.amountDesc:
+        sorted.sort((a, b) {
+          final cmp = b.monthlyEquivalent.minorUnits.compareTo(a.monthlyEquivalent.minorUnits);
+          return cmp != 0 ? cmp : tieBreak(a, b);
+        });
+      case ExpenseSortOrder.amountAsc:
+        sorted.sort((a, b) {
+          final cmp = a.monthlyEquivalent.minorUnits.compareTo(b.monthlyEquivalent.minorUnits);
+          return cmp != 0 ? cmp : tieBreak(a, b);
+        });
+      case ExpenseSortOrder.titleAsc:
+        sorted.sort(tieBreak);
+    }
+    return List<Expense>.unmodifiable(sorted);
   }
 }

@@ -234,6 +234,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categoriesPillarCannotBeHiddenTitle => 'Pillar in Use';
 
   @override
+  String categoriesPillarHiddenToast(String name) {
+    return '$name category hidden';
+  }
+
+  @override
+  String categoriesPillarShownToast(String name) {
+    return '$name category shown';
+  }
+
+  @override
   String get categoriesScreenAddAction => 'New category';
 
   @override
@@ -469,6 +479,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonRetryAction => 'Try again';
+
+  @override
+  String get commonUndo => 'Undo';
 
   @override
   String get contractChangeFixTypoSubtitle => 'Retroactively corrects a typo or entry error.';
@@ -1358,6 +1371,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expenseIconPickerTitle => 'Expense icon';
 
   @override
+  String get expenseQuickActionsDetails => 'View details';
+
+  @override
+  String get expenseQuickActionsEdit => 'Edit expense';
+
+  @override
+  String get expenseQuickActionsLongPressHint => 'Long press for quick actions';
+
+  @override
+  String get expenseQuickActionsPause => 'Pause expense';
+
+  @override
+  String get expenseQuickActionsResume => 'Resume expense';
+
+  @override
+  String get expenseQuickActionsTitle => 'Quick actions';
+
+  @override
+  String get expenseQuickActionsUpdateBill => 'Update last bill';
+
+  @override
   String get expenseTileEndedBadge => 'Ended';
 
   @override
@@ -1472,6 +1506,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get expensesSearchPlaceholder => 'Search by title or notes...';
+
+  @override
+  String get expensesSortAmountAsc => 'Lowest amount';
+
+  @override
+  String get expensesSortAmountDesc => 'Highest amount';
+
+  @override
+  String get expensesSortNextDueDate => 'Next due date';
+
+  @override
+  String expensesSortPrefix(String order) {
+    return 'Sort: $order';
+  }
+
+  @override
+  String get expensesSortSectionTitle => 'Sort by';
+
+  @override
+  String get expensesSortTitleAsc => 'Name (A-Z)';
 
   @override
   String get failureCategoryCannotBeHidden =>

@@ -3,6 +3,7 @@ import 'package:alnetto/app/router/app_routes.dart';
 import 'package:alnetto/app/widgets/app_error_view.dart';
 import 'package:alnetto/features/expenses/application/expenses_list_controller.dart';
 import 'package:alnetto/features/expenses/application/expenses_list_state.dart';
+import 'package:alnetto/features/expenses/presentation/expense_quick_action_handler.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/expense_filter_bar.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/expenses_list_view.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/expenses_summary_header.dart';
@@ -63,6 +64,7 @@ class _ExpensesContent extends ConsumerWidget {
             onSearchChanged: notifier.setSearchQuery,
             onLifecycleFilterChanged: notifier.setLifecycleFilter,
             onCategorySelected: notifier.setSelectedCategory,
+            onSortOrderChanged: notifier.setSortOrder,
             onReset: notifier.resetFilters,
           ),
         ),
@@ -81,7 +83,20 @@ class _ExpensesContent extends ConsumerWidget {
             child: ExpensesListView(state: state, onResetFilters: notifier.resetFilters),
           )
         else
-          ExpensesSliverList(state: state),
+          ExpensesSliverList(
+            state: state,
+            onExpenseLongPress: (expense) => handleExpenseQuickAction(
+              context,
+              expense: expense,
+              primaryCategory: state.primaryCategoryOf(expense),
+              referenceDate: state.now,
+              onPause: ({until}) => notifier.pauseExpense(expense, until: until),
+              onResume: () => notifier.resumeExpense(expense),
+              onRestore: notifier.restoreExpense,
+              onUpdateLastBill: ({required amount, required date}) =>
+                  notifier.updateLastBill(expense, amount: amount, date: date),
+            ),
+          ),
       ],
     );
   }
