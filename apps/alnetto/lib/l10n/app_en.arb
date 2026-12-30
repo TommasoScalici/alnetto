@@ -312,6 +312,26 @@
   "@categoriesPillarCannotBeHiddenTitle": {
     "description": "Dialog title shown when a pillar cannot be disabled because active expenses are linked to it"
   },
+  "categoriesPillarHiddenToast": "{name} category hidden",
+  "@categoriesPillarHiddenToast": {
+    "description": "SnackBar confirmation shown after hiding a system pillar category",
+    "placeholders": {
+      "name": {
+        "example": "Utilities",
+        "type": "String"
+      }
+    }
+  },
+  "categoriesPillarShownToast": "{name} category shown",
+  "@categoriesPillarShownToast": {
+    "description": "SnackBar confirmation shown after restoring visibility of a system pillar category",
+    "placeholders": {
+      "name": {
+        "example": "Utilities",
+        "type": "String"
+      }
+    }
+  },
   "categoriesScreenAddAction": "New category",
   "@categoriesScreenAddAction": {
     "description": "Action button to add a new category"
@@ -356,6 +376,16 @@
   "@categoriesToggleVisibilityTooltip": {
     "description": "Tooltip for the switch toggling pillar category visibility"
   },
+  "categoriesVisibilitySwitchSemantics": "{categoryName} category visibility",
+  "@categoriesVisibilitySwitchSemantics": {
+    "description": "Accessibility semantic label for the system category visibility toggle switch",
+    "placeholders": {
+      "categoryName": {
+        "type": "String",
+        "example": "Utilities"
+      }
+    }
+  },
   "categoryBrandIconA11yLabel": "{brand} icon",
   "@categoryBrandIconA11yLabel": {
     "description": "Accessibility label for a brand icon tile in the category icon picker",
@@ -375,6 +405,10 @@
         "example": "emerald"
       }
     }
+  },
+  "categoryEditorBrandColorAutomaticHint": "Official brand color applied automatically",
+  "@categoryEditorBrandColorAutomaticHint": {
+    "description": "Informational hint shown in CategoryEditorDialog when a brand icon is selected and its official color is applied automatically"
   },
   "categoryEditorCancelAction": "Cancel",
   "@categoryEditorCancelAction": {
@@ -539,6 +573,10 @@
   "commonRetryAction": "Try again",
   "@commonRetryAction": {
     "description": "Button label to retry a failed data load operation."
+  },
+  "commonUndo": "Undo",
+  "@commonUndo": {
+    "description": "Action label in SnackBar to revert a recent user action"
   },
   "contractChangeFixTypoSubtitle": "Retroactively corrects a typo or entry error.",
   "@contractChangeFixTypoSubtitle": {
@@ -806,6 +844,38 @@
   "@dashboardNoIncomeTitle": {
     "description": "Title of promotional banner inviting user to configure monthly income"
   },
+  "dashboardNoUpcomingInWindowDescription": "All your active expenses are due beyond this window.",
+  "@dashboardNoUpcomingInWindowDescription": {
+    "description": "Fallback description in Dashboard upcoming empty state when all active expenses fall outside the selected window"
+  },
+  "dashboardNoUpcomingInWindowNextExpense": "Next charge: {title} ({amount}) on {date}.",
+  "@dashboardNoUpcomingInWindowNextExpense": {
+    "description": "Smart empty state description showing the next scheduled expense beyond the selected Dashboard window",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Netflix"
+      },
+      "amount": {
+        "type": "String",
+        "example": "€ 17.99"
+      },
+      "date": {
+        "type": "String",
+        "example": "Jun 24"
+      }
+    }
+  },
+  "dashboardNoUpcomingInWindowTitle": "No bills due in the next {days} days",
+  "@dashboardNoUpcomingInWindowTitle": {
+    "description": "Title in Dashboard upcoming empty state when no bills are due within the configured window",
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "example": "7"
+      }
+    }
+  },
   "dashboardNoUpcomingMonthDescription": "All recorded expenses are paused or ended for this period.",
   "@dashboardNoUpcomingMonthDescription": {
     "description": "Description for the dashboard upcoming list empty state when expenses exist but none are active in the viewed month"
@@ -888,9 +958,43 @@
       }
     }
   },
+  "dashboardUpcomingHeaderSummary": "{count, plural, =1{1 · {total}} other{{count} · {total}}}",
+  "@dashboardUpcomingHeaderSummary": {
+    "description": "Compact badge in Dashboard upcoming section header showing count and total amount due in the window",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      },
+      "total": {
+        "type": "String",
+        "example": "€ 84.90"
+      }
+    }
+  },
   "dashboardUpcomingTitle": "Upcoming payments",
   "@dashboardUpcomingTitle": {
     "description": "Title for upcoming payments section"
+  },
+  "dashboardUpcomingWindowA11yLabel": "Show bills due within the next {days} days",
+  "@dashboardUpcomingWindowA11yLabel": {
+    "description": "TalkBack accessibility label for a Dashboard upcoming window preset chip",
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "example": "7"
+      }
+    }
+  },
+  "dashboardUpcomingWindowDayShort": "{days}d",
+  "@dashboardUpcomingWindowDayShort": {
+    "description": "Short day-window preset chip label on Dashboard and Settings",
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "example": "7"
+      }
+    }
   },
   "dashboardViewAllExpensesAction": "View all",
   "@dashboardViewAllExpensesAction": {
@@ -1454,6 +1558,14 @@
   "@expenseFormEstimatedEndDateLabel": {
     "description": "Label for projected completion date of installment plan"
   },
+  "expenseFormIconPickerTooltip": "Change expense icon",
+  "@expenseFormIconPickerTooltip": {
+    "description": "Tooltip and accessibility label for the expense icon badge button when unlocked for PRO users"
+  },
+  "expenseFormIconProTooltip": "Customize expense icon with AlNetto PRO",
+  "@expenseFormIconProTooltip": {
+    "description": "Tooltip and accessibility label for the expense icon badge button when locked behind AlNetto PRO"
+  },
   "expenseFormInstallmentsCountLabel": "Total number of installments",
   "@expenseFormInstallmentsCountLabel": {
     "description": "Label for total number of scheduled installments"
@@ -1606,6 +1718,14 @@
   "@expenseFormUpdatedToast": {
     "description": "Confirmation message shown in SnackBar after editing an expense"
   },
+  "expenseFormValidationAmountAnnouncement": "Enter a valid amount to continue",
+  "@expenseFormValidationAmountAnnouncement": {
+    "description": "TalkBack accessibility announcement spoken when form submission fails on the amount field"
+  },
+  "expenseFormValidationTitleAnnouncement": "Enter an expense name to continue",
+  "@expenseFormValidationTitleAnnouncement": {
+    "description": "TalkBack accessibility announcement spoken when form submission fails on the title field"
+  },
   "expenseFormVariableAmountHint": "The entered amount serves as a monthly estimate. You can update actual bills to track real cashflow.",
   "@expenseFormVariableAmountHint": {
     "description": "Informational hint under the variable amount toggle in the expense form"
@@ -1623,6 +1743,58 @@
         "example": "5"
       }
     }
+  },
+  "expenseIconPickerAutoOption": "Automatic",
+  "@expenseIconPickerAutoOption": {
+    "description": "Option label in ExpenseIconPickerSheet to automatically detect the icon from the expense title"
+  },
+  "expenseIconPickerAutoSubtitle": "Automatically detect from the expense name",
+  "@expenseIconPickerAutoSubtitle": {
+    "description": "Subtitle explaining the automatic icon detection option in ExpenseIconPickerSheet"
+  },
+  "expenseIconPickerNoneOption": "Use category icon",
+  "@expenseIconPickerNoneOption": {
+    "description": "Option label in ExpenseIconPickerSheet to disable auto-detection and fall back to the primary category icon"
+  },
+  "expenseIconPickerNoneSubtitle": "Always show the primary category icon",
+  "@expenseIconPickerNoneSubtitle": {
+    "description": "Subtitle explaining the category icon fallback option in ExpenseIconPickerSheet"
+  },
+  "expenseIconPickerSearchHint": "Search brand or icon...",
+  "@expenseIconPickerSearchHint": {
+    "description": "Hint text for the search input field in ExpenseIconPickerSheet"
+  },
+  "expenseIconPickerTitle": "Expense icon",
+  "@expenseIconPickerTitle": {
+    "description": "Title of the ExpenseIconPickerSheet modal bottom sheet"
+  },
+  "expenseQuickActionsDetails": "View details",
+  "@expenseQuickActionsDetails": {
+    "description": "Quick action item to navigate to the expense detail screen"
+  },
+  "expenseQuickActionsEdit": "Edit expense",
+  "@expenseQuickActionsEdit": {
+    "description": "Quick action item to open the expense edit form"
+  },
+  "expenseQuickActionsLongPressHint": "Long press for quick actions",
+  "@expenseQuickActionsLongPressHint": {
+    "description": "Accessibility semantics hint for long-pressing an expense tile to open quick actions"
+  },
+  "expenseQuickActionsPause": "Pause expense",
+  "@expenseQuickActionsPause": {
+    "description": "Quick action item to temporarily pause a recurring expense"
+  },
+  "expenseQuickActionsResume": "Resume expense",
+  "@expenseQuickActionsResume": {
+    "description": "Quick action item to resume a paused recurring expense"
+  },
+  "expenseQuickActionsTitle": "Quick actions",
+  "@expenseQuickActionsTitle": {
+    "description": "Semantic title for the expense quick actions modal bottom sheet"
+  },
+  "expenseQuickActionsUpdateBill": "Update last bill",
+  "@expenseQuickActionsUpdateBill": {
+    "description": "Quick action item to record or update the latest actual bill for a variable expense"
   },
   "expenseTileEndedBadge": "Ended",
   "@expenseTileEndedBadge": {
@@ -1776,9 +1948,43 @@
   "@expensesNoResultsTitle": {
     "description": "Empty state title when search or filters return zero matches"
   },
+  "expensesSearchClearTooltip": "Clear search",
+  "@expensesSearchClearTooltip": {
+    "description": "Tooltip for the button that clears the expenses search text field"
+  },
   "expensesSearchPlaceholder": "Search by title or notes...",
   "@expensesSearchPlaceholder": {
     "description": "Placeholder for search field on expenses list screen"
+  },
+  "expensesSortAmountAsc": "Lowest amount",
+  "@expensesSortAmountAsc": {
+    "description": "Sort order option ordering expenses from lowest to highest monthly equivalent amount"
+  },
+  "expensesSortAmountDesc": "Highest amount",
+  "@expensesSortAmountDesc": {
+    "description": "Sort order option ordering expenses from highest to lowest monthly equivalent amount"
+  },
+  "expensesSortNextDueDate": "Next due date",
+  "@expensesSortNextDueDate": {
+    "description": "Sort order option ordering expenses by upcoming due date"
+  },
+  "expensesSortPrefix": "Sort: {order}",
+  "@expensesSortPrefix": {
+    "description": "Prefix for the active sort order chip below the expenses search bar",
+    "placeholders": {
+      "order": {
+        "example": "Highest amount",
+        "type": "String"
+      }
+    }
+  },
+  "expensesSortSectionTitle": "Sort by",
+  "@expensesSortSectionTitle": {
+    "description": "Header of the sort order section in the expense filter bottom sheet"
+  },
+  "expensesSortTitleAsc": "Name (A-Z)",
+  "@expensesSortTitleAsc": {
+    "description": "Sort order option ordering expenses alphabetically by title"
   },
   "failureCategoryCannotBeHidden": "Cannot disable category: active expenses are linked to it.",
   "@failureCategoryCannotBeHidden": {
@@ -2663,6 +2869,14 @@
   "settingsCategoriesTile": "Manage categories",
   "@settingsCategoriesTile": {
     "description": "Tile label to open the categories management screen"
+  },
+  "settingsDashboardWindowSubtitle": "Choose how many days ahead to display on the Dashboard",
+  "@settingsDashboardWindowSubtitle": {
+    "description": "Subtitle for the Dashboard upcoming bills window card in Settings"
+  },
+  "settingsDashboardWindowTitle": "Upcoming bills window",
+  "@settingsDashboardWindowTitle": {
+    "description": "Title for the Dashboard upcoming bills window card in Settings"
   },
   "settingsExportCopyAction": "Copy to clipboard",
   "@settingsExportCopyAction": {

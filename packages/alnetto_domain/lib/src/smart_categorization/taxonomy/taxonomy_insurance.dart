@@ -26,7 +26,7 @@ const List<SemanticTaxonomyEntry> insuranceTaxonomy = [
     tag: 'Polizza Moto',
     tagTranslations: {'it': 'Polizza Moto', 'en': 'Motorcycle Insurance'},
     primaryCategoryId: SystemCategories.insuranceId,
-    iconKey: 'health_and_safety',
+    iconKey: 'two_wheeler',
     colorKey: 'amber',
     keywords: [
       'assicurazione moto',
@@ -87,7 +87,7 @@ const List<SemanticTaxonomyEntry> insuranceTaxonomy = [
     tag: 'Assicurazione Cane e Gatto',
     tagTranslations: {'it': 'Assicurazione Animali', 'en': 'Pet Insurance'},
     primaryCategoryId: SystemCategories.insuranceId,
-    iconKey: 'health_and_safety',
+    iconKey: 'pets',
     colorKey: 'amber',
     keywords: [
       'assicurazione cane',
@@ -102,7 +102,7 @@ const List<SemanticTaxonomyEntry> insuranceTaxonomy = [
     tag: 'Tutela Legale',
     tagTranslations: {'it': 'Tutela Legale', 'en': 'Legal Protection'},
     primaryCategoryId: SystemCategories.insuranceId,
-    iconKey: 'health_and_safety',
+    iconKey: 'gavel',
     colorKey: 'slate',
     keywords: [
       'tutela legale',
@@ -120,6 +120,7 @@ const List<SemanticTaxonomyEntry> insuranceTaxonomy = [
     iconKey: 'health_and_safety',
     colorKey: 'rose',
     keywords: ['generali', 'generali italia', 'polizza generali', 'assicurazioni generali'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'Allianz',
@@ -127,6 +128,7 @@ const List<SemanticTaxonomyEntry> insuranceTaxonomy = [
     iconKey: 'health_and_safety',
     colorKey: 'blue',
     keywords: ['allianz', 'allianz ras', 'allianz direct', 'polizza allianz'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'UnipolSai',
@@ -134,6 +136,7 @@ const List<SemanticTaxonomyEntry> insuranceTaxonomy = [
     iconKey: 'health_and_safety',
     colorKey: 'blue',
     keywords: ['unipol', 'unipolsai', 'polizza unipolsai', 'unipol banca'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'AXA',
@@ -141,6 +144,7 @@ const List<SemanticTaxonomyEntry> insuranceTaxonomy = [
     iconKey: 'health_and_safety',
     colorKey: 'blue',
     keywords: ['axa', 'axa assicurazioni', 'polizza axa', 'axa mps'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'Zurich',
@@ -148,6 +152,7 @@ const List<SemanticTaxonomyEntry> insuranceTaxonomy = [
     iconKey: 'health_and_safety',
     colorKey: 'blue',
     keywords: ['zurich', 'zurich connect', 'polizza zurich'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'Cattolica',
@@ -155,6 +160,7 @@ const List<SemanticTaxonomyEntry> insuranceTaxonomy = [
     iconKey: 'health_and_safety',
     colorKey: 'amber',
     keywords: ['cattolica', 'cattolica assicurazioni', 'polizza cattolica'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'Reale Mutua',
@@ -162,6 +168,7 @@ const List<SemanticTaxonomyEntry> insuranceTaxonomy = [
     iconKey: 'health_and_safety',
     colorKey: 'blue',
     keywords: ['reale mutua', 'italiana assicurazioni', 'polizza reale mutua'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'Prima Assicurazioni',
@@ -169,6 +176,7 @@ const List<SemanticTaxonomyEntry> insuranceTaxonomy = [
     iconKey: 'health_and_safety',
     colorKey: 'purple',
     keywords: ['prima assicurazioni', 'prima.it', 'polizza prima'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'Genertel',
@@ -176,6 +184,7 @@ const List<SemanticTaxonomyEntry> insuranceTaxonomy = [
     iconKey: 'health_and_safety',
     colorKey: 'emerald',
     keywords: ['genertel', 'genertellife', 'polizza genertel'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'Verti',
@@ -183,6 +192,7 @@ const List<SemanticTaxonomyEntry> insuranceTaxonomy = [
     iconKey: 'health_and_safety',
     colorKey: 'rose',
     keywords: ['verti', 'verti assicurazioni', 'polizza verti'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'Linear',
@@ -190,6 +200,7 @@ const List<SemanticTaxonomyEntry> insuranceTaxonomy = [
     iconKey: 'health_and_safety',
     colorKey: 'amber',
     keywords: ['linear', 'linear assicurazioni', 'polizza linear'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'Quixa',
@@ -197,6 +208,7 @@ const List<SemanticTaxonomyEntry> insuranceTaxonomy = [
     iconKey: 'health_and_safety',
     colorKey: 'cyan',
     keywords: ['quixa', 'quixa assicurazioni', 'polizza quixa'],
+    suggestAsTag: false,
   ),
 
   // Global & International Insurers
@@ -206,6 +218,7 @@ const List<SemanticTaxonomyEntry> insuranceTaxonomy = [
     iconKey: 'health_and_safety',
     colorKey: 'blue',
     keywords: ['geico', 'geico insurance', 'geico auto'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'Progressive',
@@ -213,6 +226,7 @@ const List<SemanticTaxonomyEntry> insuranceTaxonomy = [
     iconKey: 'health_and_safety',
     colorKey: 'blue',
     keywords: ['progressive', 'progressive insurance', 'progressive direct'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'State Farm',
@@ -220,6 +234,7 @@ const List<SemanticTaxonomyEntry> insuranceTaxonomy = [
     iconKey: 'health_and_safety',
     colorKey: 'rose',
     keywords: ['state farm', 'state farm insurance'],
+    suggestAsTag: false,
   ),
   SemanticTaxonomyEntry(
     tag: 'Prudential',
@@ -227,5 +242,6 @@ const List<SemanticTaxonomyEntry> insuranceTaxonomy = [
     iconKey: 'health_and_safety',
     colorKey: 'blue',
     keywords: ['prudential', 'prudential financial', 'prudential life'],
+    suggestAsTag: false,
   ),
 ];

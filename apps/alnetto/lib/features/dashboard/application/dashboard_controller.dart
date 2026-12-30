@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/features/dashboard/application/active_dashboard_display_mode.dart';
 import 'package:alnetto/features/dashboard/application/dashboard_state.dart';
+import 'package:alnetto/features/dashboard/application/dashboard_state_computer.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -13,6 +14,8 @@ part 'dashboard_controller.g.dart';
 class DashboardController extends _$DashboardController {
   DateTime? _selectedDate;
   DashboardDisplayMode _displayMode = DashboardDisplayMode.accrual;
+  int _upcomingWindowDays = UserProfile.defaultUpcomingWindowDays;
+  int? _windowUserOverride;
   MonthlyIncome? _latestIncome;
   List<Expense> _latestExpenses = const [];
   List<Category> _latestCategories = const [];
@@ -39,6 +42,27 @@ class DashboardController extends _$DashboardController {
     ref.listen<DashboardDisplayMode>(activeDashboardDisplayModeProvider, (previous, next) {
       if (_displayMode != next) {
         _displayMode = next;
+        _emitIfReady(clock);
+      }
+    });
+
+    final initialProfile = ref.read(currentProfileProvider).asData?.value;
+    _upcomingWindowDays =
+        _windowUserOverride ??
+        initialProfile?.upcomingWindowDays ??
+        UserProfile.defaultUpcomingWindowDays;
+    ref.listen<AsyncValue<UserProfile?>>(currentProfileProvider, (_, next) {
+      final profileDays = next.asData?.value?.upcomingWindowDays;
+      if (profileDays == null) return;
+      if (_windowUserOverride != null) {
+        if (profileDays == _windowUserOverride) {
+          _windowUserOverride = null;
+        } else {
+          return;
+        }
+      }
+      if (_upcomingWindowDays != profileDays) {
+        _upcomingWindowDays = profileDays;
         _emitIfReady(clock);
       }
     });
@@ -91,11 +115,14 @@ class DashboardController extends _$DashboardController {
         _controller != null &&
         !_controller!.isClosed) {
       final now = clock.now();
-      final computed = _computeState(
+      final computed = computeDashboardState(
         income: _latestIncome,
         expenses: _latestExpenses,
         categories: _latestCategories,
         now: now,
+        selectedDate: _selectedDate,
+        displayMode: _displayMode,
+        upcomingWindowDays: _upcomingWindowDays,
       );
       _controller!.add(computed);
 
@@ -113,7 +140,7 @@ class DashboardController extends _$DashboardController {
                   return reviewService.checkDashboardEngagement(
                     status: computed.accrualSafeToSpendStatus,
                     totalExpenses: computed.accrualTotalExpenses,
-                    activeExpenseCount: computed.upcomingExpenses.length,
+                    activeExpenseCount: computed.activeExpenseCount,
                   );
                 }
                 return true;
@@ -164,87 +191,61 @@ class DashboardController extends _$DashboardController {
     unawaited(ref.read(activeDashboardDisplayModeProvider.notifier).setMode(mode));
   }
 
-  /// Computes [DashboardState] deterministically from domain entity snapshots.
-  DashboardState _computeState({
-    required MonthlyIncome? income,
-    required List<Expense> expenses,
-    required List<Category> categories,
-    required DateTime now,
-  }) {
-    final isCurrent =
-        _selectedDate == null ||
-        (_selectedDate!.year == now.year && _selectedDate!.month == now.month);
-
-    final currentMonthStart = DateTime(now.year, now.month);
-    final isFuture = !isCurrent && _selectedDate!.isAfter(currentMonthStart);
-
-    final DateTime summaryEvalDate;
-    final DateTime upcomingEvalDate;
-    if (isCurrent) {
-      summaryEvalDate = now;
-      upcomingEvalDate = now;
-    } else {
-      final selected = _selectedDate!;
-      final lastDay = CalendarUtils.daysInMonth(selected.year, selected.month);
-      if (selected.isBefore(currentMonthStart)) {
-        summaryEvalDate = DateTime(selected.year, selected.month, lastDay, 23, 59, 59);
-        upcomingEvalDate = summaryEvalDate;
-      } else {
-        summaryEvalDate = DateTime(selected.year, selected.month, lastDay);
-        upcomingEvalDate = DateTime(selected.year, selected.month);
-      }
+  /// Updates the upcoming bills window in days and persists it to [UserProfile].
+  Future<void> setUpcomingWindowDays(int days) async {
+    final clamped = days.clamp(
+      UserProfile.minUpcomingWindowDays,
+      UserProfile.maxUpcomingWindowDays,
+    );
+    _windowUserOverride = clamped;
+    if (_upcomingWindowDays != clamped) {
+      _upcomingWindowDays = clamped;
+      _emitIfReady(ref.read(clockProvider));
     }
+    final repo = ref.read(userProfileRepositoryProvider);
+    final profile = await repo.getProfile();
+    if (profile != null && profile.upcomingWindowDays != clamped) {
+      final clock = ref.read(clockProvider);
+      await repo.saveProfile(profile.copyWith(upcomingWindowDays: clamped, updatedAt: clock.now()));
+    }
+  }
 
-    // 1. Accrual mode (Spalmato / Media)
-    final accrualSummary = MonthlyFinancialSummary.compute(
-      expenses: expenses,
-      mode: DashboardDisplayMode.accrual,
-      evalDate: summaryEvalDate,
-      income: income,
-      isFutureMonth: isFuture,
+  /// Restores a previously modified or paused expense snapshot.
+  Future<void> restoreExpense(Expense expense) async {
+    await ref.read(expenseRepositoryProvider).saveExpense(expense);
+  }
+
+  /// Pauses the given [expense] at the current clock date, optionally until [until].
+  Future<void> pauseExpense(Expense expense, {DateTime? until}) async {
+    final now = ref.read(clockProvider).now();
+    if (expense.isEndedAt(now)) return;
+    final updated = expense.pauseAt(
+      now,
+      until: until,
+      intervalId: ExpensePauseIntervalId.generateAt(now),
+      createdAt: now,
     );
+    await ref.read(expenseRepositoryProvider).saveExpense(updated);
+  }
 
-    // 2. Cash flow mode (Cassa Mese / Esborso effettivo)
-    final cashFlowSummary = MonthlyFinancialSummary.compute(
-      expenses: expenses,
-      mode: DashboardDisplayMode.cashFlow,
-      evalDate: summaryEvalDate,
-      income: income,
-      isFutureMonth: isFuture,
-    );
+  /// Resumes the given paused [expense] at the current clock date.
+  Future<void> resumeExpense(Expense expense) async {
+    final now = ref.read(clockProvider).now();
+    if (expense.isEndedAt(now)) return;
+    await ref.read(expenseRepositoryProvider).saveExpense(expense.resumeAt(now));
+  }
 
-    // Sort upcoming expenses by their next due date
-    final candidateExpenses = [
-      for (final e in expenses)
-        if (!e.isPausedAt(upcomingEvalDate) && !e.isEndedAt(upcomingEvalDate))
-          (expense: e, nextDueDate: e.nextDueDate(from: upcomingEvalDate, includeToday: true)),
-    ];
-
-    final sortedCandidates = [
-      for (final item in candidateExpenses)
-        if (item.nextDueDate != null) item,
-    ]..sort((a, b) => a.nextDueDate!.compareTo(b.nextDueDate!));
-
-    final upcomingExpenses = [for (final item in sortedCandidates) item.expense];
-    final categoriesById = {for (final c in categories) c.id: c};
-
-    return DashboardState(
-      referenceDate: upcomingEvalDate,
-      displayMode: _displayMode,
-      isCurrentMonth: isCurrent,
-      monthlyIncome: income,
-      accrualTotalExpenses: accrualSummary.totalExpenses,
-      accrualDebitedThisMonth: accrualSummary.debitedExpenses,
-      accrualRemainingThisMonth: accrualSummary.remainingExpenses,
-      accrualSafeToSpendStatus: accrualSummary.safeToSpendStatus,
-      cashFlowTotalExpenses: cashFlowSummary.totalExpenses,
-      cashFlowDebitedThisMonth: cashFlowSummary.debitedExpenses,
-      cashFlowRemainingThisMonth: cashFlowSummary.remainingExpenses,
-      cashFlowSafeToSpendStatus: cashFlowSummary.safeToSpendStatus,
-      upcomingExpenses: upcomingExpenses,
-      allExpenses: expenses,
-      categoriesById: categoriesById,
-    );
+  /// Records or updates the latest actual bill for a variable [expense].
+  Future<void> updateLastBill(
+    Expense expense, {
+    required Money amount,
+    required DateTime date,
+  }) async {
+    final now = ref.read(clockProvider).now();
+    if (expense.isEndedAt(now)) return;
+    await ref
+        .read(expenseRepositoryProvider)
+        .saveExpense(expense.copyWith(lastBilledAmount: amount, lastBilledDate: date));
   }
 
   /// Sets or updates the persistent base monthly salary in user settings.

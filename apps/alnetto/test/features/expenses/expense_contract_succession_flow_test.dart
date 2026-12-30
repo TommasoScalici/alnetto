@@ -222,7 +222,7 @@ void main() {
 
         await tester.enterText(find.byKey(const Key('expense_form_amount_text_field')), '21,99');
         await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const Key('expense_form_save_app_bar_button')));
+        await tester.tap(find.byKey(const Key('expense_form_save_bottom_button')));
         await tester.pumpAndSettle();
 
         expect(find.text('Modifica condizioni contrattuali'), findsOneWidget);
@@ -252,7 +252,7 @@ void main() {
 
       await tester.enterText(find.byKey(const Key('expense_form_amount_text_field')), '19,99');
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('expense_form_save_app_bar_button')));
+      await tester.tap(find.byKey(const Key('expense_form_save_bottom_button')));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Correggi un errore'));

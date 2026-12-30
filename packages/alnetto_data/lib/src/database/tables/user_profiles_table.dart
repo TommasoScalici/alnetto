@@ -93,6 +93,13 @@ class UserProfiles extends Table {
         "NOT NULL DEFAULT 'accrual' CHECK(dashboard_display_mode IN ('accrual', 'cashFlow'))",
       )();
 
+  /// Dashboard upcoming expenses window in days (1..90).
+  IntColumn get upcomingWindowDays => integer()
+      .named('upcoming_window_days')
+      .customConstraint(
+        'NOT NULL DEFAULT 7 CHECK(upcoming_window_days >= 1 AND upcoming_window_days <= 90)',
+      )();
+
   /// RFC 3339 timestamp of last successful sync.
   TextColumn get lastSyncedAt => text().named('last_synced_at').nullable()();
 

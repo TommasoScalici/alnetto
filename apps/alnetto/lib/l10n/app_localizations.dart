@@ -393,6 +393,18 @@ abstract class AppLocalizations {
   /// **'Pilastro in uso'**
   String get categoriesPillarCannotBeHiddenTitle;
 
+  /// SnackBar confirmation shown after hiding a system pillar category
+  ///
+  /// In it, this message translates to:
+  /// **'Categoria {name} nascosta'**
+  String categoriesPillarHiddenToast(String name);
+
+  /// SnackBar confirmation shown after restoring visibility of a system pillar category
+  ///
+  /// In it, this message translates to:
+  /// **'Categoria {name} visibile'**
+  String categoriesPillarShownToast(String name);
+
   /// Pulsante di azione per aggiungere una nuova categoria
   ///
   /// In it, this message translates to:
@@ -459,6 +471,12 @@ abstract class AppLocalizations {
   /// **'Attiva o disattiva la visibilità di questo pilastro'**
   String get categoriesToggleVisibilityTooltip;
 
+  /// Accessibility semantic label for the system category visibility toggle switch
+  ///
+  /// In it, this message translates to:
+  /// **'Visibilità categoria {categoryName}'**
+  String categoriesVisibilitySwitchSemantics(String categoryName);
+
   /// Accessibility label for a brand icon tile in the category icon picker
   ///
   /// In it, this message translates to:
@@ -470,6 +488,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{colorKey, select, emerald{Smeraldo} indigo{Indaco} amber{Ambra} cyan{Ciano} blue{Blu} rose{Rosa} purple{Viola} teal{Verde acqua} slate{Ardesia} other{Colore}}'**
   String categoryColorLabel(String colorKey);
+
+  /// Informational hint shown in CategoryEditorDialog when a brand icon is selected and its official color is applied automatically
+  ///
+  /// In it, this message translates to:
+  /// **'Colore ufficiale del brand applicato automaticamente'**
+  String get categoryEditorBrandColorAutomaticHint;
 
   /// Pulsante per annullare l'editor della categoria
   ///
@@ -692,6 +716,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Riprova'**
   String get commonRetryAction;
+
+  /// Action label in SnackBar to revert a recent user action
+  ///
+  /// In it, this message translates to:
+  /// **'Annulla'**
+  String get commonUndo;
 
   /// Sottotitolo opzione correzione refuso nel foglio di modifica contrattuale
   ///
@@ -999,6 +1029,24 @@ abstract class AppLocalizations {
   /// **'Nessun dato sulle entrate'**
   String get dashboardNoIncomeTitle;
 
+  /// Fallback description in Dashboard upcoming empty state when all active expenses fall outside the selected window
+  ///
+  /// In it, this message translates to:
+  /// **'Tutte le tue spese attive scadono oltre questa finestra.'**
+  String get dashboardNoUpcomingInWindowDescription;
+
+  /// Smart empty state description showing the next scheduled expense beyond the selected Dashboard window
+  ///
+  /// In it, this message translates to:
+  /// **'Prossimo addebito: {title} ({amount}) il {date}.'**
+  String dashboardNoUpcomingInWindowNextExpense(String title, String amount, String date);
+
+  /// Title in Dashboard upcoming empty state when no bills are due within the configured window
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna scadenza nei prossimi {days} giorni'**
+  String dashboardNoUpcomingInWindowTitle(int days);
+
   /// Descrizione dello stato vuoto della lista scadenze in dashboard quando esistono spese ma nessuna è attiva nel mese visualizzato
   ///
   /// In it, this message translates to:
@@ -1095,11 +1143,29 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0{Nessuna spesa} =1{1 spesa} other{{count} spese}}'**
   String dashboardUpcomingCount(int count);
 
+  /// Compact badge in Dashboard upcoming section header showing count and total amount due in the window
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 · {total}} other{{count} · {total}}}'**
+  String dashboardUpcomingHeaderSummary(int count, String total);
+
   /// Titolo della sezione delle prossime spese in scadenza
   ///
   /// In it, this message translates to:
   /// **'Prossime scadenze'**
   String get dashboardUpcomingTitle;
+
+  /// TalkBack accessibility label for a Dashboard upcoming window preset chip
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra scadenze nei prossimi {days} giorni'**
+  String dashboardUpcomingWindowA11yLabel(int days);
+
+  /// Short day-window preset chip label on Dashboard and Settings
+  ///
+  /// In it, this message translates to:
+  /// **'{days}g'**
+  String dashboardUpcomingWindowDayShort(int days);
 
   /// Pulsante per visualizzare l'elenco completo di tutte le spese
   ///
@@ -1869,6 +1935,18 @@ abstract class AppLocalizations {
   /// **'Estinzione stimata'**
   String get expenseFormEstimatedEndDateLabel;
 
+  /// Tooltip and accessibility label for the expense icon badge button when unlocked for PRO users
+  ///
+  /// In it, this message translates to:
+  /// **'Cambia icona spesa'**
+  String get expenseFormIconPickerTooltip;
+
+  /// Tooltip and accessibility label for the expense icon badge button when locked behind AlNetto PRO
+  ///
+  /// In it, this message translates to:
+  /// **'Personalizza icona spesa con AlNetto PRO'**
+  String get expenseFormIconProTooltip;
+
   /// Etichetta per il conteggio complessivo di rate da corrispondere
   ///
   /// In it, this message translates to:
@@ -2079,6 +2157,18 @@ abstract class AppLocalizations {
   /// **'Spesa aggiornata con successo'**
   String get expenseFormUpdatedToast;
 
+  /// TalkBack accessibility announcement spoken when form submission fails on the amount field
+  ///
+  /// In it, this message translates to:
+  /// **'Inserisci un importo valido per continuare'**
+  String get expenseFormValidationAmountAnnouncement;
+
+  /// TalkBack accessibility announcement spoken when form submission fails on the title field
+  ///
+  /// In it, this message translates to:
+  /// **'Inserisci il nome della spesa per continuare'**
+  String get expenseFormValidationTitleAnnouncement;
+
   /// Testo informativo sotto l'opzione spesa o utenza variabile nel form di inserimento
   ///
   /// In it, this message translates to:
@@ -2096,6 +2186,84 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{count, plural, =1{1 anno} other{{count} anni}}'**
   String expenseFormYearsPlural(int count);
+
+  /// Option label in ExpenseIconPickerSheet to automatically detect the icon from the expense title
+  ///
+  /// In it, this message translates to:
+  /// **'Automatica'**
+  String get expenseIconPickerAutoOption;
+
+  /// Subtitle explaining the automatic icon detection option in ExpenseIconPickerSheet
+  ///
+  /// In it, this message translates to:
+  /// **'Rileva automaticamente dal nome della spesa'**
+  String get expenseIconPickerAutoSubtitle;
+
+  /// Option label in ExpenseIconPickerSheet to disable auto-detection and fall back to the primary category icon
+  ///
+  /// In it, this message translates to:
+  /// **'Usa icona categoria'**
+  String get expenseIconPickerNoneOption;
+
+  /// Subtitle explaining the category icon fallback option in ExpenseIconPickerSheet
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra sempre l\'icona della categoria primaria'**
+  String get expenseIconPickerNoneSubtitle;
+
+  /// Hint text for the search input field in ExpenseIconPickerSheet
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca brand o icona...'**
+  String get expenseIconPickerSearchHint;
+
+  /// Title of the ExpenseIconPickerSheet modal bottom sheet
+  ///
+  /// In it, this message translates to:
+  /// **'Icona della spesa'**
+  String get expenseIconPickerTitle;
+
+  /// Quick action item to navigate to the expense detail screen
+  ///
+  /// In it, this message translates to:
+  /// **'Vedi dettagli'**
+  String get expenseQuickActionsDetails;
+
+  /// Quick action item to open the expense edit form
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica spesa'**
+  String get expenseQuickActionsEdit;
+
+  /// Accessibility semantics hint for long-pressing an expense tile to open quick actions
+  ///
+  /// In it, this message translates to:
+  /// **'Tieni premuto per azioni rapide'**
+  String get expenseQuickActionsLongPressHint;
+
+  /// Quick action item to temporarily pause a recurring expense
+  ///
+  /// In it, this message translates to:
+  /// **'Metti in pausa'**
+  String get expenseQuickActionsPause;
+
+  /// Quick action item to resume a paused recurring expense
+  ///
+  /// In it, this message translates to:
+  /// **'Riprendi spesa'**
+  String get expenseQuickActionsResume;
+
+  /// Semantic title for the expense quick actions modal bottom sheet
+  ///
+  /// In it, this message translates to:
+  /// **'Azioni rapide'**
+  String get expenseQuickActionsTitle;
+
+  /// Quick action item to record or update the latest actual bill for a variable expense
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiorna ultima bolletta'**
+  String get expenseQuickActionsUpdateBill;
 
   /// Badge mostrato nei tile per contratti terminati o scaduti
   ///
@@ -2283,11 +2451,53 @@ abstract class AppLocalizations {
   /// **'Nessun risultato trovato'**
   String get expensesNoResultsTitle;
 
+  /// Tooltip for the button that clears the expenses search text field
+  ///
+  /// In it, this message translates to:
+  /// **'Cancella ricerca'**
+  String get expensesSearchClearTooltip;
+
   /// Placeholder del campo di ricerca nella schermata archivio spese
   ///
   /// In it, this message translates to:
   /// **'Cerca per titolo o note...'**
   String get expensesSearchPlaceholder;
+
+  /// Sort order option ordering expenses from lowest to highest monthly equivalent amount
+  ///
+  /// In it, this message translates to:
+  /// **'Importo crescente'**
+  String get expensesSortAmountAsc;
+
+  /// Sort order option ordering expenses from highest to lowest monthly equivalent amount
+  ///
+  /// In it, this message translates to:
+  /// **'Importo decrescente'**
+  String get expensesSortAmountDesc;
+
+  /// Sort order option ordering expenses by upcoming due date
+  ///
+  /// In it, this message translates to:
+  /// **'Prossima scadenza'**
+  String get expensesSortNextDueDate;
+
+  /// Prefix for the active sort order chip below the expenses search bar
+  ///
+  /// In it, this message translates to:
+  /// **'Ordine: {order}'**
+  String expensesSortPrefix(String order);
+
+  /// Header of the sort order section in the expense filter bottom sheet
+  ///
+  /// In it, this message translates to:
+  /// **'Ordinamento'**
+  String get expensesSortSectionTitle;
+
+  /// Sort order option ordering expenses alphabetically by title
+  ///
+  /// In it, this message translates to:
+  /// **'Nome (A-Z)'**
+  String get expensesSortTitleAsc;
 
   /// Messaggio di errore mostrato quando si tenta di disattivare una categoria con spese attive
   ///
@@ -3374,6 +3584,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Gestione categorie'**
   String get settingsCategoriesTile;
+
+  /// Subtitle for the Dashboard upcoming bills window card in Settings
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli quanti giorni in anticipo mostrare nella Dashboard'**
+  String get settingsDashboardWindowSubtitle;
+
+  /// Title for the Dashboard upcoming bills window card in Settings
+  ///
+  /// In it, this message translates to:
+  /// **'Finestra prossime scadenze'**
+  String get settingsDashboardWindowTitle;
 
   /// Pulsante per copiare il JSON di backup negli appunti
   ///

@@ -1,6 +1,7 @@
 import 'package:alnetto_design_system/src/theme/app_category_icons.dart';
 import 'package:alnetto_design_system/src/theme/app_semantic_colors.dart';
 import 'package:alnetto_design_system/src/theme/category_color_pair.dart';
+import 'package:alnetto_design_system/src/tokens/app_brand_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
 export 'package:alnetto_design_system/src/theme/app_category_icons.dart';
@@ -115,26 +116,37 @@ abstract final class AppCategoryColors {
 /// Facade resolving visual properties (icons and tonal colors) for categories.
 abstract final class AppCategoryVisuals {
   /// Resolves both icon and color pair for a category.
+  ///
+  /// When [iconKey] is a recognized brand icon, official WCAG-calibrated brand
+  /// colors are enforced automatically regardless of [colorKey].
   static CategoryVisual resolve({
     required String? iconKey,
     required String? colorKey,
     required Brightness brightness,
   }) {
+    final brandPair = AppBrandColors.resolveForIcon(iconKey, brightness: brightness);
     return CategoryVisual(
       icon: AppCategoryIcons.resolve(iconKey),
-      colors: AppCategoryColors.resolve(colorKey, brightness: brightness),
+      colors: brandPair ?? AppCategoryColors.resolve(colorKey, brightness: brightness),
     );
   }
 
   /// Resolves both icon and color pair for a category from [BuildContext].
+  ///
+  /// When [iconKey] is a recognized brand icon, official WCAG-calibrated brand
+  /// colors are enforced automatically regardless of [colorKey].
   static CategoryVisual of(
     BuildContext context, {
     required String? iconKey,
     required String? colorKey,
   }) {
+    final brandPair = AppBrandColors.resolveForIcon(
+      iconKey,
+      brightness: Theme.of(context).brightness,
+    );
     return CategoryVisual(
       icon: AppCategoryIcons.resolve(iconKey),
-      colors: AppCategoryColors.fromContext(context, colorKey),
+      colors: brandPair ?? AppCategoryColors.fromContext(context, colorKey),
     );
   }
 }

@@ -112,7 +112,7 @@ All'interno dell'applicazione (`apps/alnetto/lib/`), il codice è organizzato pe
 - **Single Source of Truth dello Schema (`schema.dbml`)**:
   Il file [`packages/alnetto_data/schema.dbml`](../packages/alnetto_data/schema.dbml) (in formato standard DBML) è la **Single Source of Truth (SSOT)** dell'intero schema relazionale di AlNetto (tabelle, colonne, vincoli, indici, chiavi esterne e regole `ON DELETE`).
   **Regola Tassativa**: Qualsiasi modifica, aggiunta o migrazione dello schema del database DEVE essere prima formalizzata e aggiornata in `schema.dbml` e solo successivamente implementata nelle tabelle Drift o nelle strategie di migrazione.
-- **Migrazioni Testate ed Evoluzione dello Schema (v1 $\rightarrow$ v9)**:
+- **Migrazioni Testate ed Evoluzione dello Schema (v1 $\rightarrow$ v10)**:
   Lo schema del database è versionato e protetto da snapshot storici (`packages/alnetto_data/drift_schemas/`). Ogni nuova migrazione è validata da test automatizzati che verificano la trasformazione dei dati tra versioni successive dello schema (`test/database/schema_migration_test.dart`).
   
   Cronologia evolutiva delle versioni di schema:
@@ -125,6 +125,7 @@ All'interno dell'applicazione (`apps/alnetto/lib/`), il codice è organizzato pe
   - **v7**: Ciclo di vita contrattuale e integrità temporale con la colonna `previous_expense_id` (e indice `idx_expenses_previous_expense_id`) su `expenses` e la nuova tabella `expense_pause_intervals` (con indice `idx_pause_intervals_expense_id`). Parità garantita in backup JSON e Firestore cloud sync.
   - **v8**: Bonifica radicale del debito legacy con eliminazione definitiva della tabella `budgets` e dei relativi indici a favore del modello unificato basato su `MonthlyIncome` e "Al Netto per te".
   - **v9**: Valuta dello stipendio base (`base_monthly_income_currency_code`, DEFAULT `'EUR'`), consensi GDPR tri-state (`analytics_consent`, `crashlytics_consent`) su `user_profiles`, e nuova tabella `sync_tombstones` (con indice `idx_sync_tombstones_deleted_at`) per il tracciamento deterministico delle eliminazioni offline nel Cloud Sync LWW.
+  - **v10**: Icona spesa opzionale (`icon_key` nullable, `'none'` per disabilitare l'auto-rilevamento, `null` = auto) su `expenses` e finestra temporale delle prossime scadenze in Dashboard (`upcoming_window_days`, DEFAULT `7`, `CHECK 1..90`) su `user_profiles`. Parità garantita in backup JSON, Firestore cloud sync e `firestore.rules`.
 
   **Procedura operativa per future migrazioni (vN $\rightarrow$ vN+1)**:
   1. **SSOT Update**: Aggiornare [`schema.dbml`](../packages/alnetto_data/schema.dbml) con le nuove tabelle, colonne, indici o vincoli.

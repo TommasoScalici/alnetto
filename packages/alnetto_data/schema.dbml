@@ -55,6 +55,7 @@ Table expenses {
   last_billed_amount_minor_units integer [null, note: 'Amount of last received bill in minor units (cents). CHECK(last_billed_amount_minor_units IS NULL OR last_billed_amount_minor_units >= 0)']
   last_billed_date text [null, note: 'ISO-8601 calendar date YYYY-MM-DD of last received bill']
   notes text [null, note: 'Optional free-text user notes or contract details']
+  icon_key text [null, note: "Optional expense icon key override ('none' disables auto-detection, null = auto)"]
   previous_expense_id text [null, note: 'FK -> expenses.id ON DELETE SET NULL, links contract succession lineage']
   
   created_at text [not null, note: 'ISO-8601 timestamp']
@@ -103,6 +104,7 @@ Table user_profiles {
   analytics_consent integer [null, note: 'Nullable tri-state GDPR consent: NULL (not asked), 0 (denied), 1 (granted). CHECK(analytics_consent IS NULL OR analytics_consent IN (0,1))']
   crashlytics_consent integer [null, note: 'Nullable tri-state GDPR consent: NULL (not asked), 0 (denied), 1 (granted). CHECK(crashlytics_consent IS NULL OR crashlytics_consent IN (0,1))']
   dashboard_display_mode text [not null, default: "'accrual'", note: 'Dashboard view perspective preference: accrual | cashFlow. CHECK(dashboard_display_mode IN (\'accrual\', \'cashFlow\'))']
+  upcoming_window_days integer [not null, default: 7, note: 'Dashboard upcoming expenses window in days (1..90). CHECK(upcoming_window_days >= 1 AND upcoming_window_days <= 90)']
   last_synced_at text [null, note: 'RFC 3339 timestamp of last successful sync']
   created_at text [not null, note: 'ISO-8601 timestamp']
   updated_at text [not null, note: 'ISO-8601 timestamp']

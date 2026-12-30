@@ -40,6 +40,7 @@ Il progetto include un auditore deterministico (`packages/alnetto_lints`) con **
 ## 2. Lingua e Convenzioni di Codice
 
 - **Codice, Commenti e Configurazioni Esclusivamente in Inglese**: Nomi di classi, metodi, variabili, commenti nel codice (inclusi file di configurazione come YAML, Gradle e script), commenti di documentazione, commit di git e messaggi di log devono essere redatti rigorosamente in lingua inglese.
+- **Nomenclatura Orientata al Dominio (Divieto di Tassonomia Interna dei Lavori)**: È vietato inserire riferimenti alla suddivisione interna dei lavori o alla pianificazione (es. `batch`, `milestone`, `sprint`, `phase`, `iteration`, `step`, `epic`, `wave`, ticket ID) nei nomi di file, classi, funzioni, variabili, gruppi di test o commenti nel codice. Ogni file e simbolo deve essere nominato esclusivamente in base al concetto di dominio, alla feature o al comportamento implementato.
 - **Testi per l'Utente nelle Risorse di Localizzazione**: Qualsiasi testo destinato all'utente finale deve risiedere nei file di localizzazione (ARB) e non nel codice sorgente Dart.
 - **Costrutti Costanti**: Obbligo di applicare `const` ovunque il compilatore lo consenta.
 - **Composizione contro Metodi Helper**: È vietata la proliferazione di metodi helper privati che restituiscono widget (es. `Widget _buildHeader()`). Si devono invece estrarre piccole classi private immutabili separate (`class _Header extends StatelessWidget`), garantendo rebuild ottimizzati e alberi dei widget leggibili.

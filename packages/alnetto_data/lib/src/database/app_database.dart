@@ -31,7 +31,7 @@ class AppDatabase extends _$AppDatabase {
   factory inMemory() => AppDatabase(NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -78,6 +78,10 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(schema.userProfiles, schema.userProfiles.crashlyticsConsent);
         await m.createTable(schema.syncTombstones);
         await m.createIndex(schema.idxSyncTombstonesDeletedAt);
+      },
+      from9To10: (m, schema) async {
+        await m.addColumn(schema.expenses, schema.expenses.iconKey);
+        await m.addColumn(schema.userProfiles, schema.userProfiles.upcomingWindowDays);
       },
     ),
     beforeOpen: (details) async {

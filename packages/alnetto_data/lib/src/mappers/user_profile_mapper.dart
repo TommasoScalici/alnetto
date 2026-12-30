@@ -30,6 +30,7 @@ abstract final class UserProfileMapper {
       analyticsConsent: Value(_boolToNullableInt(profile.analyticsConsent)),
       crashlyticsConsent: Value(_boolToNullableInt(profile.crashlyticsConsent)),
       dashboardDisplayMode: Value(profile.dashboardDisplayMode.name),
+      upcomingWindowDays: Value(profile.upcomingWindowDays),
       lastSyncedAt: Value(
         profile.lastSyncedAt != null ? DateMapper.toTimestampString(profile.lastSyncedAt!) : null,
       ),
@@ -66,6 +67,7 @@ abstract final class UserProfileMapper {
       analyticsConsent: Value(_boolToNullableInt(profile.analyticsConsent)),
       crashlyticsConsent: Value(_boolToNullableInt(profile.crashlyticsConsent)),
       dashboardDisplayMode: Value(profile.dashboardDisplayMode.name),
+      upcomingWindowDays: Value(profile.upcomingWindowDays),
       lastSyncedAt: Value(
         profile.lastSyncedAt != null ? DateMapper.toTimestampString(profile.lastSyncedAt!) : null,
       ),
@@ -90,6 +92,10 @@ abstract final class UserProfileMapper {
       final dashboardDisplayMode = row.dashboardDisplayMode == 'cashFlow'
           ? DashboardDisplayMode.cashFlow
           : DashboardDisplayMode.accrual;
+      final upcomingWindowDays = row.upcomingWindowDays.clamp(
+        UserProfile.minUpcomingWindowDays,
+        UserProfile.maxUpcomingWindowDays,
+      );
 
       return UserProfile(
         id: UserProfileId.fromTrusted(row.id),
@@ -105,6 +111,7 @@ abstract final class UserProfileMapper {
         reminderHour: row.reminderHour,
         reminderMinute: row.reminderMinute,
         dashboardDisplayMode: dashboardDisplayMode,
+        upcomingWindowDays: upcomingWindowDays,
         baseMonthlyIncome: row.baseMonthlyIncomeMinorUnits != null
             ? MoneyMapper.fromRowData(
                 row.baseMonthlyIncomeMinorUnits!,

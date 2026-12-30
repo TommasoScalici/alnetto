@@ -11,6 +11,8 @@ class DashboardInsightBanner extends StatelessWidget {
     required this.upcomingExpenses,
     required this.referenceDate,
     required this.hasExpenses,
+    this.nextScheduledExpense,
+    this.nextScheduledDueDate,
     super.key,
   });
 
@@ -22,6 +24,12 @@ class DashboardInsightBanner extends StatelessWidget {
 
   /// Whether any recurring expenses exist in the system.
   final bool hasExpenses;
+
+  /// True next scheduled expense overall, even if beyond the Dashboard window.
+  final Expense? nextScheduledExpense;
+
+  /// True next due date of [nextScheduledExpense].
+  final DateTime? nextScheduledDueDate;
 
   @override
   Widget build(BuildContext context) {
@@ -37,6 +45,24 @@ class DashboardInsightBanner extends StatelessWidget {
     if (!hasExpenses) {
       title = l10n.dashboardInsightNoExpenses;
       subtitle = l10n.dashboardInsightAddFirst;
+    } else if (nextScheduledExpense != null && nextScheduledDueDate != null) {
+      final next = nextScheduledExpense!;
+      final dueDate = nextScheduledDueDate!;
+      final diffDays = CalendarUtils.dateOnly(dueDate)
+          .difference(CalendarUtils.dateOnly(referenceDate))
+          .inDays;
+
+      if (diffDays <= 0) {
+        title = l10n.dashboardInsightDueToday;
+      } else if (diffDays == 1) {
+        title = l10n.dashboardInsightDueTomorrow;
+      } else {
+        title = l10n.dashboardInsightUpcomingDays(diffDays);
+      }
+
+      final formattedAmount = CurrencyFormatter.format(next.amount, locale: locale);
+      final formattedDate = DateFormat.MMMd(locale).format(dueDate);
+      subtitle = l10n.dashboardInsightNextDebit(formattedAmount, formattedDate, next.title);
     } else if (upcomingExpenses.isEmpty) {
       title = l10n.dashboardInsightAllDebited;
       subtitle = l10n.dashboardInsightAllDebitedSub;

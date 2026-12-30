@@ -5,20 +5,25 @@ import 'package:alnetto_design_system/src/tokens/app_radii.dart';
 import 'package:alnetto_design_system/src/tokens/app_spacing.dart';
 import 'package:alnetto_design_system/src/tokens/app_typography.dart';
 import 'package:alnetto_design_system/src/widgets/an_amount_text.dart';
+import 'package:alnetto_design_system/src/widgets/expense_tag_badge_data.dart';
 import 'package:alnetto_design_system/src/widgets/expense_tile_badge_section.dart';
 import 'package:alnetto_design_system/src/widgets/expense_tile_installment_section.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Material 3 recurring expense card component with atomic multi-category support.
+/// Material 3 recurring expense card component with brand icon & atomic category pills.
 class AnExpenseTile extends StatelessWidget {
   /// Creates an [AnExpenseTile] widget.
   const new({
     required this.expense,
-    required this.subtitleText,
     super.key,
+    this.subtitleText = '',
+    this.dueDateText,
+    this.expenseIconKey,
+    this.primaryCategoryLabel,
     this.categoryIconKey,
     this.categoryColorKey,
+    this.secondaryCategoryBadges = const <ExpenseTagBadgeData>[],
     this.secondaryCategoryLabels = const <String>[],
     this.variableAmountLabel,
     this.lastBilledLabel,
@@ -32,62 +37,36 @@ class AnExpenseTile extends StatelessWidget {
     this.installmentProgress,
     this.onTap,
     this.onLongPress,
+    this.longPressSemanticsHint,
     this.semanticsLabel,
   });
 
-  /// The recurring expense entity to display.
   final Expense expense;
-
-  /// Secondary description for primary category and schedule (e.g. 'Casa • Addebito il 1°').
   final String subtitleText;
-
-  /// Optional icon key for the primary category badge.
+  final String? dueDateText;
+  final String? expenseIconKey;
+  final String? primaryCategoryLabel;
   final String? categoryIconKey;
-
-  /// Optional color key for the primary category tonal container.
   final String? categoryColorKey;
-
-  /// Optional localized labels for atomic secondary category tags (e.g. `['Mutuo']`).
+  final List<ExpenseTagBadgeData> secondaryCategoryBadges;
   final List<String> secondaryCategoryLabels;
-
-  /// Optional localized label for variable amount badge (e.g. 'Variabile' / 'Flottante').
   final String? variableAmountLabel;
-
-  /// Optional localized description of last received bill (e.g. 'Ultima bolletta: € 115,00').
   final String? lastBilledLabel;
-
-  /// Whether the contract has ended.
   final bool isEnded;
-
-  /// Optional evaluated pause state. If omitted, defaults to `expense.isPaused`.
   final bool? isPaused;
-
-  /// Optional localized accessibility label appended when the expense is paused.
   final String? pausedSemanticsLabel;
 
   /// Effective paused state taking into account optional temporal evaluation.
   bool get effectiveIsPaused => isPaused ?? expense.isPaused;
 
-  /// Optional badge label for terminated/archived contracts (e.g. 'Terminato').
   final String? endedBadgeLabel;
-
-  /// Periodicity suffix for the amount (e.g. '/ mese').
   final String? periodSuffix;
-
-  /// Descriptive installment status (e.g. 'Rata 28 di 240 pagata').
   final String? installmentStatusText;
-
-  /// Short trailing installment metric (e.g. '12%' or 'Mensile').
   final String? installmentTrailingText;
-
-  /// Installment completion progress fraction (0.0 to 1.0).
   final double? installmentProgress;
-
-  /// Callback when the card is tapped or long-pressed.
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
-
-  /// Custom accessibility label for screen readers.
+  final String? longPressSemanticsHint;
   final String? semanticsLabel;
 
   bool get _hasInstallmentSection =>
@@ -97,14 +76,27 @@ class AnExpenseTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.categoryColors(categoryColorKey);
-    final icon = context.categoryIcon(categoryIconKey);
+    final categoryColors = context.categoryColors(categoryColorKey);
+    final leadingVisual = context.categoryVisual(
+      iconKey: expenseIconKey ?? categoryIconKey,
+      colorKey: categoryColorKey,
+    );
     final c = context.colors;
     final isLargeText =
         MediaQuery.textScalerOf(context).scale(1) >= AppTypography.largeTextScaleThreshold;
-    final tagsSuffix = secondaryCategoryLabels.isEmpty
-        ? ''
-        : ', ${secondaryCategoryLabels.join(', ')}';
+    final effectiveSubtitle = (dueDateText != null && dueDateText!.isNotEmpty)
+        ? dueDateText!
+        : subtitleText;
+    final effectiveTags = secondaryCategoryBadges.isNotEmpty
+        ? secondaryCategoryBadges.map((b) => b.label).toList(growable: false)
+        : secondaryCategoryLabels;
+    final categorySuffix =
+        primaryCategoryLabel != null &&
+            primaryCategoryLabel!.isNotEmpty &&
+            !effectiveSubtitle.contains(primaryCategoryLabel!)
+        ? ', $primaryCategoryLabel'
+        : '';
+    final tagsSuffix = effectiveTags.isEmpty ? '' : ', ${effectiveTags.join(', ')}';
     final variableSuffix = expense.isVariableAmount && variableAmountLabel != null
         ? ', $variableAmountLabel'
         : '';
@@ -115,7 +107,7 @@ class AnExpenseTile extends StatelessWidget {
 
     final effectiveSemantics =
         semanticsLabel ??
-        '${expense.title}, $subtitleText$tagsSuffix$variableSuffix, '
+        '${expense.title}, $effectiveSubtitle$categorySuffix$tagsSuffix$variableSuffix, '
             '${CurrencyFormatter.formatSemantics(expense.amount, locale: effectiveLocale, unitSuffix: periodSuffix)}'
             '$pausedSuffix'
             '${installmentStatusText != null ? ', $installmentStatusText' : ''}';
@@ -143,9 +135,16 @@ class AnExpenseTile extends StatelessWidget {
                 Container(
                   width: AppSpacing.badgeLg,
                   height: AppSpacing.badgeLg,
-                  decoration: BoxDecoration(color: colors.container, borderRadius: AppRadii.brMd),
+                  decoration: BoxDecoration(
+                    color: leadingVisual.colors.container,
+                    borderRadius: AppRadii.brMd,
+                  ),
                   alignment: Alignment.center,
-                  child: Icon(icon, color: colors.foreground, size: AppSpacing.iconLg),
+                  child: Icon(
+                    leadingVisual.icon,
+                    color: leadingVisual.colors.foreground,
+                    size: AppSpacing.iconLg,
+                  ),
                 ),
                 AppSpacing.gapHMd,
                 Expanded(
@@ -172,19 +171,25 @@ class AnExpenseTile extends StatelessWidget {
                           ],
                         ],
                       ),
-                      AppSpacing.gapVXs,
-                      Text(
-                        subtitleText,
-                        style: context.text.bodySmall?.copyWith(color: c.onSurfaceVariant),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                      if (effectiveSubtitle.isNotEmpty) ...[
+                        AppSpacing.gapVXs,
+                        Text(
+                          effectiveSubtitle,
+                          style: context.text.bodySmall?.copyWith(color: c.onSurfaceVariant),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
                       ExpenseTileBadgeSection(
+                        primaryCategoryLabel: primaryCategoryLabel,
+                        primaryCategoryIconKey: categoryIconKey,
+                        primaryCategoryColorKey: categoryColorKey,
                         isEnded: isEnded,
                         endedBadgeLabel: endedBadgeLabel,
                         isVariableAmount: expense.isVariableAmount,
                         variableAmountLabel: variableAmountLabel,
                         lastBilledLabel: lastBilledLabel,
+                        secondaryCategoryBadges: secondaryCategoryBadges,
                         secondaryCategoryLabels: secondaryCategoryLabels,
                       ),
                       if (isLargeText) ...[AppSpacing.gapVSm, amountWidget],
@@ -204,7 +209,7 @@ class AnExpenseTile extends StatelessWidget {
           if (_hasInstallmentSection) ...[
             AppSpacing.gapVMd,
             ExpenseTileInstallmentSection(
-              colors: colors,
+              colors: categoryColors,
               progress: installmentProgress,
               statusText: installmentStatusText,
               trailingText: installmentTrailingText,
@@ -218,6 +223,7 @@ class AnExpenseTile extends StatelessWidget {
       button: onTap != null,
       enabled: onTap != null,
       label: effectiveSemantics,
+      onLongPressHint: onLongPress != null ? longPressSemanticsHint : null,
       excludeSemantics: true,
       child: Card(
         child: InkWell(

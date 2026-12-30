@@ -2,6 +2,7 @@ import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:simple_icons/simple_icons.dart';
 
 void main() {
   group('AppCategoryIcons', () {
@@ -43,10 +44,28 @@ void main() {
       expect(AppCategoryIcons.resolve('google_play'), FontAwesomeIcons.googlePlay.data);
     });
 
+    test('resolves SimpleIcons brand keys and separates category vs expense catalogs', () {
+      expect(AppCategoryIcons.resolve('netflix'), SimpleIcons.netflix);
+      expect(AppCategoryIcons.resolve('dazn'), SimpleIcons.dazn);
+      expect(AppCategoryIcons.resolve('klarna'), SimpleIcons.klarna);
+      expect(AppCategoryIcons.resolve('vodafone'), SimpleIcons.vodafone);
+      expect(AppCategoryIcons.resolve('anthropic'), SimpleIcons.anthropic);
+      expect(AppCategoryIcons.resolve('figma'), SimpleIcons.figma);
+      expect(AppCategoryIcons.resolve('one_password'), SimpleIcons.n1password);
+
+      expect(
+        AppCategoryIcons.categoryBrandKeys,
+        everyElement(isIn(AppCategoryIcons.expenseBrandKeys)),
+      );
+      expect(AppCategoryIcons.categoryBrandKeys, containsAll(['amazon', 'paypal', 'klarna']));
+      expect(
+        AppCategoryIcons.categoryBrandKeys,
+        isNot(anyElement(isIn(['spotify', 'netflix', 'twitch', 'discord', 'strava']))),
+      );
+    });
+
     test('resolves semantic domain fallbacks for unmapped brand/category keywords', () {
-      expect(AppCategoryIcons.resolve('netflix'), Icons.tv_rounded);
       expect(AppCategoryIcons.resolve('disney_plus'), Icons.tv_rounded);
-      expect(AppCategoryIcons.resolve('dazn'), Icons.tv_rounded);
       expect(AppCategoryIcons.resolve('telepass'), Icons.directions_car_rounded);
       expect(AppCategoryIcons.resolve('enel_energia'), Icons.bolt_rounded);
       expect(AppCategoryIcons.resolve('iliad_mobile'), Icons.smartphone_rounded);
@@ -117,7 +136,7 @@ void main() {
     test('canonicalKey maps canonical keys, legacy aliases, and unknowns into supportedKeys', () {
       expect(AppCategoryIcons.canonicalKey('car'), 'directions_car');
       expect(AppCategoryIcons.canonicalKey('gamepad'), 'sports_esports');
-      expect(AppCategoryIcons.canonicalKey('netflix'), 'tv');
+      expect(AppCategoryIcons.canonicalKey('netflix'), 'netflix');
       expect(AppCategoryIcons.canonicalKey('bolletta'), 'bolt');
       expect(AppCategoryIcons.canonicalKey('brand_spotify'), 'spotify');
       expect(AppCategoryIcons.canonicalKey('instagram'), 'instagram');
@@ -260,6 +279,32 @@ void main() {
       expect(visual.icon, Icons.home_rounded);
       expect(visual.colors, AppCategoryColors.resolve('emerald', brightness: Brightness.light));
       expect(visual.toString(), contains('CategoryVisual'));
+    });
+
+    test('automatically enforces official brand colors for brand icons', () {
+      final spotifyLight = AppCategoryVisuals.resolve(
+        iconKey: 'spotify',
+        colorKey: 'rose',
+        brightness: Brightness.light,
+      );
+      expect(
+        spotifyLight.colors,
+        equals(AppBrandColors.resolveForIcon('spotify', brightness: Brightness.light)),
+      );
+      expect(
+        spotifyLight.colors,
+        isNot(equals(AppCategoryColors.resolve('rose', brightness: Brightness.light))),
+      );
+
+      final appleDark = AppCategoryVisuals.resolve(
+        iconKey: 'apple',
+        colorKey: 'blue',
+        brightness: Brightness.dark,
+      );
+      expect(
+        appleDark.colors,
+        equals(AppBrandColors.resolveForIcon('apple', brightness: Brightness.dark)),
+      );
     });
 
     testWidgets('resolves CategoryVisual via BuildContext and extensions', (tester) async {

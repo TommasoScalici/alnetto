@@ -31,6 +31,7 @@ abstract final class ExpenseMapper {
       lastBilledAmountMinorUnits: Value(expense.lastBilledAmount?.minorUnits),
       lastBilledDate: Value(DateMapper.toNullableDateString(expense.lastBilledDate)),
       notes: Value(expense.notes),
+      iconKey: Value(expense.iconKey),
       previousExpenseId: Value(expense.previousExpenseId?.value),
       createdAt: Value(timestamp),
       updatedAt: Value(timestamp),
@@ -65,6 +66,7 @@ abstract final class ExpenseMapper {
       lastBilledAmountMinorUnits: Value(expense.lastBilledAmount?.minorUnits),
       lastBilledDate: Value(DateMapper.toNullableDateString(expense.lastBilledDate)),
       notes: Value(expense.notes),
+      iconKey: Value(expense.iconKey),
       previousExpenseId: Value(expense.previousExpenseId?.value),
       createdAt: existingCreatedAt != null ? Value(existingCreatedAt) : const Value.absent(),
       updatedAt: Value(updateTimestamp),
@@ -161,6 +163,7 @@ abstract final class ExpenseMapper {
         lastBilledAmount: lastBilledAmount,
         lastBilledDate: lastBilledDate,
         notes: row.notes,
+        iconKey: row.iconKey,
         pauseIntervals: pauseIntervals,
         previousExpenseId: previousExpenseId,
       );

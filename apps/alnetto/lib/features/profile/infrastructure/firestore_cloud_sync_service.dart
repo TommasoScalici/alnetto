@@ -162,6 +162,7 @@ class FirestoreCloudSyncService implements CloudSyncService {
       'base_monthly_income_minor_units': effectiveProfile.baseMonthlyIncome?.minorUnits,
       'base_monthly_income_currency_code': effectiveProfile.baseMonthlyIncome?.currency.code,
       'dashboard_display_mode': effectiveProfile.dashboardDisplayMode.name,
+      'upcoming_window_days': effectiveProfile.upcomingWindowDays,
       'last_synced_at': now.toUtc().toIso8601String(),
       'updated_at': effectiveProfile.updatedAt.toUtc().toIso8601String(),
       'schema_version': 4,

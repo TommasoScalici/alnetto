@@ -99,13 +99,14 @@ alnetto/
 ## 6. Code Style, File Limits & Static Analysis
 
 1. **Language**: English ONLY for all code, types, method names, comments (including in-source comments and configuration files like YAML, Gradle, scripts), documentation, commit messages, and logs.
-2. **File Size Limits**:
+2. **Domain-Centric Naming (No Work-Breakdown Taxonomy)**: Never reference internal planning, delivery, or work-breakdown labels (`batch`, `milestone`, `sprint`, `phase`, `iteration`, `step`, `epic`, `wave`, ticket IDs) in file names, symbols, test/group names, or source comments. Name every artifact strictly after the domain concept, feature, or behavior it implements.
+3. **File Size Limits**:
    - Widget files: **maximum 250 lines**. Extract sub-widgets into dedicated private or package files if exceeded.
    - Any file: **maximum 400 lines**.
    - Enforced by `dart run tool/file_limits_tool.dart check` in pre-commit and CI.
-3. **Composition Over Helper Methods**: Create small `StatelessWidget` classes instead of writing helper methods that return widgets (e.g. avoid `Widget _buildHeader()`).
-4. **Adaptive Queries**: Query specific media metrics (e.g. `MediaQuery.sizeOf(context)`), never the entire `MediaQuery.of(context)` object.
-5. **Strict Analysis**:
+4. **Composition Over Helper Methods**: Create small `StatelessWidget` classes instead of writing helper methods that return widgets (e.g. avoid `Widget _buildHeader()`).
+5. **Adaptive Queries**: Query specific media metrics (e.g. `MediaQuery.sizeOf(context)`), never the entire `MediaQuery.of(context)` object.
+6. **Strict Analysis**:
    - `very_good_analysis` is enforced with strict mode (`strict-casts`, `strict-inference`, `strict-raw-types`).
    - Every disabled lint in `analysis_options.yaml` MUST have an explanatory comment.
    - Never disable `avoid_positional_boolean_parameters`.

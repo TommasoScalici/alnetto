@@ -111,7 +111,9 @@ class ExpenseFormController extends _$ExpenseFormController {
       }
     }
 
-    final effectiveSuggestions = isPro ? validSuggestions : const <CategorySuggestion>[];
+    final effectiveSuggestions = isPro
+        ? validSuggestions.where((s) => s.suggestAsTag).toList(growable: false)
+        : const <CategorySuggestion>[];
 
     state = AsyncData(
       current.copyWith(primaryCategoryId: updatedPrimary, suggestions: effectiveSuggestions),
@@ -298,17 +300,14 @@ class ExpenseFormController extends _$ExpenseFormController {
   void setLastBilledAmount(Money? amount) =>
       _updateState((current) => current.copyWith(lastBilledAmount: amount));
 
+  /// Sets the explicit expense icon key (`null` = auto-detect, `'none'` = category fallback).
+  void setIconKey(String? iconKey) => _updateState((current) => current.copyWith(iconKey: iconKey));
+
   /// Sets the recorded date for the latest bill.
   void setLastBilledDate(DateTime? date) =>
       _updateState((current) => current.copyWith(lastBilledDate: date));
 
   /// Validates and commits the expense form to persistence.
-  ///
-  /// When [contractIntent] is [ContractChangeIntent.newRateFromToday] and the original contract
-  /// was active in prior months, contract succession is executed to preserve closed historical
-  /// accounting periods.
-  ///
-  /// Returns `true` if saved successfully, `false` otherwise.
   Future<bool> saveExpense({ContractChangeIntent? contractIntent}) async {
     final current = state.asData?.value;
     final primary = current?.primaryCategoryId;

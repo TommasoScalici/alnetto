@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/app/router/app_routes.dart';
 import 'package:alnetto/app/widgets/app_error_view.dart';
@@ -9,6 +11,7 @@ import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_month_
 import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_summary_card.dart';
 import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_upcoming_list.dart';
 import 'package:alnetto/features/dashboard/presentation/widgets/monthly_income_override_sheet.dart';
+import 'package:alnetto/features/expenses/presentation/expense_quick_action_handler.dart';
 import 'package:alnetto/features/profile/presentation/widgets/alnetto_top_app_bar_actions.dart';
 import 'package:alnetto/features/settings/presentation/widgets/income_editor_dialog.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
@@ -99,6 +102,8 @@ class DashboardScreen extends ConsumerWidget {
                 upcomingExpenses: state.upcomingExpenses,
                 referenceDate: state.referenceDate,
                 hasExpenses: state.hasExpenses,
+                nextScheduledExpense: state.nextScheduledExpense,
+                nextScheduledDueDate: state.nextScheduledDueDate,
               ),
               const SizedBox(height: AppSpacing.lg),
               DashboardUpcomingList(
@@ -106,7 +111,30 @@ class DashboardScreen extends ConsumerWidget {
                 categoriesById: state.categoriesById,
                 referenceDate: state.referenceDate,
                 hasExpenses: state.hasExpenses,
+                upcomingWindowDays: state.upcomingWindowDays,
+                upcomingTotalAmount: state.upcomingTotalAmount,
+                isCurrentMonth: state.isCurrentMonth,
+                nextScheduledExpense: state.nextScheduledExpense,
+                nextScheduledDueDate: state.nextScheduledDueDate,
+                onWindowChanged: (days) =>
+                    ref.read(dashboardControllerProvider.notifier).setUpcomingWindowDays(days),
                 onExpenseTap: (expense) => ExpenseDetailRoute(id: expense.id.value).go(context),
+                onExpenseLongPress: (expense) {
+                  final notifier = ref.read(dashboardControllerProvider.notifier);
+                  unawaited(
+                    handleExpenseQuickAction(
+                      context,
+                      expense: expense,
+                      primaryCategory: state.categoriesById[expense.primaryCategory],
+                      referenceDate: state.referenceDate,
+                      onPause: ({until}) => notifier.pauseExpense(expense, until: until),
+                      onResume: () => notifier.resumeExpense(expense),
+                      onRestore: notifier.restoreExpense,
+                      onUpdateLastBill: ({required amount, required date}) =>
+                          notifier.updateLastBill(expense, amount: amount, date: date),
+                    ),
+                  );
+                },
                 onViewAllPressed: () => const ExpensesRoute().go(context),
                 onAddExpensePressed: () => const NewExpenseRoute().go(context),
               ),

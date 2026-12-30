@@ -107,6 +107,9 @@ void main() {
       expect(installment.installmentProgress, isNotNull);
       expect(installment.installmentTrailingText, endsWith('%'));
       expect(installment.secondaryCategoryLabels, hasLength(1));
+      expect(installment.secondaryCategoryBadges, hasLength(1));
+      expect(installment.primaryCategoryLabel, equals(kFixtureCategoryTransport.name));
+      expect(installment.dueDateText, isNotEmpty);
 
       final variable = ExpenseTilePresentationMapper.map(
         expense: kFixtureExpenseElectricityVariable,
@@ -128,6 +131,7 @@ void main() {
         l10n: l10nIt,
       );
       expect(paused.effectiveIsPaused, isTrue);
+      expect(paused.expenseIconKey, equals('spotify'));
 
       final endedEndDate = kFixtureExpenseLoan.startDate.add(const Duration(days: 30));
       final endedExpense = kFixtureExpenseLoan.copyWith(endDate: endedEndDate);

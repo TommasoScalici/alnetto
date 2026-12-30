@@ -199,6 +199,36 @@ void main() {
         }
       });
 
+      test(
+        'Brand tonal color pairs meet WCAG AA normal text contrast across all expense brands',
+        () {
+          expect(AppBrandColors.resolveForIcon('home', brightness: Brightness.light), isNull);
+          expect(AppBrandColors.hasBrandColor('home'), isFalse);
+
+          for (final key in AppCategoryIcons.expenseBrandKeys) {
+            expect(
+              AppBrandColors.hasBrandColor(key),
+              isTrue,
+              reason: 'Missing brand color spec for canonical brand "$key"',
+            );
+
+            final lightPair = AppBrandColors.resolveForIcon(key, brightness: Brightness.light)!;
+            expect(
+              contrastRatio(lightPair.foreground, lightPair.container),
+              greaterThanOrEqualTo(minNormalText),
+              reason: 'Light brand "$key" fails WCAG AA normal text contrast (4.5:1)',
+            );
+
+            final darkPair = AppBrandColors.resolveForIcon(key, brightness: Brightness.dark)!;
+            expect(
+              contrastRatio(darkPair.foreground, darkPair.container),
+              greaterThanOrEqualTo(minNormalText),
+              reason: 'Dark brand "$key" fails WCAG AA normal text contrast (4.5:1)',
+            );
+          }
+        },
+      );
+
       test('ChipThemeData resolves high-contrast label colors in both Light and Dark themes', () {
         for (final theme in [AppTheme.light, AppTheme.dark]) {
           final labelColor = theme.chipTheme.labelStyle?.color;

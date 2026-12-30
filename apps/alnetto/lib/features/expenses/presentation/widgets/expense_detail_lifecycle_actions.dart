@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/app/widgets/app_error_view.dart';
 import 'package:alnetto/features/expenses/application/expense_detail_state.dart';
@@ -14,6 +16,7 @@ class ExpenseDetailLifecycleActions extends StatelessWidget {
     required this.onPause,
     required this.onResume,
     required this.onTerminate,
+    this.onRestore,
     super.key,
   });
 
@@ -29,23 +32,50 @@ class ExpenseDetailLifecycleActions extends StatelessWidget {
   /// Callback invoked after confirming contract termination.
   final Future<void> Function() onTerminate;
 
+  /// Optional callback invoked to restore a previous [Expense] snapshot on Undo.
+  final Future<void> Function(Expense previousSnapshot)? onRestore;
+
   Future<void> _handlePauseResume(BuildContext context) async {
     final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final previous = state.expense;
 
     try {
       if (state.isPaused) {
         await onResume();
         if (context.mounted) {
-          ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text(l10n.expenseDetailResumedToast)));
+          messenger
+            ..hideCurrentSnackBar()
+            ..showSnackBar(
+              SnackBar(
+                content: Text(l10n.expenseDetailResumedToast),
+                action: onRestore != null
+                    ? SnackBarAction(
+                        label: l10n.commonUndo,
+                        onPressed: () => unawaited(onRestore!(previous)),
+                      )
+                    : null,
+              ),
+            );
         }
       } else {
         final choice = await ExpensePauseSheet.show(context, referenceDate: state.now);
         if (choice == null || !context.mounted) return;
         await onPause(until: choice.untilDate);
         if (context.mounted) {
-          ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text(l10n.expenseDetailPausedToast)));
+          messenger
+            ..hideCurrentSnackBar()
+            ..showSnackBar(
+              SnackBar(
+                content: Text(l10n.expenseDetailPausedToast),
+                action: onRestore != null
+                    ? SnackBarAction(
+                        label: l10n.commonUndo,
+                        onPressed: () => unawaited(onRestore!(previous)),
+                      )
+                    : null,
+              ),
+            );
         }
       }
     } on AppFailureException catch (e) {
@@ -67,7 +97,10 @@ class ExpenseDetailLifecycleActions extends StatelessWidget {
         actions: [
           TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(l10n.commonCancel)),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: theme.colorScheme.error),
+            style: FilledButton.styleFrom(
+              backgroundColor: theme.colorScheme.error,
+              foregroundColor: theme.colorScheme.onError,
+            ),
             onPressed: () => Navigator.of(ctx).pop(true),
             child: Text(l10n.expenseDetailTerminateConfirm),
           ),

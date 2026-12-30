@@ -113,4 +113,19 @@ class SettingsController extends _$SettingsController {
   Future<void> setThemeMode(ThemeMode mode) async {
     await ref.read(appThemeModeControllerProvider.notifier).setThemeMode(mode);
   }
+
+  /// Updates the Dashboard upcoming bills window in days and persists it to [UserProfile].
+  Future<void> setUpcomingWindowDays(int days) async {
+    final clamped = days.clamp(
+      UserProfile.minUpcomingWindowDays,
+      UserProfile.maxUpcomingWindowDays,
+    );
+    final repo = ref.read(userProfileRepositoryProvider);
+    final profile = await repo.getProfile();
+    if (profile != null && profile.upcomingWindowDays != clamped) {
+      await repo.saveProfile(
+        profile.copyWith(upcomingWindowDays: clamped, updatedAt: ref.read(clockProvider).now()),
+      );
+    }
+  }
 }

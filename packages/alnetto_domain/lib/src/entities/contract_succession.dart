@@ -114,6 +114,7 @@ abstract final class ContractSuccession {
       reminderEnabled: oldExpense.reminderEnabled,
       isVariableAmount: oldExpense.isVariableAmount,
       notes: oldExpense.notes,
+      iconKey: oldExpense.iconKey,
       pauseIntervals: inheritedPauseIntervals,
       previousExpenseId: oldExpense.id,
     );

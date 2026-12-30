@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:alnetto/app/extensions/category_l10n_extension.dart';
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/app/widgets/app_error_view.dart';
 import 'package:alnetto/features/settings/application/settings_controller.dart';
@@ -35,6 +38,27 @@ class CategoriesScreen extends ConsumerWidget {
 
     try {
       await ref.read(settingsControllerProvider.notifier).toggleCategoryHidden(category);
+      if (context.mounted) {
+        final toggled = category.copyWith(isHidden: !category.isHidden);
+        final name = category.localizedName(l10n);
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(
+                category.isHidden
+                    ? l10n.categoriesPillarShownToast(name)
+                    : l10n.categoriesPillarHiddenToast(name),
+              ),
+              action: SnackBarAction(
+                label: l10n.commonUndo,
+                onPressed: () => unawaited(
+                  ref.read(settingsControllerProvider.notifier).toggleCategoryHidden(toggled),
+                ),
+              ),
+            ),
+          );
+      }
     } on AppFailureException catch (e) {
       if (context.mounted) {
         if (e.failure is CategoryCannotBeHiddenFailure) {

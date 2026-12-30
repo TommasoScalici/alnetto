@@ -24,6 +24,7 @@ final class ExpenseFormState {
     this.isVariableAmount = false,
     this.lastBilledAmount,
     this.lastBilledDate,
+    this.iconKey,
     this.availableCategories = const [],
     this.suggestions = const [],
     this.hasUserManuallySelectedPrimaryCategory = false,
@@ -78,6 +79,7 @@ final class ExpenseFormState {
       isVariableAmount: expense.isVariableAmount,
       lastBilledAmount: expense.lastBilledAmount,
       lastBilledDate: expense.lastBilledDate,
+      iconKey: expense.iconKey,
       originalExpense: expense,
       availableCategories: categories,
       hasUserManuallySelectedPrimaryCategory: true,
@@ -137,6 +139,9 @@ final class ExpenseFormState {
   /// The date of the last received bill, if recorded.
   final DateTime? lastBilledDate;
 
+  /// Explicit icon key override (`null` = auto-detect, `'none'` = category fallback).
+  final String? iconKey;
+
   /// All selectable categories from persistence.
   final List<Category> availableCategories;
 
@@ -174,6 +179,7 @@ final class ExpenseFormState {
           secondaryCategoryIds.isNotEmpty ||
           endDate != null ||
           isVariableAmount ||
+          iconKey != null ||
           !reminderEnabled ||
           hasUserManuallySelectedPrimaryCategory;
     }
@@ -189,6 +195,7 @@ final class ExpenseFormState {
         startDate != original.startDate ||
         endDate != original.endDate ||
         notesChanged ||
+        iconKey != original.iconKey ||
         reminderEnabled != original.reminderEnabled ||
         isVariableAmount != original.isVariableAmount;
   }
@@ -259,6 +266,10 @@ final class ExpenseFormState {
   Category? get selectedPrimaryCategory =>
       availableCategories.where((c) => c.id == primaryCategoryId).firstOrNull;
 
+  /// Effective icon key resolved via the 3-state model (`null` = category fallback).
+  String? get resolvedExpenseIconKey =>
+      ExpenseIconDetector.resolveEffectiveIconKey(title: title, explicitIconKey: iconKey);
+
   /// Resolved secondary category entities.
   List<Category> get selectedSecondaryCategories =>
       availableCategories.where((c) => secondaryCategoryIds.contains(c.id)).toList(growable: false);
@@ -315,6 +326,7 @@ final class ExpenseFormState {
     bool? isVariableAmount,
     Object? lastBilledAmount = _sentinel,
     Object? lastBilledDate = _sentinel,
+    Object? iconKey = _sentinel,
     List<Category>? availableCategories,
     List<CategorySuggestion>? suggestions,
     bool? hasUserManuallySelectedPrimaryCategory,
@@ -350,6 +362,7 @@ final class ExpenseFormState {
       lastBilledDate: identical(lastBilledDate, _sentinel)
           ? this.lastBilledDate
           : lastBilledDate as DateTime?,
+      iconKey: identical(iconKey, _sentinel) ? this.iconKey : iconKey as String?,
       availableCategories: availableCategories ?? this.availableCategories,
       suggestions: suggestions ?? this.suggestions,
       hasUserManuallySelectedPrimaryCategory:

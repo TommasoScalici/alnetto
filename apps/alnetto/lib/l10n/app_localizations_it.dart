@@ -234,6 +234,16 @@ class AppLocalizationsIt extends AppLocalizations {
   String get categoriesPillarCannotBeHiddenTitle => 'Pilastro in uso';
 
   @override
+  String categoriesPillarHiddenToast(String name) {
+    return 'Categoria $name nascosta';
+  }
+
+  @override
+  String categoriesPillarShownToast(String name) {
+    return 'Categoria $name visibile';
+  }
+
+  @override
   String get categoriesScreenAddAction => 'Nuova categoria';
 
   @override
@@ -272,6 +282,11 @@ class AppLocalizationsIt extends AppLocalizations {
       'Attiva o disattiva la visibilità di questo pilastro';
 
   @override
+  String categoriesVisibilitySwitchSemantics(String categoryName) {
+    return 'Visibilità categoria $categoryName';
+  }
+
+  @override
   String categoryBrandIconA11yLabel(String brand) {
     return 'Icona $brand';
   }
@@ -292,6 +307,10 @@ class AppLocalizationsIt extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get categoryEditorBrandColorAutomaticHint =>
+      'Colore ufficiale del brand applicato automaticamente';
 
   @override
   String get categoryEditorCancelAction => 'Annulla';
@@ -467,6 +486,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get commonRetryAction => 'Riprova';
 
   @override
+  String get commonUndo => 'Annulla';
+
+  @override
   String get contractChangeFixTypoSubtitle =>
       'Rettifica retroattivamente un refuso o un errore di digitazione.';
 
@@ -639,6 +661,20 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dashboardNoIncomeTitle => 'Nessun dato sulle entrate';
 
   @override
+  String get dashboardNoUpcomingInWindowDescription =>
+      'Tutte le tue spese attive scadono oltre questa finestra.';
+
+  @override
+  String dashboardNoUpcomingInWindowNextExpense(String title, String amount, String date) {
+    return 'Prossimo addebito: $title ($amount) il $date.';
+  }
+
+  @override
+  String dashboardNoUpcomingInWindowTitle(int days) {
+    return 'Nessuna scadenza nei prossimi $days giorni';
+  }
+
+  @override
   String get dashboardNoUpcomingMonthDescription =>
       'Tutte le spese registrate sono in pausa o concluse in questo periodo.';
 
@@ -701,7 +737,28 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String dashboardUpcomingHeaderSummary(int count, String total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count · $total',
+      one: '1 · $total',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get dashboardUpcomingTitle => 'Prossime scadenze';
+
+  @override
+  String dashboardUpcomingWindowA11yLabel(int days) {
+    return 'Mostra scadenze nei prossimi $days giorni';
+  }
+
+  @override
+  String dashboardUpcomingWindowDayShort(int days) {
+    return '${days}g';
+  }
 
   @override
   String get dashboardViewAllExpensesAction => 'Vedi tutte';
@@ -1151,6 +1208,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get expenseFormEstimatedEndDateLabel => 'Estinzione stimata';
 
   @override
+  String get expenseFormIconPickerTooltip => 'Cambia icona spesa';
+
+  @override
+  String get expenseFormIconProTooltip => 'Personalizza icona spesa con AlNetto PRO';
+
+  @override
   String get expenseFormInstallmentsCountLabel => 'Numero complessivo di rate';
 
   @override
@@ -1275,6 +1338,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String get expenseFormUpdatedToast => 'Spesa aggiornata con successo';
 
   @override
+  String get expenseFormValidationAmountAnnouncement =>
+      'Inserisci un importo valido per continuare';
+
+  @override
+  String get expenseFormValidationTitleAnnouncement =>
+      'Inserisci il nome della spesa per continuare';
+
+  @override
   String get expenseFormVariableAmountHint =>
       'L\'importo inserito è la stima media mensile. Potrai aggiornare le bollette effettive per tracciare il cashflow reale.';
 
@@ -1291,6 +1362,45 @@ class AppLocalizationsIt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get expenseIconPickerAutoOption => 'Automatica';
+
+  @override
+  String get expenseIconPickerAutoSubtitle => 'Rileva automaticamente dal nome della spesa';
+
+  @override
+  String get expenseIconPickerNoneOption => 'Usa icona categoria';
+
+  @override
+  String get expenseIconPickerNoneSubtitle => 'Mostra sempre l\'icona della categoria primaria';
+
+  @override
+  String get expenseIconPickerSearchHint => 'Cerca brand o icona...';
+
+  @override
+  String get expenseIconPickerTitle => 'Icona della spesa';
+
+  @override
+  String get expenseQuickActionsDetails => 'Vedi dettagli';
+
+  @override
+  String get expenseQuickActionsEdit => 'Modifica spesa';
+
+  @override
+  String get expenseQuickActionsLongPressHint => 'Tieni premuto per azioni rapide';
+
+  @override
+  String get expenseQuickActionsPause => 'Metti in pausa';
+
+  @override
+  String get expenseQuickActionsResume => 'Riprendi spesa';
+
+  @override
+  String get expenseQuickActionsTitle => 'Azioni rapide';
+
+  @override
+  String get expenseQuickActionsUpdateBill => 'Aggiorna ultima bolletta';
 
   @override
   String get expenseTileEndedBadge => 'Terminato';
@@ -1403,7 +1513,30 @@ class AppLocalizationsIt extends AppLocalizations {
   String get expensesNoResultsTitle => 'Nessun risultato trovato';
 
   @override
+  String get expensesSearchClearTooltip => 'Cancella ricerca';
+
+  @override
   String get expensesSearchPlaceholder => 'Cerca per titolo o note...';
+
+  @override
+  String get expensesSortAmountAsc => 'Importo crescente';
+
+  @override
+  String get expensesSortAmountDesc => 'Importo decrescente';
+
+  @override
+  String get expensesSortNextDueDate => 'Prossima scadenza';
+
+  @override
+  String expensesSortPrefix(String order) {
+    return 'Ordine: $order';
+  }
+
+  @override
+  String get expensesSortSectionTitle => 'Ordinamento';
+
+  @override
+  String get expensesSortTitleAsc => 'Nome (A-Z)';
 
   @override
   String get failureCategoryCannotBeHidden =>
@@ -2087,6 +2220,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsCategoriesTile => 'Gestione categorie';
+
+  @override
+  String get settingsDashboardWindowSubtitle =>
+      'Scegli quanti giorni in anticipo mostrare nella Dashboard';
+
+  @override
+  String get settingsDashboardWindowTitle => 'Finestra prossime scadenze';
 
   @override
   String get settingsExportCopyAction => 'Copia negli appunti';

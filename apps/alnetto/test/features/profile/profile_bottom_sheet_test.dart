@@ -315,16 +315,12 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('interactive close button satisfies >= 48x48dp touch target', (tester) async {
+    testWidgets('omits close icon button and caps maxChildSize at 0.92', (tester) async {
       await pumpSheet(tester, wrapInScaffold: false);
 
-      final closeButtonFinder = find.ancestor(
-        of: find.byIcon(Icons.close_rounded),
-        matching: find.byType(IconButton),
-      );
-      final size = tester.getSize(closeButtonFinder);
-      expect(size.width, greaterThanOrEqualTo(48));
-      expect(size.height, greaterThanOrEqualTo(48));
+      expect(find.byIcon(Icons.close_rounded), findsNothing);
+      final sheet = tester.widget<DraggableScrollableSheet>(find.byType(DraggableScrollableSheet));
+      expect(sheet.maxChildSize, equals(0.92));
     });
 
     testWidgets('tapping rate app invokes InAppReviewService.openStoreListing', (tester) async {

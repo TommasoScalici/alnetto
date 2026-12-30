@@ -131,5 +131,51 @@ void main() {
       final suggestions = await categorizer.suggest(title: 'Rata Mutuo Casa');
       expect(suggestions.any((s) => s.primaryCategoryId == SystemCategories.loans.id), isFalse);
     });
+
+    test('marks single-subscription brands suggestAsTag=false and aggregators true', () async {
+      final spotify = await categorizer.suggest(title: 'Spotify Premium');
+      expect(spotify.first.suggestAsTag, isFalse);
+
+      final netflix = await categorizer.suggest(title: 'Netflix 4K');
+      expect(netflix.first.suggestAsTag, isFalse);
+
+      final enel = await categorizer.suggest(title: 'Enel Energia');
+      expect(enel.first.suggestAsTag, isFalse);
+
+      final iliad = await categorizer.suggest(title: 'Iliad Mobile');
+      expect(iliad.first.suggestAsTag, isFalse);
+
+      final amazon = await categorizer.suggest(title: 'Amazon Prime');
+      expect(amazon.first.suggestAsTag, isTrue);
+
+      final paypal = await categorizer.suggest(title: 'PayPal Paga in 3');
+      expect(paypal.first.suggestAsTag, isTrue);
+
+      final klarna = await categorizer.suggest(title: 'Klarna');
+      expect(klarna.first.suggestAsTag, isTrue);
+
+      final rent = await categorizer.suggest(title: 'Affitto Casa');
+      expect(rent.first.suggestAsTag, isTrue);
+
+      final telepass = await categorizer.suggest(title: 'Telepass Family');
+      expect(telepass.first.primaryCategoryId, equals(SystemCategories.subscriptionsId));
+      expect(telepass.first.iconKey, equals('toll'));
+      expect(telepass.first.suggestAsTag, isFalse);
+
+      final hoMobile = await categorizer.suggest(title: 'ho. Mobile');
+      expect(hoMobile.first.primaryCategoryId, equals(SystemCategories.utilitiesId));
+      expect(hoMobile.first.iconKey, equals('smartphone'));
+      expect(hoMobile.first.suggestAsTag, isFalse);
+
+      final atm = await categorizer.suggest(title: 'Abbonamento ATM Milano');
+      expect(atm.first.primaryCategoryId, equals(SystemCategories.subscriptionsId));
+      expect(atm.first.iconKey, equals('directions_subway'));
+      expect(atm.first.suggestAsTag, isFalse);
+
+      final colf = await categorizer.suggest(title: 'Colf e Pulizie');
+      expect(colf.first.primaryCategoryId, equals(SystemCategories.careId));
+      expect(colf.first.iconKey, equals('cleaning_services'));
+      expect(colf.first.suggestAsTag, isTrue);
+    });
   });
 }

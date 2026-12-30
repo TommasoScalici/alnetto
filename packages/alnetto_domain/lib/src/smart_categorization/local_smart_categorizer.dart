@@ -87,6 +87,7 @@ final class LocalSmartCategorizer implements SmartCategorizer {
               colorKey: colorKey,
               confidence: similarity,
               source: SuggestionSource.history,
+              suggestAsTag: secondaryCat != null,
             ),
           );
         }
@@ -136,6 +137,7 @@ final class LocalSmartCategorizer implements SmartCategorizer {
             colorKey: entry.colorKey,
             confidence: bestScore,
             source: SuggestionSource.taxonomy,
+            suggestAsTag: entry.suggestAsTag,
           ),
         );
       }

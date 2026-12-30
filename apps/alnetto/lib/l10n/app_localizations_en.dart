@@ -234,6 +234,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categoriesPillarCannotBeHiddenTitle => 'Pillar in Use';
 
   @override
+  String categoriesPillarHiddenToast(String name) {
+    return '$name category hidden';
+  }
+
+  @override
+  String categoriesPillarShownToast(String name) {
+    return '$name category shown';
+  }
+
+  @override
   String get categoriesScreenAddAction => 'New category';
 
   @override
@@ -270,6 +280,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categoriesToggleVisibilityTooltip => 'Enable or disable visibility for this pillar';
 
   @override
+  String categoriesVisibilitySwitchSemantics(String categoryName) {
+    return '$categoryName category visibility';
+  }
+
+  @override
   String categoryBrandIconA11yLabel(String brand) {
     return '$brand icon';
   }
@@ -290,6 +305,9 @@ class AppLocalizationsEn extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get categoryEditorBrandColorAutomaticHint => 'Official brand color applied automatically';
 
   @override
   String get categoryEditorCancelAction => 'Cancel';
@@ -463,6 +481,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonRetryAction => 'Try again';
 
   @override
+  String get commonUndo => 'Undo';
+
+  @override
   String get contractChangeFixTypoSubtitle => 'Retroactively corrects a typo or entry error.';
 
   @override
@@ -634,6 +655,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardNoIncomeTitle => 'No income configured';
 
   @override
+  String get dashboardNoUpcomingInWindowDescription =>
+      'All your active expenses are due beyond this window.';
+
+  @override
+  String dashboardNoUpcomingInWindowNextExpense(String title, String amount, String date) {
+    return 'Next charge: $title ($amount) on $date.';
+  }
+
+  @override
+  String dashboardNoUpcomingInWindowTitle(int days) {
+    return 'No bills due in the next $days days';
+  }
+
+  @override
   String get dashboardNoUpcomingMonthDescription =>
       'All recorded expenses are paused or ended for this period.';
 
@@ -696,7 +731,28 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String dashboardUpcomingHeaderSummary(int count, String total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count · $total',
+      one: '1 · $total',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get dashboardUpcomingTitle => 'Upcoming payments';
+
+  @override
+  String dashboardUpcomingWindowA11yLabel(int days) {
+    return 'Show bills due within the next $days days';
+  }
+
+  @override
+  String dashboardUpcomingWindowDayShort(int days) {
+    return '${days}d';
+  }
 
   @override
   String get dashboardViewAllExpensesAction => 'View all';
@@ -1144,6 +1200,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expenseFormEstimatedEndDateLabel => 'Estimated completion';
 
   @override
+  String get expenseFormIconPickerTooltip => 'Change expense icon';
+
+  @override
+  String get expenseFormIconProTooltip => 'Customize expense icon with AlNetto PRO';
+
+  @override
   String get expenseFormInstallmentsCountLabel => 'Total number of installments';
 
   @override
@@ -1267,6 +1329,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expenseFormUpdatedToast => 'Expense updated successfully';
 
   @override
+  String get expenseFormValidationAmountAnnouncement => 'Enter a valid amount to continue';
+
+  @override
+  String get expenseFormValidationTitleAnnouncement => 'Enter an expense name to continue';
+
+  @override
   String get expenseFormVariableAmountHint =>
       'The entered amount serves as a monthly estimate. You can update actual bills to track real cashflow.';
 
@@ -1283,6 +1351,45 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get expenseIconPickerAutoOption => 'Automatic';
+
+  @override
+  String get expenseIconPickerAutoSubtitle => 'Automatically detect from the expense name';
+
+  @override
+  String get expenseIconPickerNoneOption => 'Use category icon';
+
+  @override
+  String get expenseIconPickerNoneSubtitle => 'Always show the primary category icon';
+
+  @override
+  String get expenseIconPickerSearchHint => 'Search brand or icon...';
+
+  @override
+  String get expenseIconPickerTitle => 'Expense icon';
+
+  @override
+  String get expenseQuickActionsDetails => 'View details';
+
+  @override
+  String get expenseQuickActionsEdit => 'Edit expense';
+
+  @override
+  String get expenseQuickActionsLongPressHint => 'Long press for quick actions';
+
+  @override
+  String get expenseQuickActionsPause => 'Pause expense';
+
+  @override
+  String get expenseQuickActionsResume => 'Resume expense';
+
+  @override
+  String get expenseQuickActionsTitle => 'Quick actions';
+
+  @override
+  String get expenseQuickActionsUpdateBill => 'Update last bill';
 
   @override
   String get expenseTileEndedBadge => 'Ended';
@@ -1395,7 +1502,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expensesNoResultsTitle => 'No matching expenses';
 
   @override
+  String get expensesSearchClearTooltip => 'Clear search';
+
+  @override
   String get expensesSearchPlaceholder => 'Search by title or notes...';
+
+  @override
+  String get expensesSortAmountAsc => 'Lowest amount';
+
+  @override
+  String get expensesSortAmountDesc => 'Highest amount';
+
+  @override
+  String get expensesSortNextDueDate => 'Next due date';
+
+  @override
+  String expensesSortPrefix(String order) {
+    return 'Sort: $order';
+  }
+
+  @override
+  String get expensesSortSectionTitle => 'Sort by';
+
+  @override
+  String get expensesSortTitleAsc => 'Name (A-Z)';
 
   @override
   String get failureCategoryCannotBeHidden =>
@@ -2073,6 +2203,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsCategoriesTile => 'Manage categories';
+
+  @override
+  String get settingsDashboardWindowSubtitle =>
+      'Choose how many days ahead to display on the Dashboard';
+
+  @override
+  String get settingsDashboardWindowTitle => 'Upcoming bills window';
 
   @override
   String get settingsExportCopyAction => 'Copy to clipboard';

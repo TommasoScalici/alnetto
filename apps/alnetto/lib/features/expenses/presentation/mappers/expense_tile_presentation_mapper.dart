@@ -11,8 +11,12 @@ final class ExpenseTilePresentation {
   /// Creates an [ExpenseTilePresentation].
   const ExpenseTilePresentation({
     required this.subtitleText,
+    required this.dueDateText,
+    required this.expenseIconKey,
+    required this.primaryCategoryLabel,
     required this.categoryIconKey,
     required this.categoryColorKey,
+    required this.secondaryCategoryBadges,
     required this.secondaryCategoryLabels,
     required this.variableAmountLabel,
     required this.lastBilledLabel,
@@ -27,8 +31,12 @@ final class ExpenseTilePresentation {
   });
 
   final String subtitleText;
+  final String dueDateText;
+  final String? expenseIconKey;
+  final String? primaryCategoryLabel;
   final String? categoryIconKey;
   final String? categoryColorKey;
+  final List<ExpenseTagBadgeData> secondaryCategoryBadges;
   final List<String> secondaryCategoryLabels;
   final String? variableAmountLabel;
   final String? lastBilledLabel;
@@ -121,8 +129,22 @@ abstract final class ExpenseTilePresentationMapper {
 
     return ExpenseTilePresentation(
       subtitleText: subtitleText,
+      dueDateText: dueText,
+      expenseIconKey: ExpenseIconDetector.resolveEffectiveIconKey(
+        title: expense.title,
+        explicitIconKey: expense.iconKey,
+      ),
+      primaryCategoryLabel: catName.isNotEmpty ? catName : null,
       categoryIconKey: primaryCategory?.iconKey,
       categoryColorKey: primaryCategory?.colorKey,
+      secondaryCategoryBadges: [
+        for (final c in secondaryCategories)
+          ExpenseTagBadgeData(
+            label: c.localizedName(l10n),
+            iconKey: c.iconKey,
+            colorKey: c.colorKey,
+          ),
+      ],
       secondaryCategoryLabels: secondaryCategories
           .map((c) => c.localizedName(l10n))
           .toList(growable: false),

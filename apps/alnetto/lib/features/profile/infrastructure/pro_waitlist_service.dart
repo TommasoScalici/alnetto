@@ -13,7 +13,10 @@ enum ProPaywallSource {
   cloudSyncGate('cloud_sync_gate'),
 
   /// Opened from the AI Smart Import banner or PRO gate dialog.
-  aiImportGate('ai_import_gate');
+  aiImportGate('ai_import_gate'),
+
+  /// Opened when a Free user taps the expense icon badge to customize or remove it.
+  expenseIconGate('expense_icon_gate');
 
   ProPaywallSource(this.analyticsKey);
 
@@ -21,7 +24,7 @@ enum ProPaywallSource {
   final String analyticsKey;
 }
 
-/// Operating mode of the PRO paywall, pre-wired for Phase 2 Google Play Billing swap.
+/// Operating mode of the PRO paywall, supporting waitlist mode and Google Play Billing.
 enum ProPaywallMode {
   /// Beta smoke-test waitlist collecting interest in `/pro_waitlist/{uid}`.
   waitlistSmokeTest,
@@ -104,7 +107,7 @@ final class ProWaitlistEntry {
 /// Callback signature for logging analytics events.
 typedef AnalyticsEventLogger = Future<void> Function(String name, Map<String, Object> parameters);
 
-/// Contract for checking/joining the AlNetto PRO waitlist (Phase 1) and telemetry.
+/// Contract for checking/joining the AlNetto PRO waitlist and recording paywall telemetry.
 abstract interface class ProWaitlistService {
   /// Current paywall operating mode.
   ProPaywallMode get mode;

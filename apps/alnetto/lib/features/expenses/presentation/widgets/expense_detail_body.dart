@@ -21,6 +21,7 @@ class ExpenseDetailBody extends StatelessWidget {
     required this.onPause,
     required this.onResume,
     required this.onTerminate,
+    this.onRestore,
     super.key,
   });
 
@@ -44,6 +45,9 @@ class ExpenseDetailBody extends StatelessWidget {
 
   /// Callback invoked when terminating the expense contract.
   final Future<void> Function() onTerminate;
+
+  /// Optional callback invoked to restore a previous [Expense] snapshot on Undo.
+  final Future<void> Function(Expense previousSnapshot)? onRestore;
 
   @override
   Widget build(BuildContext context) {
@@ -101,6 +105,7 @@ class ExpenseDetailBody extends StatelessWidget {
               onPause: onPause,
               onResume: onResume,
               onTerminate: onTerminate,
+              onRestore: onRestore,
             ),
           ],
           const SizedBox(height: AppSpacing.xxl),

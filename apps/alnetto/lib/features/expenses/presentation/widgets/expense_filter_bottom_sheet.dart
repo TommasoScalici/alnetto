@@ -1,6 +1,7 @@
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/features/expenses/application/expenses_filter_state.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/expense_filter_category_chip.dart';
+import 'package:alnetto/features/expenses/presentation/widgets/expense_filter_sheet_sections.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,6 +16,7 @@ class ExpenseFilterBottomSheet extends StatefulWidget {
     required this.onLifecycleFilterChanged,
     required this.onCategorySelected,
     required this.onReset,
+    this.onSortOrderChanged,
     super.key,
   });
 
@@ -33,6 +35,9 @@ class ExpenseFilterBottomSheet extends StatefulWidget {
   /// Callback when filters are reset.
   final VoidCallback onReset;
 
+  /// Optional callback when the sort order changes.
+  final ValueChanged<ExpenseSortOrder>? onSortOrderChanged;
+
   /// Opens the modal bottom sheet.
   static Future<void> show(
     BuildContext context, {
@@ -41,6 +46,7 @@ class ExpenseFilterBottomSheet extends StatefulWidget {
     required ValueChanged<ExpenseLifecycleFilter> onLifecycleFilterChanged,
     required ValueChanged<CategoryId?> onCategorySelected,
     required VoidCallback onReset,
+    ValueChanged<ExpenseSortOrder>? onSortOrderChanged,
   }) {
     return showModalBottomSheet<void>(
       context: context,
@@ -52,6 +58,7 @@ class ExpenseFilterBottomSheet extends StatefulWidget {
         onLifecycleFilterChanged: onLifecycleFilterChanged,
         onCategorySelected: onCategorySelected,
         onReset: onReset,
+        onSortOrderChanged: onSortOrderChanged,
       ),
     );
   }
@@ -63,23 +70,33 @@ class ExpenseFilterBottomSheet extends StatefulWidget {
 class _ExpenseFilterBottomSheetState extends State<ExpenseFilterBottomSheet> {
   late ExpenseLifecycleFilter _lifecycleFilter;
   late CategoryId? _selectedCategoryId;
+  late ExpenseSortOrder _sortOrder;
 
   @override
   void initState() {
     super.initState();
     _lifecycleFilter = widget.filter.lifecycleFilter;
     _selectedCategoryId = widget.filter.selectedCategoryId;
+    _sortOrder = widget.filter.sortOrder;
   }
 
   bool get _hasActiveCriteria =>
-      _lifecycleFilter != ExpenseLifecycleFilter.all || _selectedCategoryId != null;
+      _lifecycleFilter != ExpenseLifecycleFilter.all ||
+      _selectedCategoryId != null ||
+      _sortOrder != ExpenseSortOrder.nextDueDate;
 
   void _handleReset() {
     setState(() {
       _lifecycleFilter = ExpenseLifecycleFilter.all;
       _selectedCategoryId = null;
+      _sortOrder = ExpenseSortOrder.nextDueDate;
     });
     widget.onReset();
+  }
+
+  void _handleSortChanged(ExpenseSortOrder order) {
+    setState(() => _sortOrder = order);
+    widget.onSortOrderChanged?.call(order);
   }
 
   void _handleLifecycleChanged(ExpenseLifecycleFilter filter) {
@@ -104,6 +121,7 @@ class _ExpenseFilterBottomSheetState extends State<ExpenseFilterBottomSheet> {
     final secondaryCategories = widget.categories.where((c) => !c.isSystem).toList(growable: false);
 
     return SafeArea(
+      top: false,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
         child: Column(
@@ -119,17 +137,8 @@ class _ExpenseFilterBottomSheetState extends State<ExpenseFilterBottomSheet> {
                     style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
                   ),
                 ),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (_hasActiveCriteria)
-                      TextButton(onPressed: _handleReset, child: Text(l10n.expensesFilterReset)),
-                    IconButton(
-                      icon: const Icon(Icons.close_rounded),
-                      onPressed: () => Navigator.of(context).pop(),
-                    ),
-                  ],
-                ),
+                if (_hasActiveCriteria)
+                  TextButton(onPressed: _handleReset, child: Text(l10n.expensesFilterReset)),
               ],
             ),
             const SizedBox(height: AppSpacing.sm),
@@ -138,28 +147,17 @@ class _ExpenseFilterBottomSheetState extends State<ExpenseFilterBottomSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // Section 1: Lifecycle status
-                    Text(
-                      l10n.expensesFilterStatusSectionTitle,
-                      style: textTheme.labelLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: colorScheme.onSurfaceVariant,
-                      ),
+                    // Section 0: Sort order
+                    ExpenseFilterSortSection(
+                      selectedOrder: _sortOrder,
+                      onSelected: _handleSortChanged,
                     ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Wrap(
-                      spacing: AppSpacing.sm,
-                      runSpacing: AppSpacing.xs,
-                      children: [
-                        for (final filter in ExpenseLifecycleFilter.values)
-                          ChoiceChip(
-                            label: Text(_labelForLifecycle(context, filter)),
-                            selected: _lifecycleFilter == filter,
-                            onSelected: (selected) {
-                              if (selected) _handleLifecycleChanged(filter);
-                            },
-                          ),
-                      ],
+                    const SizedBox(height: AppSpacing.lg),
+
+                    // Section 1: Lifecycle status
+                    ExpenseFilterLifecycleSection(
+                      selectedFilter: _lifecycleFilter,
+                      onSelected: _handleLifecycleChanged,
                     ),
                     const SizedBox(height: AppSpacing.lg),
 
@@ -236,14 +234,5 @@ class _ExpenseFilterBottomSheetState extends State<ExpenseFilterBottomSheet> {
         ),
       ),
     );
-  }
-
-  String _labelForLifecycle(BuildContext context, ExpenseLifecycleFilter filter) {
-    return switch (filter) {
-      ExpenseLifecycleFilter.all => context.l10n.expensesFilterAll,
-      ExpenseLifecycleFilter.active => context.l10n.expensesFilterActive,
-      ExpenseLifecycleFilter.paused => context.l10n.expensesFilterPaused,
-      ExpenseLifecycleFilter.ended => context.l10n.expensesFilterEnded,
-    };
   }
 }

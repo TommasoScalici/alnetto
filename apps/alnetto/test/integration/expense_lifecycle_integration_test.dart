@@ -90,8 +90,8 @@ void main() {
         await tester.tap(subCategoryFinder);
         await tester.pumpAndSettle();
 
-        // Save expense via app bar check icon
-        await tester.tap(find.byKey(const Key('expense_form_save_app_bar_button')));
+        // Save expense via sticky bottom button
+        await tester.tap(find.byKey(const Key('expense_form_save_bottom_button')));
         await tester.pumpAndSettle();
 
         // Verify back on expenses screen and tile appears

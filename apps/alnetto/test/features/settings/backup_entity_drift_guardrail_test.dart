@@ -22,6 +22,7 @@ void main() {
         reminderMinute: 30,
         baseMonthlyIncome: const Money.fromCents(275000),
         dashboardDisplayMode: DashboardDisplayMode.cashFlow,
+        upcomingWindowDays: 14,
         analyticsConsent: true,
         crashlyticsConsent: true,
         lastSyncedAt: now,
@@ -46,6 +47,7 @@ void main() {
       expect(decoded.reminderMinute, equals(profile.reminderMinute));
       expect(decoded.baseMonthlyIncome, equals(profile.baseMonthlyIncome));
       expect(decoded.dashboardDisplayMode, equals(profile.dashboardDisplayMode));
+      expect(decoded.upcomingWindowDays, equals(14));
       expect(decoded.analyticsConsent, isTrue);
       expect(decoded.crashlyticsConsent, isTrue);
       expect(decoded.lastSyncedAt, equals(profile.lastSyncedAt));
@@ -59,6 +61,7 @@ void main() {
         final legacy = BackupJsonCodec.decodeUserProfile({'id': 'usr-legacy', 'isGuest': true});
         expect(legacy.analyticsConsent, isNull);
         expect(legacy.crashlyticsConsent, isNull);
+        expect(legacy.upcomingWindowDays, equals(UserProfile.defaultUpcomingWindowDays));
 
         final tampered = BackupJsonCodec.decodeUserProfile({
           'id': 'usr-tampered',
@@ -126,6 +129,7 @@ void main() {
         lastBilledAmount: const Money.fromCents(82500),
         lastBilledDate: now,
         notes: 'Tasso fisso 20 anni',
+        iconKey: 'account_balance',
         previousExpenseId: const ExpenseId.fromTrusted('exp-loan-v1'),
         pauseIntervals: [
           ExpensePauseInterval(
@@ -154,6 +158,7 @@ void main() {
       expect(decoded.lastBilledAmount, equals(const Money.fromCents(82500)));
       expect(decoded.lastBilledDate, equals(DateTime.utc(2026, 10, 26)));
       expect(decoded.notes, equals(expense.notes));
+      expect(decoded.iconKey, equals('account_balance'));
       expect(decoded.previousExpenseId, equals(const ExpenseId.fromTrusted('exp-loan-v1')));
       expect(decoded.pauseIntervals.length, 1);
       expect(

@@ -230,8 +230,6 @@ void main() {
     });
 
     test('sorts upcoming expenses ascending by next due date', () async {
-      // Today is 2026-06-10
-      // exp1 due on 12th (closest)
       final exp1 = Expense(
         id: const ExpenseId.fromTrusted('exp-12'),
         title: 'Luce',
@@ -240,7 +238,6 @@ void main() {
         categoryIds: [catUtenze.id],
         startDate: DateTime(2026),
       );
-      // exp2 due on 25th (further)
       final exp2 = Expense(
         id: const ExpenseId.fromTrusted('exp-25'),
         title: 'Gas',
@@ -249,7 +246,6 @@ void main() {
         categoryIds: [catUtenze.id],
         startDate: DateTime(2026),
       );
-      // exp3 due on 5th (already passed this month -> next due is July 5th)
       final exp3 = Expense(
         id: const ExpenseId.fromTrusted('exp-05'),
         title: 'Internet',
@@ -258,16 +254,26 @@ void main() {
         categoryIds: [catUtenze.id],
         startDate: DateTime(2026),
       );
-
       await store.expenses.saveExpense(exp1);
       await store.expenses.saveExpense(exp2);
       await store.expenses.saveExpense(exp3);
 
       final container = createContainer();
-      final state = await container.read(dashboardControllerProvider.future);
-      final ids = state.upcomingExpenses.map((e) => e.id.value).toList();
+      var state = await container.read(dashboardControllerProvider.future);
+      expect(state.upcomingWindowDays, equals(UserProfile.defaultUpcomingWindowDays));
+      expect(state.upcomingExpenses.map((e) => e.id.value).toList(), equals(['exp-12']));
+      expect(state.activeExpenseCount, equals(3));
+      expect(state.nextScheduledExpense?.id, equals(exp1.id));
 
-      expect(ids, equals(['exp-12', 'exp-25', 'exp-05']));
+      await container.read(dashboardControllerProvider.notifier).setUpcomingWindowDays(30);
+      await Future<void>.delayed(Duration.zero);
+      state = container.read(dashboardControllerProvider).requireValue;
+      expect(state.upcomingWindowDays, equals(30));
+      expect(
+        state.upcomingExpenses.map((e) => e.id.value).toList(),
+        equals(['exp-12', 'exp-25', 'exp-05']),
+      );
+      expect(state.upcomingTotalAmount, equals(const Money.fromCents(12000)));
     });
 
     test('ignores paused and expired expenses in totalMonthlyExpenses calculation', () async {

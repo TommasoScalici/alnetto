@@ -4,6 +4,7 @@ import 'package:alnetto/features/dashboard/presentation/previews/dashboard_previ
 import 'package:alnetto/features/dashboard/presentation/previews/display_mode_toggle_previews.dart';
 import 'package:alnetto/features/dashboard/presentation/previews/income_override_sheet_previews.dart';
 import 'package:alnetto/features/expenses/presentation/previews/expense_reminder_previews.dart';
+import 'package:alnetto/features/expenses/presentation/previews/expense_sheets_previews.dart';
 import 'package:alnetto/features/expenses/presentation/previews/expenses_previews.dart';
 import 'package:alnetto/features/onboarding/presentation/previews/welcome_previews.dart';
 import 'package:alnetto/features/profile/presentation/previews/pro_paywall_previews.dart';
@@ -142,6 +143,16 @@ final List<PreviewEntry> kAppPreviewCatalog = List.unmodifiable([
     category: 'Expenses',
     builder: previewExpenseDetailReminderCardActive,
   ),
+  const PreviewEntry(
+    name: 'Expense Icon Picker Sheet',
+    category: 'Expenses',
+    builder: previewExpenseIconPickerSheet,
+  ),
+  const PreviewEntry(
+    name: 'Expense Quick Actions Sheet',
+    category: 'Expenses',
+    builder: previewExpenseQuickActionsSheet,
+  ),
 
   // Analytics
   const PreviewEntry(
@@ -210,6 +221,11 @@ final List<PreviewEntry> kAppPreviewCatalog = List.unmodifiable([
     name: 'Settings — Notifications Card (Disabled)',
     category: 'Settings',
     builder: previewSettingsNotificationsCardDisabled,
+  ),
+  const PreviewEntry(
+    name: 'Settings — Dashboard Window Card',
+    category: 'Settings',
+    builder: previewSettingsDashboardWindowCard,
   ),
   const PreviewEntry(
     name: 'Settings — Privacy Card',

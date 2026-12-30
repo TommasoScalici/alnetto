@@ -1,3 +1,4 @@
+import 'package:alnetto/features/settings/infrastructure/backup_json_parsing_helpers.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 
 /// Pure codec for serializing and deserializing domain entities to/from JSON maps
@@ -14,12 +15,20 @@ abstract final class BackupJsonCodec {
 
   /// Decodes a domain [Category] from a JSON map.
   static Category decodeCategory(Object? item) {
-    final map = _requireMap(item, 'Category');
-    final id = _requireNonEmptyString(map, 'id', 'Category is missing a valid id');
-    final name = _requireNonEmptyString(map, 'name', 'Category is missing a valid name');
-    final iconKey = _optString(map, 'iconKey');
-    final colorKey = _optString(map, 'colorKey');
-    final isHidden = _optBool(map, 'isHidden', fallback: false);
+    final map = BackupJsonParsingHelpers.requireMap(item, 'Category');
+    final id = BackupJsonParsingHelpers.requireNonEmptyString(
+      map,
+      'id',
+      'Category is missing a valid id',
+    );
+    final name = BackupJsonParsingHelpers.requireNonEmptyString(
+      map,
+      'name',
+      'Category is missing a valid name',
+    );
+    final iconKey = BackupJsonParsingHelpers.optString(map, 'iconKey');
+    final colorKey = BackupJsonParsingHelpers.optString(map, 'colorKey');
+    final isHidden = BackupJsonParsingHelpers.optBool(map, 'isHidden', fallback: false);
 
     return Category(
       id: CategoryId(id),
@@ -40,6 +49,7 @@ abstract final class BackupJsonCodec {
     'tier': p.tier.name,
     'themeMode': p.themeMode.name,
     'dashboardDisplayMode': p.dashboardDisplayMode.name,
+    'upcomingWindowDays': p.upcomingWindowDays,
     'baseMonthlyIncome': p.baseMonthlyIncome != null
         ? {
             'minorUnits': p.baseMonthlyIncome!.minorUnits,
@@ -60,42 +70,72 @@ abstract final class BackupJsonCodec {
 
   /// Decodes a domain [UserProfile] from a JSON map.
   static UserProfile decodeUserProfile(Object? item, {Clock clock = const SystemClock()}) {
-    final map = _requireMap(item, 'UserProfile');
-    final id = _optString(map, 'id') ?? 'usr_restored';
-    final email = _optString(map, 'email');
-    final displayName = _optString(map, 'displayName');
-    final photoUrl = _optString(map, 'photoUrl');
-    final isGuest = _optBool(map, 'isGuest', fallback: true);
-    final tierName = _optString(map, 'tier');
+    final map = BackupJsonParsingHelpers.requireMap(item, 'UserProfile');
+    final id = BackupJsonParsingHelpers.optString(map, 'id') ?? 'usr_restored';
+    final email = BackupJsonParsingHelpers.optString(map, 'email');
+    final displayName = BackupJsonParsingHelpers.optString(map, 'displayName');
+    final photoUrl = BackupJsonParsingHelpers.optString(map, 'photoUrl');
+    final isGuest = BackupJsonParsingHelpers.optBool(map, 'isGuest', fallback: true);
+    final tierName = BackupJsonParsingHelpers.optString(map, 'tier');
     final tier = SubscriptionTier.values.firstWhere(
       (t) => t.name == tierName,
       orElse: () => SubscriptionTier.free,
     );
-    final themeName = _optString(map, 'themeMode') ?? 'system';
+    final themeName = BackupJsonParsingHelpers.optString(map, 'themeMode') ?? 'system';
     final themeMode = ProfileThemeMode.values.firstWhere(
       (t) => t.name == themeName,
       orElse: () => ProfileThemeMode.system,
     );
-    final modeName = _optString(map, 'dashboardDisplayMode');
+    final modeName = BackupJsonParsingHelpers.optString(map, 'dashboardDisplayMode');
     final mode = DashboardDisplayMode.values.firstWhere(
       (m) => m.name == modeName,
       orElse: () => DashboardDisplayMode.accrual,
     );
+    final upcomingWindowDays = BackupJsonParsingHelpers.optIntInRange(
+      map,
+      'upcomingWindowDays',
+      UserProfile.minUpcomingWindowDays,
+      UserProfile.maxUpcomingWindowDays,
+      UserProfile.defaultUpcomingWindowDays,
+    );
 
-    final createdAt = DateTime.tryParse(_optString(map, 'createdAt') ?? '') ?? clock.now();
-    final updatedAt = DateTime.tryParse(_optString(map, 'updatedAt') ?? '') ?? createdAt;
-    final lastSyncedAt = DateTime.tryParse(_optString(map, 'lastSyncedAt') ?? '');
+    final createdAt =
+        DateTime.tryParse(BackupJsonParsingHelpers.optString(map, 'createdAt') ?? '') ??
+        clock.now();
+    final updatedAt =
+        DateTime.tryParse(BackupJsonParsingHelpers.optString(map, 'updatedAt') ?? '') ?? createdAt;
+    final lastSyncedAt = DateTime.tryParse(
+      BackupJsonParsingHelpers.optString(map, 'lastSyncedAt') ?? '',
+    );
 
     final rawBaseIncome = map['baseMonthlyIncome'];
     final baseIncome = rawBaseIncome != null
-        ? _parseMoney(rawBaseIncome, label: 'UserProfile baseMonthlyIncome', requirePositive: false)
+        ? BackupJsonParsingHelpers.parseMoney(
+            rawBaseIncome,
+            label: 'UserProfile baseMonthlyIncome',
+            requirePositive: false,
+          )
         : null;
 
-    final reminderDaysBefore = _optIntInRange(map, 'reminderDaysBefore', 0, 30, 1);
-    final reminderHour = _optIntInRange(map, 'reminderHour', 0, 23, 9);
-    final reminderMinute = _optIntInRange(map, 'reminderMinute', 0, 59, 0);
-    final crashlyticsConsent = _opt<bool>(map, 'crashlyticsConsent', 'boolean');
-    final rawAnalyticsConsent = _opt<bool>(map, 'analyticsConsent', 'boolean');
+    final reminderDaysBefore = BackupJsonParsingHelpers.optIntInRange(
+      map,
+      'reminderDaysBefore',
+      0,
+      30,
+      1,
+    );
+    final reminderHour = BackupJsonParsingHelpers.optIntInRange(map, 'reminderHour', 0, 23, 9);
+    final reminderMinute = BackupJsonParsingHelpers.optIntInRange(map, 'reminderMinute', 0, 59, 0);
+    final crashlyticsConsent = BackupJsonParsingHelpers.opt<bool>(
+      map,
+      'crashlyticsConsent',
+      'boolean',
+    );
+    final rawAnalyticsConsent = BackupJsonParsingHelpers.opt<bool>(
+      map,
+      'analyticsConsent',
+      'boolean',
+    );
     final analyticsConsent = rawAnalyticsConsent == true && crashlyticsConsent != true
         ? false
         : rawAnalyticsConsent;
@@ -109,9 +149,14 @@ abstract final class BackupJsonCodec {
       tier: tier,
       themeMode: themeMode,
       dashboardDisplayMode: mode,
+      upcomingWindowDays: upcomingWindowDays,
       baseMonthlyIncome: baseIncome,
-      cloudSyncEnabled: _optBool(map, 'cloudSyncEnabled', fallback: false),
-      notificationsEnabled: _optBool(map, 'notificationsEnabled', fallback: false),
+      cloudSyncEnabled: BackupJsonParsingHelpers.optBool(map, 'cloudSyncEnabled', fallback: false),
+      notificationsEnabled: BackupJsonParsingHelpers.optBool(
+        map,
+        'notificationsEnabled',
+        fallback: false,
+      ),
       reminderDaysBefore: reminderDaysBefore,
       reminderHour: reminderHour,
       reminderMinute: reminderMinute,
@@ -138,12 +183,14 @@ abstract final class BackupJsonCodec {
     Object? item, {
     Clock clock = const SystemClock(),
   }) {
-    final map = _requireMap(item, 'IncomeOverride');
-    final id = _optString(map, 'id');
-    final yearMonthStr = _optString(map, 'yearMonth');
-    final notes = _optString(map, 'notes') ?? _optString(map, 'note');
-    final createdAtStr = _optString(map, 'createdAt');
-    final updatedAtStr = _optString(map, 'updatedAt');
+    final map = BackupJsonParsingHelpers.requireMap(item, 'IncomeOverride');
+    final id = BackupJsonParsingHelpers.optString(map, 'id');
+    final yearMonthStr = BackupJsonParsingHelpers.optString(map, 'yearMonth');
+    final notes =
+        BackupJsonParsingHelpers.optString(map, 'notes') ??
+        BackupJsonParsingHelpers.optString(map, 'note');
+    final createdAtStr = BackupJsonParsingHelpers.optString(map, 'createdAt');
+    final updatedAtStr = BackupJsonParsingHelpers.optString(map, 'updatedAt');
 
     if (id == null || id.trim().isEmpty) {
       throw const FormatException('IncomeOverride is missing a valid id');
@@ -152,7 +199,7 @@ abstract final class BackupJsonCodec {
       throw const FormatException('IncomeOverride is missing yearMonth');
     }
 
-    final amount = _parseMoney(
+    final amount = BackupJsonParsingHelpers.parseMoney(
       map['amount'],
       label: 'IncomeOverride amount',
       requirePositive: false,
@@ -184,6 +231,7 @@ abstract final class BackupJsonCodec {
     'startDate': e.startDate.toIso8601String(),
     'endDate': e.endDate?.toIso8601String(),
     'notes': e.notes,
+    'iconKey': e.iconKey,
     'isPaused': e.isPaused,
     'reminderEnabled': e.reminderEnabled,
     'isVariableAmount': e.isVariableAmount,
@@ -208,28 +256,56 @@ abstract final class BackupJsonCodec {
 
   /// Decodes a domain [Expense] from a JSON map.
   static Expense decodeExpense(Object? item) {
-    final map = _requireMap(item, 'Expense');
-    final id = _requireNonEmptyString(map, 'id', 'Expense is missing a valid id');
-    final title = _requireNonEmptyString(map, 'title', 'Expense is missing a title');
-    final startDateStr = _optString(map, 'startDate');
-    final endDateStr = _optString(map, 'endDate');
-    final notes = _optString(map, 'notes');
-    final isPaused = _optBool(map, 'isPaused', fallback: false);
-    final reminderEnabled = _optBool(map, 'reminderEnabled', fallback: true);
-    final isVariableAmount = _optBool(map, 'isVariableAmount', fallback: false);
+    final map = BackupJsonParsingHelpers.requireMap(item, 'Expense');
+    final id = BackupJsonParsingHelpers.requireNonEmptyString(
+      map,
+      'id',
+      'Expense is missing a valid id',
+    );
+    final title = BackupJsonParsingHelpers.requireNonEmptyString(
+      map,
+      'title',
+      'Expense is missing a title',
+    );
+    final startDateStr = BackupJsonParsingHelpers.optString(map, 'startDate');
+    final endDateStr = BackupJsonParsingHelpers.optString(map, 'endDate');
+    final notes = BackupJsonParsingHelpers.optString(map, 'notes');
+    final iconKey = BackupJsonParsingHelpers.optString(map, 'iconKey');
+    final isPaused = BackupJsonParsingHelpers.optBool(map, 'isPaused', fallback: false);
+    final reminderEnabled = BackupJsonParsingHelpers.optBool(
+      map,
+      'reminderEnabled',
+      fallback: true,
+    );
+    final isVariableAmount = BackupJsonParsingHelpers.optBool(
+      map,
+      'isVariableAmount',
+      fallback: false,
+    );
 
-    final amount = _parseMoney(map['amount'], label: 'Expense amount', requirePositive: true);
+    final amount = BackupJsonParsingHelpers.parseMoney(
+      map['amount'],
+      label: 'Expense amount',
+      requirePositive: true,
+    );
     final rawLastBilled = map['lastBilledAmount'];
     final lastBilledAmount = rawLastBilled != null
-        ? _parseMoney(rawLastBilled, label: 'Expense lastBilledAmount', requirePositive: false)
+        ? BackupJsonParsingHelpers.parseMoney(
+            rawLastBilled,
+            label: 'Expense lastBilledAmount',
+            requirePositive: false,
+          )
         : null;
-    final lastBilledDateStr = _optString(map, 'lastBilledDate');
+    final lastBilledDateStr = BackupJsonParsingHelpers.optString(map, 'lastBilledDate');
     final lastBilledDate = lastBilledDateStr != null ? DateTime.tryParse(lastBilledDateStr) : null;
-    final prevId = _optString(map, 'previousExpenseId');
+    final prevId = BackupJsonParsingHelpers.optString(map, 'previousExpenseId');
     final previousExpenseId = prevId != null && prevId.trim().isNotEmpty ? ExpenseId(prevId) : null;
-    final pauseIntervals = _decodePauseIntervals(map['pauseIntervals'], id);
+    final pauseIntervals = BackupJsonParsingHelpers.decodePauseIntervals(map['pauseIntervals'], id);
 
-    final recurrenceMap = _requireMap(map['recurrence'], 'Expense recurrence');
+    final recurrenceMap = BackupJsonParsingHelpers.requireMap(
+      map['recurrence'],
+      'Expense recurrence',
+    );
     final recurrence = decodeRecurrence(recurrenceMap);
 
     final categoryIdsRaw = map['categoryIds'];
@@ -268,6 +344,7 @@ abstract final class BackupJsonCodec {
       startDate: startDate,
       endDate: endDate,
       notes: notes,
+      iconKey: iconKey,
       isPaused: isPaused,
       reminderEnabled: reminderEnabled,
       isVariableAmount: isVariableAmount,
@@ -298,100 +375,19 @@ abstract final class BackupJsonCodec {
 
   /// Decodes a domain [Recurrence] from a JSON map.
   static Recurrence decodeRecurrence(Map<String, Object?> map) {
-    final type = _optString(map, 'type');
+    final type = BackupJsonParsingHelpers.optString(map, 'type');
     return switch (type) {
-      'weekly' => Weekly(_optIntInRange(map, 'weekday', 1, 7, 1)),
-      'monthly' => Monthly(_optIntInRange(map, 'dayOfMonth', 1, 31, 1)),
+      'weekly' => Weekly(BackupJsonParsingHelpers.optIntInRange(map, 'weekday', 1, 7, 1)),
+      'monthly' => Monthly(BackupJsonParsingHelpers.optIntInRange(map, 'dayOfMonth', 1, 31, 1)),
       'everyNMonths' => EveryNMonths(
-        intervalMonths: _optIntInRange(map, 'intervalMonths', 2, 120, 2),
-        dayOfMonth: _optIntInRange(map, 'dayOfMonth', 1, 31, 1),
+        intervalMonths: BackupJsonParsingHelpers.optIntInRange(map, 'intervalMonths', 2, 120, 2),
+        dayOfMonth: BackupJsonParsingHelpers.optIntInRange(map, 'dayOfMonth', 1, 31, 1),
       ),
       'yearly' => Yearly(
-        month: _optIntInRange(map, 'month', 1, 12, 1),
-        dayOfMonth: _optIntInRange(map, 'dayOfMonth', 1, 31, 1),
+        month: BackupJsonParsingHelpers.optIntInRange(map, 'month', 1, 12, 1),
+        dayOfMonth: BackupJsonParsingHelpers.optIntInRange(map, 'dayOfMonth', 1, 31, 1),
       ),
       _ => throw FormatException('Unsupported recurrence type: $type'),
     };
-  }
-
-  static List<ExpensePauseInterval> _decodePauseIntervals(Object? rawList, String expenseId) {
-    if (rawList == null) return const [];
-    if (rawList is! List<Object?>) {
-      throw const FormatException('Expense pauseIntervals must be a JSON array');
-    }
-    return [
-      for (final raw in rawList)
-        if (raw is Map<String, Object?> && raw['id'] is String && raw['pausedFrom'] is String)
-          if (DateTime.tryParse(raw['pausedFrom']! as String) case final fromDate?)
-            ExpensePauseInterval(
-              id: ExpensePauseIntervalId(raw['id']! as String),
-              expenseId: ExpenseId(expenseId),
-              pausedFrom: fromDate,
-              pausedUntil: _parseOptionalEndDate(raw['pausedUntil'], fromDate),
-              createdAt: raw['createdAt'] is String
-                  ? DateTime.tryParse(raw['createdAt']! as String) ?? fromDate
-                  : fromDate,
-            ),
-    ];
-  }
-
-  static DateTime? _parseOptionalEndDate(Object? rawUntil, DateTime fromDate) {
-    if (rawUntil is! String) return null;
-    final untilDate = DateTime.tryParse(rawUntil);
-    if (untilDate != null && untilDate.isBefore(fromDate)) {
-      throw const FormatException('Expense pauseInterval pausedUntil cannot be before pausedFrom');
-    }
-    return untilDate;
-  }
-
-  static Map<String, Object?> _requireMap(Object? raw, String label) {
-    if (raw is! Map<String, Object?>) {
-      throw FormatException('$label entry must be a JSON object');
-    }
-    return raw;
-  }
-
-  static T? _opt<T extends Object>(Map<String, Object?> map, String key, String typeName) {
-    final value = map[key];
-    if (value == null) return null;
-    if (value is T) return value;
-    throw FormatException('Expected $typeName for "$key"');
-  }
-
-  static String _requireNonEmptyString(Map<String, Object?> map, String key, String errorMessage) {
-    final value = _optString(map, key);
-    if (value == null || value.trim().isEmpty) {
-      throw FormatException(errorMessage);
-    }
-    return value;
-  }
-
-  static String? _optString(Map<String, Object?> map, String key) =>
-      _opt<String>(map, key, 'string');
-  static int? _optInt(Map<String, Object?> map, String key) => _opt<int>(map, key, 'integer');
-  static bool _optBool(Map<String, Object?> map, String key, {required bool fallback}) =>
-      _opt<bool>(map, key, 'boolean') ?? fallback;
-
-  static int _optIntInRange(Map<String, Object?> map, String key, int min, int max, int fallback) {
-    final value = _optInt(map, key) ?? fallback;
-    if (value < min || value > max) {
-      throw FormatException('Expected "$key" between $min and $max');
-    }
-    return value;
-  }
-
-  static Money _parseMoney(Object? raw, {required String label, required bool requirePositive}) {
-    final map = _requireMap(raw, label);
-    final minorUnits = _optInt(map, 'minorUnits');
-    if (minorUnits == null || (requirePositive ? minorUnits <= 0 : minorUnits < 0)) {
-      throw FormatException(
-        requirePositive ? '$label must be positive' : '$label must be non-negative',
-      );
-    }
-    if (minorUnits > Money.maxAllowedMinorUnits) {
-      throw FormatException('$label exceeds maximum allowed amount');
-    }
-    final currencyCode = _optString(map, 'currency') ?? 'EUR';
-    return Money.fromCents(minorUnits, Currency.tryFromCode(currencyCode) ?? Currency.eur);
   }
 }

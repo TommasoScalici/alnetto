@@ -3,6 +3,7 @@ import 'package:alnetto/app/legal/external_url_launcher.dart';
 import 'package:alnetto/app/legal/legal_links.dart';
 import 'package:alnetto/features/settings/presentation/screens/categories_screen.dart';
 import 'package:alnetto/features/settings/presentation/screens/settings_screen.dart';
+import 'package:alnetto/features/settings/presentation/widgets/category_color_picker.dart';
 import 'package:alnetto/features/settings/presentation/widgets/category_editor_dialog.dart';
 import 'package:alnetto/features/settings/presentation/widgets/data_export_bottom_sheet.dart';
 import 'package:alnetto/features/settings/presentation/widgets/data_import_bottom_sheet.dart';
@@ -62,6 +63,7 @@ void main() {
     testWidgets('opens IncomeEditorDialog and saves base income', (tester) async {
       await tester.pumpAlNetto(store: store, clock: fakeClock, child: const SettingsScreen());
 
+      await tester.ensureVisible(find.text('Imposta stipendio'));
       await tester.tap(find.text('Imposta stipendio'));
       await tester.pumpAndSettle();
 
@@ -78,6 +80,7 @@ void main() {
     testWidgets('IncomeEditorDialog rejects amount exceeding maximum upper bound', (tester) async {
       await tester.pumpAlNetto(store: store, clock: fakeClock, child: const SettingsScreen());
 
+      await tester.ensureVisible(find.text('Imposta stipendio'));
       await tester.tap(find.text('Imposta stipendio'));
       await tester.pumpAndSettle();
 
@@ -206,23 +209,25 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(CategoryEditorDialog), findsOneWidget);
-      await tester.enterText(find.byType(TextFormField), 'Spotify Tag');
+      await tester.enterText(find.byType(TextFormField), 'Amazon Tag');
 
       // Tap on Brands segment
       await tester.tap(find.text('Brand'));
       await tester.pumpAndSettle();
 
-      // Tap on spotify icon tile
-      await tester.tap(find.byKey(const Key('category_icon_tile_spotify')));
+      // Tap on amazon icon tile (aggregator brand) and verify color picker is hidden
+      await tester.tap(find.byKey(const Key('category_icon_tile_amazon')));
       await tester.pumpAndSettle();
+      expect(find.byType(CategoryColorPicker), findsNothing);
+      expect(find.byKey(const Key('category_editor_brand_color_preview')), findsOneWidget);
 
       await tester.tap(find.text('Salva'));
       await tester.pumpAndSettle();
 
       final categories = await store.categories.getCategories();
       expect(categories, hasLength(1));
-      expect(categories.first.name, equals('Spotify Tag'));
-      expect(categories.first.iconKey, equals('spotify'));
+      expect(categories.first.name, equals('Amazon Tag'));
+      expect(categories.first.iconKey, equals('amazon'));
     });
 
     testWidgets('edits an existing category', (tester) async {

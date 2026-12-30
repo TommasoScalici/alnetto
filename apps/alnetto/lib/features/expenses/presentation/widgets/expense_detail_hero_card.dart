@@ -18,6 +18,16 @@ class ExpenseDetailHeroCard extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final l10n = context.l10n;
+    final effectiveIconKey =
+        ExpenseIconDetector.resolveEffectiveIconKey(
+          title: state.expense.title,
+          explicitIconKey: state.expense.iconKey,
+        ) ??
+        state.primaryCategory?.iconKey;
+    final visual = context.categoryVisual(
+      iconKey: effectiveIconKey,
+      colorKey: state.primaryCategory?.colorKey,
+    );
 
     return AnSurfaceCard(
       variant: AnSurfaceCardVariant.outlined,
@@ -25,12 +35,30 @@ class ExpenseDetailHeroCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            state.expense.title,
-            style: theme.textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: colorScheme.onSurface,
-            ),
+          Row(
+            children: [
+              Container(
+                key: const Key('expense_detail_hero_icon_badge'),
+                width: AppSpacing.badgeLg,
+                height: AppSpacing.badgeLg,
+                decoration: BoxDecoration(
+                  color: visual.colors.container,
+                  borderRadius: AppRadii.brMd,
+                ),
+                alignment: Alignment.center,
+                child: Icon(visual.icon, color: visual.colors.foreground, size: AppSpacing.iconLg),
+              ),
+              AppSpacing.gapHMd,
+              Expanded(
+                child: Text(
+                  state.expense.title,
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: colorScheme.onSurface,
+                  ),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: AppSpacing.sm),
           Wrap(

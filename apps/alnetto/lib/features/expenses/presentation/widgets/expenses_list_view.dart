@@ -10,13 +10,21 @@ import 'package:material_ui/material_ui.dart';
 /// Presentation widget rendering the scrollable list of filtered expenses or contextual empty states.
 class ExpensesListView extends StatelessWidget {
   /// Creates an [ExpensesListView].
-  const ExpensesListView({required this.state, required this.onResetFilters, super.key});
+  const ExpensesListView({
+    required this.state,
+    required this.onResetFilters,
+    this.onExpenseLongPress,
+    super.key,
+  });
 
   /// The active expenses list state.
   final ExpensesListState state;
 
   /// Callback to reset active filters when an empty search result occurs.
   final VoidCallback onResetFilters;
+
+  /// Optional callback invoked when an expense tile is long-pressed.
+  final ValueChanged<Expense>? onExpenseLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -48,17 +56,22 @@ class ExpensesListView extends StatelessWidget {
       );
     }
 
-    return CustomScrollView(slivers: [ExpensesSliverList(state: state)]);
+    return CustomScrollView(
+      slivers: [ExpensesSliverList(state: state, onExpenseLongPress: onExpenseLongPress)],
+    );
   }
 }
 
 /// Sliver variant of [ExpensesListView] for direct embedding inside a `CustomScrollView`.
 class ExpensesSliverList extends StatelessWidget {
   /// Creates an [ExpensesSliverList].
-  const ExpensesSliverList({required this.state, super.key});
+  const ExpensesSliverList({required this.state, this.onExpenseLongPress, super.key});
 
   /// The active expenses list state.
   final ExpensesListState state;
+
+  /// Optional callback invoked when an expense tile is long-pressed.
+  final ValueChanged<Expense>? onExpenseLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -84,6 +97,7 @@ class ExpensesSliverList extends StatelessWidget {
             now: state.now,
             locale: locale,
             l10n: l10n,
+            onLongPress: onExpenseLongPress != null ? () => onExpenseLongPress!(expense) : null,
           );
         },
       ),
@@ -99,6 +113,7 @@ class _ExpenseItemTile extends StatelessWidget {
     required this.now,
     required this.locale,
     required this.l10n,
+    this.onLongPress,
   });
 
   final Expense expense;
@@ -107,6 +122,7 @@ class _ExpenseItemTile extends StatelessWidget {
   final DateTime now;
   final String locale;
   final AppLocalizations l10n;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -122,8 +138,12 @@ class _ExpenseItemTile extends StatelessWidget {
     return AnExpenseTile(
       expense: expense,
       subtitleText: mapped.subtitleText,
+      dueDateText: mapped.dueDateText,
+      expenseIconKey: mapped.expenseIconKey,
+      primaryCategoryLabel: mapped.primaryCategoryLabel,
       categoryIconKey: mapped.categoryIconKey,
       categoryColorKey: mapped.categoryColorKey,
+      secondaryCategoryBadges: mapped.secondaryCategoryBadges,
       secondaryCategoryLabels: mapped.secondaryCategoryLabels,
       variableAmountLabel: mapped.variableAmountLabel,
       lastBilledLabel: mapped.lastBilledLabel,
@@ -136,6 +156,8 @@ class _ExpenseItemTile extends StatelessWidget {
       installmentTrailingText: mapped.installmentTrailingText,
       installmentProgress: mapped.installmentProgress,
       onTap: () => ExpenseDetailRoute(id: expense.id.value).go(context),
+      onLongPress: onLongPress,
+      longPressSemanticsHint: onLongPress != null ? l10n.expenseQuickActionsLongPressHint : null,
     );
   }
 }

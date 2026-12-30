@@ -122,6 +122,9 @@ void main() {
       expect(loggedEvents.single.$1, 'pro_paywall_viewed');
       expect(loggedEvents.single.$2, {'source': 'ai_import_gate'});
 
+      await service.trackPaywallViewed(source: ProPaywallSource.expenseIconGate);
+      expect(loggedEvents.last.$2, {'source': 'expense_icon_gate'});
+
       final failingService = FirestoreProWaitlistService(
         firestore: fakeFirestore,
         clock: fakeClock,

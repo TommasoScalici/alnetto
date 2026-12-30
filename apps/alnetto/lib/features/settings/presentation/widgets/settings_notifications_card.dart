@@ -47,6 +47,7 @@ class SettingsNotificationsCard extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final formattedTime = _formatTime(context);
 
     return AnSurfaceCard(
       variant: AnSurfaceCardVariant.tonal,
@@ -93,10 +94,13 @@ class SettingsNotificationsCard extends StatelessWidget {
                   ],
                 ),
               ),
-              Switch(
-                key: const Key('settings_notifications_master_switch'),
-                value: notificationsEnabled,
-                onChanged: onToggleNotifications,
+              Semantics(
+                label: l10n.settingsNotificationsTitle,
+                child: Switch(
+                  key: const Key('settings_notifications_master_switch'),
+                  value: notificationsEnabled,
+                  onChanged: onToggleNotifications,
+                ),
               ),
             ],
           ),
@@ -131,49 +135,60 @@ class SettingsNotificationsCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.md),
-            InkWell(
-              borderRadius: AppRadii.brSm,
-              onTap: () async {
-                final initial = TimeOfDay(hour: reminderHour, minute: reminderMinute);
-                final picked = await showTimePicker(context: context, initialTime: initial);
-                if (picked != null && context.mounted) {
-                  onTimeChanged(picked);
-                }
-              },
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.access_time_rounded,
-                      size: AppSpacing.iconMd,
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      child: Text(
-                        l10n.settingsNotificationsTimeLabel,
-                        style: theme.textTheme.bodyMedium,
+            Semantics(
+              button: true,
+              label: l10n.settingsNotificationsTimeLabel,
+              value: formattedTime,
+              child: InkWell(
+                key: const Key('settings_notifications_time_button'),
+                borderRadius: AppRadii.brSm,
+                onTap: () async {
+                  final initial = TimeOfDay(hour: reminderHour, minute: reminderMinute);
+                  final picked = await showTimePicker(context: context, initialTime: initial);
+                  if (picked != null && context.mounted) {
+                    onTimeChanged(picked);
+                  }
+                },
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: AppSpacing.minTouchTarget),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                    child: ExcludeSemantics(
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.access_time_rounded,
+                            size: AppSpacing.iconMd,
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          Expanded(
+                            child: Text(
+                              l10n.settingsNotificationsTimeLabel,
+                              style: theme.textTheme.bodyMedium,
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.md,
+                              vertical: AppSpacing.xs,
+                            ),
+                            decoration: BoxDecoration(
+                              color: colorScheme.surfaceContainerHighest,
+                              borderRadius: AppRadii.brSm,
+                            ),
+                            child: Text(
+                              formattedTime,
+                              style: theme.textTheme.labelLarge?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: colorScheme.primary,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.md,
-                        vertical: AppSpacing.xs,
-                      ),
-                      decoration: BoxDecoration(
-                        color: colorScheme.surfaceContainerHighest,
-                        borderRadius: AppRadii.brSm,
-                      ),
-                      child: Text(
-                        _formatTime(context),
-                        style: theme.textTheme.labelLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: colorScheme.primary,
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),

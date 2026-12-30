@@ -16,6 +16,21 @@ enum ExpenseLifecycleFilter {
   ended,
 }
 
+/// Available sort orderings for the expenses list.
+enum ExpenseSortOrder {
+  /// Upcoming due date ascending (active expenses first, paused/ended after).
+  nextDueDate,
+
+  /// Normalized monthly equivalent amount descending.
+  amountDesc,
+
+  /// Normalized monthly equivalent amount ascending.
+  amountAsc,
+
+  /// Expense title alphabetically (A-Z).
+  titleAsc,
+}
+
 /// Immutable state containing the current search and filtering criteria for expenses.
 @immutable
 final class ExpensesFilterState {
@@ -24,6 +39,7 @@ final class ExpensesFilterState {
     this.searchQuery = '',
     this.lifecycleFilter = ExpenseLifecycleFilter.all,
     this.selectedCategoryId,
+    this.sortOrder = ExpenseSortOrder.nextDueDate,
   });
 
   /// Free-text search query matching expense title or notes.
@@ -35,17 +51,22 @@ final class ExpensesFilterState {
   /// Optional category identifier to filter by primary category or secondary tags.
   final CategoryId? selectedCategoryId;
 
+  /// Active sort order for filtered expenses.
+  final ExpenseSortOrder sortOrder;
+
   /// Determines whether any non-default filter is currently applied.
   bool get hasActiveFilters =>
       searchQuery.trim().isNotEmpty ||
       lifecycleFilter != ExpenseLifecycleFilter.all ||
-      selectedCategoryId != null;
+      selectedCategoryId != null ||
+      sortOrder != ExpenseSortOrder.nextDueDate;
 
-  /// Number of active non-search filter criteria (lifecycle and category).
+  /// Number of active non-search filter criteria (lifecycle, category, and sort).
   int get activeCriteriaCount {
     var count = 0;
     if (lifecycleFilter != ExpenseLifecycleFilter.all) count++;
     if (selectedCategoryId != null) count++;
+    if (sortOrder != ExpenseSortOrder.nextDueDate) count++;
     return count;
   }
 
@@ -54,6 +75,7 @@ final class ExpensesFilterState {
     String? searchQuery,
     ExpenseLifecycleFilter? lifecycleFilter,
     CategoryId? Function()? selectedCategoryId,
+    ExpenseSortOrder? sortOrder,
   }) {
     return ExpensesFilterState(
       searchQuery: searchQuery ?? this.searchQuery,
@@ -61,6 +83,7 @@ final class ExpensesFilterState {
       selectedCategoryId: selectedCategoryId != null
           ? selectedCategoryId()
           : this.selectedCategoryId,
+      sortOrder: sortOrder ?? this.sortOrder,
     );
   }
 
@@ -103,12 +126,14 @@ final class ExpensesFilterState {
           runtimeType == other.runtimeType &&
           searchQuery == other.searchQuery &&
           lifecycleFilter == other.lifecycleFilter &&
-          selectedCategoryId == other.selectedCategoryId;
+          selectedCategoryId == other.selectedCategoryId &&
+          sortOrder == other.sortOrder;
 
   @override
-  int get hashCode => Object.hash(searchQuery, lifecycleFilter, selectedCategoryId);
+  int get hashCode => Object.hash(searchQuery, lifecycleFilter, selectedCategoryId, sortOrder);
 
   @override
   String toString() =>
-      'ExpensesFilterState(query: "$searchQuery", lifecycle: $lifecycleFilter, category: $selectedCategoryId)';
+      'ExpensesFilterState(query: "$searchQuery", lifecycle: $lifecycleFilter, '
+      'category: $selectedCategoryId, sort: $sortOrder)';
 }

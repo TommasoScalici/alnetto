@@ -181,10 +181,9 @@ void main() {
     });
 
     test('migration from v8 to v9 adds currency and consent columns to user_profiles and creates sync_tombstones', () async {
-      final connection = await verifier.startAt(8);
-      final db = AppDatabase(connection);
-
-      await db.customStatement('''
+      final schema = await verifier.schemaAt(8);
+      addTearDown(schema.close);
+      schema.rawDatabase.execute('''
           INSERT INTO user_profiles (
             id, is_guest, tier, theme_mode, cloud_sync_enabled,
             notifications_enabled, reminder_days_before, reminder_hour, reminder_minute,
@@ -196,6 +195,8 @@ void main() {
           );
         ''');
 
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
       await verifier.migrateAndValidate(db, 9);
 
       final profileRow = await db
@@ -219,16 +220,70 @@ void main() {
           )
           .get();
       expect(indexes, hasLength(1));
-
-      await db.close();
     });
 
-    test('AppDatabase matches dumped schema v9 and satisfies PRAGMA integrity_check', () async {
+    test('migration from v9 to v10 adds icon_key to expenses and upcoming_window_days to user_profiles', () async {
+      final schema = await verifier.schemaAt(9);
+      addTearDown(schema.close);
+      schema.rawDatabase
+        ..execute('''
+          INSERT INTO categories (
+            id, name, icon_key, color_key, is_hidden, created_at, updated_at
+          ) VALUES (
+            'cat-subscriptions', 'Abbonamenti', 'subscriptions', 'indigo', 0,
+            '2026-10-01T00:00:00.000Z', '2026-10-01T00:00:00.000Z'
+          );
+        ''')
+        ..execute('''
+          INSERT INTO expenses (
+            id, title, amount_minor_units, currency_code,
+            recurrence_kind, recurrence_day_of_month, start_date,
+            is_paused, reminder_enabled, is_variable_amount,
+            created_at, updated_at
+          ) VALUES (
+            'exp-v9', 'Spotify', 1099, 'EUR',
+            'monthly', 1, '2026-10-01',
+            0, 1, 0,
+            '2026-10-01T00:00:00.000Z', '2026-10-01T00:00:00.000Z'
+          );
+        ''')
+        ..execute('''
+          INSERT INTO user_profiles (
+            id, is_guest, tier, theme_mode, cloud_sync_enabled,
+            notifications_enabled, reminder_days_before, reminder_hour, reminder_minute,
+            base_monthly_income_minor_units, base_monthly_income_currency_code,
+            dashboard_display_mode, created_at, updated_at
+          ) VALUES (
+            'usr-v9', 1, 'free', 'system', 0,
+            0, 1, 9, 0,
+            250000, 'EUR',
+            'accrual', '2026-10-01T00:00:00.000Z', '2026-10-01T00:00:00.000Z'
+          );
+        ''');
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      await verifier.migrateAndValidate(db, 10);
+
+      final expenseRow = await db
+          .customSelect("SELECT * FROM expenses WHERE id = 'exp-v9';")
+          .getSingle();
+      expect(expenseRow.data['title'], equals('Spotify'));
+      expect(expenseRow.data['icon_key'], isNull);
+
+      final profileRow = await db
+          .customSelect("SELECT * FROM user_profiles WHERE id = 'usr-v9';")
+          .getSingle();
+      expect(profileRow.data['base_monthly_income_minor_units'], equals(250000));
+      expect(profileRow.data['upcoming_window_days'], equals(7));
+    });
+
+    test('AppDatabase matches dumped schema v10 and satisfies PRAGMA integrity_check', () async {
       final db = AppDatabase(NativeDatabase.memory());
       addTearDown(db.close);
 
-      // Verify that code-defined AppDatabase creates exact schema matching v9 snapshot
-      await verifier.migrateAndValidate(db, 9);
+      // Verify that code-defined AppDatabase creates exact schema matching v10 snapshot
+      await verifier.migrateAndValidate(db, 10);
 
       // Verify PRAGMA foreign_keys = ON
       final fkPragma = await db.customSelect('PRAGMA foreign_keys;').getSingle();
@@ -245,7 +300,7 @@ void main() {
     });
 
     test('GeneratedHelper reports valid schema versions', () {
-      expect(GeneratedHelper.versions, equals([1, 2, 3, 4, 5, 6, 7, 8, 9]));
+      expect(GeneratedHelper.versions, equals([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]));
     });
   });
 }

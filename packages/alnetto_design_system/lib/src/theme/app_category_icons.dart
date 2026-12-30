@@ -1,3 +1,4 @@
+import 'package:alnetto_design_system/src/theme/brand_icon_aliases.dart';
 import 'package:alnetto_design_system/src/theme/category_icon_registry.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,116 +10,89 @@ abstract final class AppCategoryIcons {
   /// Default fallback icon when a key is missing or unmapped.
   static const IconData defaultIcon = Icons.category_rounded;
 
-  /// Canonical list of standard Material 3 category icon keys.
+  /// Canonical list of standard Material 3 category icon keys, grouped by domain.
   static const List<String> materialKeys = [
+    // Home & Utilities
     'home',
-    'subscriptions',
-    'directions_car',
-    'bolt',
-    'account_balance',
-    'fitness_center',
-    'health_and_safety',
     'apartment',
-    'smartphone',
-    'tv',
-    'shopping_bag',
-    'restaurant',
-    'play_circle',
-    'star',
-    'school',
-    'receipt_long',
-    'flight',
-    'pets',
-    'work',
-    'wifi',
-    'local_gas_station',
-    'credit_card',
-    'medical_services',
-    'computer',
-    'child_care',
+    'bolt',
     'water_drop',
     'local_fire_department',
     'solar_power',
-    'delete_outline',
+    'wifi',
     'router',
+    'smartphone',
+    'phone_android',
+    'handyman',
+    'cleaning_services',
+    'local_laundry_service',
+
+    // Mobility & Transport
+    'directions_car',
     'two_wheeler',
     'pedal_bike',
     'train',
     'directions_subway',
+    'flight',
+    'local_gas_station',
     'local_parking',
     'toll',
+
+    // Finance, Legal & Taxes
+    'account_balance',
+    'credit_card',
     'payments',
     'savings',
+    'receipt_long',
+    'delete_outline',
     'gavel',
+    'work',
+
+    // Health, Care & Education
+    'health_and_safety',
     'shield',
-    'movie',
-    'music_note',
-    'menu_book',
-    'spa',
-    'local_laundry_service',
-    'sports_esports',
-    'phone_android',
     'security',
-    'handyman',
-    'cleaning_services',
+    'medical_services',
+    'child_care',
+    'school',
+    'pets',
+    'fitness_center',
+    'spa',
+
+    // Media, Lifestyle & Shopping
+    'subscriptions',
+    'tv',
+    'movie',
+    'play_circle',
+    'music_note',
+    'sports_esports',
+    'computer',
+    'menu_book',
+    'shopping_bag',
+    'restaurant',
+    'star',
     'category',
   ];
 
-  /// Canonical list of recognized brand icon keys.
-  static const List<String> brandKeys = [
-    'spotify',
-    'amazon',
-    'apple',
-    'google',
-    'paypal',
-    'playstation',
-    'xbox',
-    'steam',
-    'youtube',
-    'twitch',
-    'github',
-    'discord',
-    'stripe',
-    'uber',
-    'airbnb',
-    'dropbox',
-    'microsoft',
-    'linkedin',
-    'x_twitter',
-    'meta',
-    'instagram',
-    'telegram',
-    'whatsapp',
-    'tiktok',
-    'patreon',
-    'ebay',
-    'slack',
-    'app_store',
-    'google_play',
-    'google_drive',
-    'apple_pay',
-    'google_pay',
-    'strava',
-    'digital_ocean',
-    'gitlab',
-    'trello',
-    'jira',
-    'soundcloud',
-    'vimeo',
-    'wordpress',
-    'cloudflare',
-  ];
+  /// Brand icon keys allowed for categories/tags (multi-expense aggregators & payments).
+  static const List<String> categoryBrandKeys = kCategoryBrandIconKeys;
+
+  /// Complete catalog of brand icon keys for individual recurring expenses.
+  static const List<String> expenseBrandKeys = kExpenseBrandIconKeys;
+
+  /// Alias for [expenseBrandKeys] kept for backwards compatibility.
+  static const List<String> brandKeys = expenseBrandKeys;
 
   /// Combined list of all supported canonical icon keys.
-  static const List<String> supportedKeys = [...materialKeys, ...brandKeys];
+  static const List<String> supportedKeys = [...materialKeys, ...expenseBrandKeys];
 
   /// Checks if [iconKey] represents a brand icon.
   static bool isBrand(String? iconKey) {
     if (iconKey == null) return false;
     final normalized = _normalize(iconKey);
-    return brandKeys.contains(normalized) ||
+    return expenseBrandKeys.contains(normalized) ||
         normalized.startsWith('brand_') ||
-        _canonicalBrandKey(normalized) != null;
+        canonicalBrandIconKey(normalized) != null;
   }
 
   /// Returns `true` if [iconKey] is a recognized canonical icon key or exact alias.
@@ -126,7 +100,7 @@ abstract final class AppCategoryIcons {
     if (iconKey == null) return false;
     final normalized = _normalize(iconKey);
     return supportedKeys.contains(normalized) ||
-        _canonicalBrandKey(normalized) != null ||
+        canonicalBrandIconKey(normalized) != null ||
         _canonicalMaterialKey(normalized) != null;
   }
 
@@ -141,7 +115,7 @@ abstract final class AppCategoryIcons {
     final normalized = _normalize(iconKey);
     if (normalized.isEmpty) return defaultKey;
 
-    final brand = _canonicalBrandKey(normalized);
+    final brand = canonicalBrandIconKey(normalized);
     if (brand != null) return brand;
 
     final material = _canonicalMaterialKey(normalized);
@@ -156,53 +130,6 @@ abstract final class AppCategoryIcons {
   }
 
   static String _normalize(String key) => key.trim().toLowerCase();
-
-  static String? _canonicalBrandKey(String key) {
-    return switch (key) {
-      'spotify' || 'brand_spotify' || 'spoti' => 'spotify',
-      'amazon' || 'brand_amazon' || 'prime' || 'amazon_prime' => 'amazon',
-      'apple' || 'brand_apple' || 'apple_music' || 'icloud' => 'apple',
-      'google' || 'brand_google' || 'google_one' => 'google',
-      'paypal' || 'brand_paypal' => 'paypal',
-      'playstation' || 'brand_playstation' || 'psn' || 'ps_plus' => 'playstation',
-      'xbox' || 'brand_xbox' || 'game_pass' => 'xbox',
-      'steam' || 'brand_steam' => 'steam',
-      'youtube' || 'brand_youtube' || 'yt_premium' => 'youtube',
-      'twitch' || 'brand_twitch' => 'twitch',
-      'github' || 'brand_github' => 'github',
-      'discord' || 'brand_discord' || 'discord_nitro' => 'discord',
-      'stripe' || 'brand_stripe' => 'stripe',
-      'uber' || 'brand_uber' || 'uber_eats' => 'uber',
-      'airbnb' || 'brand_airbnb' => 'airbnb',
-      'dropbox' || 'brand_dropbox' => 'dropbox',
-      'microsoft' || 'brand_microsoft' || 'office365' || 'm365' => 'microsoft',
-      'linkedin' || 'brand_linkedin' => 'linkedin',
-      'x_twitter' || 'twitter' || 'brand_twitter' || 'x' => 'x_twitter',
-      'meta' || 'facebook' || 'brand_facebook' => 'meta',
-      'instagram' || 'brand_instagram' => 'instagram',
-      'telegram' || 'brand_telegram' || 'telegram_premium' => 'telegram',
-      'whatsapp' || 'brand_whatsapp' => 'whatsapp',
-      'tiktok' || 'brand_tiktok' => 'tiktok',
-      'patreon' || 'brand_patreon' => 'patreon',
-      'ebay' || 'brand_ebay' => 'ebay',
-      'slack' || 'brand_slack' => 'slack',
-      'app_store' || 'brand_app_store' => 'app_store',
-      'google_play' || 'brand_google_play' => 'google_play',
-      'google_drive' || 'brand_google_drive' => 'google_drive',
-      'apple_pay' || 'brand_apple_pay' => 'apple_pay',
-      'google_pay' || 'brand_google_pay' => 'google_pay',
-      'strava' || 'brand_strava' => 'strava',
-      'digital_ocean' || 'brand_digital_ocean' => 'digital_ocean',
-      'gitlab' || 'brand_gitlab' => 'gitlab',
-      'trello' || 'brand_trello' => 'trello',
-      'jira' || 'brand_jira' => 'jira',
-      'soundcloud' || 'brand_soundcloud' => 'soundcloud',
-      'vimeo' || 'brand_vimeo' => 'vimeo',
-      'wordpress' || 'brand_wordpress' => 'wordpress',
-      'cloudflare' || 'brand_cloudflare' => 'cloudflare',
-      _ => null,
-    };
-  }
 
   static String? _canonicalMaterialKey(String key) {
     return switch (key) {
@@ -283,7 +210,7 @@ abstract final class AppCategoryIcons {
 
   static String? _canonicalSemanticFallbackKey(String key) {
     const semanticRules = [
-      (['netflix', 'disney', 'dazn', 'stream', 'video', 'film', 'cinema'], 'tv'),
+      (['disney', 'stream', 'video', 'film', 'cinema'], 'tv'),
       (['music', 'musica', 'audio'], 'play_circle'),
       (['telepass', 'car', 'auto', 'moto', 'guida'], 'directions_car'),
       (['fuel', 'benzin', 'diesel', 'metano'], 'local_gas_station'),
@@ -293,7 +220,7 @@ abstract final class AppCategoryIcons {
       ),
       (['card', 'cart'], 'credit_card'),
       (['affitt', 'condomin'], 'apartment'),
-      (['iliad', 'vodafone', 'tim', 'windtre', 'telecom', 'telef', 'mobile'], 'smartphone'),
+      (['iliad', 'tim', 'windtre', 'telecom', 'telef', 'mobile'], 'smartphone'),
       (['wifi', 'fibra', 'connession', 'internet'], 'wifi'),
       (['enel', 'a2a', 'edison', 'luce', 'gas', 'energi', 'bollett'], 'bolt'),
       (['assicur', 'polizz'], 'health_and_safety'),

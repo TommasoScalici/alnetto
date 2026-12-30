@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/app/providers.dart';
 import 'package:alnetto/app/router/app_routes.dart';
@@ -6,10 +8,15 @@ import 'package:alnetto/features/expenses/application/expense_form_controller.da
 import 'package:alnetto/features/expenses/application/expense_form_state.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/contract_change_intent_sheet.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/expense_form_body.dart';
+import 'package:alnetto/features/expenses/presentation/widgets/expense_icon_picker_sheet.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/unsaved_changes_dialog.dart';
+import 'package:alnetto/features/profile/infrastructure/pro_waitlist_service.dart';
+import 'package:alnetto/features/profile/presentation/widgets/pro_paywall_bottom_sheet.dart';
 import 'package:alnetto/features/settings/presentation/widgets/category_editor_dialog.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -28,6 +35,10 @@ class ExpenseFormScreen extends ConsumerStatefulWidget {
 
 class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
   final _formKey = GlobalKey<FormState>();
+  final GlobalKey _amountFieldKey = GlobalKey();
+  final GlobalKey _titleFieldKey = GlobalKey();
+  final _amountFocusNode = FocusNode();
+  final _titleFocusNode = FocusNode();
   final _titleController = TextEditingController();
   final _amountController = TextEditingController();
   final _notesController = TextEditingController();
@@ -36,6 +47,8 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
 
   @override
   void dispose() {
+    _amountFocusNode.dispose();
+    _titleFocusNode.dispose();
     _titleController.dispose();
     _amountController.dispose();
     _notesController.dispose();
@@ -78,11 +91,63 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
         notifier.createAndSelectSecondaryCategory(name: name, iconKey: iconKey, colorKey: colorKey),
   );
 
+  Future<void> _onIconBadgeTap(
+    ExpenseFormState formState,
+    ExpenseFormController notifier, {
+    required bool isPro,
+  }) async {
+    if (!isPro) {
+      await ProPaywallBottomSheet.show(context, source: ProPaywallSource.expenseIconGate);
+      return;
+    }
+    final primary = formState.selectedPrimaryCategory;
+    final result = await ExpenseIconPickerSheet.show(
+      context,
+      currentExplicitIconKey: formState.iconKey,
+      autoDetectedIconKey: ExpenseIconDetector.detect(formState.title),
+      primaryCategoryIconKey: primary?.iconKey,
+      primaryCategoryColorKey: primary?.colorKey,
+    );
+    if (result != null && mounted) {
+      notifier.setIconKey(result.iconKey);
+    }
+  }
+
+  void _focusFirstInvalidField({required bool isAmountValid}) {
+    final l10n = context.l10n;
+    final announcement = isAmountValid
+        ? l10n.expenseFormValidationTitleAnnouncement
+        : l10n.expenseFormValidationAmountAnnouncement;
+    unawaited(HapticFeedback.heavyImpact());
+    unawaited(
+      SemanticsService.sendAnnouncement(View.of(context), announcement, Directionality.of(context)),
+    );
+
+    final targetKey = isAmountValid ? _titleFieldKey : _amountFieldKey;
+    final targetFocus = isAmountValid ? _titleFocusNode : _amountFocusNode;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final targetContext = targetKey.currentContext;
+      if (targetContext != null) {
+        Scrollable.ensureVisible(
+          targetContext,
+          duration: AppMotion.medium,
+          curve: Curves.easeOutCubic,
+          alignment: 0.2,
+        );
+      }
+      targetFocus.requestFocus();
+    });
+  }
+
   Future<void> _submit(ExpenseFormController notifier, ExpenseFormState? formState) async {
     setState(() => _showValidationErrors = true);
     final isFormValid = _formKey.currentState?.validate() ?? false;
     final isAmountValid = formState?.isAmountValid ?? false;
-    if (!isFormValid || !isAmountValid || formState == null) return;
+    if (!isFormValid || !isAmountValid || formState == null) {
+      _focusFirstInvalidField(isAmountValid: isAmountValid);
+      return;
+    }
 
     ContractChangeIntent? contractIntent;
     if (formState.requiresContractChangeConfirmation(ref.read(clockProvider).now())) {
@@ -121,6 +186,9 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
     final isGloballyEnabled = ref.watch(
       currentProfileProvider.select((async) => async.value?.notificationsEnabled ?? false),
     );
+    final isPro = ref.watch(
+      currentProfileProvider.select((async) => async.value?.tier.isPro ?? false),
+    );
 
     return UnsavedChangesGuard(
       hasUnsavedChanges: asyncState.asData?.value.hasUnsavedChanges ?? false,
@@ -129,16 +197,6 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
           title: Text(
             widget.expenseId == null ? l10n.expenseFormNewTitle : l10n.expenseFormEditTitle,
           ),
-          actions: [
-            IconButton(
-              key: const Key('expense_form_save_app_bar_button'),
-              icon: const Icon(Icons.check),
-              tooltip: l10n.expenseFormSaveAction,
-              onPressed: asyncState.asData?.value.isSubmitting ?? false
-                  ? null
-                  : () => _submit(notifier, asyncState.asData?.value),
-            ),
-          ],
         ),
         body: asyncState.when(
           loading: () => const Center(child: CircularProgressIndicator()),
@@ -149,6 +207,10 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
             _syncControllers(formState, localeTag, notifier);
             return ExpenseFormBody(
               formKey: _formKey,
+              amountFieldKey: _amountFieldKey,
+              titleFieldKey: _titleFieldKey,
+              amountFocusNode: _amountFocusNode,
+              titleFocusNode: _titleFocusNode,
               formState: formState,
               notifier: notifier,
               amountController: _amountController,
@@ -158,6 +220,8 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
               languageCode: activeLocale.languageCode,
               isGloballyEnabled: isGloballyEnabled,
               showValidationErrors: _showValidationErrors,
+              isPro: isPro,
+              onIconBadgeTap: () => _onIconBadgeTap(formState, notifier, isPro: isPro),
               onAmountChanged: (val) => _onAmountChanged(val, notifier, localeTag),
               onPresetSelected: (val) {
                 _amountController.text = val;

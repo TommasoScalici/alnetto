@@ -20,6 +20,7 @@ import 'package:alnetto/features/settings/presentation/widgets/income_editor_dia
 import 'package:alnetto/features/settings/presentation/widgets/settings_about_card.dart';
 import 'package:alnetto/features/settings/presentation/widgets/settings_account_card.dart';
 import 'package:alnetto/features/settings/presentation/widgets/settings_cards.dart';
+import 'package:alnetto/features/settings/presentation/widgets/settings_dashboard_window_card.dart';
 import 'package:alnetto/features/settings/presentation/widgets/settings_data_backup_card.dart';
 import 'package:alnetto/features/settings/presentation/widgets/settings_notifications_card.dart';
 import 'package:alnetto/features/settings/presentation/widgets/settings_privacy_card.dart';
@@ -128,12 +129,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              AnSectionHeader(title: l10n.settingsSectionGeneral),
-              const SizedBox(height: AppSpacing.sm),
-              SettingsThemeSelectorCard(
-                currentMode: state.themeMode,
-                onModeSelected: (mode) =>
+              SettingsGeneralSection(
+                themeMode: state.themeMode,
+                onThemeModeSelected: (mode) =>
                     ref.read(settingsControllerProvider.notifier).setThemeMode(mode),
+                upcomingWindowDays:
+                    profile?.upcomingWindowDays ?? UserProfile.defaultUpcomingWindowDays,
+                onUpcomingWindowDaysSelected: (days) =>
+                    ref.read(settingsControllerProvider.notifier).setUpcomingWindowDays(days),
               ),
               const SizedBox(height: AppSpacing.xl),
               AnSectionHeader(title: l10n.settingsSectionNotifications),

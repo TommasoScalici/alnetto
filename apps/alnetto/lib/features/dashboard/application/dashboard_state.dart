@@ -13,6 +13,11 @@ final class DashboardState {
     this.displayMode = DashboardDisplayMode.accrual,
     this.isCurrentMonth = true,
     this.monthlyIncome,
+    this.upcomingWindowDays = UserProfile.defaultUpcomingWindowDays,
+    this.upcomingTotalAmount,
+    int? activeExpenseCount,
+    this.nextScheduledExpense,
+    this.nextScheduledDueDate,
     Money? totalMonthlyExpenses,
     Money? debitedThisMonth,
     Money? remainingThisMonth,
@@ -28,6 +33,7 @@ final class DashboardState {
   }) : upcomingExpenses = List.unmodifiable(upcomingExpenses),
        allExpenses = List.unmodifiable(allExpenses),
        categoriesById = Map.unmodifiable(categoriesById),
+       activeExpenseCount = activeExpenseCount ?? upcomingExpenses.length,
        accrualTotalExpenses = accrualTotalExpenses ?? totalMonthlyExpenses ?? const Money.zero(),
        accrualDebitedThisMonth = accrualDebitedThisMonth ?? debitedThisMonth ?? const Money.zero(),
        accrualRemainingThisMonth =
@@ -92,8 +98,23 @@ final class DashboardState {
   SafeToSpendStatus? get safeToSpendStatus =>
       displayMode.isAccrual ? accrualSafeToSpendStatus : cashFlowSafeToSpendStatus;
 
-  /// Active recurring expenses sorted ascending by next due date.
+  /// Active recurring expenses sorted ascending by next due date within the window.
   final List<Expense> upcomingExpenses;
+
+  /// Configured upcoming bills window in days (default: 7).
+  final int upcomingWindowDays;
+
+  /// Sum of [upcomingExpenses] nominal amounts when sharing a single currency, else `null`.
+  final Money? upcomingTotalAmount;
+
+  /// Total count of active (non-paused, non-ended) recurring expenses.
+  final int activeExpenseCount;
+
+  /// Earliest active recurring expense overall, regardless of [upcomingWindowDays].
+  final Expense? nextScheduledExpense;
+
+  /// Next due date of [nextScheduledExpense], or `null` if none.
+  final DateTime? nextScheduledDueDate;
 
   /// All stored recurring expenses.
   final List<Expense> allExpenses;
@@ -104,11 +125,12 @@ final class DashboardState {
   /// Indicates whether any recurring expenses exist in the system.
   bool get hasExpenses => allExpenses.isNotEmpty;
 
-  /// Indicates whether there are active expenses with upcoming due dates.
+  /// Indicates whether there are active expenses with upcoming due dates in the window.
   bool get hasUpcomingExpenses => upcomingExpenses.isNotEmpty;
 
   /// The next upcoming expense due relative to [referenceDate], or `null` if none.
-  Expense? get nextUpcomingExpense => upcomingExpenses.isNotEmpty ? upcomingExpenses.first : null;
+  Expense? get nextUpcomingExpense =>
+      nextScheduledExpense ?? (upcomingExpenses.isNotEmpty ? upcomingExpenses.first : null);
 
   /// Net disposable spending capacity ("Al Netto per te") in the active [displayMode].
   Money? get safeToSpend => safeToSpendStatus?.safeToSpend;
@@ -157,6 +179,11 @@ final class DashboardState {
     Money? cashFlowRemainingThisMonth,
     SafeToSpendStatus? Function()? cashFlowSafeToSpendStatus,
     List<Expense>? upcomingExpenses,
+    int? upcomingWindowDays,
+    Money? Function()? upcomingTotalAmount,
+    int? activeExpenseCount,
+    Expense? Function()? nextScheduledExpense,
+    DateTime? Function()? nextScheduledDueDate,
     List<Expense>? allExpenses,
     Map<CategoryId, Category>? categoriesById,
   }) {
@@ -165,6 +192,17 @@ final class DashboardState {
       isCurrentMonth: isCurrentMonth ?? this.isCurrentMonth,
       displayMode: displayMode ?? this.displayMode,
       monthlyIncome: monthlyIncome != null ? monthlyIncome() : this.monthlyIncome,
+      upcomingWindowDays: upcomingWindowDays ?? this.upcomingWindowDays,
+      upcomingTotalAmount: upcomingTotalAmount != null
+          ? upcomingTotalAmount()
+          : this.upcomingTotalAmount,
+      activeExpenseCount: activeExpenseCount ?? this.activeExpenseCount,
+      nextScheduledExpense: nextScheduledExpense != null
+          ? nextScheduledExpense()
+          : this.nextScheduledExpense,
+      nextScheduledDueDate: nextScheduledDueDate != null
+          ? nextScheduledDueDate()
+          : this.nextScheduledDueDate,
       accrualTotalExpenses:
           accrualTotalExpenses ?? totalMonthlyExpenses ?? this.accrualTotalExpenses,
       accrualDebitedThisMonth:
@@ -205,6 +243,11 @@ final class DashboardState {
     if (other.cashFlowDebitedThisMonth != cashFlowDebitedThisMonth) return false;
     if (other.cashFlowRemainingThisMonth != cashFlowRemainingThisMonth) return false;
     if (other.cashFlowSafeToSpendStatus != cashFlowSafeToSpendStatus) return false;
+    if (other.upcomingWindowDays != upcomingWindowDays) return false;
+    if (other.upcomingTotalAmount != upcomingTotalAmount) return false;
+    if (other.activeExpenseCount != activeExpenseCount) return false;
+    if (other.nextScheduledExpense != nextScheduledExpense) return false;
+    if (other.nextScheduledDueDate != nextScheduledDueDate) return false;
     if (other.upcomingExpenses.length != upcomingExpenses.length) return false;
     for (var i = 0; i < upcomingExpenses.length; i++) {
       if (other.upcomingExpenses[i] != upcomingExpenses[i]) return false;
@@ -234,6 +277,11 @@ final class DashboardState {
     cashFlowDebitedThisMonth,
     cashFlowRemainingThisMonth,
     cashFlowSafeToSpendStatus,
+    upcomingWindowDays,
+    upcomingTotalAmount,
+    activeExpenseCount,
+    nextScheduledExpense,
+    nextScheduledDueDate,
     Object.hashAll(upcomingExpenses),
     Object.hashAll(allExpenses),
     Object.hashAll(categoriesById.keys),

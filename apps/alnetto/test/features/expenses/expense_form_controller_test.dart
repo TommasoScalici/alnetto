@@ -268,43 +268,38 @@ void main() {
     });
 
     test('fetches smart suggestions for PRO user and ignores for free user', () async {
-      // Free user: suggestions list remains empty
       final freeContainer = createContainer(profile: kFixtureUserProfileGuest);
       final freeProvider = expenseFormControllerProvider(null);
       final freeSub = freeContainer.listen(freeProvider, (_, _) {});
       await freeContainer.read(freeProvider.future);
-
       freeContainer.read(freeProvider.notifier).setTitle('Spotify Premium');
       await Future<void>.delayed(const Duration(milliseconds: 50));
-
       final freeState = freeContainer.read(freeProvider).asData!.value;
       expect(freeState.suggestions, isEmpty);
-      // But on-device primary category autofill still worked!
       expect(freeState.primaryCategoryId, equals(SystemCategories.subscriptionsId));
       freeSub.close();
 
-      // PRO user: suggestions list is populated
       final proContainer = createContainer(profile: kFixtureUserProfilePro);
       final proProvider = expenseFormControllerProvider(null);
       final proSub = proContainer.listen(proProvider, (_, _) {});
       await proContainer.read(proProvider.future);
-
       proContainer.read(proProvider.notifier).setTitle('Spotify Premium');
       await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(proContainer.read(proProvider).asData!.value.suggestions, isEmpty);
 
+      proContainer.read(proProvider.notifier).setTitle('Amazon Prime');
+      await Future<void>.delayed(const Duration(milliseconds: 50));
       final proState = proContainer.read(proProvider).asData!.value;
       expect(proState.suggestions, isNotEmpty);
-      final suggestion = proState.suggestions.first;
-      expect(suggestion.suggestedTag, equals('Spotify'));
-
-      // Apply suggestion
+      final suggestion = proState.suggestions.firstWhere((s) => s.suggestedTag == 'Amazon Prime');
+      expect(suggestion.suggestedTag, equals('Amazon Prime'));
       await proContainer.read(proProvider.notifier).applySuggestion(suggestion);
 
       final updatedState = proContainer.read(proProvider).asData!.value;
       expect(updatedState.primaryCategoryId, equals(SystemCategories.subscriptionsId));
       expect(
         updatedState.availableCategories.any(
-          (c) => c.name == 'Spotify' && updatedState.secondaryCategoryIds.contains(c.id),
+          (c) => c.name == 'Amazon Prime' && updatedState.secondaryCategoryIds.contains(c.id),
         ),
         isTrue,
       );

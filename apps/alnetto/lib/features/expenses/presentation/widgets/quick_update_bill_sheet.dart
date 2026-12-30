@@ -143,104 +143,105 @@ class _QuickUpdateBillSheetState extends State<QuickUpdateBillSheet> {
     final locale = Localizations.localeOf(context).toString();
     final currency = widget.expense.amount.currency;
 
-    return SingleChildScrollView(
-      child: Padding(
-        padding: AppSpacing.insetsLg,
-        child: Form(
-          key: _formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Icon(
-                    Icons.receipt_long_rounded,
-                    color: theme.colorScheme.primary,
-                    size: AppSpacing.iconLg,
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: Text(
-                      l10n.quickUpdateBillTitle,
-                      style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+    return SafeArea(
+      top: false,
+      child: SingleChildScrollView(
+        child: Padding(
+          padding: AppSpacing.insetsLg,
+          child: Form(
+            key: _formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      Icons.receipt_long_rounded,
+                      color: theme.colorScheme.primary,
+                      size: AppSpacing.iconLg,
                     ),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.close),
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                l10n.quickUpdateBillSubtitle,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Text(
+                        l10n.quickUpdateBillTitle,
+                        style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              TextFormField(
-                key: const Key('quick_update_bill_amount_field'),
-                controller: _amountController,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                maxLength: 10,
-                maxLengthEnforcement: MaxLengthEnforcement.enforced,
-                inputFormatters: [CurrencyFormatter.amountInputFormatter],
-                style: theme.textTheme.headlineSmall?.tabular.copyWith(fontWeight: FontWeight.w700),
-                decoration: InputDecoration(
-                  labelText: l10n.quickUpdateBillAmountLabel,
-                  prefixText: '${currency.symbol} ',
-                  counterText: '',
-                ),
-                validator: (val) {
-                  final parsed = CurrencyFormatter.tryParse(
-                    val ?? '',
-                    currency: currency,
-                    locale: locale,
-                  );
-                  if (parsed == null || !parsed.isPositive) return l10n.expenseFormAmountInvalid;
-                  if (parsed.minorUnits > Money.maxAllowedMinorUnits) {
-                    return l10n.expenseFormAmountTooHigh;
-                  }
-                  return null;
-                },
-              ),
-              const SizedBox(height: AppSpacing.md),
-              ListTile(
-                key: const Key('quick_update_bill_date_tile'),
-                contentPadding: EdgeInsets.zero,
-                leading: Icon(
-                  Icons.calendar_today_rounded,
-                  color: theme.colorScheme.primary,
-                  size: AppSpacing.iconMd,
-                ),
-                title: Text(l10n.quickUpdateBillDateLabel),
-                subtitle: Text(
-                  DateFormat.yMMMd(locale).format(_selectedDate),
-                  style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
-                ),
-                trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: _pickDate,
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              Wrap(
-                alignment: WrapAlignment.end,
-                spacing: AppSpacing.sm,
-                runSpacing: AppSpacing.sm,
-                children: [
-                  TextButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: Text(l10n.commonCancel),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  l10n.quickUpdateBillSubtitle,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
                   ),
-                  FilledButton(
-                    key: const Key('quick_update_bill_save_button'),
-                    onPressed: _isSaving ? null : _submit,
-                    child: Text(l10n.quickUpdateBillSaveAction),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                TextFormField(
+                  key: const Key('quick_update_bill_amount_field'),
+                  controller: _amountController,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  maxLength: 10,
+                  maxLengthEnforcement: MaxLengthEnforcement.enforced,
+                  inputFormatters: [CurrencyFormatter.amountInputFormatter],
+                  style: theme.textTheme.headlineSmall?.tabular.copyWith(
+                    fontWeight: FontWeight.w700,
                   ),
-                ],
-              ),
-            ],
+                  decoration: InputDecoration(
+                    labelText: l10n.quickUpdateBillAmountLabel,
+                    prefixText: '${currency.symbol} ',
+                    counterText: '',
+                  ),
+                  validator: (val) {
+                    final parsed = CurrencyFormatter.tryParse(
+                      val ?? '',
+                      currency: currency,
+                      locale: locale,
+                    );
+                    if (parsed == null || !parsed.isPositive) return l10n.expenseFormAmountInvalid;
+                    if (parsed.minorUnits > Money.maxAllowedMinorUnits) {
+                      return l10n.expenseFormAmountTooHigh;
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: AppSpacing.md),
+                ListTile(
+                  key: const Key('quick_update_bill_date_tile'),
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(
+                    Icons.calendar_today_rounded,
+                    color: theme.colorScheme.primary,
+                    size: AppSpacing.iconMd,
+                  ),
+                  title: Text(l10n.quickUpdateBillDateLabel),
+                  subtitle: Text(
+                    DateFormat.yMMMd(locale).format(_selectedDate),
+                    style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: _pickDate,
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: [
+                    TextButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: Text(l10n.commonCancel),
+                    ),
+                    FilledButton(
+                      key: const Key('quick_update_bill_save_button'),
+                      onPressed: _isSaving ? null : _submit,
+                      child: Text(l10n.quickUpdateBillSaveAction),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
