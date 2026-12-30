@@ -13,6 +13,8 @@ part 'dashboard_controller.g.dart';
 class DashboardController extends _$DashboardController {
   DateTime? _selectedDate;
   DashboardDisplayMode _displayMode = DashboardDisplayMode.accrual;
+  int _upcomingWindowDays = UserProfile.defaultUpcomingWindowDays;
+  int? _windowUserOverride;
   MonthlyIncome? _latestIncome;
   List<Expense> _latestExpenses = const [];
   List<Category> _latestCategories = const [];
@@ -39,6 +41,27 @@ class DashboardController extends _$DashboardController {
     ref.listen<DashboardDisplayMode>(activeDashboardDisplayModeProvider, (previous, next) {
       if (_displayMode != next) {
         _displayMode = next;
+        _emitIfReady(clock);
+      }
+    });
+
+    final initialProfile = ref.read(currentProfileProvider).asData?.value;
+    _upcomingWindowDays =
+        _windowUserOverride ??
+        initialProfile?.upcomingWindowDays ??
+        UserProfile.defaultUpcomingWindowDays;
+    ref.listen<AsyncValue<UserProfile?>>(currentProfileProvider, (_, next) {
+      final profileDays = next.asData?.value?.upcomingWindowDays;
+      if (profileDays == null) return;
+      if (_windowUserOverride != null) {
+        if (profileDays == _windowUserOverride) {
+          _windowUserOverride = null;
+        } else {
+          return;
+        }
+      }
+      if (_upcomingWindowDays != profileDays) {
+        _upcomingWindowDays = profileDays;
         _emitIfReady(clock);
       }
     });
@@ -113,7 +136,7 @@ class DashboardController extends _$DashboardController {
                   return reviewService.checkDashboardEngagement(
                     status: computed.accrualSafeToSpendStatus,
                     totalExpenses: computed.accrualTotalExpenses,
-                    activeExpenseCount: computed.upcomingExpenses.length,
+                    activeExpenseCount: computed.activeExpenseCount,
                   );
                 }
                 return true;
@@ -162,6 +185,30 @@ class DashboardController extends _$DashboardController {
   /// Sets the calculation and display mode for the dashboard (accrual vs cashFlow).
   void setDisplayMode(DashboardDisplayMode mode) {
     unawaited(ref.read(activeDashboardDisplayModeProvider.notifier).setMode(mode));
+  }
+
+  /// Updates the upcoming bills window in days and persists it to [UserProfile].
+  Future<void> setUpcomingWindowDays(int days) async {
+    final clamped = days.clamp(
+      UserProfile.minUpcomingWindowDays,
+      UserProfile.maxUpcomingWindowDays,
+    );
+    _windowUserOverride = clamped;
+    if (_upcomingWindowDays != clamped) {
+      _upcomingWindowDays = clamped;
+      _emitIfReady(ref.read(clockProvider));
+    }
+    final repo = ref.read(userProfileRepositoryProvider);
+    final profile = await repo.getProfile();
+    if (profile != null && profile.upcomingWindowDays != clamped) {
+      final clock = ref.read(clockProvider);
+      await repo.saveProfile(profile.copyWith(upcomingWindowDays: clamped, updatedAt: clock.now()));
+    }
+  }
+
+  /// Restores a previously modified or paused expense snapshot.
+  Future<void> restoreExpense(Expense expense) async {
+    await ref.read(expenseRepositoryProvider).saveExpense(expense);
   }
 
   /// Computes [DashboardState] deterministically from domain entity snapshots.
@@ -220,12 +267,45 @@ class DashboardController extends _$DashboardController {
           (expense: e, nextDueDate: e.nextDueDate(from: upcomingEvalDate, includeToday: true)),
     ];
 
-    final sortedCandidates = [
-      for (final item in candidateExpenses)
-        if (item.nextDueDate != null) item,
-    ]..sort((a, b) => a.nextDueDate!.compareTo(b.nextDueDate!));
+    final sortedCandidates =
+        [
+          for (final item in candidateExpenses)
+            if (item.nextDueDate != null) item,
+        ]..sort((a, b) {
+          final cmp = a.nextDueDate!.compareTo(b.nextDueDate!);
+          return cmp != 0 ? cmp : a.expense.id.value.compareTo(b.expense.id.value);
+        });
 
-    final upcomingExpenses = [for (final item in sortedCandidates) item.expense];
+    final activeExpenseCount = sortedCandidates.length;
+    final nextScheduledExpense = sortedCandidates.isNotEmpty
+        ? sortedCandidates.first.expense
+        : null;
+    final nextScheduledDueDate = sortedCandidates.isNotEmpty
+        ? sortedCandidates.first.nextDueDate
+        : null;
+
+    final evalDay = CalendarUtils.dateOnly(upcomingEvalDate);
+    final windowCutoff = evalDay.add(Duration(days: _upcomingWindowDays));
+
+    final upcomingExpenses = [
+      for (final item in sortedCandidates)
+        if (isCurrent
+            ? !CalendarUtils.dateOnly(item.nextDueDate!).isAfter(windowCutoff)
+            : (item.nextDueDate!.year == _selectedDate!.year &&
+                  item.nextDueDate!.month == _selectedDate!.month))
+          item.expense,
+    ];
+
+    Money? upcomingTotalAmount;
+    if (upcomingExpenses.isNotEmpty) {
+      final firstCurrency = upcomingExpenses.first.amount.currency;
+      final sameCurrency = upcomingExpenses.every((e) => e.amount.currency == firstCurrency);
+      if (sameCurrency) {
+        final sumCents = upcomingExpenses.fold<int>(0, (sum, e) => sum + e.amount.minorUnits);
+        upcomingTotalAmount = Money.fromCents(sumCents, firstCurrency);
+      }
+    }
+
     final categoriesById = {for (final c in categories) c.id: c};
 
     return DashboardState(
@@ -233,6 +313,11 @@ class DashboardController extends _$DashboardController {
       displayMode: _displayMode,
       isCurrentMonth: isCurrent,
       monthlyIncome: income,
+      upcomingWindowDays: _upcomingWindowDays,
+      upcomingTotalAmount: upcomingTotalAmount,
+      activeExpenseCount: activeExpenseCount,
+      nextScheduledExpense: nextScheduledExpense,
+      nextScheduledDueDate: nextScheduledDueDate,
       accrualTotalExpenses: accrualSummary.totalExpenses,
       accrualDebitedThisMonth: accrualSummary.debitedExpenses,
       accrualRemainingThisMonth: accrualSummary.remainingExpenses,

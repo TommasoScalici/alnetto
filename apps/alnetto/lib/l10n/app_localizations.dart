@@ -1005,6 +1005,24 @@ abstract class AppLocalizations {
   /// **'Nessun dato sulle entrate'**
   String get dashboardNoIncomeTitle;
 
+  /// Fallback description in Dashboard upcoming empty state when all active expenses fall outside the selected window
+  ///
+  /// In it, this message translates to:
+  /// **'Tutte le tue spese attive scadono oltre questa finestra.'**
+  String get dashboardNoUpcomingInWindowDescription;
+
+  /// Smart empty state description showing the next scheduled expense beyond the selected Dashboard window
+  ///
+  /// In it, this message translates to:
+  /// **'Prossimo addebito: {title} ({amount}) il {date}.'**
+  String dashboardNoUpcomingInWindowNextExpense(String title, String amount, String date);
+
+  /// Title in Dashboard upcoming empty state when no bills are due within the configured window
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna scadenza nei prossimi {days} giorni'**
+  String dashboardNoUpcomingInWindowTitle(int days);
+
   /// Descrizione dello stato vuoto della lista scadenze in dashboard quando esistono spese ma nessuna è attiva nel mese visualizzato
   ///
   /// In it, this message translates to:
@@ -1101,11 +1119,29 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0{Nessuna spesa} =1{1 spesa} other{{count} spese}}'**
   String dashboardUpcomingCount(int count);
 
+  /// Compact badge in Dashboard upcoming section header showing count and total amount due in the window
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 · {total}} other{{count} · {total}}}'**
+  String dashboardUpcomingHeaderSummary(int count, String total);
+
   /// Titolo della sezione delle prossime spese in scadenza
   ///
   /// In it, this message translates to:
   /// **'Prossime scadenze'**
   String get dashboardUpcomingTitle;
+
+  /// TalkBack accessibility label for a Dashboard upcoming window preset chip
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra scadenze nei prossimi {days} giorni'**
+  String dashboardUpcomingWindowA11yLabel(int days);
+
+  /// Short day-window preset chip label on Dashboard and Settings
+  ///
+  /// In it, this message translates to:
+  /// **'{days}g'**
+  String dashboardUpcomingWindowDayShort(int days);
 
   /// Pulsante per visualizzare l'elenco completo di tutte le spese
   ///
@@ -3440,6 +3476,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Gestione categorie'**
   String get settingsCategoriesTile;
+
+  /// Subtitle for the Dashboard upcoming bills window card in Settings
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli quanti giorni in anticipo mostrare nella Dashboard'**
+  String get settingsDashboardWindowSubtitle;
+
+  /// Title for the Dashboard upcoming bills window card in Settings
+  ///
+  /// In it, this message translates to:
+  /// **'Finestra prossime scadenze'**
+  String get settingsDashboardWindowTitle;
 
   /// Pulsante per copiare il JSON di backup negli appunti
   ///

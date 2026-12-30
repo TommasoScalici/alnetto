@@ -1,4 +1,5 @@
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
+import 'package:alnetto/features/dashboard/presentation/widgets/dashboard_upcoming_window_chips.dart';
 import 'package:alnetto/features/expenses/presentation/mappers/expense_tile_presentation_mapper.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
@@ -12,48 +13,38 @@ class DashboardUpcomingList extends StatelessWidget {
     required this.categoriesById,
     required this.referenceDate,
     this.hasExpenses = false,
+    this.upcomingWindowDays = UserProfile.defaultUpcomingWindowDays,
+    this.upcomingTotalAmount,
+    this.isCurrentMonth = true,
+    this.nextScheduledExpense,
+    this.nextScheduledDueDate,
+    this.onWindowChanged,
     super.key,
     this.onExpenseTap,
     this.onViewAllPressed,
     this.onAddExpensePressed,
   });
 
-  /// Whether at least one expense exists in the repository (active, paused, or ended).
   final bool hasExpenses;
-
-  /// The list of upcoming recurring expenses sorted by next due date.
   final List<Expense> upcomingExpenses;
-
-  /// Fast lookup map of categories.
   final Map<CategoryId, Category> categoriesById;
-
-  /// Current reference clock date.
   final DateTime referenceDate;
-
-  /// Callback when an individual expense tile is tapped.
+  final int upcomingWindowDays;
+  final Money? upcomingTotalAmount;
+  final bool isCurrentMonth;
+  final Expense? nextScheduledExpense;
+  final DateTime? nextScheduledDueDate;
+  final ValueChanged<int>? onWindowChanged;
   final ValueChanged<Expense>? onExpenseTap;
-
-  /// Callback when user taps 'Vedi tutte' in the section header.
   final VoidCallback? onViewAllPressed;
-
-  /// Callback when user taps CTA on empty state.
   final VoidCallback? onAddExpensePressed;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final localeTag = Localizations.localeOf(context).toLanguageTag();
 
-    if (upcomingExpenses.isEmpty) {
-      if (hasExpenses) {
-        return AnEmptyState(
-          icon: Icons.event_available_rounded,
-          title: l10n.dashboardNoUpcomingMonthTitle,
-          description: l10n.dashboardNoUpcomingMonthDescription,
-          actionLabel: l10n.dashboardViewAllExpensesAction,
-          onActionPressed: onViewAllPressed,
-          padding: AppSpacing.insetsXl,
-        );
-      }
+    if (!hasExpenses && upcomingExpenses.isEmpty) {
       return AnEmptyState(
         icon: Icons.calendar_month_outlined,
         title: l10n.dashboardEmptyExpensesTitle,
@@ -64,25 +55,64 @@ class DashboardUpcomingList extends StatelessWidget {
       );
     }
 
+    if (upcomingExpenses.isEmpty && (!isCurrentMonth || onWindowChanged == null)) {
+      return DashboardUpcomingWindowEmptyState(
+        upcomingWindowDays: upcomingWindowDays,
+        isCurrentMonth: isCurrentMonth,
+        hasWindowSelector: onWindowChanged != null,
+        referenceDate: referenceDate,
+        nextScheduledExpense: nextScheduledExpense,
+        nextScheduledDueDate: nextScheduledDueDate,
+        onViewAllPressed: onViewAllPressed,
+      );
+    }
+
+    final badgeText = upcomingExpenses.isEmpty
+        ? null
+        : (upcomingTotalAmount != null
+              ? l10n.dashboardUpcomingHeaderSummary(
+                  upcomingExpenses.length,
+                  CurrencyFormatter.format(upcomingTotalAmount!, locale: localeTag),
+                )
+              : l10n.dashboardUpcomingCount(upcomingExpenses.length));
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         AnSectionHeader(
           title: l10n.dashboardUpcomingTitle,
-          badgeText: l10n.dashboardUpcomingCount(upcomingExpenses.length),
+          badgeText: badgeText,
           actionLabel: l10n.dashboardViewAllExpensesAction,
           onActionPressed: onViewAllPressed,
           padding: const EdgeInsets.only(bottom: AppSpacing.sm),
         ),
-        for (final expense in upcomingExpenses) ...[
-          _UpcomingExpenseItem(
-            expense: expense,
-            categoriesById: categoriesById,
-            referenceDate: referenceDate,
-            onTap: onExpenseTap != null ? () => onExpenseTap!(expense) : null,
+        if (isCurrentMonth && onWindowChanged != null) ...[
+          DashboardUpcomingWindowChips(
+            selectedDays: upcomingWindowDays,
+            onSelected: onWindowChanged!,
           ),
-          const SizedBox(height: AppSpacing.sm),
+          AppSpacing.gapVSm,
         ],
+        if (upcomingExpenses.isEmpty)
+          DashboardUpcomingWindowEmptyState(
+            upcomingWindowDays: upcomingWindowDays,
+            isCurrentMonth: isCurrentMonth,
+            hasWindowSelector: onWindowChanged != null,
+            referenceDate: referenceDate,
+            nextScheduledExpense: nextScheduledExpense,
+            nextScheduledDueDate: nextScheduledDueDate,
+            onViewAllPressed: onViewAllPressed,
+          )
+        else
+          for (final expense in upcomingExpenses) ...[
+            _UpcomingExpenseItem(
+              expense: expense,
+              categoriesById: categoriesById,
+              referenceDate: referenceDate,
+              onTap: onExpenseTap != null ? () => onExpenseTap!(expense) : null,
+            ),
+            const SizedBox(height: AppSpacing.sm),
+          ],
       ],
     );
   }

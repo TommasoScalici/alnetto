@@ -810,6 +810,38 @@
   "@dashboardNoIncomeTitle": {
     "description": "Titolo del banner promozionale che invita a configurare un'entrata mensile"
   },
+  "dashboardNoUpcomingInWindowDescription": "Tutte le tue spese attive scadono oltre questa finestra.",
+  "@dashboardNoUpcomingInWindowDescription": {
+    "description": "Fallback description in Dashboard upcoming empty state when all active expenses fall outside the selected window"
+  },
+  "dashboardNoUpcomingInWindowNextExpense": "Prossimo addebito: {title} ({amount}) il {date}.",
+  "@dashboardNoUpcomingInWindowNextExpense": {
+    "description": "Smart empty state description showing the next scheduled expense beyond the selected Dashboard window",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Netflix"
+      },
+      "amount": {
+        "type": "String",
+        "example": "17,99 €"
+      },
+      "date": {
+        "type": "String",
+        "example": "24 giu"
+      }
+    }
+  },
+  "dashboardNoUpcomingInWindowTitle": "Nessuna scadenza nei prossimi {days} giorni",
+  "@dashboardNoUpcomingInWindowTitle": {
+    "description": "Title in Dashboard upcoming empty state when no bills are due within the configured window",
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "example": "7"
+      }
+    }
+  },
   "dashboardNoUpcomingMonthDescription": "Tutte le spese registrate sono in pausa o concluse in questo periodo.",
   "@dashboardNoUpcomingMonthDescription": {
     "description": "Descrizione dello stato vuoto della lista scadenze in dashboard quando esistono spese ma nessuna è attiva nel mese visualizzato"
@@ -892,9 +924,43 @@
       }
     }
   },
+  "dashboardUpcomingHeaderSummary": "{count, plural, =1{1 · {total}} other{{count} · {total}}}",
+  "@dashboardUpcomingHeaderSummary": {
+    "description": "Compact badge in Dashboard upcoming section header showing count and total amount due in the window",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      },
+      "total": {
+        "type": "String",
+        "example": "84,90 €"
+      }
+    }
+  },
   "dashboardUpcomingTitle": "Prossime scadenze",
   "@dashboardUpcomingTitle": {
     "description": "Titolo della sezione delle prossime spese in scadenza"
+  },
+  "dashboardUpcomingWindowA11yLabel": "Mostra scadenze nei prossimi {days} giorni",
+  "@dashboardUpcomingWindowA11yLabel": {
+    "description": "TalkBack accessibility label for a Dashboard upcoming window preset chip",
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "example": "7"
+      }
+    }
+  },
+  "dashboardUpcomingWindowDayShort": "{days}g",
+  "@dashboardUpcomingWindowDayShort": {
+    "description": "Short day-window preset chip label on Dashboard and Settings",
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "example": "7"
+      }
+    }
   },
   "dashboardViewAllExpensesAction": "Vedi tutte",
   "@dashboardViewAllExpensesAction": {
@@ -2707,6 +2773,14 @@
   "settingsCategoriesTile": "Gestione categorie",
   "@settingsCategoriesTile": {
     "description": "Titolo della voce per aprire la schermata categorie"
+  },
+  "settingsDashboardWindowSubtitle": "Scegli quanti giorni in anticipo mostrare nella Dashboard",
+  "@settingsDashboardWindowSubtitle": {
+    "description": "Subtitle for the Dashboard upcoming bills window card in Settings"
+  },
+  "settingsDashboardWindowTitle": "Finestra prossime scadenze",
+  "@settingsDashboardWindowTitle": {
+    "description": "Title for the Dashboard upcoming bills window card in Settings"
   },
   "settingsExportCopyAction": "Copia negli appunti",
   "@settingsExportCopyAction": {

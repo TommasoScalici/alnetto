@@ -810,6 +810,38 @@
   "@dashboardNoIncomeTitle": {
     "description": "Title of promotional banner inviting user to configure monthly income"
   },
+  "dashboardNoUpcomingInWindowDescription": "All your active expenses are due beyond this window.",
+  "@dashboardNoUpcomingInWindowDescription": {
+    "description": "Fallback description in Dashboard upcoming empty state when all active expenses fall outside the selected window"
+  },
+  "dashboardNoUpcomingInWindowNextExpense": "Next charge: {title} ({amount}) on {date}.",
+  "@dashboardNoUpcomingInWindowNextExpense": {
+    "description": "Smart empty state description showing the next scheduled expense beyond the selected Dashboard window",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Netflix"
+      },
+      "amount": {
+        "type": "String",
+        "example": "€ 17.99"
+      },
+      "date": {
+        "type": "String",
+        "example": "Jun 24"
+      }
+    }
+  },
+  "dashboardNoUpcomingInWindowTitle": "No bills due in the next {days} days",
+  "@dashboardNoUpcomingInWindowTitle": {
+    "description": "Title in Dashboard upcoming empty state when no bills are due within the configured window",
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "example": "7"
+      }
+    }
+  },
   "dashboardNoUpcomingMonthDescription": "All recorded expenses are paused or ended for this period.",
   "@dashboardNoUpcomingMonthDescription": {
     "description": "Description for the dashboard upcoming list empty state when expenses exist but none are active in the viewed month"
@@ -892,9 +924,43 @@
       }
     }
   },
+  "dashboardUpcomingHeaderSummary": "{count, plural, =1{1 · {total}} other{{count} · {total}}}",
+  "@dashboardUpcomingHeaderSummary": {
+    "description": "Compact badge in Dashboard upcoming section header showing count and total amount due in the window",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      },
+      "total": {
+        "type": "String",
+        "example": "€ 84.90"
+      }
+    }
+  },
   "dashboardUpcomingTitle": "Upcoming payments",
   "@dashboardUpcomingTitle": {
     "description": "Title for upcoming payments section"
+  },
+  "dashboardUpcomingWindowA11yLabel": "Show bills due within the next {days} days",
+  "@dashboardUpcomingWindowA11yLabel": {
+    "description": "TalkBack accessibility label for a Dashboard upcoming window preset chip",
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "example": "7"
+      }
+    }
+  },
+  "dashboardUpcomingWindowDayShort": "{days}d",
+  "@dashboardUpcomingWindowDayShort": {
+    "description": "Short day-window preset chip label on Dashboard and Settings",
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "example": "7"
+      }
+    }
   },
   "dashboardViewAllExpensesAction": "View all",
   "@dashboardViewAllExpensesAction": {
@@ -2707,6 +2773,14 @@
   "settingsCategoriesTile": "Manage categories",
   "@settingsCategoriesTile": {
     "description": "Tile label to open the categories management screen"
+  },
+  "settingsDashboardWindowSubtitle": "Choose how many days ahead to display on the Dashboard",
+  "@settingsDashboardWindowSubtitle": {
+    "description": "Subtitle for the Dashboard upcoming bills window card in Settings"
+  },
+  "settingsDashboardWindowTitle": "Upcoming bills window",
+  "@settingsDashboardWindowTitle": {
+    "description": "Title for the Dashboard upcoming bills window card in Settings"
   },
   "settingsExportCopyAction": "Copy to clipboard",
   "@settingsExportCopyAction": {

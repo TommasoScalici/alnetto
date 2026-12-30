@@ -643,6 +643,20 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dashboardNoIncomeTitle => 'Nessun dato sulle entrate';
 
   @override
+  String get dashboardNoUpcomingInWindowDescription =>
+      'Tutte le tue spese attive scadono oltre questa finestra.';
+
+  @override
+  String dashboardNoUpcomingInWindowNextExpense(String title, String amount, String date) {
+    return 'Prossimo addebito: $title ($amount) il $date.';
+  }
+
+  @override
+  String dashboardNoUpcomingInWindowTitle(int days) {
+    return 'Nessuna scadenza nei prossimi $days giorni';
+  }
+
+  @override
   String get dashboardNoUpcomingMonthDescription =>
       'Tutte le spese registrate sono in pausa o concluse in questo periodo.';
 
@@ -705,7 +719,28 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String dashboardUpcomingHeaderSummary(int count, String total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count · $total',
+      one: '1 · $total',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get dashboardUpcomingTitle => 'Prossime scadenze';
+
+  @override
+  String dashboardUpcomingWindowA11yLabel(int days) {
+    return 'Mostra scadenze nei prossimi $days giorni';
+  }
+
+  @override
+  String dashboardUpcomingWindowDayShort(int days) {
+    return '${days}g';
+  }
 
   @override
   String get dashboardViewAllExpensesAction => 'Vedi tutte';
@@ -2123,6 +2158,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsCategoriesTile => 'Gestione categorie';
+
+  @override
+  String get settingsDashboardWindowSubtitle =>
+      'Scegli quanti giorni in anticipo mostrare nella Dashboard';
+
+  @override
+  String get settingsDashboardWindowTitle => 'Finestra prossime scadenze';
 
   @override
   String get settingsExportCopyAction => 'Copia negli appunti';

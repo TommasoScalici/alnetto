@@ -63,6 +63,7 @@ void main() {
     testWidgets('opens IncomeEditorDialog and saves base income', (tester) async {
       await tester.pumpAlNetto(store: store, clock: fakeClock, child: const SettingsScreen());
 
+      await tester.ensureVisible(find.text('Imposta stipendio'));
       await tester.tap(find.text('Imposta stipendio'));
       await tester.pumpAndSettle();
 
@@ -79,6 +80,7 @@ void main() {
     testWidgets('IncomeEditorDialog rejects amount exceeding maximum upper bound', (tester) async {
       await tester.pumpAlNetto(store: store, clock: fakeClock, child: const SettingsScreen());
 
+      await tester.ensureVisible(find.text('Imposta stipendio'));
       await tester.tap(find.text('Imposta stipendio'));
       await tester.pumpAndSettle();
 

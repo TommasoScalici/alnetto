@@ -637,6 +637,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardNoIncomeTitle => 'No income configured';
 
   @override
+  String get dashboardNoUpcomingInWindowDescription =>
+      'All your active expenses are due beyond this window.';
+
+  @override
+  String dashboardNoUpcomingInWindowNextExpense(String title, String amount, String date) {
+    return 'Next charge: $title ($amount) on $date.';
+  }
+
+  @override
+  String dashboardNoUpcomingInWindowTitle(int days) {
+    return 'No bills due in the next $days days';
+  }
+
+  @override
   String get dashboardNoUpcomingMonthDescription =>
       'All recorded expenses are paused or ended for this period.';
 
@@ -699,7 +713,28 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String dashboardUpcomingHeaderSummary(int count, String total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count · $total',
+      one: '1 · $total',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get dashboardUpcomingTitle => 'Upcoming payments';
+
+  @override
+  String dashboardUpcomingWindowA11yLabel(int days) {
+    return 'Show bills due within the next $days days';
+  }
+
+  @override
+  String dashboardUpcomingWindowDayShort(int days) {
+    return '${days}d';
+  }
 
   @override
   String get dashboardViewAllExpensesAction => 'View all';
@@ -2106,6 +2141,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsCategoriesTile => 'Manage categories';
+
+  @override
+  String get settingsDashboardWindowSubtitle =>
+      'Choose how many days ahead to display on the Dashboard';
+
+  @override
+  String get settingsDashboardWindowTitle => 'Upcoming bills window';
 
   @override
   String get settingsExportCopyAction => 'Copy to clipboard';

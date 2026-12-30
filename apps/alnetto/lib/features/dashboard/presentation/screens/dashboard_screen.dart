@@ -99,6 +99,8 @@ class DashboardScreen extends ConsumerWidget {
                 upcomingExpenses: state.upcomingExpenses,
                 referenceDate: state.referenceDate,
                 hasExpenses: state.hasExpenses,
+                nextScheduledExpense: state.nextScheduledExpense,
+                nextScheduledDueDate: state.nextScheduledDueDate,
               ),
               const SizedBox(height: AppSpacing.lg),
               DashboardUpcomingList(
@@ -106,6 +108,13 @@ class DashboardScreen extends ConsumerWidget {
                 categoriesById: state.categoriesById,
                 referenceDate: state.referenceDate,
                 hasExpenses: state.hasExpenses,
+                upcomingWindowDays: state.upcomingWindowDays,
+                upcomingTotalAmount: state.upcomingTotalAmount,
+                isCurrentMonth: state.isCurrentMonth,
+                nextScheduledExpense: state.nextScheduledExpense,
+                nextScheduledDueDate: state.nextScheduledDueDate,
+                onWindowChanged: (days) =>
+                    ref.read(dashboardControllerProvider.notifier).setUpcomingWindowDays(days),
                 onExpenseTap: (expense) => ExpenseDetailRoute(id: expense.id.value).go(context),
                 onViewAllPressed: () => const ExpensesRoute().go(context),
                 onAddExpensePressed: () => const NewExpenseRoute().go(context),
