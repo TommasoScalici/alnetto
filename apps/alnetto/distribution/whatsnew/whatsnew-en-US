@@ -1,5 +1,5 @@
-AlNetto v1.12.1:
-- New remaining-margin gauge in Dashboard and Home widget: see your available budget left at a glance.
-- Fixed Google Sign-In on Android devices and improved reliability of multi-device cloud sync.
-- Improved future-month calculations, reminders for temporarily paused expenses, and Excel file import.
-- Refined copy, welcome screen, and overall interface readability.
+AlNetto v1.13.0:
+- Automatic brand icons with official high-contrast colors for 80+ popular services.
+- Customizable Dashboard upcoming bills window (3, 7, 14, or 30 days) with period totals.
+- Long-press quick actions on expenses, new sort options, and instant Undo on pauses and categories.
+- Always-visible Save button in the expense form and enhanced TalkBack accessibility.

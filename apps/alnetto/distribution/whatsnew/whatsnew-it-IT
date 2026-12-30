@@ -1,5 +1,5 @@
-AlNetto v1.12.1:
-- Nuova barra del margine residuo in Dashboard e widget Home: a colpo d'occhio vedi subito quanto budget ti resta.
-- Risolto l'accesso con Google sui dispositivi Android e resa più affidabile la sincronizzazione tra dispositivi.
-- Migliorati i calcoli per mesi futuri, promemoria per spese in pausa temporanea e importazione file Excel.
-- Rifiniti testi, schermata di benvenuto e leggibilità generale dell'interfaccia.
+AlNetto v1.13.0:
+- Icone brand automatiche con colori ufficiali per oltre 80 servizi italiani e internazionali.
+- Prossime scadenze personalizzabili in Dashboard (3, 7, 14 o 30 giorni) con totale del periodo.
+- Azioni rapide tenendo premuta una spesa, nuovi ordinamenti e Annulla rapido su pause e categorie.
+- Pulsante Salva sempre visibile nel modulo spesa e accessibilità TalkBack ulteriormente migliorata.

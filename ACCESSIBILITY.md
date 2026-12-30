@@ -1,6 +1,6 @@
 # Accessibility Statement for AlNetto
 
-**Status:** Production release (v1.12.1) / Ongoing improvements  
+**Status:** Production release (v1.13.0) / Ongoing improvements  
 **Last updated:** 2026-12-30
 
 ## 1. Accessibility Commitment
