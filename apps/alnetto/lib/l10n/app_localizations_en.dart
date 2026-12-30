@@ -270,6 +270,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categoriesToggleVisibilityTooltip => 'Enable or disable visibility for this pillar';
 
   @override
+  String categoriesVisibilitySwitchSemantics(String categoryName) {
+    return '$categoryName category visibility';
+  }
+
+  @override
   String categoryBrandIconA11yLabel(String brand) {
     return '$brand icon';
   }
@@ -1461,6 +1466,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get expensesNoResultsTitle => 'No matching expenses';
+
+  @override
+  String get expensesSearchClearTooltip => 'Clear search';
 
   @override
   String get expensesSearchPlaceholder => 'Search by title or notes...';

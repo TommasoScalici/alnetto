@@ -99,50 +99,54 @@ class SystemCategoryGrid extends StatelessWidget {
                 ? rawName.replaceFirst(' & ', ' &\n')
                 : rawName;
 
-            return AnSurfaceCard(
-              key: Key('system_category_${category.id.value}'),
-              variant: AnSurfaceCardVariant.outlined,
-              backgroundColor: isSelected ? colorScheme.secondaryContainer : null,
-              borderRadius: const BorderRadius.all(AppRadii.radiusMd),
-              borderSide: isSelected
-                  ? BorderSide(color: colorScheme.primary, width: AppSpacing.borderThick)
-                  : null,
-              onTap: () => onPrimaryCategoryChanged(category.id),
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.xxs,
-                vertical: AppSpacing.xs,
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    icon,
-                    size: AppSpacing.iconMd,
-                    color: isSelected ? colorScheme.primary : colorScheme.onSurfaceVariant,
-                  ),
-                  const SizedBox(height: AppSpacing.xxs),
-                  SizedBox(
-                    height: 28,
-                    child: Center(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          formattedName,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.center,
-                          style: textTheme.labelSmall?.copyWith(
-                            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                            color: isSelected
-                                ? colorScheme.onSecondaryContainer
-                                : colorScheme.onSurface,
-                            height: 1.15,
+            return Semantics(
+              button: true,
+              selected: isSelected,
+              child: AnSurfaceCard(
+                key: Key('system_category_${category.id.value}'),
+                variant: AnSurfaceCardVariant.outlined,
+                backgroundColor: isSelected ? colorScheme.secondaryContainer : null,
+                borderRadius: const BorderRadius.all(AppRadii.radiusMd),
+                borderSide: isSelected
+                    ? BorderSide(color: colorScheme.primary, width: AppSpacing.borderThick)
+                    : null,
+                onTap: () => onPrimaryCategoryChanged(category.id),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.xxs,
+                  vertical: AppSpacing.xs,
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      icon,
+                      size: AppSpacing.iconMd,
+                      color: isSelected ? colorScheme.primary : colorScheme.onSurfaceVariant,
+                    ),
+                    const SizedBox(height: AppSpacing.xxs),
+                    SizedBox(
+                      height: 28,
+                      child: Center(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            formattedName,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                            style: textTheme.labelSmall?.copyWith(
+                              fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                              color: isSelected
+                                  ? colorScheme.onSecondaryContainer
+                                  : colorScheme.onSurface,
+                              height: 1.15,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             );
           },

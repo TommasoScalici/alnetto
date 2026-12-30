@@ -272,6 +272,11 @@ class AppLocalizationsIt extends AppLocalizations {
       'Attiva o disattiva la visibilità di questo pilastro';
 
   @override
+  String categoriesVisibilitySwitchSemantics(String categoryName) {
+    return 'Visibilità categoria $categoryName';
+  }
+
+  @override
   String categoryBrandIconA11yLabel(String brand) {
     return 'Icona $brand';
   }
@@ -1472,6 +1477,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get expensesNoResultsTitle => 'Nessun risultato trovato';
+
+  @override
+  String get expensesSearchClearTooltip => 'Cancella ricerca';
 
   @override
   String get expensesSearchPlaceholder => 'Cerca per titolo o note...';

@@ -13,7 +13,6 @@ class ImportReviewHeaderSliver extends StatelessWidget {
     required this.selectedCount,
     required this.selectedMonthlyTotal,
     required this.source,
-    required this.onClose,
     required this.onToggleSelectAll,
     super.key,
   });
@@ -29,9 +28,6 @@ class ImportReviewHeaderSliver extends StatelessWidget {
 
   /// Origin source of the parsed candidates.
   final ImportCandidateSource source;
-
-  /// Callback when the close icon is tapped.
-  final VoidCallback onClose;
 
   /// Callback when the select/deselect all action is tapped.
   final VoidCallback onToggleSelectAll;
@@ -49,30 +45,16 @@ class ImportReviewHeaderSliver extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.dataImportReviewTitle,
-                        style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-                      ),
-                      Text(
-                        l10n.dataImportReviewDetected(totalCount),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
+                Text(
+                  l10n.dataImportReviewTitle,
+                  style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                 ),
-                IconButton(
-                  icon: const Icon(Icons.close_rounded),
-                  tooltip: l10n.commonClose,
-                  onPressed: onClose,
+                Text(
+                  l10n.dataImportReviewDetected(totalCount),
+                  style: theme.textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
                 ),
               ],
             ),

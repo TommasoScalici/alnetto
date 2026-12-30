@@ -356,6 +356,16 @@
   "@categoriesToggleVisibilityTooltip": {
     "description": "Tooltip for the switch toggling pillar category visibility"
   },
+  "categoriesVisibilitySwitchSemantics": "{categoryName} category visibility",
+  "@categoriesVisibilitySwitchSemantics": {
+    "description": "Accessibility semantic label for the system category visibility toggle switch",
+    "placeholders": {
+      "categoryName": {
+        "type": "String",
+        "example": "Utilities"
+      }
+    }
+  },
   "categoryBrandIconA11yLabel": "{brand} icon",
   "@categoryBrandIconA11yLabel": {
     "description": "Accessibility label for a brand icon tile in the category icon picker",
@@ -1885,6 +1895,10 @@
   "expensesNoResultsTitle": "No matching expenses",
   "@expensesNoResultsTitle": {
     "description": "Empty state title when search or filters return zero matches"
+  },
+  "expensesSearchClearTooltip": "Clear search",
+  "@expensesSearchClearTooltip": {
+    "description": "Tooltip for the button that clears the expenses search text field"
   },
   "expensesSearchPlaceholder": "Search by title or notes...",
   "@expensesSearchPlaceholder": {

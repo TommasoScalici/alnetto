@@ -128,7 +128,6 @@ class _ImportReviewBottomSheetState extends State<ImportReviewBottomSheet> {
                   selectedCount: _selectedCount,
                   selectedMonthlyTotal: _selectedMonthlyTotal,
                   source: source,
-                  onClose: () => Navigator.of(context).pop(),
                   onToggleSelectAll: _toggleSelectAll,
                 ),
                 SliverPadding(
@@ -159,22 +158,44 @@ class _ImportReviewBottomSheetState extends State<ImportReviewBottomSheet> {
                       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
                       onDismiss: () => setState(() => _errorMessage = null),
                     ),
-                  FilledButton(
-                    onPressed: (_selectedCount == 0 || _isCommitting) ? null : _commit,
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size(double.infinity, AppSpacing.buttonHeightMd),
-                      shape: const RoundedRectangleBorder(borderRadius: AppRadii.brMd),
-                    ),
-                    child: _isCommitting
-                        ? SizedBox(
-                            width: AppSpacing.iconMd,
-                            height: AppSpacing.iconMd,
-                            child: CircularProgressIndicator(
-                              strokeWidth: AppSpacing.borderThick,
-                              color: colorScheme.onPrimary,
-                            ),
-                          )
-                        : Text(l10n.dataImportReviewCommitAction(_selectedCount)),
+                  Row(
+                    children: [
+                      OutlinedButton(
+                        key: const Key('import_review_cancel_button'),
+                        onPressed: _isCommitting ? null : () => Navigator.of(context).pop(),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(
+                            AppSpacing.minTouchTarget,
+                            AppSpacing.buttonHeightMd,
+                          ),
+                          shape: const RoundedRectangleBorder(borderRadius: AppRadii.brMd),
+                        ),
+                        child: Text(l10n.commonCancel),
+                      ),
+                      AppSpacing.gapHSm,
+                      Expanded(
+                        child: FilledButton(
+                          onPressed: (_selectedCount == 0 || _isCommitting) ? null : _commit,
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size.fromHeight(AppSpacing.buttonHeightMd),
+                            shape: const RoundedRectangleBorder(borderRadius: AppRadii.brMd),
+                          ),
+                          child: _isCommitting
+                              ? SizedBox(
+                                  width: AppSpacing.iconMd,
+                                  height: AppSpacing.iconMd,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: AppSpacing.borderThick,
+                                    color: colorScheme.onPrimary,
+                                  ),
+                                )
+                              : Text(
+                                  l10n.dataImportReviewCommitAction(_selectedCount),
+                                  textAlign: TextAlign.center,
+                                ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),

@@ -49,6 +49,7 @@ class HeroAmountField extends StatelessWidget {
     final l10n = context.l10n;
     final effectiveLocale = Localizations.maybeLocaleOf(context)?.toLanguageTag();
     final hasError = errorText != null && errorText!.isNotEmpty;
+    final effectiveLabel = label ?? l10n.expenseFormAmountLabel;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -68,7 +69,7 @@ class HeroAmountField extends StatelessWidget {
           child: Column(
             children: [
               Text(
-                label ?? l10n.expenseFormAmountLabel,
+                effectiveLabel,
                 style: textTheme.labelMedium?.copyWith(
                   color: hasError ? colorScheme.error : colorScheme.onSurfaceVariant,
                   fontWeight: FontWeight.w600,
@@ -91,46 +92,49 @@ class HeroAmountField extends StatelessWidget {
                   const SizedBox(width: AppSpacing.xs),
                   Flexible(
                     child: IntrinsicWidth(
-                      child: TextField(
-                        key: const Key('expense_form_amount_text_field'),
-                        controller: controller,
-                        focusNode: focusNode,
-                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                        textAlign: TextAlign.center,
-                        maxLength: 10,
-                        maxLengthEnforcement: MaxLengthEnforcement.enforced,
-                        inputFormatters: [CurrencyFormatter.amountInputFormatter],
-                        style: textTheme.displaySmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: colorScheme.onSurface,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                        decoration: InputDecoration(
-                          border: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                          errorBorder: InputBorder.none,
-                          focusedErrorBorder: InputBorder.none,
-                          disabledBorder: InputBorder.none,
-                          filled: false,
-                          isDense: true,
-                          counterText: '',
-                          hintText: CurrencyFormatter.format(
-                            Money.zero(currency),
-                            locale: effectiveLocale,
-                            includeSymbol: false,
-                          ),
-                          hintStyle: textTheme.displaySmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
+                      child: Semantics(
+                        label: '$effectiveLabel (${currency.code})',
+                        child: TextField(
+                          key: const Key('expense_form_amount_text_field'),
+                          controller: controller,
+                          focusNode: focusNode,
+                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          textAlign: TextAlign.center,
+                          maxLength: 10,
+                          maxLengthEnforcement: MaxLengthEnforcement.enforced,
+                          inputFormatters: [CurrencyFormatter.amountInputFormatter],
+                          style: textTheme.displaySmall?.copyWith(
                             fontWeight: FontWeight.bold,
+                            color: colorScheme.onSurface,
                             fontFeatures: const [FontFeature.tabularFigures()],
                           ),
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.xs,
-                            vertical: AppSpacing.xs,
+                          decoration: InputDecoration(
+                            border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            errorBorder: InputBorder.none,
+                            focusedErrorBorder: InputBorder.none,
+                            disabledBorder: InputBorder.none,
+                            filled: false,
+                            isDense: true,
+                            counterText: '',
+                            hintText: CurrencyFormatter.format(
+                              Money.zero(currency),
+                              locale: effectiveLocale,
+                              includeSymbol: false,
+                            ),
+                            hintStyle: textTheme.displaySmall?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                              fontWeight: FontWeight.bold,
+                              fontFeatures: const [FontFeature.tabularFigures()],
+                            ),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.xs,
+                              vertical: AppSpacing.xs,
+                            ),
                           ),
+                          onChanged: onChanged,
                         ),
-                        onChanged: onChanged,
                       ),
                     ),
                   ),
@@ -143,7 +147,13 @@ class HeroAmountField extends StatelessWidget {
           const SizedBox(height: AppSpacing.xs),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-            child: Text(errorText!, style: textTheme.bodySmall?.copyWith(color: colorScheme.error)),
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                errorText!,
+                style: textTheme.bodySmall?.copyWith(color: colorScheme.error),
+              ),
+            ),
           ),
         ],
         const SizedBox(height: AppSpacing.sm),

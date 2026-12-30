@@ -71,7 +71,7 @@ class _ProfileBottomSheetState extends ConsumerState<ProfileBottomSheet> {
     return DraggableScrollableSheet(
       initialChildSize: 0.85,
       minChildSize: 0.5,
-      maxChildSize: 0.95,
+      maxChildSize: 0.92,
       expand: false,
       builder: (_, scrollController) => ScaffoldMessenger(
         child: Builder(
@@ -83,7 +83,7 @@ class _ProfileBottomSheetState extends ConsumerState<ProfileBottomSheet> {
               top: false,
               child: Column(
                 children: [
-                  ProfileSheetHeader(onClose: () => Navigator.of(sheetCtx).pop()),
+                  const ProfileSheetHeader(),
                   Expanded(
                     child: profileAsync.when(
                       data: (state) => ListView(

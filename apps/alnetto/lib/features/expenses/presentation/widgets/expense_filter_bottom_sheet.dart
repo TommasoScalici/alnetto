@@ -104,6 +104,7 @@ class _ExpenseFilterBottomSheetState extends State<ExpenseFilterBottomSheet> {
     final secondaryCategories = widget.categories.where((c) => !c.isSystem).toList(growable: false);
 
     return SafeArea(
+      top: false,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
         child: Column(
@@ -119,17 +120,8 @@ class _ExpenseFilterBottomSheetState extends State<ExpenseFilterBottomSheet> {
                     style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
                   ),
                 ),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (_hasActiveCriteria)
-                      TextButton(onPressed: _handleReset, child: Text(l10n.expensesFilterReset)),
-                    IconButton(
-                      icon: const Icon(Icons.close_rounded),
-                      onPressed: () => Navigator.of(context).pop(),
-                    ),
-                  ],
-                ),
+                if (_hasActiveCriteria)
+                  TextButton(onPressed: _handleReset, child: Text(l10n.expensesFilterReset)),
               ],
             ),
             const SizedBox(height: AppSpacing.sm),

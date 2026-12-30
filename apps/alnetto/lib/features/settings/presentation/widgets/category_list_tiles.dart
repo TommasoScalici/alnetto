@@ -35,6 +35,7 @@ class SystemCategoryTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
+    final categoryName = category.localizedName(l10n);
     final subtitle = resolveCategorySubtitle(l10n, category.id.value);
 
     final visual = AppCategoryVisuals.resolve(
@@ -62,7 +63,7 @@ class SystemCategoryTile extends StatelessWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(
-              category.localizedName(l10n),
+              categoryName,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w600,
                 color: category.isHidden ? theme.colorScheme.onSurfaceVariant : null,
@@ -117,7 +118,10 @@ class SystemCategoryTile extends StatelessWidget {
               )
             : null,
         trailing: onToggleVisibility != null
-            ? Switch(value: !category.isHidden, onChanged: onToggleVisibility)
+            ? Semantics(
+                label: l10n.categoriesVisibilitySwitchSemantics(categoryName),
+                child: Switch(value: !category.isHidden, onChanged: onToggleVisibility),
+              )
             : Tooltip(
                 message: l10n.categoriesSystemImmutableTooltip,
                 child: Icon(

@@ -46,6 +46,7 @@ class DashboardSummaryCard extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     final textTheme = theme.textTheme;
     final l10n = context.l10n;
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
 
     final effectiveIncome = monthlyIncome?.hasIncome == true
         ? monthlyIncome!.effectiveIncome
@@ -82,7 +83,8 @@ class DashboardSummaryCard extends StatelessWidget {
                     const SizedBox(height: AppSpacing.xxs),
                     if (safeToSpend != null)
                       AnimatedSwitcher(
-                        duration: AppMotion.medium,
+                        duration: disableAnimations ? Duration.zero : AppMotion.medium,
+                        reverseDuration: disableAnimations ? Duration.zero : null,
                         transitionBuilder: (child, animation) =>
                             FadeTransition(opacity: animation, child: child),
                         child: AnAmountText(

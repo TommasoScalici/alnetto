@@ -111,7 +111,7 @@ class _ExpenseFilterBarState extends State<ExpenseFilterBar> {
                     IconButton(
                       key: const Key('expense_filter_clear_search_button'),
                       icon: const Icon(Icons.clear_rounded),
-                      tooltip: l10n.commonCancel,
+                      tooltip: l10n.expensesSearchClearTooltip,
                       onPressed: () {
                         _searchController.clear();
                         widget.onSearchChanged('');

@@ -459,6 +459,12 @@ abstract class AppLocalizations {
   /// **'Attiva o disattiva la visibilità di questo pilastro'**
   String get categoriesToggleVisibilityTooltip;
 
+  /// Accessibility semantic label for the system category visibility toggle switch
+  ///
+  /// In it, this message translates to:
+  /// **'Visibilità categoria {categoryName}'**
+  String categoriesVisibilitySwitchSemantics(String categoryName);
+
   /// Accessibility label for a brand icon tile in the category icon picker
   ///
   /// In it, this message translates to:
@@ -2384,6 +2390,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Nessun risultato trovato'**
   String get expensesNoResultsTitle;
+
+  /// Tooltip for the button that clears the expenses search text field
+  ///
+  /// In it, this message translates to:
+  /// **'Cancella ricerca'**
+  String get expensesSearchClearTooltip;
 
   /// Placeholder del campo di ricerca nella schermata archivio spese
   ///
