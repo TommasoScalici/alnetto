@@ -471,6 +471,12 @@ abstract class AppLocalizations {
   /// **'{colorKey, select, emerald{Smeraldo} indigo{Indaco} amber{Ambra} cyan{Ciano} blue{Blu} rose{Rosa} purple{Viola} teal{Verde acqua} slate{Ardesia} other{Colore}}'**
   String categoryColorLabel(String colorKey);
 
+  /// Informational hint shown in CategoryEditorDialog when a brand icon is selected and its official color is applied automatically
+  ///
+  /// In it, this message translates to:
+  /// **'Colore ufficiale del brand applicato automaticamente'**
+  String get categoryEditorBrandColorAutomaticHint;
+
   /// Pulsante per annullare l'editor della categoria
   ///
   /// In it, this message translates to:
@@ -1869,6 +1875,18 @@ abstract class AppLocalizations {
   /// **'Estinzione stimata'**
   String get expenseFormEstimatedEndDateLabel;
 
+  /// Tooltip and accessibility label for the expense icon badge button when unlocked for PRO users
+  ///
+  /// In it, this message translates to:
+  /// **'Cambia icona spesa'**
+  String get expenseFormIconPickerTooltip;
+
+  /// Tooltip and accessibility label for the expense icon badge button when locked behind AlNetto PRO
+  ///
+  /// In it, this message translates to:
+  /// **'Personalizza icona spesa con AlNetto PRO'**
+  String get expenseFormIconProTooltip;
+
   /// Etichetta per il conteggio complessivo di rate da corrispondere
   ///
   /// In it, this message translates to:
@@ -2079,6 +2097,18 @@ abstract class AppLocalizations {
   /// **'Spesa aggiornata con successo'**
   String get expenseFormUpdatedToast;
 
+  /// TalkBack accessibility announcement spoken when form submission fails on the amount field
+  ///
+  /// In it, this message translates to:
+  /// **'Inserisci un importo valido per continuare'**
+  String get expenseFormValidationAmountAnnouncement;
+
+  /// TalkBack accessibility announcement spoken when form submission fails on the title field
+  ///
+  /// In it, this message translates to:
+  /// **'Inserisci il nome della spesa per continuare'**
+  String get expenseFormValidationTitleAnnouncement;
+
   /// Testo informativo sotto l'opzione spesa o utenza variabile nel form di inserimento
   ///
   /// In it, this message translates to:
@@ -2096,6 +2126,42 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{count, plural, =1{1 anno} other{{count} anni}}'**
   String expenseFormYearsPlural(int count);
+
+  /// Option label in ExpenseIconPickerSheet to automatically detect the icon from the expense title
+  ///
+  /// In it, this message translates to:
+  /// **'Automatica'**
+  String get expenseIconPickerAutoOption;
+
+  /// Subtitle explaining the automatic icon detection option in ExpenseIconPickerSheet
+  ///
+  /// In it, this message translates to:
+  /// **'Rileva automaticamente dal nome della spesa'**
+  String get expenseIconPickerAutoSubtitle;
+
+  /// Option label in ExpenseIconPickerSheet to disable auto-detection and fall back to the primary category icon
+  ///
+  /// In it, this message translates to:
+  /// **'Usa icona categoria'**
+  String get expenseIconPickerNoneOption;
+
+  /// Subtitle explaining the category icon fallback option in ExpenseIconPickerSheet
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra sempre l\'icona della categoria primaria'**
+  String get expenseIconPickerNoneSubtitle;
+
+  /// Hint text for the search input field in ExpenseIconPickerSheet
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca brand o icona...'**
+  String get expenseIconPickerSearchHint;
+
+  /// Title of the ExpenseIconPickerSheet modal bottom sheet
+  ///
+  /// In it, this message translates to:
+  /// **'Icona della spesa'**
+  String get expenseIconPickerTitle;
 
   /// Badge mostrato nei tile per contratti terminati o scaduti
   ///

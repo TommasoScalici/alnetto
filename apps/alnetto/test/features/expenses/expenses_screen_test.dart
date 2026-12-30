@@ -3,6 +3,7 @@ import 'package:alnetto/features/expenses/application/expenses_list_controller.d
 import 'package:alnetto/features/expenses/application/expenses_list_state.dart';
 import 'package:alnetto/features/expenses/presentation/screens/expenses_screen.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/expense_filter_bar.dart';
+import 'package:alnetto/features/expenses/presentation/widgets/expense_filter_bottom_sheet.dart';
 import 'package:alnetto/features/expenses/presentation/widgets/expenses_summary_header.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
@@ -227,8 +228,10 @@ void main() {
       expect(find.text('Tag secondari'), findsOneWidget);
 
       // Primary category Abbonamenti and custom tag Casa
-      expect(find.text('Abbonamenti'), findsOneWidget);
-      expect(find.text('Casa'), findsOneWidget);
+      final sheetFinder = find.byType(ExpenseFilterBottomSheet);
+      expect(sheetFinder, findsOneWidget);
+      expect(find.descendant(of: sheetFinder, matching: find.text('Abbonamenti')), findsOneWidget);
+      expect(find.descendant(of: sheetFinder, matching: find.text('Casa')), findsOneWidget);
 
       // Tap 'Applica filtri'
       await tester.tap(find.text('Applica filtri'));

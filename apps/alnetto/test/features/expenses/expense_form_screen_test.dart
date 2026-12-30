@@ -64,8 +64,8 @@ void main() {
     testWidgets('validates required fields when attempting to submit blank form', (tester) async {
       await tester.pumpAlNetto(store: store, clock: fakeClock, child: const ExpenseFormScreen());
 
-      // Tap on save action in app bar
-      await tester.tap(find.byKey(const Key('expense_form_save_app_bar_button')));
+      // Tap on sticky bottom save button
+      await tester.tap(find.byKey(const Key('expense_form_save_bottom_button')));
       await tester.pumpAndSettle();
 
       // Form validation errors should be displayed
@@ -92,8 +92,8 @@ void main() {
       await tester.enterText(amountFinder, '19,99');
       await tester.pumpAndSettle();
 
-      // Tap save in app bar
-      await tester.tap(find.byKey(const Key('expense_form_save_app_bar_button')));
+      // Tap sticky bottom save button
+      await tester.tap(find.byKey(const Key('expense_form_save_bottom_button')));
       await tester.pumpAndSettle();
 
       // Disambiguation sheet appears because contract started in a past month
@@ -117,10 +117,11 @@ void main() {
         );
 
         final amountFinder = find.byKey(const Key('expense_form_amount_text_field'));
+        await tester.tap(amountFinder);
         await tester.enterText(amountFinder, '21,99');
         await tester.pumpAndSettle();
 
-        await tester.tap(find.byKey(const Key('expense_form_save_app_bar_button')));
+        await tester.tap(find.byKey(const Key('expense_form_save_bottom_button')));
         await tester.pumpAndSettle();
 
         expect(find.text('Modifica condizioni contrattuali'), findsOneWidget);
@@ -215,8 +216,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Tap save in app bar
-      await tester.tap(find.byKey(const Key('expense_form_save_app_bar_button')));
+      // Tap sticky bottom save button
+      await tester.tap(find.byKey(const Key('expense_form_save_bottom_button')));
       await tester.pumpAndSettle();
 
       final list = await store.expenses.getExpenses();
@@ -365,35 +366,28 @@ void main() {
 
       final titleField = find.byKey(const Key('expense_form_title_text_field'));
       await tester.ensureVisible(titleField);
-
-      // Initially no smart suggestion chip
-      final netflixChipFinder = find.byKey(const Key('smart_suggestion_chip_Netflix'));
-      expect(netflixChipFinder, findsNothing);
-
-      // Type 'Netflix'
       await tester.enterText(titleField, 'Netflix');
       await tester.pumpAndSettle();
 
-      // Verify on-device autofill selected 'Abbonamenti' primary category
       final subscriptionsCard = tester.widget<AnSurfaceCard>(
         find.byKey(Key('system_category_${SystemCategories.subscriptions.id.value}')),
       );
       final theme = Theme.of(tester.element(titleField));
       expect(subscriptionsCard.backgroundColor, equals(theme.colorScheme.secondaryContainer));
+      expect(find.byKey(const Key('smart_suggestion_chip_Netflix')), findsNothing);
 
-      // Suggestions appear inside the tags section with spark icon
-      expect(netflixChipFinder, findsOneWidget);
-      expect(
-        find.descendant(of: netflixChipFinder, matching: find.byIcon(Icons.auto_awesome_rounded)),
-        findsOneWidget,
-      );
-
-      // Tap suggestion chip
-      await tester.tap(netflixChipFinder);
+      await tester.enterText(titleField, 'Amazon Prime');
       await tester.pumpAndSettle();
 
-      // Netflix tag is created and selected
-      expect(find.text('Netflix'), findsWidgets);
+      final amazonChipFinder = find.byKey(const Key('smart_suggestion_chip_Amazon Prime'));
+      expect(amazonChipFinder, findsOneWidget);
+      expect(
+        find.descendant(of: amazonChipFinder, matching: find.byIcon(Icons.auto_awesome_rounded)),
+        findsOneWidget,
+      );
+      await tester.tap(amazonChipFinder);
+      await tester.pumpAndSettle();
+      expect(find.text('Amazon Prime'), findsWidgets);
     });
   });
 }

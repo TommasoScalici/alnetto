@@ -14,6 +14,7 @@ class HeroAmountField extends StatelessWidget {
     this.currency = Currency.eur,
     this.label,
     this.errorText,
+    this.focusNode,
     super.key,
   });
 
@@ -34,6 +35,9 @@ class HeroAmountField extends StatelessWidget {
 
   /// Optional validation error text.
   final String? errorText;
+
+  /// Optional focus node for programmatic validation focus.
+  final FocusNode? focusNode;
 
   static const List<int> _presetMinorUnits = [999, 1999, 2990, 4900, 9900, 14900];
 
@@ -90,6 +94,7 @@ class HeroAmountField extends StatelessWidget {
                       child: TextField(
                         key: const Key('expense_form_amount_text_field'),
                         controller: controller,
+                        focusNode: focusNode,
                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
                         textAlign: TextAlign.center,
                         maxLength: 10,

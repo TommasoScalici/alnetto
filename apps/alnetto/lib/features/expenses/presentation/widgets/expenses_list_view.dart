@@ -122,8 +122,12 @@ class _ExpenseItemTile extends StatelessWidget {
     return AnExpenseTile(
       expense: expense,
       subtitleText: mapped.subtitleText,
+      dueDateText: mapped.dueDateText,
+      expenseIconKey: mapped.expenseIconKey,
+      primaryCategoryLabel: mapped.primaryCategoryLabel,
       categoryIconKey: mapped.categoryIconKey,
       categoryColorKey: mapped.categoryColorKey,
+      secondaryCategoryBadges: mapped.secondaryCategoryBadges,
       secondaryCategoryLabels: mapped.secondaryCategoryLabels,
       variableAmountLabel: mapped.variableAmountLabel,
       lastBilledLabel: mapped.lastBilledLabel,

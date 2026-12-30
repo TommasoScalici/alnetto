@@ -11,7 +11,7 @@ import 'package:alnetto/features/expenses/presentation/widgets/hero_amount_field
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Scrollable form body for creating or editing a recurring expense.
+/// Scrollable form body with a sticky bottom submit bar for creating or editing an expense.
 class ExpenseFormBody extends StatelessWidget {
   /// Creates an [ExpenseFormBody].
   const ExpenseFormBody({
@@ -29,54 +29,40 @@ class ExpenseFormBody extends StatelessWidget {
     required this.onPresetSelected,
     required this.onAddSecondaryTagPressed,
     required this.onSubmit,
+    this.amountFieldKey,
+    this.titleFieldKey,
+    this.amountFocusNode,
+    this.titleFocusNode,
+    this.isPro = false,
+    this.onIconBadgeTap,
     super.key,
   });
 
-  /// Form validation key.
   final GlobalKey<FormState> formKey;
-
-  /// Current immutable form state.
   final ExpenseFormState formState;
-
-  /// Form state controller.
   final ExpenseFormController notifier;
-
-  /// Controller for the amount input field.
   final TextEditingController amountController;
-
-  /// Controller for the title input field.
   final TextEditingController titleController;
-
-  /// Controller for the notes input field.
   final TextEditingController notesController;
-
-  /// Active locale BCP 47 tag.
   final String localeTag;
-
-  /// Active locale language code.
   final String languageCode;
-
-  /// Whether global deadline notifications are enabled.
   final bool isGloballyEnabled;
-
-  /// Whether inline validation errors should be displayed.
   final bool showValidationErrors;
-
-  /// Callback when amount text changes.
   final ValueChanged<String> onAmountChanged;
-
-  /// Callback when a quick amount preset is tapped.
   final ValueChanged<String> onPresetSelected;
-
-  /// Callback when the add-tag button is pressed.
   final VoidCallback onAddSecondaryTagPressed;
-
-  /// Callback when the user submits the form.
   final VoidCallback onSubmit;
+  final GlobalKey? amountFieldKey;
+  final GlobalKey? titleFieldKey;
+  final FocusNode? amountFocusNode;
+  final FocusNode? titleFocusNode;
+  final bool isPro;
+  final VoidCallback? onIconBadgeTap;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final colorScheme = Theme.of(context).colorScheme;
     final errorText = formState.saveFailure != null
         ? context.localizeFailure(formState.saveFailure!)
         : (formState.errorMessage != null && formState.errorMessage!.isNotEmpty
@@ -110,24 +96,34 @@ class ExpenseFormBody extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  HeroAmountField(
-                    controller: amountController,
-                    currency: formState.currency,
-                    label: formState.isVariableAmount ? l10n.expenseFormAmountEstimateLabel : null,
-                    onChanged: onAmountChanged,
-                    onPresetSelected: onPresetSelected,
-                    errorText:
-                        ((showValidationErrors || formState.amountText.isNotEmpty) &&
-                            !formState.isAmountValid)
-                        ? (formState.isAmountTooHigh
-                              ? l10n.expenseFormAmountTooHigh
-                              : l10n.expenseFormAmountInvalid)
-                        : null,
+                  KeyedSubtree(
+                    key: amountFieldKey,
+                    child: HeroAmountField(
+                      controller: amountController,
+                      focusNode: amountFocusNode,
+                      currency: formState.currency,
+                      label: formState.isVariableAmount
+                          ? l10n.expenseFormAmountEstimateLabel
+                          : null,
+                      onChanged: onAmountChanged,
+                      onPresetSelected: onPresetSelected,
+                      errorText:
+                          ((showValidationErrors || formState.amountText.isNotEmpty) &&
+                              !formState.isAmountValid)
+                          ? (formState.isAmountTooHigh
+                                ? l10n.expenseFormAmountTooHigh
+                                : l10n.expenseFormAmountInvalid)
+                          : null,
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.xl),
                   ExpenseTitleCategoryCard(
                     controller: titleController,
                     formState: formState,
+                    titleFieldKey: titleFieldKey,
+                    titleFocusNode: titleFocusNode,
+                    isPro: isPro,
+                    onIconBadgeTap: onIconBadgeTap,
                     onTitleChanged: (val) => notifier.setTitle(val, languageCode: languageCode),
                     onSuggestionSelected: notifier.applySuggestion,
                     onPrimaryCategoryChanged: notifier.setPrimaryCategory,
@@ -161,12 +157,27 @@ class ExpenseFormBody extends StatelessWidget {
                     isGloballyEnabled: isGloballyEnabled,
                     onReminderToggled: (enabled) => notifier.setReminderEnabled(enabled: enabled),
                   ),
-                  const SizedBox(height: AppSpacing.xl),
-                  ExpenseFormSubmitButton(
-                    isSubmitting: formState.isSubmitting,
-                    onPressed: onSubmit,
-                  ),
                 ],
+              ),
+            ),
+          ),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: colorScheme.surface,
+              border: Border(
+                top: BorderSide(
+                  color: colorScheme.outlineVariant.withValues(alpha: AppOpacity.cardBorder),
+                ),
+              ),
+            ),
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: AppSpacing.insetsLg,
+                child: ExpenseFormSubmitButton(
+                  isSubmitting: formState.isSubmitting,
+                  onPressed: onSubmit,
+                ),
               ),
             ),
           ),

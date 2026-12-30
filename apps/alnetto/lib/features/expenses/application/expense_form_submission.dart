@@ -50,6 +50,7 @@ abstract final class ExpenseFormSubmission {
         isVariableAmount: current.isVariableAmount,
         lastBilledAmount: hasMatchingLastBilled ? current.lastBilledAmount : null,
         lastBilledDate: hasMatchingLastBilled ? current.lastBilledDate : null,
+        iconKey: current.iconKey,
       );
 
       return (
@@ -73,6 +74,7 @@ abstract final class ExpenseFormSubmission {
       isVariableAmount: current.isVariableAmount,
       lastBilledAmount: hasMatchingLastBilled ? current.lastBilledAmount : null,
       lastBilledDate: hasMatchingLastBilled ? current.lastBilledDate : null,
+      iconKey: current.iconKey,
       previousExpenseId: original?.previousExpenseId,
       pauseIntervals: original?.pauseIntervals ?? const [],
     );

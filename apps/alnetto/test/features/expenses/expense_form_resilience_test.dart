@@ -258,7 +258,7 @@ void main() {
         await tester.enterText(amountField, '29,90');
         await tester.pumpAndSettle();
 
-        final saveButtonFinder = find.byKey(const Key('expense_form_save_app_bar_button'));
+        final saveButtonFinder = find.byKey(const Key('expense_form_save_bottom_button'));
         await tester.tap(saveButtonFinder);
         await tester.pumpAndSettle();
 
@@ -269,7 +269,7 @@ void main() {
           find.text('Impossibile salvare la spesa. Controlla i dati inseriti e riprova.'),
           findsOneWidget,
         );
-        expect(tester.widget<IconButton>(saveButtonFinder).onPressed, isNotNull);
+        expect(tester.widget<ButtonStyleButton>(saveButtonFinder).onPressed, isNotNull);
 
         await tester.tap(find.byKey(const Key('expense_form_error_dismiss_button')));
         await tester.pumpAndSettle();

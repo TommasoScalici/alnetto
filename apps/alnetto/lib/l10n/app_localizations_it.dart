@@ -294,6 +294,10 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get categoryEditorBrandColorAutomaticHint =>
+      'Colore ufficiale del brand applicato automaticamente';
+
+  @override
   String get categoryEditorCancelAction => 'Annulla';
 
   @override
@@ -1151,6 +1155,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get expenseFormEstimatedEndDateLabel => 'Estinzione stimata';
 
   @override
+  String get expenseFormIconPickerTooltip => 'Cambia icona spesa';
+
+  @override
+  String get expenseFormIconProTooltip => 'Personalizza icona spesa con AlNetto PRO';
+
+  @override
   String get expenseFormInstallmentsCountLabel => 'Numero complessivo di rate';
 
   @override
@@ -1275,6 +1285,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String get expenseFormUpdatedToast => 'Spesa aggiornata con successo';
 
   @override
+  String get expenseFormValidationAmountAnnouncement =>
+      'Inserisci un importo valido per continuare';
+
+  @override
+  String get expenseFormValidationTitleAnnouncement =>
+      'Inserisci il nome della spesa per continuare';
+
+  @override
   String get expenseFormVariableAmountHint =>
       'L\'importo inserito è la stima media mensile. Potrai aggiornare le bollette effettive per tracciare il cashflow reale.';
 
@@ -1291,6 +1309,24 @@ class AppLocalizationsIt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get expenseIconPickerAutoOption => 'Automatica';
+
+  @override
+  String get expenseIconPickerAutoSubtitle => 'Rileva automaticamente dal nome della spesa';
+
+  @override
+  String get expenseIconPickerNoneOption => 'Usa icona categoria';
+
+  @override
+  String get expenseIconPickerNoneSubtitle => 'Mostra sempre l\'icona della categoria primaria';
+
+  @override
+  String get expenseIconPickerSearchHint => 'Cerca brand o icona...';
+
+  @override
+  String get expenseIconPickerTitle => 'Icona della spesa';
 
   @override
   String get expenseTileEndedBadge => 'Terminato';

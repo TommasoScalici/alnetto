@@ -292,6 +292,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get categoryEditorBrandColorAutomaticHint => 'Official brand color applied automatically';
+
+  @override
   String get categoryEditorCancelAction => 'Cancel';
 
   @override
@@ -1144,6 +1147,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expenseFormEstimatedEndDateLabel => 'Estimated completion';
 
   @override
+  String get expenseFormIconPickerTooltip => 'Change expense icon';
+
+  @override
+  String get expenseFormIconProTooltip => 'Customize expense icon with AlNetto PRO';
+
+  @override
   String get expenseFormInstallmentsCountLabel => 'Total number of installments';
 
   @override
@@ -1267,6 +1276,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expenseFormUpdatedToast => 'Expense updated successfully';
 
   @override
+  String get expenseFormValidationAmountAnnouncement => 'Enter a valid amount to continue';
+
+  @override
+  String get expenseFormValidationTitleAnnouncement => 'Enter an expense name to continue';
+
+  @override
   String get expenseFormVariableAmountHint =>
       'The entered amount serves as a monthly estimate. You can update actual bills to track real cashflow.';
 
@@ -1283,6 +1298,24 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get expenseIconPickerAutoOption => 'Automatic';
+
+  @override
+  String get expenseIconPickerAutoSubtitle => 'Automatically detect from the expense name';
+
+  @override
+  String get expenseIconPickerNoneOption => 'Use category icon';
+
+  @override
+  String get expenseIconPickerNoneSubtitle => 'Always show the primary category icon';
+
+  @override
+  String get expenseIconPickerSearchHint => 'Search brand or icon...';
+
+  @override
+  String get expenseIconPickerTitle => 'Expense icon';
 
   @override
   String get expenseTileEndedBadge => 'Ended';

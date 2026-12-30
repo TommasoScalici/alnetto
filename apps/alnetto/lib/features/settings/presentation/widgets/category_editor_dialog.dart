@@ -178,10 +178,17 @@ class _CategoryEditorDialogState extends State<CategoryEditorDialog> {
                 const SizedBox(height: AppSpacing.md),
                 Text(l10n.categoryEditorColorSection, style: theme.textTheme.titleSmall),
                 const SizedBox(height: AppSpacing.xs),
-                CategoryColorPicker(
-                  selectedKey: _selectedColorKey,
-                  onSelected: (key) => setState(() => _selectedColorKey = key),
-                ),
+                if (AppCategoryIcons.isBrand(_selectedIconKey))
+                  CategoryBrandColorPreview(
+                    iconKey: _selectedIconKey,
+                    colorKey: _selectedColorKey,
+                    hint: l10n.categoryEditorBrandColorAutomaticHint,
+                  )
+                else
+                  CategoryColorPicker(
+                    selectedKey: _selectedColorKey,
+                    onSelected: (key) => setState(() => _selectedColorKey = key),
+                  ),
               ],
             ),
           ),

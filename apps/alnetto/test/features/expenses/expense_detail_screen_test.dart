@@ -131,6 +131,7 @@ void main() {
 
       expect(find.text('Affitto Casa'), findsOneWidget);
       expect(find.byType(ExpenseDetailHeroCard), findsOneWidget);
+      expect(find.byKey(const Key('expense_detail_hero_icon_badge')), findsOneWidget);
       expect(find.byType(ExpenseDetailCategoriesSection), findsOneWidget);
       expect(find.byType(ExpenseDetailRecurrenceCard), findsOneWidget);
       expect(find.byType(ExpenseDetailReminderCard), findsOneWidget);
@@ -208,6 +209,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final pauseBtn = find.text('Metti in pausa');
+      await tester.ensureVisible(pauseBtn);
       await tester.tap(pauseBtn);
       await tester.pumpAndSettle();
 

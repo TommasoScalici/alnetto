@@ -376,6 +376,10 @@
       }
     }
   },
+  "categoryEditorBrandColorAutomaticHint": "Official brand color applied automatically",
+  "@categoryEditorBrandColorAutomaticHint": {
+    "description": "Informational hint shown in CategoryEditorDialog when a brand icon is selected and its official color is applied automatically"
+  },
   "categoryEditorCancelAction": "Cancel",
   "@categoryEditorCancelAction": {
     "description": "Cancel button in category editor dialog"
@@ -1454,6 +1458,14 @@
   "@expenseFormEstimatedEndDateLabel": {
     "description": "Label for projected completion date of installment plan"
   },
+  "expenseFormIconPickerTooltip": "Change expense icon",
+  "@expenseFormIconPickerTooltip": {
+    "description": "Tooltip and accessibility label for the expense icon badge button when unlocked for PRO users"
+  },
+  "expenseFormIconProTooltip": "Customize expense icon with AlNetto PRO",
+  "@expenseFormIconProTooltip": {
+    "description": "Tooltip and accessibility label for the expense icon badge button when locked behind AlNetto PRO"
+  },
   "expenseFormInstallmentsCountLabel": "Total number of installments",
   "@expenseFormInstallmentsCountLabel": {
     "description": "Label for total number of scheduled installments"
@@ -1606,6 +1618,14 @@
   "@expenseFormUpdatedToast": {
     "description": "Confirmation message shown in SnackBar after editing an expense"
   },
+  "expenseFormValidationAmountAnnouncement": "Enter a valid amount to continue",
+  "@expenseFormValidationAmountAnnouncement": {
+    "description": "TalkBack accessibility announcement spoken when form submission fails on the amount field"
+  },
+  "expenseFormValidationTitleAnnouncement": "Enter an expense name to continue",
+  "@expenseFormValidationTitleAnnouncement": {
+    "description": "TalkBack accessibility announcement spoken when form submission fails on the title field"
+  },
   "expenseFormVariableAmountHint": "The entered amount serves as a monthly estimate. You can update actual bills to track real cashflow.",
   "@expenseFormVariableAmountHint": {
     "description": "Informational hint under the variable amount toggle in the expense form"
@@ -1623,6 +1643,30 @@
         "example": "5"
       }
     }
+  },
+  "expenseIconPickerAutoOption": "Automatic",
+  "@expenseIconPickerAutoOption": {
+    "description": "Option label in ExpenseIconPickerSheet to automatically detect the icon from the expense title"
+  },
+  "expenseIconPickerAutoSubtitle": "Automatically detect from the expense name",
+  "@expenseIconPickerAutoSubtitle": {
+    "description": "Subtitle explaining the automatic icon detection option in ExpenseIconPickerSheet"
+  },
+  "expenseIconPickerNoneOption": "Use category icon",
+  "@expenseIconPickerNoneOption": {
+    "description": "Option label in ExpenseIconPickerSheet to disable auto-detection and fall back to the primary category icon"
+  },
+  "expenseIconPickerNoneSubtitle": "Always show the primary category icon",
+  "@expenseIconPickerNoneSubtitle": {
+    "description": "Subtitle explaining the category icon fallback option in ExpenseIconPickerSheet"
+  },
+  "expenseIconPickerSearchHint": "Search brand or icon...",
+  "@expenseIconPickerSearchHint": {
+    "description": "Hint text for the search input field in ExpenseIconPickerSheet"
+  },
+  "expenseIconPickerTitle": "Expense icon",
+  "@expenseIconPickerTitle": {
+    "description": "Title of the ExpenseIconPickerSheet modal bottom sheet"
   },
   "expenseTileEndedBadge": "Ended",
   "@expenseTileEndedBadge": {
