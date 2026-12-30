@@ -129,63 +129,68 @@ class _ExpenseIconPickerSheetState extends State<ExpenseIconPickerSheet> {
                   style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
                 ),
                 AppSpacing.gapVMd,
-                ExpenseIconModeTile(
-                  tileKey: const Key('expense_icon_option_auto'),
-                  icon: autoPreviewVisual.icon,
-                  colors: autoPreviewVisual.colors,
-                  title: l10n.expenseIconPickerAutoOption,
-                  subtitle: l10n.expenseIconPickerAutoSubtitle,
-                  isSelected: isAutoSelected,
-                  onTap: () => Navigator.of(context).pop((iconKey: null)),
-                ),
-                AppSpacing.gapVXs,
-                ExpenseIconModeTile(
-                  tileKey: const Key('expense_icon_option_none'),
-                  icon: categoryVisual.icon,
-                  colors: categoryVisual.colors,
-                  title: l10n.expenseIconPickerNoneOption,
-                  subtitle: l10n.expenseIconPickerNoneSubtitle,
-                  isSelected: isNoneSelected,
-                  onTap: () => Navigator.of(context).pop((iconKey: ExpenseIconKeys.none)),
-                ),
-                AppSpacing.gapVMd,
-                TextField(
-                  key: const Key('expense_icon_picker_search'),
-                  controller: _searchController,
-                  decoration: InputDecoration(
-                    hintText: l10n.expenseIconPickerSearchHint,
-                    prefixIcon: const Icon(Icons.search_rounded),
-                  ),
-                  onChanged: (val) => setState(() => _query = val),
-                ),
-                if (normalizedQuery.isEmpty) ...[
-                  AppSpacing.gapVSm,
-                  SegmentedButton<_PickerTab>(
-                    segments: [
-                      ButtonSegment(
-                        value: _PickerTab.brands,
-                        label: Text(l10n.categoryEditorIconTabBrands),
-                        icon: const Icon(Icons.storefront_outlined),
-                      ),
-                      ButtonSegment(
-                        value: _PickerTab.general,
-                        label: Text(l10n.categoryEditorIconTabGeneral),
-                        icon: const Icon(Icons.category_outlined),
-                      ),
-                    ],
-                    selected: {_activeTab},
-                    onSelectionChanged: (sel) {
-                      if (sel.isNotEmpty) setState(() => _activeTab = sel.first);
-                    },
-                  ),
-                ],
-                AppSpacing.gapVSm,
                 Flexible(
                   child: SingleChildScrollView(
-                    child: ExpenseIconPickerGrid(
-                      keys: keys,
-                      selectedKey: selectedGridKey,
-                      onSelected: (key) => Navigator.of(context).pop((iconKey: key)),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        ExpenseIconModeTile(
+                          tileKey: const Key('expense_icon_option_auto'),
+                          icon: autoPreviewVisual.icon,
+                          colors: autoPreviewVisual.colors,
+                          title: l10n.expenseIconPickerAutoOption,
+                          subtitle: l10n.expenseIconPickerAutoSubtitle,
+                          isSelected: isAutoSelected,
+                          onTap: () => Navigator.of(context).pop((iconKey: null)),
+                        ),
+                        AppSpacing.gapVXs,
+                        ExpenseIconModeTile(
+                          tileKey: const Key('expense_icon_option_none'),
+                          icon: categoryVisual.icon,
+                          colors: categoryVisual.colors,
+                          title: l10n.expenseIconPickerNoneOption,
+                          subtitle: l10n.expenseIconPickerNoneSubtitle,
+                          isSelected: isNoneSelected,
+                          onTap: () => Navigator.of(context).pop((iconKey: ExpenseIconKeys.none)),
+                        ),
+                        AppSpacing.gapVMd,
+                        TextField(
+                          key: const Key('expense_icon_picker_search'),
+                          controller: _searchController,
+                          decoration: InputDecoration(
+                            hintText: l10n.expenseIconPickerSearchHint,
+                            prefixIcon: const Icon(Icons.search_rounded),
+                          ),
+                          onChanged: (val) => setState(() => _query = val),
+                        ),
+                        if (normalizedQuery.isEmpty) ...[
+                          AppSpacing.gapVSm,
+                          SegmentedButton<_PickerTab>(
+                            segments: [
+                              ButtonSegment(
+                                value: _PickerTab.brands,
+                                label: Text(l10n.categoryEditorIconTabBrands),
+                                icon: const Icon(Icons.storefront_outlined),
+                              ),
+                              ButtonSegment(
+                                value: _PickerTab.general,
+                                label: Text(l10n.categoryEditorIconTabGeneral),
+                                icon: const Icon(Icons.category_outlined),
+                              ),
+                            ],
+                            selected: {_activeTab},
+                            onSelectionChanged: (sel) {
+                              if (sel.isNotEmpty) setState(() => _activeTab = sel.first);
+                            },
+                          ),
+                        ],
+                        AppSpacing.gapVSm,
+                        ExpenseIconPickerGrid(
+                          keys: keys,
+                          selectedKey: selectedGridKey,
+                          onSelected: (key) => Navigator.of(context).pop((iconKey: key)),
+                        ),
+                      ],
                     ),
                   ),
                 ),

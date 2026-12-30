@@ -2,6 +2,7 @@ import 'package:alnetto/features/settings/application/settings_controller.dart';
 import 'package:alnetto/features/settings/application/settings_state.dart';
 import 'package:alnetto/features/settings/presentation/screens/categories_screen.dart';
 import 'package:alnetto/features/settings/presentation/screens/settings_screen.dart';
+import 'package:alnetto/features/settings/presentation/widgets/settings_dashboard_window_card.dart';
 import 'package:alnetto/features/settings/presentation/widgets/settings_notifications_card.dart';
 import 'package:alnetto/previews/app_preview_host.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
@@ -145,6 +146,18 @@ Widget previewSettingsNotificationsCardDisabled(BuildContext context, PreviewVar
       onToggleNotifications: (_) {},
       onDaysBeforeChanged: (_) {},
       onTimeChanged: (_) {},
+    ),
+  );
+}
+
+/// Settings card for selecting the Dashboard upcoming bills window.
+@AlNettoPreview(name: 'Settings — Dashboard Window Card', group: 'Settings')
+Widget previewSettingsDashboardWindowCard(BuildContext context, PreviewVariant variant) {
+  return AppPreviewHost.card(
+    variant: variant,
+    child: SettingsDashboardWindowCard(
+      selectedDays: UserProfile.defaultUpcomingWindowDays,
+      onSelected: (_) {},
     ),
   );
 }
