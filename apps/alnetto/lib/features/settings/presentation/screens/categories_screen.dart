@@ -4,8 +4,10 @@ import 'package:alnetto/app/extensions/category_l10n_extension.dart';
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
 import 'package:alnetto/app/widgets/app_error_view.dart';
 import 'package:alnetto/features/settings/application/settings_controller.dart';
+import 'package:alnetto/features/settings/presentation/widgets/category_action_dialogs.dart';
 import 'package:alnetto/features/settings/presentation/widgets/category_editor_dialog.dart';
 import 'package:alnetto/features/settings/presentation/widgets/category_list_tiles.dart';
+import 'package:alnetto/features/settings/presentation/widgets/tag_preset_suggestions_card.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -32,10 +34,36 @@ class CategoriesScreen extends ConsumerWidget {
     );
   }
 
+  void _showFailureSnackBar(BuildContext context, AppFailure failure) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(context.localizeFailure(failure)),
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: Theme.of(context).colorScheme.error,
+      ),
+    );
+  }
+
+  Future<void> _createFromPreset(BuildContext context, WidgetRef ref, TagPreset preset) async {
+    final l10n = context.l10n;
+    final languageCode = Localizations.maybeLocaleOf(context)?.languageCode;
+    final name = preset.localizedName(languageCode);
+    try {
+      await ref
+          .read(settingsControllerProvider.notifier)
+          .saveCategory(name: name, iconKey: preset.iconKey, colorKey: preset.colorKey);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(l10n.categoriesPresetCreatedToast(name))));
+      }
+    } on AppFailureException catch (e) {
+      if (context.mounted) _showFailureSnackBar(context, e.failure);
+    }
+  }
+
   Future<void> _togglePillar(BuildContext context, WidgetRef ref, Category category) async {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
-
     try {
       await ref.read(settingsControllerProvider.notifier).toggleCategoryHidden(category);
       if (context.mounted) {
@@ -60,84 +88,23 @@ class CategoriesScreen extends ConsumerWidget {
           );
       }
     } on AppFailureException catch (e) {
-      if (context.mounted) {
-        if (e.failure is CategoryCannotBeHiddenFailure) {
-          final count = (e.failure as CategoryCannotBeHiddenFailure).activeExpenseCount ?? 1;
-          await showDialog<void>(
-            context: context,
-            builder: (ctx) => AlertDialog(
-              icon: Icon(
-                Icons.warning_amber_rounded,
-                color: theme.colorScheme.error,
-                size: AppSpacing.iconXl,
-              ),
-              title: Text(l10n.categoriesPillarCannotBeHiddenTitle),
-              content: Text(l10n.categoriesPillarCannotBeHiddenMessage(count)),
-              actions: [
-                FilledButton(
-                  onPressed: () => Navigator.of(ctx).pop(),
-                  child: Text(l10n.commonClose),
-                ),
-              ],
-            ),
-          );
-        } else {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(context.localizeFailure(e.failure)),
-              behavior: SnackBarBehavior.floating,
-              backgroundColor: theme.colorScheme.error,
-            ),
-          );
-        }
+      if (!context.mounted) return;
+      if (e.failure is CategoryCannotBeHiddenFailure) {
+        final count = (e.failure as CategoryCannotBeHiddenFailure).activeExpenseCount ?? 1;
+        await showPillarCannotBeHiddenDialog(context, activeExpenseCount: count);
+      } else {
+        _showFailureSnackBar(context, e.failure);
       }
     }
   }
 
   Future<void> _confirmDelete(BuildContext context, WidgetRef ref, Category category) async {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.categoriesDeleteDialogTitle),
-        content: Text(l10n.categoriesDeleteDialogMessage(category.name)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            style: TextButton.styleFrom(
-              minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.buttonHeightMd),
-            ),
-            child: Text(l10n.categoryEditorCancelAction),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            style: FilledButton.styleFrom(
-              backgroundColor: theme.colorScheme.error,
-              foregroundColor: theme.colorScheme.onError,
-              minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.buttonHeightMd),
-            ),
-            child: Text(l10n.categoriesDeleteConfirmAction),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed == true && context.mounted) {
-      try {
-        await ref.read(settingsControllerProvider.notifier).deleteCategory(category.id);
-      } on AppFailureException catch (e) {
-        if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(context.localizeFailure(e.failure)),
-              behavior: SnackBarBehavior.floating,
-              backgroundColor: theme.colorScheme.error,
-            ),
-          );
-        }
-      }
+    final confirmed = await showDeleteCategoryDialog(context, category: category);
+    if (confirmed != true || !context.mounted) return;
+    try {
+      await ref.read(settingsControllerProvider.notifier).deleteCategory(category.id);
+    } on AppFailureException catch (e) {
+      if (context.mounted) _showFailureSnackBar(context, e.failure);
     }
   }
 
@@ -208,6 +175,11 @@ class CategoriesScreen extends ConsumerWidget {
               AnSectionHeader(
                 title: l10n.categoriesSectionCustomTitle,
                 badgeText: '${customCategories.length}',
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              TagPresetSuggestionsCard(
+                existingCategories: state.categories,
+                onPresetSelected: (preset) => _createFromPreset(context, ref, preset),
               ),
               const SizedBox(height: AppSpacing.xs),
               if (customCategories.isEmpty)

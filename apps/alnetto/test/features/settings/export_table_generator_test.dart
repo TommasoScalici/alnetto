@@ -47,5 +47,31 @@ void main() {
       expect(summary.rows.any((r) => r[1] == '25.00 USD'), isTrue);
       expect(summary.rows.any((r) => r[1] == '1975.00 USD'), isTrue);
     });
+
+    test('exports exact annual projection for yearly expenses without rounding drift', () async {
+      final eurStore = AlNettoDataStore.inMemory();
+      addTearDown(eurStore.close);
+      for (final cat in SystemCategories.all) {
+        await eurStore.categories.saveCategory(cat);
+      }
+      await eurStore.expenses.saveExpense(
+        Expense(
+          id: const ExpenseId.fromTrusted('exp-prime-1'),
+          title: 'Amazon Prime',
+          amount: const Money.fromCents(4990),
+          recurrence: const Yearly.fromTrusted(month: 1, dayOfMonth: 1),
+          categoryIds: const [SystemCategories.subscriptionsId],
+          startDate: DateTime.utc(2026),
+        ),
+      );
+
+      final xlsx = await ExportTableGenerator.generateXlsxBytes(
+        store: eurStore,
+        now: DateTime.utc(2026, 4),
+      );
+      final summary = XlsxWorkbookCodec.decode(xlsx).first;
+      expect(summary.rows.any((r) => r[1] == '4.16 EUR'), isTrue);
+      expect(summary.rows.any((r) => r[1] == '49.90 EUR'), isTrue);
+    });
   });
 }

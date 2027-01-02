@@ -376,18 +376,20 @@ void main() {
       expect(subscriptionsCard.backgroundColor, equals(theme.colorScheme.secondaryContainer));
       expect(find.byKey(const Key('smart_suggestion_chip_Netflix')), findsNothing);
 
-      await tester.enterText(titleField, 'Amazon Prime');
+      await tester.enterText(titleField, 'Bolletta NeN');
       await tester.pumpAndSettle();
 
-      final amazonChipFinder = find.byKey(const Key('smart_suggestion_chip_Amazon Prime'));
-      expect(amazonChipFinder, findsOneWidget);
+      final homeChipFinder = find.byKey(const Key('smart_suggestion_chip_Casa'));
+      expect(homeChipFinder, findsOneWidget);
       expect(
-        find.descendant(of: amazonChipFinder, matching: find.byIcon(Icons.auto_awesome_rounded)),
+        find.descendant(of: homeChipFinder, matching: find.byIcon(Icons.auto_awesome_rounded)),
         findsOneWidget,
       );
-      await tester.tap(amazonChipFinder);
+      await tester.ensureVisible(homeChipFinder);
       await tester.pumpAndSettle();
-      expect(find.text('Amazon Prime'), findsWidgets);
+      await tester.tap(homeChipFinder);
+      await tester.pumpAndSettle();
+      expect(find.text('Casa'), findsWidgets);
     });
   });
 }

@@ -30,6 +30,22 @@ sealed class Recurrence {
     };
   }
 
+  /// Calculates the normalized yearly financial equivalent of [amount] for this recurrence
+  /// directly without intermediate monthly rounding.
+  ///
+  /// - [Weekly]: `amount * 52`.
+  /// - [Monthly]: `amount * 12`.
+  /// - [EveryNMonths]: `(amount * 12) / intervalMonths` using standard financial half-up rounding.
+  /// - [Yearly]: `amount` unchanged.
+  Money toYearlyEquivalent(Money amount) {
+    return switch (this) {
+      Weekly() => amount * 52,
+      Monthly() => amount * 12,
+      EveryNMonths(:final intervalMonths) => (amount * 12) / intervalMonths,
+      Yearly() => amount,
+    };
+  }
+
   /// Calculates the next due date for this recurrence relative to [from].
   ///
   /// If [includeToday] is `true` and the recurrence coincides with [from],

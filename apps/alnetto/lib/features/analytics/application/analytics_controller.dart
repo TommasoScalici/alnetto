@@ -47,7 +47,7 @@ class AnalyticsController extends _$AnalyticsController {
             Currency.eur;
 
         final totalMonthly = activeExpenses.totalMonthlyEquivalent(currency: currency);
-        final totalYearly = totalMonthly * 12;
+        final totalYearly = activeExpenses.totalYearlyEquivalent(currency: currency);
 
         // 1. Primary Category Partition (100% mathematical partitioning)
         final primaryPartition = activeExpenses.partitionByPrimaryCategory(currency: currency);

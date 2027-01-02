@@ -1,5 +1,6 @@
 import 'package:alnetto/app/extensions/category_l10n_extension.dart';
 import 'package:alnetto/app/extensions/l10n_extensions.dart';
+import 'package:alnetto/features/expenses/presentation/widgets/smart_suggestion_chip.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
 import 'package:material_ui/material_ui.dart';
@@ -182,13 +183,17 @@ class SystemCategoryGrid extends StatelessWidget {
             for (final cat in customCategories)
               FilterChip(
                 key: Key('secondary_category_${cat.id.value}'),
-                avatar: Icon(AppCategoryIcons.resolve(cat.iconKey), size: AppSpacing.iconSm),
+                avatar: AnCategoryGlyph(
+                  glyph: AppCategoryIcons.resolveGlyph(cat.iconKey),
+                  size: AppSpacing.iconSm,
+                  color: colorScheme.onSurfaceVariant,
+                ),
                 label: Text(cat.name),
                 selected: secondaryCategoryIds.contains(cat.id),
                 onSelected: (_) => onSecondaryCategoryToggled(cat.id),
               ),
             for (final s in novelSuggestions)
-              _SmartSuggestionChip(
+              SmartSuggestionChip(
                 suggestion: s,
                 isApplied: availableCategories.any(
                   (c) =>
@@ -200,44 +205,6 @@ class SystemCategoryGrid extends StatelessWidget {
           ],
         ),
       ],
-    );
-  }
-}
-
-class _SmartSuggestionChip extends StatelessWidget {
-  const _SmartSuggestionChip({
-    required this.suggestion,
-    required this.isApplied,
-    required this.onSelected,
-  });
-
-  final CategorySuggestion suggestion;
-  final bool isApplied;
-  final ValueChanged<CategorySuggestion>? onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return FilterChip(
-      key: Key('smart_suggestion_chip_${suggestion.suggestedTag}'),
-      avatar: Icon(AppCategoryIcons.resolve(suggestion.iconKey), size: AppSpacing.iconSm),
-      label: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(suggestion.suggestedTag),
-          const SizedBox(width: AppSpacing.xxs),
-          Icon(
-            Icons.auto_awesome_rounded,
-            size: AppSpacing.iconXs,
-            color: isApplied ? colorScheme.primary : colorScheme.onSurfaceVariant,
-          ),
-        ],
-      ),
-      selected: isApplied,
-      onSelected: (_) => onSelected?.call(suggestion),
-      selectedColor: colorScheme.secondaryContainer,
-      checkmarkColor: colorScheme.primary,
     );
   }
 }

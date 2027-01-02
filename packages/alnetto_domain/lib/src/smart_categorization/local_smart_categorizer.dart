@@ -106,15 +106,28 @@ final class LocalSmartCategorizer implements SmartCategorizer {
 
       for (final kw in entry.keywords) {
         final normalizedKw = StringSimilarity.normalize(kw);
+        if (normalizedKw.isEmpty) continue;
 
-        // Exact match with any token
-        if (inputTokens.any((t) => t == normalizedKw)) {
-          bestScore = 0.95;
+        if (normalizedInput == normalizedKw) {
+          bestScore = 1;
           break;
         }
 
+        if (normalizedKw.contains(' ') && normalizedInput.contains(normalizedKw)) {
+          if (0.98 > bestScore) bestScore = 0.98;
+          continue;
+        }
+
+        // Exact match with any token
+        if (inputTokens.any((t) => t == normalizedKw)) {
+          if (0.95 > bestScore) bestScore = 0.95;
+          continue;
+        }
+
         // Substring contains
-        if (normalizedInput.contains(normalizedKw) || normalizedKw.contains(normalizedInput)) {
+        if (normalizedKw.length >= 4 &&
+            normalizedInput.length >= 4 &&
+            (normalizedInput.contains(normalizedKw) || normalizedKw.contains(normalizedInput))) {
           final lenRatio = normalizedKw.length / normalizedInput.length;
           final score = 0.85 + (lenRatio.clamp(0.0, 1.0) * 0.10);
           if (score > bestScore) bestScore = score;
@@ -133,8 +146,8 @@ final class LocalSmartCategorizer implements SmartCategorizer {
           CategorySuggestion(
             primaryCategoryId: entry.primaryCategoryId,
             suggestedTag: entry.localizedTag(languageCode),
-            iconKey: entry.iconKey,
-            colorKey: entry.colorKey,
+            iconKey: entry.effectiveTagIconKey,
+            colorKey: entry.effectiveTagColorKey,
             confidence: bestScore,
             source: SuggestionSource.taxonomy,
             suggestAsTag: entry.suggestAsTag,

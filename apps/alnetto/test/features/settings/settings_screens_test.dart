@@ -200,7 +200,7 @@ void main() {
       expect(categories.first.name, equals('Streaming'));
     });
 
-    testWidgets('creates a new category with a brand icon via CategoryEditorDialog', (
+    testWidgets('creates a new category with a searched general icon via CategoryEditorDialog', (
       tester,
     ) async {
       await tester.pumpAlNetto(store: store, clock: fakeClock, child: const CategoriesScreen());
@@ -209,25 +209,24 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(CategoryEditorDialog), findsOneWidget);
-      await tester.enterText(find.byType(TextFormField), 'Amazon Tag');
+      await tester.enterText(find.byType(TextFormField), 'Viaggi');
 
-      // Tap on Brands segment
-      await tester.tap(find.text('Brand'));
+      // Secondary tag picker exposes general icons only (no Brand segment)
+      expect(find.text('Brand'), findsNothing);
+      await tester.enterText(find.byKey(const Key('category_icon_picker_search')), 'flight');
       await tester.pumpAndSettle();
 
-      // Tap on amazon icon tile (aggregator brand) and verify color picker is hidden
-      await tester.tap(find.byKey(const Key('category_icon_tile_amazon')));
+      await tester.tap(find.byKey(const Key('category_icon_tile_flight')));
       await tester.pumpAndSettle();
-      expect(find.byType(CategoryColorPicker), findsNothing);
-      expect(find.byKey(const Key('category_editor_brand_color_preview')), findsOneWidget);
+      expect(find.byType(CategoryColorPicker), findsOneWidget);
 
       await tester.tap(find.text('Salva'));
       await tester.pumpAndSettle();
 
       final categories = await store.categories.getCategories();
       expect(categories, hasLength(1));
-      expect(categories.first.name, equals('Amazon Tag'));
-      expect(categories.first.iconKey, equals('amazon'));
+      expect(categories.first.name, equals('Viaggi'));
+      expect(categories.first.iconKey, equals('flight'));
     });
 
     testWidgets('edits an existing category', (tester) async {

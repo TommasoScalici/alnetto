@@ -1,15 +1,17 @@
 import 'package:alnetto_domain/src/entities/system_categories.dart';
+import 'package:alnetto_domain/src/entities/tag_preset.dart';
 import 'package:alnetto_domain/src/smart_categorization/semantic_taxonomy_entry.dart';
 
 /// Curated taxonomy entries for education, childcare, health and elder care (Rette).
 const List<SemanticTaxonomyEntry> careTaxonomy = [
   // Childcare & Daycare
   SemanticTaxonomyEntry(
-    tag: 'Asilo Nido',
-    tagTranslations: {'it': 'Asilo Nido', 'en': 'Daycare'},
+    tag: 'Figli',
+    tagTranslations: {'it': 'Figli', 'en': 'Children'},
     primaryCategoryId: SystemCategories.careId,
     iconKey: 'child_care',
     colorKey: 'teal',
+    suggestedTagPreset: TagPresets.children,
     keywords: [
       'asilo nido',
       'nido comunale',
@@ -18,29 +20,27 @@ const List<SemanticTaxonomyEntry> careTaxonomy = [
       'daycare',
       'nursery',
       'creche',
-    ],
-  ),
-  SemanticTaxonomyEntry(
-    tag: 'Scuola Materna',
-    tagTranslations: {'it': 'Scuola Materna', 'en': 'Preschool'},
-    primaryCategoryId: SystemCategories.careId,
-    iconKey: 'school',
-    colorKey: 'amber',
-    keywords: [
       'scuola materna',
       'scuola infanzia',
       'retta materna',
       'asilo infanzia',
       'preschool',
       'kindergarten',
+      'babysitter',
+      'baby sitter',
+      'tagesmutter',
+      'ragazza alla pari',
+      'nanny',
+      'childcare',
     ],
   ),
   SemanticTaxonomyEntry(
-    tag: 'Retta Scolastica',
-    tagTranslations: {'it': 'Retta Scolastica', 'en': 'School Tuition'},
+    tag: 'Figli',
+    tagTranslations: {'it': 'Figli', 'en': 'Children'},
     primaryCategoryId: SystemCategories.careId,
-    iconKey: 'school',
+    iconKey: 'menu_book',
     colorKey: 'blue',
+    suggestedTagPreset: TagPresets.children,
     keywords: [
       'retta scolastica',
       'scuola elementare',
@@ -49,14 +49,21 @@ const List<SemanticTaxonomyEntry> careTaxonomy = [
       'liceo privato',
       'school tuition',
       'tuition fees',
+      'doposcuola',
+      'aiuto compiti',
+      'servizio doposcuola',
+      'pre-scuola',
+      'after-school',
+      'after school care',
     ],
   ),
   SemanticTaxonomyEntry(
-    tag: 'Mensa Scolastica',
-    tagTranslations: {'it': 'Mensa Scolastica', 'en': 'School Lunch'},
+    tag: 'Figli',
+    tagTranslations: {'it': 'Figli', 'en': 'Children'},
     primaryCategoryId: SystemCategories.careId,
-    iconKey: 'school',
+    iconKey: 'restaurant',
     colorKey: 'amber',
+    suggestedTagPreset: TagPresets.children,
     keywords: [
       'mensa scolastica',
       'buoni mensa',
@@ -67,26 +74,12 @@ const List<SemanticTaxonomyEntry> careTaxonomy = [
     ],
   ),
   SemanticTaxonomyEntry(
-    tag: 'Doposcuola',
-    tagTranslations: {'it': 'Doposcuola', 'en': 'After-school Care'},
+    tag: 'Figli',
+    tagTranslations: {'it': 'Figli', 'en': 'Children'},
     primaryCategoryId: SystemCategories.careId,
-    iconKey: 'school',
-    colorKey: 'indigo',
-    keywords: [
-      'doposcuola',
-      'aiuto compiti',
-      'servizio doposcuola',
-      'pre-scuola',
-      'after-school',
-      'after school care',
-    ],
-  ),
-  SemanticTaxonomyEntry(
-    tag: 'Scuolabus',
-    tagTranslations: {'it': 'Scuolabus', 'en': 'School Bus'},
-    primaryCategoryId: SystemCategories.careId,
-    iconKey: 'school',
+    iconKey: 'directions_car',
     colorKey: 'amber',
+    suggestedTagPreset: TagPresets.children,
     keywords: [
       'scuolabus',
       'trasporto scolastico',
@@ -96,11 +89,12 @@ const List<SemanticTaxonomyEntry> careTaxonomy = [
     ],
   ),
   SemanticTaxonomyEntry(
-    tag: 'Campus Estivo',
-    tagTranslations: {'it': 'Campus Estivo', 'en': 'Summer Camp'},
+    tag: 'Figli',
+    tagTranslations: {'it': 'Figli', 'en': 'Children'},
     primaryCategoryId: SystemCategories.careId,
-    iconKey: 'school',
+    iconKey: 'fitness_center',
     colorKey: 'emerald',
+    suggestedTagPreset: TagPresets.children,
     keywords: [
       'campus estivo',
       'campo estivo',
@@ -113,11 +107,12 @@ const List<SemanticTaxonomyEntry> careTaxonomy = [
 
   // Higher Education & Tuition
   SemanticTaxonomyEntry(
-    tag: 'Tasse Universitarie',
-    tagTranslations: {'it': 'Tasse Universitarie', 'en': 'University Tuition'},
+    tag: 'Figli',
+    tagTranslations: {'it': 'Figli', 'en': 'Children'},
     primaryCategoryId: SystemCategories.careId,
-    iconKey: 'school',
+    iconKey: 'menu_book',
     colorKey: 'blue',
+    suggestedTagPreset: TagPresets.children,
     keywords: [
       'tasse universitarie',
       'retta universitaria',
@@ -130,11 +125,12 @@ const List<SemanticTaxonomyEntry> careTaxonomy = [
     ],
   ),
   SemanticTaxonomyEntry(
-    tag: 'Collegio Universitario',
-    tagTranslations: {'it': 'Collegio Universitario', 'en': 'University Dorm'},
+    tag: 'Casa',
+    tagTranslations: {'it': 'Casa', 'en': 'Home'},
     primaryCategoryId: SystemCategories.careId,
-    iconKey: 'school',
+    iconKey: 'apartment',
     colorKey: 'purple',
+    suggestedTagPreset: TagPresets.home,
     keywords: [
       'collegio universitario',
       'pensionato studenti',
@@ -144,13 +140,14 @@ const List<SemanticTaxonomyEntry> careTaxonomy = [
     ],
   ),
 
-  // Elder Care & Assistance
+  // Elder Care & Medical Therapies
   SemanticTaxonomyEntry(
-    tag: 'Retta RSA',
-    tagTranslations: {'it': 'Retta RSA', 'en': 'Nursing Home'},
+    tag: 'Salute',
+    tagTranslations: {'it': 'Salute', 'en': 'Health'},
     primaryCategoryId: SystemCategories.careId,
-    iconKey: 'health_and_safety',
+    iconKey: 'medical_services',
     colorKey: 'rose',
+    suggestedTagPreset: TagPresets.health,
     keywords: [
       'rsa',
       'retta rsa',
@@ -159,60 +156,18 @@ const List<SemanticTaxonomyEntry> careTaxonomy = [
       'nursing home',
       'senior living',
       'elder care',
-    ],
-  ),
-  SemanticTaxonomyEntry(
-    tag: 'Badante',
-    tagTranslations: {'it': 'Assistenza Badante', 'en': 'In-home Caregiver'},
-    primaryCategoryId: SystemCategories.careId,
-    iconKey: 'health_and_safety',
-    colorKey: 'slate',
-    keywords: [
       'badante',
       'stipendio badante',
       'assistenza domiciliare',
       'assistenza anziani',
       'caregiver',
       'home caregiver',
-    ],
-  ),
-  SemanticTaxonomyEntry(
-    tag: 'Baby Sitter',
-    tagTranslations: {'it': 'Baby Sitter', 'en': 'Babysitter'},
-    primaryCategoryId: SystemCategories.careId,
-    iconKey: 'child_care',
-    colorKey: 'rose',
-    keywords: [
-      'babysitter',
-      'baby sitter',
-      'tagesmutter',
-      'ragazza alla pari',
-      'nanny',
-      'childcare',
-    ],
-  ),
-  SemanticTaxonomyEntry(
-    tag: 'Fisioterapia Ciclica',
-    tagTranslations: {'it': 'Fisioterapia', 'en': 'Physical Therapy'},
-    primaryCategoryId: SystemCategories.careId,
-    iconKey: 'health_and_safety',
-    colorKey: 'teal',
-    keywords: [
       'fisioterapia',
       'riabilitazione',
       'osteopatia',
       'fisioterapista',
       'physical therapy',
       'physiotherapy',
-    ],
-  ),
-  SemanticTaxonomyEntry(
-    tag: 'Psicoterapia Ciclica',
-    tagTranslations: {'it': 'Psicoterapia', 'en': 'Psychotherapy'},
-    primaryCategoryId: SystemCategories.careId,
-    iconKey: 'health_and_safety',
-    colorKey: 'indigo',
-    keywords: [
       'psicoterapia',
       'psicologo',
       'seduta psicologo',
@@ -223,11 +178,12 @@ const List<SemanticTaxonomyEntry> careTaxonomy = [
     ],
   ),
   SemanticTaxonomyEntry(
-    tag: 'Colf e Pulizie',
-    tagTranslations: {'it': 'Colf e Pulizie', 'en': 'Housekeeping'},
+    tag: 'Casa',
+    tagTranslations: {'it': 'Casa', 'en': 'Home'},
     primaryCategoryId: SystemCategories.careId,
     iconKey: 'cleaning_services',
     colorKey: 'teal',
+    suggestedTagPreset: TagPresets.home,
     keywords: [
       'colf',
       'pulizie casa',

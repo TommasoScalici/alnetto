@@ -136,7 +136,7 @@ class _ExpenseIconPickerSheetState extends State<ExpenseIconPickerSheet> {
                       children: [
                         ExpenseIconModeTile(
                           tileKey: const Key('expense_icon_option_auto'),
-                          icon: autoPreviewVisual.icon,
+                          glyph: autoPreviewVisual.glyph,
                           colors: autoPreviewVisual.colors,
                           title: l10n.expenseIconPickerAutoOption,
                           subtitle: l10n.expenseIconPickerAutoSubtitle,
@@ -146,7 +146,7 @@ class _ExpenseIconPickerSheetState extends State<ExpenseIconPickerSheet> {
                         AppSpacing.gapVXs,
                         ExpenseIconModeTile(
                           tileKey: const Key('expense_icon_option_none'),
-                          icon: categoryVisual.icon,
+                          glyph: categoryVisual.glyph,
                           colors: categoryVisual.colors,
                           title: l10n.expenseIconPickerNoneOption,
                           subtitle: l10n.expenseIconPickerNoneSubtitle,

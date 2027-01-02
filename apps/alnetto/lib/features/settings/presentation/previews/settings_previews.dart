@@ -4,6 +4,7 @@ import 'package:alnetto/features/settings/presentation/screens/categories_screen
 import 'package:alnetto/features/settings/presentation/screens/settings_screen.dart';
 import 'package:alnetto/features/settings/presentation/widgets/settings_dashboard_window_card.dart';
 import 'package:alnetto/features/settings/presentation/widgets/settings_notifications_card.dart';
+import 'package:alnetto/features/settings/presentation/widgets/tag_preset_suggestions_card.dart';
 import 'package:alnetto/previews/app_preview_host.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:alnetto_domain/alnetto_domain.dart';
@@ -158,6 +159,18 @@ Widget previewSettingsDashboardWindowCard(BuildContext context, PreviewVariant v
     child: SettingsDashboardWindowCard(
       selectedDays: UserProfile.defaultUpcomingWindowDays,
       onSelected: (_) {},
+    ),
+  );
+}
+
+/// Quick 1-tap tag preset suggestions card for Categories management.
+@AlNettoPreview(name: 'Categories — Tag Preset Suggestions Card', group: 'Settings')
+Widget previewTagPresetSuggestionsCard(BuildContext context, PreviewVariant variant) {
+  return AppPreviewHost.card(
+    variant: variant,
+    child: TagPresetSuggestionsCard(
+      existingCategories: SystemCategories.all,
+      onPresetSelected: (_) {},
     ),
   );
 }

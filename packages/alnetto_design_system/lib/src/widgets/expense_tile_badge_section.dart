@@ -3,6 +3,7 @@ import 'package:alnetto_design_system/src/theme/app_theme_extensions.dart';
 import 'package:alnetto_design_system/src/tokens/app_opacity.dart';
 import 'package:alnetto_design_system/src/tokens/app_radii.dart';
 import 'package:alnetto_design_system/src/tokens/app_spacing.dart';
+import 'package:alnetto_design_system/src/widgets/an_category_glyph.dart';
 import 'package:alnetto_design_system/src/widgets/expense_tag_badge_data.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -124,7 +125,11 @@ class _PrimaryCategoryPill extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(visual.icon, size: AppSpacing.iconXs, color: visual.colors.foreground),
+          AnCategoryGlyph(
+            glyph: visual.glyph,
+            size: AppSpacing.iconXs,
+            color: visual.colors.foreground,
+          ),
           AppSpacing.gapHXs,
           Flexible(
             child: Text(
@@ -185,27 +190,37 @@ class _SecondaryTagPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final hasIcon = badge.iconKey != null && badge.iconKey!.trim().isNotEmpty;
+    final hasColor = badge.colorKey != null && badge.colorKey!.trim().isNotEmpty;
     final isBrand = AppCategoryIcons.isBrand(badge.iconKey);
-    final visual = isBrand
+    final hasCustomVisual = isBrand || hasColor;
+    final visual = hasCustomVisual
         ? context.categoryVisual(iconKey: badge.iconKey, colorKey: badge.colorKey)
         : null;
 
-    final containerColor = visual?.colors.container ?? c.surfaceContainerHigh;
+    final containerColor = visual != null
+        ? Color.alphaBlend(
+            visual.colors.container.withValues(alpha: AppOpacity.containerTint),
+            c.surfaceContainerLow,
+          )
+        : c.surfaceContainerHigh;
     final foregroundColor = visual?.colors.foreground ?? c.onSurfaceVariant;
+    final borderColor = visual != null
+        ? visual.colors.foreground.withValues(alpha: AppOpacity.subtleBorder)
+        : c.outlineVariant;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xxs),
       decoration: BoxDecoration(
         color: containerColor,
         borderRadius: AppRadii.brSm,
-        border: visual == null ? Border.all(color: c.outlineVariant) : null,
+        border: Border.all(color: borderColor),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (hasIcon) ...[
-            Icon(
-              visual?.icon ?? context.categoryIcon(badge.iconKey),
+            AnCategoryGlyph(
+              glyph: visual?.glyph ?? context.categoryGlyph(badge.iconKey),
               size: AppSpacing.iconXs,
               color: foregroundColor,
             ),
@@ -216,7 +231,7 @@ class _SecondaryTagPill extends StatelessWidget {
               badge.label,
               style: context.text.labelSmall?.copyWith(
                 color: foregroundColor,
-                fontWeight: visual != null ? FontWeight.w600 : null,
+                fontWeight: isBrand ? FontWeight.w600 : FontWeight.w500,
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,

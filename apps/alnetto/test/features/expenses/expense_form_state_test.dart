@@ -182,5 +182,29 @@ void main() {
       final updated = formState.copyWith(amountText: '2,500');
       expect(updated.parsedAmount, const Money.fromCents(250000));
     });
+
+    test('yearlyEstimatedCost computes exact annual total without monthly rounding drift', () {
+      final base = ExpenseFormState.initial(
+        today: DateTime(2026, 6, 15),
+        currency: Currency.eur,
+        categories: [catCasa, catSvago],
+      );
+
+      final yearlyPrime = base.copyWith(
+        amountText: '49,90',
+        recurrence: Yearly(month: 6, dayOfMonth: 15),
+      );
+      expect(yearlyPrime.monthlyEquivalent, const Money.fromCents(416));
+      expect(yearlyPrime.yearlyEstimatedCost, const Money.fromCents(4990));
+
+      final weekly = base.copyWith(amountText: '10,00', recurrence: Weekly(DateTime.monday));
+      expect(weekly.yearlyEstimatedCost, const Money.fromCents(52000));
+
+      final quarterly = base.copyWith(
+        amountText: '100,00',
+        recurrence: EveryNMonths(intervalMonths: 3, dayOfMonth: 15),
+      );
+      expect(quarterly.yearlyEstimatedCost, const Money.fromCents(40000));
+    });
   });
 }

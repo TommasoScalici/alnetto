@@ -38,6 +38,10 @@ Your task is to analyze an expense title and classify it into one of the 8 canon
 - cat-taxes: Road tax, municipal taxes (IMU, TARI), TV license, professional board dues
 - cat-utilities: Electricity, gas, water, internet, fiber, mobile phone, condo/HOA fees
 
+Tagging rules for suggestedTag:
+- NEVER propose brand, company, bank, card, or service provider names (e.g. Netflix, Spotify, Amazon, Apple, PayPal, Intesa Sanpaolo, Enel, NeN, Octopus, Iliad, TIM, Findomestic, Agos, Generali) as suggestedTag.
+- Propose ONLY cross-cutting life contexts in the target language (IT: Casa, Auto, Lavoro, Figli, Salute, Animali, Deducibili, Condivise; EN: Home, Car, Work, Children, Health, Pets, Tax Deductible, Shared).
+
 Output a JSON array of up to 3 predictions matching the response schema.
 If the title is completely incomprehensible, random, or not a recurring expense, return an empty array [].
 ''';
@@ -69,10 +73,10 @@ If the title is completely incomprehensible, random, or not a recurring expense,
             ],
           ),
           'suggestedTag': Schema.string(
-            description: 'Concise name of the suggested sub-category or brand tag',
+            description: 'Reusable cross-cutting life-context tag (e.g. Casa, Auto, Lavoro, Figli, Salute, Animali, Deducibili, Condivise). Never a brand, bank, or provider name.',
           ),
           'iconKey': Schema.string(
-            description: 'Canonical visual icon key (e.g. spotify, tv, bolt, directions_car, home, sports_esports)',
+            description: 'Canonical general Material icon key (e.g. home, directions_car, work, health_and_safety, child_care, pets)',
           ),
           'colorKey': Schema.enumString(
             description: 'Canonical accent color key',
@@ -95,6 +99,14 @@ If the title is completely incomprehensible, random, or not a recurring expense,
       ),
       systemInstruction: Content.system(_systemInstruction),
     );
+  }
+
+  /// Returns `true` when [tag] corresponds to any recognized brand/provider name
+  /// that must not be promoted as a reusable secondary context tag.
+  static bool _isDisallowedBrandTag(String tag) {
+    final normalizedKey = tag.trim().toLowerCase().replaceAll(RegExp(r'[\s.-]+'), '_');
+    if (normalizedKey.isEmpty) return true;
+    return AppCategoryIcons.isBrand(normalizedKey);
   }
 
   @override
@@ -149,7 +161,7 @@ If the title is completely incomprehensible, random, or not a recurring expense,
           final String s => s.trim(),
           _ => null,
         };
-        final iconKey = switch (item['iconKey']) {
+        final rawIconKey = switch (item['iconKey']) {
           final String s when s.trim().isNotEmpty => AppCategoryIcons.canonicalKey(s),
           _ => 'subscriptions',
         };
@@ -170,6 +182,10 @@ If the title is completely incomprehensible, random, or not a recurring expense,
           final num n when n.isFinite => n.toDouble().clamp(0.0, 1.0),
           _ => 0.85,
         };
+        final allowTagChip = !_isDisallowedBrandTag(suggestedTag);
+        final iconKey = allowTagChip && AppCategoryIcons.isBrand(rawIconKey)
+            ? AppCategoryIcons.defaultKey
+            : rawIconKey;
 
         suggestions.add(
           CategorySuggestion(
@@ -179,6 +195,7 @@ If the title is completely incomprehensible, random, or not a recurring expense,
             colorKey: colorKey,
             confidence: confidence,
             source: SuggestionSource.ai,
+            suggestAsTag: allowTagChip,
           ),
         );
       }

@@ -17,6 +17,7 @@ export 'package:alnetto_domain/src/entities/monthly_income.dart';
 export 'package:alnetto_domain/src/entities/monthly_income_override.dart';
 export 'package:alnetto_domain/src/entities/sync_metadata.dart';
 export 'package:alnetto_domain/src/entities/system_categories.dart';
+export 'package:alnetto_domain/src/entities/tag_preset.dart';
 export 'package:alnetto_domain/src/entities/user_profile.dart';
 export 'package:alnetto_domain/src/exceptions/domain_exception.dart';
 export 'package:alnetto_domain/src/failures/app_failure.dart';

@@ -1,218 +1,199 @@
 import 'package:alnetto_design_system/src/theme/app_category_icons.dart';
 import 'package:alnetto_design_system/src/theme/category_color_pair.dart';
+import 'package:alnetto_design_system/src/tokens/app_brand_colors_extended.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Material 3 tonal brand color pairs calibrated for WCAG 2.1 AA (>= 4.5:1)
 /// across both Light and Dark themes.
 abstract final class AppBrandColors {
-  static const _BrandTonalSpec _achromatic = _BrandTonalSpec(
-    light: CategoryColorPair(foreground: Color(0xFF1A1C1E), container: Color(0xFFE6E8EC)),
-    dark: CategoryColorPair(foreground: Color(0xFFE6E8EC), container: Color(0xFF26292E)),
-  );
+  static const Map<String, BrandTonalSpec> _specs = {
+    // Ecosystems, Marketplaces & Payments
+    'amazon': BrandTonalPalettes.amazonAmber,
+    'paypal': BrandTonalPalettes.paypalBlue,
+    'apple': BrandTonalPalettes.achromatic,
+    'google': BrandTonalPalettes.googleCobalt,
+    'klarna': BrandTonalPalettes.klarnaPink,
+    'scalapay': BrandTonalPalettes.klarnaPink,
+    'satispay': BrandTonalPalettes.netflixRed,
+    'ebay': BrandTonalPalettes.youtubeCrimson,
+    'apple_pay': BrandTonalPalettes.achromatic,
+    'google_pay': BrandTonalPalettes.googleCobalt,
+    'app_store': BrandTonalPalettes.skyBlue,
+    'google_play': BrandTonalPalettes.deliverooTeal,
+    'microsoft': BrandTonalPalettes.googleCobalt,
+    'stripe': BrandTonalPalettes.discordIndigo,
+    'playstation': BrandTonalPalettes.playstationBlue,
+    'xbox': BrandTonalPalettes.xboxGreen,
+    'steam': BrandTonalPalettes.achromatic,
 
-  static const _BrandTonalSpec _spotifyGreen = _BrandTonalSpec(
-    light: CategoryColorPair(foreground: Color(0xFF0A662E), container: Color(0xFFDDF5E4)),
-    dark: CategoryColorPair(foreground: Color(0xFF5CE08C), container: Color(0xFF0D2E1A)),
-  );
+    // Italian & European Banks & Accounts
+    'intesa_sanpaolo': BrandTonalPalettes.spotifyGreen,
+    'unicredit': BrandTonalPalettes.vodafoneRed,
+    'fineco': BrandTonalPalettes.paypalBlue,
+    'poste_italiane': BrandTonalPalettes.glovoYellow,
+    'mediolanum': BrandTonalPalettes.playstationBlue,
+    'bper': BrandTonalPalettes.deliverooTeal,
+    'banco_bpm': BrandTonalPalettes.skyBlue,
+    'revolut': BrandTonalPalettes.achromatic,
+    'n26': BrandTonalPalettes.deliverooTeal,
+    'wise': BrandTonalPalettes.duolingoGreen,
+    'bbva': BrandTonalPalettes.paypalBlue,
+    'ing': BrandTonalPalettes.stravaOrange,
+    'hype': BrandTonalPalettes.canvaCyan,
+    'bnl': BrandTonalPalettes.spotifyGreen,
+    'credit_agricole': BrandTonalPalettes.deliverooTeal,
+    'mps': BrandTonalPalettes.figmaCoral,
+    'credem': BrandTonalPalettes.youtubeCrimson,
+    'illimity': BrandTonalPalettes.twitchPurple,
+    'buddybank': BrandTonalPalettes.achromatic,
 
-  static const _BrandTonalSpec _netflixRed = _BrandTonalSpec(
-    light: CategoryColorPair(foreground: Color(0xFFB30912), container: Color(0xFFFDE3E4)),
-    dark: CategoryColorPair(foreground: Color(0xFFFF858B), container: Color(0xFF380F12)),
-  );
+    // Consumer Financing & BNPL
+    'findomestic': BrandTonalPalettes.spotifyGreen,
+    'agos': BrandTonalPalettes.xboxGreen,
+    'compass': BrandTonalPalettes.skyBlue,
+    'cofidis': BrandTonalPalettes.netflixRed,
+    'santander': BrandTonalPalettes.vodafoneRed,
+    'ca_auto_bank': BrandTonalPalettes.playstationBlue,
+    'heylight': BrandTonalPalettes.amazonAmber,
+    'afterpay': BrandTonalPalettes.deliverooTeal,
 
-  static const _BrandTonalSpec _amazonAmber = _BrandTonalSpec(
-    light: CategoryColorPair(foreground: Color(0xFF8C4A00), container: Color(0xFFFFEBD6)),
-    dark: CategoryColorPair(foreground: Color(0xFFFFB76B), container: Color(0xFF33200B)),
-  );
+    // Italian & European Telecom
+    'iliad': BrandTonalPalettes.vodafoneRed,
+    'tim': BrandTonalPalettes.paypalBlue,
+    'vodafone': BrandTonalPalettes.vodafoneRed,
+    'windtre': BrandTonalPalettes.stravaOrange,
+    'fastweb': BrandTonalPalettes.glovoYellow,
+    'postemobile': BrandTonalPalettes.glovoYellow,
+    'eolo': BrandTonalPalettes.skyBlue,
+    'ho_mobile': BrandTonalPalettes.twitchPurple,
+    'very_mobile': BrandTonalPalettes.spotifyGreen,
+    'kena_mobile': BrandTonalPalettes.amazonAmber,
+    'coopvoce': BrandTonalPalettes.netflixRed,
+    'tiscali': BrandTonalPalettes.protonViolet,
+    'spusu': BrandTonalPalettes.duolingoGreen,
+    'aruba': BrandTonalPalettes.netflixRed,
+    'dimensione': BrandTonalPalettes.googleCobalt,
+    'orange': BrandTonalPalettes.stravaOrange,
+    'o2': BrandTonalPalettes.playstationBlue,
+    'verizon': BrandTonalPalettes.netflixRed,
 
-  static const _BrandTonalSpec _paypalBlue = _BrandTonalSpec(
-    light: CategoryColorPair(foreground: Color(0xFF003087), container: Color(0xFFE0ECFF)),
-    dark: CategoryColorPair(foreground: Color(0xFF80B3FF), container: Color(0xFF0E203D)),
-  );
+    // Italian & European Energy & Gas
+    'enel': BrandTonalPalettes.canvaCyan,
+    'eni_plenitude': BrandTonalPalettes.glovoYellow,
+    'nen': BrandTonalPalettes.twitchPurple,
+    'octopus_energy': BrandTonalPalettes.klarnaPink,
+    'a2a': BrandTonalPalettes.skyBlue,
+    'edison': BrandTonalPalettes.stravaOrange,
+    'hera': BrandTonalPalettes.discordIndigo,
+    'iren': BrandTonalPalettes.deliverooTeal,
+    'acea': BrandTonalPalettes.canvaCyan,
+    'sorgenia': BrandTonalPalettes.spotifyGreen,
+    'pulsee': BrandTonalPalettes.protonViolet,
+    'illumia': BrandTonalPalettes.amazonAmber,
+    'dolomiti_energia': BrandTonalPalettes.duolingoGreen,
+    'alperia': BrandTonalPalettes.deliverooTeal,
+    'estra': BrandTonalPalettes.googleCobalt,
+    'eon': BrandTonalPalettes.vodafoneRed,
+    'engie': BrandTonalPalettes.skyBlue,
+    'iberdrola': BrandTonalPalettes.duolingoGreen,
+    'edf': BrandTonalPalettes.paypalBlue,
 
-  static const _BrandTonalSpec _googleCobalt = _BrandTonalSpec(
-    light: CategoryColorPair(foreground: Color(0xFF174EA6), container: Color(0xFFE2EDFF)),
-    dark: CategoryColorPair(foreground: Color(0xFF8AB4F8), container: Color(0xFF132540)),
-  );
-
-  static const _BrandTonalSpec _klarnaPink = _BrandTonalSpec(
-    light: CategoryColorPair(foreground: Color(0xFF8F1D4C), container: Color(0xFFFFE3EE)),
-    dark: CategoryColorPair(foreground: Color(0xFFFFA8CA), container: Color(0xFF381223)),
-  );
-
-  static const _BrandTonalSpec _xboxGreen = _BrandTonalSpec(
-    light: CategoryColorPair(foreground: Color(0xFF0F6B10), container: Color(0xFFE0F5E0)),
-    dark: CategoryColorPair(foreground: Color(0xFF7BE07B), container: Color(0xFF102E11)),
-  );
-
-  static const _BrandTonalSpec _playstationBlue = _BrandTonalSpec(
-    light: CategoryColorPair(foreground: Color(0xFF00439C), container: Color(0xFFE0ECFF)),
-    dark: CategoryColorPair(foreground: Color(0xFF7CB2FF), container: Color(0xFF0E213D)),
-  );
-
-  static const _BrandTonalSpec _discordIndigo = _BrandTonalSpec(
-    light: CategoryColorPair(foreground: Color(0xFF3F48CC), container: Color(0xFFE7E9FF)),
-    dark: CategoryColorPair(foreground: Color(0xFFA6ACFF), container: Color(0xFF1B1F42)),
-  );
-
-  static const _BrandTonalSpec _twitchPurple = _BrandTonalSpec(
-    light: CategoryColorPair(foreground: Color(0xFF6428B4), container: Color(0xFFF0E5FF)),
-    dark: CategoryColorPair(foreground: Color(0xFFC69EFF), container: Color(0xFF281642)),
-  );
-
-  static const _BrandTonalSpec _youtubeCrimson = _BrandTonalSpec(
-    light: CategoryColorPair(foreground: Color(0xFFB80000), container: Color(0xFFFFE3E3)),
-    dark: CategoryColorPair(foreground: Color(0xFFFF8989), container: Color(0xFF3A1010)),
-  );
-
-  static const _BrandTonalSpec _vodafoneRed = _BrandTonalSpec(
-    light: CategoryColorPair(foreground: Color(0xFFB50000), container: Color(0xFFFFE4E4)),
-    dark: CategoryColorPair(foreground: Color(0xFFFF8888), container: Color(0xFF381010)),
-  );
-
-  static const _BrandTonalSpec _stravaOrange = _BrandTonalSpec(
-    light: CategoryColorPair(foreground: Color(0xFFA33200), container: Color(0xFFFFE6DC)),
-    dark: CategoryColorPair(foreground: Color(0xFFFF9E75), container: Color(0xFF38180A)),
-  );
-
-  static const _BrandTonalSpec _deliverooTeal = _BrandTonalSpec(
-    light: CategoryColorPair(foreground: Color(0xFF006B65), container: Color(0xFFD9F5F2)),
-    dark: CategoryColorPair(foreground: Color(0xFF5CE0D6), container: Color(0xFF0B2E2B)),
-  );
-
-  static const _BrandTonalSpec _duolingoGreen = _BrandTonalSpec(
-    light: CategoryColorPair(foreground: Color(0xFF2F6E00), container: Color(0xFFE6F7D9)),
-    dark: CategoryColorPair(foreground: Color(0xFF93E653), container: Color(0xFF1A2E0B)),
-  );
-
-  static const _BrandTonalSpec _canvaCyan = _BrandTonalSpec(
-    light: CategoryColorPair(foreground: Color(0xFF006778), container: Color(0xFFD9F4F8)),
-    dark: CategoryColorPair(foreground: Color(0xFF64D8EB), container: Color(0xFF0C2B33)),
-  );
-
-  static const _BrandTonalSpec _figmaCoral = _BrandTonalSpec(
-    light: CategoryColorPair(foreground: Color(0xFF9E2B16), container: Color(0xFFFFE6E0)),
-    dark: CategoryColorPair(foreground: Color(0xFFFF9A87), container: Color(0xFF381610)),
-  );
-
-  static const _BrandTonalSpec _protonViolet = _BrandTonalSpec(
-    light: CategoryColorPair(foreground: Color(0xFF4D34B3), container: Color(0xFFEBE6FF)),
-    dark: CategoryColorPair(foreground: Color(0xFFB5A4FF), container: Color(0xFF201842)),
-  );
-
-  static const _BrandTonalSpec _glovoYellow = _BrandTonalSpec(
-    light: CategoryColorPair(foreground: Color(0xFF7A5200), container: Color(0xFFFFF0CC)),
-    dark: CategoryColorPair(foreground: Color(0xFFFFCF66), container: Color(0xFF33260A)),
-  );
-
-  static const _BrandTonalSpec _skyBlue = _BrandTonalSpec(
-    light: CategoryColorPair(foreground: Color(0xFF004F9E), container: Color(0xFFE0EEFF)),
-    dark: CategoryColorPair(foreground: Color(0xFF7ABAFF), container: Color(0xFF0E233B)),
-  );
-
-  static const _BrandTonalSpec _daznGold = _BrandTonalSpec(
-    light: CategoryColorPair(foreground: Color(0xFF1C1F22), container: Color(0xFFF2F3F5)),
-    dark: CategoryColorPair(foreground: Color(0xFFF2F4F7), container: Color(0xFF23262B)),
-  );
-
-  static const Map<String, _BrandTonalSpec> _specs = {
-    // Multi-expense aggregators & payments
-    'amazon': _amazonAmber,
-    'paypal': _paypalBlue,
-    'apple': _achromatic,
-    'google': _googleCobalt,
-    'klarna': _klarnaPink,
-    'ebay': _youtubeCrimson,
-    'apple_pay': _achromatic,
-    'google_pay': _googleCobalt,
-    'app_store': _skyBlue,
-    'google_play': _deliverooTeal,
-    'microsoft': _googleCobalt,
-    'stripe': _discordIndigo,
-    'playstation': _playstationBlue,
-    'xbox': _xboxGreen,
-    'steam': _achromatic,
+    // Insurance & Mobility
+    'generali': BrandTonalPalettes.netflixRed,
+    'unipolsai': BrandTonalPalettes.paypalBlue,
+    'allianz': BrandTonalPalettes.playstationBlue,
+    'axa': BrandTonalPalettes.discordIndigo,
+    'zurich': BrandTonalPalettes.skyBlue,
+    'prima': BrandTonalPalettes.twitchPurple,
+    'genertel': BrandTonalPalettes.spotifyGreen,
+    'verti': BrandTonalPalettes.stravaOrange,
+    'linear': BrandTonalPalettes.amazonAmber,
+    'quixa': BrandTonalPalettes.canvaCyan,
+    'reale_mutua': BrandTonalPalettes.paypalBlue,
+    'telepass': BrandTonalPalettes.glovoYellow,
+    'unipolmove': BrandTonalPalettes.skyBlue,
+    'mooneygo': BrandTonalPalettes.protonViolet,
+    'trenitalia': BrandTonalPalettes.spotifyGreen,
+    'italo': BrandTonalPalettes.netflixRed,
+    'leasys': BrandTonalPalettes.googleCobalt,
+    'arval': BrandTonalPalettes.spotifyGreen,
+    'ayvens': BrandTonalPalettes.deliverooTeal,
+    'tesla': BrandTonalPalettes.netflixRed,
+    'volkswagen': BrandTonalPalettes.playstationBlue,
+    'bmw': BrandTonalPalettes.skyBlue,
+    'toyota': BrandTonalPalettes.netflixRed,
 
     // Streaming, Music & Entertainment
-    'spotify': _spotifyGreen,
-    'netflix': _netflixRed,
-    'dazn': _daznGold,
-    'sky': _skyBlue,
-    'youtube': _youtubeCrimson,
-    'crunchyroll': _stravaOrange,
-    'twitch': _twitchPurple,
-    'tidal': _achromatic,
-    'deezer': _protonViolet,
-    'soundcloud': _stravaOrange,
-    'audible': _amazonAmber,
-    'paramount_plus': _playstationBlue,
-    'hbo': _achromatic,
-    'max': _playstationBlue,
-    'mubi': _achromatic,
-    'vimeo': _canvaCyan,
+    'spotify': BrandTonalPalettes.spotifyGreen,
+    'netflix': BrandTonalPalettes.netflixRed,
+    'dazn': BrandTonalPalettes.daznGold,
+    'sky': BrandTonalPalettes.skyBlue,
+    'youtube': BrandTonalPalettes.youtubeCrimson,
+    'crunchyroll': BrandTonalPalettes.stravaOrange,
+    'twitch': BrandTonalPalettes.twitchPurple,
+    'tidal': BrandTonalPalettes.achromatic,
+    'deezer': BrandTonalPalettes.protonViolet,
+    'soundcloud': BrandTonalPalettes.stravaOrange,
+    'audible': BrandTonalPalettes.amazonAmber,
+    'paramount_plus': BrandTonalPalettes.playstationBlue,
+    'hbo': BrandTonalPalettes.achromatic,
+    'max': BrandTonalPalettes.playstationBlue,
+    'mubi': BrandTonalPalettes.achromatic,
+    'vimeo': BrandTonalPalettes.canvaCyan,
 
     // Gaming & Social
-    'discord': _discordIndigo,
-    'ea': _netflixRed,
-    'nvidia': _duolingoGreen,
-    'roblox': _achromatic,
-    'telegram': _skyBlue,
-    'whatsapp': _spotifyGreen,
-    'instagram': _klarnaPink,
-    'tiktok': _achromatic,
-    'x_twitter': _achromatic,
-    'meta': _playstationBlue,
-    'linkedin': _playstationBlue,
-    'patreon': _figmaCoral,
-    'substack': _stravaOrange,
+    'discord': BrandTonalPalettes.discordIndigo,
+    'ea': BrandTonalPalettes.netflixRed,
+    'nvidia': BrandTonalPalettes.duolingoGreen,
+    'roblox': BrandTonalPalettes.achromatic,
+    'telegram': BrandTonalPalettes.skyBlue,
+    'whatsapp': BrandTonalPalettes.spotifyGreen,
+    'instagram': BrandTonalPalettes.klarnaPink,
+    'tiktok': BrandTonalPalettes.achromatic,
+    'x_twitter': BrandTonalPalettes.achromatic,
+    'meta': BrandTonalPalettes.playstationBlue,
+    'linkedin': BrandTonalPalettes.playstationBlue,
+    'patreon': BrandTonalPalettes.figmaCoral,
+    'substack': BrandTonalPalettes.stravaOrange,
 
     // AI, Productivity, Cloud & Security
-    'anthropic': _amazonAmber,
-    'google_gemini': _googleCobalt,
-    'perplexity': _canvaCyan,
-    'github': _achromatic,
-    'gitlab': _stravaOrange,
-    'cursor': _achromatic,
-    'jetbrains': _twitchPurple,
-    'figma': _figmaCoral,
-    'notion': _achromatic,
-    'dropbox': _playstationBlue,
-    'google_drive': _googleCobalt,
-    'one_password': _playstationBlue,
-    'bitwarden': _playstationBlue,
-    'nordvpn': _skyBlue,
-    'proton': _protonViolet,
-    'expressvpn': _netflixRed,
-    'surfshark': _deliverooTeal,
-    'slack': _twitchPurple,
-    'trello': _playstationBlue,
-    'jira': _googleCobalt,
-    'digital_ocean': _playstationBlue,
-    'wordpress': _skyBlue,
-    'cloudflare': _amazonAmber,
+    'anthropic': BrandTonalPalettes.amazonAmber,
+    'google_gemini': BrandTonalPalettes.googleCobalt,
+    'perplexity': BrandTonalPalettes.canvaCyan,
+    'github': BrandTonalPalettes.achromatic,
+    'gitlab': BrandTonalPalettes.stravaOrange,
+    'cursor': BrandTonalPalettes.achromatic,
+    'jetbrains': BrandTonalPalettes.twitchPurple,
+    'figma': BrandTonalPalettes.figmaCoral,
+    'notion': BrandTonalPalettes.achromatic,
+    'dropbox': BrandTonalPalettes.playstationBlue,
+    'google_drive': BrandTonalPalettes.googleCobalt,
+    'one_password': BrandTonalPalettes.playstationBlue,
+    'bitwarden': BrandTonalPalettes.playstationBlue,
+    'nordvpn': BrandTonalPalettes.skyBlue,
+    'proton': BrandTonalPalettes.protonViolet,
+    'expressvpn': BrandTonalPalettes.netflixRed,
+    'surfshark': BrandTonalPalettes.deliverooTeal,
+    'slack': BrandTonalPalettes.twitchPurple,
+    'trello': BrandTonalPalettes.playstationBlue,
+    'jira': BrandTonalPalettes.googleCobalt,
+    'digital_ocean': BrandTonalPalettes.playstationBlue,
+    'wordpress': BrandTonalPalettes.skyBlue,
+    'cloudflare': BrandTonalPalettes.amazonAmber,
 
-    // Telco, Fintech, Retail, Delivery & Mobility
-    'vodafone': _vodafoneRed,
-    'orange': _stravaOrange,
-    'o2': _playstationBlue,
-    'verizon': _netflixRed,
-    'revolut': _achromatic,
-    'n26': _deliverooTeal,
-    'wise': _duolingoGreen,
-    'afterpay': _deliverooTeal,
-    'mediaworld': _netflixRed,
-    'ikea': _playstationBlue,
-    'leroy_merlin': _duolingoGreen,
-    'deliveroo': _deliverooTeal,
-    'glovo': _glovoYellow,
-    'uber': _achromatic,
-    'airbnb': _klarnaPink,
-    'strava': _stravaOrange,
-    'duolingo': _duolingoGreen,
-    'tesla': _netflixRed,
-    'volkswagen': _playstationBlue,
-    'bmw': _skyBlue,
-    'toyota': _netflixRed,
+    // Retail, Delivery & Lifestyle
+    'mediaworld': BrandTonalPalettes.netflixRed,
+    'ikea': BrandTonalPalettes.playstationBlue,
+    'leroy_merlin': BrandTonalPalettes.duolingoGreen,
+    'deliveroo': BrandTonalPalettes.deliverooTeal,
+    'glovo': BrandTonalPalettes.glovoYellow,
+    'uber': BrandTonalPalettes.achromatic,
+    'airbnb': BrandTonalPalettes.klarnaPink,
+    'strava': BrandTonalPalettes.stravaOrange,
+    'duolingo': BrandTonalPalettes.duolingoGreen,
+
+    // Extended SimpleIcons brand catalog
+    ...kExtendedBrandColorSpecs,
   };
 
   /// Returns `true` if [iconKey] resolves to a canonical brand with calibrated colors.
@@ -230,12 +211,4 @@ abstract final class AppBrandColors {
     if (spec == null) return null;
     return brightness == Brightness.dark ? spec.dark : spec.light;
   }
-}
-
-@immutable
-final class _BrandTonalSpec {
-  const _BrandTonalSpec({required this.light, required this.dark});
-
-  final CategoryColorPair light;
-  final CategoryColorPair dark;
 }

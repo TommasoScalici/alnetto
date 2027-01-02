@@ -287,19 +287,19 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 50));
       expect(proContainer.read(proProvider).asData!.value.suggestions, isEmpty);
 
-      proContainer.read(proProvider.notifier).setTitle('Amazon Prime');
+      proContainer.read(proProvider.notifier).setTitle('Bolletta NeN');
       await Future<void>.delayed(const Duration(milliseconds: 50));
       final proState = proContainer.read(proProvider).asData!.value;
       expect(proState.suggestions, isNotEmpty);
-      final suggestion = proState.suggestions.firstWhere((s) => s.suggestedTag == 'Amazon Prime');
-      expect(suggestion.suggestedTag, equals('Amazon Prime'));
+      final suggestion = proState.suggestions.firstWhere((s) => s.suggestedTag == 'Casa');
+      expect(suggestion.suggestedTag, equals('Casa'));
       await proContainer.read(proProvider.notifier).applySuggestion(suggestion);
 
       final updatedState = proContainer.read(proProvider).asData!.value;
-      expect(updatedState.primaryCategoryId, equals(SystemCategories.subscriptionsId));
+      expect(updatedState.primaryCategoryId, equals(SystemCategories.utilitiesId));
       expect(
         updatedState.availableCategories.any(
-          (c) => c.name == 'Amazon Prime' && updatedState.secondaryCategoryIds.contains(c.id),
+          (c) => c.name == 'Casa' && updatedState.secondaryCategoryIds.contains(c.id),
         ),
         isTrue,
       );

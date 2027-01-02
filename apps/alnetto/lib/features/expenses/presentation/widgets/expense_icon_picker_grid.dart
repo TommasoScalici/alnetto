@@ -25,43 +25,10 @@ class ExpenseIconPickerGrid extends StatelessWidget {
   /// Human-readable display label for [key] used in search matching and TalkBack semantics.
   static String displayNameFor(AppLocalizations l10n, String key) {
     if (AppCategoryIcons.isBrand(key)) {
-      return _brandDisplayNames[key] ??
-          key
-              .split('_')
-              .where((part) => part.isNotEmpty)
-              .map((part) => '${part[0].toUpperCase()}${part.substring(1)}')
-              .join(' ');
+      return AppCategoryIcons.brandDisplayName(key);
     }
     return l10n.categoryIconLabel(key);
   }
-
-  static const Map<String, String> _brandDisplayNames = {
-    'x_twitter': 'X (Twitter)',
-    'paypal': 'PayPal',
-    'youtube': 'YouTube',
-    'github': 'GitHub',
-    'gitlab': 'GitLab',
-    'linkedin': 'LinkedIn',
-    'whatsapp': 'WhatsApp',
-    'tiktok': 'TikTok',
-    'ebay': 'eBay',
-    'soundcloud': 'SoundCloud',
-    'wordpress': 'WordPress',
-    'playstation': 'PlayStation',
-    'digital_ocean': 'DigitalOcean',
-    'one_password': '1Password',
-    'google_gemini': 'Google Gemini',
-    'paramount_plus': 'Paramount+',
-    'leroy_merlin': 'Leroy Merlin',
-    'dazn': 'DAZN',
-    'hbo': 'HBO',
-    'mubi': 'MUBI',
-    'ea': 'EA',
-    'o2': 'O2',
-    'n26': 'N26',
-    'ikea': 'IKEA',
-    'bmw': 'BMW',
-  };
 
   @override
   Widget build(BuildContext context) {
@@ -136,7 +103,11 @@ class _IconGridTile extends StatelessWidget {
             ),
           ),
           child: Center(
-            child: Icon(AppCategoryIcons.resolve(iconKey), color: fgColor, size: AppSpacing.iconXl),
+            child: AnCategoryGlyph(
+              glyph: AppCategoryIcons.resolveGlyph(iconKey),
+              color: fgColor,
+              size: AppSpacing.iconXl,
+            ),
           ),
         ),
       ),
@@ -149,7 +120,7 @@ class ExpenseIconModeTile extends StatelessWidget {
   /// Creates an [ExpenseIconModeTile].
   const ExpenseIconModeTile({
     required this.tileKey,
-    required this.icon,
+    required this.glyph,
     required this.colors,
     required this.title,
     required this.subtitle,
@@ -159,7 +130,7 @@ class ExpenseIconModeTile extends StatelessWidget {
   });
 
   final Key tileKey;
-  final IconData icon;
+  final CategoryGlyph glyph;
   final CategoryColorPair colors;
   final String title;
   final String subtitle;
@@ -194,7 +165,11 @@ class ExpenseIconModeTile extends StatelessWidget {
               height: AppSpacing.badgeMd,
               decoration: BoxDecoration(color: colors.container, borderRadius: AppRadii.brSm),
               alignment: Alignment.center,
-              child: Icon(icon, color: colors.foreground, size: AppSpacing.iconMd),
+              child: AnCategoryGlyph(
+                glyph: glyph,
+                color: colors.foreground,
+                size: AppSpacing.iconMd,
+              ),
             ),
             AppSpacing.gapHMd,
             Expanded(

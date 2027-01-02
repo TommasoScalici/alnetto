@@ -199,6 +199,9 @@ final class Expense {
   /// Normalized monthly financial equivalent cost for this expense.
   Money get monthlyEquivalent => recurrence.toMonthlyEquivalent(amount);
 
+  /// Normalized yearly financial equivalent cost for this expense without intermediate monthly rounding.
+  Money get yearlyEquivalent => recurrence.toYearlyEquivalent(amount);
+
   /// Calculates the next due payment date strictly relative to [from].
   ///
   /// Returns `null` if the expense is paused indefinitely or if no due dates exist before or at [endDate].

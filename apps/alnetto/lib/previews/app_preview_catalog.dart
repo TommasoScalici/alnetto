@@ -213,6 +213,11 @@ final List<PreviewEntry> kAppPreviewCatalog = List.unmodifiable([
     builder: previewCategoriesError,
   ),
   const PreviewEntry(
+    name: 'Categories — Tag Preset Suggestions Card',
+    category: 'Settings',
+    builder: previewTagPresetSuggestionsCard,
+  ),
+  const PreviewEntry(
     name: 'Settings — Notifications Card (Enabled)',
     category: 'Settings',
     builder: previewSettingsNotificationsCardEnabled,

@@ -138,5 +138,100 @@ void main() {
       expect(savedIconKey, equals('directions_car'));
       expect(savedColorKey, equals('rose'));
     });
+
+    testWidgets('filters general icons via search and excludes brand icons for new tags', (
+      tester,
+    ) async {
+      String? savedName;
+      String? savedIconKey;
+
+      await tester.pumpAlNetto(
+        store: store,
+        clock: fakeClock,
+        child: CategoryEditorDialog(
+          onSave: ({required name, required iconKey, required colorKey}) {
+            savedName = name;
+            savedIconKey = iconKey;
+          },
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Brand icons are not selectable for new secondary tags.
+      await tester.enterText(find.byKey(const Key('category_icon_picker_search')), 'Intesa');
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('category_icon_tile_intesa_sanpaolo')), findsNothing);
+
+      // General Material icons are searchable and selectable without altering user input.
+      await tester.enterText(find.byType(TextFormField), 'Conto Famiglia');
+      await tester.enterText(
+        find.byKey(const Key('category_icon_picker_search')),
+        'account_balance',
+      );
+      await tester.pumpAndSettle();
+
+      final bankTile = find.byKey(const Key('category_icon_tile_account_balance'));
+      expect(bankTile, findsOneWidget);
+      await tester.tap(bankTile);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Salva'));
+      await tester.pumpAndSettle();
+
+      expect(savedName, equals('Conto Famiglia'));
+      expect(savedIconKey, equals('account_balance'));
+    });
+
+    testWidgets('preserves a legacy brand icon when editing an existing custom category', (
+      tester,
+    ) async {
+      String? savedIconKey;
+      final legacyBrandTag = Category(
+        id: const CategoryId.fromTrusted('cat-legacy-amazon'),
+        name: 'Amazon',
+        iconKey: 'amazon',
+        colorKey: 'amber',
+      );
+
+      await tester.pumpAlNetto(
+        store: store,
+        clock: fakeClock,
+        child: CategoryEditorDialog(
+          category: legacyBrandTag,
+          onSave: ({required name, required iconKey, required colorKey}) {
+            savedIconKey = iconKey;
+          },
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('category_icon_tile_amazon')), findsOneWidget);
+      await tester.tap(find.text('Salva'));
+      await tester.pumpAndSettle();
+
+      expect(savedIconKey, equals('amazon'));
+    });
+
+    testWidgets('creates a context tag in 1 tap from TagPresetSuggestionsCard', (tester) async {
+      for (final pillar in SystemCategories.all) {
+        await store.categories.saveCategory(pillar);
+      }
+
+      await tester.pumpAlNetto(store: store, clock: fakeClock, child: const CategoriesScreen());
+
+      final homePresetChip = find.byKey(const Key('tag_preset_chip_home'));
+      await tester.scrollUntilVisible(homePresetChip, 250);
+      expect(homePresetChip, findsOneWidget);
+
+      await tester.tap(homePresetChip);
+      await tester.pumpAndSettle();
+
+      final categories = await store.categories.getCategories();
+      final createdHome = categories.where((c) => !c.isSystem && c.name == 'Casa');
+      expect(createdHome, hasLength(1));
+      expect(createdHome.first.iconKey, equals(TagPresets.home.iconKey));
+      expect(createdHome.first.colorKey, equals(TagPresets.home.colorKey));
+      expect(find.byKey(const Key('tag_preset_chip_home')), findsNothing);
+    });
   });
 }

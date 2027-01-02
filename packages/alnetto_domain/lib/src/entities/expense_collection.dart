@@ -13,6 +13,14 @@ extension ExpenseCollectionX on Iterable<Expense> {
     return fold(Money.zero(currency), (total, expense) => total + expense.monthlyEquivalent);
   }
 
+  /// Calculates the total yearly financial equivalent for all expenses in this collection
+  /// directly without intermediate monthly round-trip rounding drift.
+  ///
+  /// Throws [CurrencyMismatchException] if any expense currency differs from [currency].
+  Money totalYearlyEquivalent({Currency currency = Currency.eur}) {
+    return fold(Money.zero(currency), (total, expense) => total + expense.yearlyEquivalent);
+  }
+
   /// Calculates the portion of accrued monthly commitments ("Spalmato") debited in the month of
   /// [date] on or prior to [date].
   ///

@@ -111,8 +111,11 @@ class ExpenseFormController extends _$ExpenseFormController {
       }
     }
 
+    final seenTagNames = <String>{};
     final effectiveSuggestions = isPro
-        ? validSuggestions.where((s) => s.suggestAsTag).toList(growable: false)
+        ? validSuggestions
+              .where((s) => s.suggestAsTag && seenTagNames.add(s.suggestedTag.trim().toLowerCase()))
+              .toList(growable: false)
         : const <CategorySuggestion>[];
 
     state = AsyncData(

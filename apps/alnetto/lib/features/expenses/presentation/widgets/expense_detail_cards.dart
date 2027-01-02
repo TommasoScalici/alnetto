@@ -125,7 +125,11 @@ class _CategoryBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(visual.icon, size: AppSpacing.iconSm, color: visual.colors.foreground),
+          AnCategoryGlyph(
+            glyph: visual.glyph,
+            size: AppSpacing.iconSm,
+            color: visual.colors.foreground,
+          ),
           const SizedBox(width: AppSpacing.xs),
           Flexible(
             child: Text(

@@ -5,6 +5,7 @@ import 'package:alnetto_design_system/src/tokens/app_radii.dart';
 import 'package:alnetto_design_system/src/tokens/app_spacing.dart';
 import 'package:alnetto_design_system/src/tokens/app_typography.dart';
 import 'package:alnetto_design_system/src/widgets/an_amount_text.dart';
+import 'package:alnetto_design_system/src/widgets/an_category_glyph.dart';
 import 'package:alnetto_design_system/src/widgets/expense_tag_badge_data.dart';
 import 'package:alnetto_design_system/src/widgets/expense_tile_badge_section.dart';
 import 'package:alnetto_design_system/src/widgets/expense_tile_installment_section.dart';
@@ -140,8 +141,8 @@ class AnExpenseTile extends StatelessWidget {
                     borderRadius: AppRadii.brMd,
                   ),
                   alignment: Alignment.center,
-                  child: Icon(
-                    leadingVisual.icon,
+                  child: AnCategoryGlyph(
+                    glyph: leadingVisual.glyph,
                     color: leadingVisual.colors.foreground,
                     size: AppSpacing.iconLg,
                   ),

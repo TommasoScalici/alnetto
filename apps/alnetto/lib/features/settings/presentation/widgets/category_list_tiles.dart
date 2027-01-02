@@ -174,7 +174,12 @@ class CustomCategoryTile extends StatelessWidget {
           width: AppSpacing.badgeLg,
           height: AppSpacing.badgeLg,
           decoration: BoxDecoration(color: visual.colors.container, borderRadius: AppRadii.brSm),
-          child: Icon(visual.icon, color: visual.colors.foreground, size: AppSpacing.iconLg),
+          alignment: Alignment.center,
+          child: AnCategoryGlyph(
+            glyph: visual.glyph,
+            color: visual.colors.foreground,
+            size: AppSpacing.iconLg,
+          ),
         ),
         title: Text(
           category.localizedName(context.l10n),

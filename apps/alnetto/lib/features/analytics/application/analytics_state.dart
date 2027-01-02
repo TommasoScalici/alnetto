@@ -94,7 +94,7 @@ final class AnalyticsState {
   /// Normalized total monthly recurring expense cost.
   final Money totalMonthly;
 
-  /// Projected annual recurring expense cost (total monthly multiplied by 12).
+  /// Projected annual recurring expense cost aggregated directly from each expense's yearly equivalent.
   final Money totalYearly;
 
   /// Ordered 100% mathematical partition by primary category.

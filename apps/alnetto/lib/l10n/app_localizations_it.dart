@@ -244,6 +244,18 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String categoriesPresetCreatedToast(String name) {
+    return 'Tag \"$name\" aggiunto';
+  }
+
+  @override
+  String get categoriesQuickPresetsSubtitle =>
+      'Tocca un contesto per aggiungerlo subito ai tuoi tag';
+
+  @override
+  String get categoriesQuickPresetsTitle => 'Tag consigliati';
+
+  @override
   String get categoriesScreenAddAction => 'Nuova categoria';
 
   @override
@@ -403,6 +415,9 @@ class AppLocalizationsIt extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get categoryIconPickerSearchHint => 'Cerca icona...';
 
   @override
   String get categoryNameCare => 'Rette';

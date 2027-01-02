@@ -1,3 +1,4 @@
+import 'package:alnetto_design_system/src/theme/brand_icon_registry_extended.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:simple_icons/simple_icons.dart';
@@ -57,7 +58,7 @@ final Map<String, IconData> kCategoryIconRegistry = Map.unmodifiable({
   'cleaning_services': Icons.cleaning_services_rounded,
   'category': Icons.category_rounded,
 
-  // FontAwesome brand canonical keys (trademarks & multi-expense ecosystems)
+  // FontAwesome brand canonical keys
   'spotify': FontAwesomeIcons.spotify.data,
   'amazon': FontAwesomeIcons.amazon.data,
   'apple': FontAwesomeIcons.apple.data,
@@ -100,7 +101,7 @@ final Map<String, IconData> kCategoryIconRegistry = Map.unmodifiable({
   'wordpress': FontAwesomeIcons.wordpress.data,
   'cloudflare': FontAwesomeIcons.cloudflare.data,
 
-  // SimpleIcons brand canonical keys (streaming, AI, telco, fintech, productivity)
+  // Core SimpleIcons brand canonical keys
   'netflix': SimpleIcons.netflix,
   'dazn': SimpleIcons.dazn,
   'sky': SimpleIcons.sky,
@@ -148,4 +149,7 @@ final Map<String, IconData> kCategoryIconRegistry = Map.unmodifiable({
   'volkswagen': SimpleIcons.volkswagen,
   'bmw': SimpleIcons.bmw,
   'toyota': SimpleIcons.toyota,
+
+  // Extended SimpleIcons brand catalog
+  ...kExtendedBrandIconRegistry,
 });

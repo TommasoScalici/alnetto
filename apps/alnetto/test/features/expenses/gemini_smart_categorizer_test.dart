@@ -132,12 +132,54 @@ void main() {
         expect(results, hasLength(3));
         expect(results[0].iconKey, 'netflix');
         expect(results[0].colorKey, 'rose');
+        expect(results[0].suggestAsTag, isFalse);
         expect(results[1].iconKey, 'sports_esports');
         expect(results[1].colorKey, 'cyan');
+        expect(results[1].suggestAsTag, isTrue);
         expect(results[2].iconKey, 'directions_car');
         expect(results[2].colorKey, 'slate');
+        expect(results[2].suggestAsTag, isTrue);
       },
     );
+
+    test('suppresses all brand tags while preserving cross-cutting life contexts', () async {
+      final categorizer = GeminiSmartCategorizer(
+        textGenerator: (_) async => '''
+[
+  {
+    "primaryCategoryId": "cat-utilities",
+    "suggestedTag": "NeN",
+    "iconKey": "nen",
+    "colorKey": "purple",
+    "confidence": 0.94
+  },
+  {
+    "primaryCategoryId": "cat-utilities",
+    "suggestedTag": "Casa",
+    "iconKey": "home",
+    "colorKey": "amber",
+    "confidence": 0.91
+  },
+  {
+    "primaryCategoryId": "cat-loans",
+    "suggestedTag": "Intesa Sanpaolo",
+    "iconKey": "intesa_sanpaolo",
+    "colorKey": "emerald",
+    "confidence": 0.89
+  }
+]
+''',
+      );
+
+      final results = await categorizer.suggest(title: 'Bolletta NeN');
+      expect(results, hasLength(3));
+      expect(results[0].suggestedTag, 'NeN');
+      expect(results[0].suggestAsTag, isFalse);
+      expect(results[1].suggestedTag, 'Casa');
+      expect(results[1].suggestAsTag, isTrue);
+      expect(results[2].suggestedTag, 'Intesa Sanpaolo');
+      expect(results[2].suggestAsTag, isFalse);
+    });
 
     test('handles non-Exception errors gracefully and returns empty list', () async {
       final categorizer = GeminiSmartCategorizer(
