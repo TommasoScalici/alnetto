@@ -385,6 +385,8 @@ void main() {
         find.descendant(of: homeChipFinder, matching: find.byIcon(Icons.auto_awesome_rounded)),
         findsOneWidget,
       );
+      await tester.ensureVisible(homeChipFinder);
+      await tester.pumpAndSettle();
       await tester.tap(homeChipFinder);
       await tester.pumpAndSettle();
       expect(find.text('Casa'), findsWidgets);
