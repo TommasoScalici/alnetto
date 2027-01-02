@@ -2,7 +2,6 @@ import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:simple_icons/simple_icons.dart';
 
 void main() {
   group('AppCategoryIcons', () {
@@ -44,42 +43,14 @@ void main() {
       expect(AppCategoryIcons.resolve('google_play'), FontAwesomeIcons.googlePlay.data);
     });
 
-    test('resolves SimpleIcons brand keys and separates category vs expense catalogs', () {
-      expect(AppCategoryIcons.resolve('netflix'), SimpleIcons.netflix);
-      expect(AppCategoryIcons.resolve('dazn'), SimpleIcons.dazn);
-      expect(AppCategoryIcons.resolve('klarna'), SimpleIcons.klarna);
-      expect(AppCategoryIcons.resolve('vodafone'), SimpleIcons.vodafone);
-      expect(AppCategoryIcons.resolve('anthropic'), SimpleIcons.anthropic);
-      expect(AppCategoryIcons.resolve('figma'), SimpleIcons.figma);
-      expect(AppCategoryIcons.resolve('one_password'), SimpleIcons.n1password);
-
-      expect(
-        AppCategoryIcons.categoryBrandKeys,
-        everyElement(isIn(AppCategoryIcons.expenseBrandKeys)),
-      );
-      expect(AppCategoryIcons.categoryBrandKeys, containsAll(['amazon', 'paypal', 'klarna']));
-      expect(
-        AppCategoryIcons.categoryBrandKeys,
-        isNot(anyElement(isIn(['spotify', 'netflix', 'twitch', 'discord', 'strava']))),
-      );
-    });
-
     test('resolves semantic domain fallbacks for unmapped brand/category keywords', () {
       expect(AppCategoryIcons.resolve('disney_plus'), Icons.tv_rounded);
-      expect(AppCategoryIcons.resolve('telepass'), Icons.directions_car_rounded);
+      expect(AppCategoryIcons.resolve('telepass'), Icons.toll_rounded);
       expect(AppCategoryIcons.resolve('enel_energia'), Icons.bolt_rounded);
       expect(AppCategoryIcons.resolve('iliad_mobile'), Icons.smartphone_rounded);
       expect(AppCategoryIcons.resolve('fibra_casa'), Icons.wifi_rounded);
       expect(AppCategoryIcons.resolve('mutuo_intesasanpaolo'), Icons.account_balance_rounded);
       expect(AppCategoryIcons.resolve('palestra_fitness'), Icons.fitness_center_rounded);
-    });
-
-    test('isBrand correctly classifies brand vs generic icons', () {
-      expect(AppCategoryIcons.isBrand('spotify'), isTrue);
-      expect(AppCategoryIcons.isBrand('brand_amazon'), isTrue);
-      expect(AppCategoryIcons.isBrand('home'), isFalse);
-      expect(AppCategoryIcons.isBrand('bolt'), isFalse);
-      expect(AppCategoryIcons.isBrand(null), isFalse);
     });
 
     test('resolves synonyms and Italian aliases safely', () {

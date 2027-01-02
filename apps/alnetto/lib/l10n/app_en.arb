@@ -332,6 +332,24 @@
       }
     }
   },
+  "categoriesPresetCreatedToast": "Tag \"{name}\" added",
+  "@categoriesPresetCreatedToast": {
+    "description": "Toast shown after creating a secondary tag from a quick preset chip",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Home"
+      }
+    }
+  },
+  "categoriesQuickPresetsSubtitle": "Tap a context to add it immediately to your tags",
+  "@categoriesQuickPresetsSubtitle": {
+    "description": "Subtitle explaining 1-tap quick tag presets in CategoriesScreen"
+  },
+  "categoriesQuickPresetsTitle": "Suggested tags",
+  "@categoriesQuickPresetsTitle": {
+    "description": "Section title for 1-tap quick context tag presets in CategoriesScreen"
+  },
   "categoriesScreenAddAction": "New category",
   "@categoriesScreenAddAction": {
     "description": "Action button to add a new category"
@@ -463,6 +481,10 @@
         "example": "home"
       }
     }
+  },
+  "categoryIconPickerSearchHint": "Search icon...",
+  "@categoryIconPickerSearchHint": {
+    "description": "Placeholder text inside the search field of CategoryIconPicker"
   },
   "categoryNameCare": "Tuition & Care",
   "@categoryNameCare": {

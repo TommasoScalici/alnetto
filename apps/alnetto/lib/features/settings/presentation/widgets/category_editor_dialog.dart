@@ -68,7 +68,7 @@ class _CategoryEditorDialogState extends State<CategoryEditorDialog> {
     _nameController = TextEditingController(text: widget.category?.name ?? '');
     _selectedIconKey = widget.category != null
         ? AppCategoryIcons.canonicalKey(widget.category!.iconKey)
-        : AppCategoryIcons.supportedKeys.first;
+        : AppCategoryIcons.materialKeys.first;
     _selectedColorKey = widget.category != null
         ? AppCategoryColors.canonicalKey(widget.category!.colorKey)
         : AppCategoryColors.supportedKeys.first;

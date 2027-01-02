@@ -315,5 +315,48 @@ void main() {
         );
       });
     });
+
+    group('toYearlyEquivalent', () {
+      test('computes exact annual costs without intermediate monthly rounding drift', () {
+        // Yearly 49.90 EUR stays exact 49.90 EUR (not 4.16 * 12 = 49.92 EUR)
+        final yearly = Yearly(month: 1, dayOfMonth: 1);
+        expect(yearly.toYearlyEquivalent(const Money.fromCents(4990)), const Money.fromCents(4990));
+
+        // Weekly 10.00 EUR -> 520.00 EUR (not 43.33 * 12 = 519.96 EUR)
+        final weekly = Weekly(DateTime.monday);
+        expect(
+          weekly.toYearlyEquivalent(const Money.fromCents(1000)),
+          const Money.fromCents(52000),
+        );
+
+        // Monthly 9.99 EUR -> 119.88 EUR
+        final monthly = Monthly(1);
+        expect(
+          monthly.toYearlyEquivalent(const Money.fromCents(999)),
+          const Money.fromCents(11988),
+        );
+
+        // Quarterly 100.00 EUR -> 400.00 EUR (not 33.33 * 12 = 399.96 EUR)
+        final quarterly = EveryNMonths(intervalMonths: 3, dayOfMonth: 1);
+        expect(
+          quarterly.toYearlyEquivalent(const Money.fromCents(10000)),
+          const Money.fromCents(40000),
+        );
+
+        // Bimonthly 49.99 EUR -> 299.94 EUR (not 25.00 * 12 = 300.00 EUR)
+        final bimonthly = EveryNMonths(intervalMonths: 2, dayOfMonth: 1);
+        expect(
+          bimonthly.toYearlyEquivalent(const Money.fromCents(4999)),
+          const Money.fromCents(29994),
+        );
+
+        // Non-divisor interval (every 7 months, 100.00 EUR): 120000 / 7 = 17142.857 -> 17143 cents
+        final sevenMonths = EveryNMonths(intervalMonths: 7, dayOfMonth: 1);
+        expect(
+          sevenMonths.toYearlyEquivalent(const Money.fromCents(10000)),
+          const Money.fromCents(17143),
+        );
+      });
+    });
   });
 }

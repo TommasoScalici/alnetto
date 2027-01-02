@@ -206,8 +206,9 @@ final class ExpenseFormState {
   /// Whether the recurring expense is continuous with no scheduled termination date.
   bool get isContinuous => endDate == null;
 
-  /// Estimated annual cost for continuous expenses based on monthly equivalent.
-  Money? get yearlyEstimatedCost => monthlyEquivalent != null ? monthlyEquivalent! * 12 : null;
+  /// Estimated annual cost for continuous expenses computed directly from recurrence and amount.
+  Money? get yearlyEstimatedCost =>
+      isAmountValid ? recurrence.toYearlyEquivalent(parsedAmount!) : null;
 
   /// Maximum permitted single recurring expense amount in minor units (999,999.99 EUR = 99,999,999 cents).
   static const int maxExpenseMinorUnits = Money.maxAllowedMinorUnits;
@@ -267,8 +268,11 @@ final class ExpenseFormState {
       availableCategories.where((c) => c.id == primaryCategoryId).firstOrNull;
 
   /// Effective icon key resolved via the 3-state model (`null` = category fallback).
-  String? get resolvedExpenseIconKey =>
-      ExpenseIconDetector.resolveEffectiveIconKey(title: title, explicitIconKey: iconKey);
+  String? get resolvedExpenseIconKey => ExpenseIconDetector.resolveEffectiveIconKey(
+    title: title,
+    explicitIconKey: iconKey,
+    primaryCategoryIconKey: selectedPrimaryCategory?.iconKey,
+  );
 
   /// Resolved secondary category entities.
   List<Category> get selectedSecondaryCategories =>

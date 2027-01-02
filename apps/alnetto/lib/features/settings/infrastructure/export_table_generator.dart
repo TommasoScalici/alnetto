@@ -113,7 +113,9 @@ abstract final class ExportTableGenerator {
     final monthlyTotal = summaryExpenses.isEmpty
         ? Money.zero(summaryCurrency)
         : summaryExpenses.totalMonthlyEquivalent(currency: summaryCurrency);
-    final annualTotal = monthlyTotal * 12;
+    final annualTotal = summaryExpenses.isEmpty
+        ? Money.zero(summaryCurrency)
+        : summaryExpenses.totalYearlyEquivalent(currency: summaryCurrency);
     final safeToSpend = effectiveIncome != null ? (effectiveIncome - monthlyTotal) : null;
     final labels = _ExportLabels.forLocale(locale, currencyCode);
 

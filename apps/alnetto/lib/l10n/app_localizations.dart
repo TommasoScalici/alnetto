@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
@@ -76,13 +76,19 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[delegate, ...GlobalMaterialLocalizations.delegates];
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('en'), Locale('it')];
@@ -405,6 +411,24 @@ abstract class AppLocalizations {
   /// **'Categoria {name} visibile'**
   String categoriesPillarShownToast(String name);
 
+  /// Toast shown after creating a secondary tag from a quick preset chip
+  ///
+  /// In it, this message translates to:
+  /// **'Tag \"{name}\" aggiunto'**
+  String categoriesPresetCreatedToast(String name);
+
+  /// Subtitle explaining 1-tap quick tag presets in CategoriesScreen
+  ///
+  /// In it, this message translates to:
+  /// **'Tocca un contesto per aggiungerlo subito ai tuoi tag'**
+  String get categoriesQuickPresetsSubtitle;
+
+  /// Section title for 1-tap quick context tag presets in CategoriesScreen
+  ///
+  /// In it, this message translates to:
+  /// **'Tag consigliati'**
+  String get categoriesQuickPresetsTitle;
+
   /// Pulsante di azione per aggiungere una nuova categoria
   ///
   /// In it, this message translates to:
@@ -566,6 +590,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{iconKey, select, home{Casa} subscriptions{Abbonamenti} directions_car{Auto} bolt{Utenze} account_balance{Banca} fitness_center{Palestra} health_and_safety{Assicurazione} apartment{Appartamento} smartphone{Smartphone} tv{TV e streaming} shopping_bag{Acquisti} restaurant{Ristorazione} play_circle{Media} star{Preferiti} school{Istruzione} receipt_long{Tributi} flight{Viaggi} pets{Animali} work{Lavoro} wifi{Internet e Wi-Fi} local_gas_station{Carburante} credit_card{Carta di credito} medical_services{Salute} computer{Computer} child_care{Infanzia} water_drop{Acqua} local_fire_department{Riscaldamento} solar_power{Fotovoltaico} delete_outline{Rifiuti} router{Router} two_wheeler{Moto} pedal_bike{Bicicletta} train{Treno} directions_subway{Metropolitana} local_parking{Parcheggio} toll{Pedaggio} payments{Pagamenti} savings{Risparmi} gavel{Legale} shield{Protezione} movie{Cinema} music_note{Musica} menu_book{Libri e riviste} spa{Benessere} local_laundry_service{Lavanderia} sports_esports{Videogiochi} phone_android{Telefonia mobile} security{Sicurezza} handyman{Manutenzione} cleaning_services{Pulizie} category{Categoria} other{Categoria}}'**
   String categoryIconLabel(String iconKey);
+
+  /// Placeholder text inside the search field of CategoryIconPicker
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca icona...'**
+  String get categoryIconPickerSearchHint;
 
   /// Nome visualizzato per la categoria di sistema Rette
   ///

@@ -133,6 +133,7 @@ abstract final class ExpenseTilePresentationMapper {
       expenseIconKey: ExpenseIconDetector.resolveEffectiveIconKey(
         title: expense.title,
         explicitIconKey: expense.iconKey,
+        primaryCategoryIconKey: primaryCategory?.iconKey,
       ),
       primaryCategoryLabel: catName.isNotEmpty ? catName : null,
       categoryIconKey: primaryCategory?.iconKey,

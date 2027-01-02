@@ -3,9 +3,7 @@ import 'package:alnetto/l10n/app_localizations.dart';
 import 'package:alnetto_design_system/alnetto_design_system.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum _IconGroup { general, brands }
-
-/// Material 3 icon picker supporting canonical general icons and recognized brand glyphs.
+/// Material 3 searchable icon picker for secondary tags using canonical general icons.
 class CategoryIconPicker extends StatefulWidget {
   /// Creates a [CategoryIconPicker].
   const CategoryIconPicker({required this.selectedKey, required this.onSelected, super.key});
@@ -21,14 +19,13 @@ class CategoryIconPicker extends StatefulWidget {
 }
 
 class _CategoryIconPickerState extends State<CategoryIconPicker> {
-  late _IconGroup _activeGroup;
+  final _searchController = TextEditingController();
+  String _query = '';
 
   @override
-  void initState() {
-    super.initState();
-    _activeGroup = AppCategoryIcons.isBrand(widget.selectedKey)
-        ? _IconGroup.brands
-        : _IconGroup.general;
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   @override
@@ -36,36 +33,34 @@ class _CategoryIconPickerState extends State<CategoryIconPicker> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final normalizedQuery = _query.trim().toLowerCase();
 
-    final brandKeys =
-        AppCategoryIcons.isBrand(widget.selectedKey) &&
-            !AppCategoryIcons.categoryBrandKeys.contains(widget.selectedKey)
-        ? [widget.selectedKey, ...AppCategoryIcons.categoryBrandKeys]
-        : AppCategoryIcons.categoryBrandKeys;
-    final keys = _activeGroup == _IconGroup.general ? AppCategoryIcons.materialKeys : brandKeys;
+    final selectableKeys = AppCategoryIcons.isBrand(widget.selectedKey)
+        ? [widget.selectedKey, ...AppCategoryIcons.materialKeys]
+        : AppCategoryIcons.materialKeys;
+
+    final keys = normalizedQuery.isNotEmpty
+        ? selectableKeys
+              .where(
+                (key) =>
+                    key.contains(normalizedQuery) ||
+                    _displayName(l10n, key).toLowerCase().contains(normalizedQuery),
+              )
+              .toList(growable: false)
+        : selectableKeys;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SegmentedButton<_IconGroup>(
-          segments: [
-            ButtonSegment(
-              value: _IconGroup.general,
-              label: Text(l10n.categoryEditorIconTabGeneral),
-              icon: const Icon(Icons.category_outlined),
-            ),
-            ButtonSegment(
-              value: _IconGroup.brands,
-              label: Text(l10n.categoryEditorIconTabBrands),
-              icon: const Icon(Icons.storefront_outlined),
-            ),
-          ],
-          selected: {_activeGroup},
-          onSelectionChanged: (selected) {
-            if (selected.isNotEmpty) {
-              setState(() => _activeGroup = selected.first);
-            }
-          },
+        TextField(
+          key: const Key('category_icon_picker_search'),
+          controller: _searchController,
+          decoration: InputDecoration(
+            hintText: l10n.categoryIconPickerSearchHint,
+            prefixIcon: const Icon(Icons.search_rounded),
+            isDense: true,
+          ),
+          onChanged: (val) => setState(() => _query = val),
         ),
         const SizedBox(height: AppSpacing.sm),
         Wrap(
@@ -73,50 +68,13 @@ class _CategoryIconPickerState extends State<CategoryIconPicker> {
           runSpacing: AppSpacing.xs,
           children: [
             for (final key in keys)
-              Builder(
-                builder: (context) {
-                  final brandPair = AppBrandColors.resolveForIcon(
-                    key,
-                    brightness: theme.brightness,
-                  );
-                  final isSelected = key == widget.selectedKey;
-                  final bgColor =
-                      brandPair?.container ??
-                      (isSelected ? colorScheme.primaryContainer : colorScheme.surfaceContainerLow);
-                  final fgColor =
-                      brandPair?.foreground ??
-                      (isSelected ? colorScheme.onPrimaryContainer : colorScheme.onSurfaceVariant);
-
-                  return Semantics(
-                    button: true,
-                    selected: isSelected,
-                    label: _localizedIconLabel(l10n, key, _activeGroup),
-                    child: InkWell(
-                      key: Key('category_icon_tile_$key'),
-                      onTap: () => widget.onSelected(key),
-                      borderRadius: AppRadii.brSm,
-                      child: Container(
-                        width: AppSpacing.minTouchTarget,
-                        height: AppSpacing.minTouchTarget,
-                        decoration: BoxDecoration(
-                          color: bgColor,
-                          borderRadius: AppRadii.brSm,
-                          border: Border.all(
-                            color: isSelected ? colorScheme.primary : colorScheme.outlineVariant,
-                            width: isSelected ? AppSpacing.borderThick : AppSpacing.borderThin,
-                          ),
-                        ),
-                        child: Center(
-                          child: Icon(
-                            AppCategoryIcons.resolve(key),
-                            color: fgColor,
-                            size: AppSpacing.iconXl,
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                },
+              _CategoryIconTile(
+                iconKey: key,
+                isSelected: key == widget.selectedKey,
+                semanticsLabel: _a11yLabel(l10n, key),
+                colorScheme: colorScheme,
+                brightness: theme.brightness,
+                onTap: () => widget.onSelected(key),
               ),
           ],
         ),
@@ -124,34 +82,75 @@ class _CategoryIconPickerState extends State<CategoryIconPicker> {
     );
   }
 
-  static const Map<String, String> _brandDisplayNames = {
-    'x_twitter': 'X (Twitter)',
-    'paypal': 'PayPal',
-    'youtube': 'YouTube',
-    'github': 'GitHub',
-    'gitlab': 'GitLab',
-    'linkedin': 'LinkedIn',
-    'whatsapp': 'WhatsApp',
-    'tiktok': 'TikTok',
-    'ebay': 'eBay',
-    'soundcloud': 'SoundCloud',
-    'wordpress': 'WordPress',
-    'playstation': 'PlayStation',
-    'digital_ocean': 'DigitalOcean',
-  };
+  static String _displayName(AppLocalizations l10n, String key) {
+    return AppCategoryIcons.isBrand(key)
+        ? AppCategoryIcons.brandDisplayName(key)
+        : l10n.categoryIconLabel(key);
+  }
 
-  static String _localizedIconLabel(AppLocalizations l10n, String key, _IconGroup group) {
-    if (group == _IconGroup.brands) {
-      final brandName =
-          _brandDisplayNames[key] ??
-          key
-              .split('_')
-              .where((part) => part.isNotEmpty)
-              .map((part) => '${part[0].toUpperCase()}${part.substring(1)}')
-              .join(' ');
-      return l10n.categoryBrandIconA11yLabel(brandName);
-    }
-    return l10n.categoryIconLabel(key);
+  static String _a11yLabel(AppLocalizations l10n, String key) {
+    return AppCategoryIcons.isBrand(key)
+        ? l10n.categoryBrandIconA11yLabel(AppCategoryIcons.brandDisplayName(key))
+        : l10n.categoryIconLabel(key);
+  }
+}
+
+class _CategoryIconTile extends StatelessWidget {
+  const _CategoryIconTile({
+    required this.iconKey,
+    required this.isSelected,
+    required this.semanticsLabel,
+    required this.colorScheme,
+    required this.brightness,
+    required this.onTap,
+  });
+
+  final String iconKey;
+  final bool isSelected;
+  final String semanticsLabel;
+  final ColorScheme colorScheme;
+  final Brightness brightness;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final brandPair = AppBrandColors.resolveForIcon(iconKey, brightness: brightness);
+    final bgColor =
+        brandPair?.container ??
+        (isSelected ? colorScheme.primaryContainer : colorScheme.surfaceContainerLow);
+    final fgColor =
+        brandPair?.foreground ??
+        (isSelected ? colorScheme.onPrimaryContainer : colorScheme.onSurfaceVariant);
+
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      label: semanticsLabel,
+      child: InkWell(
+        key: Key('category_icon_tile_$iconKey'),
+        onTap: onTap,
+        borderRadius: AppRadii.brSm,
+        child: Container(
+          width: AppSpacing.minTouchTarget,
+          height: AppSpacing.minTouchTarget,
+          decoration: BoxDecoration(
+            color: bgColor,
+            borderRadius: AppRadii.brSm,
+            border: Border.all(
+              color: isSelected ? colorScheme.primary : colorScheme.outlineVariant,
+              width: isSelected ? AppSpacing.borderThick : AppSpacing.borderThin,
+            ),
+          ),
+          child: Center(
+            child: AnCategoryGlyph(
+              glyph: AppCategoryIcons.resolveGlyph(iconKey),
+              color: fgColor,
+              size: AppSpacing.iconXl,
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -180,7 +179,11 @@ class CategoryBrandColorPreview extends StatelessWidget {
       decoration: BoxDecoration(color: visual.colors.container, borderRadius: AppRadii.brMd),
       child: Row(
         children: [
-          Icon(visual.icon, color: visual.colors.foreground, size: AppSpacing.iconMd),
+          AnCategoryGlyph(
+            glyph: visual.glyph,
+            color: visual.colors.foreground,
+            size: AppSpacing.iconMd,
+          ),
           AppSpacing.gapHSm,
           Expanded(
             child: Text(

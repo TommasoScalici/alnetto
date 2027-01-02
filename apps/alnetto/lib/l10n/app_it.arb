@@ -332,6 +332,24 @@
       }
     }
   },
+  "categoriesPresetCreatedToast": "Tag \"{name}\" aggiunto",
+  "@categoriesPresetCreatedToast": {
+    "description": "Toast shown after creating a secondary tag from a quick preset chip",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Casa"
+      }
+    }
+  },
+  "categoriesQuickPresetsSubtitle": "Tocca un contesto per aggiungerlo subito ai tuoi tag",
+  "@categoriesQuickPresetsSubtitle": {
+    "description": "Subtitle explaining 1-tap quick tag presets in CategoriesScreen"
+  },
+  "categoriesQuickPresetsTitle": "Tag consigliati",
+  "@categoriesQuickPresetsTitle": {
+    "description": "Section title for 1-tap quick context tag presets in CategoriesScreen"
+  },
   "categoriesScreenAddAction": "Nuova categoria",
   "@categoriesScreenAddAction": {
     "description": "Pulsante di azione per aggiungere una nuova categoria"
@@ -463,6 +481,10 @@
         "example": "home"
       }
     }
+  },
+  "categoryIconPickerSearchHint": "Cerca icona...",
+  "@categoryIconPickerSearchHint": {
+    "description": "Placeholder text inside the search field of CategoryIconPicker"
   },
   "categoryNameCare": "Rette",
   "@categoryNameCare": {

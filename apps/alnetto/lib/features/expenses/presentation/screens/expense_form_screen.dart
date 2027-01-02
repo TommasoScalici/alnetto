@@ -104,7 +104,10 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
     final result = await ExpenseIconPickerSheet.show(
       context,
       currentExplicitIconKey: formState.iconKey,
-      autoDetectedIconKey: ExpenseIconDetector.detect(formState.title),
+      autoDetectedIconKey: ExpenseIconDetector.detect(
+        formState.title,
+        primaryCategoryIconKey: primary?.iconKey,
+      ),
       primaryCategoryIconKey: primary?.iconKey,
       primaryCategoryColorKey: primary?.colorKey,
     );

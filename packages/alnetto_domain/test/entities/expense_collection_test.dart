@@ -77,6 +77,26 @@ void main() {
       });
     });
 
+    group('totalYearlyEquivalent', () {
+      test('aggregates exact yearly cost across recurrences without monthly rounding drift', () {
+        final primeAnnual = Expense(
+          id: const ExpenseId.fromTrusted('exp-prime'),
+          title: 'Amazon Prime',
+          amount: const Money.fromCents(4990),
+          recurrence: Yearly(month: 1, dayOfMonth: 15),
+          categoryIds: const [categoryHousing],
+          startDate: DateTime(2026),
+        );
+        expect(primeAnnual.yearlyEquivalent, equals(const Money.fromCents(4990)));
+        expect(<Expense>[].totalYearlyEquivalent(), equals(const Money.zero()));
+        // 850.00*12 (10200.00) + 120.00*6 (720.00) + 49.90 = 10969.90 EUR
+        expect(
+          [rent, electricity, primeAnnual].totalYearlyEquivalent(),
+          equals(const Money.fromCents(1096990)),
+        );
+      });
+    });
+
     group('activeAt', () {
       test('filters active expenses at given date, excluding paused, expired and future', () {
         final futureInsurance = Expense(

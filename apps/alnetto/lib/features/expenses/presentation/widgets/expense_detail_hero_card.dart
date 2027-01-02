@@ -22,6 +22,7 @@ class ExpenseDetailHeroCard extends StatelessWidget {
         ExpenseIconDetector.resolveEffectiveIconKey(
           title: state.expense.title,
           explicitIconKey: state.expense.iconKey,
+          primaryCategoryIconKey: state.primaryCategory?.iconKey,
         ) ??
         state.primaryCategory?.iconKey;
     final visual = context.categoryVisual(
@@ -46,7 +47,11 @@ class ExpenseDetailHeroCard extends StatelessWidget {
                   borderRadius: AppRadii.brMd,
                 ),
                 alignment: Alignment.center,
-                child: Icon(visual.icon, color: visual.colors.foreground, size: AppSpacing.iconLg),
+                child: AnCategoryGlyph(
+                  glyph: visual.glyph,
+                  color: visual.colors.foreground,
+                  size: AppSpacing.iconLg,
+                ),
               ),
               AppSpacing.gapHMd,
               Expanded(

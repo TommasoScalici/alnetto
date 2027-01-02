@@ -1,8 +1,11 @@
+import 'package:alnetto_design_system/src/theme/brand_display_names.dart';
 import 'package:alnetto_design_system/src/theme/brand_icon_aliases.dart';
+import 'package:alnetto_design_system/src/theme/brand_svg_and_monogram_registry.dart';
+import 'package:alnetto_design_system/src/theme/category_glyph.dart';
 import 'package:alnetto_design_system/src/theme/category_icon_registry.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Resolves domain string icon keys into Material 3 or Brand [IconData] instances.
+/// Resolves domain string icon keys into Material 3 or Brand [IconData] and [CategoryGlyph] instances.
 abstract final class AppCategoryIcons {
   /// Default canonical icon key when missing or unmapped.
   static const String defaultKey = 'category';
@@ -74,25 +77,40 @@ abstract final class AppCategoryIcons {
     'category',
   ];
 
-  /// Brand icon keys allowed for categories/tags (multi-expense aggregators & payments).
-  static const List<String> categoryBrandKeys = kCategoryBrandIconKeys;
-
   /// Complete catalog of brand icon keys for individual recurring expenses.
   static const List<String> expenseBrandKeys = kExpenseBrandIconKeys;
 
   /// Alias for [expenseBrandKeys] kept for backwards compatibility.
   static const List<String> brandKeys = expenseBrandKeys;
 
+  /// Canonical keys backed by bundled monochrome SVG brand marks.
+  static Iterable<String> get customSvgBrandKeys => kCustomBrandSvgAssets.keys;
+
+  /// Canonical keys backed by WCAG typographic brand monograms.
+  static Iterable<String> get monogramBrandKeys => kBrandMonograms.keys;
+
   /// Combined list of all supported canonical icon keys.
   static const List<String> supportedKeys = [...materialKeys, ...expenseBrandKeys];
 
-  /// Checks if [iconKey] represents a brand icon.
+  /// Checks if [iconKey] represents a brand icon (IconFont, custom SVG, or monogram).
   static bool isBrand(String? iconKey) {
     if (iconKey == null) return false;
     final normalized = _normalize(iconKey);
     return expenseBrandKeys.contains(normalized) ||
         normalized.startsWith('brand_') ||
         canonicalBrandIconKey(normalized) != null;
+  }
+
+  /// Returns the canonical human-readable display name for a brand [iconKey].
+  static String brandDisplayName(String iconKey) {
+    final canonical = canonicalKey(iconKey);
+    final mapped = kBrandDisplayNames[canonical];
+    if (mapped != null) return mapped;
+    return canonical
+        .split('_')
+        .where((part) => part.isNotEmpty)
+        .map((part) => '${part[0].toUpperCase()}${part.substring(1)}')
+        .join(' ');
   }
 
   /// Returns `true` if [iconKey] is a recognized canonical icon key or exact alias.
@@ -124,9 +142,23 @@ abstract final class AppCategoryIcons {
     return _canonicalSemanticFallbackKey(normalized) ?? defaultKey;
   }
 
-  /// Maps a semantic [iconKey] string into its corresponding [IconData].
+  /// Maps a semantic [iconKey] string into its polymorphic [CategoryGlyph]
+  /// (custom monochrome SVG, typographic monogram, or Material/icon-font glyph).
+  static CategoryGlyph resolveGlyph(String? iconKey) {
+    final canonical = canonicalKey(iconKey);
+    final svgPath = kCustomBrandSvgAssets[canonical];
+    if (svgPath != null) return SvgAssetGlyph(svgPath);
+
+    final monogram = kBrandMonograms[canonical];
+    if (monogram != null) return MonogramGlyph(monogram);
+
+    return IconDataGlyph(kCategoryIconRegistry[canonical] ?? defaultIcon);
+  }
+
+  /// Maps a semantic [iconKey] string into its corresponding fallback [IconData].
   static IconData resolve(String? iconKey) {
-    return kCategoryIconRegistry[canonicalKey(iconKey)] ?? defaultIcon;
+    final canonical = canonicalKey(iconKey);
+    return kCategoryIconRegistry[canonical] ?? brandFallbackIconFor(canonical) ?? defaultIcon;
   }
 
   static String _normalize(String key) => key.trim().toLowerCase();

@@ -10,12 +10,20 @@ abstract final class ExpenseIconDetector {
 
   /// Detects the best matching icon key for [title] using [taxonomy].
   ///
+  /// Resolution priority:
+  /// 1. Brand icons (`isBrandIcon == true`) take precedence on composite titles
+  ///    (e.g. "Bolletta Gas NeN" -> `nen`).
+  /// 2. Specific expense-object icons distinct from [primaryCategoryIconKey]
+  ///    prevent visual duplication with the primary category pill.
+  /// 3. Remaining matching non-brand icons above [minConfidenceThreshold].
+  ///
   /// Returns `null` when [title] is shorter than 2 characters or no taxonomy entry
   /// reaches [minConfidenceThreshold]. Entries using the generic `'category'` icon
   /// are ignored so callers can fall back to the primary category icon.
   static String? detect(
     String title, {
     List<SemanticTaxonomyEntry> taxonomy = SemanticTaxonomy.all,
+    String? primaryCategoryIconKey,
   }) {
     final trimmed = title.trim();
     if (trimmed.length < 2) return null;
@@ -23,9 +31,14 @@ abstract final class ExpenseIconDetector {
     final normalizedInput = StringSimilarity.normalize(trimmed);
     if (normalizedInput.length < 2) return null;
     final inputTokens = StringSimilarity.tokenize(trimmed);
+    final normalizedPrimaryIcon = primaryCategoryIconKey?.trim().toLowerCase();
 
-    String? bestIconKey;
-    var bestScore = 0.0;
+    String? bestBrandKey;
+    var bestBrandScore = 0.0;
+    String? bestDistinctObjectKey;
+    var bestDistinctObjectScore = 0.0;
+    String? bestObjectKey;
+    var bestObjectScore = 0.0;
 
     for (final entry in taxonomy) {
       if (entry.iconKey.isEmpty || entry.iconKey == 'category') continue;
@@ -35,14 +48,31 @@ abstract final class ExpenseIconDetector {
         inputTokens: inputTokens,
         entry: entry,
       );
+      if (entryScore < minConfidenceThreshold) continue;
 
-      if (entryScore > bestScore) {
-        bestScore = entryScore;
-        bestIconKey = entry.iconKey;
+      if (entry.isBrandIcon) {
+        if (entryScore > bestBrandScore) {
+          bestBrandScore = entryScore;
+          bestBrandKey = entry.iconKey;
+        }
+        continue;
+      }
+
+      if (entryScore > bestObjectScore) {
+        bestObjectScore = entryScore;
+        bestObjectKey = entry.iconKey;
+      }
+      if (normalizedPrimaryIcon != null &&
+          entry.iconKey != normalizedPrimaryIcon &&
+          entryScore > bestDistinctObjectScore) {
+        bestDistinctObjectScore = entryScore;
+        bestDistinctObjectKey = entry.iconKey;
       }
     }
 
-    return bestScore >= minConfidenceThreshold ? bestIconKey : null;
+    if (bestBrandKey != null) return bestBrandKey;
+    if (bestDistinctObjectKey != null) return bestDistinctObjectKey;
+    return bestObjectKey;
   }
 
   /// Resolves the effective icon key for an expense following the 3-state model:
@@ -53,6 +83,7 @@ abstract final class ExpenseIconDetector {
     required String title,
     required String? explicitIconKey,
     List<SemanticTaxonomyEntry> taxonomy = SemanticTaxonomy.all,
+    String? primaryCategoryIconKey,
   }) {
     if (explicitIconKey != null) {
       final normalized = explicitIconKey.trim().toLowerCase();
@@ -63,7 +94,7 @@ abstract final class ExpenseIconDetector {
         return normalized;
       }
     }
-    return detect(title, taxonomy: taxonomy);
+    return detect(title, taxonomy: taxonomy, primaryCategoryIconKey: primaryCategoryIconKey);
   }
 
   static double _scoreEntry({
@@ -77,12 +108,18 @@ abstract final class ExpenseIconDetector {
       final normalizedKw = StringSimilarity.normalize(kw);
       if (normalizedKw.isEmpty) continue;
 
-      if (inputTokens.any((t) => t == normalizedKw)) {
-        return 0.95;
+      if (normalizedInput == normalizedKw) {
+        return 1;
       }
 
       if (normalizedKw.contains(' ') && normalizedInput.contains(normalizedKw)) {
-        return 0.95;
+        if (0.98 > bestScore) bestScore = 0.98;
+        continue;
+      }
+
+      if (inputTokens.any((t) => t == normalizedKw)) {
+        if (0.95 > bestScore) bestScore = 0.95;
+        continue;
       }
 
       if (normalizedKw.length >= 4 && normalizedInput.length >= 4) {

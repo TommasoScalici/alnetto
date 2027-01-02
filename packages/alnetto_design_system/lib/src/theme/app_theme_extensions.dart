@@ -48,6 +48,9 @@ extension AppThemeContextExtensions on BuildContext {
 
   /// Resolves the Material 3 icon for a category.
   IconData categoryIcon(String? iconKey) => AppCategoryIcons.resolve(iconKey);
+
+  /// Resolves the polymorphic visual [CategoryGlyph] for a category or expense.
+  CategoryGlyph categoryGlyph(String? iconKey) => AppCategoryIcons.resolveGlyph(iconKey);
 }
 
 /// Helper extension on Flutter's [ThemeMode] for resolving effective brightness.

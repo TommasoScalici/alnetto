@@ -133,10 +133,12 @@ class _ExpenseIconBadgeButton extends StatelessWidget {
                       color: visual.colors.container,
                       borderRadius: AppRadii.brMd,
                     ),
-                    child: Icon(
-                      visual.icon,
-                      color: visual.colors.foreground,
-                      size: AppSpacing.iconXl,
+                    child: Center(
+                      child: AnCategoryGlyph(
+                        glyph: visual.glyph,
+                        color: visual.colors.foreground,
+                        size: AppSpacing.iconXl,
+                      ),
                     ),
                   ),
                 ),
